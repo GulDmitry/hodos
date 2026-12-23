@@ -2,7 +2,7 @@
 id: HODOS-75
 title: >-
   The testing rules are rule tests beside RingsTest
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23 12:38'
 labels:
@@ -26,21 +26,21 @@ Done: ./gradlew :cli:test --tests 'dev.hodos.rules.*'
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 WHEN a test method calls no assertion THEN the rule test fails naming the method
-- [ ] #2 WHEN a non-private constructor is called only from tests THEN the rule test fails naming the constructor
-- [ ] #3 WHEN a test class holds a private helper method THEN the rule test fails naming it, and a Test<Thing>Builder, a fake or CodeBase is not reported
-- [ ] #4 WHEN a unit test class is named after no main class of its package THEN the rule test fails naming the class
-- [ ] #5 WHEN a test calls Thread.sleep, carries @Timeout or starts a thread or executor THEN the rule test fails naming the line
+- [x] #1 WHEN a test method calls no assertion THEN the rule test fails naming the method
+- [x] #2 WHEN a non-private constructor is called only from tests THEN the rule test fails naming the constructor
+- [x] #3 WHEN a test class holds a private helper method THEN the rule test fails naming it, and a Test<Thing>Builder, a fake or CodeBase is not reported
+- [x] #4 WHEN a unit test class is named after no main class of its package THEN the rule test fails naming the class
+- [x] #5 WHEN a test calls Thread.sleep, carries @Timeout or starts a thread or executor THEN the rule test fails naming the line
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
-- [ ] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
-- [ ] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
+- [x] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
+- [x] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
+- [x] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
 - [ ] #4 Bug: regression test verified red, Case trailer
-- [ ] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
-- [ ] #6 One review pass over what this task touched
-- [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
-- [ ] #8 One commit; every branch, log and temporary file this task created removed
+- [x] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
+- [x] #6 One review pass over what this task touched
+- [x] #7 git diff --cached names no user, employer, ticket, machine or home path
+- [x] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->

@@ -2,7 +2,7 @@
 id: HODOS-77
 title: >-
   Duplicated code and a class no test reaches into fail the build
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23 12:38'
 labels:
@@ -26,20 +26,20 @@ Done: ./gradlew gate
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 WHEN two source files share a block past the token floor THEN ./gradlew gate fails naming both files and lines
-- [ ] #2 WHEN a duplicate sits in a test source set THEN it is reported as in main
-- [ ] #3 WHEN a class has a branch and no test reaches any of its branches THEN the module's check fails naming the class
-- [ ] #4 WHEN a source set lacks CPD THEN CheckScopeTest fails
+- [x] #1 WHEN two source files share a block past the token floor THEN ./gradlew gate fails naming both files and lines
+- [x] #2 WHEN a duplicate sits in a test source set THEN it is reported as in main
+- [x] #3 WHEN a class has a branch and no test reaches any of its branches THEN the module's check fails naming the class
+- [x] #4 WHEN a source set lacks CPD THEN CheckScopeTest fails
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
-- [ ] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
-- [ ] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
+- [x] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
+- [x] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
+- [x] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
 - [ ] #4 Bug: regression test verified red, Case trailer
-- [ ] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
-- [ ] #6 One review pass over what this task touched
-- [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
-- [ ] #8 One commit; every branch, log and temporary file this task created removed
+- [x] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
+- [x] #6 One review pass over what this task touched
+- [x] #7 git diff --cached names no user, employer, ticket, machine or home path
+- [x] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->

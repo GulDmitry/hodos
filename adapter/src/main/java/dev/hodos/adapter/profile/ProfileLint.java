@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.stream.IntStream;
 import tools.jackson.databind.JsonNode;
 
 final class ProfileLint {
@@ -22,17 +23,15 @@ final class ProfileLint {
         .filter(namespace -> namespace.getValue().has("prefixes-from"))
         .forEach(namespace -> run.prefixed.add(namespace.getKey()));
     JsonNode files = profile.path("files");
-    for (int i = 0; i < files.size(); i++) {
-      run.pattern(PatternPlace.HEADER, files.path(i).path("header"), "/files/" + i + "/header");
-    }
+    IntStream.range(0, files.size())
+        .forEach(i ->
+            run.pattern(
+                PatternPlace.HEADER, files.path(i).path("header"), "/files/" + i + "/header"));
     JsonNode nodes = profile.path("nodes");
-    for (int i = 0; i < nodes.size(); i++) {
-      run.node(nodes.path(i), "/nodes/" + i);
-    }
+    IntStream.range(0, nodes.size()).forEach(i -> run.node(nodes.path(i), "/nodes/" + i));
     JsonNode mentions = profile.path("mentions");
-    for (int i = 0; i < mentions.size(); i++) {
-      run.mention(mentions.path(i), "/mentions/" + i);
-    }
+    IntStream.range(0, mentions.size())
+        .forEach(i -> run.mention(mentions.path(i), "/mentions/" + i));
     return run.unnamed();
   }
 

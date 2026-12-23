@@ -26,8 +26,23 @@ final class Workflows {
   List<Job> jobs() {
     return jobNodes()
         .filter(job -> value(job.node(), "uses").isEmpty())
-        .map(job -> new Job(job.where(), scalar(job.node(), "timeout-minutes").orElse("")))
+        .map(job ->
+            new Job(
+                job.where(),
+                scalar(job.node(), "timeout-minutes").orElse(""),
+                stepNodes(job.node()).flatMap(step -> scalar(step, "run").stream()).toList(),
+                stepNodes(job.node())
+                    .filter(step -> scalar(step, "uses").orElse("").startsWith("actions/checkout@"))
+                    .flatMap(step -> value(step, "with").stream())
+                    .flatMap(with -> scalar((MappingNode) with, "fetch-depth").stream())
+                    .collect(Collectors.joining())))
         .toList();
+  }
+
+  private static Stream<MappingNode> stepNodes(MappingNode job) {
+    return value(job, "steps").stream()
+        .flatMap(steps -> ((SequenceNode) steps).getValue().stream())
+        .map(MappingNode.class::cast);
   }
 
   List<Step> steps() {
@@ -35,9 +50,7 @@ final class Workflows {
         .flatMap(job ->
             Stream.concat(
                 uses(job.where(), job.node()).stream(),
-                value(job.node(), "steps").stream()
-                    .flatMap(steps -> ((SequenceNode) steps).getValue().stream())
-                    .flatMap(step -> uses(job.where(), (MappingNode) step).stream())))
+                stepNodes(job.node()).flatMap(step -> uses(job.where(), step).stream())))
         .toList();
   }
 
@@ -91,7 +104,7 @@ final class Workflows {
         .findFirst();
   }
 
-  record Job(String where, String timeoutMinutes) {}
+  record Job(String where, String timeoutMinutes, List<String> runs, String fetchDepth) {}
 
   record Step(String where, String uses, String comment) {}
 

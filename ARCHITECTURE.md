@@ -44,6 +44,7 @@ cli ──► check ──► core
 | `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
+- `build-tools` sits beside the rings: the build's checks with logic ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)).
 - A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator and JGit's ignore rules to
   `adapter`; picocli and the SLF4J no-op binding, which silences the logging of the last two, to `cli`.
 
@@ -58,13 +59,17 @@ cli ──► check ──► core
 | a configuration key | a component of `core/config/Configuration` and a key read by `ConfigurationReader`, landing with the unit that reads it, its default in that unit's requirement |
 | a command or an option | a class in `cli/`; it assembles, it decides nothing a gate could decide |
 | a rule about the code itself | a rule test in `cli/src/test/java/dev/hodos/rules/`, named in `AGENTS.md` |
+| a build check with cases to test | a class in `build-tools/`; its wiring alone in `build-logic/` ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)) |
 | a linter rule turned off | its row in `gradle/linters.tsv` |
 | an architectural decision | the next record in [`docs/decisions/`](docs/decisions/README.md) |
 
 ## The build
 
-- `./gradlew gate` is the one gate, locally and in CI: every module's `build`, `checkLicences`, `openspecValidate`, `:cli:checkOwnLinks`.
-- `build-logic/` is an included build with two plugins: `hodos.conventions` for every module, `hodos.root` for the root alone.
+- `./gradlew gate` is the one gate, locally and in CI: every module's `build`, the root's `check` (`cpdCheck`),
+  `checkLicences`, `openspecValidate`, `:cli:checkOwnLinks`, `:build-tools:pitestDiff`, `:build-tools:checkFixTrailers`;
+  `GateReachTest` fails on a verification task of any project the gate does not reach.
+- `build-logic/` is an included build with three plugins: `hodos.conventions` for every module, `hodos.root` and
+  `hodos.duplication` for the root alone.
 - `hodos.conventions` gives every source set the same chain ([0002](docs/decisions/0002-the-linter-stack.md)):
 
 | step | tool | fails on |
@@ -74,10 +79,19 @@ cli ──► check ──► core
 | style | Checkstyle, Google checks | any warning |
 | design | PMD, every Java category | any violation |
 | tests | JUnit, AssertJ, jqwik | a red test |
-| coverage | JaCoCo | a module under 0.80 line coverage |
-| rules | ArchUnit rule tests in `cli` | a ring, static-state, collaborator, scope, linter-register or warning-register breach |
+| coverage | JaCoCo | a module under 0.80 line coverage; a class with a branch no test reaches |
+| duplication | CPD (`de.aaschmid.cpd`), from the root over every source set | a block of 74 tokens or more copied |
+| rules | rule tests in `cli`, ArchUnit and file scanners | a breach of a rule `AGENTS.md` or [`testing`](docs/rules/testing.md) names by its test |
 
-- `./gradlew pitest` mutates every module; it is not part of `gate`, and a survivor is judged by whoever wrote its line.
+- `gate` runs `pitestDiff`: PIT on the main classes a change touches, failing on a survivor on a changed line; an
+  equivalent mutant is a row of `gradle/mutants.tsv` with its reason, and a row no survivor matches fails.
+- The base of a change is `-PpitestBase`, in CI `origin/main`, else `HEAD` with the working tree; the diff starts at the
+  merge base. A plain `./gradlew pitest` then mutates the changed classes alone; `-PpitestBase=HEAD` on a clean
+  checkout is the whole run.
+- `checkFixTrailers` judges the commits since the same merge base: a fix without its postmortem trailers fails
+  ([`spec-changes`](openspec/specs/spec-changes/spec.md)).
+- `./gradlew :<module>:reproduce -PtestClass=<class>` (group `help`) repeats one test class within a bound
+  ([`flaky-tests`](docs/rules/flaky-tests.md)).
 - Versions live in `gradle/libs.versions.toml`; every configuration is locked (`gradle.lockfile`, `buildscript-gradle.lockfile`)
   and every artifact verified (`gradle/verification-metadata.xml`).
 - After a dependency change: `./gradlew resolveAndLockAll --write-locks`, then
@@ -85,14 +99,15 @@ cli ──► check ──► core
 - `cyclonedxBom` writes the SBOM of what ships; `checkLicences` fails on a licence outside `build-logic/allowed-licences.txt`.
 - `.tool-versions` names the Java version the toolchain uses.
 - The distribution is a JVM application today ([0007](docs/decisions/0007-the-cli-ships-on-the-jvm-first.md)).
-- Every workflow under `.github/workflows/` pins each action to a commit, grants no permission above its jobs' own, and has a timeout:
+- Every workflow under `.github/workflows/` pins each action to a commit, grants no permission above its jobs' own, and has a timeout
+  (`WorkflowsTest` pins the commits and the timeouts):
 
 | workflow | runs on | does |
 |----------|---------|------|
-| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check; `dependency review` refuses a request adding a vulnerable dependency |
+| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs; `dependency review` refuses a request adding a vulnerable dependency |
 | `codeql.yml` | a pull request, a push to `main` or `release`, weekly | CodeQL over the Java sources, compiled by Gradle, and over the workflows |
 | `scorecard.yml` | a push to `main`, a branch-protection change, weekly | OpenSSF Scorecard, published, its SARIF in the Security tab |
-| `nightly.yml` | nightly, on demand | `pitest` with its reports kept; `gate --rerun-tasks` with no cache, both on the head of `release` |
+| `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD` with its reports kept; `gate --rerun-tasks` with no cache, both on the head of `release` |
 | `secret-scan.yml` | a pull request, a push to `main` or `release` | gitleaks over every commit |
 
 - Renovate alone proposes version bumps, actions included (`renovate.json`); there is no Dependabot configuration.

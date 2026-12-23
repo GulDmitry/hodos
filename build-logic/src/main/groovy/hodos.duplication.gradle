@@ -33,6 +33,3 @@ tasks.register('cpdFindings') {
         if (report.file && report.text.trim()) logger.error(report.text)
     }
 }
-
-// The plugin hangs cpdCheck on the root's check.
-tasks.named('gate') { dependsOn 'check' }

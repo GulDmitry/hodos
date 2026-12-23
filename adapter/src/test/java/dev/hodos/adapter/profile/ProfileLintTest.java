@@ -74,6 +74,37 @@ class ProfileLintTest {
   }
 
   @Test
+  void anIdPatternGroupFailsSayingItsPlaceReadsNoGroup() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read(
+                            "{nodes: [{kind: requirement, in: part, select: table-row,"
+                                + " id: {column: 1, pattern: '(?P<n>R\\d+)'}}]}")))
+        .singleElement(STRING)
+        .endsWith(
+            "/nodes/0/id/pattern: group `n` of pattern `(?P<n>R\\d+)` is read by no rule;"
+                + " this place reads no group");
+  }
+
+  @Test
+  void aNamespaceWithoutPrefixesIsNotNamedByMentionByPrefix() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read(
+                            "{namespaces: {requirement: {declared-in: folder, reach: corpus,"
+                                + " prefixes-from: {file: m, path: p}}, decision: {declared-in:"
+                                + " folder, reach: corpus}}, mentions: [{pattern:"
+                                + " '(?P<prefix>R)(?P<n>\\d+)', namespace: by-prefix,"
+                                + " edge: mentions}]}")))
+        .singleElement(STRING)
+        .contains("`decision`", "/namespaces/decision");
+  }
+
+  @Test
   void aRuleNamingNamespaceNoneDeclaresFailsNamingIt() {
     assertThat(
             new ProfileLint()

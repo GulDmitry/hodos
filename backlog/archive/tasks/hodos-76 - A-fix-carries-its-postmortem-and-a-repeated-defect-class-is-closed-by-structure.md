@@ -3,7 +3,7 @@ id: HODOS-76
 title: >-
   A fix carries its postmortem and a repeated defect class is closed by
   structure
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23 12:38'
 labels:
@@ -27,20 +27,20 @@ Done: ./gradlew gate
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 WHEN a commit carries Case but no Class, Uncaught or Prevents THEN the gate fails naming the commit and the missing trailer
-- [ ] #2 WHEN a fix's Class matches a fix of the last 14 days and its Prevents names only a scenario THEN the gate fails asking for a rule test, a linter row or a type
-- [ ] #3 WHEN a commit carries no Case THEN no postmortem trailer is asked
-- [ ] #4 WHEN Uncaught names a layer outside the spec's list THEN the gate fails naming the list
+- [x] #1 WHEN a commit carries Case but no Class, Uncaught or Prevents THEN the gate fails naming the commit and the missing trailer
+- [x] #2 WHEN a fix's Class matches a fix of the last 14 days and its Prevents names only a scenario THEN the gate fails asking for a rule test, a linter row or a type
+- [x] #3 WHEN a commit carries no Case THEN no postmortem trailer is asked
+- [x] #4 WHEN Uncaught names a layer outside the spec's list THEN the gate fails naming the list
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
-- [ ] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
-- [ ] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
+- [x] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
+- [x] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
+- [x] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
 - [ ] #4 Bug: regression test verified red, Case trailer
-- [ ] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
-- [ ] #6 One review pass over what this task touched
-- [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
-- [ ] #8 One commit; every branch, log and temporary file this task created removed
+- [x] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
+- [x] #6 One review pass over what this task touched
+- [x] #7 git diff --cached names no user, employer, ticket, machine or home path
+- [x] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->

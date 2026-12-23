@@ -24,4 +24,14 @@ class WorkflowsTest {
         .isNotEmpty()
         .allSatisfy(job -> assertThat(job.timeoutMinutes()).as(job.where()).isNotBlank());
   }
+
+  @Test
+  void theGateJobFetchesTheHistoryPitestDiffReads() {
+    assertThat(workflows.jobs())
+        .filteredOn(job ->
+            job.runs().stream()
+                .anyMatch(run -> run.startsWith("./gradlew gate") && !run.contains("-PpitestBase")))
+        .isNotEmpty()
+        .allSatisfy(job -> assertThat(job.fetchDepth()).as(job.where()).isEqualTo("0"));
+  }
 }

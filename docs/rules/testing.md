@@ -40,8 +40,12 @@
 
 ## The gates around the tests
 
-- JaCoCo fails a module under 0.80 line coverage of its own main code by its own tests.
-- `./gradlew pitest` mutates every module; a survivor on a line you wrote is killed by a test, or its reason is said in the commit.
+- JaCoCo fails a module under 0.80 line coverage of its own main code by its own tests, and a class with a branch
+  none of them reaches.
+- A block CPD finds copied in a test is fixed as in main: by the shared builder, fake or parameterized test.
+- A mutant surviving on a line you changed is killed by a test ([the build](../../ARCHITECTURE.md#the-build)).
 - A test never calls a model or the network; a model is a fake of its port.
-- A flaky test is a defect: fixed when first seen, never retried or disabled.
-- Every fixed bug gets a regression test, verified red by reverting the fix and running it.
+- A flaky test is a defect, fixed when first seen; one that does not reproduce follows [`flaky-tests`](flaky-tests.md),
+  and `@Disabled` is only its quarantine (`FlakyRegisterTest`).
+- Every fixed bug gets a regression test, verified red by reverting the fix and running it; its commit carries the
+  trailers of [`A fix carries its postmortem`](../../openspec/specs/spec-changes/spec.md) (`checkFixTrailers`).

@@ -4,7 +4,7 @@
 
 ## Status
 
-Accepted 2026-12-23.
+Accepted 2026-12-23. Amended 2026-12-23: the module holds the JUnit Platform Launcher for `Reproduction`.
 
 ## Context
 
@@ -19,7 +19,10 @@ Accepted 2026-12-23.
 - Such logic lives in the module `build-tools`, package `dev.hodos.buildtools`, built by `hodos.conventions` like every
   ring, so the whole chain, the 0.80 line floor and PIT hold it.
 - No ring sees `build-tools` and it sees no ring; `RingsTest` pins both directions. `cli` does not ship it.
-- It reads only the JDK. Git runs from Gradle (`git diff -U0`, `git merge-base`); the module reads text, never a repository.
+- It reads the JDK, and the JUnit Platform Launcher for `Reproduction` alone. Git runs from Gradle (`git diff -U0`,
+  `git merge-base`, `git log`); the module reads text, never a repository.
+- Each other module has a configuration `reproduction` on `build-tools`, read by its `reproduce` task alone; no
+  ring's classes see it (`RingsTest`).
 - A Gradle script in `build-logic/` keeps only wiring: which task runs, on which files, with which arguments.
 
 ## Rejected

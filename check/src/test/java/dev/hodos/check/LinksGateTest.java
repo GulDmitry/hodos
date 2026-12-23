@@ -3,6 +3,7 @@ package dev.hodos.check;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ class LinksGateTest {
             new TestGraphBuilder()
                 .document("specs/README.md", "the-index")
                 .document("specs/check/spec.md", "purpose")
+                .node("src/Main.java", NodeKind.CODE_SYMBOL)
                 .link("specs/check/spec.md", 7, "written", to)
                 .build(),
             Set.of("src/Main.java", "../README.md", "specs/check/scenarios/"));

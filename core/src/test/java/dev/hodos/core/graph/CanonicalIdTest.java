@@ -17,4 +17,12 @@ class CanonicalIdTest {
     assertThat(whole.scope()).isEqualTo("LICENSE");
     assertThat(whole.local()).isEqualTo(Optional.empty());
   }
+
+  @Test
+  void anIdOpeningWithHashHasAnEmptyScopeAndAllAfterTheHashAsLocal() {
+    CanonicalId id = CanonicalId.declared("", "top");
+
+    assertThat(id.scope()).isEmpty();
+    assertThat(id.local()).contains("top");
+  }
 }

@@ -32,6 +32,15 @@ final class TestGraphBuilder {
     return this;
   }
 
+  TestGraphBuilder node(String id, NodeKind kind) {
+    graph.add(
+        new Fragment(
+            List.of(new Node(new CanonicalId(id), kind, "spec", new Span(id, 1, 1))),
+            List.of(),
+            List.of()));
+    return this;
+  }
+
   TestGraphBuilder link(String from, int line, String reference, String to) {
     graph.add(
         new Fragment(

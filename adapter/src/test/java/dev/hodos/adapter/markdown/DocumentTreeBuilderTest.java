@@ -97,6 +97,39 @@ class DocumentTreeBuilderTest {
   }
 
   @Test
+  void aCommentBelowTheFirstLineIsNoHeader() {
+    DocumentTree tree =
+        builder.read(
+            "orders/02-orders.md",
+            """
+
+            <!-- part: orders -->
+            """);
+
+    assertThat(tree.header()).isEmpty();
+  }
+
+  @Test
+  void aHardLineBreakIsNewlineTextLikeSoftOne() {
+    DocumentTree tree =
+        builder.read(
+            "rules.md",
+            """
+            A refund names\\
+            its order
+            """);
+
+    assertThat(tree.blocks())
+        .containsExactly(
+            new Passage(
+                List.of(
+                    new Text("A refund names", new Span("rules.md", 1, 1)),
+                    new Text("\n", new Span("rules.md", 1, 1)),
+                    new Text("its order", new Span("rules.md", 2, 2))),
+                new Span("rules.md", 1, 2)));
+  }
+
+  @Test
   void aCellKeepsItsInlineCodeAndItsLinkWithTheirSpans() {
     DocumentTree tree =
         builder.read(
