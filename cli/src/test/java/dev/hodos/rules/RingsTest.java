@@ -1,0 +1,58 @@
+package dev.hodos.rules;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class RingsTest {
+
+  private final JavaClasses classes = new CodeBase().classes();
+
+  @ParameterizedTest
+  @ValueSource(strings = {"dev.hodos.core..", "dev.hodos.check..", "dev.hodos.nav.."})
+  void aRingBelowTheAdaptersSeesOnlyTheCentreAndTheJdk(String ring) {
+    classes()
+        .that()
+        .resideInAPackage(ring)
+        .should()
+        .onlyDependOnClassesThat()
+        .resideInAnyPackage(
+            ring,
+            "dev.hodos.core..",
+            "java..",
+            "org.jspecify..",
+            "org.junit..",
+            "org.assertj..",
+            "net.jqwik..")
+        .check(classes);
+  }
+
+  @Test
+  void onlyTheAdapterRingNamesFormatLibrary() {
+    classes()
+        .that()
+        .resideInAPackage("dev.hodos.adapter..")
+        .should()
+        .onlyDependOnClassesThat()
+        .resideInAnyPackage(
+            "dev.hodos.adapter..",
+            "dev.hodos.core..",
+            "org.commonmark..",
+            "java..",
+            "org.jspecify..",
+            "org.junit..",
+            "org.assertj..",
+            "net.jqwik..")
+        .check(classes);
+  }
+
+  @Test
+  void noRingAndNoPackageDependsOnItselfThroughAnother() {
+    slices().matching("dev.hodos.(*)..").should().beFreeOfCycles().check(classes);
+    slices().matching("dev.hodos.(**)").should().beFreeOfCycles().check(classes);
+  }
+}

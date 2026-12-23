@@ -1,0 +1,83 @@
+plugins {
+    id 'hodos.conventions'
+    id 'application'
+}
+
+// The assembly: the only module that sees every ring.
+dependencies {
+    implementation project(':core')
+    implementation project(':check')
+    implementation project(':nav')
+    implementation project(':adapter')
+    implementation libs.picocli
+    testImplementation libs.archunit
+}
+
+application {
+    mainClass = 'dev.hodos.cli.Hodos'
+    applicationName = 'hodos'
+}
+
+tasks.named('jar') {
+    manifest { attributes 'Implementation-Version': project.version }
+}
+
+// picocli fills these fields after construction.
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone.option('NullAway:ExcludedFieldAnnotations',
+            'picocli.CommandLine.Parameters,picocli.CommandLine.Spec')
+}
+
+// The rule tests read every source set of every module, and which checks the build gave each.
+// The rule tests judge the tree, not a mutant of it.
+pitest {
+    excludedTestClasses = ['dev.hodos.rules.*']
+}
+
+// Read once this module is evaluated: Spotless sets its targets only then.
+afterEvaluate {
+    def modules = rootProject.subprojects
+    modules.findAll { it != project }.each { evaluationDependsOn(it.path) }
+    def checked = modules.collectMany { module ->
+        module.sourceSets.collect { set ->
+            def compile = module.tasks.named(set.compileJavaTaskName).get()
+            def checks = []
+            if (compile.options.compilerArgs.containsAll(['-Xlint:all,-processing', '-Werror'])) checks << 'werror'
+            if (compile.options.errorprone.enabled.get()) checks << 'errorprone'
+            if (compile.options.errorprone.checks.get()['NullAway'] == net.ltgt.gradle.errorprone.CheckSeverity.ERROR) checks << 'nullaway'
+            if (module.tasks.named('spotlessJava').get().target.files.containsAll(set.allJava.files)) checks << 'spotless'
+            if (module.tasks.names.contains(set.getTaskName('checkstyle', null))) checks << 'checkstyle'
+            if (module.tasks.names.contains(set.getTaskName('pmd', null))) checks << 'pmd'
+            "${module.name}/src/${set.name}/java=${checks.join(',')}".toString()
+        }
+    }
+    tasks.named('test') {
+        dependsOn modules.collectMany { module -> module.sourceSets.collect { "${module.path}:${it.classesTaskName}" } }
+        def classDirs = files(modules.collectMany { module -> module.sourceSets.collect { it.output.classesDirs } })
+        inputs.files(classDirs).withPropertyName('everyClass').withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property('checked', checked)
+        inputs.files(fileTree(rootDir) {
+            include 'gradle/**'
+            include 'build-logic/*.txt'
+            include '*/src/**/*.java'
+        }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
+        systemProperty 'hodos.checked', checked.join(';')
+        systemProperty 'hodos.root', '..'
+        systemProperty 'hodos.classes', modules.collectMany { module ->
+            module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }
+        }.join(';')
+    }
+}
+
+tasks.register('checkOwnLinks', JavaExec) {
+    group = 'verification'
+    description = 'Runs hodos check links over hodos itself.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    args 'check', 'links', rootDir.absolutePath
+    inputs.files(fileTree(rootDir) { include '**/*.md'; exclude '**/build/**' })
+        .withPropertyName('pages').withPathSensitivity(PathSensitivity.RELATIVE)
+    def marker = layout.buildDirectory.file('own-links/checked')
+    outputs.file(marker)
+    doLast { marker.get().asFile.text = 'ok\n' }
+}

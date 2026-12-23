@@ -1,0 +1,60 @@
+# spec-changes Specification
+
+## Purpose
+Holds how a behaviour change lands in these specs and what a task must name; read it before changing a spec.
+
+## Requirements
+
+### Requirement: A behaviour change carries its change
+A commit changing what hodos does SHALL carry `openspec/changes/archive/<date>-<task>/`, its delta already folded into the specs.
+The change SHALL be named after its backlog task, hold a `proposal.md` and validate strictly before it is archived.
+A change of the build, the docs or a refactoring owes none.
+#### Scenario: A new gate
+- **WHEN** the task `hodos-2` adds a gate
+- **THEN** its commit holds `openspec/changes/archive/<date>-hodos-2/` and the `check` spec carries the gate's requirement
+#### Scenario: A build change
+- **WHEN** a commit only bumps a dependency
+- **THEN** it holds no change
+
+### Requirement: The specs validate strictly
+`./gradlew gate` SHALL fail on a spec or an open change that `openspec validate --all --strict` refuses (`openspecValidate`).
+The CLI SHALL run with `OPENSPEC_TELEMETRY=0`.
+#### Scenario: A requirement without a scenario
+- **WHEN** a spec holds a requirement with no scenario
+- **THEN** the gate fails with what the CLI said
+
+### Requirement: One entry point leads to every part by links
+`AGENTS.md` SHALL link one index, `openspec/specs/README.md`, holding one row per capability: its link, then its Purpose character for character.
+Each level SHALL link the next: index, spec, requirement, then decision or symbol.
+`./gradlew gate` SHALL run `hodos check links` over hodos's own tree (`checkOwnLinks`).
+#### Scenario: A broken link in hodos's own docs
+- **WHEN** a tracked page of hodos links a file that does not exist
+- **THEN** the gate fails naming the page and the link
+#### Scenario: A capability is added
+- **WHEN** a spec is added
+- **THEN** the index gains its row in the same commit
+
+### Requirement: A built requirement names its code anchor
+A requirement whose behaviour is built SHALL name, in backticks, the class or task that enforces it.
+A requirement naming none is planned, and a backlog task names it.
+#### Scenario: A planned gate is built
+- **WHEN** a task builds a planned requirement
+- **THEN** its change modifies the requirement to name the enforcing class
+
+### Requirement: A task names the requirement it continues
+A backlog task SHALL hold `Why`, `What`, acceptance criteria as WHEN and THEN, and `Spec`.
+`Spec` SHALL be `openspec/specs/<capability>/spec.md#<Requirement title>` or a `docs/decisions/NNNN-<name>.md`.
+A task needing a new pattern, decision or term SHALL stop with a question to the owner before it is built.
+#### Scenario: A task naming only a capability
+- **WHEN** a task's `Spec` names a capability without a requirement
+- **THEN** it is not built until it names the requirement or the decision it continues
+
+### Requirement: A fixed bug names its case
+A fixed bug SHALL be written as one WHEN and THEN from what happened, then matched against the capability's scenarios.
+Its commit SHALL say `Case: existing <scenario>`, `Case: new <scenario>` or `Case: none`, and carry a regression test verified red.
+#### Scenario: A state the spec does not name
+- **WHEN** a defect lies in a state no scenario names
+- **THEN** the change adds the scenario before the code, and the commit says `Case: new`
+#### Scenario: A fix to the build
+- **WHEN** a defect lies in a Gradle file or the CI workflow
+- **THEN** the commit says `Case: none` and owes no scenario

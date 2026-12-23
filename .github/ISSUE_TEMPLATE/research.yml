@@ -1,0 +1,32 @@
+name: Research note
+description: A paper, a tool or a measurement that bears on hodos's design
+labels: [research]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The primary page - an arXiv id, a DOI, a repository, a specification.
+    validations:
+      required: true
+  - type: input
+    id: read
+    attributes:
+      label: Date read
+      placeholder: 2026-01-31
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding
+      description: What it shows, with its numbers, and whether you read it on the primary page or second-hand.
+    validations:
+      required: true
+  - type: textarea
+    id: bears
+    attributes:
+      label: What it bears on
+      description: The decision, research note or spec requirement it supports, contradicts or reopens.
+    validations:
+      required: true
