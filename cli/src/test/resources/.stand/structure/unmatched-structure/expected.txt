@@ -1,0 +1,1 @@
+openspec/specs/pages/spec.md:11: structure `Page | Root` is claimed by no node rule and no ignore rule [structure]

@@ -78,10 +78,14 @@ final class Manifest {
           Optional.empty(),
           Optional.empty());
     }
+    if (!entry.path("prefix").isString()) {
+      throw new ProfileException(
+          file + ": entry `" + entry + "` is neither a prefix nor a mapping with `prefix`");
+    }
     return new Prefix(
         namespace,
         folder(file),
-        entry.path("prefix").asString(),
+        entry.path("prefix").stringValue(),
         number(entry.path("from")),
         number(entry.path("to")),
         Optional.of(entry.path("file"))

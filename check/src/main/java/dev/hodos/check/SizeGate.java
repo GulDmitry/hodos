@@ -5,13 +5,17 @@ import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public final class SizeGate implements Gate {
@@ -47,10 +51,12 @@ public final class SizeGate implements Gate {
                         node.span().lastLine(),
                         "lines",
                         budgets.pageLines())));
+    Map<String, List<Span>> spans =
+        nodes.stream().map(Node::span).collect(Collectors.groupingBy(Span::file));
     Stream<Finding> parts =
         nodes.stream()
             .filter(node -> node.kind() != NodeKind.DOCUMENT)
-            .flatMap(node -> part(tree, node));
+            .flatMap(node -> part(tree, node, spans.getOrDefault(node.span().file(), List.of())));
     Stream<Finding> sentences =
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
@@ -63,13 +69,18 @@ public final class SizeGate implements Gate {
             .toList());
   }
 
-  private Stream<Finding> part(SpecTree tree, Node node) {
+  private Stream<Finding> part(SpecTree tree, Node node, List<Span> spans) {
+    Span span = node.span();
+    Set<Integer> nested =
+        spans.stream()
+            .filter(other -> other.firstLine() > span.firstLine())
+            .flatMap(other -> IntStream.rangeClosed(other.firstLine(), other.lastLine()).boxed())
+            .collect(Collectors.toSet());
+    List<String> lines = tree.text(span.file()).stream().flatMap(String::lines).toList();
     int characters =
-        tree.text(node.span().file()).stream()
-            .flatMap(String::lines)
-            .skip(node.span().firstLine() - 1L)
-            .limit(node.span().lastLine() - node.span().firstLine() + 1L)
-            .mapToInt(String::length)
+        IntStream.rangeClosed(span.firstLine(), Math.min(span.lastLine(), lines.size()))
+            .filter(line -> !nested.contains(line))
+            .map(line -> lines.get(line - 1).length())
             .sum();
     String subject =
         node.kind().name().toLowerCase(Locale.ROOT).replace('_', ' ')

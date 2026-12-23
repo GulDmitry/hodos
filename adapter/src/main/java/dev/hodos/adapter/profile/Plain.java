@@ -7,11 +7,11 @@ import dev.hodos.core.tree.Text;
 import java.util.List;
 import java.util.stream.Collectors;
 
-final class Plain {
+public final class Plain {
 
   private Plain() {}
 
-  static String text(List<Inline> inlines) {
+  public static String text(List<Inline> inlines) {
     return inlines.stream().map(Plain::text).collect(Collectors.joining()).strip();
   }
 

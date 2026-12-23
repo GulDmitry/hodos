@@ -4,17 +4,17 @@ import java.util.List;
 
 /**
  * A format described as data: the rules a profile file holds once it loaded. A pattern is its text;
- * every pattern compiled when the profile loaded.
+ * every pattern compiled when the profile loaded. A hook is the name of the Java code it needs.
  */
 public record Profile(
     String name,
-    int version,
     List<FileSelector> files,
     List<IgnoreRule> ignores,
     List<ScopeRule> scopes,
     List<Namespace> namespaces,
     List<NodeRule> nodes,
-    List<MentionRule> mentions) {
+    List<MentionRule> mentions,
+    List<String> hooks) {
 
   public Profile {
     files = List.copyOf(files);
@@ -23,5 +23,6 @@ public record Profile(
     namespaces = List.copyOf(namespaces);
     nodes = List.copyOf(nodes);
     mentions = List.copyOf(mentions);
+    hooks = List.copyOf(hooks);
   }
 }

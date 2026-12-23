@@ -117,20 +117,31 @@ class ProfileLoaderTest {
         .isEqualTo(
             new Profile(
                 "acme",
-                3,
                 List.of(
                     new FileSelector(
                         "part", "*/*.md", Optional.of("^<!--\\s*(?P<role>part)\\s*-->"))),
-                List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())),
+                List.of(
+                    new IgnoreRule(
+                        Optional.of("**/archive/**"),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty())),
                 List.of(
                     new ScopeRule(
-                        "corpus", Optional.empty(), Optional.empty(), true, Optional.empty()),
+                        "corpus",
+                        Optional.empty(),
+                        Optional.empty(),
+                        true,
+                        Optional.empty(),
+                        List.of()),
                     new ScopeRule(
                         "folder",
                         Optional.of("corpus"),
                         Optional.of("directory"),
                         true,
-                        Optional.empty())),
+                        Optional.empty(),
+                        List.of())),
                 List.of(new Namespace("decision", "folder", "corpus", Optional.empty())),
                 List.of(
                     new NodeRule(
@@ -154,7 +165,8 @@ class ProfileLoaderTest {
                                 List.of(),
                                 new TreeMap<>())))),
                 List.of(
-                    new MentionRule("\\b(?P<id>D\\d+)\\b", "decision", EdgeKind.MENTIONS, false))));
+                    new MentionRule("\\b(?P<id>D\\d+)\\b", "decision", EdgeKind.MENTIONS, false)),
+                List.of()));
   }
 
   @Test
@@ -245,7 +257,7 @@ class ProfileLoaderTest {
   void theExampleProfileOfTheDesignLoads() throws URISyntaxException {
     Path file =
         Path.of(
-            Objects.requireNonNull(getClass().getResource("/profiles/example-custom/profile.yml"))
+            Objects.requireNonNull(getClass().getResource("/examples/example-custom/profile.yml"))
                 .toURI());
 
     Profile profile = new ProfileLoader().load(file);

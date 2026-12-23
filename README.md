@@ -29,13 +29,13 @@ cli/build/install/hodos/bin/hodos --help
 
 ### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
 
-Reads every Markdown file under the directory but what the repository's `.gitignore` files leave out, and runs every
-gate, or the one named:
+Reads every Markdown and YAML file under the directory but what the repository's `.gitignore` files leave out, through
+the profile `hodos.yml` names, and runs every gate, or the one named:
 
 | gate | reports |
 |------|---------|
 | `links` | a relative link or anchor that reaches nothing |
-| `structure` | an id declared twice, a structure the profile claims with no rule |
+| `structure` | an id declared twice, a heading or table no rule of the profile claims |
 | `reachable` | a document no chain of links from a root reaches |
 | `size` | a page, a node or a sentence past its budget |
 | `lines` | prose citing a line number, which the next edit moves |
@@ -56,6 +56,23 @@ standard error.
 | 0 | no finding |
 | 1 | at least one finding, one per line |
 | 2 | the command could not run: a wrong argument, no such directory, a broken `hodos.yml`, a leak terms file git would track |
+
+### `hodos profile test <name> [<directory>] [--coverage]`
+
+Builds each folder under the profile's `fixtures/` and compares its graph with the folder's `expected.graph.yml`. A
+profile is found in `profiles/<name>/` beside `hodos.yml`, else among the built-in ones.
+
+```text
+$ hodos profile test acme . --coverage
+rows: missing node `rules.md#R12`
+rule `/mentions/1` is fired by no fixture
+```
+
+Exit 0 when every fixture equals its expected graph, 1 naming each missing or extra node, edge and diagnostic, 2 when the
+profile cannot load. `--coverage` lists each rule no fixture fires, by its JSON Pointer into the profile.
+
+The built-in profile `openspec`, the default, reads each spec's capability with its Purpose, its requirements and their
+scenarios with the WHEN and THEN clauses, and each change with the requirements its deltas name.
 
 ## Configuration
 

@@ -1,8 +1,8 @@
 package dev.hodos.adapter.filesystem;
 
 import dev.hodos.adapter.markdown.DocumentTreeBuilder;
-import dev.hodos.adapter.markdown.MarkdownReader;
-import dev.hodos.core.graph.Fragment;
+import dev.hodos.adapter.profile.ProfileReader;
+import dev.hodos.adapter.profile.Reading;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.graph.NodeKind;
@@ -20,15 +20,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 public final class DirectoryTree implements SpecTree {
 
+  private final List<String> read = List.of(".md", ".yml", ".yaml");
+
   private final Path root;
-  private final MarkdownReader reader;
+  private final ProfileReader reader;
   private final GitIgnore ignore;
   private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
 
-  public DirectoryTree(Path root, MarkdownReader reader) {
+  public DirectoryTree(Path root, ProfileReader reader) {
     this.root = root;
     this.reader = reader;
     this.ignore = new GitIgnore(root);
@@ -36,9 +40,12 @@ public final class DirectoryTree implements SpecTree {
 
   @Override
   public Graph graph() {
-    GraphBuilder graph = new GraphBuilder();
-    pages().stream().map(root::relativize).sorted().map(this::read).forEach(graph::add);
-    return graph.build();
+    SortedMap<String, String> files = new TreeMap<>();
+    pages().stream()
+        .map(root::relativize)
+        .forEach(file -> files.put(file.toString().replace('\\', '/'), read(file)));
+    Reading reading = reader.read(files);
+    return new GraphBuilder().add(reading.pages()).add(reading.facts()).build();
   }
 
   @Override
@@ -90,7 +97,7 @@ public final class DirectoryTree implements SpecTree {
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-              if (file.toString().endsWith(".md")
+              if (read.stream().anyMatch(file.toString()::endsWith)
                   && Files.isRegularFile(file)
                   && isRead(file, false)) {
                 pages.add(file);
@@ -108,10 +115,9 @@ public final class DirectoryTree implements SpecTree {
     return !path.getFileName().toString().startsWith(".") && !ignore.ignores(path, directory);
   }
 
-  private Fragment read(Path relative) {
+  private String read(Path relative) {
     try {
-      return reader.read(
-          relative.toString().replace('\\', '/'), Files.readString(root.resolve(relative)));
+      return Files.readString(root.resolve(relative));
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + relative, e);
     }

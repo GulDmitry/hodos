@@ -20,12 +20,12 @@ class FileSelectorsTest {
     Profile profile =
         new Profile(
             "acme",
-            1,
             List.of(
                 new FileSelector(
                     "part",
                     "*/*.md",
                     Optional.of("^<!--\\s*(?P<kind>part)\\s*\\|\\s*owner=(?P<owner>\\w+)"))),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),
@@ -47,8 +47,8 @@ class FileSelectorsTest {
     Profile profile =
         new Profile(
             "acme",
-            1,
             List.of(new FileSelector("part", "*/*.md", Optional.of("^<!--\\s*part"))),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),
@@ -67,9 +67,15 @@ class FileSelectorsTest {
     Profile profile =
         new Profile(
             "acme",
-            1,
             List.of(new FileSelector("part", "**.md", Optional.empty())),
-            List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())),
+            List.of(
+                new IgnoreRule(
+                    Optional.of("**/archive/**"),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty())),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),
@@ -86,13 +92,23 @@ class FileSelectorsTest {
     Profile profile =
         new Profile(
             "acme",
-            1,
             List.of(
                 new FileSelector("delta", "*/deltas/*.md", Optional.empty()),
                 new FileSelector("page", "**.md", Optional.empty())),
             List.of(
-                new IgnoreRule(Optional.of("**/archive/**"), Optional.empty()),
-                new IgnoreRule(Optional.empty(), Optional.of("fenced"))),
+                new IgnoreRule(
+                    Optional.of("**/archive/**"),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty()),
+                new IgnoreRule(
+                    Optional.empty(),
+                    Optional.of("fenced"),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty())),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),

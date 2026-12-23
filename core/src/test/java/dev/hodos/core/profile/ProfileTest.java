@@ -25,7 +25,14 @@ class ProfileTest {
             "Supersedes", columns, Optional.of(EdgeKind.SUPERSEDES), targets, new TreeMap<>());
     List<FieldRule> fields = new ArrayList<>(List.of(field));
     List<IgnoreRule> ignores =
-        new ArrayList<>(List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())));
+        new ArrayList<>(
+            List.of(
+                new IgnoreRule(
+                    Optional.of("**/archive/**"),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty())));
     List<NodeRule> nodes =
         new ArrayList<>(
             List.of(
@@ -39,7 +46,7 @@ class ProfileTest {
                     fields)));
     final NodeRule node = nodes.getFirst();
     final Profile profile =
-        new Profile("acme", 1, List.of(), ignores, List.of(), List.of(), nodes, List.of());
+        new Profile("acme", List.of(), ignores, List.of(), List.of(), nodes, List.of(), List.of());
 
     columns.clear();
     levels.clear();

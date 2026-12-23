@@ -21,6 +21,8 @@ class ProfileLintTest {
           {files: [{id: part, glob: '*.md'}], nodes: [{kind: section, in: part, select: heading, pattern: '(a)\\1'}]} | /nodes/0/pattern
           {files: [{id: part, glob: '*.md'}], nodes: [{kind: requirement, in: part, select: table-row, id: {column: 1, pattern: '(a)\\1'}}]} | /nodes/0/id/pattern
           {files: [{id: part, glob: '*.md'}], nodes: [{kind: decision, in: part, select: field-table, id: {heading-pattern: '(a)\\1'}}]} | /nodes/0/id/heading-pattern
+          {ignore: [{heading: '(a)\\1'}]} | /ignore/0/heading
+          {ignore: [{table: '(a)\\1'}]} | /ignore/0/table
           """)
   void aPatternOfEveryPlaceIsCompiled(String profile, String place) {
     assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
@@ -163,6 +165,7 @@ class ProfileLintTest {
           """
           {files: [{id: part, glob: '*.md'}], nodes: [{kind: section, in: parts, select: heading}]} | `parts` | /nodes/0/in
           {files: [{id: delta, glob: '*.md'}], scopes: {delta: {from: file(deltas)}}} | `deltas` | /scopes/delta/from
+          {files: [{id: part, glob: '*.md'}], ignore: [{table: '^Owner$', in: parts}]} | `parts` | /ignore/0/in
           """)
   void nodeRuleNamingUndeclaredFileIdFailsLoadingNamingIt(
       String profile, String file, String place) {

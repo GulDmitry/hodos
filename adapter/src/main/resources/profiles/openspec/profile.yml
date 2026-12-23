@@ -1,0 +1,23 @@
+profile: openspec
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: change-delta, glob: "**/changes/**/specs/*/spec.md" }
+  - { id: change, glob: "**/changes/**/proposal.md" }
+  - { id: spec, glob: "**/specs/*/spec.md" }
+ignore:
+  - { heading: '^(Purpose|Requirements)$', in: spec }
+  - { heading: '.*', in: change }
+  - { heading: '.*', in: change-delta }
+scopes:
+  corpus: {}
+  capability: { parent: corpus, from: directory, under: [openspec/specs/, specs/] }
+namespaces:
+  capability: { declared-in: capability, reach: corpus }
+  requirement: { declared-in: capability, reach: corpus }
+nodes:
+  - { kind: capability, in: spec, select: heading, levels: [1], pattern: '^(?P<id>\S+) Specification$', namespace: capability }
+  - { kind: requirement, in: spec, select: heading, levels: [3], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
+  - { kind: scenario, in: spec, select: heading, levels: [4], pattern: '^Scenario:\s*(?P<title>.+)$' }
+  - { kind: change, in: change, select: heading, levels: [1] }
+hooks: [capability-purpose, scenario-clauses, change-deltas]

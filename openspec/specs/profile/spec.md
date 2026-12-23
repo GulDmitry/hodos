@@ -9,10 +9,13 @@ Holds the configuration naming a profile, how a specification format is describe
 A format SHALL be a YAML profile naming its `schema`, its own `version`, files, node rules, scopes, namespaces and mentions
 ([0008](/docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)).
 The profile SHALL be named by the key `profile`, `openspec` the default (`Profiles`), and SHALL NOT be guessed from a folder or
-a file name.
+a file name. A name SHALL find `profiles/<name>/profile.yml` beside `hodos.yml` first, then the built-in profile of that name.
 #### Scenario: A profile hodos does not have
 - **WHEN** the configuration names the profile `acme` and no built-in or file of that name exists
 - **THEN** the run exits 2 naming `acme` and the profiles it has
+#### Scenario: A profile beside the configuration
+- **WHEN** the tree holds `profiles/acme/profile.yml` and the configuration names `acme`
+- **THEN** the tree is read through that profile, and `acme` is listed among the profiles hodos has
 
 ### Requirement: The configuration is one file at the root of the tree
 `hodos.yml` at the root of the tree a run reads SHALL be its one configuration (`ConfigurationReader`); no parent directory
@@ -103,7 +106,6 @@ A profile SHALL declare its scopes: the corpus, a folder, a file or a file of on
 Each scope SHALL have one parent and SHALL be private when it does not export.
 Per namespace, it SHALL declare the scope an id is declared in and the scope it reaches (`Scopes`).
 A namespaced node's canonical id SHALL be `<declared-in scope>#<namespace>:<id>` (`NodeRules`).
-A folder scope SHALL be the file's first folder under the tree root, as OpenSpec's `specs/<capability>/` (`ScopeIds`).
 #### Scenario: A nested file is in its capability folder
 - **WHEN** the namespace `local` is declared in a file scope whose parent is `folder`
 - **THEN** an id of `billing/deltas/refund.md` reaches `billing`
@@ -172,34 +174,69 @@ resolution.
 - **THEN** three edges are built, each with the span of its id
 
 ### Requirement: What a profile cannot express is a named hook
-A profile SHALL list each Java hook it needs by name; a listed hook that is not installed SHALL fail loading, naming it.
+A profile SHALL list each Java hook it needs by name under `hooks`; a hook SHALL be found by `ServiceLoader` (`InstalledHooks`),
+and a listed hook that is not installed SHALL fail loading, naming it.
+A hook (`Hook`) SHALL be given a file, its role and the nodes its rules built, and SHALL return the file's nodes and the edges it
+adds (`FileNodes`).
 A profile SHALL hold no conditional, variable or loop, and a built-in profile SHALL list three hooks at most.
 #### Scenario: A hook that is not installed
 - **WHEN** a profile lists the hook `delta-headers` and no such hook is installed
 - **THEN** loading fails naming `delta-headers`
+#### Scenario: A hook replacing nodes
+- **WHEN** a hook returns no node for a file whose heading rule built one
+- **THEN** the graph holds no node of that file, and the hook's kinds are kinds of the tree
+#### Scenario: The built-in profile's hooks
+- **WHEN** the profile `openspec` is loaded
+- **THEN** it lists three hooks at most
 
 ### Requirement: OpenSpec is a built-in profile
-The profile `openspec` SHALL build one capability per spec with its Purpose, one requirement per `### Requirement:` heading, one
-scenario per `#### Scenario:` with its WHEN and THEN clauses, and one change per archived change with the requirements it touched.
+The profile `openspec` SHALL build one capability per spec with the text under its `## Purpose` (`CapabilityPurpose`) and
+one requirement per `### Requirement:` heading. It SHALL build one scenario per `#### Scenario:` with its WHEN and THEN clauses
+(`ScenarioClauses`), and one change per change folder pointing at each requirement its deltas name (`ChangeDeltas`).
+An `AND` line SHALL join the clause before it on a new line.
 #### Scenario: A spec with two requirements
 - **WHEN** `specs/check/spec.md` holds two requirements with three scenarios between them
 - **THEN** the graph holds the capability `check`, two requirements and three scenarios, each with its heading path
+#### Scenario: A scenario's clauses
+- **WHEN** a scenario holds a WHEN, an AND and a THEN line
+- **THEN** its field `when` holds the first two clauses and its field `then` the last
+#### Scenario: An archived change
+- **WHEN** an archived change modified one requirement and added another
+- **THEN** one change node points at both
+#### Scenario: A Purpose heading below level two
+- **WHEN** a spec has no `## Purpose` and a requirement holds `#### Purpose`
+- **THEN** its capability has no field `purpose`
 
 ### Requirement: A structure no rule claims is reported
-A table or a heading of a selected file that no node rule and no ignore rule claims SHALL be one `unmatched-structure` finding.
+A heading or a table of a file with a role, in a list item or not, that no node rule and no ignore rule claims SHALL be
+one `unmatched-structure` diagnostic on its first line (`Unmatched`).
+It SHALL name the heading's text or the header's cells joined by ` | `.
+A rule SHALL claim the heading its node starts at; a table-row or field-table rule SHALL claim the table its node ends in.
 #### Scenario: A table in a new shape
 - **WHEN** a part gains a table whose header matches no rule
 - **THEN** one `unmatched-structure` finding names the file and the table's line
+#### Scenario: A heading and a table inside a list item
+- **WHEN** a list item holds the heading `Owners` and a table no rule claims
+- **THEN** one `unmatched-structure` finding names each
+#### Scenario: OpenSpec's own shape
+- **WHEN** hodos's own specs and changes are read through the profile `openspec`
+- **THEN** no `unmatched-structure` finding exists
 
 ### Requirement: A profile is tested against fixtures
-`hodos profile test` SHALL build each fixture beside the profile and compare its graph with the fixture's `expected.graph.yml`.
-It SHALL exit 1 naming each node or edge that differs; `--coverage` SHALL list every rule no fixture fires.
+`hodos profile test` SHALL build each folder under the profile's `fixtures/` and compare its graph with the fixture's
+`expected.graph.yml` (`Fixtures`, `GraphYaml`, `ProfileTestCommand`). It SHALL exit 1 naming each node, edge or diagnostic that
+is missing, extra or changed, and exit 0 printing nothing when every fixture equals its expected graph.
+An entry of one id whose fields changed SHALL be named once, as changed.
+`--coverage` SHALL list every rule no fixture fires.
 #### Scenario: A rule that stopped matching
 - **WHEN** a fixture expects the node `R12` and the profile no longer builds it
 - **THEN** the exit code is 1 and the output names `R12` as missing
+#### Scenario: A node whose title changed
+- **WHEN** a fixture expects `R2` titled `Paid twice` and the profile builds `R2` titled `Paid once`
+- **THEN** the output names `R2` once, as changed
 #### Scenario: A rule no fixture fires
-- **WHEN** `--coverage` is given and no fixture fires the mention rule `ranges`
-- **THEN** the output lists `ranges`
+- **WHEN** `--coverage` is given and no fixture fires the mention rule `/mentions/1`
+- **THEN** the output lists `/mentions/1`
 
 ### Requirement: A profile is drafted from a tree and nothing is written
 `hodos profile suggest` SHALL count id shapes, table headers, heading numbering and first-line headers of a tree and print a draft
@@ -212,10 +249,93 @@ profile with the hit count of each rule. It SHALL write no file.
 Loading SHALL fail, naming the scope or file id and its place (`ScopeLint`), on:
 - a scope a rule names and none declares;
 - a `reach` that holds no `declared-in`, a scope that is its own ancestor, or one with a parent and no `from`;
-- a `from` that is no directory, file or file of one role, or a source file id none declares.
+- a `from` that is no directory, file or file of one role, or a source file id none declares;
+- a namespace a node rule names whose `declared-in` or `reach` is outside the scope chain of the rule's role (`NamespaceChains`).
 #### Scenario: A scope nothing declares
 - **WHEN** a namespace is `declared-in: folde` and the profile declares only `corpus` and `folder`
 - **THEN** loading fails naming `folde`
 #### Scenario: A reach below its declaration
 - **WHEN** a namespace is declared in `corpus` and reaches `folder`
 - **THEN** loading fails naming `folder`
+#### Scenario: A namespace outside the chain of its role
+- **WHEN** a rule of the role `part` names the namespace `task`, declared in a scope of change files only
+- **THEN** loading fails naming `task` and `part`
+
+### Requirement: A manifest entry is a prefix or a mapping with one
+A manifest entry SHALL be a prefix or a mapping holding `prefix`; any other entry SHALL fail reading, naming it (`Manifest`).
+#### Scenario: An entry of another shape
+- **WHEN** a manifest entry is the mapping `{from: 1}`
+- **THEN** reading fails naming that entry
+
+### Requirement: A rule is named by its JSON Pointer
+A rule SHALL be named by its JSON Pointer into the profile: `/nodes/<i>`, `/nodes/<i>/fields/<name>`, `/mentions/<i>`
+(`RuleCoverage`). A node rule SHALL fire when it built a node, a field rule when an edge of its kind left a node of its rule,
+a mention rule when an edge's text matches its pattern.
+#### Scenario: A field no fixture uses
+- **WHEN** a decision rule declares the fields `Supersedes` and `Amends` and a fixture fills only `Supersedes`
+- **THEN** `/nodes/0/fields/Amends` is the one field rule that did not fire
+#### Scenario: Two rules of one kind and field
+- **WHEN** two decision rules each declare `Supersedes` and only a node of the second fills it
+- **THEN** `/nodes/1/fields/Supersedes` fires and `/nodes/0/fields/Supersedes` does not
+
+### Requirement: A profile reads a tree in one pass of stages
+A tree SHALL be read through its profile in this order (`ProfileReader`): file roles, manifests, scope chains, node rules,
+hooks, declarations, one scope graph of every file, mentions, field tables, range owners (`TreeNodes`, `FileNodes`, `Links`).
+The page facts of every `.md` file SHALL be kept apart from the profile's facts.
+A mention on a row a field table reads SHALL give no `mentions` edge: the field's edge stands for it (`FieldRows`).
+#### Scenario: A field naming a decision
+- **WHEN** decision `D7` holds the field `Supersedes` with `D3`
+- **THEN** the graph holds one `supersedes` edge from `D7` to `D3` and no `mentions` edge for that row
+#### Scenario: A qualified mention across folders
+- **WHEN** a page of `shipping` mentions `Ledger R1` and the manifest of `billing` gives it the alias `Ledger`
+- **THEN** the mention binds to `billing`'s requirement `R1`
+
+### Requirement: A heading's node carries its heading path
+A node a heading rule builds SHALL carry the field `path`: the heading texts from the top down to its own, joined by ` > `
+(`HeadingSelect`).
+#### Scenario: A heading path
+- **WHEN** `### 2.1 Refunds` stands under `## 2. Orders` under `# 1 Billing`
+- **THEN** its node's path is `1 Billing > 2. Orders > 2.1 Refunds`
+
+### Requirement: A folder scope is the first folder below its prefix
+A `from: directory` scope SHALL be the first folder below the first of its `under` prefixes the file's path starts with, else
+the file's first folder under the tree root (`ScopeIds`).
+#### Scenario: A capability folder below a prefix
+- **WHEN** a folder scope holds `under: [openspec/specs/]` and a file is `openspec/specs/check/spec.md`
+- **THEN** the file is in the scope `check`
+
+### Requirement: OpenSpec ids follow the capability folder
+A capability's id SHALL be `<capability>#capability:<capability>`, a requirement's `<capability>#requirement:<title slug>`,
+a scenario's `<requirement id>/<title slug>` and a change's `<folder above>#change:<change folder>` (`OpenSpecProfile`).
+#### Scenario: A scenario's id
+- **WHEN** the capability `check` holds the requirement `A link reaches a file` with the scenario `A broken link`
+- **THEN** the scenario's id is `check#requirement:a-link-reaches-a-file/a-broken-link`
+
+### Requirement: A hook's edge joins two nodes
+An edge a hook returns whose `from` or `to` is no node of the tree SHALL be unresolved and SHALL give one
+`dangling-reference` naming its reference (`TreeNodes`).
+#### Scenario: A delta naming no requirement
+- **WHEN** a change's delta modifies `A route is gone` and no spec holds that requirement
+- **THEN** its edge is unresolved and one `dangling-reference` names `Requirement: A route is gone`
+#### Scenario: A change folder without a proposal
+- **WHEN** a change folder holds a delta and no `proposal.md`
+- **THEN** each edge of the delta is unresolved and gives one `dangling-reference`
+
+### Requirement: A profile test without its fixtures is a usage error
+`hodos profile test` SHALL exit 2 naming the missing path when the profile has no `fixtures/` folder or a fixture has no
+`expected.graph.yml` (`Fixtures`).
+#### Scenario: A fixture without its expected graph
+- **WHEN** the fixture `rows` holds no `expected.graph.yml`
+- **THEN** the exit code is 2 and the error names `fixtures/rows/expected.graph.yml`
+
+### Requirement: An ignore rule claims a heading or a table
+An ignore rule SHALL claim each heading its `heading` pattern matches, and each table whose header cells, joined by ` | `,
+its `table` pattern matches, of the role its `in` names or of every role (`Unmatched`).
+Its `in` SHALL name a declared file id and its pattern SHALL compile, else loading fails naming it (`IgnoreLint`).
+The profile `openspec` SHALL ignore `Purpose` and `Requirements` in a spec and every heading its rules leave in a change.
+#### Scenario: An ignored table header
+- **WHEN** an ignore rule holds `table: '^Owner \| Team$'` and a part gains that table
+- **THEN** nothing is reported
+#### Scenario: An ignore rule of an undeclared role
+- **WHEN** an ignore rule holds `in: parts` and the profile declares only the file id `part`
+- **THEN** loading fails naming `parts`

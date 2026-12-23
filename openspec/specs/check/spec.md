@@ -12,8 +12,9 @@ A gate SHALL NOT call a model, the network or the clock.
 - **WHEN** a gate runs twice over an unchanged tree
 - **THEN** both runs give the same findings in the same order
 
-### Requirement: The tree is every Markdown file under one directory
-`hodos check` SHALL read every `.md` file under the directory it is given, the working directory when none is given (`DirectoryTree`).
+### Requirement: The tree is every Markdown and YAML file under one directory
+`hodos check` SHALL read every `.md`, `.yml` and `.yaml` file under the directory it is given, the working directory when none is
+given (`DirectoryTree`); a `.md` file is a document, a YAML file only what the profile reads from it.
 A file or directory whose name starts with a dot SHALL NOT be read, nor one the repository's gitignore leaves out.
 A document SHALL be named by its path from that directory, with `/` between its parts.
 #### Scenario: A page in a subdirectory
@@ -143,7 +144,8 @@ Each notice SHALL be printed once on standard error (`CheckRun`).
 ### Requirement: Every document is reachable from a root
 `hodos check reachable` SHALL report every document no chain of links or mentions from a root document reaches (`ReachableGate`).
 It SHALL report each requirement of such a document; a link to a folder SHALL reach its `README.md`.
-The roots SHALL be the key `roots`, `README.md` by default; an `exempt` entry SHALL name its path glob and its reason (`Exemptions`).
+The roots SHALL be the key `roots`, `README.md` by default; an `exempt` entry SHALL name its path glob, its reason and only
+gates hodos has (`Exemptions`, `ConfigurationReader`).
 #### Scenario: An orphan document
 - **WHEN** `docs/notes.md` is linked from no document reachable from the root `AGENTS.md`
 - **THEN** the finding names `docs/notes.md`
@@ -156,6 +158,9 @@ The roots SHALL be the key `roots`, `README.md` by default; an `exempt` entry SH
 #### Scenario: An exemption without a reason
 - **WHEN** an `exempt` entry names a path and no reason
 - **THEN** the run exits 2 naming the path and `hodos.yml`
+#### Scenario: An exemption naming an unknown gate
+- **WHEN** an `exempt` entry names the gate `reachble`
+- **THEN** the run exits 2 naming `reachble` and `hodos.yml`
 
 ### Requirement: The index lists every capability once
 `hodos check index` SHALL report a capability the spec index does not list, one it lists twice, and a row naming no capability.
@@ -181,12 +186,16 @@ The shape SHALL be read from the graph the profile built, so another format brin
 `hodos check size` SHALL report a page over its line budget, a node over its character budget and a sentence over its word budget (`SizeGate`).
 The budgets SHALL be the keys `page-lines`, 500 by default, `node-chars`, 1200, and `sentence-words`, 40; a finding SHALL name
 the measured value and the budget. A sentence SHALL be read from prose outside code blocks.
+A node's characters SHALL be those of its own lines: a line of a node nested in it counts for the nested node alone.
 #### Scenario: A page past its budget
 - **WHEN** the page budget is 200 lines and a spec holds 231
 - **THEN** the finding names the spec, 231 and 200
 #### Scenario: A table row past the node budget
 - **WHEN** the node budget is 1200 characters and a requirement row holds 3400
 - **THEN** the finding names the requirement, 3400 and 1200
+#### Scenario: A requirement holding long scenarios
+- **WHEN** a requirement's own lines hold 400 characters and its scenarios 2000
+- **THEN** nothing is reported for the requirement
 #### Scenario: A long sentence in a fenced block
 - **WHEN** a sentence past the word budget stands inside a fenced block
 - **THEN** nothing is reported
@@ -204,7 +213,7 @@ Which backticked words are symbols, and where they are looked up, SHALL be decid
 ### Requirement: A frozen violation is not reported again
 `hodos check` SHALL leave out every finding the baseline file `hodos-baseline.json` holds and SHALL report every other (`Baseline`).
 A finding SHALL be matched by its gate, path and message, never its line; `--freeze` SHALL write the baseline, sorted (`BaselineFile`).
-A baseline entry of a gate that ran and no finding matches SHALL be reported as stale.
+A baseline entry of a gate that ran and no finding matches SHALL be reported as stale, on the first line of its entry's path.
 #### Scenario: A stored violation recurs
 - **WHEN** the baseline holds a broken link and the tree still holds it, three lines lower
 - **THEN** nothing is reported and the exit code is 0

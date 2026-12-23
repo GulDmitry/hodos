@@ -9,3 +9,6 @@ exempt:
   - path: openspec/changes/archive/**
     gates: [reachable, size, lines]
     reason: an archived change is the record of a past delta, never edited
+  - path: adapter/src/main/resources/profiles/**
+    gates: [reachable, structure]
+    reason: a fixture is a tree a profile test reads, linked from no root, planting the defects its graph expects

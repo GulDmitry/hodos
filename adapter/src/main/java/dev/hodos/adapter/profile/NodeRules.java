@@ -9,6 +9,7 @@ import dev.hodos.core.profile.ProfileException;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 final class NodeRules {
@@ -16,30 +17,52 @@ final class NodeRules {
   private final List<NodeRule> rules;
   private final boolean fencedIgnored;
   private final Scopes scopes;
+  private final Unmatched unmatched;
+  private final RuleCoverage coverage;
 
   NodeRules(Profile profile) {
     rules = profile.nodes();
     scopes = new Scopes(profile);
+    unmatched = new Unmatched(profile);
+    coverage = new RuleCoverage(profile);
     fencedIgnored =
         profile.ignores().stream()
             .anyMatch(ignore -> ignore.block().filter("fenced"::equals).isPresent());
   }
 
+  Ruled ruled(DocumentTree tree, FileRole role) {
+    List<Built> built = built(tree, role);
+    return new Ruled(
+        built,
+        unmatched.diagnostics(tree, role.id(), built),
+        built.stream().map(each -> coverage.node(each.rule())).collect(Collectors.toSet()));
+  }
+
   List<Node> nodes(DocumentTree tree, FileRole role) {
-    return built(tree, role).map(Built::node).toList();
+    return built(tree, role).stream().map(Built::node).toList();
   }
 
   List<Declaration> declarations(DocumentTree tree, FileRole role) {
-    return built(tree, role)
-        .flatMap(built ->
-            built.rule().namespace().stream()
+    List<Built> built = built(tree, role);
+    return declarations(tree, role, built, built.stream().map(Built::node).toList());
+  }
+
+  List<Declaration> declarations(
+      DocumentTree tree, FileRole role, List<Built> built, List<Node> nodes) {
+    return nodes.stream()
+        .flatMap(node ->
+            built.stream()
+                .filter(each -> each.node().span().equals(node.span()))
+                .filter(each -> each.node().kind() == node.kind())
+                .limit(1)
+                .flatMap(each -> each.rule().namespace().stream())
                 .map(namespace ->
                     new Declaration(
-                        built.node(), namespace, scopes.reach(namespace, tree.file(), role.id()))))
+                        node, namespace, scopes.reach(namespace, tree.file(), role.id()))))
         .toList();
   }
 
-  private Stream<Built> built(DocumentTree tree, FileRole role) {
+  List<Built> built(DocumentTree tree, FileRole role) {
     List<Placed> placed = Placed.of(tree);
     return rules.stream()
         .filter(rule -> rule.in().equals(role.id()))
@@ -51,7 +74,8 @@ final class NodeRules {
           return select(rule.select().kind())
               .nodes(rule, placed)
               .map(node -> new Built(rule, scoped(node, rule.namespace(), scope)));
-        });
+        })
+        .toList();
   }
 
   private static Node scoped(Node node, Optional<String> namespace, String scope) {
@@ -78,6 +102,4 @@ final class NodeRules {
           throw new ProfileException("select `" + kind + "` is not one hodos has");
     };
   }
-
-  private record Built(NodeRule rule, Node node) {}
 }

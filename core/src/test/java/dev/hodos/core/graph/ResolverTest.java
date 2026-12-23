@@ -153,6 +153,40 @@ class ResolverTest {
   }
 
   @Test
+  void qualifiedReferenceOutsideTheNamespacesReachIsDangling() {
+    ScopeGraph scopes =
+        new ScopeGraph(
+            List.of(
+                new Scope("", Optional.empty(), true, ""),
+                new Scope("shipping", Optional.of(""), true, "Shipping"),
+                new Scope("billing", Optional.of(""), true, "Billing")),
+            List.of(
+                new Declaration(
+                    new Node(
+                        CanonicalId.namespaced("shipping", "term", "parcel"),
+                        NodeKind.TERM,
+                        "spec",
+                        new Span("shipping/glossary.md", 2, 2)),
+                    "term",
+                    "shipping")));
+
+    assertThat(
+            new Resolver(scopes)
+                .resolve(
+                    new Reference(
+                        new CanonicalId("billing/03-rules.md"),
+                        EdgeKind.MENTIONS,
+                        "term",
+                        "billing",
+                        Optional.of("Shipping"),
+                        "parcel",
+                        new Span("billing/03-rules.md", 6, 6),
+                        "Shipping parcel"))
+                .bound())
+        .isEmpty();
+  }
+
+  @Test
   void twoDeclarationsAtOneDistanceGiveOneAmbiguousReferenceListingBoth() {
     Resolver resolver =
         new Resolver(

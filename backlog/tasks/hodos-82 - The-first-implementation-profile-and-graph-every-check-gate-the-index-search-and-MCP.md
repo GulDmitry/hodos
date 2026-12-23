@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T17:37:00Z'
+updated_date: '2026-12-23T20:11:00Z'
 labels:
   - profile
 dependencies:
@@ -213,4 +213,11 @@ Review, rejected: (5) the Resolver and MentionScan anchors cover built clauses b
 Done: Stream 2 (HODOS-10..14), commit 4f0527e on worktree-agent-aef144ed292704aa8, rebased on release 37604a4; ./gradlew gate --rerun-tasks exit 0.
 
 Decided (chosen unasked, orchestrator): the OpenSpec profile roots its tree at openspec/specs/, so a folder scope is the capability folder there (Stream 3); a qualified mention respects its namespace's reach, as an unqualified one does (Stream 3).
+
+Decided (stream 3, chosen unasked): requirement id <capability>#requirement:<title slug> (the namespaced canonical id supersedes <capability>#<title-slug>); a scenario is <requirement id>/<scenario slug>, its titles repeat in one spec; a change is <archive folder>#change:<change folder>. A scope rule gains `under` (path prefixes): OpenSpec under [openspec/specs/, specs/], so a folder scope is the capability folder. Three hooks, not two: capability-purpose, scenario-clauses, change-deltas (the Purpose needs its own). A heading node carries the field `path`. Ignore rules gain heading, table and `in`. Fixture rules are named by JSON Pointer (/mentions/1), so the spec scenario names `/mentions/1`, not `ranges`; --coverage leaves the exit unchanged. A fixture diff names missing, extra and changed entries; a missing fixtures/ or expected.graph.yml exits 2. A hook edge whose end is no node is resolved false with one dangling-reference. SizeGate counts a node its own lines, a nested node's lines only for it (budget unchanged): nine own requirements passed 1200 characters with their scenarios inside. CollaboratorsTest also counts instance fields of a code-base class. Profile keeps hooks and drops `version` (read by nothing; Checkstyle caps 8 components). Example test profile moved to test resources examples/ so it does not shadow /profiles. hodos.yml exempts the built-in profile fixtures from reachable and structure, each with its reason. The stale baseline finding already reported line 1 (BaselineTest); the spec now says so.
+Review (fresh agent over the staged diff), fixed: hook edges unresolved checked; fixture errors exit 2; changed entries reported once; DirectoryTree YAML case and requirement retitled; ProfileReader and FileNodes split to three collaborators; field-rule coverage per node rule; hooks test loads the profile; Purpose only at level 2; Unmatched reads list items.
+Review, open: adapter/profile holds about 70 files, a subpackage split is unplanned; `under` is unlinted on a scope that is no directory; RENAMED delta FROM/TO items are not read.
+Done: Stream 3 (HODOS-15, 16, 17)
+
+Decided (chosen unasked, orchestrator, Stream 3 questions): size measures a node's own lines, its children being measured as nodes of their own; Profile.version stays dropped, nothing reads it; adapter/profile (~70 files) splits into subpackages by concern as Stream 6's first step (style: a directory past about ten files); RENAMED delta items are read as a rename of the requirement's id, built in Stream 6.
 <!-- SECTION:NOTES:END -->

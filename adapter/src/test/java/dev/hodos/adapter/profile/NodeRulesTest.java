@@ -174,19 +174,20 @@ class NodeRulesTest {
                 NodeKind.SECTION,
                 "spec",
                 new Span("billing/02-orders.md", 3, 9),
-                new TreeMap<>(Map.of("title", "Orders"))),
+                new TreeMap<>(Map.of("path", "1 Billing > 2. Orders", "title", "Orders"))),
             new Node(
                 CanonicalId.declared("billing/02-orders.md", "2.1"),
                 NodeKind.SECTION,
                 "spec",
                 new Span("billing/02-orders.md", 7, 9),
-                new TreeMap<>(Map.of("title", "Refunds"))),
+                new TreeMap<>(
+                    Map.of("path", "1 Billing > 2. Orders > 2.1 Refunds", "title", "Refunds"))),
             new Node(
                 CanonicalId.declared("billing/02-orders.md", "3"),
                 NodeKind.SECTION,
                 "spec",
                 new Span("billing/02-orders.md", 13, 13),
-                new TreeMap<>(Map.of("title", "Returns"))));
+                new TreeMap<>(Map.of("path", "1 Billing > 3. Returns", "title", "Returns"))));
   }
 
   @Test
@@ -227,7 +228,12 @@ class NodeRulesTest {
                 NodeKind.REQUIREMENT,
                 "spec",
                 new Span("specs/check/spec.md", 9, 9),
-                new TreeMap<>(Map.of("title", "Requirement: A link reaches a file"))));
+                new TreeMap<>(
+                    Map.of(
+                        "path",
+                        "check > Requirements > Requirement: A link reaches a file",
+                        "title",
+                        "Requirement: A link reaches a file"))));
   }
 
   @Test

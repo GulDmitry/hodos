@@ -73,13 +73,14 @@ class FieldTablesTest {
             new FieldTables(profile)
                 .edges(
                     tree,
-                    new FileRole("part", Map.of()),
+                    rules.built(tree, new FileRole("part", Map.of())),
                     rules.nodes(tree, new FileRole("part", Map.of())),
                     new Resolver(
                         new ScopeGraph(
                             new Scopes(profile).chain("billing/05-decisions.md", "part", Map.of()),
                             rules.declarations(tree, new FileRole("part", Map.of())))),
-                    new MentionPlace("billing", Map.of())))
+                    new MentionPlace("billing", Map.of()))
+                .facts())
         .isEqualTo(
             new Fragment(
                 List.of(),
@@ -142,13 +143,14 @@ class FieldTablesTest {
             new FieldTables(profile)
                 .edges(
                     tree,
-                    new FileRole("part", Map.of()),
+                    rules.built(tree, new FileRole("part", Map.of())),
                     rules.nodes(tree, new FileRole("part", Map.of())),
                     new Resolver(
                         new ScopeGraph(
                             new Scopes(profile).chain("orders/05-decisions.md", "part", Map.of()),
                             rules.declarations(tree, new FileRole("part", Map.of())))),
-                    new MentionPlace("orders", Map.of())))
+                    new MentionPlace("orders", Map.of()))
+                .facts())
         .isEqualTo(
             new Fragment(
                 List.of(),
@@ -200,13 +202,14 @@ class FieldTablesTest {
             new FieldTables(profile)
                 .edges(
                     tree,
-                    new FileRole("part", Map.of()),
+                    rules.built(tree, new FileRole("part", Map.of())),
                     rules.nodes(tree, new FileRole("part", Map.of())),
                     new Resolver(
                         new ScopeGraph(
                             new Scopes(profile).chain("shipping/05-decisions.md", "part", Map.of()),
                             rules.declarations(tree, new FileRole("part", Map.of())))),
                     new MentionPlace("shipping", Map.of()))
+                .facts()
                 .edges())
         .extracting(Edge::kind, Edge::reference, Edge::span)
         .containsExactly(
@@ -256,13 +259,14 @@ class FieldTablesTest {
             new FieldTables(profile)
                 .edges(
                     tree,
-                    new FileRole("part", Map.of()),
+                    rules.built(tree, new FileRole("part", Map.of())),
                     rules.nodes(tree, new FileRole("part", Map.of())),
                     new Resolver(
                         new ScopeGraph(
                             new Scopes(profile).chain("returns/05-decisions.md", "part", Map.of()),
                             rules.declarations(tree, new FileRole("part", Map.of())))),
-                    new MentionPlace("returns", Map.of())))
+                    new MentionPlace("returns", Map.of()))
+                .facts())
         .extracting(Fragment::edges, Fragment::diagnostics)
         .containsExactly(
             List.of(

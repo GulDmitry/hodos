@@ -120,3 +120,11 @@ tasks.register('checkOwn', JavaExec) {
     // No declared inputs, so it runs every time: any file a link names decides,
     // and Gradle's default excludes drop every `.gitignore`.
 }
+
+tasks.register('profileTestOwn', JavaExec) {
+    group = 'verification'
+    description = 'Runs hodos profile test over each fixture of the built-in openspec profile.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    args 'profile', 'test', 'openspec', rootDir.absolutePath
+}

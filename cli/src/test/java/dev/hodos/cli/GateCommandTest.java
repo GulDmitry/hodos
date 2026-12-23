@@ -149,6 +149,7 @@ class GateCommandTest {
     "links, unfollowable, 1",
     "structure, clean, 0",
     "structure, duplicate-id, 1",
+    "structure, unmatched-structure, 1",
     "reachable, clean, 0",
     "reachable, orphan-document, 1",
     "size, clean, 0",

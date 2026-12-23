@@ -63,7 +63,7 @@ mention scan → resolve → typed graph.
 
 Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges.
 Its parts open with a first-line comment header, and its numbered sections are referenced as `§N.M`, unique per folder.
-Requirements are table rows, decisions field tables, and ids are local to a delta file: [`profile.yml`](../../adapter/src/test/resources/profiles/example-custom/profile.yml),
+Requirements are table rows, decisions field tables, and ids are local to a delta file: [`profile.yml`](../../adapter/src/test/resources/examples/example-custom/profile.yml),
 loaded by `ProfileLoaderTest` (2026-12-23). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
 
 Libraries:
@@ -82,6 +82,25 @@ Libraries:
 - jsoup 1.24.1: MIT, an HTML fragment parsed as a browser would, `Jsoup.parseBodyFragment`; V, Maven Central and its API
   docs, 2026-12-23.
 - Not used: flexmark-java (single maintainer) and java-tree-sitter.
+
+## What `openspec validate --strict` already holds
+
+Read 2026-12-23 by running the OpenSpec CLI 2.4.2 over planted trees; V for each row, nothing read from its docs.
+A gate hodos adds for OpenSpec checks only what the right-hand column says passes.
+
+| planted | `openspec validate --all --strict` |
+|---------|------------------------------------|
+| a spec without `## Purpose` | fails |
+| a requirement without a scenario, or a scenario at `###` | fails |
+| two requirements of one name in a spec | fails |
+| a MODIFIED block dropping a scenario the spec holds | fails; a split must be REMOVED and ADDED under new names |
+| a requirement without SHALL or MUST, a scenario without WHEN and THEN, requirement text past 500 characters | warns, so strict fails |
+| a MODIFIED block naming a requirement no spec holds | passes, with an INFO that archive would refuse it |
+| two scenarios of one name in a requirement | passes |
+| a table, a heading no format names (`## Notes`), a broken relative link in a spec | passes |
+
+The profile `openspec` therefore builds the graph and gates only what passes: `unmatched-structure` for the table and the
+stray heading, `links` for the link, `duplicate-id` for a repeated scenario.
 
 ## Link destinations
 

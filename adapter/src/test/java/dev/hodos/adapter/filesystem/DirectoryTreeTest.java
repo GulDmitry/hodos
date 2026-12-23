@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.hodos.adapter.markdown.MarkdownReader;
+import dev.hodos.adapter.profile.ProfileLoader;
+import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
@@ -30,7 +32,7 @@ class DirectoryTreeTest {
     Files.writeString(root.resolve("notes.txt"), "[not a page](missing.md)\n");
     Files.createDirectories(root.resolve("folder.md"));
 
-    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
 
     assertThat(tree.graph().nodes())
         .extracting(Node::id, Node::kind)
@@ -46,25 +48,16 @@ class DirectoryTreeTest {
   }
 
   @Test
-  void aHiddenDirectoryOrFileIsNotRead() throws IOException {
+  void aHiddenOrIgnoredDirectoryOrFileIsNotRead() throws IOException {
     Files.createDirectories(root.resolve(".git/hooks"));
     Files.writeString(root.resolve(".git/hooks/README.md"), "[gone](missing.md)\n");
     Files.writeString(root.resolve(".draft.md"), "[gone](missing.md)\n");
-
-    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
-
-    assertThat(tree.graph().nodes()).isEmpty();
-  }
-
-  @Test
-  void aPageUnderIgnoredDirectoryIsNotRead() throws IOException {
-    Files.createDirectories(root.resolve(".git"));
     Files.writeString(root.resolve(".gitignore"), "build/\n");
     Files.createDirectories(root.resolve("build"));
     Files.writeString(root.resolve("build/report.md"), "# Report\n[gone](missing.md)\n");
     Files.writeString(root.resolve("README.md"), "# hodos\n");
 
-    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
 
     assertThat(tree.graph().nodes())
         .extracting(Node::id)
@@ -82,7 +75,7 @@ class DirectoryTreeTest {
     Files.writeString(root.resolve("docs/notes.md"), "");
     Files.writeString(root.resolve("README.md"), "");
 
-    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
 
     assertThat(tree.graph().nodes())
         .extracting(Node::id)
@@ -95,7 +88,7 @@ class DirectoryTreeTest {
     Files.createDirectories(root.resolve("build"));
     Files.writeString(root.resolve("build/report.md"), "");
 
-    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
 
     assertThat(tree.graph().nodes())
         .extracting(Node::id)
@@ -111,7 +104,8 @@ class DirectoryTreeTest {
     Files.writeString(root.resolve("build/site/index.md"), "");
     Files.writeString(root.resolve("build/site/guide/start.md"), "");
 
-    DirectoryTree tree = new DirectoryTree(root.resolve("build/site"), new MarkdownReader());
+    DirectoryTree tree =
+        new DirectoryTree(root.resolve("build/site"), new Profiles().reader("openspec", root));
 
     assertThat(tree.graph().nodes())
         .extracting(Node::id)
@@ -126,7 +120,8 @@ class DirectoryTreeTest {
     Files.writeString(root.resolve("build/site/index.md"), "");
     Files.writeString(root.resolve("build/site/drafts/plan.md"), "");
 
-    DirectoryTree tree = new DirectoryTree(root.resolve("build/site"), new MarkdownReader());
+    DirectoryTree tree =
+        new DirectoryTree(root.resolve("build/site"), new Profiles().reader("openspec", root));
 
     assertThat(tree.graph().nodes())
         .extracting(Node::id)
@@ -138,7 +133,7 @@ class DirectoryTreeTest {
     Path specs = Files.createDirectories(root.resolve("openspec/specs"));
     Files.writeString(root.resolve("LICENSE"), "");
 
-    DirectoryTree tree = new DirectoryTree(specs, new MarkdownReader());
+    DirectoryTree tree = new DirectoryTree(specs, new Profiles().reader("openspec", root));
 
     assertThat(tree.holds("../../LICENSE")).isTrue();
     assertThat(tree.holds("..")).isTrue();
@@ -148,7 +143,8 @@ class DirectoryTreeTest {
 
   @Test
   void aRootThatCannotBeReadFailsTheRun() {
-    DirectoryTree tree = new DirectoryTree(root.resolve("missing"), new MarkdownReader());
+    DirectoryTree tree =
+        new DirectoryTree(root.resolve("missing"), new Profiles().reader("openspec", root));
 
     assertThatThrownBy(tree::graph).isInstanceOf(UncheckedIOException.class);
   }
@@ -159,12 +155,55 @@ class DirectoryTreeTest {
     Files.writeString(root.resolve("notes.txt"), "text\n");
     Files.createDirectories(root.resolve("docs"));
 
-    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
 
     assertThat(tree.text("README.md")).contains("# hodos\n\nOne line.\n");
     assertThat(tree.document("README.md").orElseThrow().blocks()).hasSize(2);
     assertThat(tree.document("notes.txt")).isEmpty();
     assertThat(tree.text("docs")).isEmpty();
-    assertThat(tree.kinds()).containsExactlyInAnyOrder(NodeKind.DOCUMENT, NodeKind.SECTION);
+    assertThat(tree.kinds())
+        .containsExactlyInAnyOrder(
+            NodeKind.DOCUMENT,
+            NodeKind.SECTION,
+            NodeKind.CAPABILITY,
+            NodeKind.REQUIREMENT,
+            NodeKind.SCENARIO,
+            NodeKind.CHANGE);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"manifest.yml", "manifest.yaml"})
+  void yamlFileIsReadByTheProfileAndIsNoDocument(String manifest) throws IOException {
+    Files.createDirectories(root.resolve("billing"));
+    Files.writeString(
+        root.resolve("billing").resolve(manifest),
+        "prefixes: [{prefix: R, from: 1, to: 9, file: rules.md}]\n");
+    Files.writeString(
+        root.resolve("billing/rules.md"), "| Id | Rule |\n|----|------|\n| R1 | paid |\n");
+    Files.writeString(
+        root.resolve("billing/late.md"), "| Id | Rule |\n|----|------|\n| R3 | late |\n");
+
+    DirectoryTree tree =
+        new DirectoryTree(
+            root,
+            new ProfileLoader()
+                .reader(
+                    "acme/profile.yml",
+                    """
+                    {profile: acme, version: 1, schema: hodos-profile/1,
+                    files: [{id: manifest, glob: '*/manifest.y*ml'}, {id: part, glob: '*/*.md'}],
+                    scopes: {corpus: {}, folder: {parent: corpus, from: directory}},
+                    namespaces: {requirement: {declared-in: folder, reach: corpus,
+                    prefixes-from: {file: manifest, path: /prefixes}}},
+                    nodes: [{kind: requirement, in: part, select: table-row,
+                    id: {column: 1, pattern: '^R\\d+$'}, namespace: requirement}]}
+                    """));
+
+    assertThat(tree.graph().diagnostics())
+        .extracting(Diagnostic::code, Diagnostic::subject)
+        .containsExactly(tuple("range-owner", "R3 is owned by billing/rules.md"));
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id)
+        .doesNotContain(new CanonicalId("billing/" + manifest));
   }
 }

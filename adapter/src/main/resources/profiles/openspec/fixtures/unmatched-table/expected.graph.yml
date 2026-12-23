@@ -1,0 +1,12 @@
+nodes:
+  - {id: 'pages#capability:pages', kind: capability, file: specs/pages/spec.md, lines: 1-17,
+     fields: {path: pages Specification, purpose: Every page is reached from a root.}}
+  - {id: 'pages#requirement:a-page-is-reachable', kind: requirement, file: specs/pages/spec.md,
+     lines: 8-17, fields: {path: 'pages Specification > Requirements > Requirement: A page is reachable',
+     title: A page is reachable}}
+  - {id: 'pages#requirement:a-page-is-reachable/an-orphan-page', kind: scenario,
+     file: specs/pages/spec.md, lines: 15-17,
+     fields: {path: 'pages Specification > Requirements > Requirement: A page is reachable > Scenario: An orphan page',
+     title: An orphan page, when: no page links the notes, then: one finding names the notes}}
+diagnostics:
+  - {code: unmatched-structure, subject: Page | Root, file: specs/pages/spec.md, line: 11}

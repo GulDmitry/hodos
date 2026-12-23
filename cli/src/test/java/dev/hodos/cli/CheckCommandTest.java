@@ -58,6 +58,11 @@ class CheckCommandTest {
   @Test
   void gateNeedingFactTheProfileLacksReportsNothingAndSaysSoOnce() throws IOException {
     Files.writeString(root.resolve("README.md"), "# hodos\n");
+    Files.writeString(root.resolve("hodos.yml"), "profile: pages\n");
+    Files.createDirectories(root.resolve("profiles/pages"));
+    Files.writeString(
+        root.resolve("profiles/pages/profile.yml"),
+        "{profile: pages, version: 1, schema: hodos-profile/1}");
     StringWriter out = new StringWriter();
     StringWriter err = new StringWriter();
     CommandLine hodos =

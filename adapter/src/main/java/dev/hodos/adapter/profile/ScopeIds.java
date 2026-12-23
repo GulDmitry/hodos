@@ -19,14 +19,22 @@ final class ScopeIds {
   }
 
   static String id(ScopeRule rule, String file) {
-    return rule.from().map(from -> from.startsWith(FILE) ? file : directory(file)).orElse(CORPUS);
+    return rule.from()
+        .map(from -> from.startsWith(FILE) ? file : directory(file, rule))
+        .orElse(CORPUS);
   }
 
   static String alias(String id) {
     return id.substring(id.lastIndexOf('/') + 1);
   }
 
-  private static String directory(String file) {
-    return file.contains("/") ? file.substring(0, file.indexOf('/')) : ROOT;
+  private static String directory(String file, ScopeRule rule) {
+    String below =
+        rule.under().stream()
+            .filter(file::startsWith)
+            .findFirst()
+            .map(prefix -> file.substring(prefix.length()))
+            .orElse(file);
+    return below.contains("/") ? below.substring(0, below.indexOf('/')) : ROOT;
   }
 }

@@ -24,7 +24,7 @@ class ConfigurationReaderTest {
 
   @Test
   void aDirectoryWithoutConfigurationFileGivesEveryDefault() {
-    assertThat(new ConfigurationReader(new Profiles()).read(root))
+    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .isEqualTo(
             new Configuration(
                 "openspec",
@@ -51,7 +51,7 @@ class ConfigurationReaderTest {
         leak-terms: terms.local.txt
         """);
 
-    assertThat(new ConfigurationReader(new Profiles()).read(root))
+    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .isEqualTo(
             new Configuration(
                 "acme",
@@ -70,14 +70,19 @@ class ConfigurationReaderTest {
         "exempt: [{path: backlog/**}] | exemption `backlog/**` names no reason",
         "exempt: [{path: backlog/**, reason: ' '}] | exemption `backlog/**` names no reason",
         "exempt: [{reason: old}] | an exemption names no path",
-        "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']"
+        "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']",
+        "exempt: [{path: notes.md, gates: [reachble], reason: old}] | exemption `notes.md` names"
+            + " the gate `reachble`, not one hodos has; it has: links, reachable"
       })
-  void exemptionWithoutReasonExitsTwo(String text, String problem) throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), text + "\n");
+  void exemptionLackingReasonPathGlobOrKnownGateExitsTwoNamingIt(String text, String problem)
+      throws IOException {
+    Path file = Files.writeString(root.resolve("hodos.yml"), text + "\n");
+    ConfigurationReader reader =
+        new ConfigurationReader(new Profiles(), List.of("links", "reachable"));
 
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
+    assertThatThrownBy(() -> reader.read(root))
         .isInstanceOf(ConfigurationException.class)
-        .hasMessage(root.resolve("hodos.yml") + ": " + problem);
+        .hasMessage(file + ": " + problem);
   }
 
   @ParameterizedTest
@@ -85,7 +90,7 @@ class ConfigurationReaderTest {
   void anEmptyConfigurationFileGivesEveryDefault(String text) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text);
 
-    assertThat(new ConfigurationReader(new Profiles()).read(root))
+    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .extracting(Configuration::profile)
         .isEqualTo("openspec");
   }
@@ -94,7 +99,7 @@ class ConfigurationReaderTest {
   void aFileNamingProfileGivesThatProfile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
 
-    assertThat(new ConfigurationReader(new Profiles()).read(root))
+    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .extracting(Configuration::profile)
         .isEqualTo("acme");
   }
@@ -103,7 +108,8 @@ class ConfigurationReaderTest {
   void aKeyHodosDoesNotKnowFailsNamingTheKeyAndTheFile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "rots: [AGENTS.md]\n");
 
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
+    assertThatThrownBy(
+            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
@@ -115,7 +121,8 @@ class ConfigurationReaderTest {
   void aKeyWrittenTwiceFailsNamingTheKeyAndTheFile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "profile: openspec\nprofile: acme\n");
 
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
+    assertThatThrownBy(
+            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessageStartingWith(root.resolve("hodos.yml") + ": ")
         .hasMessageContaining("profile");
@@ -135,7 +142,8 @@ class ConfigurationReaderTest {
       throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text + "\n");
 
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
+    assertThatThrownBy(
+            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(root.resolve("hodos.yml") + ": " + problem);
   }
@@ -144,7 +152,8 @@ class ConfigurationReaderTest {
   void aFileThatIsNoYamlFailsNamingTheFile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "profile: \"a\n");
 
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
+    assertThatThrownBy(
+            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessageStartingWith(root.resolve("hodos.yml") + ": ");
   }
@@ -154,7 +163,7 @@ class ConfigurationReaderTest {
     Path tree = Files.createDirectories(root.resolve("tree"));
     Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
 
-    assertThat(new ConfigurationReader(new Profiles()).read(tree))
+    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(tree))
         .extracting(Configuration::profile)
         .isEqualTo("openspec");
   }

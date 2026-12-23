@@ -52,6 +52,10 @@ final class Scopes {
         .map(each -> ScopeIds.id(each, file));
   }
 
+  boolean holds(String rule, String role) {
+    return ruleChain(role).stream().anyMatch(each -> each.name().equals(rule));
+  }
+
   String declaredIn(String namespace, String file, String role) {
     return scopeOf(namespace, Namespace::declaredIn, file, role);
   }

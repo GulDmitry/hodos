@@ -7,6 +7,7 @@ import dev.hodos.core.tree.Heading;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -34,6 +35,11 @@ final class HeadingSelect implements Select {
       last = next.block().span().lastLine();
     }
     Span span = new Span(heading.span().file(), heading.span().firstLine(), last);
-    return Nodes.named(rule, span, rule.pattern(), Plain.text(heading.inlines()), Map.of());
+    String path =
+        Stream.concat(placed.get(at).above().stream(), Stream.of(heading))
+            .map(each -> Plain.text(each.inlines()))
+            .collect(Collectors.joining(" > "));
+    return Nodes.named(
+        rule, span, rule.pattern(), Plain.text(heading.inlines()), Map.of("path", path));
   }
 }

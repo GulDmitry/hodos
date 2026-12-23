@@ -98,6 +98,43 @@ class SizeGateTest {
   }
 
   @Test
+  void requirementCountsItsOwnLinesAndNotThoseOfTheScenarioNestedInIt() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(new CanonicalId("spec.md"), NodeKind.DOCUMENT, new Span("spec.md", 1, 5))
+                .node(
+                    new CanonicalId("check#requirement:r"),
+                    NodeKind.REQUIREMENT,
+                    new Span("spec.md", 1, 5))
+                .node(
+                    new CanonicalId("check#requirement:r/s"),
+                    NodeKind.SCENARIO,
+                    new Span("spec.md", 3, 5))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT, NodeKind.SCENARIO),
+            Map.of(),
+            Map.of(
+                "spec.md",
+                """
+                ### Requirement: R
+                A page SHALL hold.
+                #### Scenario: S
+                - **WHEN** a page holds
+                - **THEN** nothing is reported
+                """));
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "size",
+                "spec.md",
+                3,
+                "scenario `check#requirement:r/s` holds 69 characters, over its budget of 40"));
+  }
+
+  @Test
   void sentencePastWordBudgetNamesItsLineOpeningAndCount() {
     FakeSpecTree tree =
         new FakeSpecTree(

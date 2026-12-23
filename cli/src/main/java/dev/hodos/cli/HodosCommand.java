@@ -7,5 +7,5 @@ import picocli.CommandLine.Command;
     description = "Gates for specifications that AI agents work from.",
     mixinStandardHelpOptions = true,
     versionProvider = ManifestVersion.class,
-    subcommands = CheckCommand.class)
+    subcommands = {CheckCommand.class, ProfileCommand.class})
 final class HodosCommand {}

@@ -50,7 +50,7 @@ public final class ScopeGraph {
         chain(scope),
         named(namespace, name)
             .filter(declaration -> chain(declaration.scope()).contains(scope))
-            .filter(declaration -> privateWall(declaration).allMatch(seen::contains)));
+            .filter(declaration -> seen.contains(reach(declaration))));
   }
 
   public List<String> aliased(String alias) {
@@ -87,10 +87,6 @@ public final class ScopeGraph {
         .filter(scope -> scope.equals(declaration.reach()) || !exports(scope))
         .findFirst()
         .orElse(declaration.scope());
-  }
-
-  private Stream<String> privateWall(Declaration declaration) {
-    return chain(declaration.scope()).stream().filter(scope -> !exports(scope)).limit(1);
   }
 
   private boolean exports(String scope) {

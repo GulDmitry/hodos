@@ -28,9 +28,11 @@ public final class ConfigurationReader {
 
   private final StrictYaml yaml = new StrictYaml();
   private final Profiles profiles;
+  private final List<String> gates;
 
-  public ConfigurationReader(Profiles profiles) {
+  public ConfigurationReader(Profiles profiles, List<String> gates) {
     this.profiles = profiles;
+    this.gates = List.copyOf(gates);
   }
 
   public Configuration read(Path root) {
@@ -42,7 +44,7 @@ public final class ConfigurationReader {
         Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName),
         Optional.ofNullable(keys.roots()).orElse(List.of("README.md")),
         Optional.ofNullable(keys.exempt()).orElse(List.of()).stream()
-            .map(exemption -> exemption.read(file))
+            .map(exemption -> exemption.read(file, gates))
             .toList(),
         new Budgets(
             budget(keys.pageLines(), BUDGETS.pageLines(), "page-lines", file),
@@ -122,7 +124,7 @@ public final class ConfigurationReader {
   private record ExemptKey(
       @Nullable String path, @Nullable List<String> gates, @Nullable String reason) {
 
-    Exemption read(Path file) {
+    Exemption read(Path file, List<String> known) {
       if (path == null || path.isBlank()) {
         throw new ConfigurationException(file + ": an exemption names no path");
       }
@@ -135,7 +137,21 @@ public final class ConfigurationReader {
         throw new ConfigurationException(
             file + ": exemption `" + path + "` is no glob: " + e.getDescription(), e);
       }
-      return new Exemption(path, Optional.ofNullable(gates).orElse(List.of()), reason);
+      List<String> named = Optional.ofNullable(gates).orElse(List.of());
+      named.stream()
+          .filter(gate -> !known.contains(gate))
+          .findFirst()
+          .ifPresent(gate -> {
+            throw new ConfigurationException(
+                file
+                    + ": exemption `"
+                    + path
+                    + "` names the gate `"
+                    + gate
+                    + "`, not one hodos has; it has: "
+                    + String.join(", ", known));
+          });
+      return new Exemption(path, named, reason);
     }
   }
 }

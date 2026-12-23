@@ -137,6 +137,32 @@ class ManifestTest {
   }
 
   @Test
+  void manifestEntryNeitherPrefixNorMappingWithPrefixFailsNamingTheEntry() {
+    Manifest manifest =
+        new Manifest(
+            new ProfileLoader()
+                .load(
+                    "acme/profile.yml",
+                    """
+                    {profile: acme, version: 1, schema: hodos-profile/1,
+                    files: [{id: manifest, glob: '*/manifest.yml', format: yaml},
+                    {id: part, glob: '*/*.md'}], scopes: {corpus: {},
+                    folder: {parent: corpus, from: directory}},
+                    namespaces: {requirement: {declared-in: folder, reach: corpus,
+                    prefixes-from: {file: manifest, path: /prefixes}}},
+                    nodes: [{kind: requirement, in: part, select: table-row,
+                    id: {column: 1}, namespace: requirement}]}
+                    """));
+
+    assertThatThrownBy(
+            () -> manifest.read("billing/manifest.yml", "manifest", "prefixes: [{from: 1}]\n"))
+        .isInstanceOf(ProfileException.class)
+        .hasMessage(
+            "billing/manifest.yml: entry `{\"from\":1}` is neither a prefix nor a mapping with"
+                + " `prefix`");
+  }
+
+  @Test
   void folderAliasIsReadFromItsManifestAndPrefixesMapToTheirNamespace() throws IOException {
     Manifest manifest =
         new Manifest(

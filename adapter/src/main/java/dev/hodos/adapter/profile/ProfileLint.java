@@ -17,6 +17,7 @@ final class ProfileLint {
 
   private final SelectKeys keys = new SelectKeys();
   private final ScopeLint scopes = new ScopeLint();
+  private final IgnoreLint ignores = new IgnoreLint();
 
   private static final String BY_PREFIX = "by-prefix";
   private static final String FROM_FILE = "file(";
@@ -47,6 +48,7 @@ final class ProfileLint {
         .forEach(i -> run.mention(mentions.path(i), "/mentions/" + i));
     List<String> problems = new ArrayList<>(run.unnamed());
     problems.addAll(scopes.problems(profile));
+    problems.addAll(ignores.problems(profile));
     IntStream.range(0, nodes.size())
         .forEach(i -> problems.addAll(keys.problems(nodes.path(i), "/nodes/" + i)));
     return problems;

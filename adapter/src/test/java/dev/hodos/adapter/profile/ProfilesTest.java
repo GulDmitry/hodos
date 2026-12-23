@@ -3,15 +3,29 @@ package dev.hodos.adapter.profile;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.hodos.adapter.markdown.MarkdownReader;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.profile.ProfileException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ProfilesTest {
 
+  @TempDir private Path root;
+
   @Test
-  void theProfileOpenspecGivesTheReaderOfItsFormat() {
-    assertThat(new Profiles().reader("openspec")).isInstanceOf(MarkdownReader.class);
+  void theBuiltInProfileOpenspecReadsCapabilitiesRequirementsScenariosAndChanges() {
+    assertThat(new Profiles().reader("openspec", root).kinds())
+        .containsExactlyInAnyOrder(
+            NodeKind.DOCUMENT,
+            NodeKind.SECTION,
+            NodeKind.CAPABILITY,
+            NodeKind.REQUIREMENT,
+            NodeKind.SCENARIO,
+            NodeKind.CHANGE);
   }
 
   @Test
@@ -21,8 +35,36 @@ class ProfilesTest {
 
   @Test
   void aProfileHodosDoesNotHaveFailsNamingItAndTheProfilesItHas() {
-    assertThatThrownBy(() -> new Profiles().reader("acme"))
+    assertThatThrownBy(() -> new Profiles().reader("acme", root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage("profile `acme` is not one hodos has; it has: openspec");
+  }
+
+  @Test
+  void aProfileBesideTheConfigurationIsFoundByItsNameAndListedAmongTheProfilesHodosHas()
+      throws IOException {
+    Files.createDirectories(root.resolve("profiles/acme"));
+    Files.createDirectories(root.resolve("profiles/drafts"));
+    Files.writeString(
+        root.resolve("profiles/acme/profile.yml"),
+        "{profile: acme, version: 1, schema: hodos-profile/1, files: [{id: part, glob: '*.md'}],"
+            + " nodes: [{kind: rule, in: part, select: heading}]}");
+
+    assertThat(new Profiles().reader("acme", root).kinds()).contains(NodeKind.RULE);
+    assertThatThrownBy(() -> new Profiles().reader("acem", root))
+        .hasMessage("profile `acem` is not one hodos has; it has: acme, openspec");
+  }
+
+  @Test
+  void aProfileBesideTheConfigurationOfAnotherSchemaFailsLoadingNamingIt() throws IOException {
+    Files.createDirectories(root.resolve("profiles/acme"));
+    Files.writeString(
+        root.resolve("profiles/acme/profile.yml"),
+        "{profile: acme, version: 1, schema: hodos-profile/9}");
+
+    assertThatThrownBy(() -> new Profiles().reader("acme", root))
+        .isInstanceOf(ProfileException.class)
+        .hasMessageContaining("/schema")
+        .hasMessageContaining("hodos-profile/9");
   }
 }

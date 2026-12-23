@@ -19,7 +19,8 @@ final class ScopeRules {
                 text(scope.getValue().path("parent")),
                 text(scope.getValue().path("from")),
                 scope.getValue().path("export").asBoolean(true),
-                source(scope.getValue().path("alias-from"))))
+                source(scope.getValue().path("alias-from")),
+                scope.getValue().path("under").valueStream().map(JsonNode::asString).toList()))
         .toList();
   }
 
