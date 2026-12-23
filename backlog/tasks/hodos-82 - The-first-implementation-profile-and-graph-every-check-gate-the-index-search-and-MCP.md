@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T13:50:00Z'
+updated_date: '2026-12-23T13:51:00Z'
 labels:
   - profile
 dependencies:
@@ -41,3 +41,12 @@ Done: ./gradlew gate --rerun-tasks
 - [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
 - [ ] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner questions from HODOS-7, each with its recommendation, taken unless the owner answers otherwise:
+- Must a mention or node pattern hold an id group? Recommended: yes, a node without an id cannot be referenced.
+- Must in: name a declared file id? Recommended: yes, an undeclared one is a typo the loader should name.
+- Ship slf4j-nop so the schema validator stops warning on stderr? Recommended: yes, runtime only, in adapter.
+<!-- SECTION:NOTES:END -->
