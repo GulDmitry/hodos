@@ -1,0 +1,24 @@
+project_name: "hodos"
+default_status: "To Do"
+statuses: ["To Do", "In Progress", "Done"]
+labels: []
+date_format: yyyy-mm-dd
+max_column_width: 20
+auto_open_browser: true
+default_port: 6420
+remote_operations: false
+auto_commit: false
+filesystem_only: true
+bypass_git_hooks: false
+check_active_branches: false
+active_branch_days: 30
+task_prefix: "hodos"
+definition_of_done:
+  - "Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor"
+  - "./gradlew gate exits 0, run for real: a cached green is not a run"
+  - "Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said"
+  - "Bug: regression test verified red, Case trailer"
+  - "Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability"
+  - "One review pass over what this task touched"
+  - "git diff --cached names no user, employer, ticket, machine or home path"
+  - "One commit; every branch, log and temporary file this task created removed"

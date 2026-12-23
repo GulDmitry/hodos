@@ -1,0 +1,32 @@
+package dev.hodos.rules;
+
+import static com.tngtech.archunit.lang.conditions.ArchConditions.be;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import org.junit.jupiter.api.Test;
+
+class CollaboratorsTest {
+
+  private final JavaClasses classes = new CodeBase().classes();
+
+  @Test
+  void noClassButValueRecordTakesMoreThanThreeCollaborators() {
+    noClasses()
+        .that()
+        .areNotRecords()
+        .and()
+        .areNotEnums()
+        .should(
+            be(
+                DescribedPredicate.describe(
+                    "built from more than 3 collaborators",
+                    (JavaClass type) ->
+                        type.getConstructors().stream()
+                            .anyMatch(
+                                constructor -> constructor.getRawParameterTypes().size() > 3))))
+        .check(classes);
+  }
+}

@@ -1,0 +1,24 @@
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+repositories {
+    gradlePluginPortal()
+}
+
+dependencies {
+    implementation libs.errorprone.gradle.plugin
+    implementation libs.pitest.gradle.plugin
+    implementation libs.spotless.plugin.gradle
+    implementation libs.cyclonedx.gradle.plugin
+}

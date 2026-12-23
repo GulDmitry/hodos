@@ -1,0 +1,137 @@
+// Every module is built and checked the same way, every source set included (docs/decisions/0002).
+plugins {
+    id 'java-library'
+    id 'net.ltgt.errorprone'
+    id 'com.diffplug.spotless'
+    id 'checkstyle'
+    id 'pmd'
+    id 'jacoco'
+}
+
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+def versionOf = { String name -> catalog.findVersion(name).get().requiredVersion }
+def library = { String name -> catalog.findLibrary(name).get() }
+
+group = 'dev.hodos'
+
+java {
+    toolchain {
+        languageVersion = providers.fileContents(rootProject.layout.projectDirectory.file('.tool-versions')).asText
+            .map { JavaLanguageVersion.of((it =~ /(?m)^java\s+(\d+)/)[0][1]) }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Every resolvable configuration is locked, so a dependency change is a lockfile diff.
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+tasks.register('resolveAndLockAll') {
+    description = 'Resolves every configuration; run with --write-locks after a dependency change.'
+    notCompatibleWithConfigurationCache('resolves configurations at execution time')
+    doLast {
+        configurations.findAll { it.canBeResolved }.each { it.resolve() }
+    }
+}
+
+dependencies {
+    api library('jspecify')
+    errorprone library('errorprone-core')
+    errorprone library('nullaway')
+    testImplementation platform(library('junit-bom'))
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation library('assertj-core')
+    testImplementation library('jqwik')
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The same inputs give the same archive bytes, whichever module builds it.
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // -processing: javac warns about every annotation no processor claims (@NullMarked), which no code can fix.
+    options.compilerArgs.addAll(['-parameters', '-Xlint:all,-processing', '-Werror'])
+    options.errorprone {
+        error('NullAway')
+        option('NullAway:AnnotatedPackages', 'dev.hodos')
+        option('NullAway:JSpecifyMode', 'true')
+        option('NullAway:HandleTestAssertionLibraries', 'true')
+    }
+}
+
+spotless {
+    java {
+        target 'src/**/*.java'
+        googleJavaFormat(versionOf('google-java-format'))
+    }
+}
+// A local build lays the code out before compiling it; CI only checks, so an unformatted commit fails there.
+if (!providers.environmentVariable('CI').isPresent()) {
+    tasks.withType(JavaCompile).configureEach { dependsOn tasks.named('spotlessApply') }
+}
+tasks.named('spotlessInstallGitPrePushHook') { enabled = false }  // no git hook, ever (AGENTS.md)
+
+checkstyle {
+    toolVersion = versionOf('checkstyle')
+    configDirectory = rootProject.layout.projectDirectory.dir('gradle/checkstyle')
+    maxWarnings = 0
+}
+
+pmd {
+    toolVersion = versionOf('pmd')
+    ruleSets = []
+    ruleSetFiles = rootProject.files('gradle/pmd/ruleset.xml')
+    consoleOutput = true
+}
+
+jacoco { toolVersion = versionOf('jacoco') }
+tasks.named('jacocoTestReport') { reports { xml.required = true } }
+tasks.named('jacocoTestCoverageVerification') {
+    mustRunAfter tasks.named('jacocoTestReport')
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    systemProperty 'jqwik.tries.default', providers.gradleProperty('jqwikTries').getOrElse('50')
+    dependsOn tasks.withType(Checkstyle), tasks.withType(Pmd)
+    finalizedBy tasks.named('jacocoTestReport'), tasks.named('jacocoTestCoverageVerification')
+}
+
+// The register's one row for this plugin: its deprecation is Gradle-reported at apply time and only upstream can end it.
+def pitestWarningAccepted = rootProject.file('build-logic/accepted-warnings.txt').readLines()
+    .any { it.startsWith('Configuration.setVisible(boolean)') }
+def applyPitest = { project.pluginManager.apply('info.solidsoft.pitest') }
+if (pitestWarningAccepted) {
+    org.gradle.internal.deprecation.DeprecationLogger.whileDisabled(applyPitest as Runnable)
+} else {
+    applyPitest()
+}
+
+// No threshold: a survivor is judged by the one who wrote its line.
+pitest {
+    pitestVersion = versionOf('pitest-tool')
+    junit5PluginVersion = versionOf('pitest-junit5-plugin')
+    targetClasses = ['dev.hodos.*']
+    targetTests = ['dev.hodos.*']
+    excludedMethods = ['toString', 'hashCode']
+    failWhenNoMutations = false
+    threads = Runtime.runtime.availableProcessors().intdiv(2)
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+    jvmArgs = ['-Djqwik.tries.default=100']
+}

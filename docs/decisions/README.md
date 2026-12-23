@@ -1,0 +1,25 @@
+# Decisions
+
+[← AGENTS.md](../../AGENTS.md)
+
+One file per ARCHITECTURAL decision: the rings, a port, the build, how hodos ships. Costly to reverse, or one a
+newcomer would undo as wrong. Never a feature's rule or parameter: that lives in `openspec/specs/` or `docs/rules/`.
+
+- Named `NNNN-what-is-decided.md`, numbered in order, never renumbered.
+- **Never edited once accepted**, typos aside: a change is a new record, marking the old `superseded by NNNN`.
+- Sections: **Status** (date, state), **Context** (what forced it), **Decision**, **Rejected** (each with why),
+  **Reopen when** (the measurement changing it); at most 50 lines.
+- A record names its rule first, and this index lists every record.
+
+## Index
+
+- [0001 — The rings are modules](0001-the-rings-are-modules.md)
+- [0002 — The linter stack](0002-the-linter-stack.md)
+- [0003 — OpenSpec first, every format an adapter](0003-openspec-first-every-format-an-adapter.md)
+- [0004 — Model calls go through a port](0004-model-calls-go-through-a-port.md)
+- [0005 — Static ID checks go upstream first](0005-static-id-checks-go-upstream-first.md)
+- [0006 — The fitness library is not adopted yet](0006-the-fitness-library-is-not-adopted-yet.md)
+- [0007 — The CLI ships on the JVM first](0007-the-cli-ships-on-the-jvm-first.md)
+- [0008 — One typed graph, built by format profiles](0008-one-typed-graph-built-by-format-profiles.md)
+- [0009 — Retrieval is a flat index, lexical search and graph hops](0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)
+- [0010 — A model check advises until its precision is measured](0010-a-model-check-advises-until-its-precision-is-measured.md)

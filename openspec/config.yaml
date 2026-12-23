@@ -1,0 +1,19 @@
+schema: spec-driven
+
+context: |
+  English only. Write less than feels complete: one fact per line, at most one clause of why.
+  A built requirement keeps the code anchor that enforces it, in backticks: it is how a reader finds the enforcer.
+  A requirement with no code anchor is planned; its backlog task names it.
+  Why a decision holds lives in docs/decisions/, code conventions in docs/rules/; neither is restated here.
+  Never a real ticket key, project name or issue title: invent ABC-42.
+
+rules:
+  specs:
+    - A widened rule is MODIFIED under its one requirement's exact name, never ADDED
+    - A new concern is ADDED as its own requirement
+    - "A MODIFIED block replaces the whole requirement: copy every scenario it keeps"
+  proposal:
+    - At most 150 words
+    - Ends with an `## Impact` heading of one line
+  tasks:
+    - Only what the diff does not already say

@@ -1,0 +1,28 @@
+# Specifications
+
+What hodos does, one capability per row: read a spec when its Purpose matches the task.
+Why is in the [decisions](../../docs/decisions/README.md), where a thing goes in the [architecture](../../ARCHITECTURE.md).
+A requirement naming a code anchor in backticks is built; one naming none is planned.
+
+## The structure everything reads
+
+| capability | Purpose |
+|------------|---------|
+| [graph](graph/spec.md) | Holds the one typed graph every gate and verb reads: kinds, canonical ids, spans, scopes and name resolution; read it before changing one. |
+| [profile](profile/spec.md) | Holds how a specification format is described as data and read into the graph, and the profile commands; read it before changing a profile. |
+
+## Commands
+
+| capability | Purpose |
+|------------|---------|
+| [check](check/spec.md) | Holds how a gate runs, how findings are told and frozen, and the gates over a tree's structure; read it before changing a gate. |
+| [consistency](consistency/spec.md) | Holds the gates that find contradictions and gaps in a specification and between it and its API, data and UI layers; read it first. |
+| [index](index/spec.md) | Holds the compiled flat index and the four read-only verbs over it, on the command line and as an MCP server; read it before changing one. |
+| [nav](nav/spec.md) | Holds how a model's walk through a specification is run, scored and compared across arms; read it before changing a case or a score. |
+| [advise](advise/spec.md) | Holds the recommendations hodos derives for restructuring a specification and the evidence each must name; read it before changing one. |
+
+## How hodos itself changes
+
+| capability | Purpose |
+|------------|---------|
+| [spec-changes](spec-changes/spec.md) | Holds how a behaviour change lands in these specs and what a task must name; read it before changing a spec. |
