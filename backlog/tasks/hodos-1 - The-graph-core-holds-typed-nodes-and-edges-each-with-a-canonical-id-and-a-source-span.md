@@ -1,10 +1,12 @@
 ---
 id: HODOS-1
 title: >-
-  The graph core holds typed nodes and edges, each with a canonical id and a source span
-status: To Do
+  The graph core holds typed nodes and edges, each with a canonical id and a
+  source span
+status: Done
 assignee: []
-created_date: '2026-12-23 10:00'
+created_date: 2026-12-23 10:00
+updated_date: '2026-12-23T11:09:00Z'
 labels:
   - graph
 dependencies: []
@@ -25,10 +27,10 @@ Done: ./gradlew :core:test --tests '*Graph*'
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 WHEN two fragments define one canonical id THEN one duplicate-id diagnostic names both sources
-- [ ] #2 WHEN a requirement moves inside its file THEN its canonical id is unchanged
-- [ ] #3 WHEN a fragment holds a node or an edge of a kind outside the closed lists THEN the build fails naming the kind and its source
-- [ ] #4 WHEN the graph is built twice from the same fragments in another order THEN both graphs are equal
+- [x] #1 WHEN two fragments define one canonical id THEN one duplicate-id diagnostic names both sources
+- [x] #2 WHEN a requirement moves inside its file THEN its canonical id is unchanged
+- [x] #3 WHEN a fragment holds a node or an edge of a kind outside the closed lists THEN the build fails naming the kind and its source
+- [x] #4 WHEN the graph is built twice from the same fragments in another order THEN both graphs are equal
 <!-- AC:END -->
 
 ## Definition of Done

@@ -1,10 +1,11 @@
 package dev.hodos.rules;
 
-import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import java.util.Collection;
@@ -38,7 +39,7 @@ class StaticStateTest {
         .should()
         .haveRawType(assignableTo(Collection.class).or(assignableTo(Map.class)))
         .orShould()
-        .haveRawType(not(assignableTo(Object.class)).or(assignableTo(Object[].class)))
+        .haveRawType(DescribedPredicate.describe("an array", JavaClass::isArray))
         .allowEmptyShould(true)
         .check(classes);
   }
