@@ -15,11 +15,11 @@ tests run concurrently, rule tests keep the gate whole and the workflows pinned.
 ## Decision
 
 - One conventions plugin, `hodos.conventions`, applied to every module and so to every source set, tests included.
-- The chain: Spotless with google-java-format, javac `-Xlint:all -Werror`, Error Prone with NullAway in JSpecify mode,
-  Checkstyle's Google checks with zero warnings allowed, PMD with every Java category at its defaults, JaCoCo with a
-  0.80 line floor per module and a class with a branch no test reaches refused, CPD at 74 tokens over every source
-  set (`de.aaschmid.cpd`, the plugin `hodos.duplication`), ArchUnit and scanner rule tests, JUnit running methods and
-  classes concurrently in every module.
+- The chain: Spotless with google-java-format, javac `-Xlint:all -Werror`, Error Prone with NullAway in JSpecify mode.
+  Then Checkstyle's Google checks with zero warnings allowed, and PMD with every Java category at its defaults.
+  Then JaCoCo with a 0.80 line floor per module, refusing a class with a branch no test reaches.
+  Then CPD at 74 tokens over every source set (`de.aaschmid.cpd`, the plugin `hodos.duplication`).
+  Last, ArchUnit and scanner rule tests, and JUnit running methods and classes concurrently in every module.
 - PIT runs inside the gate on the main classes a change touches; a survivor on a changed line fails it, an equivalent
   mutant is a row of `gradle/mutants.tsv`, and the nightly run mutates everything.
 - `GateReachTest` fails on a verification task the gate does not reach; `WorkflowsTest` on an action not pinned to a

@@ -1,0 +1,5 @@
+roots: [README.md]
+exempt:
+  - path: drafts/**
+    gates: [reachable]
+    reason: a draft is read by its author alone

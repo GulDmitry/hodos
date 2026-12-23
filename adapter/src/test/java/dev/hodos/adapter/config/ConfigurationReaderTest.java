@@ -4,14 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Exemption;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigurationReaderTest {
@@ -19,9 +23,61 @@ class ConfigurationReaderTest {
   @TempDir private Path root;
 
   @Test
-  void aDirectoryWithoutConfigurationFileGivesTheProfileOpenspec() {
+  void aDirectoryWithoutConfigurationFileGivesEveryDefault() {
     assertThat(new ConfigurationReader(new Profiles()).read(root))
-        .isEqualTo(new Configuration("openspec"));
+        .isEqualTo(
+            new Configuration(
+                "openspec",
+                List.of("README.md"),
+                List.of(),
+                new Budgets(500, 1200, 40),
+                "leak-terms.local.txt"));
+  }
+
+  @Test
+  void aFileSettingEveryKeyGivesThoseValues() throws IOException {
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        profile: acme
+        roots: [AGENTS.md, README.md]
+        exempt:
+          - path: backlog/**
+            gates: [reachable]
+            reason: a task is read from the board
+        page-lines: 200
+        node-chars: 900
+        sentence-words: 30
+        leak-terms: terms.local.txt
+        """);
+
+    assertThat(new ConfigurationReader(new Profiles()).read(root))
+        .isEqualTo(
+            new Configuration(
+                "acme",
+                List.of("AGENTS.md", "README.md"),
+                List.of(
+                    new Exemption(
+                        "backlog/**", List.of("reachable"), "a task is read from the board")),
+                new Budgets(200, 900, 30),
+                "terms.local.txt"));
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "exempt: [{path: backlog/**}] | exemption `backlog/**` names no reason",
+        "exempt: [{path: backlog/**, reason: ' '}] | exemption `backlog/**` names no reason",
+        "exempt: [{reason: old}] | an exemption names no path",
+        "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']"
+      })
+  void exemptionWithoutReasonExitsTwo(String text, String problem) throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), text + "\n");
+
+    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(root.resolve("hodos.yml") + ": " + problem);
   }
 
   @ParameterizedTest
@@ -30,7 +86,8 @@ class ConfigurationReaderTest {
     Files.writeString(root.resolve("hodos.yml"), text);
 
     assertThat(new ConfigurationReader(new Profiles()).read(root))
-        .isEqualTo(new Configuration("openspec"));
+        .extracting(Configuration::profile)
+        .isEqualTo("openspec");
   }
 
   @Test
@@ -38,7 +95,8 @@ class ConfigurationReaderTest {
     Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
 
     assertThat(new ConfigurationReader(new Profiles()).read(root))
-        .isEqualTo(new Configuration("acme"));
+        .extracting(Configuration::profile)
+        .isEqualTo("acme");
   }
 
   @Test
@@ -48,7 +106,9 @@ class ConfigurationReaderTest {
     assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
-            root.resolve("hodos.yml") + ": key `rots` is not one hodos knows; it knows: profile");
+            root.resolve("hodos.yml")
+                + ": key `rots` is not one hodos knows; it knows: exempt, leak-terms, node-chars,"
+                + " page-lines, profile, roots, sentence-words");
   }
 
   @Test
@@ -62,31 +122,22 @@ class ConfigurationReaderTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"profile: [a, b]\n", "profile: {a: b}\n"})
-  void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text) throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), text);
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "profile: [a, b] | key `profile` holds a value of the wrong shape",
+        "profile: {a: b} | key `profile` holds a value of the wrong shape",
+        "profile: | key `profile` holds no value",
+        "- profile | holds no mapping of keys to values",
+        "page-lines: 0 | key `page-lines` holds no positive number"
+      })
+  void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text, String problem)
+      throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), text + "\n");
 
     assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
         .isInstanceOf(ConfigurationException.class)
-        .hasMessage(root.resolve("hodos.yml") + ": key `profile` holds a value of the wrong shape");
-  }
-
-  @Test
-  void aKeyWithoutValueFailsNamingTheKeyAndTheFile() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "profile:\n");
-
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
-        .isInstanceOf(ConfigurationException.class)
-        .hasMessage(root.resolve("hodos.yml") + ": key `profile` holds no value");
-  }
-
-  @Test
-  void aFileThatIsNoMappingFailsNamingTheFile() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "- profile\n");
-
-    assertThatThrownBy(() -> new ConfigurationReader(new Profiles()).read(root))
-        .isInstanceOf(ConfigurationException.class)
-        .hasMessage(root.resolve("hodos.yml") + ": holds no mapping of keys to values");
+        .hasMessage(root.resolve("hodos.yml") + ": " + problem);
   }
 
   @Test
@@ -104,6 +155,7 @@ class ConfigurationReaderTest {
     Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
 
     assertThat(new ConfigurationReader(new Profiles()).read(tree))
-        .isEqualTo(new Configuration("openspec"));
+        .extracting(Configuration::profile)
+        .isEqualTo("openspec");
   }
 }

@@ -5,13 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import picocli.CommandLine;
 
-class CheckLinksCommandTest {
+class GateCommandTest {
 
   @TempDir private Path root;
 
@@ -138,15 +141,36 @@ class CheckLinksCommandTest {
     assertThat(err.toString()).contains("No directory to read: " + root.resolve("missing"));
   }
 
-  @Test
-  void aCommandWithoutGateExitsTwoAndListsTheGates() {
-    StringWriter err = new StringWriter();
-    CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
+  @ParameterizedTest
+  @CsvSource({
+    "links, clean, 0",
+    "links, broken-link, 1",
+    "links, missing-heading, 1",
+    "links, unfollowable, 1",
+    "structure, clean, 0",
+    "structure, duplicate-id, 1",
+    "reachable, clean, 0",
+    "reachable, orphan-document, 1",
+    "size, clean, 0",
+    "size, page-lines, 1",
+    "size, node-chars, 1",
+    "size, sentence-words, 1",
+    "lines, clean, 0",
+    "lines, cited-source-line, 1",
+    "lines, cited-line-word, 1",
+    "leaks, clean, 0",
+    "leaks, term, 1"
+  })
+  void plantedDefectGivesExactlyItsFindingAndTheCleanTreeNone(String gate, String plant, int code)
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand(gate + "/" + plant);
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
 
-    int exit = hodos.execute("check");
+    int exit = hodos.execute("check", gate, tree.toString());
 
-    assertThat(exit).isEqualTo(2);
-    assertThat(err.toString()).contains("links", "Every relative link and anchor resolves.");
+    assertThat(exit).isEqualTo(code);
+    assertThat(out.toString()).isEqualTo(Files.readString(tree.resolve("expected.txt")));
   }
 
   @Test

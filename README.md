@@ -6,7 +6,7 @@ An agent is only as good as the part of the specification it finds, so hodos che
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
 It reads OpenSpec first; another format is an adapter.
 
-**Status: pre-alpha.** Only `hodos check links` and its `hodos.yml` are built. The roadmap is [`backlog/`](backlog/config.yml).
+**Status: pre-alpha.** `hodos check` with six gates, its baseline and its `hodos.yml` are built. The roadmap is [`backlog/`](backlog/config.yml).
 
 ## Install from source
 
@@ -23,37 +23,59 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links` built, the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks` built; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
-### `hodos check links [<directory>]`
+### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
 
-Reads every Markdown file under the directory but what the repository's `.gitignore` files leave out, and follows every
-relative link and anchor.
+Reads every Markdown file under the directory but what the repository's `.gitignore` files leave out, and runs every
+gate, or the one named:
+
+| gate | reports |
+|------|---------|
+| `links` | a relative link or anchor that reaches nothing |
+| `structure` | an id declared twice, a structure the profile claims with no rule |
+| `reachable` | a document no chain of links from a root reaches |
+| `size` | a page, a node or a sentence past its budget |
+| `lines` | prose citing a line number, which the next edit moves |
+| `leaks` | a page naming a term of the git-ignored leak terms file |
 
 ```text
-$ hodos check links .
+$ hodos check .
 docs/rules/style.md:12: link `../decisions/0009-missing.md` reaches no file [links]
-README.md:31: link `#instal` reaches no heading `instal` in README.md [links]
+docs/notes.md:1: document `docs/notes.md` is linked from no document a root reaches [reachable]
 ```
+
+`--format json` prints one JSON document of `findings`. `--freeze` writes every finding to `hodos-baseline.json`; later
+runs leave those out and report each entry no finding matches. A fact the profile does not give is said once on
+standard error.
 
 | exit | means |
 |------|-------|
-| 0 | every link resolves |
+| 0 | no finding |
 | 1 | at least one finding, one per line |
-| 2 | the command could not run: a wrong argument, no such directory, a broken `hodos.yml` |
+| 2 | the command could not run: a wrong argument, no such directory, a broken `hodos.yml`, a leak terms file git would track |
 
 ## Configuration
 
 `hodos.yml` at the root of the tree a run reads holds the values you set; without it every key has its default.
 
 ```yaml
-profile: openspec   # the format the tree is written in; the default
+profile: openspec          # the format the tree is written in; the default
+roots: [README.md]         # where reachability starts; the default
+exempt:                    # paths a gate leaves out, each with its reason
+  - path: backlog/**
+    gates: [reachable]     # every gate when left out
+    reason: a task is read through the board
+page-lines: 500            # the size budgets; these are the defaults
+node-chars: 1200
+sentence-words: 40
+leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
 ```
 
-A key hodos does not know, a repeated key, a value of the wrong shape or a profile hodos does not have exits 2 and
-says what is wrong.
+A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos
+does not have exits 2 and says what is wrong.
 
 ## Read more
 

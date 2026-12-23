@@ -1,0 +1,11 @@
+roots: [AGENTS.md, README.md]
+exempt:
+  - path: CLAUDE.md
+    gates: [reachable]
+    reason: a symlink to AGENTS.md, the name one vendor's agent reads
+  - path: backlog/**
+    gates: [reachable, size, lines]
+    reason: a task is a work record read through the board, and its cases name the lines a finding reports
+  - path: openspec/changes/archive/**
+    gates: [reachable, size, lines]
+    reason: an archived change is the record of a past delta, never edited

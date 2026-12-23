@@ -61,23 +61,27 @@ mention scan → resolve → typed graph.
 - **`hodos profile suggest`** counts id shapes, headers, numbering and table densities and prints a draft with hit counts; it writes
   nothing, and a draft holds only once `profile test` passes on hand-written fixtures.
 
-Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges, parts with a
-first-line comment header, numbered sections referenced as `§N.M` and unique per folder, requirements as table rows, decisions as field
-tables, ids local to a delta file: [`profile.yml`](../../adapter/src/test/resources/profiles/example-custom/profile.yml),
+Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges.
+Its parts open with a first-line comment header, and its numbered sections are referenced as `§N.M`, unique per folder.
+Requirements are table rows, decisions field tables, and ids are local to a delta file: [`profile.yml`](../../adapter/src/test/resources/profiles/example-custom/profile.yml),
 loaded by `ProfileLoaderTest` (2026-12-23). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
 
-Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an
-`HtmlBlock` before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23;
-its YAML front-matter extension of the same version gives each key with its list of values and the block its lines:
-V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9
-(Apache-2.0, 2020-12, Jackson 3; V; runs on Jackson 3.3.1, its message names neither the location nor the value: V,
-`ProfileSchemaTest`, 2026-12-23), RE2/J 1.9 (linear time; `Go License` in its POM, BSD-3-Clause text; both `(?P<name>…)`
-and `(?<name>…)` name a group, a backreference is `invalid escape sequence`, a lookahead `invalid or unsupported Perl
-syntax`: V, `ProfileLoaderTest`, 2026-12-23), Jackson 3 YAML 3.3.1 (Apache-2.0, over SnakeYAML Engine; V, Maven Central,
-2026-12-23; an empty file is a missing node, a repeated key fails under `STRICT_DUPLICATE_DETECTION`, an unknown key's
-exception names it: V, `ConfigurationReaderTest`, 2026-12-23), jsoup 1.24.1 (MIT, an HTML fragment parsed as a browser
-would, `Jsoup.parseBodyFragment`; V, Maven Central and its API docs, 2026-12-23). flexmark-java (single maintainer) and
-java-tree-sitter are not used.
+Libraries:
+
+- commonmark-java 0.32.0, the catalog's: BSD-2, source spans, GFM tables; V. A first-line comment is an `HtmlBlock` before
+  the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23. Its YAML front-matter extension of the same version gives
+  each key with its list of values and the block its lines: V, `DocumentTreeBuilderTest`, 2026-12-23.
+- networknt json-schema-validator 3.0.9: Apache-2.0, 2020-12, Jackson 3; V. It runs on Jackson 3.3.1, and its message
+  names neither the location nor the value: V, `ProfileSchemaTest`, 2026-12-23.
+- RE2/J 1.9: linear time; `Go License` in its POM, BSD-3-Clause text. Both `(?P<name>…)` and `(?<name>…)` name a group.
+  A backreference is `invalid escape sequence`, a lookahead `invalid or unsupported Perl syntax`: V, `ProfileLoaderTest`,
+  2026-12-23.
+- Jackson 3 YAML 3.3.1: Apache-2.0, over SnakeYAML Engine; V, Maven Central, 2026-12-23. An empty file is a missing node,
+  and a repeated key fails under `STRICT_DUPLICATE_DETECTION`. An unknown key's exception names it: V,
+  `ConfigurationReaderTest`, 2026-12-23.
+- jsoup 1.24.1: MIT, an HTML fragment parsed as a browser would, `Jsoup.parseBodyFragment`; V, Maven Central and its API
+  docs, 2026-12-23.
+- Not used: flexmark-java (single maintainer) and java-tree-sitter.
 
 ## Link destinations
 

@@ -110,12 +110,12 @@ afterEvaluate {
     }
 }
 
-tasks.register('checkOwnLinks', JavaExec) {
+tasks.register('checkOwn', JavaExec) {
     group = 'verification'
-    description = 'Runs hodos check links over hodos itself.'
+    description = 'Runs every gate of hodos check over hodos itself.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
-    args 'check', 'links', rootDir.absolutePath
+    args 'check', rootDir.absolutePath
     // No declared inputs, so it runs every time: any file a link names decides,
     // and Gradle's default excludes drop every `.gitignore`.
 }

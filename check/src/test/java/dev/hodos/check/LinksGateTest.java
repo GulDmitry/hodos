@@ -35,7 +35,7 @@ class LinksGateTest {
                 .build(),
             Set.of("src/Main.java", "../README.md", "specs/check/scenarios/"));
 
-    assertThat(gate.findings(tree)).isEmpty();
+    assertThat(gate.run(tree).findings()).isEmpty();
   }
 
   @Test
@@ -48,7 +48,7 @@ class LinksGateTest {
                 .build(),
             Set.of("rules/style.md"));
 
-    assertThat(gate.findings(tree))
+    assertThat(gate.run(tree).findings())
         .containsExactly(
             new Finding("links", "docs/README.md", 7, "link `rules/style.md` reaches no file"));
   }
@@ -65,7 +65,7 @@ class LinksGateTest {
                 .build(),
             Set.of());
 
-    assertThat(gate.findings(tree))
+    assertThat(gate.run(tree).findings())
         .containsExactly(
             new Finding(
                 "links",
@@ -85,7 +85,7 @@ class LinksGateTest {
                 .build(),
             Set.of());
 
-    assertThat(gate.findings(tree))
+    assertThat(gate.run(tree).findings())
         .extracting(Finding::message)
         .containsExactly("link `#install` reaches no heading `install` in README.md");
   }
@@ -100,7 +100,7 @@ class LinksGateTest {
                 .build(),
             Set.of("read me.md"));
 
-    assertThat(gate.findings(tree))
+    assertThat(gate.run(tree).findings())
         .extracting(Finding::message)
         .containsExactly("link `read me.md` is not a link a reader can follow");
   }
@@ -118,7 +118,7 @@ class LinksGateTest {
                 .build(),
             Set.of());
 
-    assertThat(gate.findings(tree))
+    assertThat(gate.run(tree).findings())
         .extracting(Finding::path, Finding::line)
         .containsExactly(tuple("a.md", 1), tuple("b.md", 5));
   }
@@ -137,7 +137,7 @@ class LinksGateTest {
                 .build(),
             Set.of());
 
-    assertThat(gate.findings(tree))
+    assertThat(gate.run(tree).findings())
         .extracting(Finding::path, Finding::line)
         .containsExactly(tuple("a.md", 1), tuple("a.md", 3), tuple("a.md", 4), tuple("b.md", 2));
   }
@@ -149,7 +149,7 @@ class LinksGateTest {
             new TestGraphBuilder().document("README.md").mention("README.md", 3, "gone.md").build(),
             Set.of());
 
-    assertThat(gate.findings(tree)).isEmpty();
+    assertThat(gate.run(tree).findings()).isEmpty();
   }
 
   @Test
@@ -158,7 +158,7 @@ class LinksGateTest {
         new FakeSpecTree(
             new TestGraphBuilder().document("README.md", "usage", "usage").build(), Set.of());
 
-    assertThat(gate.findings(tree)).isEmpty();
+    assertThat(gate.run(tree).findings()).isEmpty();
   }
 
   @Test

@@ -41,6 +41,17 @@ final class TestGraphBuilder {
     return this;
   }
 
+  TestGraphBuilder node(CanonicalId id, NodeKind kind, Span span) {
+    graph.add(new Fragment(List.of(new Node(id, kind, "spec", span)), List.of(), List.of()));
+    return this;
+  }
+
+  TestGraphBuilder diagnostic(String code, String subject, Span... spans) {
+    graph.add(
+        new Fragment(List.of(), List.of(), List.of(new Diagnostic(code, subject, List.of(spans)))));
+    return this;
+  }
+
   TestGraphBuilder link(String from, int line, String reference, String to) {
     graph.add(
         new Fragment(

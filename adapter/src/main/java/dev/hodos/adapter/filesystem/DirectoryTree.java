@@ -1,10 +1,13 @@
 package dev.hodos.adapter.filesystem;
 
+import dev.hodos.adapter.markdown.DocumentTreeBuilder;
 import dev.hodos.adapter.markdown.MarkdownReader;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.GraphBuilder;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.DocumentTree;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
@@ -15,12 +18,15 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 public final class DirectoryTree implements SpecTree {
 
   private final Path root;
   private final MarkdownReader reader;
   private final GitIgnore ignore;
+  private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
 
   public DirectoryTree(Path root, MarkdownReader reader) {
     this.root = root;
@@ -41,6 +47,31 @@ public final class DirectoryTree implements SpecTree {
       return Files.exists(root.resolve(path));
     } catch (InvalidPathException _) {
       return false;
+    }
+  }
+
+  @Override
+  public Set<NodeKind> kinds() {
+    return reader.kinds();
+  }
+
+  @Override
+  public Optional<DocumentTree> document(String path) {
+    return text(path)
+        .filter(_ -> path.endsWith(".md"))
+        .map(written -> documents.read(path, written));
+  }
+
+  @Override
+  public Optional<String> text(String path) {
+    Path file = root.resolve(path);
+    if (!Files.isRegularFile(file)) {
+      return Optional.empty();
+    }
+    try {
+      return Optional.of(Files.readString(file));
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + path, e);
     }
   }
 

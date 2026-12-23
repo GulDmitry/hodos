@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T16:27:00Z'
+updated_date: '2026-12-23T17:22:00Z'
 labels:
   - profile
 dependencies:
@@ -165,4 +165,40 @@ Decided (stream 1): front matter is a `FrontMatter` block of the neutral tree, r
 Review, rejected: (1) a field table's head row taken as a field: the GFM header is a header, and the corpora write `Field | Value`. (2) `pathAnIgnoreRuleMatchesGivesNoNodeAndNoMention` asserts only that there is no role: the mention scan of stream 2 reads only files with a role, and its test pins that. (3) a block ignore reaches only fenced-block nodes: mentions never read fenced blocks (stream 2, `MentionScan`).
 Review, open: `FileSelectors` matches globs through the JDK default file system. On Windows that matcher ignores case and accepts `\\`. The fix belongs where the project picks a platform-neutral glob, for example JGit's `FastIgnoreRule`.
 OPEN QUESTIONS (stream 1): a platform-neutral glob matcher, or is POSIX enough; gitignore semantics for `ignore` globs.
+
+Stream 2 (HODOS-10..14), in progress, not committed: built and staged in its worktree branch, ./gradlew gate --rerun-tasks exit 0; five changes archived (2026-12-23-hodos-10..14).
+Decided (stream 2): a scope's from is absent (the corpus, id empty), directory (the file's own directory), file or file(<id>); no section scope (no corpus needs it). A file's scope chain is the longest rule ancestry whose rules all apply to its role. A namespaced node's id is <declared-in scope>#<id>. A declaration is visible from inside its reach, stopping at the first scope that does not export; the nearest common ancestor wins, a tie is ambiguous-reference. A qualified reference binds only declarations inside the aliased scope; alias-from {file, path} on the scope rule, the folder's last path segment when absent. An unresolved edge points at <reference scope>#<name>, resolved false. Manifest entry: a prefix, or {prefix, from, to, file}, file relative to the manifest's folder. A range backwards or wider than 1000 ids gives its two ends (unmeasured). A mention pattern matching empty text fails loading. A mention of the node it stands in is dropped. Field-table ids are found by the profile's mention patterns. Codes: dangling-reference, ambiguous-reference, range-owner, field-target. No gate is added here, so test-stand's planted-defect pairs land with stream 4's StructureGate.
+For stream 3: ProfileReader drops mention references on rows FieldTables reads; passes a file's own nodes; reads manifests before scope chains; removes the six awaiting-caller rows in ConstructorsTest.
+Review findings, next action (fix each, gate, commit): (1) RangeOwners/Prefix.owns ignore the folder: a prefix applies only to declarations of its manifest's folder. (3) Long.parseLong in Ranges.expand and Prefix.owns throws on 19+ digits: such an id is not expanded and not owned. (4) canonical id leaves out the namespace, so two namespaces in one folder give a false duplicate-id: owner decision, open. (9) testing.md 'a test's data stays inline': PROFILE/MANIFEST constants and ResolverTest fixtures must be inlined, without tripping CPD. (5) Edge.ORDER without attributes: restore it with a test, or record why.
+Review, rejected: (2) a rule with no id pattern declares every prefix by design; the prefix<n>1 probe misses a fixed-width pattern such as R\d{3}, a known heuristic, open. (6) file(<id>) is already checked by ProfileLint's scope run. (7) the double edge is stream 3's filter above. (8) a span is lines only (graph spec); the id's span is its line.
+OPEN QUESTIONS (stream 2): the folder scope of a nested file (billing/deltas/x.md gets billing/deltas, not billing); should the namespace be part of a canonical id.
+
+Decided:
+- The profile is a sourced shell file chosen by `--profile` as the first argument, never by an inherited variable: a loop started from inside another loop's session must not take its profile (AC #2 "and the reverse"). Source: jagt-loop-openrouter, a file that is both entry point and driver.
+- The hodos profile and prompts are tracked in hodos at `loop/profile`, read in place; the installed `hodos-loop` is a wrapper kept in jagt's harness, because an installed copy cannot find its repository without a home path (AGENTS.md "No tracked file names its user").
+- Every hodos-named script, the wrapper included, carries `# hodos harness`; the wrapper is listed in scripts.list by name so it has its case file. Source: this task's Marker note.
+- The acceptance tests are bats cases in jagt's harness (the script under test lives there); hodos's gate holds the marker test only.
+- The jar takes the loop's name from an environment variable on each call, default today's name. Source: jagt harness ARCHITECTURE.md "a shipped verb's args and output never change: a running loop calls a newer jar".
+- hodos-loop's help equals jagt-loop's, the name aside; the copy's removed `restart=` clause and its extra `--refused` option go (`--limits --until-refused` stays). Source: AC #1.
+- An option whose piece is missing stays in help and refuses at run with exit 2. Source: AC #1 with AC #3.
+- The hodos profile keeps today's state folder and budget file names. Source: Risks, an open budget.
+- Work at a refusal is staged by explicit paths for both projects, without `--no-verify`. Source: AGENTS.md "Never git add -A", "No git hook".
+- The question-dialog guard becomes a harness script taking the state folder, switched on by a profile key.
+- No openspec change in hodos: no hodos capability changes, the specs index holds no loop capability. Source: AGENTS.md "A behaviour change carries its openspec/changes".
+- Development happens in a copy of the harness under a jagt worktree; the live harness changes only in step 8. Source: test.sh "stale install" compares the live sources with the home bin.
+Evidence: this task; hodos AGENTS.md, ARCHITECTURE.md headings, cli rules tests; jagt AGENTS.md, harness ARCHITECTURE.md, build.gradle (installLoop, shellRatchet, `-PinstallDir`), settings.gradle, shell-sources.txt, src/main/sh (jagt-loop, jagt-loop-claude, claude-limits, heads of watchdog, clip, openrouter), test/test.sh, scripts.list, heads of jagt-loop.bats and claude-limits.bats, a grep of the loop's name over src/main/java, RunningWork, the jar's usage text; the installed hodos-loop, hodos-limits, hodos-loop-claude, hodos-loop-question-guard, each diffed against its jagt source; the process list on 2026-12-23: one jagt-loop and one hodos-loop running.
+Risks:
+- Running loop: installLoop swaps the jar and scripts under it; the old hodos-loop copy held in memory calls hodos-limits and hodos-loop-claude by path, so retiring them mid-run turns its budget read into exit 127 (read as unknown, a 1 h wait) and breaks `--spawn`; its sessions call the new `hodos-loop --tick` against old state.
+- Running loop: a jar verb whose output changes without the name variable breaks the old script; the JUnit "prints what it printed before" case guards it.
+- jagt's harness gate: a source edited in the live harness before install makes test.sh red ("stale install") inside a running jagt-loop's on-change gate; a script in the home bin with a line exactly `# harness` and no scripts.list row is red too.
+- jagt's harness gate: shellRatchet limits for jagt-loop (290 code lines) and claude-limits (35) may need new rows' limits, never a raised old one without its reason; a shell-sources row pointing outside the harness fails installLoop when that file is absent, which is why the wrapper, not hodos's profile, is the installed source.
+- jagt's harness gate under a temp HOME is unmeasured: bats, shellcheck or the JDK may resolve through the real home.
+- Budget file: a profile naming the wrong file opens a second budget and leaves the open one unread, or lets one loop's `--start` overwrite the other's baseline; `--until-refused` sets pace in the state folder, so a wrong folder sets the other loop serial.
+- RunningWork matches `jagt-loop --gate`: with `--profile` between name and option the pattern must still match, and one loop's gate must not count as the other's running work.
+Review (one fresh agent over the staged diff), fixed: `hodos check <gate>` read the leak terms file for any gate, now only for `leaks` (pinned by the `links/clean` stand tree holding a tracked terms file); `duplicate-id` messages held line numbers, so the baseline could not match them, now files only; a path holding `%` broke `StructureGate`'s message; a baseline entry missing a field crashed the run, now exit 2 naming the file; `GateResult` lost its Javadoc.
+Review, rejected: an I/O failure exits 1 through picocli (pre-existing, `docs/rules/style.md` Errors); a force-added terms file passes, and a terms file outside any repository exits 2 (the spec judges by the ignore rules, and the adapter holds JGit's ignore rules alone); the stand reads trees from resources (`docs/research/test-stand.md`, adopted practice 14: a tree with its plant listed is the fixture's data); exempting the backlog and archived changes (each exemption carries its reason, as the reachability requirement asks); gate ids written in each gate and in `Gates.descriptions()` (picocli registers subcommands before a configuration is read; every id is run by the stand test).
+Review, open: `exempt` gate names are not checked against the gate ids; the node budget measures only headings until stream 3 gives requirement nodes.
+Done: Stream 4 (HODOS-18, 19, 21, 28)
+
+Decided (chosen unasked, orchestrator): the gate names under exempt are validated, an unknown name exits 2 like an unknown key (a typo would silently exempt nothing); a stale baseline finding reports line 1, being a file-level finding. Both land in Stream 3's commit.
 <!-- SECTION:NOTES:END -->

@@ -29,7 +29,7 @@ Research checked 2026-12-23. "unverified" = not confirmed on a primary page.
 
 ## Graph model
 
-Nodes carry id, kind, source (file + anchor), layer. Kinds: Term (name, aliases, definition); Requirement, Scenario (modality, given/when/then, resolved terms); Entity, Field (type, nullability, enum values); State, Transition (owner, from, to, trigger); Operation (protocol, method+path or rpc, schemas); Message (channel, schema); Screen, UiState, CopyKey (route, locales); Component, Decision (allowed deps; status, supersedes).
+Nodes carry id, kind, source (file + anchor), layer. Kinds of the specification: Term (name, aliases, definition); Requirement, Scenario (modality, given/when/then, resolved terms). Kinds of the code: Entity, Field (type, nullability, enum values); State, Transition (owner, from, to, trigger); Operation (protocol, method+path or rpc, schemas); Message (channel, schema). Kinds of the UI and design: Screen, UiState, CopyKey (route, locales); Component, Decision (allowed deps; status, supersedes).
 Edges: defines, mentions, specifies, realizes, persists, exposes, emits, consumes, renders, supersedes, dependsOn; each records its deriving adapter.
 
 ```java
@@ -42,7 +42,7 @@ interface ArtifactAdapter {
 
 Parsers: commonmark-java (OpenSpec), swagger-parser / asyncapi parser, JSqlParser or Atlas inspected-schema JSON, javaparser or ArchUnit importer (JPA), JSON/properties (i18n), a declared route inventory (UI) — all unverified.
 
-Rule engine: plain Java predicates behind an ArchUnit-style fluent API with a frozen-violation store (chosen); RDF export + Jena SHACL for user rules (second); CEL for one-line user rules (later); Soufflé (no JVM embedding) and Neo4j (server) rejected; JGraphT for reachability/cycles.
+Rule engine: plain Java predicates behind an ArchUnit-style fluent API with a frozen-violation store (chosen); RDF export + Jena SHACL for user rules (second); CEL for one-line user rules (later). Rejected: Soufflé (no JVM embedding) and Neo4j (server). JGraphT for reachability/cycles.
 
 ## First 15 hard checks (deterministic, harm × feasibility)
 

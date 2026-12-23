@@ -1,17 +1,28 @@
 package dev.hodos.core.port;
 
 import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.tree.DocumentTree;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * The graph a run reads, and what else the tree holds.
  *
  * <p>The graph holds one document node per page the tree reads, named by its path. Every path is
  * relative to the tree's root and uses {@code /}; one starting with {@code ../} names a file
- * outside it.
+ * outside it. {@link #kinds()} names every node kind the tree's format can give, whether or not
+ * this tree holds one; a page's neutral tree and text are empty for a path that is no page.
  */
 public interface SpecTree {
 
   Graph graph();
 
   boolean holds(String path);
+
+  Set<NodeKind> kinds();
+
+  Optional<DocumentTree> document(String path);
+
+  Optional<String> text(String path);
 }

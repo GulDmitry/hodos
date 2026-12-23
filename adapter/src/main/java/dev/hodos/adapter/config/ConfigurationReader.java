@@ -2,13 +2,18 @@ package dev.hodos.adapter.config;
 
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.yaml.StrictYaml;
+import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Exemption;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
@@ -19,6 +24,7 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
 public final class ConfigurationReader {
 
   private static final String FILE = "hodos.yml";
+  private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
 
   private final StrictYaml yaml = new StrictYaml();
   private final Profiles profiles;
@@ -29,9 +35,28 @@ public final class ConfigurationReader {
 
   public Configuration read(Path root) {
     Path file = root.resolve(FILE);
-    Optional<Keys> keys = Files.exists(file) ? parse(file) : Optional.empty();
+    Keys keys =
+        (Files.exists(file) ? parse(file) : Optional.<Keys>empty())
+            .orElseGet(() -> new Keys(null, null, null, null, null, null, null));
     return new Configuration(
-        keys.flatMap(set -> Optional.ofNullable(set.profile())).orElseGet(profiles::defaultName));
+        Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName),
+        Optional.ofNullable(keys.roots()).orElse(List.of("README.md")),
+        Optional.ofNullable(keys.exempt()).orElse(List.of()).stream()
+            .map(exemption -> exemption.read(file))
+            .toList(),
+        new Budgets(
+            budget(keys.pageLines(), BUDGETS.pageLines(), "page-lines", file),
+            budget(keys.nodeChars(), BUDGETS.nodeChars(), "node-chars", file),
+            budget(keys.sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
+        Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"));
+  }
+
+  private static int budget(@Nullable Integer written, int fallback, String key, Path file) {
+    int budget = Optional.ofNullable(written).orElse(fallback);
+    if (budget <= 0) {
+      throw new ConfigurationException(file + ": key `" + key + "` holds no positive number");
+    }
+    return budget;
   }
 
   private Optional<Keys> parse(Path file) {
@@ -85,5 +110,32 @@ public final class ConfigurationReader {
         e);
   }
 
-  private record Keys(@Nullable String profile) {}
+  private record Keys(
+      @Nullable String profile,
+      @Nullable List<String> roots,
+      @Nullable List<ExemptKey> exempt,
+      @Nullable Integer pageLines,
+      @Nullable Integer nodeChars,
+      @Nullable Integer sentenceWords,
+      @Nullable String leakTerms) {}
+
+  private record ExemptKey(
+      @Nullable String path, @Nullable List<String> gates, @Nullable String reason) {
+
+    Exemption read(Path file) {
+      if (path == null || path.isBlank()) {
+        throw new ConfigurationException(file + ": an exemption names no path");
+      }
+      if (reason == null || reason.isBlank()) {
+        throw new ConfigurationException(file + ": exemption `" + path + "` names no reason");
+      }
+      try {
+        FileSystems.getDefault().getPathMatcher("glob:" + path);
+      } catch (PatternSyntaxException e) {
+        throw new ConfigurationException(
+            file + ": exemption `" + path + "` is no glob: " + e.getDescription(), e);
+      }
+      return new Exemption(path, Optional.ofNullable(gates).orElse(List.of()), reason);
+    }
+  }
 }

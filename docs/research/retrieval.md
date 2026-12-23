@@ -6,7 +6,7 @@ Research checked 2026-12-23. "snippet" = seen only in search excerpts; "unverifi
 
 | Source | Finding | Status |
 |---|---|---|
-| arXiv 2607.17598 (progressive disclosure) | One flat index (always-loaded table, one line + description per chunk) beat a hierarchical router: gpt-5.4-mini En.MC 0.9126 flat vs 0.6398 hierarchical; 20 books Codex En.QA raw 0.257, flat 0.462, hier 0.267; tokens at K=20 68.3M vs 32.5M; hybrid RAG (BM25+BGE-M3+RRF+reranker) trailed flat (0.7628 vs 0.9126). Books only; Codex with grep gained nothing on one book | primary |
+| arXiv 2607.17598 (progressive disclosure) | One flat index (always-loaded table, one line + description per chunk) beat a hierarchical router. gpt-5.4-mini En.MC 0.9126 flat vs 0.6398 hierarchical; 20 books Codex En.QA raw 0.257, flat 0.462, hier 0.267. Tokens at K=20 68.3M vs 32.5M; hybrid RAG (BM25+BGE-M3+RRF+reranker) trailed flat (0.7628 vs 0.9126). Books only; Codex with grep gained nothing on one book | primary |
 | arXiv 2607.04576 (wiki ablation) | Capable agent never loaded the big index, inferred page paths; cost fell; quality judged by a model with poor human agreement | primary abstract |
 | Anthropic skills best practices | Body <500 lines; references one level deep (nested files get partial reads); TOC for files >100 lines; one term per concept; descriptive names | primary |
 | ContextBench arXiv 2602.05892 | 1,136 tasks; line precision 0.20–0.32; minimal agent = heavy scaffolds; retrieved gold often unused (drop up to 0.435) | primary |
@@ -46,7 +46,7 @@ Research checked 2026-12-23. "snippet" = seen only in search excerpts; "unverifi
 
 ## Navigability lints (hypotheses until the ablation runs)
 
-broken link/anchor; orphan (unreachable from the index); depth >1 from the index; ambiguous link text; duplicate or near-duplicate titles/summaries; node over size cap; index fan-out over cap or entry without summary; term with two names or name with two meanings; requirement without scenario, governing no code, test naming no requirement; stale generated summary.
+broken link/anchor; orphan (unreachable from the index); depth >1 from the index; ambiguous link text. Duplicate or near-duplicate titles/summaries; node over size cap; index fan-out over cap or entry without summary. Term with two names or name with two meanings; requirement without scenario, governing no code, test naming no requirement; stale generated summary.
 
 ## `hodos nav` evaluation
 

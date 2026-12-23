@@ -12,8 +12,9 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 
 | kind | its one job | interface | implementations | state |
 |------|-------------|-----------|-----------------|-------|
-| gate | one deterministic check over a tree: findings, or none | `core/gate/Gate` | `check/` | built: `LinksGate`, reading the graph; planned: reachability, index, shape, budgets, symbols |
-| tree | the graph a run reads and what else the tree holds | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches |
+| gate | one deterministic check over a tree: findings and notices (`GateResult`), or none | `core/gate/Gate` | `check/` | built: `LinksGate`, `StructureGate`, `ReachableGate`, `SizeGate`, `CitedLinesGate`, `LeakGate`; planned: index, shape, references, symbols |
+| tree | the graph a run reads and what else the tree holds: a page's text and neutral tree, the kinds its format gives | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches |
+| baseline | the frozen findings a run leaves out | `core/port/BaselineStore` | `adapter/json/` | built: `BaselineFile`, matched by `check/Baseline` |
 | graph | the typed nodes, edges, scopes and source spans every gate and verb reads ([0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)) | `core/graph/Graph` | `core/graph/` | built: `Graph`, `GraphBuilder`; planned: scopes, resolution |
 | format | one specification format read into the graph: a profile, data, plus named hooks | `core/profile/Profile` | `adapter/markdown/`, `adapter/profile/`; planned: the built-in OpenSpec profile | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`, `ProfileLoader`, `FileSelectors`, `NodeRules`; planned: the profile engine |
 | configuration | the values a user sets for a tree, read from its `hodos.yml` ([0012](docs/decisions/0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)) | `core/config/Configuration` | `adapter/config/` | built: `ConfigurationReader` |
@@ -22,7 +23,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | advice | one recommendation derived from findings and graph metrics | planned in `core/` | planned | planned |
 | model | one call to a language model | planned in `core/port/` | planned in `adapter/<vendor>/` | planned |
 | scorer | a navigation run scored against its case | planned in `nav/` | planned | planned |
-| command | one verb of the command line | picocli's | `cli/` | built: `check links` |
+| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>` |
 
 ## The rings
 
@@ -52,7 +53,7 @@ cli ──► check ──► core
 
 | you add | it goes |
 |---------|---------|
-| a gate | a class in `check/` implementing `Gate`, a subcommand in `cli/`, a requirement in the [`check`](openspec/specs/check/spec.md) spec |
+| a gate | a class in `check/` implementing `Gate`, its id and description in `cli/Gates`, a requirement in the [`check`](openspec/specs/check/spec.md) spec, a clean and a planted-defect tree per defect class under `cli/src/test/resources/.stand/`, a dot folder so hodos's own run skips the plants |
 | a fact a gate needs from a document | a node, edge or diagnostic of the graph, emitted by the format in `adapter/` |
 | a specification format | a package in `adapter/`, chosen by configuration; no other ring learns its name |
 | a model vendor | a driver in `adapter/<vendor>/` behind the model port ([0004](docs/decisions/0004-model-calls-go-through-a-port.md)) |
@@ -66,7 +67,8 @@ cli ──► check ──► core
 ## The build
 
 - `./gradlew gate` is the one gate, locally and in CI: every module's `build`, the root's `check` (`cpdCheck`),
-  `checkLicences`, `openspecValidate`, `:cli:checkOwnLinks`, `:build-tools:pitestDiff`, `:build-tools:checkFixTrailers`;
+  `checkLicences`, `openspecValidate`, `:build-tools:pitestDiff`, `:build-tools:checkFixTrailers`.
+  It also runs `:cli:checkOwn`: every gate of `hodos check` over hodos itself, configured by its `hodos.yml`.
   `GateReachTest` fails on a verification task of any project the gate does not reach.
 - `build-logic/` is an included build with three plugins: `hodos.conventions` for every module, `hodos.root` and
   `hodos.duplication` for the root alone.

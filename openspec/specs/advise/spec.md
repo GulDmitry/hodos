@@ -54,7 +54,7 @@ Every `range-owner` finding SHALL give a `move-to-owner` recommendation naming t
 
 ### Requirement: A fact kept in several places is advised to keep one source
 Two index tables listing the same nodes, a term defined in more than one file, and a column restating a fact the graph holds
-SHALL each give a `one-source` recommendation naming the copies and the one to keep or to generate from.
+SHALL each give a `one-source` recommendation. It SHALL name the copies and the one to keep or to generate from.
 #### Scenario: Two routing tables
 - **WHEN** two pages each hold a table linking the same twelve parts
 - **THEN** the recommendation names both tables and says which one the other is generated from

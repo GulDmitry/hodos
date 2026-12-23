@@ -6,8 +6,8 @@ Holds how a model's walk through a specification is run, scored and compared acr
 ## Requirements
 
 ### Requirement: A run gives the model a task and the tools of its arm
-`hodos nav` SHALL give the model a case's task and the tools of one arm: raw files with a text search, the spec's own index with
-`open(link)`, the flat index with `open`, that plus `search`, that plus `neighbours`, or the gold itself as the oracle.
+`hodos nav` SHALL give the model a case's task and the tools of one arm. The arms are raw files with a text search, the spec's
+own index with `open(link)`, the flat index with `open`, that plus `search`, that plus `neighbours`, or the gold as the oracle.
 A tool SHALL return only what the [index](../index/spec.md) verb of that name returns; a link no opened page holds SHALL be refused.
 The model SHALL end the run by naming the requirements the task needs.
 #### Scenario: A link of an opened page
@@ -29,8 +29,9 @@ A case naming a requirement the tree does not hold SHALL fail the run before any
 - **THEN** the run stops naming the case and the requirement, and no model is called
 
 ### Requirement: A run is scored per case
-Each case SHALL be scored on requirement-level recall, precision and F1 against its gold, the tokens read, the tokens read before
-the first gold, the hops and the share of opened nodes that are gold; a control case on whether nothing was named.
+Each case SHALL be scored on requirement-level recall, precision and F1 against its gold, and on the tokens read. It SHALL also be
+scored on the tokens read before the first gold, the hops and the share of opened nodes that are gold; a control case on whether
+nothing was named.
 No model SHALL judge a run. The report SHALL hold one row per case and the totals; the same transcript SHALL give the same score.
 #### Scenario: Half of the gold found with one extra
 - **WHEN** the gold holds two requirements and the model names one of them and one other

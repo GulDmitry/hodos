@@ -95,8 +95,8 @@ family or nullability.
 - **THEN** the finding names the requirement and the shape
 
 ### Requirement: A model check advises until its precision is measured
-A check calling a model SHALL run only on pairs the deterministic gates cannot decide that share two resolved nodes or more,
-SHALL exit 0, and SHALL be refused as gating while its stored precision is under the configured floor
+A check calling a model SHALL run only on pairs the deterministic gates cannot decide that share two resolved nodes or more.
+It SHALL exit 0, and SHALL be refused as gating while its stored precision is under the configured floor
 ([0010](../../../docs/decisions/0010-a-model-check-advises-until-its-precision-is-measured.md)).
 Recall from seeded mutants and precision from a labelled sample SHALL be stored per model and prompt version.
 #### Scenario: A check set gating too early

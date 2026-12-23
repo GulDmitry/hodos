@@ -31,9 +31,9 @@ and the file.
 
 ### Requirement: A profile is validated when it loads
 Loading SHALL fail (`ProfileLoader`), naming what it refused and the file, on a key outside the schema `hodos-profile/1`, a
-kind outside the graph's kinds, a named group the pattern's place does not read, a mention pattern without its id group
-(`prefix` and `n` for `by-prefix`), a file id a rule names and no selector declares, a namespace a rule names and none
-declares, and a declared namespace no rule names.
+kind outside the graph's kinds, or a named group the pattern's place does not read. It SHALL also fail on a mention pattern
+without its id group (`prefix` and `n` for `by-prefix`) and on a file id a rule names and no selector declares. It SHALL fail
+on a namespace a rule names and none declares, and on a declared namespace no rule names.
 #### Scenario: An unknown key
 - **WHEN** a node rule holds the key `when`
 - **THEN** loading fails naming `when` and the rule
@@ -74,8 +74,9 @@ A path or block an ignore rule matches SHALL give no node and no mention.
 - **THEN** no node is built for it
 
 ### Requirement: Node rules turn structure into nodes
-A node rule SHALL select headings, table rows, field tables, front matter, list items or fenced blocks of one file role and give each
-match one node of its declared kind, its id from the named column, pattern or heading, its fields from the named cells (`NodeRules`).
+A node rule SHALL select headings, table rows, field tables, front matter, list items or fenced blocks of one file role.
+It SHALL give each match one node of its declared kind, its id from the named column, pattern or heading, its fields from the
+named cells (`NodeRules`).
 A column SHALL be named by its header text or its position from 1; of a list, the first the table has SHALL be read.
 A pattern's group `title` SHALL be the node's title; without a group `id` the id SHALL be the title's slug.
 #### Scenario: A requirement row

@@ -1,13 +1,14 @@
 package dev.hodos.core.gate;
 
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
-import java.util.List;
 
-/** One deterministic check over a tree: no finding means the tree passes it. */
+/**
+ * One deterministic check over a tree: no finding means the tree passes it. A fact the tree's
+ * format does not give is a notice of the result, never a finding.
+ */
 public interface Gate {
 
   String id();
 
-  List<Finding> findings(SpecTree tree);
+  GateResult run(SpecTree tree);
 }

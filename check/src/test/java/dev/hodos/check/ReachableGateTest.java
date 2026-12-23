@@ -1,0 +1,159 @@
+package dev.hodos.check;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import dev.hodos.core.model.Finding;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ReachableGateTest {
+
+  private final ReachableGate gate = new ReachableGate(List.of("AGENTS.md"));
+
+  @Test
+  void documentLinkedFromNoReachableDocumentIsNamed() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("AGENTS.md")
+                .document("docs/notes.md")
+                .document("docs/old.md")
+                .node("src/Main.java", NodeKind.CODE_SYMBOL)
+                .link("docs/old.md", 3, "notes.md", "docs/notes.md")
+                .build(),
+            Set.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "reachable",
+                "docs/notes.md",
+                1,
+                "document `docs/notes.md` is linked from no document a root reaches"),
+            new Finding(
+                "reachable",
+                "docs/old.md",
+                1,
+                "document `docs/old.md` is linked from no document a root reaches"));
+  }
+
+  @Test
+  void pageReachedThroughAnotherGivesNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("AGENTS.md")
+                .document("docs/README.md")
+                .document("docs/rules/style.md", "names")
+                .document("docs/notes.md")
+                .link("AGENTS.md", 5, "docs/README.md", "docs/README.md")
+                .link("AGENTS.md", 6, "docs/notes.md", "docs/notes.md")
+                .link("docs/README.md", 2, "rules/style.md#names", "docs/rules/style.md#names")
+                .build(),
+            Set.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"docs/", "docs"})
+  void linkToFolderReachesItsReadme(String to) {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("AGENTS.md")
+                .document("docs/README.md")
+                .link("AGENTS.md", 5, to, to)
+                .build(),
+            Set.of("docs"));
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
+  void mentionOfRequirementReachesTheDocumentDeclaringIt() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("AGENTS.md")
+                .document("parts/03-rules.md")
+                .node(
+                    new CanonicalId("parts#R12"),
+                    NodeKind.REQUIREMENT,
+                    new Span("parts/03-rules.md", 7, 7))
+                .mention("AGENTS.md", 4, "parts#R12")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree))
+        .extracting("findings", "notices")
+        .containsExactly(List.of(), List.of());
+  }
+
+  @Test
+  void requirementOfUnreachedDocumentIsNamedAtItsLine() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("AGENTS.md")
+                .document("parts/03-rules.md")
+                .node(
+                    new CanonicalId("parts/03-rules.md#R12"),
+                    NodeKind.REQUIREMENT,
+                    new Span("parts/03-rules.md", 7, 7))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .extracting(Finding::line, Finding::message)
+        .containsExactly(
+            tuple(1, "document `parts/03-rules.md` is linked from no document a root reaches"),
+            tuple(
+                7,
+                "requirement `parts/03-rules.md#R12` is linked or mentioned from no document a root"
+                    + " reaches"));
+  }
+
+  @Test
+  void profileWithoutRequirementsGivesOneNoticeAndChecksDocumentsAlone() {
+    FakeSpecTree tree =
+        new FakeSpecTree(new TestGraphBuilder().document("AGENTS.md").build(), Set.of());
+
+    assertThat(gate.run(tree).notices())
+        .containsExactly(
+            "the profile gives no requirements, so only documents were checked for reach");
+  }
+
+  @Test
+  void rootThatIsNoDocumentGivesOneNotice() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("README.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).notices())
+        .containsExactly("root `AGENTS.md` is no document of the tree");
+  }
+
+  @Test
+  void theGateIsNamedReachable() {
+    assertThat(gate.id()).isEqualTo("reachable");
+  }
+}

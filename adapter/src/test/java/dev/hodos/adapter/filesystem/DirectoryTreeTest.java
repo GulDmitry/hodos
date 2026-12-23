@@ -152,4 +152,19 @@ class DirectoryTreeTest {
 
     assertThatThrownBy(tree::graph).isInstanceOf(UncheckedIOException.class);
   }
+
+  @Test
+  void pageGivesItsTextAndNeutralTreeAndOtherPathsGiveNeither() throws IOException {
+    Files.writeString(root.resolve("README.md"), "# hodos\n\nOne line.\n");
+    Files.writeString(root.resolve("notes.txt"), "text\n");
+    Files.createDirectories(root.resolve("docs"));
+
+    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+
+    assertThat(tree.text("README.md")).contains("# hodos\n\nOne line.\n");
+    assertThat(tree.document("README.md").orElseThrow().blocks()).hasSize(2);
+    assertThat(tree.document("notes.txt")).isEmpty();
+    assertThat(tree.text("docs")).isEmpty();
+    assertThat(tree.kinds()).containsExactlyInAnyOrder(NodeKind.DOCUMENT, NodeKind.SECTION);
+  }
 }

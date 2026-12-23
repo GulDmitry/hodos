@@ -54,7 +54,7 @@ where real models run, and what does hodos take from it.
 
 | Source | Finding | Status |
 |---|---|---|
-| Anthropic, "Demystifying evals for AI agents", published 2026-01-09; not cited by jagt | Deterministic graders where possible; several trials per task; a reference solution proves a task solvable; cases where the behaviour must not occur; each trial from a clean environment; 20 to 50 tasks from real failures is a start; read the transcripts | primary, read 2026-12-23 |
+| Anthropic, "Demystifying evals for AI agents", published 2026-01-09; not cited by jagt | Deterministic graders where possible; several trials per task; a reference solution proves a task solvable. Cases where the behaviour must not occur; each trial from a clean environment; 20 to 50 tasks from real failures is a start; read the transcripts | primary, read 2026-12-23 |
 | Claude Code CLI reference, `--max-budget-usd` (jagt decision 0048) | Stops a print-mode run once estimated spend reaches the amount; the estimate is client-side and spend can pass the cap | primary, read 2026-12-23 |
 | arcmutate git integration (jagt decision 0125) | Analysing only code changed between two git refs needs a licence | primary, read 2026-12-23 |
 | arcmutate history plugin (jagt decision 0139) | Incremental analysis is paid | unverified: page not read |
@@ -105,5 +105,6 @@ where real models run, and what does hodos take from it.
 | A free hosted model as first pass on every corpus | a private corpus goes to a local model only; on public corpora the local model runs first |
 
 Open: the grain of a read-first case's gold (a page's requirements or the page); how many cases give a usable clustered error
-with five repositories (unmeasured); the tokens and cost of one run (unmeasured, the pilot sets both); whether generated cases
-bias towards the generator's wording, measured as the gap between generated cases and cases drafted from archived changes.
+with five repositories (unmeasured); the tokens and cost of one run (unmeasured, the pilot sets both). Also open: whether
+generated cases bias towards the generator's wording, measured as the gap between generated cases and cases drafted from
+archived changes.

@@ -1,6 +1,7 @@
 package dev.hodos.check;
 
 import dev.hodos.core.gate.Gate;
+import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
@@ -11,7 +12,6 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,7 +28,7 @@ public final class LinksGate implements Gate {
   }
 
   @Override
-  public List<Finding> findings(SpecTree tree) {
+  public GateResult run(SpecTree tree) {
     Graph graph = tree.graph();
     Set<CanonicalId> ids = graph.nodes().stream().map(Node::id).collect(Collectors.toSet());
     Set<String> documents =
@@ -47,9 +47,10 @@ public final class LinksGate implements Gate {
         graph.diagnostics().stream()
             .filter(diagnostic -> UNFOLLOWABLE.equals(diagnostic.code()))
             .map(LinksGate::finding);
-    return Stream.concat(unreached, unfollowable)
-        .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
-        .toList();
+    return GateResult.of(
+        Stream.concat(unreached, unfollowable)
+            .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
+            .toList());
   }
 
   private static Optional<String> unreached(

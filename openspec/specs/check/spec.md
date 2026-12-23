@@ -57,8 +57,8 @@ A destination is resolved from the directory of the document holding it; one sta
 A destination with a scheme or a host SHALL NOT be followed. A destination written as code is no link (`MarkdownReader`).
 A destination outside the tree SHALL be looked up on the filesystem beside it.
 #### Scenario: A link to a missing file
-- **WHEN** `docs/README.md` links `rules/style.md` on line 7 and `docs/rules/style.md` does not exist
-- **THEN** the finding names `docs/README.md`, line 7 and `link `rules/style.md` reaches no file`
+- **WHEN** the seventh line of `docs/README.md` links `rules/style.md` and `docs/rules/style.md` does not exist
+- **THEN** the finding names `docs/README.md:7` and `link `rules/style.md` reaches no file`
 #### Scenario: A link out of the repository
 - **WHEN** a document links `https://example.com/missing.md` or `mailto:someone@example.com`
 - **THEN** nothing is reported for it
@@ -107,41 +107,55 @@ An anchor is compared exactly; one on a file that is no document of the tree SHA
 - **THEN** its heading anchors are `scenario` and `scenario-1`
 
 ### Requirement: A finding is one line and the exit code tells the outcome
-`hodos check links` SHALL print each finding on one line of standard output as `<path>:<line>: <message> [<gate>]` (`CheckLinksCommand`).
+`hodos check` SHALL print each finding on one line of standard output as `<path>:<line>: <message> [<gate>]` (`CheckRun`).
 It SHALL exit 0 with no finding, 1 with at least one, and 2 when it could not run, naming why on standard error.
+`hodos check <gate>` SHALL run that gate alone (`GateCommand`).
 #### Scenario: A clean tree
 - **WHEN** every link of the tree resolves
 - **THEN** nothing is printed and the exit code is 0
 #### Scenario: A broken link
-- **WHEN** `README.md` links the missing `specs/check.md` on line 3
+- **WHEN** the third line of `README.md` links the missing `specs/check.md`
 - **THEN** standard output holds `README.md:3: link `specs/check.md` reaches no file [links]` and the exit code is 1
 #### Scenario: No such directory
 - **WHEN** the directory given does not exist
 - **THEN** standard error names it and the exit code is 2
 #### Scenario: No gate named
 - **WHEN** `hodos check` is run with no gate
-- **THEN** standard error lists the gates and the exit code is 2
+- **THEN** every gate runs, and `hodos check --help` lists the gates
+#### Scenario: One gate named
+- **WHEN** `hodos check links` runs over a tree with a broken link and an orphan document
+- **THEN** only the broken link is printed
 
 ### Requirement: A gate reads the graph
 A gate SHALL read nodes, edges, spans and diagnostics of the [graph](/openspec/specs/graph/spec.md) and SHALL NOT name a format (`LinksGate`).
-A gate needing a fact the profile in use does not give SHALL report nothing and say so once on standard error.
+A gate needing a fact the profile in use does not give SHALL give a notice, not a finding (`GateResult`).
+Each notice SHALL be printed once on standard error (`CheckRun`).
 #### Scenario: A links edge to a missing document
-- **WHEN** the graph holds a links edge from `docs/README.md`, line 7, written `rules/style.md`, to no document or file
-- **THEN** the finding names `docs/README.md`, line 7 and `link `rules/style.md` reaches no file`
+- **WHEN** the graph holds a links edge from the seventh line of `docs/README.md`, written `rules/style.md`, to no file
+- **THEN** the finding names `docs/README.md:7` and `link `rules/style.md` reaches no file`
 #### Scenario: A format without scenarios
 - **WHEN** the profile declares no scenario kind and `hodos check shape` runs
 - **THEN** no finding is reported and standard error says once that the profile gives no scenarios
+#### Scenario: A format without requirements
+- **WHEN** the profile declares no requirement kind and `hodos check` runs
+- **THEN** standard error says once that only documents were checked for reach
 
 ### Requirement: Every document is reachable from a root
-`hodos check reachable` SHALL report every document of the tree that no chain of relative links from a root document reaches.
-It SHALL report a requirement no index row, link or mention reaches.
-The root documents SHALL be named by configuration; an exemption SHALL name its path and its reason.
+`hodos check reachable` SHALL report every document no chain of links or mentions from a root document reaches (`ReachableGate`).
+It SHALL report each requirement of such a document; a link to a folder SHALL reach its `README.md`.
+The roots SHALL be the key `roots`, `README.md` by default; an `exempt` entry SHALL name its path glob and its reason (`Exemptions`).
 #### Scenario: An orphan document
 - **WHEN** `docs/notes.md` is linked from no document reachable from the root `AGENTS.md`
 - **THEN** the finding names `docs/notes.md`
 #### Scenario: A document reached only through another
 - **WHEN** the root links `docs/README.md` and that page links `docs/rules/style.md`
 - **THEN** nothing is reported for either
+#### Scenario: An exempt path
+- **WHEN** `hodos.yml` exempts `backlog/**` from `reachable` with a reason and nothing links `backlog/tasks/abc-42.md`
+- **THEN** nothing is reported for it
+#### Scenario: An exemption without a reason
+- **WHEN** an `exempt` entry names a path and no reason
+- **THEN** the run exits 2 naming the path and `hodos.yml`
 
 ### Requirement: The index lists every capability once
 `hodos check index` SHALL report a capability the spec index does not list, one it lists twice, and a row naming no capability.
@@ -164,14 +178,18 @@ The shape SHALL be read from the graph the profile built, so another format brin
 - **THEN** the finding names the scenario
 
 ### Requirement: Pages, requirements and sentences stay within their budgets
-`hodos check size` SHALL report a page over its line budget, a node over its character budget and a sentence over its word budget.
-Each budget SHALL be a configuration key with a default; a finding SHALL name the measured value and the budget.
+`hodos check size` SHALL report a page over its line budget, a node over its character budget and a sentence over its word budget (`SizeGate`).
+The budgets SHALL be the keys `page-lines`, 500 by default, `node-chars`, 1200, and `sentence-words`, 40; a finding SHALL name
+the measured value and the budget. A sentence SHALL be read from prose outside code blocks.
 #### Scenario: A page past its budget
 - **WHEN** the page budget is 200 lines and a spec holds 231
 - **THEN** the finding names the spec, 231 and 200
 #### Scenario: A table row past the node budget
 - **WHEN** the node budget is 1200 characters and a requirement row holds 3400
 - **THEN** the finding names the requirement, 3400 and 1200
+#### Scenario: A long sentence in a fenced block
+- **WHEN** a sentence past the word budget stands inside a fenced block
+- **THEN** nothing is reported
 
 ### Requirement: Every code symbol a spec names exists
 `hodos check symbols` SHALL report a backticked symbol of a spec that the code does not hold, and a `governs` glob matching no file.
@@ -184,19 +202,25 @@ Which backticked words are symbols, and where they are looked up, SHALL be decid
 - **THEN** nothing is reported for it
 
 ### Requirement: A frozen violation is not reported again
-`hodos check` SHALL leave out every finding the baseline file holds and SHALL report every other.
-A finding SHALL be matched by its gate, path and message, never its line; `--freeze` SHALL write the baseline, sorted.
-A baseline entry no finding matches SHALL be reported as stale.
+`hodos check` SHALL leave out every finding the baseline file `hodos-baseline.json` holds and SHALL report every other (`Baseline`).
+A finding SHALL be matched by its gate, path and message, never its line; `--freeze` SHALL write the baseline, sorted (`BaselineFile`).
+A baseline entry of a gate that ran and no finding matches SHALL be reported as stale.
 #### Scenario: A stored violation recurs
 - **WHEN** the baseline holds a broken link and the tree still holds it, three lines lower
 - **THEN** nothing is reported and the exit code is 0
 #### Scenario: A new violation
 - **WHEN** the tree gains a second broken link the baseline does not hold
 - **THEN** only that finding is reported and the exit code is 1
+#### Scenario: A stored violation is fixed
+- **WHEN** the baseline holds a broken link the tree no longer holds
+- **THEN** one `baseline` finding names the entry and the exit code is 1
+#### Scenario: A baseline written twice
+- **WHEN** `--freeze` runs twice over an unchanged tree
+- **THEN** both baseline files are equal byte for byte
 
 ### Requirement: Findings are reported for a human and as JSON
-`hodos check` with no gate named SHALL run every gate and report all findings together.
-`--format json` SHALL print one JSON document holding every finding's gate, path, line and message.
+`hodos check` with no gate named SHALL run every gate and report all findings together, sorted by path and line (`CheckCommand`).
+`--format json` SHALL print one JSON document holding every finding's gate, path, line and message (`FindingsJson`).
 The exit codes SHALL be those of a single gate.
 #### Scenario: Every gate in one run
 - **WHEN** `hodos check` runs over a tree with one broken link and one orphan document
@@ -219,3 +243,34 @@ hodos SHALL read requirement identifiers and test tags in the syntax the profile
 #### Scenario: A format without identifiers
 - **WHEN** the profile in use declares no requirement identifier
 - **THEN** a requirement is named by its title, and no identifier is reported missing
+
+### Requirement: A diagnostic of the profile is a finding
+`hodos check structure` SHALL report each `duplicate-id`, `unmatched-structure`, `range-owner` and `field-target` diagnostic
+of the graph as one finding at its first span (`StructureGate`).
+#### Scenario: An id declared twice
+- **WHEN** a page declares the anchor `usage` on its first line and the heading `# Usage` on its third
+- **THEN** one finding names `README.md#usage` and both places
+
+### Requirement: No prose cites a line number
+`hodos check lines` SHALL report each citation of a line in prose outside code: a source file with its line, as `Main.java:12`
+or `Main.java#L12`, or the word line with a number (`CitedLinesGate`). A finding SHALL name the page, its line and the citation.
+#### Scenario: A source file cited by its line
+- **WHEN** a page's prose says the rule sits in `src/Main.java:12`, written as plain text
+- **THEN** the finding names the page, its line and `src/Main.java:12`
+#### Scenario: A citation written as code
+- **WHEN** the same citation stands in backticks or a fenced block
+- **THEN** nothing is reported
+
+### Requirement: No page names a leak term
+`hodos check leaks` SHALL report each line of a page naming a term of the leak terms file, case ignored (`LeakGate`).
+The file SHALL be the key `leak-terms`, `leak-terms.local.txt` by default, beside `hodos.yml`; one term per line (`LeakTerms`).
+A file the repository's gitignore does not match SHALL exit 2; an absent one SHALL give a notice and no finding.
+#### Scenario: A term in another case
+- **WHEN** the terms file holds `ACME` and a page names `acme`
+- **THEN** the finding names the page, its line and the term
+#### Scenario: No terms file
+- **WHEN** the terms file the configuration names is absent
+- **THEN** nothing is reported and standard error says the gate ran without terms
+#### Scenario: A terms file git would track
+- **WHEN** the terms file exists and no gitignore rule matches it
+- **THEN** the run exits 2 naming the file

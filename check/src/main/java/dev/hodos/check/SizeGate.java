@@ -1,0 +1,112 @@
+package dev.hodos.check;
+
+import dev.hodos.core.config.Budgets;
+import dev.hodos.core.gate.Gate;
+import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.model.Finding;
+import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.DocumentTree;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public final class SizeGate implements Gate {
+
+  private static final String ID = "size";
+  private static final int SHOWN_WORDS = 6;
+
+  private final Budgets budgets;
+
+  public SizeGate(Budgets budgets) {
+    this.budgets = budgets;
+  }
+
+  @Override
+  public String id() {
+    return ID;
+  }
+
+  @Override
+  public GateResult run(SpecTree tree) {
+    List<Node> nodes = tree.graph().nodes();
+    Stream<Finding> pages =
+        nodes.stream()
+            .filter(node -> node.kind() == NodeKind.DOCUMENT)
+            .filter(node -> node.span().lastLine() > budgets.pageLines())
+            .map(node ->
+                new Finding(
+                    ID,
+                    node.span().file(),
+                    1,
+                    over(
+                        "page `" + node.span().file() + "`",
+                        node.span().lastLine(),
+                        "lines",
+                        budgets.pageLines())));
+    Stream<Finding> parts =
+        nodes.stream()
+            .filter(node -> node.kind() != NodeKind.DOCUMENT)
+            .flatMap(node -> part(tree, node));
+    Stream<Finding> sentences =
+        nodes.stream()
+            .filter(node -> node.kind() == NodeKind.DOCUMENT)
+            .flatMap(node -> tree.document(node.span().file()).stream())
+            .flatMap(this::sentences);
+    return GateResult.of(
+        Stream.of(pages, parts, sentences)
+            .flatMap(each -> each)
+            .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
+            .toList());
+  }
+
+  private Stream<Finding> part(SpecTree tree, Node node) {
+    int characters =
+        tree.text(node.span().file()).stream()
+            .flatMap(String::lines)
+            .skip(node.span().firstLine() - 1L)
+            .limit(node.span().lastLine() - node.span().firstLine() + 1L)
+            .mapToInt(String::length)
+            .sum();
+    String subject =
+        node.kind().name().toLowerCase(Locale.ROOT).replace('_', ' ')
+            + " `"
+            + node.id().value()
+            + "`";
+    return Stream.of(characters)
+        .filter(measured -> measured > budgets.nodeChars())
+        .map(measured ->
+            new Finding(
+                ID,
+                node.span().file(),
+                node.span().firstLine(),
+                over(subject, measured, "characters", budgets.nodeChars())));
+  }
+
+  private Stream<Finding> sentences(DocumentTree document) {
+    return Prose.of(document)
+        .flatMap(prose -> Sentences.of(prose).stream())
+        .filter(sentence -> sentence.words().size() > budgets.sentenceWords())
+        .map(sentence ->
+            new Finding(
+                ID,
+                document.file(),
+                sentence.line(),
+                over(
+                    "sentence `" + opening(sentence.words()) + "`",
+                    sentence.words().size(),
+                    "words",
+                    budgets.sentenceWords())));
+  }
+
+  private static String opening(List<String> words) {
+    return words.stream().limit(SHOWN_WORDS).collect(Collectors.joining(" ")) + " …";
+  }
+
+  private static String over(String subject, int measured, String unit, int budget) {
+    return subject + " holds " + measured + " " + unit + ", over its budget of " + budget;
+  }
+}

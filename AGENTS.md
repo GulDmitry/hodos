@@ -11,7 +11,7 @@ never who uses it. **A check holds for all code**: every module, every source se
 [0010](docs/decisions/0010-a-model-check-advises-until-its-precision-is-measured.md) call a model, behind a port.
 **The industry-standard library for a job before our own code**; own code only for what is hodos's own.
 **hodos holds its own tree to every gate it ships**: each runs inside `./gradlew gate` over hodos's specs, docs and backlog
-(`checkOwnLinks` for links), every finding fixed, never baselined; a retrieval structure is generated from the specs, never
+(`checkOwn`), every finding fixed, never baselined; a retrieval structure is generated from the specs, never
 hand-written. **hodos's own specs are the model of what it recommends**: each passes every gate and advice hodos ships, and a
 change leaves the spec it touches better than it found it.
 **No tracked file names its user**: no employer, project, ticket, machine or home path.
