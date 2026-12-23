@@ -45,6 +45,7 @@ class RingsTest {
             "com.google.re2j..",
             "com.networknt..",
             "org.jsoup..",
+            "org.eclipse.jgit.ignore..",
             "tools.jackson..",
             "java..",
             "org.jspecify..",

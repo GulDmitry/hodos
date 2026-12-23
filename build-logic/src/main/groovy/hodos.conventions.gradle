@@ -35,7 +35,7 @@ tasks.register('resolveAndLockAll') {
     description = 'Resolves every configuration; run with --write-locks after a dependency change.'
     notCompatibleWithConfigurationCache('resolves configurations at execution time')
     doLast {
-        configurations.findAll { it.canBeResolved }.each { it.resolve() }
+        configurations.matching { it.canBeResolved }.toList().each { it.resolve() }
     }
 }
 

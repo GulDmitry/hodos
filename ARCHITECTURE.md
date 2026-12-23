@@ -13,7 +13,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | kind | its one job | interface | implementations | state |
 |------|-------------|-----------|-----------------|-------|
 | gate | one deterministic check over a tree: findings, or none | `core/gate/Gate` | `check/` | built: `LinksGate`, reading the graph; planned: reachability, index, shape, budgets, symbols |
-| tree | the graph a run reads and what else the tree holds | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree` |
+| tree | the graph a run reads and what else the tree holds | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches |
 | graph | the typed nodes, edges, scopes and source spans every gate and verb reads ([0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)) | `core/graph/Graph` | `core/graph/` | built: `Graph`, `GraphBuilder`; planned: scopes, resolution |
 | format | one specification format read into the graph: a profile, data, plus named hooks | `core/profile/Profile` | `adapter/markdown/`, `adapter/profile/`; planned: the built-in OpenSpec profile | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`, `ProfileLoader`; planned: the profile engine |
 | configuration | the values a user sets for a tree, read from its `hodos.yml` ([0012](docs/decisions/0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)) | `core/config/Configuration` | `adapter/config/` | built: `ConfigurationReader` |
@@ -44,7 +44,8 @@ cli ──► check ──► core
 | `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
-- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J and json-schema-validator to `adapter`, picocli to `cli`.
+- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator and JGit's ignore rules to
+  `adapter`; picocli and the SLF4J no-op binding, which silences the logging of the last two, to `cli`.
 
 ## Where a new thing goes
 

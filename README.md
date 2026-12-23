@@ -29,7 +29,8 @@ cli/build/install/hodos/bin/hodos --help
 
 ### `hodos check links [<directory>]`
 
-Reads every Markdown file under the directory and follows every relative link and anchor.
+Reads every Markdown file under the directory but what the repository's `.gitignore` files leave out, and follows every
+relative link and anchor.
 
 ```text
 $ hodos check links .

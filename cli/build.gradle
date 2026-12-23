@@ -10,6 +10,9 @@ dependencies {
     implementation project(':nav')
     implementation project(':adapter')
     implementation libs.picocli
+    // JGit and json-schema-validator log through SLF4J, which prints a notice on standard error
+    // when no provider is on the class path.
+    runtimeOnly libs.slf4j.nop
     testImplementation libs.archunit
 }
 
@@ -75,9 +78,6 @@ tasks.register('checkOwnLinks', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
     args 'check', 'links', rootDir.absolutePath
-    inputs.files(fileTree(rootDir) { include '**/*.md', 'hodos.yml'; exclude '**/build/**' })
-        .withPropertyName('pages').withPathSensitivity(PathSensitivity.RELATIVE)
-    def marker = layout.buildDirectory.file('own-links/checked')
-    outputs.file(marker)
-    doLast { marker.get().asFile.text = 'ok\n' }
+    // No declared inputs, so it runs every time: any file a link names decides,
+    // and Gradle's default excludes drop every `.gitignore`.
 }

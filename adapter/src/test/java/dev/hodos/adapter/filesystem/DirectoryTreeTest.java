@@ -15,6 +15,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DirectoryTreeTest {
 
@@ -52,6 +54,83 @@ class DirectoryTreeTest {
     DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
 
     assertThat(tree.graph().nodes()).isEmpty();
+  }
+
+  @Test
+  void aPageUnderIgnoredDirectoryIsNotRead() throws IOException {
+    Files.createDirectories(root.resolve(".git"));
+    Files.writeString(root.resolve(".gitignore"), "build/\n");
+    Files.createDirectories(root.resolve("build"));
+    Files.writeString(root.resolve("build/report.md"), "# Report\n[gone](missing.md)\n");
+    Files.writeString(root.resolve("README.md"), "# hodos\n");
+
+    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id)
+        .containsExactly(new CanonicalId("README.md"), new CanonicalId("README.md#hodos"));
+    assertThat(tree.graph().edges()).isEmpty();
+  }
+
+  @Test
+  void aFileNestedRuleReIncludesIsRead() throws IOException {
+    Files.createDirectories(root.resolve(".git"));
+    Files.writeString(root.resolve(".gitignore"), "*.md\n");
+    Files.createDirectories(root.resolve("docs"));
+    Files.writeString(root.resolve("docs/.gitignore"), "!README.md\n");
+    Files.writeString(root.resolve("docs/README.md"), "");
+    Files.writeString(root.resolve("docs/notes.md"), "");
+    Files.writeString(root.resolve("README.md"), "");
+
+    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id)
+        .containsExactly(new CanonicalId("docs/README.md"));
+  }
+
+  @Test
+  void aDirectoryInNoRepositoryIsReadWhole() throws IOException {
+    Files.writeString(root.resolve(".gitignore"), "build/\n");
+    Files.createDirectories(root.resolve("build"));
+    Files.writeString(root.resolve("build/report.md"), "");
+
+    DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
+
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id)
+        .containsExactly(new CanonicalId("build/report.md"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"build/", "build/**", "/build/site/"})
+  void theDirectoryGivenIsReadThoughRuleIgnoresIt(String rule) throws IOException {
+    Files.createDirectories(root.resolve(".git"));
+    Files.writeString(root.resolve(".gitignore"), rule + "\n");
+    Files.createDirectories(root.resolve("build/site/guide"));
+    Files.writeString(root.resolve("build/site/index.md"), "");
+    Files.writeString(root.resolve("build/site/guide/start.md"), "");
+
+    DirectoryTree tree = new DirectoryTree(root.resolve("build/site"), new MarkdownReader());
+
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id)
+        .containsExactly(new CanonicalId("guide/start.md"), new CanonicalId("index.md"));
+  }
+
+  @Test
+  void aRuleBesideTheOneIgnoringTheDirectoryGivenStillApplies() throws IOException {
+    Files.createDirectories(root.resolve(".git"));
+    Files.writeString(root.resolve(".gitignore"), "build/\ndrafts/\n");
+    Files.createDirectories(root.resolve("build/site/drafts"));
+    Files.writeString(root.resolve("build/site/index.md"), "");
+    Files.writeString(root.resolve("build/site/drafts/plan.md"), "");
+
+    DirectoryTree tree = new DirectoryTree(root.resolve("build/site"), new MarkdownReader());
+
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id)
+        .containsExactly(new CanonicalId("index.md"));
   }
 
   @Test
