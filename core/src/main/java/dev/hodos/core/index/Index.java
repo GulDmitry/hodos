@@ -1,0 +1,20 @@
+package dev.hodos.core.index;
+
+import java.util.Comparator;
+import java.util.List;
+
+public record Index(List<IndexNode> nodes, List<IndexEdge> edges, IndexMeta meta) {
+
+  private static final Comparator<IndexEdge> EDGE_ORDER =
+      Comparator.comparing(IndexEdge::from)
+          .thenComparing(IndexEdge::kind)
+          .thenComparing(IndexEdge::to)
+          .thenComparing(IndexEdge::span)
+          .thenComparing(IndexEdge::text)
+          .thenComparing(IndexEdge::resolved);
+
+  public Index {
+    nodes = nodes.stream().sorted(Comparator.comparing(IndexNode::id)).toList();
+    edges = edges.stream().sorted(EDGE_ORDER).toList();
+  }
+}

@@ -78,6 +78,19 @@ profile cannot load. `--coverage` lists each rule no fixture fires, by its JSON 
 The built-in profile `openspec`, the default, reads each spec's capability with its Purpose, its requirements and their
 scenarios with the WHEN and THEN clauses, and each change with the requirements its deltas name.
 
+### `hodos index [<directory>]` and `hodos export llms-txt [<directory>]`
+
+`hodos index` compiles the tree into `.hodos/index.json`, the same bytes on every rebuild, and prints the flat index:
+one line per requirement, its id and its first `SHALL` or `MUST` sentence prefixed by its capability.
+
+```text
+$ hodos index openspec
+check#requirement:a-gate-is-deterministic check: A gate SHALL read only the tree it is given and SHALL give the same findings for the same tree (`Gate`).
+```
+
+Exit 0, or 1 when the flat index passes its token cap. `hodos export llms-txt` prints the same index as llms.txt: a
+title, a summary and one link per requirement; it rebuilds the index first when a source changed.
+
 ## Configuration
 
 `hodos.yml` at the root of the tree a run reads holds the values you set; without it every key has its default.
@@ -94,6 +107,9 @@ node-chars: 1200
 sentence-words: 40
 leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
 index: openspec/specs/README.md    # the page listing every capability; none by default
+caps:                      # the index's caps; these are the defaults
+  summary-chars: 200
+  flat-index-tokens: 8000
 ```
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos

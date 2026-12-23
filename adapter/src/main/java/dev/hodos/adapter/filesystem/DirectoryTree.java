@@ -40,12 +40,16 @@ public final class DirectoryTree implements SpecTree {
 
   @Override
   public Graph graph() {
+    Reading reading = reader.read(sources());
+    return new GraphBuilder().add(reading.pages()).add(reading.facts()).build();
+  }
+
+  public SortedMap<String, String> sources() {
     SortedMap<String, String> files = new TreeMap<>();
     pages().stream()
         .map(root::relativize)
         .forEach(file -> files.put(file.toString().replace('\\', '/'), read(file)));
-    Reading reading = reader.read(files);
-    return new GraphBuilder().add(reading.pages()).add(reading.facts()).build();
+    return files;
   }
 
   @Override

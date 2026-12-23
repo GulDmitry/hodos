@@ -6,7 +6,6 @@ import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Configuration;
-import dev.hodos.core.port.SpecTree;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -24,7 +23,7 @@ final class ConfigurationAssembly {
     return profiles.reader(read.profile(), root);
   }
 
-  SpecTree tree(Path root, ProfileReader reader) {
+  DirectoryTree tree(Path root, ProfileReader reader) {
     return new DirectoryTree(root, reader);
   }
 

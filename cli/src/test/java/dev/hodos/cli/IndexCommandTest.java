@@ -1,0 +1,122 @@
+package dev.hodos.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import picocli.CommandLine;
+
+class IndexCommandTest {
+
+  @TempDir private Path root;
+  @TempDir private Path other;
+
+  @Test
+  void indexTwiceOverUnchangedTreeWritesEqualBytes() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL read.
+        #### Scenario: Pure
+        - **WHEN** a gate runs
+        - **THEN** it reads [the tree](../a.md)
+        """);
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("index", root.toString());
+    byte[] first = Files.readAllBytes(root.resolve(".hodos/index.json"));
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .execute("index", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isEqualTo(first);
+  }
+
+  @Test
+  void sameTreeUnderAnotherWorkingDirectoryGivesTheSameFile() throws IOException {
+    String spec =
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n";
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(root.resolve("openspec/specs/check/spec.md"), spec);
+    Files.createDirectories(other.resolve("openspec/specs/check"));
+    Files.writeString(other.resolve("openspec/specs/check/spec.md"), spec);
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("index", root.toString());
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("index", other.toString());
+
+    assertThat(Files.readString(other.resolve(".hodos/index.json")))
+        .isEqualTo(Files.readString(root.resolve(".hodos/index.json")))
+        .doesNotContain(root.toString(), other.toString());
+  }
+
+  @Test
+  void indexOverStoredIndexOfTheSameTreeCompilesItAgain() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("index", root.toString());
+    Path file = root.resolve(".hodos/index.json");
+    String first = Files.readString(file);
+    Files.writeString(file, first.replace("A gate SHALL read.", "A gate SHALL lie."));
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("index", root.toString());
+
+    assertThat(Files.readString(file)).isEqualTo(first);
+  }
+
+  @Test
+  void flatIndexPastItsCapExitsOneNamingSizeAndCap() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("hodos.yml"), "caps: {flat-index-tokens: 10}\n");
+    StringWriter out = new StringWriter();
+    StringWriter err = new StringWriter();
+    CommandLine hodos =
+        Hodos.commandLine().setOut(new PrintWriter(out)).setErr(new PrintWriter(err));
+
+    int exit = hodos.execute("index", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString()).isEmpty();
+    assertThat(err.toString()).isEqualTo("the flat index holds 13 tokens, over its cap of 10\n");
+  }
+
+  @Test
+  void flatIndexUnderItsCapIsPrintedOneLinePerRequirement() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    StringWriter out = new StringWriter();
+
+    int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("index", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEqualTo("check#requirement:gates check: A gate SHALL read.\n");
+  }
+}

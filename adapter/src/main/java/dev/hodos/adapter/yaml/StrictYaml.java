@@ -19,6 +19,10 @@ public final class StrictYaml {
     return mapper.readTree(text);
   }
 
+  public JsonNode tree(Object value) {
+    return mapper.valueToTree(value);
+  }
+
   public String write(JsonNode tree) {
     return mapper.writeValueAsString(tree);
   }

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Budgets;
+import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
@@ -33,7 +34,8 @@ class ConfigurationReaderTest {
                 List.of(),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
-                Optional.empty()));
+                Optional.empty(),
+                new Caps(200, 8000)));
   }
 
   @Test
@@ -52,6 +54,7 @@ class ConfigurationReaderTest {
         sentence-words: 30
         leak-terms: terms.local.txt
         index: openspec/specs/README.md
+        caps: {summary-chars: 120, flat-index-tokens: 4000}
         """);
 
     assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
@@ -64,7 +67,8 @@ class ConfigurationReaderTest {
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
-                Optional.of("openspec/specs/README.md")));
+                Optional.of("openspec/specs/README.md"),
+                new Caps(120, 4000)));
   }
 
   @ParameterizedTest
@@ -117,7 +121,7 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: exempt, index, leak-terms,"
+                + ": key `rots` is not one hodos knows; it knows: caps, exempt, index, leak-terms,"
                 + " node-chars, page-lines, profile, roots, sentence-words");
   }
 
@@ -140,7 +144,8 @@ class ConfigurationReaderTest {
         "profile: {a: b} | key `profile` holds a value of the wrong shape",
         "profile: | key `profile` holds no value",
         "- profile | holds no mapping of keys to values",
-        "page-lines: 0 | key `page-lines` holds no positive number"
+        "page-lines: 0 | key `page-lines` holds no positive number",
+        "'caps: {flat-index-tokens: -1}' | key `caps.flat-index-tokens` holds no positive number"
       })
   void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text, String problem)
       throws IOException {

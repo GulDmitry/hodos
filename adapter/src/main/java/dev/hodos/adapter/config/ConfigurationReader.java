@@ -1,8 +1,10 @@
 package dev.hodos.adapter.config;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.yaml.StrictYaml;
 import dev.hodos.core.config.Budgets;
+import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
@@ -25,6 +27,9 @@ public final class ConfigurationReader {
 
   private static final String FILE = "hodos.yml";
   private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
+  private static final Caps CAPS = new Caps(200, 8000);
+  private static final Keys NONE =
+      new Keys(null, null, null, new BudgetKeys(null, null, null), null, null, null);
 
   private final StrictYaml yaml = new StrictYaml();
   private final Profiles profiles;
@@ -37,9 +42,7 @@ public final class ConfigurationReader {
 
   public Configuration read(Path root) {
     Path file = root.resolve(FILE);
-    Keys keys =
-        (Files.exists(file) ? parse(file) : Optional.<Keys>empty())
-            .orElseGet(() -> new Keys(null, null, null, null, null, null, null, null));
+    Keys keys = (Files.exists(file) ? parse(file) : Optional.<Keys>empty()).orElse(NONE);
     return new Configuration(
         Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName),
         Optional.ofNullable(keys.roots()).orElse(List.of("README.md")),
@@ -47,11 +50,13 @@ public final class ConfigurationReader {
             .map(exemption -> exemption.read(file, gates))
             .toList(),
         new Budgets(
-            budget(keys.pageLines(), BUDGETS.pageLines(), "page-lines", file),
-            budget(keys.nodeChars(), BUDGETS.nodeChars(), "node-chars", file),
-            budget(keys.sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
+            budget(keys.budgets().pageLines(), BUDGETS.pageLines(), "page-lines", file),
+            budget(keys.budgets().nodeChars(), BUDGETS.nodeChars(), "node-chars", file),
+            budget(
+                keys.budgets().sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
         Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"),
-        Optional.ofNullable(keys.index()));
+        Optional.ofNullable(keys.index()),
+        Optional.ofNullable(keys.caps()).orElse(new CapsKey(null, null)).read(file));
   }
 
   private static int budget(@Nullable Integer written, int fallback, String key, Path file) {
@@ -89,16 +94,13 @@ public final class ConfigurationReader {
     return Optional.of(yaml.bind(tree, Keys.class));
   }
 
-  private static ConfigurationException unknownKey(UnrecognizedPropertyException e, Path file) {
+  private ConfigurationException unknownKey(UnrecognizedPropertyException e, Path file) {
     return new ConfigurationException(
         file
             + ": key `"
             + e.getPropertyName()
             + "` is not one hodos knows; it knows: "
-            + e.getKnownPropertyIds().stream()
-                .map(String::valueOf)
-                .sorted()
-                .collect(Collectors.joining(", ")),
+            + yaml.tree(NONE).propertyNames().stream().sorted().collect(Collectors.joining(", ")),
         e);
   }
 
@@ -117,11 +119,22 @@ public final class ConfigurationReader {
       @Nullable String profile,
       @Nullable List<String> roots,
       @Nullable List<ExemptKey> exempt,
-      @Nullable Integer pageLines,
-      @Nullable Integer nodeChars,
-      @Nullable Integer sentenceWords,
+      @JsonUnwrapped BudgetKeys budgets,
       @Nullable String leakTerms,
-      @Nullable String index) {}
+      @Nullable String index,
+      @Nullable CapsKey caps) {}
+
+  private record BudgetKeys(
+      @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}
+
+  private record CapsKey(@Nullable Integer summaryChars, @Nullable Integer flatIndexTokens) {
+
+    Caps read(Path file) {
+      return new Caps(
+          budget(summaryChars, CAPS.summaryChars(), "caps.summary-chars", file),
+          budget(flatIndexTokens, CAPS.flatIndexTokens(), "caps.flat-index-tokens", file));
+    }
+  }
 
   private record ExemptKey(
       @Nullable String path, @Nullable List<String> gates, @Nullable String reason) {

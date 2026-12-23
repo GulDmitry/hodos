@@ -6,32 +6,48 @@ Holds the compiled flat index and the four read-only verbs over it, on the comma
 ## Requirements
 
 ### Requirement: The index is compiled from the graph and is byte-identical on rebuild
-`hodos index` SHALL write `.hodos/index.json` holding nodes, edges, terms, postings, routes and meta, every list sorted
+`hodos index` SHALL write `.hodos/index.json`: nodes, edges and meta, sorted (`IndexCompiler`, `IndexFile`)
 ([0009](../../../docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)).
-Meta SHALL hold the schema version, the profile's hash and each source file's hash, and no time, host or path outside the tree.
+Meta SHALL hold the schema version, the profile and hodos's version and each source's hash, and no time, host or outer path.
+A verb SHALL answer from the stored index while meta matches, else rebuild it; `hodos index` always compiles (`FreshIndex`).
 #### Scenario: Built twice
 - **WHEN** `hodos index` runs twice over an unchanged tree
 - **THEN** both files are equal byte for byte
+#### Scenario: Another working directory
+- **WHEN** the same tree is indexed under another working directory
+- **THEN** the file is the same
 #### Scenario: A source changed
 - **WHEN** a spec file changes after the index was written and a verb runs
 - **THEN** the verb answers from a rebuilt index
 
 ### Requirement: The flat index is one line per requirement
-The flat index SHALL hold one line per requirement, its canonical id and its summary, on one level with no nested page.
-`hodos index` SHALL fail, naming the measured size and the cap, when the flat index passes its token cap.
+The flat index SHALL hold one line per requirement, sorted by canonical id: the id, a space and its summary, on one level with no
+nested page (`FlatIndex`). `hodos index` SHALL print it, and SHALL fail naming the measured size and the cap when it passes its
+token cap, `caps.flat-index-tokens`, 8000 by default. A token SHALL count four characters, rounded up (unmeasured).
+`./gradlew gate` SHALL index hodos's own specs (`indexOwn`).
 #### Scenario: Three requirements
 - **WHEN** the tree holds three requirements
 - **THEN** the flat index holds three lines, each an id and a summary
 #### Scenario: An index past its cap
 - **WHEN** the cap is 8000 tokens and the flat index measures 9400
 - **THEN** `hodos index` exits 1 naming 9400 and 8000
+#### Scenario: A requirement added
+- **WHEN** a requirement is added
+- **THEN** only its line is new in the flat index
 
 ### Requirement: A summary is extracted, never generated
-A requirement's summary SHALL be its first normative sentence cut at the summary cap, prefixed by its capability.
-Building it SHALL call no model.
+A summary SHALL be the first sentence of a requirement's own text holding `SHALL` or `MUST`, prefixed by its capability
+(`Summary`); a full stop in backticks ends no sentence. It SHALL be cut on a word border at `caps.summary-chars`, default 200
+(unmeasured). With no such sentence, or a first word past the cap, it SHALL be the title, prefixed the same. Building it SHALL call no model.
 #### Scenario: A requirement with a SHALL sentence
 - **WHEN** a requirement of `check` starts `A gate SHALL read only the tree it is given.`
 - **THEN** its summary is `check: A gate SHALL read only the tree it is given.`
+#### Scenario: A sentence past the cap
+- **WHEN** the cap is 20 and the sentence is `A gate SHALL read only the tree it is given.`
+- **THEN** the summary is `check: A gate SHALL read`
+#### Scenario: No normative sentence
+- **WHEN** a requirement of `check` titled `A gate reads its tree` holds no `SHALL` or `MUST`
+- **THEN** its summary is `check: A gate reads its tree`
 
 ### Requirement: Search ranks by BM25 over the node's fields
 `hodos search <query>` SHALL rank nodes by BM25 over title, summary, body and code anchors, each field with its weight, and SHALL
@@ -94,10 +110,14 @@ listed in that fixed order. A tool's result SHALL equal the command's for the sa
 - **THEN** both return the same text
 
 ### Requirement: The flat index is exported as llms.txt
-`hodos export llms-txt` SHALL print the flat index in the llms.txt shape: a title, a summary line and one link line per requirement.
+`hodos export llms-txt` SHALL print the flat index in the llms.txt shape: a title, a summary line and one section holding a
+link line per requirement (`LlmsTxt`), from an index as fresh as a verb's.
 #### Scenario: An export
 - **WHEN** the tree holds three requirements
 - **THEN** the output holds three link lines, each a requirement's title, its path with its anchor and its summary
+#### Scenario: Exported twice
+- **WHEN** the export runs twice
+- **THEN** both outputs are equal
 
 ### Requirement: Dense search is a seam that is off by default
 Search SHALL call an embedding model only when the configuration names one, through the model port, and the index SHALL then

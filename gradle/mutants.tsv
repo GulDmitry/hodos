@@ -1,1 +1,2 @@
 class	method	mutator	reason
+dev.hodos.core.index.NodeProse	lambda$between$0	ConditionalsBoundaryMutator	the block on the line a node starts is its own heading, which holds no passage

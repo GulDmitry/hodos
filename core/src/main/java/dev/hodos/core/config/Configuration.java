@@ -9,7 +9,8 @@ public record Configuration(
     List<Exemption> exempt,
     Budgets budgets,
     String leakTerms,
-    Optional<String> index) {
+    Optional<String> index,
+    Caps caps) {
 
   public Configuration {
     roots = List.copyOf(roots);

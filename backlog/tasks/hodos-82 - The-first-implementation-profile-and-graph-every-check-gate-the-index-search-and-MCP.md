@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T21:26:00Z'
+updated_date: '2026-12-23T21:48:00Z'
 labels:
   - profile
 dependencies:
@@ -228,4 +228,18 @@ Review, open: `check/PlainText` repeats `adapter/profile/Plain`: one home in `co
 Done: Stream 5 (HODOS-20, 23, 24, 22)
 
 Decided (chosen unasked, orchestrator): check/PlainText duplicates adapter/profile/Plain; Stream 6 moves the one copy into core and both use it (one source of truth).
+
+Decided (stream 7, chosen unasked): `IndexStore` lives in `core/index`, not `core/port`: `core/index` reads `SpecTree`, so a port there would make a port-index package cycle (`RingsTest`). The index holds every graph node but sections; a section's id becomes the anchor of the node it heads; a document has no anchor. SHA-256 is computed once, in `IndexMeta` (JDK).
+Decided (stream 7, chosen unasked): meta's profile is `<profile>@<hodos version>`, not a profile hash: a local profile and `hodos.yml` are YAML pages of the tree, so their hashes are already sources, and `Profiles` (stream 6's path) exposes no profile text. Because a development build's version is always `development`, `hodos index` always compiles; only a verb reuses a stored index whose meta matches.
+Decided (stream 7, chosen unasked): caps are one `caps:` key, `summary-chars` 200 and `flat-index-tokens` 8000: `Keys` sits at Checkstyle's 8-component cap, and stream 8's per-verb caps join it. The summary cap is unmeasured; hodos's own flat index: 113 lines, about 6100 tokens of 8000 (2026-12-23).
+Decided (stream 7, chosen unasked): a summary is prefixed by the capability of the requirement's file, else its id scope; the title fallback is prefixed too; own text ends at the next node; a full stop inside backticks ends no sentence; code keeps its backticks, a link its text; a first word past the cap gives the title. `hodos index` prints the flat index on standard output; past its cap only the message on standard error, exit 1. llms.txt: H1 `Specifications`, a count blockquote, one H2 `Requirements`.
+Decided (stream 7, chosen unasked): `indexOwn` indexes `openspec/`, not the root: the built-in profile's fixtures are spec trees too and would add their requirements. The index requirement names nodes, edges and meta; terms, postings and routes are for streams 8 and 9 to add with their verbs' requirements.
+Plan corrected (stream 7): `IndexStore` path as above; `IndexCompilerTest` and `FakeSpecTree` in core tests; `FlatIndexCommandTest` merged into `IndexCommandTest` (`TestNamesTest`); `ConfigurationAssembly.tree` returns `DirectoryTree`, which gains `sources()`. Defect found while building: picocli's out flushes only on println and printf, so a `print` over 16 KB was cut at exit; `printf` used.
+Review (fresh agent over the staged diff), fixed: JSON keys now sorted alphabetically; a stored index missing a field reads as none; `hodos index` always compiles (a stale development index); no mid-word hard cut; the stderr line ends in `\n`; one case per test in `FreshIndexTest`; the export case moved to `ExportLlmsTxtCommandTest`; "no path outside the tree" restored in the spec; the README example.
+Review, rejected: wiring built inside `Indexing` (the pattern of `CheckRun`; `cli` assembles); repeated reads of sources and pages (correct, small trees, unmeasured); the own text ends at the next node of any kind, not only a scenario (a heading ends the text in every profile today).
+Review, open: a cut summary can end inside a code span; `indexOwn` reads defaults, not hodos's root `hodos.yml`.
+Done: Stream 7 (HODOS-31, 32, 33, 39), commit b83d499 on worktree-agent-ab374f2a933d153aa; ./gradlew gate --rerun-tasks exit 0.
+OPEN QUESTIONS (stream 7): hash the profile resources and hodos's classes instead of the version string; an index exclusion key so `hodos index .` at a repository root skips profile fixtures; "a profile may name the field a summary comes from" (HODOS-32 What) is not built.
+
+Decided (chosen unasked, orchestrator, Stream 7 questions, built in Stream 8): the index meta carries a hash of the profile text, so a profile change makes the index stale; hodos index honours the profile's ignore selectors, so fixtures stay out without a new key; a profile names its summary field; a cut summary never ends inside a code span or link (cut at the last boundary outside them).
 <!-- SECTION:NOTES:END -->
