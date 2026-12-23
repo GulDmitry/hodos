@@ -20,6 +20,10 @@
   holds only tests (`TestMethodsTest`).
 - A fake holds no branch beyond the port's own answer.
 - A test builds a class through the constructor production uses (`ConstructorsTest`).
+- Tests share no state: every module runs methods and classes concurrently (`junit-platform.properties`), no test
+  opts out (`@ResourceLock`, `@Isolated`, `@Execution(SAME_THREAD)`, `@BeforeAll`, `@TestInstance`,
+  `@TestMethodOrder`), and a file a test writes is under its `@TempDir` (`ConcurrentTestsTest`: a test class that
+  writes declares one, a static approximation).
 
 ## Where a test lives
 
