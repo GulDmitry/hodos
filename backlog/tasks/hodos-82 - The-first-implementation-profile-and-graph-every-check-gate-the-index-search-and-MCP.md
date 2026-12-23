@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T21:48:00Z'
+updated_date: '2026-12-23T22:44:00Z'
 labels:
   - profile
 dependencies:
@@ -242,4 +242,20 @@ Done: Stream 7 (HODOS-31, 32, 33, 39), commit b83d499 on worktree-agent-ab374f2a
 OPEN QUESTIONS (stream 7): hash the profile resources and hodos's classes instead of the version string; an index exclusion key so `hodos index .` at a repository root skips profile fixtures; "a profile may name the field a summary comes from" (HODOS-32 What) is not built.
 
 Decided (chosen unasked, orchestrator, Stream 7 questions, built in Stream 8): the index meta carries a hash of the profile text, so a profile change makes the index stale; hodos index honours the profile's ignore selectors, so fixtures stay out without a new key; a profile names its summary field; a cut summary never ends inside a code span or link (cut at the last boundary outside them).
+
+Stream 6 (HODOS-25, 26, 27, 29), decisions chosen unasked:
+- adapter/profile split into hook, text, coverage, lint, load, manifest, role, select, node, declare, mention; root keeps ProfileReader, Profiles and the fixture runner. ProfileLoader.reader became Profiles.loaded.
+- Plain lives in core/tree; check/PlainText and adapter's copy deleted (one source of truth).
+- Term aliases: a Declaration carries an optional alias; ScopeGraph dedupes by namespace, node and name, so an alias resolves to its term's node.
+- Symbols are read from a requirement's own lines, nested scenario lines excluded; a fenced block is not read.
+- The code a spec names is one nested `code:` key (sources, governs, symbols exemptions with reasons), default source src/main/java.
+- Plan correction: no governs edges or code-symbol nodes in the graph; SymbolsGate reads configuration and the Symbols port, because the graph is built from spec files alone.
+- RENAMED delta: a SPECIFIES edge to the new id with attribute renamed-from; its own change hodos-82.
+- hodos.yml exempts commit trailers, OpenSpec and proposal headings, the task field Spec and ServiceLoader as symbols.
+- Gates builds LeakTerms and JavaSymbols from the root (collaborator cap).
+Review: fixed the staged diff reverting a606199 (rebased), alias dedupe, null and invalid governs globs, ignore-aware glob matching, test rename. Rejected: TermsGate skips a known but unresolved word (ambiguity and reach belong to the references gate); hodos.yml:1 as the span of a governs key with no capability node kept.
+Done: Stream 6 (HODOS-25, 26, 27, 29)
+OPEN QUESTIONS: term matching is case-sensitive; a governs key naming no capability is silent; a term out of reach is reported by references, not terms; field-table node spans miss the paragraphs after the table.
+
+Decided (chosen unasked, orchestrator, Stream 6 gaps, built as Stream 6b now): governs edges and code nodes are built, as the plan's Decided 'governs from hodos.yml' says; a governs key naming no capability exits 2 naming it, like an unknown key; term matching ignores the case of a term's first letter only, so a term opening a sentence matches and acronyms stay exact; a term used out of its reach is a finding, its meaning not being findable from there; a field-table node's span runs to the next heading of its level or higher.
 <!-- SECTION:NOTES:END -->

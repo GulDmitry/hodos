@@ -28,3 +28,7 @@ edges:
   - {from: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: specifies,
      to: 'anchors#requirement:an-anchor-names-one-heading',
      file: openspec/changes/archive/2026-01-01-abc-42/specs/anchors/spec.md, line: 8}
+  - {from: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: specifies,
+     to: 'anchors#requirement:an-anchor-reaches-a-heading',
+     file: openspec/changes/archive/2026-01-01-abc-42/specs/anchors/spec.md, line: 14,
+     attrs: {renamed-from: 'anchors#requirement:a-link-reaches-a-heading'}}

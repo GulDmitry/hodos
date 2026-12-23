@@ -47,6 +47,7 @@ class RingsTest {
             "com.networknt..",
             "org.jsoup..",
             "org.eclipse.jgit.ignore..",
+            "com.github.javaparser..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",

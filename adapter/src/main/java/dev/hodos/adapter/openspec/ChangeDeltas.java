@@ -1,7 +1,6 @@
 package dev.hodos.adapter.openspec;
 
-import dev.hodos.adapter.profile.Hook;
-import dev.hodos.adapter.profile.Plain;
+import dev.hodos.adapter.profile.hook.Hook;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -11,16 +10,18 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.tree.Block;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Heading;
+import dev.hodos.core.tree.Plain;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 public final class ChangeDeltas implements Hook {
 
-  private static final Pattern DELTA =
-      Pattern.compile("^(ADDED|MODIFIED|REMOVED|RENAMED) Requirements$");
+  private static final Pattern DELTA = Pattern.compile("^(ADDED|MODIFIED|REMOVED) Requirements$");
   private static final String REQUIREMENT = "Requirement:";
+  private static final String RENAMED = "RENAMED Requirements";
   private static final int DELTA_DEPTH = 3;
   private static final int SECTION_LEVEL = 2;
   private static final int REQUIREMENT_LEVEL = 3;
@@ -60,27 +61,39 @@ public final class ChangeDeltas implements Hook {
     String capability = OpenSpecProfile.folder(file, 1);
     capability = capability.substring(capability.lastIndexOf('/') + 1);
     List<Edge> edges = new ArrayList<>();
-    boolean inDelta = false;
+    String section = "";
+    Optional<String> from = Optional.empty();
     for (Block block : tree.blocks()) {
-      if (block instanceof Heading heading) {
-        String text = Plain.text(heading.inlines());
-        if (heading.level() <= SECTION_LEVEL) {
-          inDelta = heading.level() == SECTION_LEVEL && DELTA.matcher(text).matches();
-        } else if (inDelta
-            && heading.level() == REQUIREMENT_LEVEL
-            && text.startsWith(REQUIREMENT)) {
-          String title = text.substring(REQUIREMENT.length()).strip();
-          edges.add(
-              new Edge(
-                  change,
-                  EdgeKind.SPECIFIES,
-                  OpenSpecProfile.requirement(capability, title),
-                  heading.span(),
-                  text,
-                  title));
-        }
+      if (block instanceof Heading heading && heading.level() <= SECTION_LEVEL) {
+        section = heading.level() == SECTION_LEVEL ? Plain.text(heading.inlines()) : "";
+        from = Optional.empty();
+      } else if (RENAMED.equals(section)) {
+        Optional<Edge> renamed = Renames.edge(block, change, capability, from);
+        Optional<String> pending = from;
+        from = renamed.isPresent() ? Optional.empty() : Renames.from(block).or(() -> pending);
+        renamed.ifPresent(edges::add);
+      } else if (DELTA.matcher(section).matches()) {
+        delta(block, change, capability).ifPresent(edges::add);
       }
     }
     return edges;
+  }
+
+  private static Optional<Edge> delta(Block block, CanonicalId change, String capability) {
+    if (block instanceof Heading heading && heading.level() == REQUIREMENT_LEVEL) {
+      String text = Plain.text(heading.inlines());
+      if (text.startsWith(REQUIREMENT)) {
+        String title = text.substring(REQUIREMENT.length()).strip();
+        return Optional.of(
+            new Edge(
+                change,
+                EdgeKind.SPECIFIES,
+                OpenSpecProfile.requirement(capability, title),
+                heading.span(),
+                text,
+                title));
+      }
+    }
+    return Optional.empty();
   }
 }

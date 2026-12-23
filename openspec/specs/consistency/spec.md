@@ -35,23 +35,42 @@ A requirement without a clause SHALL be compared by its title alone.
 - **THEN** nothing is reported
 
 ### Requirement: Every marked term is defined
-`hodos check terms` SHALL report a term the text marks, in the way the profile declares, that resolves to no term node.
+`hodos check terms` SHALL report a term the text marks, in the way the profile declares, that resolves to no term node (`TermsGate`).
+A term is marked by a mention rule into the namespace `term`; hodos SHALL NOT infer an unmarked use.
+A profile giving no term node SHALL give one notice and no finding.
 #### Scenario: A term the glossary lacks
 - **WHEN** a requirement marks the term `settlement` and the glossary defines none of that name or alias
 - **THEN** the finding names the requirement and `settlement`
+#### Scenario: A marked alias
+- **WHEN** the marked word is an alias of a defined term
+- **THEN** nothing is reported
+#### Scenario: A profile without a glossary
+- **WHEN** the profile declares no term node rule
+- **THEN** nothing is reported and standard error says so once
 
 ### Requirement: One term has one meaning
-`hodos check terms` SHALL report a name or alias two term nodes share, and a term defined twice with different text.
+`hodos check terms` SHALL report a name or alias two term nodes share, and a term defined twice with different text (`TermMeanings`).
+A term's text SHALL be its field `definition`; two definitions equal but for surrounding space SHALL NOT be reported.
 #### Scenario: An alias of two terms
 - **WHEN** `order` is the name of one term and an alias of another
 - **THEN** one finding names both terms
+#### Scenario: A term defined in two files
+- **WHEN** one term is defined in two files with different text
+- **THEN** one finding names both definitions
+#### Scenario: A term defined twice alike
+- **WHEN** one term is defined twice with the same text
+- **THEN** nothing is reported by this gate
 
 ### Requirement: No superseded decision is cited
-`hodos check supersession` SHALL report a mention of a decision a `supersedes` edge points at, and a cycle of such edges.
+`hodos check supersession` SHALL report a mention of a decision a `supersedes` edge points at, and a cycle of such edges (`SupersessionGate`).
 A mention inside the superseding decision itself SHALL NOT be reported.
+A profile giving no decision node SHALL give one notice and no finding.
 #### Scenario: A citation of a replaced decision
 - **WHEN** decision `D7` supersedes `D3` and a requirement cites `D3`
 - **THEN** the finding names the requirement, `D3` and `D7`
+#### Scenario: The successor names its predecessor
+- **WHEN** `D7` supersedes `D3` and `D7` itself mentions `D3`
+- **THEN** nothing is reported
 #### Scenario: Two decisions superseding each other
 - **WHEN** `D3` supersedes `D7` and `D7` supersedes `D3`
 - **THEN** one finding names the cycle

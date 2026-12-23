@@ -9,11 +9,14 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.SourceCode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,7 +38,8 @@ class ConfigurationReaderTest {
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 Optional.empty(),
-                new Caps(200, 8000)));
+                new Caps(200, 8000),
+                new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>())));
   }
 
   @Test
@@ -55,6 +59,10 @@ class ConfigurationReaderTest {
         leak-terms: terms.local.txt
         index: openspec/specs/README.md
         caps: {summary-chars: 120, flat-index-tokens: 4000}
+        code:
+          sources: [core/src/main/java]
+          governs: {check: ['check/src/**']}
+          symbols: [{word: Class, reason: a commit trailer}]
         """);
 
     assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
@@ -68,7 +76,11 @@ class ConfigurationReaderTest {
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
                 Optional.of("openspec/specs/README.md"),
-                new Caps(120, 4000)));
+                new Caps(120, 4000),
+                new SourceCode(
+                    List.of("core/src/main/java"),
+                    new TreeMap<>(Map.of("check", List.of("check/src/**"))),
+                    new TreeMap<>(Map.of("Class", "a commit trailer")))));
   }
 
   @ParameterizedTest
@@ -78,6 +90,11 @@ class ConfigurationReaderTest {
         "exempt: [{path: backlog/**}] | exemption `backlog/**` names no reason",
         "exempt: [{path: backlog/**, reason: ' '}] | exemption `backlog/**` names no reason",
         "exempt: [{reason: old}] | an exemption names no path",
+        "code: {symbols: [{word: Class}]} | symbol exemption `Class` names no reason",
+        "code: {symbols: [{reason: old}]} | a symbol exemption names no word",
+        "[profile, roots] | holds no mapping of keys to values",
+        "'code: {governs: {check: }}' | key `code.governs.check` holds no value",
+        "'code: {governs: {check: [''a[b'']}}' | governs glob `a[b` is no glob: Missing ']",
         "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']",
         "exempt: [{path: notes.md, gates: [reachble], reason: old}] | exemption `notes.md` names"
             + " the gate `reachble`, not one hodos has; it has: links, reachable"
@@ -121,8 +138,8 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: caps, exempt, index, leak-terms,"
-                + " node-chars, page-lines, profile, roots, sentence-words");
+                + ": key `rots` is not one hodos knows; it knows: caps, code, exempt, index,"
+                + " leak-terms, node-chars, page-lines, profile, roots, sentence-words");
   }
 
   @Test

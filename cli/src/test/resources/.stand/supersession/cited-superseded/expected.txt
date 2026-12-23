@@ -1,0 +1,1 @@
+specs/pay.md:5: decision `D3` cited from `#requirement:R1` is superseded by `D7` [supersession]

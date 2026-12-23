@@ -28,4 +28,23 @@ class ScopeGraphTest {
     assertThat(graph.visible("billing/deltas/refund.md", "local", "T3"))
         .containsExactly(new Declaration(test, "local", "billing"));
   }
+
+  @Test
+  void aliasOfTermIsVisibleAndNamesTheTermsNode() {
+    Node ledger =
+        new Node(
+            CanonicalId.namespaced("", "term", "ledger"),
+            NodeKind.TERM,
+            "spec",
+            new Span("glossary.md", 3, 3));
+    ScopeGraph graph =
+        new ScopeGraph(
+            List.of(new Scope("", Optional.empty(), true, "")),
+            List.of(
+                new Declaration(ledger, "term", ""),
+                new Declaration(ledger, "term", "", Optional.of("journal"))));
+
+    assertThat(graph.visible("", "term", "journal"))
+        .containsExactly(new Declaration(ledger, "term", "", Optional.of("journal")));
+  }
 }

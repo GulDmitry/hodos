@@ -1,6 +1,9 @@
 package dev.hodos.adapter.profile;
 
+import dev.hodos.adapter.profile.hook.InstalledHooks;
+import dev.hodos.adapter.profile.load.ProfileLoader;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.profile.Profile;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
@@ -21,6 +24,7 @@ public final class Profiles {
   private static final String PROFILE = "profile.yml";
 
   private final ProfileLoader loader = new ProfileLoader();
+  private final InstalledHooks hooks = new InstalledHooks();
   private final ResourceFolder resources = new ResourceFolder();
 
   public String defaultName() {
@@ -35,9 +39,14 @@ public final class Profiles {
     return inFolder(name, root, folder -> new Fixtures(loaded(folder)).run(folder));
   }
 
+  public ProfileReader loaded(String source, String text) {
+    Profile profile = loader.load(source, text);
+    return new ProfileReader(profile, hooks.named(source, profile.hooks()));
+  }
+
   private ProfileReader loaded(Path folder) {
     Path profile = folder.resolve(PROFILE);
-    return loader.reader(profile.toString(), text(profile));
+    return loaded(profile.toString(), text(profile));
   }
 
   private <T> T inFolder(String name, Path root, Function<Path, T> use) {

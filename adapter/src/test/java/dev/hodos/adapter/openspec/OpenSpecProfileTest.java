@@ -231,6 +231,33 @@ class OpenSpecProfileTest {
   }
 
   @Test
+  void renamedRequirementPointsTheChangeAtItsNewIdNamingTheOldOne() {
+    Reading reading =
+        new Profiles()
+            .reader("openspec", root)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "openspec/changes/abc-45/specs/check/spec.md",
+                        """
+                        ## RENAMED Requirements
+
+                        - FROM: `### Requirement: Old rule`
+                        - Kept for its readers.
+                        - TO: `### Requirement: New rule`
+                        - FROM: `### Requirement: Lost rule`
+                        """)));
+
+    assertThat(reading.facts().edges())
+        .extracting(Edge::kind, Edge::to, Edge::attributes)
+        .containsExactly(
+            tuple(
+                EdgeKind.SPECIFIES,
+                new CanonicalId("check#requirement:new-rule"),
+                Map.of("renamed-from", "check#requirement:old-rule")));
+  }
+
+  @Test
   void deltaNamingNoRequirementOrFromNoChangeGivesUnresolvedEdgeAndOneDanglingReferenceEach() {
     Reading reading =
         new Profiles()

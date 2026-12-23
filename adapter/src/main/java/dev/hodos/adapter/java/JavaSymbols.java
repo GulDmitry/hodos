@@ -1,0 +1,142 @@
+package dev.hodos.adapter.java;
+
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.body.TypeDeclaration;
+import com.google.re2j.Pattern;
+import dev.hodos.adapter.filesystem.GitIgnore;
+import dev.hodos.core.port.Symbols;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+
+public final class JavaSymbols implements Symbols {
+
+  private static final Pattern SYMBOL = Pattern.compile("[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*");
+  private static final String ANY_FOLDER = "**/";
+
+  private final Path root;
+  private final List<String> sources;
+  private final GitIgnore ignore;
+  private @Nullable Set<String> declared;
+  private @Nullable List<Path> files;
+
+  public JavaSymbols(Path root, List<String> sources) {
+    this.root = root;
+    this.sources = List.copyOf(sources);
+    this.ignore = new GitIgnore(root);
+  }
+
+  @Override
+  public boolean isSymbol(String word) {
+    return SYMBOL.matches(word);
+  }
+
+  @Override
+  public boolean declares(String symbol) {
+    Set<String> types = declared;
+    if (types == null) {
+      types = types();
+      declared = types;
+    }
+    return types.contains(symbol);
+  }
+
+  @Override
+  public boolean matches(String glob) {
+    PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + glob);
+    PathMatcher atRoot =
+        FileSystems.getDefault()
+            .getPathMatcher(
+                "glob:"
+                    + (glob.startsWith(ANY_FOLDER) ? glob.substring(ANY_FOLDER.length()) : glob));
+    List<Path> read = files;
+    if (read == null) {
+      read = files();
+      files = read;
+    }
+    return read.stream().anyMatch(file -> matcher.matches(file) || atRoot.matches(file));
+  }
+
+  private List<Path> files() {
+    List<Path> found = new ArrayList<>();
+    try {
+      Files.walkFileTree(
+          root,
+          new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
+              return folder.equals(root) || kept(folder, true)
+                  ? FileVisitResult.CONTINUE
+                  : FileVisitResult.SKIP_SUBTREE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+              if (kept(file, false)) {
+                found.add(root.relativize(file));
+              }
+              return FileVisitResult.CONTINUE;
+            }
+          });
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read the tree under " + root, e);
+    }
+    return List.copyOf(found);
+  }
+
+  private boolean kept(Path path, boolean directory) {
+    return !path.getFileName().toString().startsWith(".") && !ignore.ignores(path, directory);
+  }
+
+  private Set<String> types() {
+    JavaParser parser =
+        new JavaParser(
+            new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
+    Set<String> types = new TreeSet<>();
+    sources.stream()
+        .map(root::resolve)
+        .filter(Files::isDirectory)
+        .flatMap(JavaSymbols::javaFiles)
+        .forEach(file ->
+            parse(parser, file).stream()
+                .flatMap(unit -> unit.findAll(TypeDeclaration.class).stream())
+                .map(JavaSymbols::name)
+                .forEach(types::add));
+    return types;
+  }
+
+  private static String name(TypeDeclaration<?> type) {
+    return type.getNameAsString();
+  }
+
+  private static Stream<Path> javaFiles(Path folder) {
+    try (Stream<Path> files = Files.walk(folder)) {
+      return files.filter(file -> file.toString().endsWith(".java")).sorted().toList().stream();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + folder, e);
+    }
+  }
+
+  private static Optional<CompilationUnit> parse(JavaParser parser, Path file) {
+    try {
+      return parser.parse(file).getResult();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + file, e);
+    }
+  }
+}

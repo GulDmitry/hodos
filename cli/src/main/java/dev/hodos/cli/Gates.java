@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.LeakTerms;
+import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.DuplicatesGate;
 import dev.hodos.check.IndexGate;
@@ -11,8 +12,12 @@ import dev.hodos.check.ReferencesGate;
 import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SizeGate;
 import dev.hodos.check.StructureGate;
+import dev.hodos.check.SupersessionGate;
+import dev.hodos.check.SymbolsGate;
+import dev.hodos.check.TermsGate;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.gate.Gate;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,13 +28,13 @@ import java.util.function.Supplier;
 final class Gates {
 
   private final Configuration configuration;
-  private final LeakTerms leakTerms;
   private final Set<String> allowed;
+  private final Path root;
 
-  Gates(Configuration configuration, LeakTerms leakTerms, Set<String> allowed) {
+  Gates(Configuration configuration, Set<String> allowed, Path root) {
     this.configuration = configuration;
-    this.leakTerms = leakTerms;
     this.allowed = Set.copyOf(allowed);
+    this.root = root;
   }
 
   static SequencedMap<String, String> descriptions() {
@@ -44,6 +49,10 @@ final class Gates {
     gates.put("shape", "Requirements have scenarios, scenarios WHEN and THEN, specs a Purpose.");
     gates.put("duplicates", "No requirement is stated twice.");
     gates.put("index", "The index lists every capability once, with its spec's Purpose.");
+    gates.put("terms", "Every marked term is defined, and one word has one meaning.");
+    gates.put("supersession", "No superseded decision is cited and no supersession is a cycle.");
+    gates.put(
+        "symbols", "Every code symbol a requirement names exists; every governs glob matches.");
     return gates;
   }
 
@@ -56,11 +65,20 @@ final class Gates {
     all.put("lines", CitedLinesGate::new);
     all.put(
         "leaks",
-        () -> new LeakGate(configuration.leakTerms(), leakTerms.read(configuration.leakTerms())));
+        () ->
+            new LeakGate(
+                configuration.leakTerms(), new LeakTerms(root).read(configuration.leakTerms())));
     all.put("references", () -> new ReferencesGate(allowed));
     all.put("shape", ShapeGate::new);
     all.put("duplicates", DuplicatesGate::new);
     all.put("index", () -> new IndexGate(configuration.index()));
+    all.put("terms", TermsGate::new);
+    all.put("supersession", SupersessionGate::new);
+    all.put(
+        "symbols",
+        () ->
+            new SymbolsGate(
+                configuration.code(), new JavaSymbols(root, configuration.code().sources())));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

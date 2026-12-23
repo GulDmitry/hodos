@@ -25,7 +25,7 @@ class ConstructorsTest {
                             .isAssignableTo("picocli.CommandLine$IVersionProvider")
                         || constructor
                             .getOwner()
-                            .isAssignableTo("dev.hodos.adapter.profile.Hook")));
+                            .isAssignableTo("dev.hodos.adapter.profile.hook.Hook")));
     constructors()
         .that()
         .areNotPrivate()

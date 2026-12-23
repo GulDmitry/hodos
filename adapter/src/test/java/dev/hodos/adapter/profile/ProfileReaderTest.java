@@ -20,8 +20,8 @@ class ProfileReaderTest {
   @Test
   void manifestAliasQualifiesMentionAcrossFoldersAndIdOutsideItsOwnerFileIsRangeOwner() {
     Reading reading =
-        new ProfileLoader()
-            .reader(
+        new Profiles()
+            .loaded(
                 "acme/profile.yml",
                 """
                 {profile: acme, version: 1, schema: hodos-profile/1,
@@ -76,8 +76,8 @@ class ProfileReaderTest {
   @Test
   void referencesEveryMentionRuleAllowsAreTheReadersAllowList() {
     ProfileReader reader =
-        new ProfileLoader()
-            .reader(
+        new Profiles()
+            .loaded(
                 "acme/profile.yml",
                 "{profile: acme, version: 1, schema: hodos-profile/1,"
                     + " scopes: {corpus: {}, folder: {parent: corpus, from: directory}},"
@@ -94,8 +94,8 @@ class ProfileReaderTest {
   @Test
   void hookReplacesTheNodesItsFilesRulesBuiltAndAddsItsKinds() {
     ProfileReader reader =
-        new ProfileLoader()
-            .reader(
+        new Profiles()
+            .loaded(
                 "acme/profile.yml",
                 "{profile: acme, version: 1, schema: hodos-profile/1, hooks: [fake-drop],"
                     + " files: [{id: part, glob: '*.md'}],"
@@ -113,8 +113,8 @@ class ProfileReaderTest {
   @Test
   void fieldEdgeFiresOnlyTheFieldOfTheRuleThatBuiltItsNode() {
     Reading reading =
-        new ProfileLoader()
-            .reader(
+        new Profiles()
+            .loaded(
                 "acme/profile.yml",
                 """
                 {profile: acme, version: 1, schema: hodos-profile/1,
@@ -158,8 +158,8 @@ class ProfileReaderTest {
   @Test
   void idOnRowFieldTableReadsGivesOnlyTheFieldEdgeAndFiresItsFieldAndMention() {
     ProfileReader reader =
-        new ProfileLoader()
-            .reader(
+        new Profiles()
+            .loaded(
                 "acme/profile.yml",
                 """
                 {profile: acme, version: 1, schema: hodos-profile/1,
@@ -214,8 +214,8 @@ class ProfileReaderTest {
   @Test
   void headingTwoRulesClaimIsDeclaredThroughItsNamespacedRuleAndMentionBindsToIt() {
     Reading reading =
-        new ProfileLoader()
-            .reader(
+        new Profiles()
+            .loaded(
                 "acme/profile.yml",
                 """
                 {profile: acme, version: 1, schema: hodos-profile/1,
@@ -239,5 +239,153 @@ class ProfileReaderTest {
     assertThat(reading.facts().edges())
         .extracting(Edge::to, Edge::resolved)
         .containsExactly(tuple(CanonicalId.namespaced("billing", "requirement", "login"), true));
+  }
+
+  @Test
+  void tableWhoseHeaderNoRuleClaimsGivesOneUnmatchedStructureNamingFileAndLine() {
+    Reading reading =
+        new Profiles()
+            .loaded(
+                "acme/profile.yml",
+                """
+                {profile: acme, version: 1, schema: hodos-profile/1,
+                files: [{id: part, glob: '*/*.md'}, {id: other, glob: 'other/*.md'}],
+                ignore: [{table: '^Owner \\| Team$', in: other}, {table: '^Id \\| Owner$'}],
+                nodes: [{kind: section, in: part, select: heading},
+                {kind: requirement, in: part, select: table-row,
+                id: {column: 1, pattern: '^R\\d+$'}}]}
+                """)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "billing/rules.md",
+                        """
+                        # Rules
+
+                        | Id | Rule |
+                        |----|------|
+                        | R1 | paid once |
+
+                        ## Owners
+
+                        | Owner | Team |
+                        |-------|------|
+                        | me | ledger |
+                        """)));
+
+    assertThat(reading.facts().diagnostics())
+        .containsExactly(
+            new Diagnostic(
+                "unmatched-structure",
+                "Owner | Team",
+                List.of(new Span("billing/rules.md", 9, 9))));
+  }
+
+  @Test
+  void tableAnIgnoreRuleNamesGivesNothing() {
+    Reading reading =
+        new Profiles()
+            .loaded(
+                "acme/profile.yml",
+                """
+                {profile: acme, version: 1, schema: hodos-profile/1,
+                files: [{id: part, glob: '*/*.md'}],
+                ignore: [{table: '^Owner \\| Team$', in: part}, {heading: '^Owners$'}],
+                nodes: [{kind: section, in: part, select: heading, levels: [1]},
+                {kind: requirement, in: part, select: table-row,
+                id: {column: 1, pattern: '^R\\d+$'}}]}
+                """)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "billing/rules.md",
+                        """
+                        # Rules
+
+                        | Id | Rule |
+                        |----|------|
+                        | R1 | paid once |
+
+                        ## Owners
+
+                        | Owner | Team |
+                        |-------|------|
+                        | me | ledger |
+                        """)));
+
+    assertThat(reading.facts().diagnostics()).isEmpty();
+  }
+
+  @Test
+  void headingNoRuleClaimsGivesOneUnmatchedStructureNamingItsText() {
+    Reading reading =
+        new Profiles()
+            .loaded(
+                "acme/profile.yml",
+                """
+                {profile: acme, version: 1, schema: hodos-profile/1,
+                files: [{id: part, glob: '*/*.md'}],
+                ignore: [{table: '^Owner'}],
+                nodes: [{kind: section, in: part, select: heading, levels: [1]},
+                {kind: requirement, in: part, select: table-row,
+                id: {column: 1, pattern: '^R\\d+$'}}]}
+                """)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "billing/rules.md",
+                        """
+                        # Rules
+
+                        | Id | Rule |
+                        |----|------|
+                        | R1 | paid once |
+
+                        ## Owners
+
+                        | Owner | Team |
+                        |-------|------|
+                        | me | ledger |
+                        """)));
+
+    assertThat(reading.facts().diagnostics())
+        .containsExactly(
+            new Diagnostic(
+                "unmatched-structure", "Owners", List.of(new Span("billing/rules.md", 7, 7))));
+  }
+
+  @Test
+  void headingAndTableInsideListItemNoRuleClaimsGiveOneUnmatchedStructureEach() {
+    Reading reading =
+        new Profiles()
+            .loaded(
+                "acme/profile.yml",
+                """
+                {profile: acme, version: 1, schema: hodos-profile/1,
+                files: [{id: part, glob: '*/*.md'}],
+                nodes: [{kind: section, in: part, select: heading, levels: [1]}]}
+                """)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "billing/rules.md",
+                        """
+                        # Rules
+
+                        - ## Owners
+
+                          | Owner | Team |
+                          |-------|------|
+                          | me | ledger |
+                        """)));
+
+    assertThat(reading.facts().diagnostics())
+        .containsExactly(
+            new Diagnostic(
+                "unmatched-structure", "Owners", List.of(new Span("billing/rules.md", 3, 3))),
+            new Diagnostic(
+                "unmatched-structure",
+                "Owner | Team",
+                List.of(new Span("billing/rules.md", 5, 5))));
   }
 }

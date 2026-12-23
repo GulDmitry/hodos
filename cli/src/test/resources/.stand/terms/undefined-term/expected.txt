@@ -1,0 +1,1 @@
+specs/pay.md:5: term `settlement` of `#requirement:R1` is defined by no term node [terms]

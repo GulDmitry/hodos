@@ -7,6 +7,7 @@ import dev.hodos.core.tree.FrontMatter;
 import dev.hodos.core.tree.Heading;
 import dev.hodos.core.tree.ListItem;
 import dev.hodos.core.tree.Passage;
+import dev.hodos.core.tree.Plain;
 import dev.hodos.core.tree.Table;
 import java.util.Arrays;
 import java.util.Locale;
@@ -44,14 +45,14 @@ final class Clauses {
       case Passage passage ->
           Stream.of(passage)
               .filter(_ -> lines.contains(passage.span().firstLine()))
-              .map(own -> PlainText.of(own.inlines()));
+              .map(own -> Plain.text(own.inlines()));
       case ListItem item -> item.blocks().stream().flatMap(inner -> texts(inner, lines, named));
       case Table table ->
           Stream.concat(Stream.of(table.head()), table.rows().stream())
               .filter(row -> lines.contains(row.span().firstLine()))
               .map(row ->
                   row.cells().stream()
-                      .map(cell -> PlainText.of(cell.inlines()))
+                      .map(cell -> Plain.text(cell.inlines()))
                       .filter(cell -> !named.contains(normal(cell)))
                       .collect(Collectors.joining(" ")));
       case Heading _, FencedBlock _, FrontMatter _ -> Stream.empty();

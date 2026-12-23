@@ -10,6 +10,7 @@ errorprone-plugin = "5.2.0"
 google-java-format = "2.0.0"
 jackson = "3.3.1"
 jacoco = "0.8.16"
+javaparser = "3.29.0"
 jgit = "8.0.0.202612020050-r"
 jspecify = "1.0.1"
 junit = "6.1.3"
@@ -37,6 +38,7 @@ cpd-gradle-plugin = { module = "de.aaschmid:gradle-cpd-plugin", version.ref = "c
 cyclonedx-gradle-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version.ref = "cyclonedx" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
+javaparser-core = { module = "com.github.javaparser:javaparser-core", version.ref = "javaparser" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }

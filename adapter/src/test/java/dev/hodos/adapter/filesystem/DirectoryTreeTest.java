@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.hodos.adapter.profile.ProfileLoader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
@@ -186,8 +185,8 @@ class DirectoryTreeTest {
     DirectoryTree tree =
         new DirectoryTree(
             root,
-            new ProfileLoader()
-                .reader(
+            new Profiles()
+                .loaded(
                     "acme/profile.yml",
                     """
                     {profile: acme, version: 1, schema: hodos-profile/1,

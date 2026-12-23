@@ -10,6 +10,7 @@ import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Cell;
 import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.Plain;
 import dev.hodos.core.tree.Row;
 import dev.hodos.core.tree.Table;
 import java.util.ArrayList;
@@ -73,7 +74,7 @@ public final class IndexGate implements Gate {
         listed.put(row, linked);
         Optional.of(purpose)
             .filter(column -> column < row.cells().size())
-            .map(column -> PlainText.of(row.cells().get(column).inlines()))
+            .map(column -> Plain.text(row.cells().get(column).inlines()))
             .ifPresent(written ->
                 linked.stream()
                     .filter(capability -> drifted(capability, written))
@@ -112,7 +113,7 @@ public final class IndexGate implements Gate {
   private static Optional<Integer> column(Row head) {
     List<Cell> cells = head.cells();
     return IntStream.range(0, cells.size())
-        .filter(column -> PURPOSE.equals(PlainText.of(cells.get(column).inlines())))
+        .filter(column -> PURPOSE.equals(Plain.text(cells.get(column).inlines())))
         .boxed()
         .findFirst();
   }
@@ -153,7 +154,7 @@ public final class IndexGate implements Gate {
   }
 
   private static String shown(Row row) {
-    List<String> words = List.of(PlainText.of(row).split("\\s+"));
+    List<String> words = List.of(Plain.text(row).split("\\s+"));
     return words.size() <= SHOWN_WORDS
         ? String.join(" ", words)
         : String.join(" ", words.subList(0, SHOWN_WORDS)) + " …";

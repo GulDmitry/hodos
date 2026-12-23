@@ -1,0 +1,1 @@
+decisions.md:3: decisions `D3`, `D7` supersede each other in a cycle [supersession]

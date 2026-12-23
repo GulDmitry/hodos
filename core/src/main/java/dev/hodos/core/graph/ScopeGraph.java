@@ -18,6 +18,7 @@ public final class ScopeGraph {
   private static final Comparator<Declaration> ORDER =
       Comparator.comparing((Declaration declaration) -> declaration.node().id())
           .thenComparing(Declaration::namespace)
+          .thenComparing(Declaration::name)
           .thenComparing(declaration -> declaration.node().span());
 
   private final Map<String, Scope> scopes;
@@ -33,7 +34,12 @@ public final class ScopeGraph {
                 .sorted(ORDER)
                 .collect(
                     Collectors.toMap(
-                        declaration -> declaration.namespace() + " " + declaration.node().id(),
+                        declaration ->
+                            declaration.namespace()
+                                + " "
+                                + declaration.node().id()
+                                + " "
+                                + declaration.name(),
                         Function.identity(),
                         (first, _) -> first,
                         LinkedHashMap::new))

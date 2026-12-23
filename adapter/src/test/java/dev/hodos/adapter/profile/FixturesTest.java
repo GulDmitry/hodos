@@ -30,8 +30,8 @@ class FixturesTest {
 
     assertThat(
             new Fixtures(
-                    new ProfileLoader()
-                        .reader(
+                    new Profiles()
+                        .loaded(
                             "acme/profile.yml",
                             "{profile: acme, version: 1, schema: hodos-profile/1,"
                                 + " files: [{id: part, glob: 'rules/*.md'}],"
@@ -58,8 +58,8 @@ class FixturesTest {
 
     assertThat(
             new Fixtures(
-                    new ProfileLoader()
-                        .reader(
+                    new Profiles()
+                        .loaded(
                             "acme/profile.yml",
                             "{profile: acme, version: 1, schema: hodos-profile/1,"
                                 + " files: [{id: part, glob: '*.md'}],"
@@ -80,8 +80,8 @@ class FixturesTest {
 
     assertThat(
             new Fixtures(
-                    new ProfileLoader()
-                        .reader(
+                    new Profiles()
+                        .loaded(
                             "acme/profile.yml",
                             "{profile: acme, version: 1, schema: hodos-profile/1,"
                                 + " files: [{id: part, glob: '*.md'}],"
@@ -98,8 +98,8 @@ class FixturesTest {
 
     assertThat(
             new Fixtures(
-                    new ProfileLoader()
-                        .reader(
+                    new Profiles()
+                        .loaded(
                             "acme/profile.yml",
                             """
                             {profile: acme, version: 1, schema: hodos-profile/1,
@@ -135,8 +135,8 @@ class FixturesTest {
 
     assertThat(
             new Fixtures(
-                    new ProfileLoader()
-                        .reader(
+                    new Profiles()
+                        .loaded(
                             "acme/profile.yml",
                             "{profile: acme, version: 1, schema: hodos-profile/1,"
                                 + " files: [{id: part, glob: '*.md'}], scopes: {corpus: {}},"

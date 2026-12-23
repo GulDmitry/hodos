@@ -67,4 +67,18 @@ class ProfilesTest {
         .hasMessageContaining("/schema")
         .hasMessageContaining("hodos-profile/9");
   }
+
+  @Test
+  void hookTheProfileListsAndNoneInstalledFailsLoadingNamingIt() {
+    assertThatThrownBy(() ->
+            new Profiles()
+                .loaded(
+                    "acme/profile.yml",
+                    "{profile: acme, version: 1, schema: hodos-profile/1,"
+                        + " hooks: [delta-headers]}"))
+        .isInstanceOf(ProfileException.class)
+        .hasMessage(
+            "acme/profile.yml: hook `delta-headers` is not installed; installed:"
+                + " capability-purpose, change-deltas, fake-drop, scenario-clauses");
+  }
 }

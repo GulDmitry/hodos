@@ -23,7 +23,7 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index` built; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols` built; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
@@ -44,6 +44,9 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `shape` | a requirement without a scenario, a scenario without WHEN or THEN, a spec without a Purpose |
 | `duplicates` | two requirements stating the same clauses, two of one capability sharing a title |
 | `index` | a capability the index lists in no row or in two, a row linking none, a row's Purpose not its spec's |
+| `terms` | a marked term no term node defines, a word two terms share, a term defined twice with other text |
+| `supersession` | a mention of a superseded decision outside its successor, a cycle of supersessions |
+| `symbols` | a backticked type a requirement names that no source root declares, a `governs` glob matching no file |
 
 ```text
 $ hodos check .
@@ -110,6 +113,11 @@ index: openspec/specs/README.md    # the page listing every capability; none by 
 caps:                      # the index's caps; these are the defaults
   summary-chars: 200
   flat-index-tokens: 8000
+code:
+  sources: [src/main/java]         # where a named symbol is looked up; the default
+  governs: { check: ['check/**'] } # globs per capability, each must match a file
+  symbols:                         # backticked words the symbols gate leaves out
+    - { word: Class, reason: a commit trailer }
 ```
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos

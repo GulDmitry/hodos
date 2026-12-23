@@ -13,3 +13,17 @@ exempt:
   - path: adapter/src/main/resources/profiles/**
     gates: [reachable, structure, references, shape, duplicates, index]
     reason: a fixture is a tree a profile test reads, linked from no root, planting the defects its graph expects
+code:
+  sources: [core/src/main/java, check/src/main/java, nav/src/main/java, adapter/src/main/java, cli/src/main/java,
+            build-tools/src/main/java, core/src/test/java, check/src/test/java, adapter/src/test/java, cli/src/test/java]
+  symbols:
+    - { word: Class, reason: a commit trailer named by the spec-changes spec }
+    - { word: Uncaught, reason: a commit trailer named by the spec-changes spec }
+    - { word: Prevents, reason: a commit trailer named by the spec-changes spec }
+    - { word: Case, reason: a commit trailer named by the spec-changes spec }
+    - { word: Purpose, reason: an OpenSpec heading named as written }
+    - { word: Requirements, reason: an OpenSpec heading named as written }
+    - { word: Why, reason: a change proposal's heading named as written }
+    - { word: What, reason: a change proposal's heading named as written }
+    - { word: Spec, reason: a backlog task's field named as written }
+    - { word: ServiceLoader, reason: a type of the JDK and of no source root }

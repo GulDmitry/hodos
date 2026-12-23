@@ -1,7 +1,6 @@
 package dev.hodos.adapter.openspec;
 
-import dev.hodos.adapter.profile.Hook;
-import dev.hodos.adapter.profile.Plain;
+import dev.hodos.adapter.profile.hook.Hook;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
@@ -9,6 +8,7 @@ import dev.hodos.core.tree.Block;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Heading;
 import dev.hodos.core.tree.Passage;
+import dev.hodos.core.tree.Plain;
 import java.util.List;
 import java.util.Set;
 import java.util.SortedMap;

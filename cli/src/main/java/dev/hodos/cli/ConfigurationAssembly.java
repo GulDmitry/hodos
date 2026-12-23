@@ -2,7 +2,6 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
-import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Configuration;
@@ -28,6 +27,6 @@ final class ConfigurationAssembly {
   }
 
   Gates gates(Path root, Configuration read, ProfileReader reader) {
-    return new Gates(read, new LeakTerms(root), reader.allowed());
+    return new Gates(read, reader.allowed(), root);
   }
 }

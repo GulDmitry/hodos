@@ -10,7 +10,8 @@ public record Configuration(
     Budgets budgets,
     String leakTerms,
     Optional<String> index,
-    Caps caps) {
+    Caps caps,
+    SourceCode code) {
 
   public Configuration {
     roots = List.copyOf(roots);

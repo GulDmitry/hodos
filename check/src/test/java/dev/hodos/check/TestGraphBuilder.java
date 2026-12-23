@@ -57,6 +57,11 @@ final class TestGraphBuilder {
     return this;
   }
 
+  TestGraphBuilder edge(Edge edge) {
+    graph.add(new Fragment(List.of(), List.of(edge), List.of()));
+    return this;
+  }
+
   TestGraphBuilder diagnostic(String code, String subject, Span... spans) {
     graph.add(
         new Fragment(List.of(), List.of(), List.of(new Diagnostic(code, subject, List.of(spans)))));

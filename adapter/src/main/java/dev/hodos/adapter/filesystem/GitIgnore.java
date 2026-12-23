@@ -11,18 +11,18 @@ import java.util.Optional;
 import org.eclipse.jgit.ignore.FastIgnoreRule;
 import org.eclipse.jgit.ignore.IgnoreNode;
 
-final class GitIgnore {
+public final class GitIgnore {
 
   private final Map<Path, IgnoreNode> rules = new HashMap<>();
   private final Path start;
   private final Optional<Path> repository;
 
-  GitIgnore(Path root) {
+  public GitIgnore(Path root) {
     start = root.toAbsolutePath().normalize();
     repository = repositoryAround(start);
   }
 
-  boolean ignores(Path path, boolean directory) {
+  public boolean ignores(Path path, boolean directory) {
     Path entry = path.toAbsolutePath().normalize();
     return repository.map(top -> matches(top, entry, directory)).orElse(false);
   }

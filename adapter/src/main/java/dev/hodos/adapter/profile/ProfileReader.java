@@ -1,6 +1,12 @@
 package dev.hodos.adapter.profile;
 
 import dev.hodos.adapter.markdown.MarkdownReader;
+import dev.hodos.adapter.profile.coverage.RuleCoverage;
+import dev.hodos.adapter.profile.declare.DeclaredTree;
+import dev.hodos.adapter.profile.declare.TreeNodes;
+import dev.hodos.adapter.profile.hook.Hook;
+import dev.hodos.adapter.profile.mention.Linked;
+import dev.hodos.adapter.profile.mention.Links;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Resolver;

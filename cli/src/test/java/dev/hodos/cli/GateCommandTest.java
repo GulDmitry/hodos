@@ -175,7 +175,17 @@ class GateCommandTest {
     "index, missing-row, 1",
     "index, listed-twice, 1",
     "index, drifted-purpose, 1",
-    "index, no-capability-row, 1"
+    "index, no-capability-row, 1",
+    "terms, clean, 0",
+    "terms, undefined-term, 1",
+    "terms, shared-word, 1",
+    "terms, redefined-term, 1",
+    "supersession, clean, 0",
+    "supersession, cited-superseded, 1",
+    "supersession, cycle, 1",
+    "symbols, clean, 0",
+    "symbols, missing-symbol, 1",
+    "symbols, unmatched-glob, 1"
   })
   void plantedDefectGivesExactlyItsFindingAndTheCleanTreeNone(String gate, String plant, int code)
       throws IOException, URISyntaxException {
