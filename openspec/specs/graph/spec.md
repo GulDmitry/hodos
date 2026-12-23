@@ -1,0 +1,85 @@
+# graph Specification
+
+## Purpose
+Holds the one typed graph every gate and verb reads: kinds, canonical ids, spans, scopes and name resolution; read it before changing one.
+
+## Requirements
+
+### Requirement: The node kinds are closed
+A node SHALL be a document, section, capability, requirement, scenario, change, decision, rule, term, code symbol, test, entity,
+field, state, transition, operation, message, screen, UI state, copy key or component ([0008](../../../docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)).
+A fragment holding another kind SHALL be refused, naming the kind and its source.
+#### Scenario: A node kind nobody declared
+- **WHEN** a fragment holds a node of kind `question`
+- **THEN** the build fails naming `question` and the fragment's source
+
+### Requirement: The edge kinds are closed
+An edge SHALL be one of links, mentions, defines, governs, tests, supersedes, specifies, realizes, persists, exposes, emits,
+consumes, renders and depends-on. A fragment holding another kind SHALL be refused, naming the kind and its source.
+#### Scenario: An edge kind nobody declared
+- **WHEN** a fragment holds an edge of kind `blocks`
+- **THEN** the build fails naming `blocks` and the fragment's source
+
+### Requirement: A node has one canonical id and a source span
+Every node SHALL carry a canonical id, its kind, its layer and the span of its source: file, first and last line.
+A canonical id SHALL be built from the node's scope and its declared id or title slug, never from its position.
+Two nodes with one canonical id SHALL give one `duplicate-id` diagnostic naming both sources.
+#### Scenario: A requirement moves inside its file
+- **WHEN** a requirement is moved below another one and nothing else changes
+- **THEN** its canonical id is unchanged
+#### Scenario: Two requirements with one slug
+- **WHEN** one capability holds two requirements titled `A link reaches a file`
+- **THEN** one `duplicate-id` diagnostic names both spans
+
+### Requirement: A file is parsed to a neutral document tree
+A Markdown file SHALL be parsed to blocks, headings, tables, rows, cells, list items, fenced blocks and inline text, each with its span.
+The tree SHALL name no format; a first-line comment SHALL be kept as the file's header.
+#### Scenario: A header, a numbered heading and a table
+- **WHEN** a file starts with a comment line, then `## 2. Orders` and a pipe table of two rows
+- **THEN** the tree holds the header, one heading and two rows of cells, each with its line
+
+### Requirement: Every edge is derived and names its source
+An edge SHALL come from a link, an id in the text, a declared field or a layer adapter, and SHALL record the rule or adapter
+deriving it, its span and its text. hodos SHALL NOT read or keep a hand-written record of links.
+#### Scenario: A bare id in prose
+- **WHEN** a requirement's text holds `see R7` and a mention rule matches `R7`
+- **THEN** the graph holds one `mentions` edge from the requirement with that span and that rule's name
+
+### Requirement: Names resolve on a scope graph
+A reference SHALL resolve to the declarations visible from its scope: its own scope first, then an imported one, then each parent.
+A qualified reference SHALL resolve its qualifier first, then the name inside that scope.
+#### Scenario: Two folders declare the same section number
+- **WHEN** folders `billing` and `shipping` each declare section 7 and a page of `billing` mentions `§7`
+- **THEN** the mention binds to `billing`'s section 7 and no finding is raised
+#### Scenario: A qualified section
+- **WHEN** a page of `billing` mentions `Shipping §7` and `Shipping` is the alias of folder `shipping`
+- **THEN** the mention binds to `shipping`'s section 7
+
+### Requirement: An ambiguous or dangling reference is a finding, never a choice
+A reference seeing more than one declaration at the same distance SHALL be one `ambiguous-reference` listing every one.
+A reference seeing none SHALL be one `dangling-reference`, its edge kept unresolved. hodos SHALL NOT pick a target.
+#### Scenario: Two visible declarations
+- **WHEN** a corpus-wide id `D4` is declared in two files
+- **THEN** each mention of `D4` is one `ambiguous-reference` naming both files
+#### Scenario: No declaration
+- **WHEN** a page mentions `R99` and nothing declares it
+- **THEN** the graph holds an unresolved edge and one `dangling-reference`
+
+### Requirement: A private scope hides its ids
+An id declared in a scope that does not export SHALL be visible only inside that scope.
+#### Scenario: A local id mentioned from outside
+- **WHEN** a change file declares the local id `T3` and another file mentions `T3`
+- **THEN** that mention is a `dangling-reference`
+
+### Requirement: A layer adapter emits facts, never judgements
+An adapter for a layer beside the specification SHALL read one artefact into nodes, edges and parse diagnostics of the graph.
+It SHALL report no finding and SHALL read the layer through that layer's own parser or tool, never a reimplementation.
+#### Scenario: An API description
+- **WHEN** an API description declares `GET /orders`
+- **THEN** the graph gains one operation node with its span, and no finding
+
+### Requirement: The same tree gives the same graph
+The graph SHALL hold its nodes sorted by canonical id and its edges by source, kind, target and span.
+#### Scenario: Built twice
+- **WHEN** the graph is built twice over an unchanged tree
+- **THEN** both builds are equal, node for node and edge for edge

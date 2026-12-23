@@ -1,0 +1,19 @@
+build/
+.gradle/
+bin/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+.DS_Store
+.jqwik-database
+.attach_pid*
+
+# Local environment and secrets
+.env
+.env.*
+*.local.md
+*.local.json

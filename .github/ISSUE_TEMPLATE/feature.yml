@@ -1,0 +1,44 @@
+name: Feature
+description: A gate, a verb, a format or a check hodos should have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: case
+    attributes:
+      label: The case
+      description: One scenario, as WHEN and THEN, on an invented tree.
+    validations:
+      required: true
+  - type: textarea
+    id: harm
+    attributes:
+      label: What goes wrong without it
+      description: What an agent or a reader does wrong today because this is missing.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: >-
+        A paper, a primary page with the date you read it, a measurement, or a peer tool that has it.
+        Write "none" if there is none: the feature then starts as an experiment.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: The kind in ARCHITECTURE.md it belongs to.
+      options:
+        - gate
+        - format
+        - layer adapter
+        - index
+        - advice
+        - model
+        - scorer
+        - command
+        - none fits
+    validations:
+      required: true

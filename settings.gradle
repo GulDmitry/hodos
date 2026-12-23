@@ -1,0 +1,20 @@
+pluginManagement {
+    repositories {
+        maven { // 0011
+            name = 'CentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+            content { excludeModuleByRegex '.*', '.*\\.gradle\\.plugin' } // plugin markers are the portal's
+        }
+        gradlePluginPortal()
+    }
+    includeBuild 'build-logic'
+}
+
+rootProject.name = 'hodos'
+
+// One module per ring, so the dependency rule is the compiler's (docs/decisions/0001).
+include 'core'
+include 'check'
+include 'nav'
+include 'adapter'
+include 'cli'

@@ -1,0 +1,5 @@
+plugins {
+    id 'hodos.conventions'
+}
+
+// The centre: the spec model and the ports, with no framework and no I/O library.
