@@ -90,6 +90,40 @@ class OpenSpecProfileTest {
   }
 
   @Test
+  void glossaryRowGivesTermNodeCarryingItsTitleAliasesAndDefinition() {
+    Reading reading =
+        new Profiles()
+            .reader("openspec", root)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "openspec/glossary.md",
+                        """
+                        # Glossary
+
+                        | Term | Aliases | Definition |
+                        |------|---------|------------|
+                        | ledger | book, journal | The book of all postings. |
+                        """)));
+
+    assertThat(reading.facts().nodes())
+        .extracting(
+            Node::id,
+            Node::span,
+            node -> node.fields().get("title"),
+            node -> node.fields().get("aliases"),
+            node -> node.fields().get("definition"))
+        .containsExactly(
+            tuple(
+                new CanonicalId("#term:ledger"),
+                new Span("openspec/glossary.md", 5, 5),
+                "ledger",
+                "book, journal",
+                "The book of all postings."));
+    assertThat(reading.facts().diagnostics()).isEmpty();
+  }
+
+  @Test
   void scenarioCarriesEachWhenAndThenClause() {
     Reading reading =
         new Profiles()

@@ -13,7 +13,6 @@ import dev.hodos.core.tree.Plain;
 import dev.hodos.core.tree.Table;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -29,14 +28,17 @@ final class Unmatched {
   }
 
   List<Diagnostic> diagnostics(DocumentTree tree, String role, List<Built> built) {
-    return tree.blocks().stream().flatMap(block -> unmatched(block, role, built)).toList();
+    return tree.blocks().stream()
+        .flatMap(block -> unmatched(block, role, built, tree.blocks()))
+        .toList();
   }
 
-  private Stream<Diagnostic> unmatched(Block block, String role, List<Built> built) {
+  private Stream<Diagnostic> unmatched(
+      Block block, String role, List<Built> built, List<Block> blocks) {
     return switch (block) {
       case Heading heading when !claimed(heading, built) ->
           reported(role, IgnoreRule::heading, Plain.text(heading.inlines()), heading.span());
-      case Table table when !claimed(table, built) ->
+      case Table table when built.stream().noneMatch(each -> each.claims(table, blocks)) ->
           reported(
               role,
               IgnoreRule::table,
@@ -44,7 +46,8 @@ final class Unmatched {
                   .map(cell -> Plain.text(cell.inlines()))
                   .collect(Collectors.joining(" | ")),
               table.span());
-      case ListItem item -> item.blocks().stream().flatMap(each -> unmatched(each, role, built));
+      case ListItem item ->
+          item.blocks().stream().flatMap(each -> unmatched(each, role, built, blocks));
       case null, default -> Stream.empty();
     };
   }
@@ -52,14 +55,6 @@ final class Unmatched {
   private static boolean claimed(Heading heading, List<Built> built) {
     return built.stream()
         .anyMatch(each -> each.node().span().firstLine() == heading.span().firstLine());
-  }
-
-  private static boolean claimed(Table table, List<Built> built) {
-    Set<Integer> rows =
-        table.rows().stream().map(row -> row.span().lastLine()).collect(Collectors.toSet());
-    return built.stream()
-        .filter(each -> List.of("table-row", "field-table").contains(each.rule().select().kind()))
-        .anyMatch(each -> rows.contains(each.node().span().lastLine()));
   }
 
   private Stream<Diagnostic> reported(

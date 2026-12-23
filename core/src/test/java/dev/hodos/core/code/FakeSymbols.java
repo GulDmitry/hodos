@@ -1,14 +1,17 @@
-package dev.hodos.check;
+package dev.hodos.core.code;
 
+import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
-record FakeSymbols(Set<String> symbols, Set<String> declared, Set<String> globs)
+record FakeSymbols(Set<String> symbols, Map<String, Span> declared, Set<String> globs)
     implements Symbols {
 
   FakeSymbols {
     symbols = Set.copyOf(symbols);
-    declared = Set.copyOf(declared);
+    declared = Map.copyOf(declared);
     globs = Set.copyOf(globs);
   }
 
@@ -18,8 +21,8 @@ record FakeSymbols(Set<String> symbols, Set<String> declared, Set<String> globs)
   }
 
   @Override
-  public boolean declares(String symbol) {
-    return declared.contains(symbol);
+  public Optional<Span> declaration(String symbol) {
+    return Optional.ofNullable(declared.get(symbol));
   }
 
   @Override

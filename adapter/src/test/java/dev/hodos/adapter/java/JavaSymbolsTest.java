@@ -2,10 +2,12 @@ package dev.hodos.adapter.java;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.Span;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,7 +18,7 @@ class JavaSymbolsTest {
   @TempDir private Path root;
 
   @Test
-  void typeOfSourceRootIsDeclaredAndOneOutsideEveryRootIsNot() throws IOException {
+  void typeOfSourceRootIsDeclaredAtItsLinesAndOneOutsideEveryRootIsNot() throws IOException {
     Files.createDirectories(root.resolve("core/src/main/java/demo"));
     Files.createDirectories(root.resolve("docs"));
     Files.writeString(
@@ -35,8 +37,13 @@ class JavaSymbolsTest {
     JavaSymbols symbols = new JavaSymbols(root, List.of("core/src/main/java", "nav/src/main/java"));
 
     assertThat(List.of("Gate", "Result", "Kind", "OldGate", "Ghost"))
-        .map(symbols::declares)
-        .containsExactly(true, true, true, false, false);
+        .map(symbols::declaration)
+        .containsExactly(
+            Optional.of(new Span("core/src/main/java/demo/Gate.java", 3, 7)),
+            Optional.of(new Span("core/src/main/java/demo/Gate.java", 4, 4)),
+            Optional.of(new Span("core/src/main/java/demo/Gate.java", 6, 6)),
+            Optional.empty(),
+            Optional.empty());
   }
 
   @ParameterizedTest

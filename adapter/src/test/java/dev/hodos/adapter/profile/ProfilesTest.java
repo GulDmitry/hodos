@@ -17,7 +17,7 @@ class ProfilesTest {
   @TempDir private Path root;
 
   @Test
-  void theBuiltInProfileOpenspecReadsCapabilitiesRequirementsScenariosAndChanges() {
+  void theBuiltInProfileOpenspecReadsCapabilitiesRequirementsScenariosChangesAndTerms() {
     assertThat(new Profiles().reader("openspec", root).kinds())
         .containsExactlyInAnyOrder(
             NodeKind.DOCUMENT,
@@ -25,7 +25,8 @@ class ProfilesTest {
             NodeKind.CAPABILITY,
             NodeKind.REQUIREMENT,
             NodeKind.SCENARIO,
-            NodeKind.CHANGE);
+            NodeKind.CHANGE,
+            NodeKind.TERM);
   }
 
   @Test

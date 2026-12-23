@@ -69,7 +69,10 @@ public final class ScopeGraph {
   private Stream<Declaration> named(String namespace, String name) {
     return declarations.stream()
         .filter(declaration -> declaration.namespace().equals(namespace))
-        .filter(declaration -> declaration.name().equals(name));
+        .filter(declaration ->
+            TermName.NAMESPACE.equals(namespace)
+                ? TermName.folded(declaration.name()).equals(TermName.folded(name))
+                : declaration.name().equals(name));
   }
 
   private List<Declaration> nearest(List<String> from, Stream<Declaration> candidates) {

@@ -5,6 +5,7 @@ import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Prose;
 import dev.hodos.core.tree.Text;
 import java.util.Comparator;
 import java.util.List;

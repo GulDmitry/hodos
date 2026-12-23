@@ -1,24 +1,13 @@
-package dev.hodos.check;
+package dev.hodos.core.tree;
 
-import dev.hodos.core.tree.Block;
-import dev.hodos.core.tree.Cell;
-import dev.hodos.core.tree.DocumentTree;
-import dev.hodos.core.tree.FencedBlock;
-import dev.hodos.core.tree.FrontMatter;
-import dev.hodos.core.tree.Heading;
-import dev.hodos.core.tree.Inline;
-import dev.hodos.core.tree.Link;
-import dev.hodos.core.tree.ListItem;
-import dev.hodos.core.tree.Passage;
-import dev.hodos.core.tree.Table;
 import java.util.List;
 import java.util.stream.Stream;
 
-final class Prose {
+public final class Prose {
 
   private Prose() {}
 
-  static Stream<List<Inline>> of(DocumentTree tree) {
+  public static Stream<List<Inline>> of(DocumentTree tree) {
     return tree.blocks().stream().flatMap(Prose::of);
   }
 

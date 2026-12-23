@@ -88,7 +88,7 @@ public final class ReachableGate implements Gate {
   private Set<String> reached(Graph graph, Map<CanonicalId, Node> nodes, Set<String> documents) {
     Map<String, Set<String>> next = new TreeMap<>();
     for (Edge edge : graph.edges()) {
-      if (edge.kind() == EdgeKind.LINKS || edge.kind() == EdgeKind.MENTIONS) {
+      if (edge.kind() == EdgeKind.LINKS || (edge.kind() == EdgeKind.MENTIONS && edge.resolved())) {
         next.merge(
             owner(edge.from(), nodes),
             Set.of(target(owner(edge.to(), nodes), documents)),

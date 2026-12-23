@@ -239,7 +239,8 @@ class NodeRulesTest {
   }
 
   @Test
-  void fieldTableUnderMatchingHeadingGivesOneNodeWithEachFieldAndItsLines() throws IOException {
+  void fieldTableUnderMatchingHeadingGivesOneNodeWithEachFieldSpanningItsSection()
+      throws IOException {
     Path profile = root.resolve("profile.yml");
     Files.writeString(
         profile,
@@ -265,6 +266,12 @@ class NodeRulesTest {
                             | Supersedes | D3 |
                             | Applied in | §2.1 |
 
+                            The refund follows the order.
+
+                            ### Context
+
+                            Card payments only.
+
                             ## Notes
 
                             | Field | Value |
@@ -277,7 +284,7 @@ class NodeRulesTest {
                 CanonicalId.declared("billing/05-decisions.md", "D7"),
                 NodeKind.DECISION,
                 "spec",
-                new Span("billing/05-decisions.md", 1, 8),
+                new Span("billing/05-decisions.md", 1, 14),
                 new TreeMap<>(Map.of("Supersedes", "D3", "Applied in", "§2.1"))));
   }
 

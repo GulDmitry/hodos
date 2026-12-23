@@ -98,6 +98,26 @@ class SizeGateTest {
   }
 
   @Test
+  void longClassNamedByRequirementGivesNothingForItsCodeSymbol() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("#code:Order"),
+                    NodeKind.CODE_SYMBOL,
+                    new Span("src/Order.java", 1, 1))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.CODE_SYMBOL),
+            Map.of(),
+            Map.of(
+                "src/Order.java",
+                "record Order(String id, String customer, String note, int total, int paid) {}\n"));
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void requirementCountsItsOwnLinesAndNotThoseOfTheScenarioNestedInIt() {
     FakeSpecTree tree =
         new FakeSpecTree(

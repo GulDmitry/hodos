@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T23:09:00Z'
+updated_date: '2026-12-23T23:33:00Z'
 labels:
   - profile
 dependencies:
@@ -270,4 +270,11 @@ Done: Stream 8 (HODOS-34, 35, 36, 38)
 OPEN QUESTIONS (stream 8): `neighbours --edge` lists both directions, or `out` only; a lower limit for verb caps; hash hodos's classes into meta.
 
 Decided (chosen unasked, orchestrator, Stream 8 questions): neighbours --edge lists both directions, each line marked in or out; a cap is a positive integer, zero or less exits 2 naming the key; the index meta keeps hodos's version and the profile hash, no hash of hodos's classes (the version names the build).
+
+Stream 6b, chosen unasked: code facts live in core/code: CodeTree wraps a check run's tree, CodeFacts adds a mentions edge per backticked symbol of a requirement's own prose to #code:<name> (resolved when declared), a code-symbol node at the declaration (Symbols.declaration gives its span) and a governs edge per glob to #glob:<glob> (resolved when a file matches), its span the capability's; SymbolsGate reads unresolved edges. A governs key naming no capability throws ConfigurationException on the first graph read (exit 2), not in ConfigurationReader, which has no graph. Term folding is in ScopeGraph for the namespace term only (TermName); TermMeanings folds too. An unresolved term mention not ambiguous (span and subject) is undefined or out of reach. Field-table span via Placed.sectionEnd; Built.claims is the one home of which table a node claims. SizeGate skips code-symbol nodes; ReachableGate follows resolved mentions only. Prose moved to core/tree. Per the orchestrator: the openspec profile reads **/glossary.md rows into term nodes with title, aliases, definition; no mention rule marks terms in OpenSpec yet.
+Review rejected: caching CodeTree.graph (DirectoryTree recomputes per call too; JavaSymbols caches its scan); TermNameTest kept beside the ScopeGraph case (it pins the empty-name branch); idOfAnotherNamespaceMatchesOnlyAsWritten kept (pins that folding is term-only).
+Done: Stream 6b (gaps of HODOS-25..29), commit ea68d11 on worktree-agent-a0d5e79614099dea2, rebased on release 7aef457; ./gradlew gate --rerun-tasks exit 0.
+OPEN QUESTIONS: the index (FreshIndex takes DirectoryTree) does not read CodeTree, so route and neighbours see no code facts and an unknown governs key fails only hodos check; one cli test run hit OutOfMemoryError while adapter tests ran beside it, not reproduced alone or in the gate.
+
+Decided (chosen unasked, orchestrator, Stream 6b questions): the index reads the same code facts as hodos check (FreshIndex takes the tree with CodeTree), so route and neighbours see code nodes and governs edges and an unknown governs key fails hodos index too; built in Stream 9. The one cli:test OutOfMemoryError beside adapter tests is watched in Stream 10's gate runs: a repeat is reproduced within a bound and registered in gradle/flaky-tests.tsv (docs/rules/flaky-tests.md).
 <!-- SECTION:NOTES:END -->

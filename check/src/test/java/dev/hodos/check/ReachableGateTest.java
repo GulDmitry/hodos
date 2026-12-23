@@ -4,12 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -99,6 +102,35 @@ class ReachableGateTest {
     assertThat(gate.run(tree))
         .extracting("findings", "notices")
         .containsExactly(List.of(), List.of());
+  }
+
+  @Test
+  void unresolvedMentionReachesNoDocument() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("AGENTS.md")
+                .document("README.md")
+                .edge(
+                    new Edge(
+                        new CanonicalId("AGENTS.md"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("#code:LinksGate"),
+                        new Span("AGENTS.md", 2, 2),
+                        "LinksGate",
+                        "LinksGate",
+                        false,
+                        new TreeMap<>()))
+                .build(),
+            Set.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "reachable",
+                "README.md",
+                1,
+                "document `README.md` is linked from no document a root reaches"));
   }
 
   @Test

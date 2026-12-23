@@ -1,7 +1,6 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.LeakTerms;
-import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.DuplicatesGate;
 import dev.hodos.check.IndexGate;
@@ -74,11 +73,7 @@ final class Gates {
     all.put("index", () -> new IndexGate(configuration.index()));
     all.put("terms", TermsGate::new);
     all.put("supersession", SupersessionGate::new);
-    all.put(
-        "symbols",
-        () ->
-            new SymbolsGate(
-                configuration.code(), new JavaSymbols(root, configuration.code().sources())));
+    all.put("symbols", SymbolsGate::new);
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

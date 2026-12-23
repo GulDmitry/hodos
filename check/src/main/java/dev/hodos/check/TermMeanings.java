@@ -2,6 +2,7 @@ package dev.hodos.check;
 
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.graph.TermName;
 import dev.hodos.core.model.Finding;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -18,8 +19,6 @@ import java.util.stream.Stream;
 
 final class TermMeanings {
 
-  private static final String NAMESPACE = "term:";
-
   private final List<Node> terms;
   private final String gate;
 
@@ -31,7 +30,8 @@ final class TermMeanings {
 
   static String name(Node term) {
     String local = term.id().local().orElse(term.id().value());
-    return local.startsWith(NAMESPACE) ? local.substring(NAMESPACE.length()) : local;
+    String namespace = TermName.NAMESPACE + ":";
+    return local.startsWith(namespace) ? local.substring(namespace.length()) : local;
   }
 
   static Set<String> aliases(Node term) {
@@ -41,10 +41,16 @@ final class TermMeanings {
         .collect(Collectors.toCollection(TreeSet::new));
   }
 
-  Set<String> words() {
+  Map<String, SortedSet<String>> files() {
     return terms.stream()
-        .flatMap(term -> Stream.concat(Stream.of(name(term)), aliases(term).stream()))
-        .collect(Collectors.toSet());
+        .flatMap(term ->
+            Stream.concat(Stream.of(name(term)), aliases(term).stream())
+                .map(word -> Map.entry(TermName.folded(word), term.span().file())))
+        .collect(
+            Collectors.groupingBy(
+                Map.Entry::getKey,
+                TreeMap::new,
+                Collectors.mapping(Map.Entry::getValue, Collectors.toCollection(TreeSet::new))));
   }
 
   List<Finding> findings() {
@@ -56,7 +62,7 @@ final class TermMeanings {
         terms.stream()
             .flatMap(term ->
                 Stream.concat(Stream.of(name(term)), aliases(term).stream())
-                    .map(word -> Map.entry(word, name(term))))
+                    .map(word -> Map.entry(TermName.folded(word), name(term))))
             .collect(
                 Collectors.groupingBy(
                     Map.Entry::getKey,
@@ -67,7 +73,7 @@ final class TermMeanings {
         terms.stream()
             .flatMap(term ->
                 Stream.concat(Stream.of(name(term)), aliases(term).stream())
-                    .map(word -> Map.entry(word, term.span())))
+                    .map(word -> Map.entry(TermName.folded(word), term.span())))
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (one, _) -> one));
     return owners.entrySet().stream()
         .filter(entry -> entry.getValue().size() > 1)

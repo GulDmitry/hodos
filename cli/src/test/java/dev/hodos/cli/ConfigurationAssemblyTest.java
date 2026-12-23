@@ -63,4 +63,21 @@ class ConfigurationAssemblyTest {
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains("profile `acme` is not one hodos has; it has: openspec");
   }
+
+  @Test
+  void aGovernsKeyNamingNoCapabilityExitsTwoNamingTheKeyAndTheCapabilities() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/demo"));
+    Files.writeString(
+        root.resolve("openspec/specs/demo/spec.md"),
+        "# demo Specification\n\n## Purpose\nHolds the demo.\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {governs: {nav: ['openspec/**']}}\n");
+    StringWriter err = new StringWriter();
+
+    int exit = Hodos.commandLine().setErr(new PrintWriter(err)).execute("check", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString())
+        .contains(
+            "hodos.yml: key `code.governs.nav` names no capability; the capabilities are: demo");
+  }
 }

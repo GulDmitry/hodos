@@ -167,7 +167,8 @@ class DirectoryTreeTest {
             NodeKind.CAPABILITY,
             NodeKind.REQUIREMENT,
             NodeKind.SCENARIO,
-            NodeKind.CHANGE);
+            NodeKind.CHANGE,
+            NodeKind.TERM);
   }
 
   @ParameterizedTest

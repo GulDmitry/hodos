@@ -4,6 +4,7 @@ import dev.hodos.adapter.profile.node.Built;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.profile.FieldRule;
 import dev.hodos.core.profile.NodeRule;
+import dev.hodos.core.tree.Block;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Plain;
 import dev.hodos.core.tree.Row;
@@ -21,7 +22,7 @@ final class FieldRows {
         .filter(Table.class::isInstance)
         .map(Table.class::cast)
         .flatMap(table ->
-            owner(table, built, nodes).stream()
+            owner(table, built, nodes, tree.blocks()).stream()
                 .flatMap(owner ->
                     table.rows().stream()
                         .flatMap(row ->
@@ -29,14 +30,15 @@ final class FieldRows {
                                 .map(field -> new FieldRow(owner, row, field)))));
   }
 
-  private static Optional<Built> owner(Table table, List<Built> built, List<Node> nodes) {
-    return nodes.stream()
-        .filter(node -> node.span().lastLine() == table.span().lastLine())
-        .flatMap(node ->
-            built.stream()
-                .filter(each -> "field-table".equals(each.rule().select().kind()))
-                .filter(each -> each.node().span().equals(node.span()))
-                .map(each -> new Built(each.rule(), node)))
+  private static Optional<Built> owner(
+      Table table, List<Built> built, List<Node> nodes, List<Block> blocks) {
+    return built.stream()
+        .filter(each -> "field-table".equals(each.rule().select().kind()))
+        .filter(each -> each.claims(table, blocks))
+        .flatMap(each ->
+            nodes.stream()
+                .filter(node -> node.span().equals(each.node().span()))
+                .map(node -> new Built(each.rule(), node)))
         .findFirst();
   }
 

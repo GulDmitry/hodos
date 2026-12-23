@@ -6,6 +6,7 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.google.re2j.Pattern;
 import dev.hodos.adapter.filesystem.GitIgnore;
+import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -18,9 +19,9 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -32,7 +33,7 @@ public final class JavaSymbols implements Symbols {
   private final Path root;
   private final List<String> sources;
   private final GitIgnore ignore;
-  private @Nullable Set<String> declared;
+  private @Nullable Map<String, Span> declared;
   private @Nullable List<Path> files;
 
   public JavaSymbols(Path root, List<String> sources) {
@@ -47,13 +48,13 @@ public final class JavaSymbols implements Symbols {
   }
 
   @Override
-  public boolean declares(String symbol) {
-    Set<String> types = declared;
+  public Optional<Span> declaration(String symbol) {
+    Map<String, Span> types = declared;
     if (types == null) {
       types = types();
       declared = types;
     }
-    return types.contains(symbol);
+    return Optional.ofNullable(types.get(symbol));
   }
 
   @Override
@@ -103,25 +104,28 @@ public final class JavaSymbols implements Symbols {
     return !path.getFileName().toString().startsWith(".") && !ignore.ignores(path, directory);
   }
 
-  private Set<String> types() {
+  private Map<String, Span> types() {
     JavaParser parser =
         new JavaParser(
             new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
-    Set<String> types = new TreeSet<>();
+    Map<String, Span> types = new TreeMap<>();
     sources.stream()
         .map(root::resolve)
         .filter(Files::isDirectory)
         .flatMap(JavaSymbols::javaFiles)
+        .sorted()
         .forEach(file ->
             parse(parser, file).stream()
                 .flatMap(unit -> unit.findAll(TypeDeclaration.class).stream())
-                .map(JavaSymbols::name)
-                .forEach(types::add));
+                .forEach(type -> types.putIfAbsent(type.getNameAsString(), span(file, type))));
     return types;
   }
 
-  private static String name(TypeDeclaration<?> type) {
-    return type.getNameAsString();
+  private Span span(Path file, TypeDeclaration<?> type) {
+    String path = root.relativize(file).toString().replace('\\', '/');
+    return type.getRange()
+        .map(range -> new Span(path, range.begin.line, range.end.line))
+        .orElse(new Span(path, 1, 1));
   }
 
   private static Stream<Path> javaFiles(Path folder) {

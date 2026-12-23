@@ -26,11 +26,12 @@ public final class FieldTableSelect implements Select {
         .filter(each -> each.block() instanceof Table && each.under(rule.select().underHeading()))
         .flatMap(each ->
             each.nearest().filter(claimed::add).stream()
-                .map(heading -> node(rule, heading, (Table) each.block())))
+                .map(heading -> node(rule, heading, (Table) each.block(), placed)))
         .flatMap(Optional::stream);
   }
 
-  private static Optional<Node> node(NodeRule rule, Heading heading, Table table) {
+  private static Optional<Node> node(
+      NodeRule rule, Heading heading, Table table, List<Placed> placed) {
     Map<String, String> fields = new HashMap<>();
     for (Row row : table.rows()) {
       if (row.cells().size() >= PAIR) {
@@ -39,7 +40,8 @@ public final class FieldTableSelect implements Select {
       }
     }
     Span span =
-        new Span(heading.span().file(), heading.span().firstLine(), table.span().lastLine());
+        new Span(
+            heading.span().file(), heading.span().firstLine(), Placed.sectionEnd(placed, heading));
     return Nodes.named(
         rule, span, rule.id().headingPattern(), Plain.text(heading.inlines()), fields);
   }

@@ -1,32 +1,17 @@
 package dev.hodos.check;
 
-import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
-import dev.hodos.core.graph.Node;
-import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.graph.Span;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
-import dev.hodos.core.port.Symbols;
-import dev.hodos.core.tree.Code;
 import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.Optional;
 
 public final class SymbolsGate implements Gate {
 
   private static final String ID = "symbols";
-
-  private final SourceCode code;
-  private final Symbols symbols;
-
-  public SymbolsGate(SourceCode code, Symbols symbols) {
-    this.code = code;
-    this.symbols = symbols;
-  }
 
   @Override
   public String id() {
@@ -35,79 +20,43 @@ public final class SymbolsGate implements Gate {
 
   @Override
   public GateResult run(SpecTree tree) {
-    List<Node> nodes = tree.graph().nodes();
-    Stream<Finding> named =
-        nodes.stream()
-            .filter(node -> node.kind() == NodeKind.REQUIREMENT)
-            .flatMap(requirement -> missing(tree, requirement, nested(nodes, requirement)));
-    Map<String, Span> capabilities =
-        nodes.stream()
-            .filter(node -> node.kind() == NodeKind.CAPABILITY)
-            .collect(Collectors.toMap(SymbolsGate::name, Node::span, (one, _) -> one));
-    Stream<Finding> globs =
-        code.governs().entrySet().stream()
-            .flatMap(entry ->
-                entry.getValue().stream()
-                    .filter(glob -> !symbols.matches(glob))
-                    .map(glob ->
-                        unmatched(
-                            entry.getKey(),
-                            glob,
-                            capabilities.getOrDefault(
-                                entry.getKey(), new Span("hodos.yml", 1, 1)))));
     return GateResult.of(
-        Stream.concat(named, globs)
+        tree.graph().edges().stream()
+            .filter(edge -> !edge.resolved())
+            .map(SymbolsGate::finding)
+            .flatMap(Optional::stream)
+            .distinct()
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
   }
 
-  private static Finding unmatched(String capability, String glob, Span span) {
-    return new Finding(
-        ID,
-        span.file(),
-        span.firstLine(),
-        "glob `" + glob + "` of capability `" + capability + "` matches no file");
+  private static Optional<Finding> finding(Edge edge) {
+    String local = edge.to().local().orElse("");
+    if (edge.kind() == EdgeKind.MENTIONS && local.startsWith("code:")) {
+      return Optional.of(
+          finding(
+              edge,
+              "symbol `"
+                  + edge.reference()
+                  + "` of `"
+                  + edge.from().value()
+                  + "` is declared in no source root"));
+    }
+    if (edge.kind() == EdgeKind.GOVERNS) {
+      String capability = edge.from().local().orElse("");
+      return Optional.of(
+          finding(
+              edge,
+              "glob `"
+                  + edge.reference()
+                  + "` of capability `"
+                  + capability.substring(capability.indexOf(':') + 1)
+                  + "` matches no file"));
+    }
+    return Optional.empty();
   }
 
-  private static List<Span> nested(List<Node> nodes, Node requirement) {
-    Span outer = requirement.span();
-    return nodes.stream()
-        .filter(node -> !node.equals(requirement))
-        .map(Node::span)
-        .filter(span -> span.file().equals(outer.file()) && contains(outer, span))
-        .toList();
-  }
-
-  private static boolean contains(Span outer, Span inner) {
-    return outer.firstLine() <= inner.firstLine() && inner.lastLine() <= outer.lastLine();
-  }
-
-  private Stream<Finding> missing(SpecTree tree, Node requirement, List<Span> nested) {
-    Span span = requirement.span();
-    return tree.document(span.file()).stream()
-        .flatMap(Prose::of)
-        .flatMap(List::stream)
-        .flatMap(inline -> inline instanceof Code each ? Stream.of(each) : Stream.empty())
-        .filter(each -> contains(span, each.span()))
-        .filter(each -> nested.stream().noneMatch(inner -> contains(inner, each.span())))
-        .filter(each -> symbols.isSymbol(each.text()))
-        .filter(each -> !code.exempt().containsKey(each.text()))
-        .filter(each -> !symbols.declares(each.text()))
-        .map(each ->
-            new Finding(
-                ID,
-                each.span().file(),
-                each.span().firstLine(),
-                "symbol `"
-                    + each.text()
-                    + "` of `"
-                    + requirement.id().value()
-                    + "` is declared in no source root"))
-        .distinct();
-  }
-
-  private static String name(Node capability) {
-    String local = capability.id().local().orElse(capability.id().value());
-    return local.substring(local.indexOf(':') + 1);
+  private static Finding finding(Edge edge, String message) {
+    return new Finding(ID, edge.span().file(), edge.span().firstLine(), message);
   }
 }

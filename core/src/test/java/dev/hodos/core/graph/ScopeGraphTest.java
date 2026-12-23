@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ScopeGraphTest {
 
@@ -46,5 +48,44 @@ class ScopeGraphTest {
 
     assertThat(graph.visible("", "term", "journal"))
         .containsExactly(new Declaration(ledger, "term", "", Optional.of("journal")));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "Settlement, settlement, 1",
+    "settlement, Settlement, 1",
+    "Api, API, 0",
+    "SETTLEMENT, settlement, 0"
+  })
+  void termMatchesWhateverTheCaseOfItsFirstLetterAndOnlyThat(
+      String written, String defined, int bound) {
+    Node term =
+        new Node(
+            CanonicalId.namespaced("", "term", defined),
+            NodeKind.TERM,
+            "spec",
+            new Span("glossary.md", 3, 3));
+    ScopeGraph graph =
+        new ScopeGraph(
+            List.of(new Scope("", Optional.empty(), true, "")),
+            List.of(new Declaration(term, "term", "")));
+
+    assertThat(graph.visible("", "term", written)).hasSize(bound);
+  }
+
+  @Test
+  void idOfAnotherNamespaceMatchesOnlyAsWritten() {
+    Node decision =
+        new Node(
+            CanonicalId.namespaced("", "decision", "D7"),
+            NodeKind.DECISION,
+            "spec",
+            new Span("decisions.md", 3, 3));
+    ScopeGraph graph =
+        new ScopeGraph(
+            List.of(new Scope("", Optional.empty(), true, "")),
+            List.of(new Declaration(decision, "decision", "")));
+
+    assertThat(graph.visible("", "decision", "d7")).isEmpty();
   }
 }

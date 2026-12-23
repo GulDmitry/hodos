@@ -9,6 +9,7 @@ import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.Prose;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -55,7 +56,7 @@ public final class SizeGate implements Gate {
         nodes.stream().map(Node::span).collect(Collectors.groupingBy(Span::file));
     Stream<Finding> parts =
         nodes.stream()
-            .filter(node -> node.kind() != NodeKind.DOCUMENT)
+            .filter(node -> node.kind() != NodeKind.DOCUMENT && node.kind() != NodeKind.CODE_SYMBOL)
             .flatMap(node -> part(tree, node, spans.getOrDefault(node.span().file(), List.of())));
     Stream<Finding> sentences =
         nodes.stream()

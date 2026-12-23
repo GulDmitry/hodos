@@ -28,14 +28,9 @@ public final class HeadingSelect implements Select {
 
   private static Optional<Node> node(NodeRule rule, List<Placed> placed, int at) {
     Heading heading = (Heading) placed.get(at).block();
-    int last = heading.span().lastLine();
-    for (Placed next : placed.subList(at + 1, placed.size())) {
-      if (next.block() instanceof Heading following && following.level() <= heading.level()) {
-        break;
-      }
-      last = next.block().span().lastLine();
-    }
-    Span span = new Span(heading.span().file(), heading.span().firstLine(), last);
+    Span span =
+        new Span(
+            heading.span().file(), heading.span().firstLine(), Placed.sectionEnd(placed, heading));
     String path =
         Stream.concat(placed.get(at).above().stream(), Stream.of(heading))
             .map(each -> Plain.text(each.inlines()))

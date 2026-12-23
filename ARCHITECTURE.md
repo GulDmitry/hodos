@@ -13,7 +13,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | kind | its one job | interface | implementations | state |
 |------|-------------|-----------|-----------------|-------|
 | gate | one deterministic check over a tree: findings and notices (`GateResult`), or none | `core/gate/Gate` | `check/` | built: `LinksGate`, `StructureGate`, `ReachableGate`, `SizeGate`, `CitedLinesGate`, `LeakGate`, `ReferencesGate`, `ShapeGate`, `DuplicatesGate`, `IndexGate`, `TermsGate`, `SupersessionGate`, `SymbolsGate` |
-| symbols | which backticked words are code symbols, which a source root declares, which globs match a file | `core/port/Symbols` | `adapter/java/` | built: `JavaSymbols`, JavaParser listing the declared types |
+| symbols | which backticked words are code symbols, where a source root declares one, which globs match a file | `core/port/Symbols` | `adapter/java/`, `core/code/` | built: `JavaSymbols`, JavaParser listing the declared types; `CodeTree` adds its code-symbol nodes and `governs` edges to a checked tree's graph (`CodeFacts`) |
 | tree | the graph a run reads and what else the tree holds: a page's text and neutral tree, the kinds its format gives | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches |
 | baseline | the frozen findings a run leaves out | `core/port/BaselineStore` | `adapter/json/` | built: `BaselineFile`, matched by `check/Baseline` |
 | graph | the typed nodes, edges, scopes and source spans every gate and verb reads ([0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)) | `core/graph/Graph` | `core/graph/` | built: `Graph`, `GraphBuilder`, `ScopeGraph`, `Resolver` |

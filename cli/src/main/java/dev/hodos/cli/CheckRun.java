@@ -49,7 +49,7 @@ final class CheckRun {
     ConfigurationAssembly assembly = new ConfigurationAssembly();
     Configuration configuration = assembly.configuration(root);
     ProfileReader reader = assembly.reader(root, configuration);
-    SpecTree tree = assembly.tree(root, reader);
+    SpecTree tree = assembly.coded(root, configuration, assembly.tree(root, reader));
     List<Gate> gates = assembly.gates(root, configuration, reader).select(selected);
     List<Finding> found = new ArrayList<>();
     Set<String> notices = new LinkedHashSet<>();

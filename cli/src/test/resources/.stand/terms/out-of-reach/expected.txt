@@ -1,0 +1,1 @@
+billing/spec.md:5: term `parcel` of `billing#requirement:R1` is defined outside its reach, in shipping/glossary.md [terms]

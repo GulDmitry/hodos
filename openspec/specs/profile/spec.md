@@ -215,7 +215,8 @@ An `AND` line SHALL join the clause before it on a new line.
 A heading or a table of a file with a role, in a list item or not, that no node rule and no ignore rule claims SHALL be
 one `unmatched-structure` diagnostic on its first line (`Unmatched`).
 It SHALL name the heading's text or the header's cells joined by ` | `.
-A rule SHALL claim the heading its node starts at; a table-row or field-table rule SHALL claim the table its node ends in.
+A rule SHALL claim the heading its node starts at; a table-row rule SHALL claim the table its node ends in, and a field-table
+rule the first table of its node's span (`Built`).
 #### Scenario: A table in a new shape
 - **WHEN** a part gains a table whose header matches no rule
 - **THEN** one `unmatched-structure` finding names the file and the table's line
@@ -350,3 +351,17 @@ the edge's attribute `renamed-from` holding the old id; a `FROM:` without its `T
 #### Scenario: A renamed requirement
 - **WHEN** a change's `RENAMED` section holds `FROM:` `Old rule` and `TO:` `New rule`
 - **THEN** the change points at `New rule`, its edge naming `Old rule`'s id as `renamed-from`
+
+### Requirement: A heading's node spans its section
+A heading or field-table node SHALL span its heading's section, to the next heading of its level or higher (`Placed`).
+#### Scenario: Text after a field table
+- **WHEN** a decision's field table is followed by a paragraph and a `###` heading before the next `##` heading
+- **THEN** the decision's node spans both, up to the line before the next `##` heading
+
+### Requirement: The OpenSpec profile reads a glossary
+A file `glossary.md` read by the profile `openspec` SHALL give one term node per table row, in the corpus-wide namespace `term`.
+Its id and field `title` SHALL be the column Term, its fields `aliases` and `definition` the columns Aliases and Definition.
+No heading of a glossary SHALL be reported as unmatched (`profiles/openspec/profile.yml`).
+#### Scenario: A glossary row
+- **WHEN** `openspec/glossary.md` holds the row `ledger`, `book, journal`, `The book of all postings.`
+- **THEN** the graph holds the term `#term:ledger` with that title, those aliases and that definition, and no diagnostic

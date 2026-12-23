@@ -96,16 +96,6 @@ class TermsGateTest {
                         new Span("pay/spec.md", 7, 7),
                         "journal",
                         "{journal}"))
-                .edge(
-                    new Edge(
-                        new CanonicalId("pay#requirement:settle"),
-                        EdgeKind.MENTIONS,
-                        new CanonicalId("pay#term:journal"),
-                        new Span("pay/spec.md", 9, 9),
-                        "journal",
-                        "{journal}",
-                        false,
-                        new TreeMap<>()))
                 .build(),
             Set.of(),
             Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
@@ -141,6 +131,65 @@ class TermsGateTest {
   }
 
   @Test
+  void termUsedOutsideItsReachNamesRequirementTermAndItsDefinitionBesideAnAmbiguousOne() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("shipping#term:parcel"),
+                    NodeKind.TERM,
+                    new Span("shipping/glossary.md", 3, 3))
+                .node(
+                    new CanonicalId("billing#term:fee"),
+                    NodeKind.TERM,
+                    new Span("billing/glossary.md", 3, 3))
+                .node(
+                    new CanonicalId("shipping#term:fee"),
+                    NodeKind.TERM,
+                    new Span("shipping/glossary.md", 4, 4))
+                .edge(
+                    new Edge(
+                        new CanonicalId("billing#requirement:pay"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("billing#term:Parcel"),
+                        new Span("billing/spec.md", 7, 7),
+                        "Parcel",
+                        "{Parcel}",
+                        false,
+                        new TreeMap<>()))
+                .edge(
+                    new Edge(
+                        new CanonicalId("billing#requirement:pay"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("billing#term:fee"),
+                        new Span("billing/spec.md", 7, 7),
+                        "fee",
+                        "{fee}",
+                        false,
+                        new TreeMap<>()))
+                .diagnostic(
+                    "ambiguous-reference",
+                    "fee",
+                    new Span("billing/spec.md", 7, 7),
+                    new Span("billing/glossary.md", 3, 3),
+                    new Span("shipping/glossary.md", 4, 4))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "terms",
+                "billing/spec.md",
+                7,
+                "term `Parcel` of `billing#requirement:pay` is defined outside its reach,"
+                    + " in shipping/glossary.md"));
+  }
+
+  @Test
   void wordNamingOneTermAndAliasingAnotherGivesOneFindingNamingBoth() {
     FakeSpecTree tree =
         new FakeSpecTree(
@@ -164,6 +213,30 @@ class TermsGateTest {
         .containsExactly(
             new Finding(
                 "terms", "glossary.md", 3, "word `order` names 2 terms: `order`, `purchase`"));
+  }
+
+  @Test
+  void twoTermsDifferingOnlyInTheCaseOfTheirFirstLetterGiveOneFindingNamingBoth() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("glossary.md#term:Order"),
+                    NodeKind.TERM,
+                    new Span("glossary.md", 3, 3))
+                .node(
+                    new CanonicalId("glossary.md#term:order"),
+                    NodeKind.TERM,
+                    new Span("glossary.md", 4, 4))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding("terms", "glossary.md", 3, "word `order` names 2 terms: `Order`, `order`"));
   }
 
   @Test

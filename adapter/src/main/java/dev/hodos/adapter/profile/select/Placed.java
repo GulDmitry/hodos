@@ -33,6 +33,22 @@ public record Placed(Block block, List<Heading> above) {
     return placed;
   }
 
+  static int sectionEnd(List<Placed> placed, Heading heading) {
+    int last = heading.span().lastLine();
+    boolean inside = false;
+    for (Placed next : placed) {
+      if (next.block().equals(heading)) {
+        inside = true;
+      } else if (inside) {
+        if (next.block() instanceof Heading following && following.level() <= heading.level()) {
+          break;
+        }
+        last = next.block().span().lastLine();
+      }
+    }
+    return last;
+  }
+
   boolean under(Optional<String> heading) {
     return heading.isEmpty()
         || above.stream().anyMatch(each -> Plain.text(each.inlines()).equals(heading.get()));
