@@ -9,4 +9,8 @@ final class Tokens {
   static int of(String text) {
     return Math.ceilDiv(text.length(), DIVISOR);
   }
+
+  static int chars(int tokens) {
+    return tokens * DIVISOR;
+  }
 }

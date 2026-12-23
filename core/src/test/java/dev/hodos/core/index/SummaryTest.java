@@ -22,7 +22,8 @@ class SummaryTest {
             .of(
                 "check",
                 "A gate reads its tree",
-                "Gates are pure. A gate SHALL read only the tree it is given. It MUST stop.");
+                Prose.of(
+                    "Gates are pure. A gate SHALL read only the tree it is given. It MUST stop."));
 
     assertThat(summary).isEqualTo("check: A gate SHALL read only the tree it is given.");
   }
@@ -37,7 +38,7 @@ class SummaryTest {
         "5 | Supercalifragilistic SHALL stop. | check: A gate reads its tree"
       })
   void sentencePastTheCapEndsOnWordBorderAtOrUnderTheCap(int cap, String sentence, String cut) {
-    String summary = new Summary(cap).of("check", "A gate reads its tree", sentence);
+    String summary = new Summary(cap).of("check", "A gate reads its tree", Prose.of(sentence));
 
     assertThat(summary).isEqualTo(cut);
   }
@@ -49,7 +50,7 @@ class SummaryTest {
       @ForAll @IntRange(min = 10, max = 80) int cap) {
     String sentence = "It SHALL " + String.join(" ", words) + ".";
 
-    String cut = new Summary(cap).of("c", "title", sentence).substring("c: ".length());
+    String cut = new Summary(cap).of("c", "title", Prose.of(sentence)).substring("c: ".length());
 
     return cut.length() <= cap
         && sentence.startsWith(cut)
@@ -59,7 +60,8 @@ class SummaryTest {
   @Test
   void requirementWithoutNormativeSentenceIsSummarisedByItsTitle() {
     String summary =
-        new Summary(200).of("check", "A gate reads its tree", "Gates are pure. They shall stop.");
+        new Summary(200)
+            .of("check", "A gate reads its tree", Prose.of("Gates are pure. They shall stop."));
 
     assertThat(summary).isEqualTo("check: A gate reads its tree");
   }
@@ -68,8 +70,17 @@ class SummaryTest {
   void fullStopInsideCodeSpanDoesNotEndTheSentence() {
     String summary =
         new Summary(200)
-            .of("index", "Built", "`hodos index` SHALL write `.hodos/index. json` once.");
+            .of("index", "Built", Prose.of("`hodos index` SHALL write `.hodos/index. json` once."));
 
     assertThat(summary).isEqualTo("index: `hodos index` SHALL write `.hodos/index. json` once.");
+  }
+
+  @Test
+  void cutSummaryEndsBeforeTheCodeSpanItWouldSplit() {
+    String summary =
+        new Summary(24)
+            .of("check", "Gates", Prose.of("A gate SHALL read `only the tree` it is given."));
+
+    assertThat(summary).isEqualTo("check: A gate SHALL read");
   }
 }

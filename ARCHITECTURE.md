@@ -20,11 +20,11 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | format | one specification format read into the graph: a profile, data, plus named hooks (`adapter/profile/hook/Hook`) | `core/profile/Profile` | `adapter/markdown/`, `adapter/profile/` (subpackages by stage: `role`, `select`, `node`, `declare`, `mention`, `manifest`, `load`, `lint`, `hook`, `coverage`, `text`), `adapter/src/main/resources/profiles/`, `adapter/openspec/` | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`, `ProfileLoader`, `ProfileReader` (stages `TreeNodes`, `FileNodes`, `Links`), `Fixtures`, `GraphYaml`, `RuleCoverage`, `Unmatched`; the built-in profile `openspec` with its fixtures and its three hooks `CapabilityPurpose`, `ScenarioClauses`, `ChangeDeltas` |
 | configuration | the values a user sets for a tree, read from its `hodos.yml` ([0012](docs/decisions/0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)) | `core/config/Configuration` | `adapter/config/` | built: `ConfigurationReader` |
 | layer adapter | facts from an artefact beyond specs: OpenAPI, SQL, entities, i18n | planned in `core/port/` | planned in `adapter/<layer>/` | planned |
-| index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)), kept by `core/index/IndexStore` | `core/index/Index` | `core/index/`, `adapter/index/` | built: `IndexCompiler`, `Summary`, `FlatIndex`, `LlmsTxt`, `IndexFile`, `FreshIndex`; planned: search, open, neighbours, route |
+| index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)), kept by `core/index/IndexStore` | `core/index/Index` | `core/index/`, `adapter/index/` | built: `IndexCompiler`, `Summary`, `FlatIndex`, `LlmsTxt`, `IndexFile`, `FreshIndex`, `Search`, `Synonyms`, `Open`, `Neighbours`, `Capped`, `Continuation`; planned: route |
 | advice | one recommendation derived from findings and graph metrics | planned in `core/` | planned | planned |
 | model | one call to a language model | planned in `core/port/` | planned in `adapter/<vendor>/` | planned |
 | scorer | a navigation run scored against its case | planned in `nav/` | planned | planned |
-| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `export llms-txt` |
+| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `search`, `open`, `neighbours`, `export llms-txt` |
 
 ## The rings
 
@@ -72,7 +72,7 @@ cli ──► check ──► core
   `checkLicences`, `openspecValidate`, `:build-tools:pitestDiff`, `:build-tools:checkFixTrailers`.
   It also runs `:cli:checkOwn`: every gate of `hodos check` over hodos itself, configured by its `hodos.yml`, and
   `:cli:profileTestOwn`: `hodos profile test openspec` over the built-in profile's fixtures, and `:cli:indexOwn`: `hodos index`
-  over hodos's `openspec/`, failing when the flat index passes its cap.
+  over hodos's tree, failing when the flat index passes its cap.
   `GateReachTest` fails on a verification task of any project the gate does not reach.
 - `build-logic/` is an included build with three plugins: `hodos.conventions` for every module, `hodos.root` and
   `hodos.duplication` for the root alone.

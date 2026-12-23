@@ -131,11 +131,10 @@ tasks.register('profileTestOwn', JavaExec) {
 
 tasks.register('indexOwn', JavaExec) {
     group = 'verification'
-    description = 'Runs hodos index over hodos\'s own specs: the flat index stays under its cap.'
+    description = 'Runs hodos index over hodos\'s own tree: the flat index stays under its cap.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
-    // The OpenSpec tree alone: the profile fixtures elsewhere in the repository are no spec of hodos.
-    args 'index', file('../openspec').absolutePath
+    args 'index', rootDir.absolutePath
     // The flat index itself is dropped; a cap passed is said on standard error and fails the task.
     doFirst { standardOutput = OutputStream.nullOutputStream() }
 }

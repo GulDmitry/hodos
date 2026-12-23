@@ -16,8 +16,8 @@ public final class FreshIndex {
     this.compiler = compiler;
   }
 
-  public Index index(DirectoryTree tree, String profile, boolean rebuild) {
-    IndexMeta now = IndexMeta.of(profile, tree.sources());
+  public Index index(DirectoryTree tree, String profile, String profileText, boolean rebuild) {
+    IndexMeta now = IndexMeta.of(profile, profileText, tree.sources());
     return store
         .read()
         .filter(stored -> !rebuild && stored.meta().equals(now))

@@ -6,6 +6,7 @@ files:
   - { id: change, glob: "**/changes/**/proposal.md" }
   - { id: spec, glob: "**/specs/*/spec.md" }
 ignore:
+  - { glob: "**/profiles/*/fixtures/**" }
   - { heading: '^(Purpose|Requirements)$', in: spec }
   - { heading: '.*', in: change }
   - { heading: '.*', in: change-delta }

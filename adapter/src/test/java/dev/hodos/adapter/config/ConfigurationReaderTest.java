@@ -38,7 +38,7 @@ class ConfigurationReaderTest {
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 Optional.empty(),
-                new Caps(200, 8000),
+                new Caps(200, 8000, 2000, 2000, 2000),
                 new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>())));
   }
 
@@ -58,7 +58,9 @@ class ConfigurationReaderTest {
         sentence-words: 30
         leak-terms: terms.local.txt
         index: openspec/specs/README.md
-        caps: {summary-chars: 120, flat-index-tokens: 4000}
+        caps:
+          {summary-chars: 120, flat-index-tokens: 4000, search-tokens: 900, open-tokens: 800,
+           neighbours-tokens: 700}
         code:
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
@@ -76,7 +78,7 @@ class ConfigurationReaderTest {
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
                 Optional.of("openspec/specs/README.md"),
-                new Caps(120, 4000),
+                new Caps(120, 4000, 900, 800, 700),
                 new SourceCode(
                     List.of("core/src/main/java"),
                     new TreeMap<>(Map.of("check", List.of("check/src/**"))),

@@ -9,10 +9,13 @@ import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexEdge;
 import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.IndexNode;
+import dev.hodos.core.index.IndexTerm;
+import dev.hodos.core.index.Postings;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -49,7 +52,11 @@ class IndexFileTest {
                     new Span("specs/check/spec.md", 4, 4),
                     "a",
                     false)),
-            IndexMeta.of("openspec@1", sources));
+            List.of(new IndexTerm("cart", List.of("basket"), "glossary#term:cart")),
+            new Postings(
+                new TreeMap<>(Map.of("gates", new TreeMap<>(Map.of("check#requirement:gates", 4)))),
+                new TreeMap<>(Map.of("check#requirement:gates", 7))),
+            IndexMeta.of("openspec@1", "profile: openspec\n", sources));
     IndexFile file = new IndexFile(root);
 
     file.write(index);

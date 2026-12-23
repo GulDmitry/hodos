@@ -8,22 +8,26 @@ import dev.hodos.core.tree.Link;
 import dev.hodos.core.tree.ListItem;
 import dev.hodos.core.tree.Passage;
 import dev.hodos.core.tree.Text;
+import java.util.BitSet;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 final class NodeProse {
 
   private NodeProse() {}
 
-  static String between(DocumentTree document, int after, int last) {
-    return document.blocks().stream()
+  static Prose between(DocumentTree document, int after, int last) {
+    StringBuilder text = new StringBuilder();
+    BitSet code = new BitSet();
+    BitSet link = new BitSet();
+    document.blocks().stream()
         .filter(block -> block.span().firstLine() > after && block.span().firstLine() <= last)
         .flatMap(NodeProse::passages)
-        .map(passage -> text(passage.inlines()))
-        .collect(Collectors.joining(" "))
-        .replaceAll("\\s+", " ")
-        .strip();
+        .forEach(passage -> {
+          text.append(' ');
+          append(passage.inlines(), false, text, code, link);
+        });
+    return Prose.of(text.toString(), code, link);
   }
 
   private static Stream<Passage> passages(Block block) {
@@ -34,15 +38,22 @@ final class NodeProse {
     };
   }
 
-  private static String text(List<Inline> inlines) {
-    return inlines.stream()
-        .map(inline ->
-            switch (inline) {
-              case Text written -> written.text();
-              case Code code -> "`" + code.text() + "`";
-              case Link link -> text(link.inlines());
-              case null -> "";
-            })
-        .collect(Collectors.joining());
+  private static void append(
+      List<Inline> inlines, boolean inLink, StringBuilder text, BitSet code, BitSet link) {
+    for (Inline inline : inlines) {
+      int from = text.length();
+      switch (inline) {
+        case Text written -> text.append(written.text());
+        case Code span -> {
+          text.append('`').append(span.text()).append('`');
+          code.set(from, text.length());
+        }
+        case Link linked -> append(linked.inlines(), true, text, code, link);
+        case null -> {}
+      }
+      if (inLink) {
+        link.set(from, text.length());
+      }
+    }
   }
 }

@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T22:44:00Z'
+updated_date: '2026-12-23T23:09:00Z'
 labels:
   - profile
 dependencies:
@@ -258,4 +258,16 @@ Done: Stream 6 (HODOS-25, 26, 27, 29)
 OPEN QUESTIONS: term matching is case-sensitive; a governs key naming no capability is silent; a term out of reach is reported by references, not terms; field-table node spans miss the paragraphs after the table.
 
 Decided (chosen unasked, orchestrator, Stream 6 gaps, built as Stream 6b now): governs edges and code nodes are built, as the plan's Decided 'governs from hodos.yml' says; a governs key naming no capability exits 2 naming it, like an unknown key; term matching ignores the case of a term's first letter only, so a term opening a sentence matches and acronyms stay exact; a term used out of its reach is a finding, its meaning not being findable from there; a field-table node's span runs to the next heading of its level or higher.
+
+Decided (stream 8, chosen unasked): a search body is a node's own text, the lines of nodes inside it left out, else a document would hold every requirement's words; documents stay searchable; a result line is `<id> <kind> <summary or title>`; query words are deduplicated and summed in sorted order. A query holding a term's name or alias also searches the name and every alias (expansion both ways, so a query by alias equals the query by name and a text that says only the alias is still found); a term's name is its `title` field, its aliases its `aliases` field split on commas: Stream 6's glossary rule must build those two fields. Verbs take `--tree <dir>` and `--continue <id>`; neighbours lines are `<edge kind> <out|in> <id>`, sorted by kind, id, direction, an unresolved end left out. Caps `caps.search-tokens`, `open-tokens`, `neighbours-tokens`, 2000 each; Stream 9 adds `route-tokens`. A cut is on a line border, inside a line only when that line alone passes, never between a surrogate pair; a cut answer ends with a blank line and `continuation: <id>`; the id is base64url of verb, index hash (`IndexMeta.hash`), offset and arguments; another verb, another argument count, a negative offset or a changed index exits 2 and prints no part.
+Decided (stream 8, orchestrator lines): meta holds `profileHash` (schema 2), read by `adapter/index/ProfileText`; the built-in profile ignores `**/profiles/*/fixtures/**`, so `indexOwn` indexes the repository root and reads hodos.yml; a node's `summary` field is its summary (the example profile's capability rule names one), a requirement's prefixed; summary words are atoms, a code span or a link's text one word (`Prose`); an empty capability gives no prefix.
+Plan corrected (stream 8): added `Prose`, `Lookup`, `IndexTerm`, `cli/Answering`, `ProfileText`; core tests for Open, Neighbours, Bm25, Words, Lookup, Capped, because JaCoCo and pitestDiff count a module's own tests; the openspec changes add requirements beside the modified ones, since `--strict` refuses a requirement over 500 characters; NodeKind and EdgeKind gain `label()`.
+Defects fixed: a summary of an empty capability began ": "; a profile the loader refuses printed a stack trace and exited 1, now exit 2 in `index` and `check` (IndexCommandTest, verified red; the `check` path has no test of its own).
+Review (fresh agent), fixed: alias replacement lost texts holding only the alias; a crafted continuation id (negative offset, wrong argument count) crashed; a hard cut could split a surrogate pair; NFD text did not match NFC; terms of one name had no fixed order; the alias refusal named the node id only.
+Review, rejected: `ProfileText` repeats `Profiles`' lookup because `adapter/profile/` is Stream 6's: Stream 6 gives `Profiles` a text method and deletes `ProfileText` (also `GraphYaml`'s copy of `label()`); title and code words count again in the body (weights unmeasured, HODOS-50); `open` drops `\r` and trailing spaces of the last line; a positional with `--continue` is ignored; the continuation-law property iterates (a law over parts needs it).
+Review, open: a cap so small that the continuation line passes it gives parts over the cap (no lower limit); test-stand's planted-defect pairs do not apply, no gate was added; a development build's verb still serves an index built by older hodos code (meta has no code hash); own index 5.65 MB (docs/measurements.md).
+Done: Stream 8 (HODOS-34, 35, 36, 38)
+OPEN QUESTIONS (stream 8): `neighbours --edge` lists both directions, or `out` only; a lower limit for verb caps; hash hodos's classes into meta.
+
+Decided (chosen unasked, orchestrator, Stream 8 questions): neighbours --edge lists both directions, each line marked in or out; a cap is a positive integer, zero or less exits 2 naming the key; the index meta keeps hodos's version and the profile hash, no hash of hodos's classes (the version names the build).
 <!-- SECTION:NOTES:END -->

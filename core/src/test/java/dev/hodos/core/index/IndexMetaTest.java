@@ -10,18 +10,35 @@ import org.junit.jupiter.api.Test;
 class IndexMetaTest {
 
   @Test
-  void metaHoldsEachSourceByItsSha256AndTheProfile() {
+  void metaHoldsEachSourceAndTheProfileTextByTheirSha256() {
     SortedMap<String, String> texts = new TreeMap<>();
     texts.put("specs/check/spec.md", "a\n");
 
-    IndexMeta meta = IndexMeta.of("openspec@1", texts);
+    IndexMeta meta = IndexMeta.of("openspec@1", "a\n", texts);
 
-    assertThat(meta.schema()).isOne();
+    assertThat(meta.schema()).isEqualTo(2);
     assertThat(meta.profile()).isEqualTo("openspec@1");
+    assertThat(meta.profileHash())
+        .isEqualTo("87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7");
     assertThat(meta.sources())
         .containsExactly(
             entry(
                 "specs/check/spec.md",
                 "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"));
+  }
+
+  @Test
+  void hashIsEqualForEqualMetaAndDiffersWhenOneSourceDiffers() {
+    SortedMap<String, String> texts = new TreeMap<>();
+    texts.put("specs/check/spec.md", "a\n");
+    SortedMap<String, String> changed = new TreeMap<>();
+    changed.put("specs/check/spec.md", "b\n");
+
+    String hash = IndexMeta.of("openspec@1", "", texts).hash();
+
+    assertThat(hash)
+        .isEqualTo(IndexMeta.of("openspec@1", "", texts).hash())
+        .isNotEqualTo(IndexMeta.of("openspec@1", "", changed).hash())
+        .hasSize(64);
   }
 }

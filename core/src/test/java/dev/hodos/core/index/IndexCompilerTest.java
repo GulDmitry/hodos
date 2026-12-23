@@ -112,7 +112,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(200))
             .compile(
                 new FakeSpecTree(graph, Map.of(file, page), Map.of(file, text)),
-                IndexMeta.of("openspec@1", new TreeMap<>()));
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
 
     assertThat(index.nodes())
         .extracting(IndexNode::id, IndexNode::anchor, IndexNode::tokens, IndexNode::summary)
@@ -211,7 +211,7 @@ class IndexCompilerTest {
                         #### Scenario: Holds
                         It MUST hold.
                         """)),
-                IndexMeta.of("openspec@1", new TreeMap<>()));
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
 
     assertThat(index.nodes())
         .extracting(IndexNode::id, IndexNode::tokens, IndexNode::summary)
@@ -221,5 +221,165 @@ class IndexCompilerTest {
             tuple("links#requirement:reach", 13, "links: A link SHALL reach a file."),
             tuple("other#requirement:pure", 18, "other: Pure"),
             tuple("other#requirement:pure/holds", 9, ""));
+  }
+
+  @Test
+  void cutSummaryKeepsCodeSpanWholeAndEndsBeforeTheLinkItWouldSplit() {
+    String file = "specs/check/spec.md";
+    SortedMap<String, String> title = new TreeMap<>();
+    title.put("title", "Gates");
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(
+                    new CanonicalId("check#requirement:gates"),
+                    NodeKind.REQUIREMENT,
+                    "spec",
+                    new Span(file, 1, 2),
+                    title)),
+            List.of(),
+            List.of());
+    DocumentTree page =
+        new DocumentTree(
+            file,
+            Optional.empty(),
+            List.of(
+                new Passage(
+                    List.of(
+                        new Text("A gate SHALL read ", new Span(file, 2, 2)),
+                        new Code("a. b", new Span(file, 2, 2)),
+                        new Text(" ", new Span(file, 2, 2)),
+                        new Link(
+                            "a.md",
+                            List.of(new Text("only the tree", new Span(file, 2, 2))),
+                            new Span(file, 2, 2)),
+                        new Text(" it.", new Span(file, 2, 2))),
+                    new Span(file, 2, 2))));
+
+    Index index =
+        new IndexCompiler(new Summary(30))
+            .compile(
+                new FakeSpecTree(graph, Map.of(file, page), Map.of()),
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
+
+    assertThat(index.nodes())
+        .extracting(IndexNode::summary)
+        .containsExactly("check: A gate SHALL read `a. b`");
+  }
+
+  @Test
+  void summaryFieldTheProfileNamesIsTheSummaryOfItsNode() {
+    SortedMap<String, String> requirement = new TreeMap<>();
+    requirement.put("title", "Gates");
+    requirement.put("summary", "Gates read one tree.");
+    SortedMap<String, String> capability = new TreeMap<>();
+    capability.put("summary", "Reads trees.");
+    String file = "README.md";
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(
+                    new CanonicalId("check#capability:check"),
+                    NodeKind.CAPABILITY,
+                    "spec",
+                    new Span(file, 1, 1),
+                    capability),
+                new Node(
+                    new CanonicalId("check#requirement:gates"),
+                    NodeKind.REQUIREMENT,
+                    "spec",
+                    new Span(file, 2, 2),
+                    requirement)),
+            List.of(),
+            List.of());
+
+    Index index =
+        new IndexCompiler(new Summary(200))
+            .compile(
+                new FakeSpecTree(graph, Map.of(), Map.of()),
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
+
+    assertThat(index.nodes())
+        .extracting(IndexNode::summary)
+        .containsExactly("Reads trees.", "check: Gates read one tree.");
+  }
+
+  @Test
+  void termNodeGivesTermWithItsNameAliasesAndDefiningNode() {
+    String file = "glossary.md";
+    SortedMap<String, String> cart = new TreeMap<>();
+    cart.put("title", "cart");
+    cart.put("aliases", "basket, , `trolley`");
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(
+                    new CanonicalId("shop#term:cart"),
+                    NodeKind.TERM,
+                    "spec",
+                    new Span(file, 1, 1),
+                    cart),
+                new Node(
+                    new CanonicalId("shop#requirement:pay"),
+                    NodeKind.REQUIREMENT,
+                    "spec",
+                    new Span(file, 2, 2),
+                    cart)),
+            List.of(),
+            List.of());
+
+    Index index =
+        new IndexCompiler(new Summary(200))
+            .compile(
+                new FakeSpecTree(graph, Map.of(), Map.of()),
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
+
+    assertThat(index.terms())
+        .containsExactly(new IndexTerm("cart", List.of("basket", "trolley"), "shop#term:cart"));
+  }
+
+  @Test
+  void postingsWeighCodeAnchorsAndLeaveOutTheLinesOfNestedNodes() {
+    String file = "specs/check/spec.md";
+    SortedMap<String, String> title = new TreeMap<>();
+    title.put("title", "Gates");
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(new CanonicalId(file), NodeKind.DOCUMENT, "spec", new Span(file, 1, 6)),
+                new Node(
+                    new CanonicalId("check#requirement:gates"),
+                    NodeKind.REQUIREMENT,
+                    "spec",
+                    new Span(file, 1, 5),
+                    title),
+                new Node(
+                    new CanonicalId("check#requirement:gates/pure"),
+                    NodeKind.SCENARIO,
+                    "spec",
+                    new Span(file, 4, 5))),
+            List.of(),
+            List.of());
+    String text =
+        """
+        ### Requirement: Gates
+        A gate SHALL read `SpecTree`.
+
+        #### Scenario: Pure
+        - it stays pure
+        See the footer.
+        """;
+
+    Index index =
+        new IndexCompiler(new Summary(200))
+            .compile(
+                new FakeSpecTree(graph, Map.of(), Map.of(file, text)),
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
+
+    assertThat(index.postings().lengths())
+        .containsExactlyInAnyOrderEntriesOf(
+            Map.of(file, 15, "check#requirement:gates", 16, "check#requirement:gates/pure", 17));
+    assertThat(index.postings().words().get("spectree"))
+        .containsExactlyInAnyOrderEntriesOf(Map.of("check#requirement:gates", 3));
   }
 }

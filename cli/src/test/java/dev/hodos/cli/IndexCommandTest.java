@@ -119,4 +119,34 @@ class IndexCommandTest {
     assertThat(exit).isZero();
     assertThat(out.toString()).isEqualTo("check#requirement:gates check: A gate SHALL read.\n");
   }
+
+  @Test
+  void specUnderProfileFixturesGivesNoLineOfTheFlatIndex() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Path fixture = root.resolve("profiles/openspec/fixtures/one/specs/links/spec.md");
+    Files.createDirectories(fixture.getParent());
+    Files.writeString(
+        fixture, "# links Specification\n\n### Requirement: Links\nA link SHALL reach.\n");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine().setOut(new PrintWriter(out)).execute("index", root.toString());
+
+    assertThat(out.toString()).isEqualTo("check#requirement:gates check: A gate SHALL read.\n");
+  }
+
+  @Test
+  void profileTheLoaderRefusesExitsTwoNamingWhatItLacks() throws IOException {
+    Files.createDirectories(root.resolve("profiles/shop"));
+    Files.writeString(root.resolve("profiles/shop/profile.yml"), "profile: shop\n");
+    Files.writeString(root.resolve("hodos.yml"), "profile: shop\n");
+    StringWriter err = new StringWriter();
+
+    int exit = Hodos.commandLine().setErr(new PrintWriter(err)).execute("index", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("profile.yml: required property 'version' not found");
+  }
 }

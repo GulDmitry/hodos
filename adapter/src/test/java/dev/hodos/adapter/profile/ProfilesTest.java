@@ -29,6 +29,19 @@ class ProfilesTest {
   }
 
   @Test
+  void profileTextBesideTheTreeIsReadBeforeTheBuiltInOfItsName() throws IOException {
+    Files.createDirectories(root.resolve("profiles/openspec"));
+    Files.writeString(root.resolve("profiles/openspec/profile.yml"), "profile: openspec\n");
+
+    assertThat(new Profiles().text("openspec", root)).isEqualTo("profile: openspec\n");
+  }
+
+  @Test
+  void builtInProfileTextIsReadWhenTheTreeHoldsNone() {
+    assertThat(new Profiles().text("openspec", root)).startsWith("profile: openspec\nversion: 1\n");
+  }
+
+  @Test
   void theDefaultProfileIsOpenspec() {
     assertThat(new Profiles().defaultName()).isEqualTo("openspec");
   }

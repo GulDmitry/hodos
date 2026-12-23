@@ -23,6 +23,10 @@ public enum NodeKind {
   COPY_KEY,
   COMPONENT;
 
+  public String label() {
+    return KindNames.label(this);
+  }
+
   public static NodeKind named(String name, String source) {
     return KindNames.named(values(), name, source);
   }

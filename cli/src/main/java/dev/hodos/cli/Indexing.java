@@ -1,12 +1,15 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.index.FreshIndex;
 import dev.hodos.adapter.index.IndexFile;
+import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.Summary;
+import dev.hodos.core.profile.ProfileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import picocli.CommandLine.Model.CommandSpec;
@@ -31,16 +34,19 @@ final class Indexing {
           new FreshIndex(
               new IndexFile(root),
               new IndexCompiler(new Summary(configuration.caps().summaryChars())));
+      DirectoryTree tree = assembly.tree(root, assembly.reader(root, configuration));
       return new Indexed(
           configuration,
+          tree,
           index.index(
-              assembly.tree(root, assembly.reader(root, configuration)),
+              tree,
               configuration.profile() + "@" + new ManifestVersion().getVersion()[0],
+              new Profiles().text(configuration.profile(), root),
               rebuild));
-    } catch (ConfigurationException e) {
+    } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
   }
 
-  record Indexed(Configuration configuration, Index index) {}
+  record Indexed(Configuration configuration, DirectoryTree tree, Index index) {}
 }

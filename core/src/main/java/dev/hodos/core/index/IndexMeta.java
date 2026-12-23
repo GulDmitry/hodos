@@ -8,19 +8,24 @@ import java.util.HexFormat;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-public record IndexMeta(int schema, String profile, SortedMap<String, String> sources) {
+public record IndexMeta(
+    int schema, String profile, String profileHash, SortedMap<String, String> sources) {
 
-  private static final int SCHEMA = 1;
+  private static final int SCHEMA = 2;
   private static final String DIGEST = "SHA-256";
 
   public IndexMeta {
     sources = Collections.unmodifiableSortedMap(new TreeMap<>(sources));
   }
 
-  public static IndexMeta of(String profile, SortedMap<String, String> texts) {
+  public static IndexMeta of(String profile, String profileText, SortedMap<String, String> texts) {
     SortedMap<String, String> hashes = new TreeMap<>();
     texts.forEach((path, text) -> hashes.put(path, sha256(text)));
-    return new IndexMeta(SCHEMA, profile, hashes);
+    return new IndexMeta(SCHEMA, profile, sha256(profileText), hashes);
+  }
+
+  public String hash() {
+    return sha256(schema + "\n" + profile + "\n" + profileHash + "\n" + sources);
   }
 
   private static String sha256(String text) {

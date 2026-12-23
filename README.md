@@ -92,7 +92,22 @@ check#requirement:a-gate-is-deterministic check: A gate SHALL read only the tree
 ```
 
 Exit 0, or 1 when the flat index passes its token cap. `hodos export llms-txt` prints the same index as llms.txt: a
-title, a summary and one link per requirement; it rebuilds the index first when a source changed.
+title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
+
+### `hodos search`, `hodos open` and `hodos neighbours`
+
+Each reads the index of `--tree <directory>`, the working directory by default, and answers under its token cap.
+
+```text
+$ hodos search "continuation id" --kind requirement
+$ hodos open 'index#requirement:open-returns-one-node-verbatim'
+$ hodos neighbours 'index#requirement:open-returns-one-node-verbatim' --edge links
+```
+
+`search` ranks nodes by BM25 and lists one line each: id, kind and summary; a glossary alias is searched as its term.
+`open` prints one node as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
+kind and its direction. An unknown id exits 2. An answer past its cap ends with `continuation: <id>`; `--continue <id>` prints
+the rest, and exits 2 when the index changed since.
 
 ## Configuration
 
@@ -113,6 +128,9 @@ index: openspec/specs/README.md    # the page listing every capability; none by 
 caps:                      # the index's caps; these are the defaults
   summary-chars: 200
   flat-index-tokens: 8000
+  search-tokens: 2000
+  open-tokens: 2000
+  neighbours-tokens: 2000
 code:
   sources: [src/main/java]         # where a named symbol is looked up; the default
   governs: { check: ['check/**'] } # globs per capability, each must match a file

@@ -1,5 +1,6 @@
 package dev.hodos.core.index;
 
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.ArrayList;
@@ -11,6 +12,9 @@ import java.util.TreeMap;
 final class TestIndexBuilder {
 
   private final List<IndexNode> nodes = new ArrayList<>();
+  private final List<Postings.Searched> searched = new ArrayList<>();
+  private final List<IndexTerm> terms = new ArrayList<>();
+  private final List<IndexEdge> edges = new ArrayList<>();
 
   TestIndexBuilder requirement(String title, int line, String summary) {
     String slug = title.toLowerCase(Locale.ROOT).replace(' ', '-');
@@ -41,7 +45,30 @@ final class TestIndexBuilder {
     return this;
   }
 
+  TestIndexBuilder node(String id, NodeKind kind, String title, String body) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("title", title);
+    nodes.add(new IndexNode(id, kind, new Span("specs/a/spec.md", 1, 1), "", 1, "", fields));
+    searched.add(new Postings.Searched(id, title, "", "", body));
+    return this;
+  }
+
+  TestIndexBuilder term(String name, String alias) {
+    terms.add(new IndexTerm(name, List.of(alias), "glossary#term:" + name));
+    return this;
+  }
+
+  TestIndexBuilder edge(String from, EdgeKind kind, String to) {
+    edges.add(new IndexEdge(from, kind, to, new Span("specs/a/spec.md", 1, 1), to, true));
+    return this;
+  }
+
   Index build() {
-    return new Index(nodes, List.of(), IndexMeta.of("openspec@1", new TreeMap<>()));
+    return new Index(
+        nodes,
+        edges,
+        terms,
+        Postings.of(searched),
+        IndexMeta.of("openspec@1", "", new TreeMap<>()));
   }
 }

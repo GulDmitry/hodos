@@ -5,13 +5,19 @@ import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.SpecTree;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BinaryOperator;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public final class IndexCompiler {
+
+  private static final String SUMMARY = "summary";
+  private static final Pattern CODE = Pattern.compile("`([^`\\n]+)`");
 
   private final Summary summary;
 
@@ -31,12 +37,15 @@ public final class IndexCompiler {
                     BinaryOperator.minBy(Comparator.<String>naturalOrder())));
     Map<String, List<Node>> files =
         graph.nodes().stream().collect(Collectors.groupingBy(node -> node.span().file()));
-    return new Index(
-        graph.nodes().stream()
-            .filter(node -> node.kind() != NodeKind.SECTION)
+    List<Node> kept =
+        graph.nodes().stream().filter(node -> node.kind() != NodeKind.SECTION).toList();
+    List<IndexNode> nodes =
+        kept.stream()
             .map(node ->
                 indexed(tree, node, anchors, files.getOrDefault(node.span().file(), List.of())))
-            .toList(),
+            .toList();
+    return new Index(
+        nodes,
         graph.edges().stream()
             .map(edge ->
                 new IndexEdge(
@@ -47,6 +56,11 @@ public final class IndexCompiler {
                     edge.text(),
                     edge.resolved()))
             .toList(),
+        kept.stream()
+            .filter(node -> node.kind() == NodeKind.TERM)
+            .map(IndexCompiler::term)
+            .toList(),
+        Postings.of(nodes.stream().map(node -> searched(tree, node, nodes)).toList()),
         meta);
   }
 
@@ -58,12 +72,27 @@ public final class IndexCompiler {
         node.span(),
         node.kind() == NodeKind.DOCUMENT ? "" : anchors.getOrDefault(heading(node.span()), ""),
         Tokens.of(text(tree, node.span())),
-        node.kind() == NodeKind.REQUIREMENT ? summarised(tree, node, inFile) : "",
+        summarised(tree, node, inFile),
         node.fields());
   }
 
-  private String summarised(SpecTree tree, Node requirement, List<Node> inFile) {
-    Span span = requirement.span();
+  private String summarised(SpecTree tree, Node node, List<Node> inFile) {
+    String given = node.fields().getOrDefault(SUMMARY, "");
+    if (node.kind() != NodeKind.REQUIREMENT) {
+      return summary.cut(Prose.of(given)).orElse("");
+    }
+    String capability =
+        inFile.stream()
+            .filter(other -> other.kind() == NodeKind.CAPABILITY)
+            .map(other -> other.id().local().orElse(""))
+            .map(local -> local.substring(local.indexOf(':') + 1))
+            .findFirst()
+            .orElseGet(() -> node.id().scope());
+    String title = node.fields().getOrDefault("title", node.id().value());
+    if (!given.isEmpty()) {
+      return Summary.prefixed(capability) + summary.cut(Prose.of(given)).orElse(title);
+    }
+    Span span = node.span();
     int last =
         inFile.stream()
             .map(Node::span)
@@ -71,19 +100,50 @@ public final class IndexCompiler {
             .mapToInt(other -> other.firstLine() - 1)
             .min()
             .orElse(span.lastLine());
-    String capability =
-        inFile.stream()
-            .filter(node -> node.kind() == NodeKind.CAPABILITY)
-            .map(node -> node.id().local().orElse(""))
-            .map(local -> local.substring(local.indexOf(':') + 1))
-            .findFirst()
-            .orElseGet(() -> requirement.id().scope());
-    String prose =
+    Prose prose =
         tree.document(span.file())
             .map(document -> NodeProse.between(document, span.firstLine(), last))
-            .orElse("");
-    return summary.of(
-        capability, requirement.fields().getOrDefault("title", requirement.id().value()), prose);
+            .orElseGet(() -> Prose.of(""));
+    return summary.of(capability, title, prose);
+  }
+
+  private static IndexTerm term(Node node) {
+    return new IndexTerm(
+        node.fields().getOrDefault("title", node.id().local().orElse(node.id().value())),
+        Arrays.stream(node.fields().getOrDefault("aliases", "").split(","))
+            .map(alias -> alias.replace("`", "").strip())
+            .filter(alias -> !alias.isEmpty())
+            .toList(),
+        node.id().value());
+  }
+
+  private static Postings.Searched searched(SpecTree tree, IndexNode node, List<IndexNode> all) {
+    Span span = node.span();
+    List<Span> inner =
+        all.stream()
+            .map(IndexNode::span)
+            .filter(other ->
+                other.file().equals(span.file())
+                    && !other.equals(span)
+                    && other.firstLine() >= span.firstLine()
+                    && other.lastLine() <= span.lastLine())
+            .toList();
+    List<String> lines = text(tree, span).lines().toList();
+    String body =
+        IntStream.range(0, lines.size())
+            .filter(at ->
+                inner.stream()
+                    .noneMatch(other ->
+                        other.firstLine() <= span.firstLine() + at
+                            && span.firstLine() + at <= other.lastLine()))
+            .mapToObj(lines::get)
+            .collect(Collectors.joining("\n"));
+    return new Postings.Searched(
+        node.id(),
+        node.title(),
+        node.summary(),
+        CODE.matcher(body).results().map(found -> found.group(1)).collect(Collectors.joining(" ")),
+        body);
   }
 
   private static Span heading(Span span) {

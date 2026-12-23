@@ -39,6 +39,10 @@ public final class Profiles {
     return inFolder(name, root, folder -> new Fixtures(loaded(folder)).run(folder));
   }
 
+  public String text(String name, Path root) {
+    return inFolder(name, root, folder -> contents(folder.resolve(PROFILE)));
+  }
+
   public ProfileReader loaded(String source, String text) {
     Profile profile = loader.load(source, text);
     return new ProfileReader(profile, hooks.named(source, profile.hooks()));
@@ -46,7 +50,7 @@ public final class Profiles {
 
   private ProfileReader loaded(Path folder) {
     Path profile = folder.resolve(PROFILE);
-    return loaded(profile.toString(), text(profile));
+    return loaded(profile.toString(), contents(profile));
   }
 
   private <T> T inFolder(String name, Path root, Function<Path, T> use) {
@@ -89,7 +93,7 @@ public final class Profiles {
     }
   }
 
-  private static String text(Path file) {
+  private static String contents(Path file) {
     try {
       return Files.readString(file);
     } catch (IOException e) {

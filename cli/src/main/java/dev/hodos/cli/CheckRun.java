@@ -12,6 +12,7 @@ import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.BaselineStore;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.profile.ProfileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ final class CheckRun {
     }
     try {
       return run(root, selected, freeze);
-    } catch (ConfigurationException e) {
+    } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
   }

@@ -10,6 +10,12 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-23 hodos's own index with postings
+
+- `hodos index .` over hodos's tree on the parent of this section's commit, the built-in profile: `.hodos/index.json` of
+  5.65 MB and 74,524 lines; `hodos index` took 12 s of wall time, `hodos search gate` 2.7 s, both on a loaded laptop.
+- Led to: nothing yet; the postings' share of the file and a smaller encoding are unmeasured.
+
 ## 2026-12-23 test wall time with every infrastructure rule in
 
 - `./gradlew test --rerun-tasks`, concurrency on, 235 tests, on this section's commit: 31 s, 49 s, 26 s.

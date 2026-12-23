@@ -6,7 +6,7 @@ Holds the compiled flat index and the four read-only verbs over it, on the comma
 ## Requirements
 
 ### Requirement: The index is compiled from the graph and is byte-identical on rebuild
-`hodos index` SHALL write `.hodos/index.json`: nodes, edges and meta, sorted (`IndexCompiler`, `IndexFile`)
+`hodos index` SHALL write `.hodos/index.json`: nodes, edges, terms, postings and meta, sorted (`IndexCompiler`, `IndexFile`)
 ([0009](../../../docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)).
 Meta SHALL hold the schema version, the profile and hodos's version and each source's hash, and no time, host or outer path.
 A verb SHALL answer from the stored index while meta matches, else rebuild it; `hodos index` always compiles (`FreshIndex`).
@@ -20,11 +20,18 @@ A verb SHALL answer from the stored index while meta matches, else rebuild it; `
 - **WHEN** a spec file changes after the index was written and a verb runs
 - **THEN** the verb answers from a rebuilt index
 
+### Requirement: A changed profile makes the index stale
+The index meta SHALL hold the hash of the profile's text, the tree's own profile before the built-in one of its name
+(`IndexMeta`, `Profiles`), so a verb rebuilds the index after the profile changed.
+#### Scenario: The profile changed
+- **WHEN** the profile's text changes after the index was written and a verb runs
+- **THEN** the verb answers from a rebuilt index
+
 ### Requirement: The flat index is one line per requirement
 The flat index SHALL hold one line per requirement, sorted by canonical id: the id, a space and its summary, on one level with no
 nested page (`FlatIndex`). `hodos index` SHALL print it, and SHALL fail naming the measured size and the cap when it passes its
 token cap, `caps.flat-index-tokens`, 8000 by default. A token SHALL count four characters, rounded up (unmeasured).
-`./gradlew gate` SHALL index hodos's own specs (`indexOwn`).
+`./gradlew gate` SHALL index hodos's own tree (`indexOwn`).
 #### Scenario: Three requirements
 - **WHEN** the tree holds three requirements
 - **THEN** the flat index holds three lines, each an id and a summary
@@ -35,10 +42,18 @@ token cap, `caps.flat-index-tokens`, 8000 by default. A token SHALL count four c
 - **WHEN** a requirement is added
 - **THEN** only its line is new in the flat index
 
+### Requirement: A file the profile ignores gives no index line
+A file the profile's ignore selectors match SHALL give no typed node, so no line of the flat index. The built-in profile SHALL
+ignore `**/profiles/*/fixtures/**`, a profile's fixtures, which are no spec of the tree holding them.
+#### Scenario: A profile's fixture
+- **WHEN** the tree holds a spec under `profiles/openspec/fixtures/`
+- **THEN** the flat index holds no line of it
+
 ### Requirement: A summary is extracted, never generated
 A summary SHALL be the first sentence of a requirement's own text holding `SHALL` or `MUST`, prefixed by its capability
 (`Summary`); a full stop in backticks ends no sentence. It SHALL be cut on a word border at `caps.summary-chars`, default 200
-(unmeasured). With no such sentence, or a first word past the cap, it SHALL be the title, prefixed the same. Building it SHALL call no model.
+(unmeasured). With no such sentence, or a first word past the cap, it SHALL be the title, prefixed the same; an empty capability
+gives no prefix. Building it SHALL call no model.
 #### Scenario: A requirement with a SHALL sentence
 - **WHEN** a requirement of `check` starts `A gate SHALL read only the tree it is given.`
 - **THEN** its summary is `check: A gate SHALL read only the tree it is given.`
@@ -49,36 +64,69 @@ A summary SHALL be the first sentence of a requirement's own text holding `SHALL
 - **WHEN** a requirement of `check` titled `A gate reads its tree` holds no `SHALL` or `MUST`
 - **THEN** its summary is `check: A gate reads its tree`
 
+### Requirement: A cut summary keeps code spans and links whole
+A summary SHALL be cut only between words, a code span or a link's text being one word (`Prose`, `NodeProse`).
+#### Scenario: A cut at a link
+- **WHEN** the cap is 30 and the sentence is `A gate SHALL read`, a code span of four characters and a link `only the tree`
+- **THEN** the summary ends after the code span, before the link
+
+### Requirement: A profile may name a node's summary
+A node whose profile builds a `summary` field SHALL take that field, cut the same, as its summary; a requirement's is prefixed by
+its capability (`IndexCompiler`).
+#### Scenario: A summary field
+- **WHEN** the profile gives a requirement of `check` the `summary` field `Gates read one tree.`
+- **THEN** its summary is `check: Gates read one tree.`
+
 ### Requirement: Search ranks by BM25 over the node's fields
-`hodos search <query>` SHALL rank nodes by BM25 over title, summary, body and code anchors, each field with its weight, and SHALL
-break a tie by canonical id. `--kind` SHALL limit the result to one node kind.
+`hodos search <query>` SHALL rank nodes by BM25 over title, summary, own text and code anchors, the postings of the compiled index
+(`Postings`, `Bm25`, `Search`, `SearchCommand`). It SHALL use Lucene's defaults k1 1.2 and b 0.75 and the field weights title 3,
+summary 2, code anchors 2, own text 1 (unmeasured). A tie SHALL break by canonical id. `--kind` SHALL limit the result to one node kind.
 #### Scenario: A word of one title
 - **WHEN** the query is `anchor` and one requirement's title holds it while others hold it only in their body
 - **THEN** that requirement ranks first
+#### Scenario: One kind
+- **WHEN** `--kind decision` is given
+- **THEN** the result holds decisions only
+#### Scenario: Equal scores
+- **WHEN** two nodes score equally
+- **THEN** they are ordered by canonical id
 #### Scenario: Nothing matches
 - **WHEN** no node holds any query term
 - **THEN** the result is empty and the exit code is 0
 
+### Requirement: A search word is a run of letters or digits
+A word SHALL be lower case under the root locale, split on what is no letter or digit (`Words`). A node's own text SHALL leave out
+the lines of the nodes inside it. Each result line SHALL hold the id, the kind and the summary, else the title.
+#### Scenario: A requirement and its scenario
+- **WHEN** a word stands only in a requirement's scenario
+- **THEN** the scenario holds it and the requirement does not
+
 ### Requirement: A synonym expands a query, never an id
-A query term that is an alias of a term node SHALL also match that term's canonical name.
-An alias SHALL NOT be accepted where an id is expected.
+The compiled index SHALL hold each term node with its name, its aliases, its `aliases` field split on commas, and its id
+(`IndexCompiler`, `IndexTerm`). A query holding a term's name or one of its aliases SHALL also search the name and every alias
+(`Synonyms`). An alias SHALL NOT be accepted where an id is expected; the refusal SHALL name the term it
+aliases (`Lookup`).
 #### Scenario: A query by alias
 - **WHEN** `basket` is an alias of the term `cart` and the query is `basket`
 - **THEN** the result equals the result of the query `cart`
+#### Scenario: An alias as an id
+- **WHEN** `open` is given `basket`, an alias of the term `cart`
+- **THEN** the exit code is 2 and standard error names `basket`
 
 ### Requirement: Open returns one node verbatim
-`hodos open <id>` SHALL return the node's own source text, for a requirement its scenarios with it, and nothing else.
-An id no node carries SHALL exit 2 naming it.
+`hodos open <id>` SHALL return the node's own source lines by its span as written, for a requirement its scenarios with it,
+trailing blank lines dropped, and nothing else (`Open`, `OpenCommand`). An id no node carries SHALL exit 2 naming it (`Lookup`).
 #### Scenario: A requirement
 - **WHEN** `open` is given a requirement's canonical id
 - **THEN** the answer is that requirement and its scenarios as written, with no other requirement's text
 #### Scenario: An unknown id
-- **WHEN** `open` is given `check/no-such-requirement`
+- **WHEN** `open` is given `check#requirement:no-such-requirement`
 - **THEN** the exit code is 2 and standard error names the id
 
 ### Requirement: Neighbours follow typed edges
-`hodos neighbours <id>` SHALL list the nodes one edge away, each with its edge kind and direction, sorted by kind then id.
-`--edge` SHALL limit the list to one edge kind.
+`hodos neighbours <id>` SHALL list the nodes one edge away, sorted by kind then id, a line each of the edge kind, the direction,
+`out` or `in`, and the node's id (`Neighbours`, `NeighboursCommand`). An edge whose other end is no node SHALL be left out. `--edge`
+SHALL limit the list to one edge kind. An id no node carries SHALL exit 2 naming it.
 #### Scenario: What a decision governs
 - **WHEN** `neighbours D7 --edge governs` runs and `D7` governs two requirements
 - **THEN** the answer lists those two requirements and nothing else
@@ -90,14 +138,22 @@ An id no node carries SHALL exit 2 naming it.
 - **THEN** `check` is the first capability of the answer
 
 ### Requirement: Every answer stays under its token cap
-Each verb SHALL cut its answer at its token cap, a configuration key with a default, and end it with a continuation id.
-Asking with that id SHALL return the rest, and the parts together SHALL equal the uncut answer.
+Each verb SHALL cut its answer at its token cap, `caps.<verb>-tokens`, 2000 by default (unmeasured), on a line border, inside a
+line only when that line alone passes the cap (`Capped`). A cut answer SHALL end with a blank line and `continuation: <id>`.
+Asking with `--continue <id>` SHALL return the rest, and the parts together SHALL equal the uncut answer.
 #### Scenario: A long result
 - **WHEN** a search result measures 5200 tokens and the cap is 2000
 - **THEN** the answer holds at most 2000 tokens and one continuation id
 #### Scenario: The rest
 - **WHEN** the continuation id is asked until none is returned
 - **THEN** the parts joined equal the uncut result
+
+### Requirement: A continuation id holds its whole question
+A continuation id SHALL encode the verb, its arguments, the offset and the index's hash, so no state is kept between calls
+(`Continuation`). An id asked after the index changed, or of another verb, SHALL exit 2 saying so and print no part (`Answering`).
+#### Scenario: The index changed
+- **WHEN** a continuation id is asked after the index changed
+- **THEN** the answer says the index changed and names no partial result
 
 ### Requirement: The MCP server serves the same four verbs
 `hodos mcp` SHALL serve `route`, `search`, `open` and `neighbours` as read-only tools of the MCP revision 2026-07-28, stateless and
