@@ -1,0 +1,53 @@
+plugins {
+    id 'hodos.conventions'
+}
+
+// The build's checks with logic to test: no ring sees this module, and it sees none (docs/decisions/0013).
+
+// What hodos.root found changed: PIT runs on the modules owning a changed main class, PitestDiff judges their reports.
+def diff = rootProject.ext.pitestDiff
+def modules = diff.changedClasses.keySet()
+def against = "${diff.base} (${diff.forkPoint.take(12)})"
+if (modules.isEmpty()) {
+    def problem = diff.problem
+    tasks.register('pitestDiff') {
+        group = 'verification'
+        description = 'Mutates the main classes a change touches and fails on a survivor standing on a changed line.'
+        doLast {
+            if (problem) {
+                throw new GradleException(problem)
+            }
+            println "pitestDiff: no main line changed against ${against}"
+        }
+    }
+} else {
+    def changed = layout.buildDirectory.file('pitest-diff/changed.diff')
+    def changes = tasks.register('pitestDiffChanges', Exec) {
+        description = 'Writes the unified diff of the main sources against the fork point, no context lines.'
+        workingDir rootDir
+        // Fixed prefixes, no colour, no external tool, no quoting: the user's git configuration must not change the text.
+        commandLine 'git', '-c', 'core.quotePath=false', 'diff', '--no-ext-diff', '--no-color', '--src-prefix=a/', '--dst-prefix=b/',
+            '-U0', diff.forkPoint, '--', '*/src/main/java/*.java'
+        outputs.file(changed)
+        outputs.upToDateWhen { false } // the working tree is its input
+        doFirst { standardOutput = new FileOutputStream(changed.get().asFile) }
+        doLast { standardOutput.close() }
+    }
+    def untracked = layout.buildDirectory.file('pitest-diff/untracked.txt')
+    def untrackedText = diff.untracked.collect { "${it}\n" }.join('')
+    tasks.register('pitestDiff', JavaExec) {
+        group = 'verification'
+        description = 'Mutates the main classes a change touches and fails on a survivor standing on a changed line.'
+        dependsOn changes, modules.collect { "${it}:pitest" }
+        outputs.file(untracked)
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'dev.hodos.buildtools.PitestDiff'
+        args changed.get().asFile, untracked.get().asFile, rootProject.file('gradle/mutants.tsv')
+        args modules.collect { project(it).layout.buildDirectory.file('reports/pitest/mutations.xml').get().asFile }
+        doFirst {
+            untracked.get().asFile.text = untrackedText
+            println "pitestDiff: judging the lines changed against ${against}"
+        }
+        doLast { println 'pitestDiff: no survivor on a changed line' }
+    }
+}

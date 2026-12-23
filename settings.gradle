@@ -18,3 +18,6 @@ include 'check'
 include 'nav'
 include 'adapter'
 include 'cli'
+
+// Build checks with logic to test sit beside the rings, under the same chain (docs/decisions/0013).
+include 'build-tools'

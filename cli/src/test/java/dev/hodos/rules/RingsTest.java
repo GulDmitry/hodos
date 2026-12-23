@@ -1,6 +1,7 @@
 package dev.hodos.rules;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -52,6 +53,33 @@ class RingsTest {
             "org.junit..",
             "org.assertj..",
             "net.jqwik..")
+        .check(classes);
+  }
+
+  @Test
+  void theBuildToolsSeeNoRingAndNoRingSeesThem() {
+    classes()
+        .that()
+        .resideInAPackage("dev.hodos.buildtools..")
+        .should()
+        .onlyDependOnClassesThat()
+        .resideInAnyPackage(
+            "dev.hodos.buildtools..",
+            "java..",
+            "javax.xml..",
+            "org.w3c.dom..",
+            "org.xml.sax..",
+            "org.jspecify..",
+            "org.junit..",
+            "org.assertj..",
+            "net.jqwik..")
+        .check(classes);
+    noClasses()
+        .that()
+        .resideOutsideOfPackage("dev.hodos.buildtools..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("dev.hodos.buildtools..")
         .check(classes);
   }
 

@@ -25,3 +25,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0010 — A model check advises until its precision is measured](0010-a-model-check-advises-until-its-precision-is-measured.md)
 - [0011 — Dependencies resolve from a Maven Central mirror first](0011-dependencies-resolve-from-a-central-mirror-first.md)
 - [0012 — The configuration is one file at the root of the tree](0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)
+- [0013 — Build checks with logic are a module outside the rings](0013-build-checks-with-logic-are-a-module-outside-the-rings.md)

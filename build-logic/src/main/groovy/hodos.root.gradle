@@ -76,9 +76,48 @@ tasks.register('openspecValidate', Exec) {
     doLast { marker.get().asFile.text = 'ok\n' }
 }
 
+// The lines a change touches, against `-PpitestBase`, in CI `origin/main`, else HEAD with the working tree; a branch
+// behind its base is diffed from where it forked, so the base's newer lines are not its own.
+def git = { List<String> arguments ->
+    providers.exec {
+        workingDir rootDir
+        commandLine(['git', '-c', 'core.quotePath=false'] + arguments) // a path is read as written
+        ignoreExitValue = true
+    }
+}
+def pitestBase = providers.gradleProperty('pitestBase')
+    .orElse(providers.environmentVariable('CI').map { 'origin/main' })
+    .getOrElse('HEAD')
+def mergeBase = git(['merge-base', pitestBase, 'HEAD'])
+def forkPoint = mergeBase.standardOutput.asText.get().trim()
+// Only pitestDiff fails on a missing base, so a build that never runs it (a shallow CodeQL checkout) still configures.
+def problem = mergeBase.result.get().exitValue == 0 ? '' :
+    "pitestDiff: no merge base of ${pitestBase} and HEAD; fetch the history or pass -PpitestBase: ${mergeBase.standardError.asText.get().trim()}"
+def mainSources = '*/src/main/java/*.java'
+def untracked = git(['ls-files', '--others', '--exclude-standard', '--', mainSources]).standardOutput.asText.get().readLines()
+def changedMain = problem ? [] :
+    (git(['diff', '--no-color', '--name-only', '--diff-filter=d', forkPoint, '--', mainSources]).standardOutput.asText.get().readLines() + untracked)
+        .findAll { !it.endsWith('/package-info.java') && findProject(":${it.tokenize('/')[0]}") }
+// PIT mutates each changed class whole; Survivors keeps what stands on a changed line (docs/decisions/0013).
+def changedClasses = changedMain.groupBy { ":${it.tokenize('/')[0]}".toString() }.collectEntries { module, files ->
+    [(module): files.collect { it.replaceFirst('^[^/]+/src/main/java/', '') - '.java' }.collect { it.replace('/', '.') }]
+}
+ext.pitestDiff = [base: pitestBase, forkPoint: forkPoint, problem: problem, untracked: untracked, changedClasses: changedClasses]
+subprojects {
+    afterEvaluate { // after hodos.conventions has set the whole module as the target
+        def classes = changedClasses[path]
+        if (classes) {
+            pitest.targetClasses = classes.collectMany { [it, "${it}\$*".toString()] }
+            // PIT writes no report when it finds no mutant, so an old one must not stand in for it.
+            def report = layout.buildDirectory.file('reports/pitest/mutations.xml')
+            tasks.named('pitest') { doFirst { report.get().asFile.delete() } }
+        }
+    }
+}
+
 tasks.register('gate') {
     group = 'verification'
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'
     dependsOn subprojects.collect { "${it.path}:build" }
-    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwnLinks'
+    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwnLinks', ':build-tools:pitestDiff'
 }
