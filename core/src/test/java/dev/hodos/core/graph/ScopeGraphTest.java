@@ -1,0 +1,31 @@
+package dev.hodos.core.graph;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class ScopeGraphTest {
+
+  @Test
+  void declarationOfPrivateFileScopeIsNotVisibleFromItsParent() {
+    Node test =
+        new Node(
+            CanonicalId.namespaced("billing/deltas/refund.md", "local", "T3"),
+            NodeKind.TEST,
+            "spec",
+            new Span("billing/deltas/refund.md", 5, 5));
+    ScopeGraph graph =
+        new ScopeGraph(
+            List.of(
+                new Scope("", Optional.empty(), true, ""),
+                new Scope("billing", Optional.of(""), true, "billing"),
+                new Scope("billing/deltas/refund.md", Optional.of("billing"), false, "refund.md")),
+            List.of(new Declaration(test, "local", "billing")));
+
+    assertThat(graph.visible("billing", "local", "T3")).isEmpty();
+    assertThat(graph.visible("billing/deltas/refund.md", "local", "T3"))
+        .containsExactly(new Declaration(test, "local", "billing"));
+  }
+}

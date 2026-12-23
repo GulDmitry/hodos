@@ -2,6 +2,7 @@ package dev.hodos.rules;
 
 import static com.tngtech.archunit.lang.conditions.ArchConditions.be;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -62,6 +63,21 @@ class TestMethodsTest {
         .beAnnotatedWith(BeforeEach.class)
         .orShould()
         .beAnnotatedWith(AfterEach.class)
+        .check(codeBase.testClasses());
+  }
+
+  @Test
+  void testClassHoldsNoStaticFieldOutsideBuilderFakeOrScanner() {
+    noFields()
+        .that()
+        .doNotHaveModifier(JavaModifier.SYNTHETIC)
+        .and()
+        .areDeclaredInClassesThat(
+            DescribedPredicate.describe(
+                "are no builder, fake or scanner",
+                (JavaClass type) -> !codeBase.isSharedByTests(type)))
+        .should()
+        .beStatic()
         .check(codeBase.testClasses());
   }
 

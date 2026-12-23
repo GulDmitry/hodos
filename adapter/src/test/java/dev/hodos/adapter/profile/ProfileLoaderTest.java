@@ -11,9 +11,11 @@ import dev.hodos.core.profile.FileSelector;
 import dev.hodos.core.profile.IdRule;
 import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.MentionRule;
+import dev.hodos.core.profile.Namespace;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
 import dev.hodos.core.profile.ProfileException;
+import dev.hodos.core.profile.ScopeRule;
 import dev.hodos.core.profile.Selection;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,30 +25,31 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class ProfileLoaderTest {
 
   @TempDir private Path root;
 
   @ParameterizedTest
-  @ValueSource(strings = {"(?P<id>R\\d+)", "(?<id>R\\d+)"})
+  @CsvSource({"(?P<id>R\\d+)", "(?<id>R\\d+)"})
   void aPatternNamingItsGroupInEitherSyntaxLoads(String pattern) throws IOException {
     Path file = root.resolve("profile.yml");
     Files.writeString(
         file,
         "{profile: acme, version: 1, schema: hodos-profile/1,"
+            + " scopes: {corpus: {}, folder: {parent: corpus, from: directory}},"
             + " namespaces: {requirement: {declared-in: folder, reach: corpus}},"
             + " mentions: [{pattern: '"
             + pattern
             + "', namespace: requirement, edge: mentions}]}");
 
     assertThat(new ProfileLoader().load(file).mentions())
-        .containsExactly(new MentionRule(pattern, "requirement", EdgeKind.MENTIONS));
+        .containsExactly(new MentionRule(pattern, "requirement", EdgeKind.MENTIONS, false));
   }
 
   @ParameterizedTest
@@ -64,6 +67,7 @@ class ProfileLoaderTest {
     Files.writeString(
         file,
         "{profile: acme, version: 1, schema: hodos-profile/1,"
+            + " scopes: {corpus: {}, folder: {parent: corpus, from: directory}},"
             + " namespaces: {requirement: {declared-in: folder, reach: corpus}},"
             + " mentions: [{pattern: '"
             + pattern
@@ -90,6 +94,9 @@ class ProfileLoaderTest {
           - { id: part, glob: "*/*.md", header: '^<!--\\s*(?P<role>part)\\s*-->' }
         ignore:
           - { glob: "**/archive/**" }
+        scopes:
+          corpus: {}
+          folder: { parent: corpus, from: directory }
         namespaces:
           decision: { declared-in: folder, reach: corpus }
         nodes:
@@ -115,7 +122,16 @@ class ProfileLoaderTest {
                     new FileSelector(
                         "part", "*/*.md", Optional.of("^<!--\\s*(?P<role>part)\\s*-->"))),
                 List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())),
-                List.of("decision"),
+                List.of(
+                    new ScopeRule(
+                        "corpus", Optional.empty(), Optional.empty(), true, Optional.empty()),
+                    new ScopeRule(
+                        "folder",
+                        Optional.of("corpus"),
+                        Optional.of("directory"),
+                        true,
+                        Optional.empty())),
+                List.of(new Namespace("decision", "folder", "corpus", Optional.empty())),
                 List.of(
                     new NodeRule(
                         NodeKind.DECISION,
@@ -129,13 +145,16 @@ class ProfileLoaderTest {
                                 "Supersedes",
                                 List.of(),
                                 Optional.of(EdgeKind.SUPERSEDES),
-                                List.of(NodeKind.DECISION)),
+                                List.of(NodeKind.DECISION),
+                                new TreeMap<>()),
                             new FieldRule(
                                 "Owner",
                                 List.of(new Column.Position(2)),
                                 Optional.empty(),
-                                List.of())))),
-                List.of(new MentionRule("\\b(?P<id>D\\d+)\\b", "decision", EdgeKind.MENTIONS))));
+                                List.of(),
+                                new TreeMap<>())))),
+                List.of(
+                    new MentionRule("\\b(?P<id>D\\d+)\\b", "decision", EdgeKind.MENTIONS, false))));
   }
 
   @Test
@@ -209,6 +228,7 @@ class ProfileLoaderTest {
     Files.writeString(
         file,
         "{profile: acme, version: 1, schema: hodos-profile/1,"
+            + " scopes: {corpus: {}, folder: {parent: corpus, from: directory}},"
             + " namespaces: {requirement: {declared-in: folder, reach: corpus}},"
             + " mentions: [{pattern: '(?P<owner>[A-Z]+)-(?P<id>\\d+)', namespace: requirement,"
             + " edge: mentions}]}");
@@ -231,7 +251,9 @@ class ProfileLoaderTest {
     Profile profile = new ProfileLoader().load(file);
 
     assertThat(profile.files()).hasSize(4);
-    assertThat(profile.namespaces()).containsExactly("section", "requirement", "local");
+    assertThat(profile.namespaces())
+        .extracting(Namespace::name)
+        .containsExactly("section", "requirement", "local");
     assertThat(profile.nodes()).hasSize(5);
     assertThat(profile.mentions()).hasSize(2);
   }

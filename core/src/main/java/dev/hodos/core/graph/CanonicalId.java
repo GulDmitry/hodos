@@ -9,6 +9,10 @@ public record CanonicalId(String value) implements Comparable<CanonicalId> {
     return new CanonicalId(scope + "#" + id);
   }
 
+  public static CanonicalId namespaced(String scope, String namespace, String id) {
+    return declared(scope, namespace + ":" + id);
+  }
+
   public static CanonicalId slugged(String scope, String title) {
     String slug = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
     return declared(scope, slug.replaceAll("^-|-$", ""));

@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T17:22:00Z'
+updated_date: '2026-12-23T17:37:00Z'
 labels:
   - profile
 dependencies:
@@ -201,4 +201,16 @@ Review, open: `exempt` gate names are not checked against the gate ids; the node
 Done: Stream 4 (HODOS-18, 19, 21, 28)
 
 Decided (chosen unasked, orchestrator): the gate names under exempt are validated, an unknown name exits 2 like an unknown key (a typo would silently exempt nothing); a stale baseline finding reports line 1, being a file-level finding. Both land in Stream 3's commit.
+
+Stream 2 review fixed: a manifest prefix owns only declarations under its manifest's folder (Prefix.folder); ids and ranges compare by BigInteger, so 19+ digits never throw; test data inline, and TestMethodsTest refuses a static field outside a builder, fake or scanner; Edge.ORDER ends with the attributes, consistent with equals.
+Decided (chosen unasked, orchestrator): a namespaced canonical id is <declared-in scope>#<namespace>:<id> (CanonicalId.namespaced), so two namespaces in one folder never give a false duplicate-id.
+Decided (chosen unasked, orchestrator): a folder scope (from: directory) is the file's first folder under the tree root, billing/deltas/x.md gets billing, as OpenSpec's specs/<capability>/; the spec named no other rule. An OpenSpec tree read from the repository root puts the capability one level deeper: stream 3's profile must root its tree at specs/ or say so.
+Decided (chosen unasked, orchestrator): a manifest prefix is declared when a rule's id pattern accepts the prefix followed by a digit run of length 1 to 9; any match passes, so R\d{3} is accepted.
+
+Stream 2 second review, fixed: a qualified reference never binds inside a private scope it stands outside (ScopeGraph.inside); a scope with a parent and no from fails loading (ScopeLint); a manifest without its alias key leaves the folder its name; the three range-owner cases are one parameterized test; qualifier and by-prefix mentions are tested; the private-scope resolver test gives its declaration the folder reach.
+Review, rejected: (5) the Resolver and MentionScan anchors cover built clauses beside unbuilt ones (imports, the allow list): the requirement is half built, and splitting it before stream 3 builds the allow list moves text twice; stream 3 checks the anchors. (6) a namespace scope missing for a role falls back to the file: ProfileLint has no scope chain per role yet; it belongs with stream 3, where ProfileReader builds the chains. (8) a malformed range entry owns nothing silently: the profile schema does not describe manifest entries; a manifest schema is stream 3 work, with ProfileReader reading manifests.
+
+Done: Stream 2 (HODOS-10..14), commit 4f0527e on worktree-agent-aef144ed292704aa8, rebased on release 37604a4; ./gradlew gate --rerun-tasks exit 0.
+
+Decided (chosen unasked, orchestrator): the OpenSpec profile roots its tree at openspec/specs/, so a folder scope is the capability folder there (Stream 3); a qualified mention respects its namespace's reach, as an unqualified one does (Stream 3).
 <!-- SECTION:NOTES:END -->

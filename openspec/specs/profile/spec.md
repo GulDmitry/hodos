@@ -99,35 +99,77 @@ A node rule key or `id` key its select does not read SHALL fail loading, naming 
 - **THEN** loading fails naming `pattern` and `table-row`
 
 ### Requirement: Scopes and namespaces say where an id lives and how far it reaches
-A profile SHALL declare its scopes (corpus, folder, file, section, each with one parent, private when it does not export) and, per
-namespace, the scope an id is declared in and the scope it reaches.
+A profile SHALL declare its scopes: the corpus, a folder, a file or a file of one role.
+Each scope SHALL have one parent and SHALL be private when it does not export.
+Per namespace, it SHALL declare the scope an id is declared in and the scope it reaches (`Scopes`).
+A namespaced node's canonical id SHALL be `<declared-in scope>#<namespace>:<id>` (`NodeRules`).
+A folder scope SHALL be the file's first folder under the tree root, as OpenSpec's `specs/<capability>/` (`ScopeIds`).
+#### Scenario: A nested file is in its capability folder
+- **WHEN** the namespace `local` is declared in a file scope whose parent is `folder`
+- **THEN** an id of `billing/deltas/refund.md` reaches `billing`
+#### Scenario: Two namespaces in one folder
+- **WHEN** a page of `billing` declares section 7 and requirement 7 in two namespaces
+- **THEN** they are two nodes with two canonical ids and no `duplicate-id`
 #### Scenario: Sections unique per folder
 - **WHEN** the namespace `section` is declared in and reaches `folder`
-- **THEN** section 7 of `billing` and section 7 of `shipping` are two nodes with two canonical ids
+- **THEN** section 7 of `billing` and section 7 of `shipping` are two nodes with two canonical ids and no `duplicate-id`
+#### Scenario: One folder declares a section twice
+- **WHEN** two pages of `billing` each declare section 7
+- **THEN** one `duplicate-id` diagnostic names both spans
 
 ### Requirement: A manifest declares the prefixes and ranges a file owns
-A namespace SHALL be able to take its prefixes and id ranges from a manifest file; an id declared outside its owner SHALL be one
-`range-owner` finding naming the id, the declaring file and the owning file.
+A namespace SHALL be able to take its prefixes and id ranges from a manifest file by a JSON Pointer (`Manifest`).
+An id declared outside its owner SHALL be one `range-owner` finding (`RangeOwners`).
+The finding SHALL name the id, the declaring file and the owning file.
+A prefix SHALL apply only to the declarations under its manifest's folder.
+An id SHALL compare with a range by its number, whatever its length (`Prefix`).
 #### Scenario: An id in the wrong file
 - **WHEN** the manifest gives `R1` to `R20` to `03-rules.md` and `R12` is declared in `07-notes.md`
 - **THEN** one `range-owner` finding names `R12` and both files
+#### Scenario: An id in its own file
+- **WHEN** the manifest gives `R1` to `R20` to `03-rules.md` and `R12` is declared there
+- **THEN** nothing is reported
+#### Scenario: An id of another folder
+- **WHEN** the manifest of `billing` gives `R1` to `R20` to `03-rules.md` and `R12` is declared in `shipping`
+- **THEN** nothing is reported
+
+### Requirement: A manifest prefix is declared by a node rule
+A manifest prefix no node rule of its namespace declares SHALL fail loading, naming the prefix (`Manifest`).
+A rule SHALL declare a prefix when its id pattern accepts the prefix followed by one to nine digits.
+#### Scenario: A prefix no rule declares
+- **WHEN** the manifest names the prefix `D` for the namespace `requirement` and its rules declare only `R`
+- **THEN** loading fails naming `D`
+#### Scenario: A fixed-width id pattern
+- **WHEN** the manifest names the prefix `R` and the rule's id pattern is `^R\d{3}$`
+- **THEN** loading succeeds
 
 ### Requirement: Mentions are patterns mapped to a namespace and an edge kind
 A mention rule SHALL scan inline text outside code for its pattern and give one edge of its kind per id; a range SHALL expand
-to every id it spans. A mention SHALL resolve or be on the profile's allow list.
+to every id it spans (`MentionScan`). A mention SHALL resolve or be on the profile's allow list.
+An id inside a longer word SHALL give no mention, and a mention pattern matching empty text SHALL fail loading.
 #### Scenario: A bare id and a range
 - **WHEN** a sentence holds `R3` and `R5–R7`
 - **THEN** four mentions are built: `R3`, `R5`, `R6` and `R7`, each with the span of its text
 #### Scenario: An id inside code
 - **WHEN** `R3` stands in a fenced block or in backticks
 - **THEN** no mention is built
+#### Scenario: An id inside a longer word
+- **WHEN** a sentence holds `PR3` and `R3x`
+- **THEN** no mention is built
 
 ### Requirement: A field table maps a field to a typed edge
 A field rule SHALL turn the ids in a named field of a field table into edges of its kind, limited to its target kinds, carrying
-its declared attributes. An attribute such as precedence SHALL be data on the edge and SHALL NOT change a resolution.
+its declared attributes (`FieldTables`). An attribute such as precedence SHALL be data on the edge and SHALL NOT change a
+resolution.
 #### Scenario: A decision naming what it replaces
 - **WHEN** decision `D7` holds the field `Supersedes` with `D3` and the rule declares `precedence: newer-wins`
 - **THEN** one `supersedes` edge runs from `D7` to `D3` carrying that attribute
+#### Scenario: An id of another kind
+- **WHEN** the field `Supersedes` targets decisions and names the requirement `R12`
+- **THEN** no edge is built and one `field-target` finding names `Supersedes` and `R12`
+#### Scenario: Three ids in one field
+- **WHEN** the field `Supersedes` holds `D3, D4 and D5`
+- **THEN** three edges are built, each with the span of its id
 
 ### Requirement: What a profile cannot express is a named hook
 A profile SHALL list each Java hook it needs by name; a listed hook that is not installed SHALL fail loading, naming it.
@@ -165,3 +207,15 @@ profile with the hit count of each rule. It SHALL write no file.
 #### Scenario: A tree of requirement tables
 - **WHEN** forty table rows of a tree start with a cell matching `R<number>`
 - **THEN** the draft holds a table-row node rule for that pattern with the count 40, and the tree is unchanged
+
+### Requirement: A scope a rule names is declared
+Loading SHALL fail, naming the scope or file id and its place (`ScopeLint`), on:
+- a scope a rule names and none declares;
+- a `reach` that holds no `declared-in`, a scope that is its own ancestor, or one with a parent and no `from`;
+- a `from` that is no directory, file or file of one role, or a source file id none declares.
+#### Scenario: A scope nothing declares
+- **WHEN** a namespace is `declared-in: folde` and the profile declares only `corpus` and `folder`
+- **THEN** loading fails naming `folde`
+#### Scenario: A reach below its declaration
+- **WHEN** a namespace is declared in `corpus` and reaches `folder`
+- **THEN** loading fails naming `folder`

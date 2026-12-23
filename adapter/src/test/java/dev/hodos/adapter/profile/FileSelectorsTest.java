@@ -29,6 +29,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
+            List.of(),
             List.of());
 
     assertThat(
@@ -51,6 +52,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
+            List.of(),
             List.of());
 
     assertThat(
@@ -68,6 +70,7 @@ class FileSelectorsTest {
             1,
             List.of(new FileSelector("part", "**.md", Optional.empty())),
             List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())),
+            List.of(),
             List.of(),
             List.of(),
             List.of());
@@ -90,6 +93,7 @@ class FileSelectorsTest {
             List.of(
                 new IgnoreRule(Optional.of("**/archive/**"), Optional.empty()),
                 new IgnoreRule(Optional.empty(), Optional.of("fenced"))),
+            List.of(),
             List.of(),
             List.of(),
             List.of());

@@ -7,6 +7,7 @@ import dev.hodos.core.graph.NodeKind;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class ProfileTest {
@@ -20,7 +21,8 @@ class ProfileTest {
     final IdRule id = new IdRule(columns, Optional.empty(), Optional.empty());
     final Selection selection = new Selection("table-row", levels, Optional.empty());
     final FieldRule field =
-        new FieldRule("Supersedes", columns, Optional.of(EdgeKind.SUPERSEDES), targets);
+        new FieldRule(
+            "Supersedes", columns, Optional.of(EdgeKind.SUPERSEDES), targets, new TreeMap<>());
     List<FieldRule> fields = new ArrayList<>(List.of(field));
     List<IgnoreRule> ignores =
         new ArrayList<>(List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())));
@@ -36,7 +38,8 @@ class ProfileTest {
                     Optional.empty(),
                     fields)));
     final NodeRule node = nodes.getFirst();
-    final Profile profile = new Profile("acme", 1, List.of(), ignores, List.of(), nodes, List.of());
+    final Profile profile =
+        new Profile("acme", 1, List.of(), ignores, List.of(), List.of(), nodes, List.of());
 
     columns.clear();
     levels.clear();

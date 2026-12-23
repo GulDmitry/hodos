@@ -11,11 +11,11 @@ ignore:
   - { block: fenced }
 scopes:
   corpus: {}
-  folder: { parent: corpus, from: directory }
+  folder: { parent: corpus, from: directory, alias-from: { file: manifest, path: /alias } }
   delta: { parent: folder, from: file(delta), export: false }
 namespaces:
   section: { declared-in: folder, reach: folder }
-  requirement: { declared-in: folder, reach: corpus, prefixes-from: { file: manifest, path: "$.prefixes[*]" } }
+  requirement: { declared-in: folder, reach: corpus, prefixes-from: { file: manifest, path: /prefixes } }
   local: { declared-in: delta, reach: delta }
 nodes:
   - { kind: capability, in: registry, select: table-row, id: { column: 1 }, fields: { summary: { column: 2 } } }

@@ -21,13 +21,14 @@ enum PatternPlace {
   }
 
   List<String> problems(String pattern, String where, List<String> needs) {
-    Set<String> groups;
+    Pattern compiled;
     try {
-      groups = Pattern.compile(pattern).namedGroups().keySet();
+      compiled = Pattern.compile(pattern);
     } catch (PatternSyntaxException e) {
       return List.of(
           where + ": pattern `" + pattern + "` is refused by RE2/J: " + e.getDescription());
     }
+    Set<String> groups = compiled.namedGroups().keySet();
     List<String> reads = reads();
     List<String> problems = new ArrayList<>();
     groups.stream()
@@ -42,6 +43,9 @@ enum PatternPlace {
                     + pattern
                     + "` is read by no rule; this place reads "
                     + (reads.isEmpty() ? "no group" : String.join(", ", reads))));
+    if (this == MENTION && compiled.matcher("").find()) {
+      problems.add(where + ": pattern `" + pattern + "` matches empty text");
+    }
     needs.stream()
         .filter(group -> !groups.contains(group))
         .forEach(group ->

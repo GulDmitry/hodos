@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T15:34:00Z'
-updated_date: '2026-12-23T17:21:00Z'
+updated_date: '2026-12-23T17:31:00Z'
 labels:
   - loop
 dependencies: []
@@ -138,4 +138,13 @@ Risks:
 - RunningWork matches `jagt-loop --gate`: with `--profile` between name and option the pattern must still match, and one loop's gate must not count as the other's running work.
 
 Decided (chosen unasked, orchestrator): the hodos profile is tracked in hodos at loop/profile; no hodos openspec change, since the loop is tooling, not hodos behaviour; the temp-HOME harness test is measured by the build step itself. Build runs in a jagt git worktree on its own branch (jagt's own loop is working in jagt now); the branch is merged into jagt's release and installed only when no loop runs, by the owner or a later session.
+
+Progress 2026-12-23 (build agent, handed back at its context limit; nothing committed):
+- Worktrees: jagt ~/www/jagt/.claude/worktrees/hodos-84-loop-profile (branch hodos-84-loop-profile, harness/ copied from the private harness repo's main by git archive); hodos ~/www/hodos/.claude/worktrees/hodos-84-loop-profile (branch hodos-84-loop-profile).
+- Decided (chosen unasked): the jagt-side commit goes to the private harness repo (~/.jagt-harness.git) as branch hodos-84-loop-profile, built with plumbing (own GIT_INDEX_FILE, commit-tree on main, update-ref), never its HEAD or index; harness/ is excluded from the public jagt repo, so a commit there would publish it.
+- Decided (chosen unasked): STATE_DIR stays the driver's default (jagt-loop-openrouter's own folder needs it); a profile overrides it. Pid variable per profile (LOOP_PID_VAR), JAGT_LOOP_PID still exported for the jar's spawned verb. The jar renames `jagt-loop` (not jagt-loop.jar, not jagt-loop-*) in its stdout/stderr when JAGT_LOOP_NAME is set (harness.loop.LoopName, wrapped in Main.main): one seam instead of a name in each of 12 classes. Freeze at a refusal stages explicit paths for both projects. claude-limits takes --profile first; jagt-loop passes it only when it got one, so jagt-loop.bats stubs see the same calls.
+- Done, untested in bats: jagt-loop (profile seam, every piece behind a key or function, $LOOP_NAME in messages), new jagt-loop-profile, jagt-loop-question-guard, hodos-loop wrapper, claude-limits --profile, jagt-loop-claude LOOP_SESSION_FLAGS, Transcript and RunningWork patterns + JUnit cases, LoopName + LoopNameTest, shell-sources.txt and scripts.list rows. All shellcheck clean.
+- Done, hodos: loop/profile (prompts moved verbatim), LoopScriptsTest (seen red with a planted `# harness` file, then green), ARCHITECTURE.md row, AGENTS.md rule line; ./gradlew gate --rerun-tasks exit 0.
+- Next action: (1) bats: test/jagt-loop-profile.bats (missing --profile file exit 2 one line; default profile values, exit:0), test/jagt-loop-question-guard.bats (exit:0 other session, exit:2 loop session), claude-limits.bats case tagged opt:--profile (AC #2 both ways, byte-identical other budget file), test/hodos-loop.bats (fixture repo $HOME/www/hodos on release with loop/profile copied from ${HODOS_TREE:-$HOME/www/hodos}; AC #1 help/-h/--help and --handoff --done --pace --slots --context --may-launch --reports --spawn --limits equal jagt-loop's after renaming name, state folder, pid variable; AC #2 todo refused with claude/caffeinate/codexbar stubs leaves ~/.cache/claude-limits-budget.json and ~/.jagt-loop/pace byte-identical; AC #3 --route and --clipboard exit 2 one stderr line naming LOOP_ROUTES/LOOP_CLIPBOARD; --gate runs `gate --rerun-tasks` in the repository root; prompt.md holds TODO and HANDOFF, no OUTSIDE; claude args hold --permission-mode auto --settings <state>/settings.json). (2) build.gradle installLoop deletes hodos-limits, hodos-loop-claude, hodos-loop-question-guard and their .prev, with its bats case; harness ARCHITECTURE.md row for a profile. (3) Step 7: orchestrator-backend/gradlew -p harness check pitest survivors installLoop -PinstallDir=<temp>/home/bin, then test.sh with HOME=<temp>/home, HODOS_TREE=the hodos worktree, CLAUDE_HARNESS_GRADLE=the wrapper. (4) review agent per commit, leak grep, two commits, the Built: line.
+- Step 8 also needs the hodos branch merged into release first: the wrapper reads ~/www/hodos/loop/profile.
 <!-- SECTION:NOTES:END -->

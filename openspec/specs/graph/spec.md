@@ -60,7 +60,8 @@ deriving it, its span and its text. hodos SHALL NOT read or keep a hand-written 
 - **THEN** the graph holds one `mentions` edge from the requirement with that span and that rule's name
 
 ### Requirement: Names resolve on a scope graph
-A reference SHALL resolve to the declarations visible from its scope: its own scope first, then an imported one, then each parent.
+A reference SHALL resolve to the declarations visible from its scope: its own scope first, then an imported one, then each parent
+(`Resolver`).
 A qualified reference SHALL resolve its qualifier first, then the name inside that scope.
 #### Scenario: Two folders declare the same section number
 - **WHEN** folders `billing` and `shipping` each declare section 7 and a page of `billing` mentions `§7`
@@ -71,7 +72,7 @@ A qualified reference SHALL resolve its qualifier first, then the name inside th
 
 ### Requirement: An ambiguous or dangling reference is a finding, never a choice
 A reference seeing more than one declaration at the same distance SHALL be one `ambiguous-reference` listing every one.
-A reference seeing none SHALL be one `dangling-reference`, its edge kept unresolved. hodos SHALL NOT pick a target.
+A reference seeing none SHALL be one `dangling-reference`, its edge kept unresolved. hodos SHALL NOT pick a target (`Resolution`).
 #### Scenario: Two visible declarations
 - **WHEN** a corpus-wide id `D4` is declared in two files
 - **THEN** each mention of `D4` is one `ambiguous-reference` naming both files
@@ -80,10 +81,16 @@ A reference seeing none SHALL be one `dangling-reference`, its edge kept unresol
 - **THEN** the graph holds an unresolved edge and one `dangling-reference`
 
 ### Requirement: A private scope hides its ids
-An id declared in a scope that does not export SHALL be visible only inside that scope.
+An id declared in a scope that does not export SHALL be visible only inside that scope (`ScopeGraph`).
 #### Scenario: A local id mentioned from outside
 - **WHEN** a change file declares the local id `T3` and another file mentions `T3`
 - **THEN** that mention is a `dangling-reference`
+#### Scenario: A private file seen from its folder
+- **WHEN** a private file scope declares `T3` in a namespace reaching its folder
+- **THEN** `T3` is not visible from the folder
+#### Scenario: A private file's id qualified from outside
+- **WHEN** a page of the folder mentions `T3` qualified by the private file's alias
+- **THEN** the mention is a `dangling-reference`
 
 ### Requirement: A layer adapter emits facts, never judgements
 An adapter for a layer beside the specification SHALL read one artefact into nodes, edges and parse diagnostics of the graph.

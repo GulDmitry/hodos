@@ -18,7 +18,9 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -68,7 +70,8 @@ public final class ProfileLoader {
             .valueStream()
             .map(ignore -> new IgnoreRule(text(ignore.path("glob")), text(ignore.path("block"))))
             .toList(),
-        List.copyOf(tree.path("namespaces").propertyNames()),
+        ScopeRules.scopes(tree.path("scopes")),
+        ScopeRules.namespaces(tree.path("namespaces")),
         tree.path("nodes").valueStream().map(node -> node(node, source)).toList(),
         tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList());
   }
@@ -104,14 +107,18 @@ public final class ProfileLoader {
         name,
         columns(field.path("column")),
         text(field.path("edge")).map(edge -> EdgeKind.named(edge, source)),
-        each.stream().map(target -> NodeKind.named(target.asString(), source)).toList());
+        each.stream().map(target -> NodeKind.named(target.asString(), source)).toList(),
+        new TreeMap<>(
+            field.path("attrs").properties().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, attr -> attr.getValue().asString()))));
   }
 
   private static MentionRule mention(JsonNode mention, String source) {
     return new MentionRule(
         mention.path("pattern").asString(),
         mention.path("namespace").asString(),
-        EdgeKind.named(mention.path("edge").asString(), source));
+        EdgeKind.named(mention.path("edge").asString(), source),
+        "expand".equals(mention.path("range").asString()));
   }
 
   private static List<Column> columns(JsonNode column) {

@@ -18,9 +18,14 @@ class ConstructorsTest {
   void everyNonPrivateConstructorIsCalledFromProduction() {
     Set<String> awaitingCaller =
         Set.of(
+            "dev.hodos.adapter.profile.FieldTables.<init>(dev.hodos.core.profile.Profile)",
             "dev.hodos.adapter.profile.FileSelectors.<init>(dev.hodos.core.profile.Profile)",
+            "dev.hodos.adapter.profile.Manifest.<init>(dev.hodos.core.profile.Profile)",
             "dev.hodos.adapter.profile.NodeRules.<init>(dev.hodos.core.profile.Profile)",
-            "dev.hodos.adapter.profile.ProfileLoader.<init>()");
+            "dev.hodos.adapter.profile.ProfileLoader.<init>()",
+            "dev.hodos.adapter.profile.RangeOwners.<init>()",
+            "dev.hodos.core.graph.Resolver.<init>(dev.hodos.core.graph.ScopeGraph)",
+            "dev.hodos.core.graph.ScopeGraph.<init>(java.util.Collection, java.util.Collection)");
     DescribedPredicate<JavaConstructor> pickedByPicocli =
         DescribedPredicate.describe(
             "the no-argument one picocli calls by reflection",

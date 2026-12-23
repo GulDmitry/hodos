@@ -11,13 +11,15 @@ public record Profile(
     int version,
     List<FileSelector> files,
     List<IgnoreRule> ignores,
-    List<String> namespaces,
+    List<ScopeRule> scopes,
+    List<Namespace> namespaces,
     List<NodeRule> nodes,
     List<MentionRule> mentions) {
 
   public Profile {
     files = List.copyOf(files);
     ignores = List.copyOf(ignores);
+    scopes = List.copyOf(scopes);
     namespaces = List.copyOf(namespaces);
     nodes = List.copyOf(nodes);
     mentions = List.copyOf(mentions);

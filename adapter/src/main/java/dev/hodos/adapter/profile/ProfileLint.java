@@ -16,6 +16,7 @@ import tools.jackson.databind.JsonNode;
 final class ProfileLint {
 
   private final SelectKeys keys = new SelectKeys();
+  private final ScopeLint scopes = new ScopeLint();
 
   private static final String BY_PREFIX = "by-prefix";
   private static final String FROM_FILE = "file(";
@@ -45,6 +46,7 @@ final class ProfileLint {
     IntStream.range(0, mentions.size())
         .forEach(i -> run.mention(mentions.path(i), "/mentions/" + i));
     List<String> problems = new ArrayList<>(run.unnamed());
+    problems.addAll(scopes.problems(profile));
     IntStream.range(0, nodes.size())
         .forEach(i -> problems.addAll(keys.problems(nodes.path(i), "/nodes/" + i)));
     return problems;

@@ -60,13 +60,23 @@
         "block": { "enum": ["fenced"] }
       }
     },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "path"],
+      "properties": {
+        "file": { "$ref": "#/$defs/text" },
+        "path": { "type": "string", "pattern": "^(/.*)?$" }
+      }
+    },
     "scope": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "parent": { "$ref": "#/$defs/text" },
         "from": { "$ref": "#/$defs/text" },
-        "export": { "type": "boolean" }
+        "export": { "type": "boolean" },
+        "alias-from": { "$ref": "#/$defs/source" }
       }
     },
     "namespace": {
@@ -76,15 +86,7 @@
       "properties": {
         "declared-in": { "$ref": "#/$defs/text" },
         "reach": { "$ref": "#/$defs/text" },
-        "prefixes-from": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["file", "path"],
-          "properties": {
-            "file": { "$ref": "#/$defs/text" },
-            "path": { "$ref": "#/$defs/text" }
-          }
-        }
+        "prefixes-from": { "$ref": "#/$defs/source" }
       }
     },
     "node": {

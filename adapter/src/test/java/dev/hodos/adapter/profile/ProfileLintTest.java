@@ -38,9 +38,10 @@ class ProfileLintTest {
             + " pattern: '^(?P<id>\\d+) (?P<title>.+)$'}]}",
         "{mentions: [{pattern: '(?P<prefix>R|D)(?P<n>\\d+)', namespace: by-prefix,"
             + " edge: mentions}]}",
-        "{namespaces: {requirement: {declared-in: folder, reach: corpus, prefixes-from: {file: m,"
-            + " path: p}}}, mentions: [{pattern: '(?P<prefix>R)(?P<n>\\d+)', namespace: by-prefix,"
-            + " edge: mentions}]}"
+        "{files: [{id: m, glob: '*/m.yml'}], scopes: {corpus: {}, folder: {parent: corpus,"
+            + " from: directory}}, namespaces: {requirement: {declared-in: folder, reach: corpus,"
+            + " prefixes-from: {file: m, path: /p}}}, mentions: [{pattern:"
+            + " '(?P<prefix>R)(?P<n>\\d+)', namespace: by-prefix, edge: mentions}]}"
       })
   void aProfileWhosePatternsHoldOnlyGroupsTheirPlaceReadsLoads(String profile) {
     assertThat(new ProfileLint().problems(new StrictYaml().read(profile))).isEmpty();
@@ -99,8 +100,10 @@ class ProfileLintTest {
                 .problems(
                     new StrictYaml()
                         .read(
-                            "{namespaces: {requirement: {declared-in: folder, reach: corpus,"
-                                + " prefixes-from: {file: m, path: p}}, decision: {declared-in:"
+                            "{files: [{id: m, glob: '*/m.yml'}], scopes: {corpus: {},"
+                                + " folder: {parent: corpus, from: directory}},"
+                                + " namespaces: {requirement: {declared-in: folder, reach: corpus,"
+                                + " prefixes-from: {file: m, path: /p}}, decision: {declared-in:"
                                 + " folder, reach: corpus}}, mentions: [{pattern:"
                                 + " '(?P<prefix>R)(?P<n>\\d+)', namespace: by-prefix,"
                                 + " edge: mentions}]}")))
@@ -114,8 +117,8 @@ class ProfileLintTest {
       quoteCharacter = '"',
       textBlock =
           """
-          "{files: [{id: part, glob: '*.md'}], namespaces: {requirement: {declared-in: folder, reach: corpus}}, nodes: [{kind: requirement, in: part, select: table-row, namespace: requirment}, {kind: requirement, in: part, select: table-row, namespace: requirement}]}" | /nodes/0/namespace
-          "{namespaces: {requirement: {declared-in: folder, reach: corpus}}, nodes: [{kind: requirement, in: part, select: table-row, namespace: requirement}], files: [{id: part, glob: '*.md'}], mentions: [{pattern: '(?P<id>R\\d+)', namespace: requirment, edge: mentions}]}" | /mentions/0/namespace
+          "{files: [{id: part, glob: '*.md'}], scopes: {corpus: {}, folder: {parent: corpus, from: directory}}, namespaces: {requirement: {declared-in: folder, reach: corpus}}, nodes: [{kind: requirement, in: part, select: table-row, namespace: requirment}, {kind: requirement, in: part, select: table-row, namespace: requirement}]}" | /nodes/0/namespace
+          "{scopes: {corpus: {}, folder: {parent: corpus, from: directory}}, namespaces: {requirement: {declared-in: folder, reach: corpus}}, nodes: [{kind: requirement, in: part, select: table-row, namespace: requirement}], files: [{id: part, glob: '*.md'}], mentions: [{pattern: '(?P<id>R\\d+)', namespace: requirment, edge: mentions}]}" | /mentions/0/namespace
           """)
   void aRuleNamingNamespaceNoneDeclaresFailsNamingIt(String profile, String place) {
     assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
@@ -129,7 +132,9 @@ class ProfileLintTest {
             new ProfileLint()
                 .problems(
                     new StrictYaml()
-                        .read("{namespaces: {section: {declared-in: folder, reach: folder}}}")))
+                        .read(
+                            "{scopes: {corpus: {}, folder: {parent: corpus, from: directory}},"
+                                + " namespaces: {section: {declared-in: folder, reach: folder}}}")))
         .singleElement(STRING)
         .contains("`section`", "/namespaces/section");
   }
@@ -140,7 +145,7 @@ class ProfileLintTest {
       quoteCharacter = '"',
       textBlock =
           """
-          {namespaces: {requirement: {declared-in: folder, reach: corpus}}, mentions: [{pattern: '\\bR\\d+\\b', namespace: requirement, edge: mentions}]} | `\\bR\\d+\\b` | `id`
+          {scopes: {corpus: {}, folder: {parent: corpus, from: directory}}, namespaces: {requirement: {declared-in: folder, reach: corpus}}, mentions: [{pattern: '\\bR\\d+\\b', namespace: requirement, edge: mentions}]} | `\\bR\\d+\\b` | `id`
           {mentions: [{pattern: '(?P<prefix>R)\\d+', namespace: by-prefix, edge: mentions}]} | `(?P<prefix>R)\\d+` | `n`
           """)
   void mentionPatternWithoutIdGroupFailsLoadingNamingThePattern(
