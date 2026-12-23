@@ -27,7 +27,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 | `AGENTS.md` (this) | the rules you must not break, and where to read the rest |
 | [`openspec/specs/`](openspec/specs/README.md) | what hodos does, as requirements and scenarios: start at its index |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | the map: the kinds, the rings, where a new thing goes, the build |
-| [`docs/rules/`](docs/rules/style.md) | [style](docs/rules/style.md) and [testing](docs/rules/testing.md), each convention with its why |
+| [`docs/rules/`](docs/rules/style.md) | [style](docs/rules/style.md), [testing](docs/rules/testing.md) and [flaky tests](docs/rules/flaky-tests.md), each convention with its why |
 | [`docs/decisions/`](docs/decisions/README.md) | why an architectural decision holds, and what reopens it |
 | [`docs/research/`](docs/research/README.md) | the evidence the design rests on, dated, each claim confirmed or marked unverified |
 | [`docs/sources.md`](docs/sources.md) | what hodos watches: peers, upstream, paper queries, cited papers, technologies, each with its check date |

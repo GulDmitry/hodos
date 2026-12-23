@@ -115,6 +115,37 @@ subprojects {
     }
 }
 
+// A flaky test repeated in one JVM within a bound (docs/rules/flaky-tests.md):
+// ./gradlew :<module>:reproduce -PtestClass=<class> -Pruns=<n> -PtimeoutSeconds=<s>
+subprojects {
+    plugins.withId('java') {
+        def reproduction = configurations.create('reproduction') {
+            canBeConsumed = false
+            description = 'Reproduction from build-tools, beside the test classpath of reproduce alone.'
+        }
+        if (path != ':build-tools') {
+            dependencies.add('reproduction', dependencies.project(path: ':build-tools'))
+        }
+        def report = layout.buildDirectory.file('reproduce/report.txt')
+        tasks.register('reproduce', JavaExec) {
+            group = 'help'
+            description = 'Runs one test class up to -Pruns times until -PtimeoutSeconds pass, reporting runs done and failures.'
+            mainClass = 'dev.hodos.buildtools.Reproduction'
+            def seconds = providers.gradleProperty('timeoutSeconds').orElse('600').get()
+            // The bound is checked between runs; a run that hangs is stopped here, a minute later.
+            timeout = java.time.Duration.ofSeconds(seconds.toLong() + 60)
+            classpath = sourceSets.test.runtimeClasspath + reproduction
+            args providers.gradleProperty('testClass').orElse('').get(),
+                providers.gradleProperty('runs').orElse('50').get(),
+                seconds,
+                report.get().asFile
+            outputs.file(report)
+            outputs.upToDateWhen { false } // each run is a new sample of the same inputs
+            doLast { println "reproduce: ${report.get().asFile.text.trim()}" }
+        }
+    }
+}
+
 tasks.register('gate') {
     group = 'verification'
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'

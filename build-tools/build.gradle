@@ -2,6 +2,19 @@ plugins {
     id 'hodos.conventions'
 }
 
+dependencies {
+    implementation platform(libs.junit.bom)
+    implementation 'org.junit.platform:junit-platform-launcher'
+}
+
+// FakeFlakyTest fails on purpose: only ReproductionTest runs it, through the launcher.
+tasks.named('test') {
+    exclude 'dev/hodos/buildtools/FakeFlakyTest*'
+}
+pitest {
+    excludedTestClasses = ['dev.hodos.buildtools.FakeFlakyTest']
+}
+
 // The build's checks with logic to test: no ring sees this module, and it sees none (docs/decisions/0013).
 
 // What hodos.root found changed: PIT runs on the modules owning a changed main class, PitestDiff judges their reports.
