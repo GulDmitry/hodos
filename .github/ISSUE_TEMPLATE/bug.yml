@@ -1,0 +1,41 @@
+name: Bug
+description: hodos reported something wrong, missed something, or failed
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `hodos --version`, or the commit you built.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command line.
+      render: sh
+    validations:
+      required: true
+  - type: textarea
+    id: tree
+    attributes:
+      label: The smallest tree that shows it
+      description: File names and contents, invented. Never paste a private specification.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: WHEN and THEN, and the spec requirement that promises it if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: The output and the exit code.
+      render: text
+    validations:
+      required: true

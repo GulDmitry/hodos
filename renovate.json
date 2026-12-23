@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "baseBranchPatterns": ["release"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.github/workflows/[^/]+\\.yml$/", "/(^|/)CONTRIBUTING\\.md$/"],
+      "matchStrings": ["@fission-ai/openspec@(?<currentValue>[0-9.]+)"],
+      "depNameTemplate": "@fission-ai/openspec",
+      "datasourceTemplate": "npm"
+    }
+  ]
+}

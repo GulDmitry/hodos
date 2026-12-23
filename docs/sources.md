@@ -1,0 +1,145 @@
+# Sources
+
+[← AGENTS.md](../AGENTS.md)
+
+What hodos watches, and where. [`refresh.md`](refresh.md) walks these tables; a finding becomes a task, a research note or a decision.
+
+- **checked** is the day the row's page answered and its **seen** value was read; `unchecked` means never.
+- Reading a source for what its row looks for is the refresh's work: none of these rows has had that read yet.
+- **seen** is the newest release or state on that day: the next sweep reports only what is newer.
+- A page that refused an automated read is marked in its row, never assumed alive.
+- A row is added in the commit that first cites its source; a source nothing cites for two refreshes is removed.
+
+## Peers and upstream
+
+Cadence: every refresh. Releases: `gh api repos/<repo>/releases/latest --jq .tag_name`.
+
+| source | what it is | where | look for | seen | checked |
+|---|---|---|---|---|---|
+| OpenSpec | the format hodos reads first, and its CLI | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), <https://openspec.dev/> | a format or `validate --strict` change; ids, link checks, search or MCP arriving upstream | v2.4.2 | 2026-12-23 |
+| OpenSpec pull request 1979 | requirement id labels | <https://github.com/Fission-AI/OpenSpec/pull/1979> | merged, closed or reshaped: reopens [0005](decisions/0005-static-id-checks-go-upstream-first.md) | open | 2026-12-23 |
+| OpenSpec issue 2446 | a check that every scenario has a test | <https://github.com/Fission-AI/OpenSpec/issues/2446> | an accepted tag syntax: reopens [0005](decisions/0005-static-id-checks-go-upstream-first.md) | open | 2026-12-23 |
+| OpenSpec issue 783 | a cross-artifact quality review between propose and apply | <https://github.com/Fission-AI/OpenSpec/issues/783> | an upstream consistency check overlapping [`consistency`](../openspec/specs/consistency/spec.md) | open | 2026-12-23 |
+| GitHub Spec Kit | spec-driven workflow, its own format | [`github/spec-kit`](https://github.com/github/spec-kit) | format changes a profile must follow; an `analyze` step's checks | v1.5.1 | 2026-12-23 |
+| Kiro | an IDE with requirements, design and tasks files | [`kirodotdev/Kiro`](https://github.com/kirodotdev/Kiro), <https://kiro.dev/> | its spec file shape; EARS checks | no release on GitHub | 2026-12-23 |
+| Tessl | a spec registry and framework for agents | <https://tessl.io/> | how specs are indexed and served to an agent | unknown | 2026-12-23, front page only |
+| BMAD Method | agent roles over planning documents | [`bmad-code-org/BMAD-METHOD`](https://github.com/bmad-code-org/BMAD-METHOD) | document shapes; any cross-document check | v7.3.0 | 2026-12-23 |
+| Sphinx-Needs | typed requirement objects and links in Sphinx | [`useblocks/sphinx-needs`](https://github.com/useblocks/sphinx-needs) | link-type and schema validation; needs.json as an exchange shape | 9.4.0 per [`consistency`](research/consistency.md); the newest GitHub release is a sibling package | 2026-12-23 |
+| StrictDoc | requirements documents with traceability to source | [`strictdoc-project/strictdoc`](https://github.com/strictdoc-project/strictdoc), <https://strictdoc.readthedocs.io/> | grammar, relation checks, source-file tracing | 0.33.1 | 2026-12-23 |
+| OpenFastTrace | requirement tracing across artefact types | [`itsallcode/openfasttrace`](https://github.com/itsallcode/openfasttrace) | coverage rules: covered, uncovered, orphaned; GPL-3.0, read, never linked | 4.12.1 | 2026-12-23 |
+| Doorstop | requirements as YAML files in git | [`doorstop-dev/doorstop`](https://github.com/doorstop-dev/doorstop), <https://doorstop.readthedocs.io/> | its link and review-stamp checks | v3.2 | 2026-12-23 |
+| planlint | a dependency-graph linter for OpenSpec specs | [`ianshank/planlint`](https://github.com/ianshank/planlint) | the nearest peer of `hodos check`: each rule it has and hodos lacks | pushed 2026-12-13, 1 star | 2026-12-23 |
+| specsync | OpenSpec changes synced with tracker issues | [`androidand/specsync`](https://github.com/androidand/specsync) | how it identifies a change and a requirement | pushed 2026-12-18, 4 stars | 2026-12-23 |
+| Specmatic | contract tests from OpenAPI and AsyncAPI | [`specmatic/specmatic`](https://github.com/specmatic/specmatic) | a machine-readable result hodos can read as a layer fact | 2.58.2 | 2026-12-23 |
+| Spectral | a JSON and YAML linter with rulesets | [`stoplightio/spectral`](https://github.com/stoplightio/spectral) | ruleset format; result format | v6.17.1 | 2026-12-23 |
+| oasdiff | breaking-change detection for OpenAPI | [`oasdiff/oasdiff`](https://github.com/oasdiff/oasdiff) | result format; new check kinds | v1.46.0 | 2026-12-23 |
+| buf | lint and breaking-change detection for Protobuf | [`bufbuild/buf`](https://github.com/bufbuild/buf) | result format; the image as a schema source | v1.76.0 | 2026-12-23 |
+| Atlas | schema inspection and migration lint | [`ariga/atlas`](https://github.com/ariga/atlas), <https://atlasgo.io/> | inspected-schema JSON; licence of the lint commands | v1.4.0 | 2026-12-23 |
+| Context7 | library documentation served to agents over MCP | [`upstash/context7`](https://github.com/upstash/context7) | its two-tool surface and token caps | context7-mcp 4.9.19 | 2026-12-23 |
+| DeepWiki | generated repository wikis with an MCP server | <https://deepwiki.com/> | page structure, tool surface | unknown | unchecked: answered 429 to an automated read |
+| llms.txt | an index file convention for models | <https://llmstxt.org/>, [`AnswerDotAI/llms-txt`](https://github.com/AnswerDotAI/llms-txt) | a change to the shape `hodos export llms-txt` writes | 0.0.8 | 2026-12-23 |
+| MCP specification | the protocol of the index verbs | [`modelcontextprotocol/modelcontextprotocol`](https://github.com/modelcontextprotocol/modelcontextprotocol), <https://modelcontextprotocol.io/specification/latest> | a new revision; tool, resource and discovery changes | 2026-07-28 | 2026-12-23 |
+| MCP roadmap | what the protocol plans | <https://modelcontextprotocol.io/development/roadmap> | search over resources; anything that moves [0009](decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) | unknown | 2026-12-23, reachable only |
+| ast-grep | structural code search by pattern | [`ast-grep/ast-grep`](https://github.com/ast-grep/ast-grep), <https://ast-grep.github.io/> | a rule format a profile's code-symbol hook could reuse | 0.51.4 | 2026-12-23 |
+| NASA FRET | structured requirements to temporal logic | [`NASA-SW-VnV/fret`](https://github.com/NASA-SW-VnV/fret) | a consistency check that needs no rewritten requirements | v3.1.0 | 2026-12-23 |
+
+## Research
+
+Cadence: every refresh. A query returns the papers submitted since the row's checked date.
+
+### arXiv queries
+
+Run each as `https://export.arxiv.org/api/query?search_query=<query>&sortBy=submittedDate&sortOrder=descending&max_results=50`,
+spaces as `+`, quotes as `%22`. New listings by category: <https://arxiv.org/list/cs.SE/recent>,
+<https://arxiv.org/list/cs.IR/recent>, <https://arxiv.org/list/cs.CL/recent>.
+
+| topic | query | feeds | results | checked |
+|---|---|---|---|---|
+| spec-driven development | `cat:cs.SE AND (all:"spec-driven development" OR all:"specification-driven development")` | every note | 25 | 2026-12-23, count only |
+| requirements consistency | `cat:cs.SE AND all:requirements AND (all:inconsistency OR all:contradiction OR all:conflict)` | [`consistency`](research/consistency.md) | 439 | 2026-12-23, count only |
+| traceability | `cat:cs.SE AND all:traceability AND (all:requirements OR all:"test links")` | [`consistency`](research/consistency.md) | 271 | 2026-12-23, count only |
+| agent retrieval, context engineering | `(cat:cs.SE OR cat:cs.IR OR cat:cs.CL) AND (all:"context engineering" OR all:"context retrieval") AND all:"coding agents"` | [`retrieval`](research/retrieval.md) | 14 | 2026-12-23, count only |
+| progressive disclosure | `(cat:cs.CL OR cat:cs.IR OR cat:cs.SE) AND all:"progressive disclosure"` | [`retrieval`](research/retrieval.md) | 23 | 2026-12-23, count only |
+| code-agent benchmarks | `(cat:cs.SE OR cat:cs.IR) AND (all:ContextBench OR all:"Agent Retrieval Bench" OR all:"SWE-bench")` | [`retrieval`](research/retrieval.md#hodos-nav-evaluation) | 479 | 2026-12-23, count only |
+| agent context files | `(cat:cs.SE OR cat:cs.CL) AND (all:"AGENTS.md" OR all:"context files") AND all:agents` | [`retrieval`](research/retrieval.md) | 37 | 2026-12-23, count only |
+| mutation testing with models | `cat:cs.SE AND all:"mutation testing" AND (all:LLM OR all:"language model")` | [0010](decisions/0010-a-model-check-advises-until-its-precision-is-measured.md), `proof` | 47 | 2026-12-23, count only |
+
+### Venues
+
+Cadence: once a year, when the proceedings appear. Read the accepted-paper list for the query topics above.
+
+| venue | field | proceedings | checked |
+|---|---|---|---|
+| ICSE | software engineering | <https://conf.researchr.org/series/icse>, <https://dl.acm.org/conference/icse> | 2026-12-23 reachable; the ACM page refused an automated read |
+| FSE | software engineering | <https://conf.researchr.org/series/fse>, <https://dl.acm.org/conference/fse> | 2026-12-23 reachable; the ACM page refused an automated read |
+| ASE | automated software engineering | <https://conf.researchr.org/series/ase>, <https://dl.acm.org/conference/ase> | 2026-12-23 reachable; the ACM page refused an automated read |
+| RE | requirements engineering | <https://conf.researchr.org/series/RE>, <https://ieeexplore.ieee.org/xpl/conhome/1000630/all-proceedings> | 2026-12-23 reachable |
+| ISSTA | testing and analysis | <https://conf.researchr.org/series/issta>, <https://dl.acm.org/conference/issta> | 2026-12-23 reachable; the ACM page refused an automated read |
+| SIGIR | information retrieval | <https://sigir.org/>, <https://dl.acm.org/conference/ir> | 2026-12-23 reachable; the ACM page refused an automated read |
+| ACL, EMNLP | language processing | <https://aclanthology.org/venues/acl/>, <https://aclanthology.org/venues/emnlp/> | 2026-12-23 reachable |
+| NeurIPS, Datasets and Benchmarks track | benchmarks | <https://proceedings.neurips.cc/> | 2026-12-23 reachable |
+
+## Papers the design cites
+
+Cadence: every refresh. A new version, an erratum, a published venue or a follow-up changes the note that cites it.
+One call lists every current version: `https://export.arxiv.org/api/query?id_list=<ids, comma-separated>`.
+
+| id | title | cited by | version seen | checked |
+|---|---|---|---|---|
+| arXiv [2607.17598](https://arxiv.org/abs/2607.17598) | Is Progressive Disclosure All You Need for Long-Context Agents? | [`retrieval`](research/retrieval.md), [0009](decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) | v1 | 2026-12-23 |
+| arXiv [2607.04576](https://arxiv.org/abs/2607.04576) | Progressive Disclosure for LLM-Maintained Wiki Knowledge Bases: a Preregistered Ablation | [`retrieval`](research/retrieval.md) | v2 | 2026-12-23 |
+| arXiv [2602.05892](https://arxiv.org/abs/2602.05892) | ContextBench: A Benchmark for Context Retrieval in Coding Agents | [`retrieval`](research/retrieval.md), [0009](decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) | v3 | 2026-12-23 |
+| arXiv [2607.24882](https://arxiv.org/abs/2607.24882) | Agent Retrieval Bench: Evaluating Repository Context Retrieval for Coding Agents | [`retrieval`](research/retrieval.md) | v1 | 2026-12-23 |
+| arXiv [2602.11988](https://arxiv.org/abs/2602.11988) | Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents? | [`retrieval`](research/retrieval.md) | v3 | 2026-12-23 |
+| arXiv [2411.00640](https://arxiv.org/abs/2411.00640) | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | [`retrieval`](research/retrieval.md#hodos-nav-evaluation) | v1 | 2026-12-23 |
+| arXiv [2502.11371](https://arxiv.org/abs/2502.11371) | RAG vs. GraphRAG: A Systematic Evaluation and Key Insights | [`retrieval`](research/retrieval.md) | v4 | 2026-12-23 |
+| arXiv [2506.05690](https://arxiv.org/abs/2506.05690) | When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation | [`retrieval`](research/retrieval.md) | v3 | 2026-12-23 |
+| arXiv [1603.07466](https://arxiv.org/abs/1603.07466) | Semantics and Analysis of DMN Decision Tables | [`consistency`](research/consistency.md) | v1 | 2026-12-23 |
+| arXiv [2412.01657](https://arxiv.org/abs/2412.01657) | PassionNet: An Innovative Framework for Duplicate and Conflicting Requirements Identification | [`consistency`](research/consistency.md) | v1 | 2026-12-23 |
+| arXiv [2610.01847](https://arxiv.org/abs/2610.01847) | Detecting Inconsistencies in Model Specifications with LLM-as-Verifier Reasoning | [`consistency`](research/consistency.md), [0010](decisions/0010-a-model-check-advises-until-its-precision-is-measured.md) | v1 | 2026-12-23 |
+| arXiv [2605.29442](https://arxiv.org/abs/2605.29442) | How Coding Agents Fail Their Users: A Large-Scale Analysis of Developer-Agent Misalignment in 20,574 Real-World Sessions | [`consistency`](research/consistency.md) | v2 | 2026-12-23 |
+| arXiv [2611.05094](https://arxiv.org/abs/2611.05094) | A Gated Spec-Driven Workflow: An Audit-Trail Study of Coding-Agent Work | [`consistency`](research/consistency.md), [0010](decisions/0010-a-model-check-advises-until-its-precision-is-measured.md) | v1 | 2026-12-23 |
+| arXiv [2206.04462](https://arxiv.org/abs/2206.04462) | When Traceability Goes Awry: an Industrial Experience Report | [`consistency`](research/consistency.md), [0008](decisions/0008-one-typed-graph-built-by-format-profiles.md) | v1 | 2026-12-23 |
+| arXiv [2608.25202](https://arxiv.org/abs/2608.25202) | Spec-Driven Development as Prescribed and as Practiced | [`consistency`](research/consistency.md) | v5 | 2026-12-23 |
+| arXiv [2304.09433](https://arxiv.org/abs/2304.09433) | Language Models Enable Simple Systems for Generating Structured Views of Heterogeneous Data Lakes (EVAPORATE) | [`format-profiles`](research/format-profiles.md) | v3 | 2026-12-23 |
+| Néron, Tolmach, Visser, ESOP 2015 | A Theory of Name Resolution | [`format-profiles`](research/format-profiles.md) | no arXiv id | unchecked |
+| SAT-LLM, ASE 2024 | requirement conflicts found by a model and an SMT solver | [`consistency`](research/consistency.md) | primary page not found yet | unchecked |
+
+Titles and versions come from the arXiv API on the checked date; the findings each note draws from them keep their own status there.
+
+## Technologies
+
+Cadence: every refresh, with the dependency bumps. The version's home is the file named; this column is what that file held on the checked date.
+
+| technology | source | version | checked |
+|---|---|---|---|
+| Java | <https://openjdk.org/projects/jdk/25/> | 25, `.tool-versions` | 2026-12-23 |
+| Gradle | <https://docs.gradle.org/current/release-notes.html> | 9.9.0, `gradle/wrapper/gradle-wrapper.properties` | 2026-12-23 |
+| OpenSpec CLI | <https://github.com/Fission-AI/OpenSpec> | 2.4.2, `.github/workflows/ci.yml` | 2026-12-23 |
+| ArchUnit | <https://github.com/TNG/ArchUnit> | 1.5.1, `libs.versions.toml` | 2026-12-23 |
+| AssertJ | <https://github.com/assertj/assertj> | 3.27.7, `libs.versions.toml` | 2026-12-23 |
+| Checkstyle | <https://github.com/checkstyle/checkstyle> | 14.4.0, `libs.versions.toml` | 2026-12-23 |
+| commonmark-java | <https://github.com/commonmark/commonmark-java> | 0.32.0, `libs.versions.toml`; 0.33.0 is out | 2026-12-23 |
+| CycloneDX Gradle plugin | <https://github.com/CycloneDX/cyclonedx-gradle-plugin> | 3.6.1, `libs.versions.toml` | 2026-12-23 |
+| Error Prone | <https://github.com/google/error-prone> | 2.52.0, `libs.versions.toml` | 2026-12-23 |
+| Error Prone Gradle plugin | <https://github.com/tbroyer/gradle-errorprone-plugin> | 5.2.0, `libs.versions.toml` | 2026-12-23 |
+| google-java-format | <https://github.com/google/google-java-format> | 2.0.0, `libs.versions.toml` | 2026-12-23 |
+| JaCoCo | <https://github.com/jacoco/jacoco> | 0.8.16, `libs.versions.toml` | 2026-12-23 |
+| JSpecify | <https://github.com/jspecify/jspecify> | 1.0.1, `libs.versions.toml` | 2026-12-23 |
+| JUnit | <https://github.com/junit-team/junit-framework> | 6.1.3, `libs.versions.toml` | 2026-12-23 |
+| jqwik | <https://github.com/jqwik-team/jqwik> | 1.10.2, `libs.versions.toml` | 2026-12-23 |
+| NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
+| picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
+| PIT | <https://github.com/hcoles/pitest> | 1.30.2, `libs.versions.toml` | 2026-12-23 |
+| PIT Gradle plugin | <https://github.com/szpak/gradle-pitest-plugin> | 1.19.0, `libs.versions.toml` | 2026-12-23 |
+| PIT JUnit 5 plugin | <https://github.com/pitest/pitest-junit5-plugin> | 1.2.3, `libs.versions.toml` | 2026-12-23 |
+| PMD | <https://github.com/pmd/pmd> | 7.29.0, `libs.versions.toml` | 2026-12-23 |
+| Spotless | <https://github.com/diffplug/spotless> | 8.11.0, `libs.versions.toml` | 2026-12-23 |
+| Renovate | <https://docs.renovatebot.com/> | hosted, unpinned; `renovate.json` | 2026-12-23 |
+| GitHub Actions | <https://docs.github.com/en/actions> | each action's commit and version: its `uses:` line in `.github/workflows/` | 2026-12-23 |
+| CodeQL | <https://codeql.github.com/> | the `github/codeql-action` pin in `codeql.yml` | 2026-12-23 |
+| OpenSSF Scorecard | <https://securityscorecards.dev/> | the `ossf/scorecard-action` pin in `scorecard.yml` | 2026-12-23 |
+| gitleaks | <https://github.com/gitleaks/gitleaks> | 8.30.1, `secret-scan.yml`; MIT, the binary, never the separately licensed action | 2026-12-23 |
+| actionlint | <https://rhysd.github.io/actionlint/> | 1.7.12, the developer's machine; not in CI | 2026-12-23 |
+
+For the technology rows, checked means the source answered and the version was read from its home file; no release notes were read.

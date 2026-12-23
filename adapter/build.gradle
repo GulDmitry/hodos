@@ -1,0 +1,9 @@
+plugins {
+    id 'hodos.conventions'
+}
+
+// The only module that names a format or a vendor.
+dependencies {
+    api project(':core')
+    implementation libs.commonmark
+}

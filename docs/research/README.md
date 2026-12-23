@@ -1,0 +1,9 @@
+# Research
+
+The evidence hodos's design rests on: each note dated, each claim marked confirmed on a primary page or unverified.
+
+| note | answers |
+|------|---------|
+| [`retrieval.md`](retrieval.md) | how a weak model finds the requirement it needs: index shape, search, protocol, the `nav` benchmark |
+| [`consistency.md`](consistency.md) | which contradictions and gaps a deterministic gate can find across business rules, UI, data and contracts |
+| [`format-profiles.md`](format-profiles.md) | how a custom spec format becomes the same typed graph without Java: profiles, scopes, name resolution |
