@@ -1,14 +1,15 @@
 package dev.hodos.adapter.filesystem;
 
 import dev.hodos.adapter.markdown.MarkdownReader;
-import dev.hodos.core.model.Document;
+import dev.hodos.core.graph.Fragment;
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.port.SpecTree;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -23,17 +24,19 @@ public final class DirectoryTree implements SpecTree {
   }
 
   @Override
-  public List<Document> documents() {
+  public Graph graph() {
+    GraphBuilder graph = new GraphBuilder();
     try (Stream<Path> files = Files.walk(root)) {
-      return files
+      files
           .map(root::relativize)
           .filter(this::isVisiblePage)
           .sorted()
           .map(this::read)
-          .toList();
+          .forEach(graph::add);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read the tree under " + root, e);
     }
+    return graph.build();
   }
 
   @Override
@@ -52,7 +55,7 @@ public final class DirectoryTree implements SpecTree {
             .noneMatch(name -> name.toString().startsWith("."));
   }
 
-  private Document read(Path relative) {
+  private Fragment read(Path relative) {
     try {
       return reader.read(
           relative.toString().replace('\\', '/'), Files.readString(root.resolve(relative)));

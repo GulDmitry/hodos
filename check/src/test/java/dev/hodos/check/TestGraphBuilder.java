@@ -1,0 +1,81 @@
+package dev.hodos.check;
+
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Diagnostic;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Fragment;
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.GraphBuilder;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import java.util.Arrays;
+import java.util.List;
+
+final class TestGraphBuilder {
+
+  private final GraphBuilder graph = new GraphBuilder();
+
+  TestGraphBuilder document(String path, String... anchors) {
+    graph.add(
+        new Fragment(
+            List.of(
+                new Node(new CanonicalId(path), NodeKind.DOCUMENT, "spec", new Span(path, 1, 1))),
+            List.of(),
+            List.of()));
+    Arrays.stream(anchors)
+        .map(anchor ->
+            new Node(
+                CanonicalId.declared(path, anchor), NodeKind.SECTION, "spec", new Span(path, 1, 1)))
+        .forEach(section -> graph.add(new Fragment(List.of(section), List.of(), List.of())));
+    return this;
+  }
+
+  TestGraphBuilder link(String from, int line, String reference, String to) {
+    graph.add(
+        new Fragment(
+            List.of(),
+            List.of(
+                new Edge(
+                    new CanonicalId(from),
+                    EdgeKind.LINKS,
+                    new CanonicalId(to),
+                    new Span(from, line, line),
+                    reference,
+                    reference)),
+            List.of()));
+    return this;
+  }
+
+  TestGraphBuilder mention(String from, int line, String to) {
+    graph.add(
+        new Fragment(
+            List.of(),
+            List.of(
+                new Edge(
+                    new CanonicalId(from),
+                    EdgeKind.MENTIONS,
+                    new CanonicalId(to),
+                    new Span(from, line, line),
+                    to,
+                    to)),
+            List.of()));
+    return this;
+  }
+
+  TestGraphBuilder unfollowable(String from, int line, String reference) {
+    graph.add(
+        new Fragment(
+            List.of(),
+            List.of(),
+            List.of(
+                new Diagnostic(
+                    "unfollowable-link", reference, List.of(new Span(from, line, line))))));
+    return this;
+  }
+
+  Graph build() {
+    return graph.build();
+  }
+}

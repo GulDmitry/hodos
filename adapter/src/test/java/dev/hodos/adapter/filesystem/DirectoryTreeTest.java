@@ -2,10 +2,13 @@ package dev.hodos.adapter.filesystem;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.adapter.markdown.MarkdownReader;
-import dev.hodos.core.model.Document;
-import dev.hodos.core.model.Link;
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -27,11 +30,17 @@ class DirectoryTreeTest {
 
     DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
 
-    assertThat(tree.documents())
-        .extracting(Document::path)
-        .containsExactly("README.md", "specs/check/spec.md");
-    assertThat(tree.documents().getLast().links()).containsExactly(new Link("../README.md", 2));
-    assertThat(tree.documents().getLast().anchors()).containsExactly("purpose");
+    assertThat(tree.graph().nodes())
+        .extracting(Node::id, Node::kind)
+        .containsExactly(
+            tuple(new CanonicalId("README.md"), NodeKind.DOCUMENT),
+            tuple(new CanonicalId("README.md#hodos"), NodeKind.SECTION),
+            tuple(new CanonicalId("specs/check/spec.md"), NodeKind.DOCUMENT),
+            tuple(new CanonicalId("specs/check/spec.md#purpose"), NodeKind.SECTION));
+    assertThat(tree.graph().edges())
+        .extracting(Edge::from, Edge::to, edge -> edge.span().firstLine())
+        .containsExactly(
+            tuple(new CanonicalId("specs/check/spec.md"), new CanonicalId("specs/README.md"), 2));
   }
 
   @Test
@@ -42,7 +51,7 @@ class DirectoryTreeTest {
 
     DirectoryTree tree = new DirectoryTree(root, new MarkdownReader());
 
-    assertThat(tree.documents()).isEmpty();
+    assertThat(tree.graph().nodes()).isEmpty();
   }
 
   @Test
@@ -62,6 +71,6 @@ class DirectoryTreeTest {
   void aRootThatCannotBeReadFailsTheRun() {
     DirectoryTree tree = new DirectoryTree(root.resolve("missing"), new MarkdownReader());
 
-    assertThatThrownBy(tree::documents).isInstanceOf(UncheckedIOException.class);
+    assertThatThrownBy(tree::graph).isInstanceOf(UncheckedIOException.class);
   }
 }

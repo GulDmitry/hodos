@@ -154,6 +154,7 @@ checkstyle	AbstractClassName	owned	PMD ClassNamingConventions
 checkstyle	TextBlockGoogleStyleFormatting	contradicts	google-java-format's layout
 pmd	ShortClassName	contradicts	a domain word is short (Gate, Link)
 pmd	LooseCoupling	on	allowedTypes adds ArchUnit JavaClasses, the only type ArchRule.check takes
+pmd	TestClassWithoutTestCases	on	testClassPattern drops the Test prefix: a Test<Thing>Builder is a shared builder, not a test
 pmd	UnitTestShouldIncludeAssert	on	extraAssertMethodNames adds ArchUnit check, the assertion of a rule test
 pmd	UseConcurrentHashMap	contradicts	a map one thread owns needs no concurrent map
 pmd	LoosePackageCoupling	needs-config	no package list by default; package borders are ArchUnit rule tests (RingsTest)

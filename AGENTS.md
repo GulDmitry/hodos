@@ -10,7 +10,9 @@ never who uses it. **A check holds for all code**: every module, every source se
 **A gate is deterministic**: the same tree gives the same findings; only `nav`, `proof` and the advisory model check of
 [0010](docs/decisions/0010-a-model-check-advises-until-its-precision-is-measured.md) call a model, behind a port.
 **The industry-standard library for a job before our own code**; own code only for what is hodos's own.
-**No tracked file names its user**: no employer, project, ticket, machine or home path.
+**hodos holds its own tree to every gate it ships**: each runs inside `./gradlew gate` over hodos's specs, docs and backlog
+(`checkOwnLinks` for links), every finding fixed, never baselined; a retrieval structure is generated from the specs, never
+hand-written. **No tracked file names its user**: no employer, project, ticket, machine or home path.
 **Evidence first**: a design choice cites a paper or primary page with its check date in [`docs/research/`](docs/research/README.md),
 or is marked unmeasured and gets a `nav` or fixture experiment that settles it; an unverified claim says so.
 

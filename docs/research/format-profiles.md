@@ -108,6 +108,18 @@ before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt j
 Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML. flexmark-java (single maintainer) and java-tree-sitter
 are not used.
 
+## Link destinations
+
+Read 2026-12-23; `MarkdownReader` resolves a destination to an edge's target by these, `DestinationsTest` pins each case.
+
+| Fact | Source | Status |
+|---|---|---|
+| a link starting with `/` is relative to the repository root, any other to the current file | GitHub Docs, basic writing and formatting syntax | V |
+| a heading anchor is lower case, spaces as hyphens, punctuation removed, a repeat numbered from 1 | GitHub Docs, same page | V |
+| a destination holds spaces only inside pointy brackets; link text holds inline elements; an image is written like a link | CommonMark 0.31.2, sections 6.3 and 6.4 | U: read through a summary; `<read me.md>` pinned by `CheckLinksCommandTest` |
+| a reference holding only a fragment is a same-document reference; `..` above the root is dropped | RFC 3986, sections 4.4 and 5.4.2 | U: summary |
+| `URI.resolve` follows RFC 2396, keeps leading `..` segments, returns the base with the fragment for a fragment-only argument; `getPath` and `getFragment` decode | Java SE 25 `java.net.URI` | U: summary; pinned by `DestinationsTest` |
+
 ## Risks
 
 | Risk | Control |

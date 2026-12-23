@@ -14,6 +14,7 @@ class GraphBuilderTest {
         new Fragment(
             List.of(
                 new Node(id, NodeKind.REQUIREMENT, "spec", new Span("specs/check/spec.md", 9, 14))),
+            List.of(),
             List.of());
     Fragment second =
         new Fragment(
@@ -24,6 +25,7 @@ class GraphBuilderTest {
                     NodeKind.REQUIREMENT,
                     "spec",
                     new Span("specs/check/spec.md", 16, 20))),
+            List.of(),
             List.of());
 
     Graph graph = new GraphBuilder().add(first).add(second).build();
@@ -52,6 +54,7 @@ class GraphBuilderTest {
                     NodeKind.REQUIREMENT,
                     "spec",
                     new Span("specs/graph/spec.md", 10, 15))),
+            List.of(),
             List.of());
     Fragment after =
         new Fragment(
@@ -61,6 +64,7 @@ class GraphBuilderTest {
                     NodeKind.REQUIREMENT,
                     "spec",
                     new Span("specs/graph/spec.md", 30, 35))),
+            List.of(),
             List.of());
 
     Graph moved = new GraphBuilder().add(after).build();
@@ -83,9 +87,20 @@ class GraphBuilderTest {
                     requirement, NodeKind.REQUIREMENT, "spec", new Span("specs/orders.md", 8, 14))),
             List.of(
                 new Edge(
-                    requirement, EdgeKind.MENTIONS, decision, new Span("specs/orders.md", 9, 9)),
+                    requirement,
+                    EdgeKind.MENTIONS,
+                    decision,
+                    new Span("specs/orders.md", 9, 9),
+                    "D4",
+                    "D4"),
                 new Edge(
-                    requirement, EdgeKind.LINKS, decision, new Span("specs/orders.md", 10, 10))));
+                    requirement,
+                    EdgeKind.LINKS,
+                    decision,
+                    new Span("specs/orders.md", 10, 10),
+                    "D4",
+                    "the decision")),
+            List.of());
     Fragment decisions =
         new Fragment(
             List.of(
@@ -94,9 +109,20 @@ class GraphBuilderTest {
                     decision, NodeKind.DECISION, "spec", new Span("decisions/d4-old.md", 1, 9))),
             List.of(
                 new Edge(
-                    decision, EdgeKind.GOVERNS, requirement, new Span("decisions/d4.md", 5, 5)),
+                    decision,
+                    EdgeKind.GOVERNS,
+                    requirement,
+                    new Span("decisions/d4.md", 5, 5),
+                    "R7",
+                    "R7"),
                 new Edge(
-                    requirement, EdgeKind.MENTIONS, decision, new Span("specs/orders.md", 3, 3))));
+                    requirement,
+                    EdgeKind.MENTIONS,
+                    decision,
+                    new Span("specs/orders.md", 3, 3),
+                    "D4",
+                    "D4")),
+            List.of());
 
     Graph forward = new GraphBuilder().add(orders).add(decisions).build();
     Graph backward = new GraphBuilder().add(decisions).add(orders).build();
@@ -105,5 +131,57 @@ class GraphBuilderTest {
     assertThat(forward.nodes())
         .extracting(Node::id)
         .containsExactly(decision, requirement, scenario);
+  }
+
+  @Test
+  void twoLinksOfOneLineToOneTargetStayTwoEdgesOrderedByWhatWasWritten() {
+    CanonicalId readme = new CanonicalId("README.md");
+    CanonicalId style = new CanonicalId("docs/style.md");
+    Edge written =
+        new Edge(
+            readme, EdgeKind.LINKS, style, new Span("README.md", 3, 3), "docs/style.md", "style");
+    Edge dotted =
+        new Edge(
+            readme, EdgeKind.LINKS, style, new Span("README.md", 3, 3), "./docs/style.md", "style");
+    Edge retold =
+        new Edge(
+            readme, EdgeKind.LINKS, style, new Span("README.md", 3, 3), "docs/style.md", "rules");
+
+    Graph forward =
+        new GraphBuilder()
+            .add(new Fragment(List.of(), List.of(written, dotted, retold), List.of()))
+            .build();
+    Graph backward =
+        new GraphBuilder()
+            .add(new Fragment(List.of(), List.of(retold), List.of()))
+            .add(new Fragment(List.of(), List.of(written, dotted), List.of()))
+            .build();
+
+    assertThat(forward).isEqualTo(backward);
+    assertThat(forward.edges()).containsExactly(dotted, retold, written);
+  }
+
+  @Test
+  void aDiagnosticOfFragmentReachesTheGraphBesideTheDuplicateIds() {
+    CanonicalId purpose = new CanonicalId("spec.md#purpose");
+    Diagnostic unfollowable =
+        new Diagnostic("unfollowable-link", "read me.md", List.of(new Span("spec.md", 9, 9)));
+    Fragment fragment =
+        new Fragment(
+            List.of(
+                new Node(purpose, NodeKind.SECTION, "spec", new Span("spec.md", 4, 6)),
+                new Node(purpose, NodeKind.SECTION, "spec", new Span("spec.md", 2, 3))),
+            List.of(),
+            List.of(unfollowable));
+
+    Graph graph = new GraphBuilder().add(fragment).build();
+
+    assertThat(graph.diagnostics())
+        .containsExactly(
+            new Diagnostic(
+                "duplicate-id",
+                "spec.md#purpose",
+                List.of(new Span("spec.md", 2, 3), new Span("spec.md", 4, 6))),
+            unfollowable);
   }
 }

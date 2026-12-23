@@ -46,6 +46,56 @@ class CheckLinksCommandTest {
   }
 
   @Test
+  void aLinkToMissingHeadingIsPrintedNamingTheDocumentItMisses() throws IOException {
+    Files.createDirectories(root.resolve("docs/rules"));
+    Files.writeString(
+        root.resolve("docs/README.md"), "# Docs\n\n[style](rules/style.md#Comments)\n");
+    Files.writeString(root.resolve("docs/rules/style.md"), "## Comments\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .containsExactly(
+            "docs/README.md:3: link `rules/style.md#Comments` reaches no heading `Comments` in"
+                + " docs/rules/style.md [links]");
+  }
+
+  @Test
+  void aDestinationNoReaderCanFollowIsPrinted() throws IOException {
+    Files.writeString(root.resolve("README.md"), "[read](<read me.md>)\n");
+    Files.writeString(root.resolve("read me.md"), "");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .containsExactly(
+            "README.md:1: link `read me.md` is not a link a reader can follow [links]");
+  }
+
+  @Test
+  void brokenLinksAreListedByPageThenLine() throws IOException {
+    Files.writeString(root.resolve("a.md"), "[x](x.md)\n\n\n[y](y.md)\n");
+    Files.writeString(root.resolve("b.md"), "# B\n[z](z.md)\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .containsExactly(
+            "a.md:1: link `x.md` reaches no file [links]",
+            "a.md:4: link `y.md` reaches no file [links]",
+            "b.md:2: link `z.md` reaches no file [links]");
+  }
+
+  @Test
   void aDirectoryThatDoesNotExistExitsTwoAndIsNamed() {
     StringWriter err = new StringWriter();
     CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
