@@ -6,6 +6,7 @@ buildscript {
 
 plugins {
     id 'hodos.root'
+    id 'hodos.duplication'
 }
 
 description = 'Gates for specifications that AI agents work from'

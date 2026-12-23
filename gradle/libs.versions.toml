@@ -3,6 +3,7 @@ archunit = "1.5.1"
 assertj = "3.27.7"
 checkstyle = "14.4.0"
 commonmark = "0.32.0"
+cpd-plugin = "4.0"
 cyclonedx = "3.6.1"
 errorprone = "2.52.0"
 errorprone-plugin = "5.2.0"
@@ -30,6 +31,7 @@ archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" 
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
 commonmark-ext-gfm-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
+cpd-gradle-plugin = { module = "de.aaschmid:gradle-cpd-plugin", version.ref = "cpd-plugin" }
 cyclonedx-gradle-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version.ref = "cyclonedx" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }

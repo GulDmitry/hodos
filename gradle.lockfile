@@ -2,4 +2,19 @@
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :dependencies --write-locks
+com.github.oowekyala.ooxml:nice-xml-messages:3.1=cpd
+com.google.code.gson:gson:2.15.0=cpd
+com.google.errorprone:error_prone_annotations:2.50.0=cpd
+commons-io:commons-io:2.22.0=cpd
+net.sf.saxon:Saxon-HE:12.10=cpd
+net.sourceforge.pmd:pmd-core:7.29.0=cpd
+net.sourceforge.pmd:pmd-java:7.29.0=cpd
+org.antlr:antlr4-runtime:4.13.2=cpd
+org.apache.commons:commons-lang3:3.21.0=cpd
+org.checkerframework:checker-qual:3.55.1=cpd
+org.ow2.asm:asm:9.11.1=cpd
+org.pcollections:pcollections:4.0.2=cpd
+org.slf4j:jul-to-slf4j:1.7.36=cpd
+org.slf4j:slf4j-api:1.7.36=cpd
+org.xmlresolver:xmlresolver:5.3.3=cpd
 empty=cyclonedxBom

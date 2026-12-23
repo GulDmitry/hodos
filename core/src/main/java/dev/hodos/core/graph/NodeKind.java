@@ -1,8 +1,5 @@
 package dev.hodos.core.graph;
 
-import java.util.Arrays;
-import java.util.Locale;
-
 public enum NodeKind {
   DOCUMENT,
   SECTION,
@@ -27,13 +24,6 @@ public enum NodeKind {
   COMPONENT;
 
   public static NodeKind named(String name, String source) {
-    return Arrays.stream(values())
-        .filter(kind -> kind.specName().equals(name))
-        .findFirst()
-        .orElseThrow(() -> new UnknownKindException(name, source));
-  }
-
-  private String specName() {
-    return name().toLowerCase(Locale.ROOT).replace('_', '-');
+    return KindNames.named(values(), name, source);
   }
 }

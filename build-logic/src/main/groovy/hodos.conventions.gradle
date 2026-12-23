@@ -103,6 +103,15 @@ tasks.named('jacocoTestCoverageVerification') {
                 minimum = 0.80
             }
         }
+        // A class with a branch fails when no test reaches any of them; one with no branch gives no ratio and passes.
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.000001
+            }
+        }
     }
 }
 

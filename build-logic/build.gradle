@@ -22,4 +22,5 @@ dependencies {
     implementation libs.pitest.gradle.plugin
     implementation libs.spotless.plugin.gradle
     implementation libs.cyclonedx.gradle.plugin
+    implementation libs.cpd.gradle.plugin
 }

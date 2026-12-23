@@ -9,28 +9,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
 class ConfigurationAssemblyTest {
 
   @TempDir private Path root;
 
-  @Test
-  void aDirectoryWithoutConfigurationFileRunsTheGateOnItsDefaults() throws IOException {
-    Files.writeString(root.resolve("README.md"), "[check](check.md)\n");
-    StringWriter out = new StringWriter();
-    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
-
-    int exit = hodos.execute("check", "links", root.toString());
-
-    assertThat(exit).isOne();
-    assertThat(out.toString().lines())
-        .containsExactly("README.md:1: link `check.md` reaches no file [links]");
-  }
-
-  @Test
-  void aConfigurationNamingTheProfileOpenspecRunsAsNoFileDoes() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "profile: openspec\n");
+  @ParameterizedTest
+  @ValueSource(strings = {"notes.yml", "hodos.yml"})
+  void aTreeWithoutConfigurationFileOrNamingTheProfileOpenspecRunsTheGateOnItsDefaults(String file)
+      throws IOException {
+    Files.writeString(root.resolve(file), "profile: openspec\n");
     Files.writeString(root.resolve("README.md"), "[check](check.md)\n");
     StringWriter out = new StringWriter();
     CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));

@@ -1,0 +1,37 @@
+// A block copied past the token floor fails the gate. Applied at the root, the plugin reads every Java
+// source set of every module, tests included (docs/decisions/0002).
+plugins {
+    id 'de.aaschmid.cpd'
+}
+
+def pmdVersion = extensions.getByType(VersionCatalogsExtension).named('libs').findVersion('pmd').get().requiredVersion
+
+cpd {
+    toolVersion = pmdVersion
+    minimumTokenCount = 74
+}
+
+// The plugin's default is PMD with every language; Java alone, the jars the PMD plugin already verifies.
+configurations.named('cpd') { transitive = true }
+dependencies {
+    cpd "net.sourceforge.pmd:pmd-java:${pmdVersion}"
+}
+
+// The plugin names only its report on a failure; the console names both files and their lines.
+def cpdText = layout.buildDirectory.file('reports/cpd/cpdCheck.txt')
+tasks.named('cpdCheck') {
+    reports {
+        text.required = true
+        text.outputLocation = cpdText
+    }
+    finalizedBy 'cpdFindings'
+}
+tasks.register('cpdFindings') {
+    description = 'Prints each duplicate cpdCheck found, with its files and lines.'
+    doLast {
+        def report = cpdText.get().asFile
+        if (report.file && report.text.trim()) logger.error(report.text)
+    }
+}
+
+tasks.named('gate') { dependsOn 'cpdCheck' }

@@ -51,6 +51,11 @@ afterEvaluate {
             if (module.tasks.named('spotlessJava').get().target.files.containsAll(set.allJava.files)) checks << 'spotless'
             if (module.tasks.names.contains(set.getTaskName('checkstyle', null))) checks << 'checkstyle'
             if (module.tasks.names.contains(set.getTaskName('pmd', null))) checks << 'pmd'
+            if (rootProject.tasks.named('cpdCheck').get().source.files.containsAll(set.allJava.files)) checks << 'cpd'
+            def classBranches = module.tasks.named('jacocoTestCoverageVerification').get().violationRules.rules.any { rule ->
+                rule.element == 'CLASS' && rule.limits.any { it.counter == 'BRANCH' && it.value == 'COVEREDRATIO' && it.minimum > 0 }
+            }
+            if (classBranches) checks << 'class-branches'
             "${module.name}/src/${set.name}/java=${checks.join(',')}".toString()
         }
     }
