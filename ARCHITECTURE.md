@@ -43,7 +43,7 @@ cli ──► check ──► core
 | `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
-- A library belongs to one ring: commonmark to `adapter`, picocli to `cli`.
+- A library belongs to one ring: commonmark and jsoup to `adapter`, picocli to `cli`.
 
 ## Where a new thing goes
 

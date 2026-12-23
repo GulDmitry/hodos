@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Code;
 import org.commonmark.node.Heading;
+import org.commonmark.node.HtmlBlock;
+import org.commonmark.node.HtmlInline;
 import org.commonmark.node.Image;
 import org.commonmark.node.Link;
 import org.commonmark.node.SourceSpan;
@@ -28,6 +30,7 @@ final class Outline extends AbstractVisitor {
   private final String path;
   private final CanonicalId document;
   private final HeadingSlugs slugs = new HeadingSlugs();
+  private final HtmlAnchors html = new HtmlAnchors();
   private final Destinations destinations;
   private final List<Node> sections = new ArrayList<>();
   private final List<Edge> edges = new ArrayList<>();
@@ -52,6 +55,16 @@ final class Outline extends AbstractVisitor {
   }
 
   @Override
+  public void visit(HtmlBlock block) {
+    anchor(block.getLiteral(), block);
+  }
+
+  @Override
+  public void visit(HtmlInline inline) {
+    anchor(inline.getLiteral(), inline);
+  }
+
+  @Override
   public void visit(Link link) {
     follow(link.getDestination(), link);
     visitChildren(link);
@@ -67,6 +80,13 @@ final class Outline extends AbstractVisitor {
     nodes.add(new Node(document, NodeKind.DOCUMENT, LAYER, new Span(path, 1, lastLine)));
     nodes.addAll(sections);
     return new Fragment(nodes, edges, diagnostics);
+  }
+
+  private void anchor(String literal, org.commonmark.node.Node written) {
+    for (String anchor : html.of(literal)) {
+      sections.add(
+          new Node(CanonicalId.declared(path, anchor), NodeKind.SECTION, LAYER, span(written)));
+    }
   }
 
   private void follow(String destination, org.commonmark.node.Node written) {

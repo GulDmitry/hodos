@@ -105,7 +105,8 @@ checks: [range-owner, index-complete, order-complete]
 
 Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an `HtmlBlock`
 before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9 (Apache-2.0, 2020-12,
-Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML. flexmark-java (single maintainer) and java-tree-sitter
+Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML, jsoup 1.24.1 (MIT, an HTML fragment parsed as a
+browser would, `Jsoup.parseBodyFragment`; V, Maven Central and its API docs, 2026-12-23). flexmark-java (single maintainer) and java-tree-sitter
 are not used.
 
 ## Link destinations
@@ -118,6 +119,10 @@ Read 2026-12-23; `MarkdownReader` resolves a destination to an edge's target by 
 | a heading anchor is lower case, spaces as hyphens, punctuation removed, a repeat numbered from 1 | GitHub Docs, same page | V |
 | a destination holds spaces only inside pointy brackets; link text holds inline elements; an image is written like a link | CommonMark 0.31.2, sections 6.3 and 6.4 | U: read through a summary; `<read me.md>` pinned by `CheckLinksCommandTest` |
 | a reference holding only a fragment is a same-document reference; `..` above the root is dropped | RFC 3986, sections 4.4 and 5.4.2 | U: summary |
+| a fragment names the first element whose ID equals it, else the first `a` element whose `name` equals it | WHATWG HTML Living Standard, find a potential indicated element | V: read 2026-12-23; pinned by `HtmlAnchorsTest` |
+| a custom anchor is written `<a name="…"></a>`, is not in the outline and does not shift the numbering of repeated headings | GitHub Docs, basic writing and formatting syntax, Custom anchors | V; pinned by `MarkdownReaderTest` |
+| the code host's sanitizer keeps `id` and `name` on every allowed element | html-pipeline, `sanitization_filter.rb` | V for that file; U whether the code host runs it today and scrolls to a `name` on an element other than `a` |
+| an HTML block ends at its end condition or a blank line; fenced and indented code is literal text | CommonMark 0.31.2, section 4.6 | V; inline raw HTML as one tag per node (section 6.6) U, pinned by `MarkdownReaderTest` |
 | `URI.resolve` follows RFC 2396, keeps leading `..` segments, returns the base with the fragment for a fragment-only argument; `getPath` and `getFragment` decode | Java SE 25 `java.net.URI` | U: summary; pinned by `DestinationsTest` |
 
 ## Risks

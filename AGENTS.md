@@ -12,7 +12,9 @@ never who uses it. **A check holds for all code**: every module, every source se
 **The industry-standard library for a job before our own code**; own code only for what is hodos's own.
 **hodos holds its own tree to every gate it ships**: each runs inside `./gradlew gate` over hodos's specs, docs and backlog
 (`checkOwnLinks` for links), every finding fixed, never baselined; a retrieval structure is generated from the specs, never
-hand-written. **No tracked file names its user**: no employer, project, ticket, machine or home path.
+hand-written. **hodos's own specs are the model of what it recommends**: each passes every gate and advice hodos ships, and a
+change leaves the spec it touches better than it found it.
+**No tracked file names its user**: no employer, project, ticket, machine or home path.
 **Evidence first**: a design choice cites a paper or primary page with its check date in [`docs/research/`](docs/research/README.md),
 or is marked unmeasured and gets a `nav` or fixture experiment that settles it; an unverified claim says so.
 

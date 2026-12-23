@@ -128,6 +128,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | JSpecify | <https://github.com/jspecify/jspecify> | 1.0.1, `libs.versions.toml` | 2026-12-23 |
 | JUnit | <https://github.com/junit-team/junit-framework> | 6.1.3, `libs.versions.toml` | 2026-12-23 |
 | jqwik | <https://github.com/jqwik-team/jqwik> | 1.10.2, `libs.versions.toml` | 2026-12-23 |
+| jsoup | <https://github.com/jhy/jsoup> | 1.24.1, `libs.versions.toml` | 2026-12-23 |
 | NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
 | PIT | <https://github.com/hcoles/pitest> | 1.30.2, `libs.versions.toml` | 2026-12-23 |

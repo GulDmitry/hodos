@@ -12,6 +12,7 @@ import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.List;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -187,5 +188,74 @@ class MarkdownReaderTest {
         .containsExactly(
             new Diagnostic(
                 "unfollowable-link", "read me.md", List.of(new Span("README.md", 3, 3))));
+  }
+
+  @Nested
+  class AnExplicitHtmlAnchor {
+
+    @Test
+    void anElementWithAnIdIsAnAnchorOfItsPageOnTheLineItStandsOn() {
+      Fragment fragment =
+          reader.read(
+              "guide.md",
+              """
+              # Guide
+
+              Run it. <a id="install"></a>
+
+              <div id="usage">
+              Use it.
+              </div>
+              """);
+
+      assertThat(fragment.nodes())
+          .contains(
+              new Node(
+                  new CanonicalId("guide.md#install"),
+                  NodeKind.SECTION,
+                  "spec",
+                  new Span("guide.md", 3, 3)),
+              new Node(
+                  new CanonicalId("guide.md#usage"),
+                  NodeKind.SECTION,
+                  "spec",
+                  new Span("guide.md", 5, 5)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+          "```\n<a id=\"install\"></a>\n```\n",
+          "Text.\n\n    <a id=\"install\"></a>\n",
+          "Write `<a id=\"install\"></a>` for an anchor.\n"
+        })
+    void anIdWrittenAsCodeIsNoAnchor(String text) {
+      Fragment fragment = reader.read("guide.md", text);
+
+      assertThat(fragment.nodes())
+          .extracting(Node::id)
+          .containsExactly(new CanonicalId("guide.md"));
+    }
+
+    @Test
+    void anExplicitAnchorLeavesTheNumberingOfRepeatedHeadingsAlone() {
+      Fragment fragment =
+          reader.read(
+              "spec.md",
+              """
+              <a id="scenario-1"></a>
+
+              ## Scenario
+              ## Scenario
+              """);
+
+      assertThat(fragment.nodes())
+          .extracting(Node::id, node -> node.span().firstLine())
+          .containsExactly(
+              tuple(new CanonicalId("spec.md"), 1),
+              tuple(new CanonicalId("spec.md#scenario-1"), 1),
+              tuple(new CanonicalId("spec.md#scenario"), 3),
+              tuple(new CanonicalId("spec.md#scenario-1"), 4));
+    }
   }
 }

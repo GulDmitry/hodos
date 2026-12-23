@@ -64,6 +64,38 @@ class CheckLinksCommandTest {
   }
 
   @Test
+  void aLinkToAnExplicitAnchorOfAnotherPageIsNotReported() throws IOException {
+    Files.createDirectories(root.resolve("docs"));
+    Files.writeString(root.resolve("docs/install.md"), "Run it.\n\n<a id=\"install\"></a>\n");
+    Files.writeString(root.resolve("README.md"), "[install](docs/install.md#install)\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEmpty();
+  }
+
+  @Test
+  void anIdInsideFencedBlockIsNoAnchorAndTheLinkToItIsReported() throws IOException {
+    Files.createDirectories(root.resolve("docs"));
+    Files.writeString(
+        root.resolve("docs/install.md"), "Write:\n\n```\n<a id=\"install\"></a>\n```\n");
+    Files.writeString(root.resolve("README.md"), "[install](docs/install.md#install)\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .containsExactly(
+            "README.md:1: link `docs/install.md#install` reaches no heading `install` in"
+                + " docs/install.md [links]");
+  }
+
+  @Test
   void aDestinationNoReaderCanFollowIsPrinted() throws IOException {
     Files.writeString(root.resolve("README.md"), "[read](<read me.md>)\n");
     Files.writeString(root.resolve("read me.md"), "");
