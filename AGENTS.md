@@ -15,6 +15,8 @@ never who uses it. **A check holds for all code**: every module, every source se
 hand-written. **hodos's own specs are the model of what it recommends**: each passes every gate and advice hodos ships, and a
 change leaves the spec it touches better than it found it.
 **No tracked file names its user**: no employer, project, ticket, machine or home path.
+**A smell met becomes a check in the same turn; a check red twice changes the brief, not the code**: a fix names its
+`Class`, `Uncaught` and `Prevents` ([`spec-changes`](openspec/specs/spec-changes/spec.md), `checkFixTrailers`).
 **Evidence first**: a design choice cites a paper or primary page with its check date in [`docs/research/`](docs/research/README.md),
 or is marked unmeasured and gets a `nav` or fixture experiment that settles it; an unverified claim says so.
 

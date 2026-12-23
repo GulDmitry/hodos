@@ -9,6 +9,8 @@ hodos is pre-alpha: open an issue before you write code, so the work is not done
 3. Read `AGENTS.md` and each file its "Read before you plan or change" table names for your change.
 4. A behaviour change carries its `openspec/changes/<task>/` ([`spec-changes`](openspec/specs/spec-changes/spec.md)).
 5. `./gradlew gate` exits 0.
-6. Open a pull request against `release`: one feature, one commit.
+6. A fix's commit carries `Case`, `Class`, `Uncaught` and `Prevents`
+   ([`A fix carries its postmortem`](openspec/specs/spec-changes/spec.md)); `checkFixTrailers` refuses one without them.
+7. Open a pull request against `release`: one feature, one commit.
 
 Any agent CLI and any model may do the work; `AGENTS.md` binds it in full.

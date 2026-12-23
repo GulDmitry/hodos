@@ -51,3 +51,33 @@ if (modules.isEmpty()) {
         doLast { println 'pitestDiff: no survivor on a changed line' }
     }
 }
+
+// A fix's postmortem: the commits since hodos.root's fork point, judged against all of history; a local gate on a clean
+// HEAD judges none, CI judges the pull request.
+def fixLogs = ['change': "${diff.forkPoint}..HEAD", 'history': 'HEAD'].collectEntries { name, range ->
+    def log = layout.buildDirectory.file("fix-trailers/${name}.log")
+    [(name): [log, tasks.register("fixTrailers${name.capitalize()}", Exec) {
+        description = "Writes the sha, author date and trailers of the commits of ${range}."
+        workingDir rootDir
+        // The format Commit.log reads; no signature or colour from the user's git configuration.
+        commandLine 'git', '-c', 'log.showSignature=false', 'log', '--no-color',
+            '--format=%H%x1f%aI%x1f%(trailers:only,unfold,separator=%x1d,key_value_separator=%x1c)%x1e', range
+        outputs.file(log)
+        outputs.upToDateWhen { false } // the history is its input
+        doFirst {
+            if (diff.problem) {
+                throw new GradleException(diff.problem)
+            }
+            standardOutput = new FileOutputStream(log.get().asFile)
+        }
+        doLast { standardOutput.close() }
+    }]]
+}
+tasks.register('checkFixTrailers', JavaExec) {
+    group = 'verification'
+    description = 'Fails on a fix without Class, Uncaught or Prevents, or a repeated class prevented by a scenario alone.'
+    dependsOn fixLogs.values().collect { it[1] }
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.buildtools.FixTrailers'
+    args fixLogs.change[0].get().asFile, fixLogs.history[0].get().asFile
+}

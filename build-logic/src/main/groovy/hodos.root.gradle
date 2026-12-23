@@ -119,5 +119,5 @@ tasks.register('gate') {
     group = 'verification'
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'
     dependsOn subprojects.collect { "${it.path}:build" }
-    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwnLinks', ':build-tools:pitestDiff'
+    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwnLinks', ':build-tools:pitestDiff', ':build-tools:checkFixTrailers'
 }
