@@ -124,6 +124,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | Error Prone | <https://github.com/google/error-prone> | 2.52.0, `libs.versions.toml` | 2026-12-23 |
 | Error Prone Gradle plugin | <https://github.com/tbroyer/gradle-errorprone-plugin> | 5.2.0, `libs.versions.toml` | 2026-12-23 |
 | google-java-format | <https://github.com/google/google-java-format> | 2.0.0, `libs.versions.toml` | 2026-12-23 |
+| Jackson 3 YAML | <https://github.com/FasterXML/jackson-dataformats-text> | 3.3.1, `libs.versions.toml` | 2026-12-23 |
 | JaCoCo | <https://github.com/jacoco/jacoco> | 0.8.16, `libs.versions.toml` | 2026-12-23 |
 | JSpecify | <https://github.com/jspecify/jspecify> | 1.0.1, `libs.versions.toml` | 2026-12-23 |
 | JUnit | <https://github.com/junit-team/junit-framework> | 6.1.3, `libs.versions.toml` | 2026-12-23 |

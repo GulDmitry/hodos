@@ -6,7 +6,7 @@ An agent is only as good as the part of the specification it finds, so hodos che
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
 It reads OpenSpec first; another format is an adapter.
 
-**Status: pre-alpha.** Only `hodos check links` is built. The roadmap is [`backlog/`](backlog/config.yml).
+**Status: pre-alpha.** Only `hodos check links` and its `hodos.yml` are built. The roadmap is [`backlog/`](backlog/config.yml).
 
 ## Install from source
 
@@ -41,7 +41,18 @@ README.md:31: link `#instal` reaches no heading `instal` in README.md [links]
 |------|-------|
 | 0 | every link resolves |
 | 1 | at least one finding, one per line |
-| 2 | the command could not run: a wrong argument, no such directory |
+| 2 | the command could not run: a wrong argument, no such directory, a broken `hodos.yml` |
+
+## Configuration
+
+`hodos.yml` at the root of the tree a run reads holds the values you set; without it every key has its default.
+
+```yaml
+profile: openspec   # the format the tree is written in; the default
+```
+
+A key hodos does not know, a repeated key, a value of the wrong shape or a profile hodos does not have exits 2 and
+says what is wrong.
 
 ## Read more
 

@@ -105,7 +105,9 @@ checks: [range-owner, index-complete, order-complete]
 
 Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an `HtmlBlock`
 before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9 (Apache-2.0, 2020-12,
-Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML, jsoup 1.24.1 (MIT, an HTML fragment parsed as a
+Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML 3.3.1 (Apache-2.0, over SnakeYAML Engine; V, Maven Central,
+2026-12-23; an empty file is a missing node, a repeated key fails under `STRICT_DUPLICATE_DETECTION`, an unknown key's
+exception names it: V, `ConfigurationReaderTest`, 2026-12-23), jsoup 1.24.1 (MIT, an HTML fragment parsed as a
 browser would, `Jsoup.parseBodyFragment`; V, Maven Central and its API docs, 2026-12-23). flexmark-java (single maintainer) and java-tree-sitter
 are not used.
 

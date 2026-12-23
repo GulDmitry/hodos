@@ -1,9 +1,9 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.filesystem.DirectoryTree;
-import dev.hodos.adapter.markdown.MarkdownReader;
 import dev.hodos.check.LinksGate;
+import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.model.Finding;
+import dev.hodos.core.port.SpecTree;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -34,8 +34,13 @@ final class CheckLinksCommand implements Callable<Integer> {
     if (!Files.isDirectory(root)) {
       throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
     }
-    List<Finding> findings =
-        new LinksGate().findings(new DirectoryTree(root, new MarkdownReader()));
+    SpecTree tree;
+    try {
+      tree = new ConfigurationAssembly().tree(root);
+    } catch (ConfigurationException e) {
+      throw new ParameterException(spec.commandLine(), e.getMessage(), e);
+    }
+    List<Finding> findings = new LinksGate().findings(tree);
     findings.forEach(finding ->
         spec.commandLine()
             .getOut()

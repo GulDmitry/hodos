@@ -24,3 +24,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0009 — Retrieval is a flat index, lexical search and graph hops](0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)
 - [0010 — A model check advises until its precision is measured](0010-a-model-check-advises-until-its-precision-is-measured.md)
 - [0011 — Dependencies resolve from a Maven Central mirror first](0011-dependencies-resolve-from-a-central-mirror-first.md)
+- [0012 — The configuration is one file at the root of the tree](0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)

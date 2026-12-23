@@ -9,7 +9,7 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 | capability | Purpose |
 |------------|---------|
 | [graph](graph/spec.md) | Holds the one typed graph every gate and verb reads: kinds, canonical ids, spans, scopes and name resolution; read it before changing one. |
-| [profile](profile/spec.md) | Holds how a specification format is described as data and read into the graph, and the profile commands; read it before changing a profile. |
+| [profile](profile/spec.md) | Holds the configuration naming a profile, how a specification format is described as data and read into the graph, and the profile commands; read it before changing a profile. |
 
 ## Commands
 

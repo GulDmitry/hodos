@@ -75,7 +75,7 @@ tasks.register('checkOwnLinks', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
     args 'check', 'links', rootDir.absolutePath
-    inputs.files(fileTree(rootDir) { include '**/*.md'; exclude '**/build/**' })
+    inputs.files(fileTree(rootDir) { include '**/*.md', 'hodos.yml'; exclude '**/build/**' })
         .withPropertyName('pages').withPathSensitivity(PathSensitivity.RELATIVE)
     def marker = layout.buildDirectory.file('own-links/checked')
     outputs.file(marker)

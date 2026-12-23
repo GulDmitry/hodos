@@ -43,6 +43,7 @@ class RingsTest {
             "dev.hodos.core..",
             "org.commonmark..",
             "org.jsoup..",
+            "tools.jackson..",
             "java..",
             "org.jspecify..",
             "org.junit..",
