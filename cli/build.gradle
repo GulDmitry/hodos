@@ -99,6 +99,7 @@ afterEvaluate {
             include '.github/workflows/*.yaml'
             include '*/src/test/resources/**'
             include '*/src/**/*.java'
+            include 'loop/**'
         }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty 'hodos.checked', checked.join(';')
         systemProperty 'hodos.verification', verification.join(';')

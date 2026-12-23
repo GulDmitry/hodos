@@ -62,6 +62,7 @@ cli ──► check ──► core
 | a rule about the code itself | a rule test in `cli/src/test/java/dev/hodos/rules/`, named in `AGENTS.md` |
 | a build check with cases to test | a class in `build-tools/`; its wiring alone in `build-logic/` ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)) |
 | a linter rule turned off | its row in `gradle/linters.tsv` |
+| the work loop's settings and prompts | `loop/profile`, read in place by jagt-loop's `--profile`; its marker: [`AGENTS.md`](AGENTS.md#code) |
 | an architectural decision | the next record in [`docs/decisions/`](docs/decisions/README.md) |
 
 ## The build
