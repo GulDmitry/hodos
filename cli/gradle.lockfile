@@ -55,6 +55,7 @@ org.checkerframework:checker-qual:3.55.1=pmd
 org.checkerframework:checker-qual:4.3.1=annotationProcessor,testAnnotationProcessor
 org.checkerframework:dataflow-nullaway:4.3.1=annotationProcessor,testAnnotationProcessor
 org.commonmark:commonmark-ext-gfm-tables:0.29.0=annotationProcessor,testAnnotationProcessor
+org.commonmark:commonmark-ext-gfm-tables:0.32.0=mainPmdAuxClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.commonmark:commonmark:0.29.0=annotationProcessor,testAnnotationProcessor
 org.commonmark:commonmark:0.32.0=mainPmdAuxClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.jacoco:org.jacoco.agent:0.8.16=jacocoAgent,jacocoAnt

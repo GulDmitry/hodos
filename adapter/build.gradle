@@ -6,4 +6,5 @@ plugins {
 dependencies {
     api project(':core')
     implementation libs.commonmark
+    implementation libs.commonmark.ext.gfm.tables
 }

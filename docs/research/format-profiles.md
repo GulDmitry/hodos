@@ -103,7 +103,8 @@ mentions:
 checks: [range-owner, index-complete, order-complete]
 ```
 
-Libraries: commonmark-java 0.33.0 (BSD-2, source spans, GFM tables; V), networknt json-schema-validator 3.0.9 (Apache-2.0, 2020-12,
+Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an `HtmlBlock`
+before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9 (Apache-2.0, 2020-12,
 Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML. flexmark-java (single maintainer) and java-tree-sitter
 are not used.
 
@@ -115,6 +116,8 @@ are not used.
 | ~10k mentions | one merged RE2/J alternation per namespace, one pass over text nodes, hash lookup per scope; a benchmark fixture records the budget |
 | false-positive mentions | skip code; word boundaries; a mention resolves or sits on an allow list, else it is a finding |
 | a format's conventions change | fixtures beside the profile; a red fixture names its rule |
+| a heading holding a pipe right after a table row is read as a row (commonmark-java 0.32.0 and 0.33.0, fixed on upstream main) | a fixture pins it once the fix is released |
+| an empty table cell has no source span | the node takes its parent's span: line-level spans stay exact |
 
 ## Tasks (one commit each)
 
@@ -134,5 +137,5 @@ are not used.
 14. `hodos profile suggest` — prints a draft with hit counts, writes nothing.
 15. Mention benchmark — WHEN 10k mentions resolve THEN the time stays under the recorded budget.
 
-Open: RE2/J named-group syntax and licence; whether commonmark-java yields an `HtmlBlock` for a first-line comment (each settled by a
-test in tasks 1–2); where qualifier aliases are declared (per folder in a manifest, or in the profile).
+Open: RE2/J named-group syntax and licence (settled by a test in task 2); where qualifier aliases are declared (per folder
+in a manifest, or in the profile).

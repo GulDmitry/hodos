@@ -15,7 +15,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | gate | one deterministic check over a tree: findings, or none | `core/gate/Gate` | `check/` | built: `LinksGate`; planned: reachability, index, shape, budgets, symbols |
 | tree | the documents a run reads and what else the tree holds | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree` |
 | graph | the typed nodes, edges, scopes and source spans every gate and verb reads ([0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)) | `core/graph/Graph` | `core/graph/` | built: `Graph`, `GraphBuilder`; planned: scopes, resolution |
-| format | one specification format read into the graph: a profile, data, plus named hooks | planned in `core/profile/` | `adapter/markdown/`; planned: `adapter/profile/`, the built-in OpenSpec profile | built: `MarkdownReader`; planned: the profile engine |
+| format | one specification format read into the graph: a profile, data, plus named hooks | planned in `core/profile/` | `adapter/markdown/`; planned: `adapter/profile/`, the built-in OpenSpec profile | built: `MarkdownReader`, `DocumentTreeBuilder`; planned: the profile engine |
 | layer adapter | facts from an artefact beyond specs: OpenAPI, SQL, entities, i18n | planned in `core/port/` | planned in `adapter/<layer>/` | planned |
 | index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)) | planned in `core/index/` | planned in `index/` | planned |
 | advice | one recommendation derived from findings and graph metrics | planned in `core/` | planned | planned |
@@ -36,7 +36,7 @@ cli ──► check ──► core
 
 | module | holds | may see |
 |--------|-------|---------|
-| `core` | the spec model (`model/`), the graph (`graph/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
+| `core` | the spec model (`model/`), the graph (`graph/`), the neutral document tree (`tree/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
 | `check` | the gates | `core` |
 | `nav` | the navigation run and its scorer | `core` |
 | `adapter` | the filesystem, each format, each model vendor | `core`, its own libraries |
