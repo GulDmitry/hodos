@@ -147,7 +147,7 @@ A rule SHALL declare a prefix when its id pattern accepts the prefix followed by
 
 ### Requirement: Mentions are patterns mapped to a namespace and an edge kind
 A mention rule SHALL scan inline text outside code for its pattern and give one edge of its kind per id; a range SHALL expand
-to every id it spans (`MentionScan`). A mention SHALL resolve or be on the profile's allow list.
+to every id it spans (`MentionScan`). A mention SHALL resolve or be on a mention rule's `allow` list (`ReferencesGate`).
 An id inside a longer word SHALL give no mention, and a mention pattern matching empty text SHALL fail loading.
 #### Scenario: A bare id and a range
 - **WHEN** a sentence holds `R3` and `R5–R7`

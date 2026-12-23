@@ -2,9 +2,13 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.check.CitedLinesGate;
+import dev.hodos.check.DuplicatesGate;
+import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
 import dev.hodos.check.ReachableGate;
+import dev.hodos.check.ReferencesGate;
+import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SizeGate;
 import dev.hodos.check.StructureGate;
 import dev.hodos.core.config.Configuration;
@@ -20,10 +24,12 @@ final class Gates {
 
   private final Configuration configuration;
   private final LeakTerms leakTerms;
+  private final Set<String> allowed;
 
-  Gates(Configuration configuration, LeakTerms leakTerms) {
+  Gates(Configuration configuration, LeakTerms leakTerms, Set<String> allowed) {
     this.configuration = configuration;
     this.leakTerms = leakTerms;
+    this.allowed = Set.copyOf(allowed);
   }
 
   static SequencedMap<String, String> descriptions() {
@@ -34,6 +40,10 @@ final class Gates {
     gates.put("size", "Pages, nodes and sentences stay within their budgets.");
     gates.put("lines", "No prose cites a line number.");
     gates.put("leaks", "No page names a term of the git-ignored leak terms file.");
+    gates.put("references", "Every reference resolves to exactly one node.");
+    gates.put("shape", "Requirements have scenarios, scenarios WHEN and THEN, specs a Purpose.");
+    gates.put("duplicates", "No requirement is stated twice.");
+    gates.put("index", "The index lists every capability once, with its spec's Purpose.");
     return gates;
   }
 
@@ -47,6 +57,10 @@ final class Gates {
     all.put(
         "leaks",
         () -> new LeakGate(configuration.leakTerms(), leakTerms.read(configuration.leakTerms())));
+    all.put("references", () -> new ReferencesGate(allowed));
+    all.put("shape", ShapeGate::new);
+    all.put("duplicates", DuplicatesGate::new);
+    all.put("index", () -> new IndexGate(configuration.index()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

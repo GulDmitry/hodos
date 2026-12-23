@@ -1,0 +1,1 @@
+openspec/specs/pages/spec.md:1: capability `pages#capability:pages` is listed by no row of the index `openspec/specs/README.md` [index]

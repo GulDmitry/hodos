@@ -12,6 +12,8 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 final class TestGraphBuilder {
 
@@ -43,6 +45,15 @@ final class TestGraphBuilder {
 
   TestGraphBuilder node(CanonicalId id, NodeKind kind, Span span) {
     graph.add(new Fragment(List.of(new Node(id, kind, "spec", span)), List.of(), List.of()));
+    return this;
+  }
+
+  TestGraphBuilder node(CanonicalId id, NodeKind kind, Span span, Map<String, String> fields) {
+    graph.add(
+        new Fragment(
+            List.of(new Node(id, kind, "spec", span, new TreeMap<>(fields))),
+            List.of(),
+            List.of()));
     return this;
   }
 

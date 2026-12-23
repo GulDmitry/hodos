@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class ProfileReader {
@@ -23,6 +24,7 @@ public final class ProfileReader {
   private final Links links;
   private final SortedSet<String> rules;
   private final Set<NodeKind> kinds;
+  private final Set<String> allowed;
 
   public ProfileReader(Profile profile, List<Hook> hooks) {
     nodes = new TreeNodes(profile, hooks);
@@ -32,10 +34,18 @@ public final class ProfileReader {
     profile.nodes().stream().map(NodeRule::kind).forEach(all::add);
     hooks.forEach(hook -> all.addAll(hook.kinds()));
     kinds = Collections.unmodifiableSet(all);
+    allowed =
+        profile.mentions().stream()
+            .flatMap(mention -> mention.allow().stream())
+            .collect(Collectors.toUnmodifiableSet());
   }
 
   public Set<NodeKind> kinds() {
     return kinds;
+  }
+
+  public Set<String> allowed() {
+    return allowed;
   }
 
   public SortedSet<String> rules() {

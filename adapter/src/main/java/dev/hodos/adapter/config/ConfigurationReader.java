@@ -39,7 +39,7 @@ public final class ConfigurationReader {
     Path file = root.resolve(FILE);
     Keys keys =
         (Files.exists(file) ? parse(file) : Optional.<Keys>empty())
-            .orElseGet(() -> new Keys(null, null, null, null, null, null, null));
+            .orElseGet(() -> new Keys(null, null, null, null, null, null, null, null));
     return new Configuration(
         Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName),
         Optional.ofNullable(keys.roots()).orElse(List.of("README.md")),
@@ -50,7 +50,8 @@ public final class ConfigurationReader {
             budget(keys.pageLines(), BUDGETS.pageLines(), "page-lines", file),
             budget(keys.nodeChars(), BUDGETS.nodeChars(), "node-chars", file),
             budget(keys.sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
-        Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"));
+        Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"),
+        Optional.ofNullable(keys.index()));
   }
 
   private static int budget(@Nullable Integer written, int fallback, String key, Path file) {
@@ -119,7 +120,8 @@ public final class ConfigurationReader {
       @Nullable Integer pageLines,
       @Nullable Integer nodeChars,
       @Nullable Integer sentenceWords,
-      @Nullable String leakTerms) {}
+      @Nullable String leakTerms,
+      @Nullable String index) {}
 
   private record ExemptKey(
       @Nullable String path, @Nullable List<String> gates, @Nullable String reason) {

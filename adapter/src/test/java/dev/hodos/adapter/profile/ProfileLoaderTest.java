@@ -49,7 +49,8 @@ class ProfileLoaderTest {
             + "', namespace: requirement, edge: mentions}]}");
 
     assertThat(new ProfileLoader().load(file).mentions())
-        .containsExactly(new MentionRule(pattern, "requirement", EdgeKind.MENTIONS, false));
+        .containsExactly(
+            new MentionRule(pattern, "requirement", EdgeKind.MENTIONS, false, List.of()));
   }
 
   @ParameterizedTest
@@ -110,7 +111,7 @@ class ProfileLoaderTest {
               Supersedes: { edge: supersedes, targets: decision }
               Owner: { column: 2 }
         mentions:
-          - { pattern: '\\b(?P<id>D\\d+)\\b', namespace: decision, edge: mentions }
+          - { pattern: '\\b(?P<id>D\\d+)\\b', namespace: decision, edge: mentions, allow: [D0] }
         """);
 
     assertThat(new ProfileLoader().load(file))
@@ -165,7 +166,12 @@ class ProfileLoaderTest {
                                 List.of(),
                                 new TreeMap<>())))),
                 List.of(
-                    new MentionRule("\\b(?P<id>D\\d+)\\b", "decision", EdgeKind.MENTIONS, false)),
+                    new MentionRule(
+                        "\\b(?P<id>D\\d+)\\b",
+                        "decision",
+                        EdgeKind.MENTIONS,
+                        false,
+                        List.of("D0"))),
                 List.of()));
   }
 

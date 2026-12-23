@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T20:11:00Z'
+updated_date: '2026-12-23T21:26:00Z'
 labels:
   - profile
 dependencies:
@@ -220,4 +220,12 @@ Review, open: adapter/profile holds about 70 files, a subpackage split is unplan
 Done: Stream 3 (HODOS-15, 16, 17)
 
 Decided (chosen unasked, orchestrator, Stream 3 questions): size measures a node's own lines, its children being measured as nodes of their own; Profile.version stays dropped, nothing reads it; adapter/profile (~70 files) splits into subpackages by concern as Stream 6's first step (style: a directory past about ten files); RENAMED delta items are read as a rename of the requirement's id, built in Stream 6.
+
+Decided (stream 5, chosen unasked): the allow list is a key `allow` of a mention rule (Profile sits at Checkstyle's 8 components), read by `ProfileReader.allowed` as one set; `ReferencesGate` filters a diagnostic by its written subject, whatever its namespace (a diagnostic holds no namespace). An ambiguous finding names declaration files, never lines (baseline matches messages). `ShapeGate`: a scenario is inside its requirement's span in the same file; a missing scenario kind, and a field (when/then, purpose) no node of its kind carries, give one notice and no finding. `DuplicatesGate`: a clause is a sentence of the requirement's own lines outside headings, code and front matter; a table cell holding the node's id or a field is no clause; empty clause sets compare by title only; a title groups by canonical-id scope. `IndexGate`: `index` in hodos.yml, absent gives a notice, a missing page a notice; rows are those of tables with a `Purpose` column; a row links a capability through a links edge on its lines; a spec's Purpose line break reads as a space; a row is named by its first six words. hodos.yml exempts archived changes from references (they name requirements as they were) and the profile fixtures from the four gates. ConfigurationAssembly loads the profile once and hands the reader to tree and gates.
+Review (fresh agent), fixed: Purpose wrapped over lines read as drift; any table on the index page counted; row-format clauses held the id cell; shape gave a finding per node for a format without clause or purpose fields; a parameterized test named one of its three cases.
+Review, rejected: per-rule allow (a diagnostic carries no namespace; the spec now says any rule's list); OpenSpec same-title pair (same slug, so structure's duplicate-id reports it); declaration ids in the ambiguous message (diagnostics hold spans only); punctuation that splits a sentence (clause order-insensitivity needs sentences); Optional as a record component (Namespace already does); the archive exemption in the spec (exemptions are configuration with their reason).
+Review, open: `check/PlainText` repeats `adapter/profile/Plain`: one home in `core/tree` belongs after Stream 6's split of adapter/profile, to avoid a cross-stream conflict.
+Done: Stream 5 (HODOS-20, 23, 24, 22)
+
+Decided (chosen unasked, orchestrator): check/PlainText duplicates adapter/profile/Plain; Stream 6 moves the one copy into core and both use it (one source of truth).
 <!-- SECTION:NOTES:END -->

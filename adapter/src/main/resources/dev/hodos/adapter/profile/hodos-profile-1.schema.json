@@ -148,7 +148,8 @@
         "pattern": { "$ref": "#/$defs/text" },
         "namespace": { "$ref": "#/$defs/text" },
         "edge": { "$ref": "#/$defs/text" },
-        "range": { "enum": ["expand"] }
+        "range": { "enum": ["expand"] },
+        "allow": { "type": "array", "items": { "$ref": "#/$defs/text" } }
       }
     }
   }

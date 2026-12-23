@@ -163,24 +163,38 @@ gates hodos has (`Exemptions`, `ConfigurationReader`).
 - **THEN** the run exits 2 naming `reachble` and `hodos.yml`
 
 ### Requirement: The index lists every capability once
-`hodos check index` SHALL report a capability the spec index does not list, one it lists twice, and a row naming no capability.
+`hodos check index` SHALL report a capability the spec index does not list, one it lists twice, and a row naming no capability (`IndexGate`).
 A row's Purpose SHALL equal the Purpose of the spec it links, character for character.
+The index SHALL be the page the key `index` names; a row SHALL be a row of its tables holding the column `Purpose`, a line
+break of the spec's Purpose read as a space.
+No index configured SHALL give one notice.
 #### Scenario: A capability missing from the index
 - **WHEN** `specs/nav/spec.md` exists and the index has no row linking it
 - **THEN** the finding names `nav`
+#### Scenario: A capability listed twice
+- **WHEN** two rows of the index link `specs/nav/spec.md`
+- **THEN** one finding names `nav` and both rows
 #### Scenario: A Purpose that drifted
 - **WHEN** a spec's Purpose and its index row differ
 - **THEN** the finding names the capability
 
 ### Requirement: Every requirement has a scenario
-`hodos check shape` SHALL report a requirement with no scenario, a scenario with no WHEN or no THEN, and a spec with no Purpose.
-The shape SHALL be read from the graph the profile built, so another format brings its own.
+`hodos check shape` SHALL report a requirement with no scenario, a scenario with no WHEN or no THEN, and a spec with no Purpose (`ShapeGate`).
+The shape SHALL be read from the graph the profile built, so another format brings its own: a scenario lies inside its
+requirement's span, its clauses are the fields `when` and `then`, a capability's Purpose its field `purpose`.
+A profile giving no scenario kind SHALL get no requirement finding and one notice; so SHALL a field no node of its kind carries.
 #### Scenario: A requirement without a scenario
 - **WHEN** a spec holds `### Requirement: A link reaches a file` followed by no `#### Scenario:`
 - **THEN** the finding names the requirement
 #### Scenario: A scenario without an outcome
 - **WHEN** a scenario holds a WHEN and no THEN
 - **THEN** the finding names the scenario
+#### Scenario: A spec without a Purpose
+- **WHEN** a spec holds no `## Purpose`
+- **THEN** the finding names the spec
+#### Scenario: A format without scenarios
+- **WHEN** the profile gives no scenario kind
+- **THEN** nothing is reported and one notice says so
 
 ### Requirement: Pages, requirements and sentences stay within their budgets
 `hodos check size` SHALL report a page over its line budget, a node over its character budget and a sentence over its word budget (`SizeGate`).

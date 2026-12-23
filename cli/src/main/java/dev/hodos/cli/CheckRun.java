@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.json.BaselineFile;
 import dev.hodos.adapter.json.FindingsJson;
+import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.check.Baseline;
 import dev.hodos.check.Exemptions;
 import dev.hodos.core.config.Configuration;
@@ -46,8 +47,9 @@ final class CheckRun {
   private int run(Path root, Set<String> selected, boolean freeze) {
     ConfigurationAssembly assembly = new ConfigurationAssembly();
     Configuration configuration = assembly.configuration(root);
-    SpecTree tree = assembly.tree(root, configuration);
-    List<Gate> gates = assembly.gates(root, configuration).select(selected);
+    ProfileReader reader = assembly.reader(root, configuration);
+    SpecTree tree = assembly.tree(root, reader);
+    List<Gate> gates = assembly.gates(root, configuration, reader).select(selected);
     List<Finding> found = new ArrayList<>();
     Set<String> notices = new LinkedHashSet<>();
     for (Gate gate : gates) {

@@ -1,0 +1,1 @@
+openspec/specs/README.md:6: capability `pages#capability:pages` is listed by 2 rows: `pages | Every page is reached …`, `pages again | Every page is …` [index]

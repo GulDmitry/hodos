@@ -1,0 +1,14 @@
+profile: ids
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: part, glob: "*/*.md" }
+scopes:
+  corpus: {}
+  folder: { parent: corpus, from: directory }
+namespaces:
+  requirement: { declared-in: folder, reach: corpus }
+nodes:
+  - { kind: requirement, in: part, select: table-row, id: { column: 1, pattern: '^R\d+$' }, namespace: requirement, fields: { title: { column: 2 } } }
+mentions:
+  - { pattern: '\b(?P<id>R\d+)\b', namespace: requirement, edge: mentions, allow: [R99] }

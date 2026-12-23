@@ -1,0 +1,1 @@
+openspec/specs/pages/spec.md:11: scenario `pages#requirement:a-page-is-reachable/an-orphan-page` holds no THEN [shape]

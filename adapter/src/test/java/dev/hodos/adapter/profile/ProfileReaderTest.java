@@ -74,6 +74,24 @@ class ProfileReaderTest {
   }
 
   @Test
+  void referencesEveryMentionRuleAllowsAreTheReadersAllowList() {
+    ProfileReader reader =
+        new ProfileLoader()
+            .reader(
+                "acme/profile.yml",
+                "{profile: acme, version: 1, schema: hodos-profile/1,"
+                    + " scopes: {corpus: {}, folder: {parent: corpus, from: directory}},"
+                    + " namespaces: {requirement: {declared-in: folder, reach: corpus},"
+                    + " decision: {declared-in: folder, reach: corpus}},"
+                    + " mentions: [{pattern: '\\b(?P<id>R\\d+)\\b', namespace: requirement,"
+                    + " edge: mentions, allow: [R99, R98]},"
+                    + " {pattern: '\\b(?P<id>D\\d+)\\b', namespace: decision, edge: mentions,"
+                    + " allow: [D0]}]}");
+
+    assertThat(reader.allowed()).containsExactlyInAnyOrder("R99", "R98", "D0");
+  }
+
+  @Test
   void hookReplacesTheNodesItsFilesRulesBuiltAndAddsItsKinds() {
     ProfileReader reader =
         new ProfileLoader()

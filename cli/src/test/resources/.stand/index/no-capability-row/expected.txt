@@ -1,0 +1,1 @@
+openspec/specs/README.md:7: row `notes | Loose notes.` of the index links no capability [index]

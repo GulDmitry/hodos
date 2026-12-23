@@ -160,7 +160,22 @@ class GateCommandTest {
     "lines, cited-source-line, 1",
     "lines, cited-line-word, 1",
     "leaks, clean, 0",
-    "leaks, term, 1"
+    "leaks, term, 1",
+    "references, clean, 0",
+    "references, dangling-reference, 1",
+    "references, ambiguous-reference, 1",
+    "shape, clean, 0",
+    "shape, no-scenario, 1",
+    "shape, no-then, 1",
+    "shape, no-purpose, 1",
+    "duplicates, clean, 0",
+    "duplicates, same-clauses, 1",
+    "duplicates, same-title, 1",
+    "index, clean, 0",
+    "index, missing-row, 1",
+    "index, listed-twice, 1",
+    "index, drifted-purpose, 1",
+    "index, no-capability-row, 1"
   })
   void plantedDefectGivesExactlyItsFindingAndTheCleanTreeNone(String gate, String plant, int code)
       throws IOException, URISyntaxException {

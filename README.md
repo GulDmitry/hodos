@@ -6,7 +6,7 @@ An agent is only as good as the part of the specification it finds, so hodos che
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
 It reads OpenSpec first; another format is an adapter.
 
-**Status: pre-alpha.** `hodos check` with six gates, its baseline and its `hodos.yml` are built. The roadmap is [`backlog/`](backlog/config.yml).
+**Status: pre-alpha.** `hodos check` with ten gates, its baseline and its `hodos.yml` are built. The roadmap is [`backlog/`](backlog/config.yml).
 
 ## Install from source
 
@@ -23,7 +23,7 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks` built; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index` built; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
@@ -40,6 +40,10 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `size` | a page, a node or a sentence past its budget |
 | `lines` | prose citing a line number, which the next edit moves |
 | `leaks` | a page naming a term of the git-ignored leak terms file |
+| `references` | a mention resolving to no node or to two, unless its mention rule's `allow` names it |
+| `shape` | a requirement without a scenario, a scenario without WHEN or THEN, a spec without a Purpose |
+| `duplicates` | two requirements stating the same clauses, two of one capability sharing a title |
+| `index` | a capability the index lists in no row or in two, a row linking none, a row's Purpose not its spec's |
 
 ```text
 $ hodos check .
@@ -89,6 +93,7 @@ page-lines: 500            # the size budgets; these are the defaults
 node-chars: 1200
 sentence-words: 40
 leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
+index: openspec/specs/README.md    # the page listing every capability; none by default
 ```
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos

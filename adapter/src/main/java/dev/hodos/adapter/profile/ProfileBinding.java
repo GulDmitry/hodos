@@ -85,7 +85,8 @@ final class ProfileBinding {
         mention.path("pattern").asString(),
         mention.path("namespace").asString(),
         EdgeKind.named(mention.path("edge").asString(), source),
-        "expand".equals(mention.path("range").asString()));
+        "expand".equals(mention.path("range").asString()),
+        mention.path("allow").values().stream().map(JsonNode::asString).toList());
   }
 
   private static List<Column> columns(JsonNode column) {

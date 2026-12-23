@@ -1,3 +1,4 @@
+index: openspec/specs/README.md
 roots: [AGENTS.md, README.md]
 exempt:
   - path: CLAUDE.md
@@ -7,8 +8,8 @@ exempt:
     gates: [reachable, size, lines]
     reason: a task is a work record read through the board, and its cases name the lines a finding reports
   - path: openspec/changes/archive/**
-    gates: [reachable, size, lines]
-    reason: an archived change is the record of a past delta, never edited
+    gates: [reachable, size, lines, references]
+    reason: an archived change is the record of a past delta, never edited, naming requirements as they were
   - path: adapter/src/main/resources/profiles/**
-    gates: [reachable, structure]
+    gates: [reachable, structure, references, shape, duplicates, index]
     reason: a fixture is a tree a profile test reads, linked from no root, planting the defects its graph expects

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,7 +32,8 @@ class ConfigurationReaderTest {
                 List.of("README.md"),
                 List.of(),
                 new Budgets(500, 1200, 40),
-                "leak-terms.local.txt"));
+                "leak-terms.local.txt",
+                Optional.empty()));
   }
 
   @Test
@@ -49,6 +51,7 @@ class ConfigurationReaderTest {
         node-chars: 900
         sentence-words: 30
         leak-terms: terms.local.txt
+        index: openspec/specs/README.md
         """);
 
     assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
@@ -60,7 +63,8 @@ class ConfigurationReaderTest {
                     new Exemption(
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
                 new Budgets(200, 900, 30),
-                "terms.local.txt"));
+                "terms.local.txt",
+                Optional.of("openspec/specs/README.md")));
   }
 
   @ParameterizedTest
@@ -113,8 +117,8 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: exempt, leak-terms, node-chars,"
-                + " page-lines, profile, roots, sentence-words");
+                + ": key `rots` is not one hodos knows; it knows: exempt, index, leak-terms,"
+                + " node-chars, page-lines, profile, roots, sentence-words");
   }
 
   @Test
