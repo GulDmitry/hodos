@@ -63,53 +63,19 @@ mention scan → resolve → typed graph.
 
 Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges, parts with a
 first-line comment header, numbered sections referenced as `§N.M` and unique per folder, requirements as table rows, decisions as field
-tables, ids local to a delta file.
+tables, ids local to a delta file: [`profile.yml`](../../adapter/src/test/resources/profiles/example-custom/profile.yml),
+loaded by `ProfileLoaderTest` (2026-12-23). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
 
-```yaml
-profile: example-custom
-version: 1
-schema: hodos-profile/1
-files:
-  - { id: registry, glob: "README.md", at: root }
-  - { id: manifest, glob: "*/manifest.yml", format: yaml }
-  - { id: part, glob: "*/*.md", header: '^<!--\s*(?P<role>part|index)(?:\s*\|\s*(?P<attrs>[^>]*))?-->' }
-  - { id: delta, glob: "*/deltas/*.md" }
-ignore:
-  - { glob: "**/archive/**" }
-  - { block: fenced }
-scopes:
-  corpus: {}
-  folder: { parent: corpus, from: directory }
-  delta: { parent: folder, from: file(delta), export: false }
-namespaces:
-  section: { declared-in: folder, reach: folder }
-  requirement: { declared-in: folder, reach: corpus, prefixes-from: { file: manifest, path: "$.prefixes[*]" } }
-  local: { declared-in: delta, reach: delta }
-nodes:
-  - { kind: capability, in: registry, select: table-row, id: { column: 1 }, fields: { summary: { column: 2 } } }
-  - { kind: section, in: part, select: heading, levels: [2, 3], pattern: '^(?P<id>\d+(?:\.\d+)?)\.?\s+(?P<title>.+)$', namespace: section }
-  - { kind: requirement, in: part, select: table-row, id: { column: [Id, 1], pattern: '^R\d+$' }, namespace: requirement }
-  - kind: decision
-    in: part
-    select: field-table
-    id: { heading-pattern: '^(?P<id>D\d+)\b' }
-    fields:
-      Supersedes: { edge: supersedes, targets: decision, attrs: { precedence: newer-wins } }
-      Applied in: { edge: governs, targets: [section, requirement] }
-  - { kind: test, in: delta, select: table-row, under-heading: Acceptance, id: { column: 1, pattern: '^T\d+$' }, namespace: local }
-mentions:
-  - { pattern: '(?:(?P<qualifier>[A-Z][a-z]+)\s+)?§(?P<id>\d+(?:\.\d+)?)', namespace: section, edge: mentions }
-  - { pattern: '\b(?P<prefix>R|UC|D)(?P<n>\d+)(?:[–-](?:R|UC|D)?(?P<to>\d+))?\b', namespace: by-prefix, edge: mentions, range: expand }
-checks: [range-owner, index-complete, order-complete]
-```
-
-Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an `HtmlBlock`
-before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9 (Apache-2.0, 2020-12,
-Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML 3.3.1 (Apache-2.0, over SnakeYAML Engine; V, Maven Central,
+Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an
+`HtmlBlock` before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9
+(Apache-2.0, 2020-12, Jackson 3; V; runs on Jackson 3.3.1, its message names neither the location nor the value: V,
+`ProfileSchemaTest`, 2026-12-23), RE2/J 1.9 (linear time; `Go License` in its POM, BSD-3-Clause text; both `(?P<name>…)`
+and `(?<name>…)` name a group, a backreference is `invalid escape sequence`, a lookahead `invalid or unsupported Perl
+syntax`: V, `ProfileLoaderTest`, 2026-12-23), Jackson 3 YAML 3.3.1 (Apache-2.0, over SnakeYAML Engine; V, Maven Central,
 2026-12-23; an empty file is a missing node, a repeated key fails under `STRICT_DUPLICATE_DETECTION`, an unknown key's
-exception names it: V, `ConfigurationReaderTest`, 2026-12-23), jsoup 1.24.1 (MIT, an HTML fragment parsed as a
-browser would, `Jsoup.parseBodyFragment`; V, Maven Central and its API docs, 2026-12-23). flexmark-java (single maintainer) and java-tree-sitter
-are not used.
+exception names it: V, `ConfigurationReaderTest`, 2026-12-23), jsoup 1.24.1 (MIT, an HTML fragment parsed as a browser
+would, `Jsoup.parseBodyFragment`; V, Maven Central and its API docs, 2026-12-23). flexmark-java (single maintainer) and
+java-tree-sitter are not used.
 
 ## Link destinations
 
@@ -156,5 +122,4 @@ Read 2026-12-23; `MarkdownReader` resolves a destination to an edge's target by 
 14. `hodos profile suggest` — prints a draft with hit counts, writes nothing.
 15. Mention benchmark — WHEN 10k mentions resolve THEN the time stays under the recorded budget.
 
-Open: RE2/J named-group syntax and licence (settled by a test in task 2); where qualifier aliases are declared (per folder
-in a manifest, or in the profile).
+Open: where qualifier aliases are declared (per folder in a manifest, or in the profile).

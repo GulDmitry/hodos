@@ -15,7 +15,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | gate | one deterministic check over a tree: findings, or none | `core/gate/Gate` | `check/` | built: `LinksGate`, reading the graph; planned: reachability, index, shape, budgets, symbols |
 | tree | the graph a run reads and what else the tree holds | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree` |
 | graph | the typed nodes, edges, scopes and source spans every gate and verb reads ([0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)) | `core/graph/Graph` | `core/graph/` | built: `Graph`, `GraphBuilder`; planned: scopes, resolution |
-| format | one specification format read into the graph: a profile, data, plus named hooks | planned in `core/profile/` | `adapter/markdown/`, `adapter/profile/`; planned: the built-in OpenSpec profile | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`; planned: the profile engine |
+| format | one specification format read into the graph: a profile, data, plus named hooks | `core/profile/Profile` | `adapter/markdown/`, `adapter/profile/`; planned: the built-in OpenSpec profile | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`, `ProfileLoader`; planned: the profile engine |
 | configuration | the values a user sets for a tree, read from its `hodos.yml` ([0012](docs/decisions/0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)) | `core/config/Configuration` | `adapter/config/` | built: `ConfigurationReader` |
 | layer adapter | facts from an artefact beyond specs: OpenAPI, SQL, entities, i18n | planned in `core/port/` | planned in `adapter/<layer>/` | planned |
 | index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)) | planned in `core/index/` | planned in `index/` | planned |
@@ -37,14 +37,14 @@ cli ──► check ──► core
 
 | module | holds | may see |
 |--------|-------|---------|
-| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), the neutral document tree (`tree/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
+| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), the neutral document tree (`tree/`), the profile (`profile/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
 | `check` | the gates | `core` |
 | `nav` | the navigation run and its scorer | `core` |
 | `adapter` | the filesystem, the configuration file, each format, each model vendor | `core`, its own libraries |
 | `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
-- A library belongs to one ring: commonmark, jsoup and Jackson to `adapter`, picocli to `cli`.
+- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J and json-schema-validator to `adapter`, picocli to `cli`.
 
 ## Where a new thing goes
 

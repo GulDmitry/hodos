@@ -7,3 +7,5 @@ BSD-3-Clause
 EPL-2.0
 MPL-2.0
 CC0-1.0
+# A licence name, not an SPDX id: RE2/J 1.9 names its licence so; its text is BSD-3-Clause.
+Go License

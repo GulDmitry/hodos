@@ -1,0 +1,34 @@
+profile: example-custom
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: registry, glob: "README.md", at: root }
+  - { id: manifest, glob: "*/manifest.yml", format: yaml }
+  - { id: part, glob: "*/*.md", header: '^<!--\s*(?P<role>part|index)(?:\s*\|\s*(?P<attrs>[^>]*))?-->' }
+  - { id: delta, glob: "*/deltas/*.md" }
+ignore:
+  - { glob: "**/archive/**" }
+  - { block: fenced }
+scopes:
+  corpus: {}
+  folder: { parent: corpus, from: directory }
+  delta: { parent: folder, from: file(delta), export: false }
+namespaces:
+  section: { declared-in: folder, reach: folder }
+  requirement: { declared-in: folder, reach: corpus, prefixes-from: { file: manifest, path: "$.prefixes[*]" } }
+  local: { declared-in: delta, reach: delta }
+nodes:
+  - { kind: capability, in: registry, select: table-row, id: { column: 1 }, fields: { summary: { column: 2 } } }
+  - { kind: section, in: part, select: heading, levels: [2, 3], pattern: '^(?P<id>\d+(?:\.\d+)?)\.?\s+(?P<title>.+)$', namespace: section }
+  - { kind: requirement, in: part, select: table-row, id: { column: [Id, 1], pattern: '^R\d+$' }, namespace: requirement }
+  - kind: decision
+    in: part
+    select: field-table
+    id: { heading-pattern: '^(?P<id>D\d+)\b' }
+    fields:
+      Supersedes: { edge: supersedes, targets: decision, attrs: { precedence: newer-wins } }
+      Applied in: { edge: governs, targets: [section, requirement] }
+  - { kind: test, in: delta, select: table-row, under-heading: Acceptance, id: { column: 1, pattern: '^T\d+$' }, namespace: local }
+mentions:
+  - { pattern: '(?:(?P<qualifier>[A-Z][a-z]+)\s+)?§(?P<id>\d+(?:\.\d+)?)', namespace: section, edge: mentions }
+  - { pattern: '\b(?P<prefix>R|UC|D)(?P<n>\d+)(?:[–-](?:R|UC|D)?(?P<to>\d+))?\b', namespace: by-prefix, edge: mentions, range: expand }

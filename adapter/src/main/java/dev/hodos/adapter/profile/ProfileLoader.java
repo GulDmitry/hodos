@@ -1,0 +1,106 @@
+package dev.hodos.adapter.profile;
+
+import dev.hodos.adapter.yaml.StrictYaml;
+import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.profile.FieldRule;
+import dev.hodos.core.profile.FileSelector;
+import dev.hodos.core.profile.MentionRule;
+import dev.hodos.core.profile.NodeRule;
+import dev.hodos.core.profile.Profile;
+import dev.hodos.core.profile.ProfileException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+
+public final class ProfileLoader {
+
+  private final StrictYaml yaml = new StrictYaml();
+  private final ProfileSchema schema = new ProfileSchema();
+  private final ProfileLint lint = new ProfileLint();
+
+  public Profile load(Path file) {
+    JsonNode tree = read(file);
+    refuse(schema.problems(tree), file);
+    refuse(lint.problems(tree), file);
+    return profile(tree, file.toString());
+  }
+
+  private JsonNode read(Path file) {
+    String text;
+    try {
+      text = Files.readString(file);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + file, e);
+    }
+    try {
+      return yaml.read(text);
+    } catch (JacksonException e) {
+      throw new ProfileException(file + ": " + e.getOriginalMessage(), e);
+    }
+  }
+
+  private static void refuse(List<String> problems, Path file) {
+    if (!problems.isEmpty()) {
+      throw new ProfileException(
+          problems.stream()
+              .map(problem -> file + ": " + problem)
+              .collect(Collectors.joining("\n")));
+    }
+  }
+
+  private static Profile profile(JsonNode tree, String source) {
+    return new Profile(
+        tree.path("profile").asString(),
+        tree.path("version").asInt(),
+        tree.path("files").valueStream().map(ProfileLoader::file).toList(),
+        List.copyOf(tree.path("namespaces").propertyNames()),
+        tree.path("nodes").valueStream().map(node -> node(node, source)).toList(),
+        tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList());
+  }
+
+  private static FileSelector file(JsonNode file) {
+    return new FileSelector(
+        file.path("id").asString(), file.path("glob").asString(), text(file.path("header")));
+  }
+
+  private static NodeRule node(JsonNode node, String source) {
+    return new NodeRule(
+        NodeKind.named(node.path("kind").asString(), source),
+        node.path("in").asString(),
+        node.path("select").asString(),
+        text(node.path("pattern")),
+        text(node.path("id").path("pattern")),
+        text(node.path("id").path("heading-pattern")),
+        text(node.path("namespace")),
+        node.path("fields").properties().stream()
+            .map(field -> field(field.getKey(), field.getValue(), source))
+            .toList());
+  }
+
+  private static FieldRule field(String name, JsonNode field, String source) {
+    JsonNode targets = field.path("targets");
+    List<JsonNode> each = targets.isString() ? List.of(targets) : List.copyOf(targets.values());
+    return new FieldRule(
+        name,
+        text(field.path("edge")).map(edge -> EdgeKind.named(edge, source)),
+        each.stream().map(target -> NodeKind.named(target.asString(), source)).toList());
+  }
+
+  private static MentionRule mention(JsonNode mention, String source) {
+    return new MentionRule(
+        mention.path("pattern").asString(),
+        mention.path("namespace").asString(),
+        EdgeKind.named(mention.path("edge").asString(), source));
+  }
+
+  private static Optional<String> text(JsonNode node) {
+    return node.isString() ? Optional.of(node.stringValue()) : Optional.empty();
+  }
+}

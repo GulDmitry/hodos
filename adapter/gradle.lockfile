@@ -3,6 +3,7 @@
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :adapter:dependencies --write-locks
 antlr:antlr:2.7.7=pitest
+com.ethlo.time:itu:1.17.0=compileClasspath,mainPmdAuxClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
 com.fasterxml.jackson.core:jackson-annotations:2.23=compileClasspath,mainPmdAuxClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
 com.github.ben-manes.caffeine:caffeine:3.3.1=annotationProcessor,testAnnotationProcessor
 com.github.kevinstern:software-and-algorithms:1.0=annotationProcessor,testAnnotationProcessor
@@ -23,6 +24,8 @@ com.google.guava:guava:33.7.2-jre=annotationProcessor,checkstyle,testAnnotationP
 com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava=annotationProcessor,checkstyle,testAnnotationProcessor
 com.google.j2objc:j2objc-annotations:3.1=annotationProcessor,checkstyle,testAnnotationProcessor
 com.google.protobuf:protobuf-java:4.36.2=annotationProcessor,testAnnotationProcessor
+com.google.re2j:re2j:1.9=compileClasspath,mainPmdAuxClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
+com.networknt:json-schema-validator:3.0.9=compileClasspath,mainPmdAuxClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
 com.puppycrawl.tools:checkstyle:14.4.0=checkstyle
 com.uber.nullaway:nullaway:0.14.3=annotationProcessor,testAnnotationProcessor
 commons-beanutils:commons-beanutils:1.11.0=checkstyle
@@ -92,6 +95,7 @@ org.pitest:pitest:1.30.2=pitest
 org.reflections:reflections:0.10.2=checkstyle
 org.safere:safere:1.1.0=annotationProcessor,testAnnotationProcessor
 org.slf4j:jul-to-slf4j:1.7.36=pmd
+org.slf4j:slf4j-api:2.0.20=compileClasspath,mainPmdAuxClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.slf4j:slf4j-simple:2.0.20=checkstyle
 org.snakeyaml:snakeyaml-engine:3.0.1=compileClasspath,mainPmdAuxClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.xmlresolver:xmlresolver:5.3.3=pmd

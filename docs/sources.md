@@ -129,6 +129,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | JSpecify | <https://github.com/jspecify/jspecify> | 1.0.1, `libs.versions.toml` | 2026-12-23 |
 | JUnit | <https://github.com/junit-team/junit-framework> | 6.1.3, `libs.versions.toml` | 2026-12-23 |
 | jqwik | <https://github.com/jqwik-team/jqwik> | 1.10.2, `libs.versions.toml` | 2026-12-23 |
+| json-schema-validator | <https://github.com/networknt/json-schema-validator> | 3.0.9, `libs.versions.toml` | 2026-12-23 |
 | jsoup | <https://github.com/jhy/jsoup> | 1.24.1, `libs.versions.toml` | 2026-12-23 |
 | NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
@@ -136,6 +137,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | PIT Gradle plugin | <https://github.com/szpak/gradle-pitest-plugin> | 1.19.0, `libs.versions.toml` | 2026-12-23 |
 | PIT JUnit 5 plugin | <https://github.com/pitest/pitest-junit5-plugin> | 1.2.3, `libs.versions.toml` | 2026-12-23 |
 | PMD | <https://github.com/pmd/pmd> | 7.29.0, `libs.versions.toml` | 2026-12-23 |
+| RE2/J | <https://github.com/google/re2j> | 1.9, `libs.versions.toml` | 2026-12-23 |
 | Spotless | <https://github.com/diffplug/spotless> | 8.11.0, `libs.versions.toml` | 2026-12-23 |
 | Renovate | <https://docs.renovatebot.com/> | hosted, unpinned; `renovate.json` | 2026-12-23 |
 | GitHub Actions | <https://docs.github.com/en/actions> | each action's commit and version: its `uses:` line in `.github/workflows/` | 2026-12-23 |

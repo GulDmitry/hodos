@@ -1,0 +1,114 @@
+package dev.hodos.adapter.profile;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
+
+import dev.hodos.adapter.yaml.StrictYaml;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ProfileLintTest {
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      textBlock =
+          """
+          {files: [{id: part, glob: '*.md', header: '(a)\\1'}]} | /files/0/header
+          {nodes: [{kind: section, in: part, select: heading, pattern: '(a)\\1'}]} | /nodes/0/pattern
+          {nodes: [{kind: requirement, in: part, select: table-row, id: {column: 1, pattern: '(a)\\1'}}]} | /nodes/0/id/pattern
+          {nodes: [{kind: decision, in: part, select: field-table, id: {heading-pattern: '(a)\\1'}}]} | /nodes/0/id/heading-pattern
+          """)
+  void aPatternOfEveryPlaceIsCompiled(String profile, String place) {
+    assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
+        .singleElement(STRING)
+        .contains("`(a)\\1`", place, "invalid escape sequence");
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{files: [{id: part, glob: '*.md',"
+            + " header: '^<!--(?P<role>part)\\|(?P<attrs>[^>]*)-->'}]}",
+        "{nodes: [{kind: section, in: part, select: heading,"
+            + " pattern: '^(?P<id>\\d+) (?P<title>.+)$'}]}",
+        "{mentions: [{pattern: '(?P<prefix>R|D)(?P<n>\\d+)', namespace: by-prefix,"
+            + " edge: mentions}]}",
+        "{namespaces: {requirement: {declared-in: folder, reach: corpus, prefixes-from: {file: m,"
+            + " path: p}}}, mentions: [{pattern: '(?P<prefix>R)(?P<n>\\d+)', namespace: by-prefix,"
+            + " edge: mentions}]}"
+      })
+  void aProfileWhosePatternsHoldOnlyGroupsTheirPlaceReadsLoads(String profile) {
+    assertThat(new ProfileLint().problems(new StrictYaml().read(profile))).isEmpty();
+  }
+
+  @Test
+  void aKeyHoldingSlashIsNamedByItsEscapedPointer() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read(
+                            "{nodes: [{kind: decision, in: part, select: field-table,"
+                                + " fields: {'In/Out': {edge: replaces}}}]}")))
+        .singleElement(STRING)
+        .contains("/nodes/0/fields/In~1Out/edge");
+  }
+
+  @Test
+  void aNodePatternGroupBeyondIdAndTitleFailsNamingIt() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read(
+                            "{nodes: [{kind: section, in: part, select: heading,"
+                                + " pattern: '^(?P<id>\\d+)\\s+(?P<rank>\\d)"
+                                + "\\s+(?P<title>.+)$'}]}")))
+        .singleElement(STRING)
+        .contains("`rank`", "/nodes/0/pattern")
+        .doesNotContain("`title`");
+  }
+
+  @Test
+  void aRuleNamingNamespaceNoneDeclaresFailsNamingIt() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read(
+                            "{namespaces: {requirement: {declared-in: folder, reach: corpus}},"
+                                + " nodes: [{kind: requirement, in: part, select: table-row,"
+                                + " namespace: requirment}, {kind: requirement, in: part,"
+                                + " select: table-row, namespace: requirement}]}")))
+        .singleElement(STRING)
+        .contains("`requirment`", "/nodes/0/namespace", "requirement");
+  }
+
+  @Test
+  void aDeclaredNamespaceNoRuleNamesFailsNamingIt() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read("{namespaces: {section: {declared-in: folder, reach: folder}}}")))
+        .singleElement(STRING)
+        .contains("`section`", "/namespaces/section");
+  }
+
+  @Test
+  void aMentionByPrefixWithoutPrefixGroupFailsNamingThePattern() {
+    assertThat(
+            new ProfileLint()
+                .problems(
+                    new StrictYaml()
+                        .read(
+                            "{mentions: [{pattern: '\\b(?P<id>R\\d+)\\b',"
+                                + " namespace: by-prefix, edge: mentions}]}")))
+        .singleElement(STRING)
+        .contains("`\\b(?P<id>R\\d+)\\b`", "`prefix`");
+  }
+}

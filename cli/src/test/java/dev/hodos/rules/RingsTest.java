@@ -42,6 +42,8 @@ class RingsTest {
             "dev.hodos.adapter..",
             "dev.hodos.core..",
             "org.commonmark..",
+            "com.google.re2j..",
+            "com.networknt..",
             "org.jsoup..",
             "tools.jackson..",
             "java..",

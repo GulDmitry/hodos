@@ -1,6 +1,7 @@
 package dev.hodos.adapter.config;
 
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.adapter.yaml.StrictYaml;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import java.io.IOException;
@@ -11,22 +12,15 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
-import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DatabindException;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 
 public final class ConfigurationReader {
 
   private static final String FILE = "hodos.yml";
 
-  private final YAMLMapper mapper =
-      YAMLMapper.builder()
-          .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-          .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
-          .build();
+  private final StrictYaml yaml = new StrictYaml();
   private final Profiles profiles;
 
   public ConfigurationReader(Profiles profiles) {
@@ -42,7 +36,7 @@ public final class ConfigurationReader {
 
   private Optional<Keys> parse(Path file) {
     try {
-      return bind(mapper.readTree(Files.readString(file)), file);
+      return bind(yaml.read(Files.readString(file)), file);
     } catch (UnrecognizedPropertyException e) {
       throw unknownKey(e, file);
     } catch (DatabindException e) {
@@ -64,7 +58,7 @@ public final class ConfigurationReader {
         .ifPresent(entry -> {
           throw new ConfigurationException(file + ": key `" + entry.getKey() + "` holds no value");
         });
-    return Optional.of(mapper.treeToValue(tree, Keys.class));
+    return Optional.of(yaml.bind(tree, Keys.class));
   }
 
   private static ConfigurationException unknownKey(UnrecognizedPropertyException e, Path file) {
