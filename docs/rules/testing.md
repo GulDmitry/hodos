@@ -10,12 +10,16 @@
 - A test is a straight line: arrange, act, assert. No branch, loop or computed expectation.
 - Three cases differing only in data are one parameterized test.
 - A test's data stays inline in the test.
+- A test asserts: PMD's `UnitTestShouldIncludeAssert`, kept on by `LintersTest`; a jqwik property asserts or returns
+  its law as a `boolean` (`TestMethodsTest`).
+- A test never sleeps, waits, times out or starts a thread, timer, executor or parallel stream (`TestTimingTest`).
 
 ## What a test may share
 
-- A fake of a port (`FakeSpecTree`), a `Test<Thing>Builder`, a file scanner (`CodeBase`): nothing else.
+- A fake of a port (`FakeSpecTree`), a `Test<Thing>Builder`, a file scanner (`CodeBase`): nothing else; a test class
+  holds only tests (`TestMethodsTest`).
 - A fake holds no branch beyond the port's own answer.
-- A test builds a class through the constructor production uses.
+- A test builds a class through the constructor production uses (`ConstructorsTest`).
 
 ## Where a test lives
 
@@ -27,7 +31,7 @@
 | a command | in `cli`, through `Hodos.commandLine()` over a `@TempDir`: the real rings, its output and exit code asserted |
 | a rule about the code | in `cli`, package `dev.hodos.rules`, over every source set of every module |
 
-- A unit test is `<MainClass>Test` in its class's package.
+- A unit test is `<MainClass>Test` in its class's package (`TestNamesTest`).
 - A property test (jqwik) is for a law over many inputs: a slug, a resolved path, a score.
 
 ## The gates around the tests

@@ -1,5 +1,6 @@
 package dev.hodos.rules;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import java.io.IOException;
@@ -18,8 +19,22 @@ final class CodeBase {
   private final Path root = Path.of(System.getProperty("hodos.root"));
 
   JavaClasses classes() {
-    return new ClassFileImporter()
-        .importPaths(classDirectories().stream().filter(Files::isDirectory).toList());
+    return importOf(classDirectories());
+  }
+
+  JavaClasses mainClasses() {
+    return importOf(classDirectories().stream().filter(CodeBase::isMain).toList());
+  }
+
+  JavaClasses testClasses() {
+    return importOf(classDirectories().stream().filter(directory -> !isMain(directory)).toList());
+  }
+
+  boolean isSharedByTests(JavaClass type) {
+    String outermost = type.getName().split("\\$", -1)[0];
+    String name = outermost.substring(outermost.lastIndexOf('.') + 1);
+    boolean scanner = "dev.hodos.rules".equals(type.getPackageName()) && !name.endsWith("Test");
+    return scanner || name.matches("Fake\\w+|Test\\w+Builder|package-info");
   }
 
   List<Path> classDirectories() {
@@ -48,6 +63,15 @@ final class CodeBase {
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + file, e);
     }
+  }
+
+  private static JavaClasses importOf(List<Path> directories) {
+    return new ClassFileImporter()
+        .importPaths(directories.stream().filter(Files::isDirectory).toList());
+  }
+
+  private static boolean isMain(Path classDirectory) {
+    return "main".equals(String.valueOf(classDirectory.getFileName()));
   }
 
   private boolean isSourceRoot(Path path) {

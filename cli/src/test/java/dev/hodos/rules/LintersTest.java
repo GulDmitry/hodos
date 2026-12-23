@@ -47,6 +47,14 @@ class LintersTest {
   }
 
   @Test
+  void theRuleRefusingTestWithoutAssertionIsOn() {
+    assertThat(codeBase.text("gradle/pmd/ruleset.xml"))
+        .contains("<rule ref=\"category/java/bestpractices.xml/UnitTestShouldIncludeAssert\">");
+    assertThat(codeBase.text("gradle/linters.tsv").lines())
+        .anyMatch(row -> row.startsWith("pmd\tUnitTestShouldIncludeAssert\ton\t"));
+  }
+
+  @Test
   void everyRowNamesToolRuleVerdictAndReason() {
     assertThat(codeBase.text("gradle/linters.tsv").lines().skip(1))
         .allMatch(row ->
