@@ -1,0 +1,22 @@
+package dev.hodos.rules;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class GateReachTest {
+
+  @Test
+  void everyVerificationTaskOfEveryProjectIsReachedFromGate() {
+    Set<String> reached = Set.of(System.getProperty("hodos.gate").split(";", -1));
+
+    assertThat(System.getProperty("hodos.verification").split(";", -1))
+        .filteredOn(task -> !reached.contains(task))
+        .as(
+            "left out on purpose: pitest mutates whole modules nightly (nightly.yml);"
+                + " spotlessApply rewrites the layout and checks nothing, spotlessCheck checks it;"
+                + " spotlessDiagnose prints what spotlessCheck refuses")
+        .allMatch(task -> task.matches(".*:(pitest|spotless(Java)?(Apply|Diagnose))"));
+  }
+}

@@ -34,4 +34,5 @@ tasks.register('cpdFindings') {
     }
 }
 
-tasks.named('gate') { dependsOn 'cpdCheck' }
+// The plugin hangs cpdCheck on the root's check.
+tasks.named('gate') { dependsOn 'check' }

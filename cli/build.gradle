@@ -14,6 +14,7 @@ dependencies {
     // when no provider is on the class path.
     runtimeOnly libs.slf4j.nop
     testImplementation libs.archunit
+    testImplementation libs.snakeyaml.engine
 }
 
 application {
@@ -59,17 +60,49 @@ afterEvaluate {
             "${module.name}/src/${set.name}/java=${checks.join(',')}".toString()
         }
     }
+    def verification = rootProject.allprojects.collectMany { module ->
+        module.tasks.matching { it.group == 'verification' || it instanceof VerificationTask }.collect { it.path }
+    }.sort()
+    // Declared edges only: inferring a task's dependencies from its inputs resolves them, refused at configuration time.
+    def declared
+    declared = { Task owner, Object item ->
+        if (item instanceof Task) return [item]
+        if (item instanceof CharSequence) return [owner.project.tasks.findByPath(item.toString())].findAll()
+        if (item instanceof Provider) return declared(owner, item.get())
+        if (item instanceof Closure) return declared(owner, item.call(owner))
+        if (item instanceof java.util.concurrent.Callable) return declared(owner, item.call())
+        if (item instanceof TaskDependency) return item.getDependencies(owner) as List
+        if (item instanceof Buildable) return item.buildDependencies.getDependencies(owner) as List
+        if (item instanceof Iterable || item instanceof Object[]) return item.collectMany { declared(owner, it) }
+        throw new GradleException("A dependency of ${owner.path} is of a kind the gate reach does not read: ${item.getClass()}")
+    }
+    def reached = [] as Set
+    def toWalk = [rootProject.tasks.named('gate').get()]
+    while (toWalk) {
+        def task = toWalk.pop()
+        if (reached.add(task.path)) {
+            toWalk.addAll(declared(task, task.dependsOn))
+            toWalk.addAll(declared(task, task.finalizedBy))
+        }
+    }
     tasks.named('test') {
         dependsOn modules.collectMany { module -> module.sourceSets.collect { "${module.path}:${it.classesTaskName}" } }
         def classDirs = files(modules.collectMany { module -> module.sourceSets.collect { it.output.classesDirs } })
         inputs.files(classDirs).withPropertyName('everyClass').withPathSensitivity(PathSensitivity.RELATIVE)
         inputs.property('checked', checked)
+        inputs.property('verification', verification)
+        inputs.property('gate', reached.sort())
         inputs.files(fileTree(rootDir) {
             include 'gradle/**'
             include 'build-logic/*.txt'
+            include '.github/workflows/*.yml'
+            include '.github/workflows/*.yaml'
+            include '*/src/test/resources/**'
             include '*/src/**/*.java'
         }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty 'hodos.checked', checked.join(';')
+        systemProperty 'hodos.verification', verification.join(';')
+        systemProperty 'hodos.gate', reached.sort().join(';')
         systemProperty 'hodos.root', '..'
         systemProperty 'hodos.classes', modules.collectMany { module ->
             module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }
