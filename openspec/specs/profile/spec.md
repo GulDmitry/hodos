@@ -31,8 +31,9 @@ and the file.
 
 ### Requirement: A profile is validated when it loads
 Loading SHALL fail (`ProfileLoader`), naming what it refused and the file, on a key outside the schema `hodos-profile/1`, a
-kind outside the graph's kinds, a named group the pattern's place does not read, a namespace a rule names and none declares,
-and a declared namespace no rule names.
+kind outside the graph's kinds, a named group the pattern's place does not read, a mention pattern without its id group
+(`prefix` and `n` for `by-prefix`), a file id a rule names and no selector declares, a namespace a rule names and none
+declares, and a declared namespace no rule names.
 #### Scenario: An unknown key
 - **WHEN** a node rule holds the key `when`
 - **THEN** loading fails naming `when` and the rule
@@ -42,6 +43,12 @@ and a declared namespace no rule names.
 #### Scenario: A group no rule reads
 - **WHEN** a mention pattern holds the named group `owner`
 - **THEN** loading fails naming `owner`
+#### Scenario: A mention without its id
+- **WHEN** a mention pattern holds no group `id`
+- **THEN** loading fails naming the pattern and `id`
+#### Scenario: A file id nothing declares
+- **WHEN** a node rule holds `in: parts` and the profile declares only the file id `part`
+- **THEN** loading fails naming `parts`
 #### Scenario: A namespace nothing declares
 - **WHEN** a node rule holds `namespace: requirment` and the profile declares only `requirement`
 - **THEN** loading fails naming `requirment`
@@ -53,24 +60,42 @@ Every pattern of a profile SHALL be compiled by RE2/J (`ProfileLoader`); one it 
 - **THEN** loading fails naming the pattern and what RE2/J refused
 
 ### Requirement: File selectors give each file its role
-A file SHALL get the role of the first selector whose glob and header pattern match it; a file matching none SHALL give no node.
+A file SHALL get the role of the first selector whose glob and header pattern match it (`FileSelectors`); a file matching
+none SHALL give no node. A glob SHALL match the path from the root of the tree, `/` between its parts; a leading `**/` SHALL also match at the root.
 A path or block an ignore rule matches SHALL give no node and no mention.
 #### Scenario: A glob and a header
 - **WHEN** a selector `part` has the glob `*/*.md` and a header pattern, and `billing/02-orders.md` starts with a matching comment
 - **THEN** the file has the role `part` and the header's named groups as attributes
+#### Scenario: A glob and another header
+- **WHEN** `billing/02-orders.md` matches the glob of `part` and its header does not match the header pattern
+- **THEN** the file does not get the role `part`
 #### Scenario: An ignored folder
 - **WHEN** an ignore rule holds `**/archive/**` and `billing/archive/old.md` declares `R3`
 - **THEN** no node is built for it
 
 ### Requirement: Node rules turn structure into nodes
 A node rule SHALL select headings, table rows, field tables, front matter, list items or fenced blocks of one file role and give each
-match one node of its declared kind, its id from the named column, pattern or heading, its fields from the named cells.
+match one node of its declared kind, its id from the named column, pattern or heading, its fields from the named cells (`NodeRules`).
+A column SHALL be named by its header text or its position from 1; of a list, the first the table has SHALL be read.
+A pattern's group `title` SHALL be the node's title; without a group `id` the id SHALL be the title's slug.
 #### Scenario: A requirement row
 - **WHEN** a rule selects table rows whose `Id` column matches `^R\d+$` and a row holds `R12`
 - **THEN** one requirement node `R12` is built with that row's span and fields
 #### Scenario: A row that is no requirement
 - **WHEN** a row's `Id` column holds `n/a`
 - **THEN** no node is built for it
+#### Scenario: A column named by its header
+- **WHEN** a rule names the column `Id` and the table has it third
+- **THEN** the id is read from the third cell
+#### Scenario: A numbered heading
+- **WHEN** a heading `## 2. Orders` matches a rule's pattern with groups `id` and `title`
+- **THEN** the node `2` carries the title `Orders` and spans its section
+
+### Requirement: A rule holds only the keys its select reads
+A node rule key or `id` key its select does not read SHALL fail loading, naming the key and the select (`SelectKeys`).
+#### Scenario: A key the select does not read
+- **WHEN** a `table-row` rule holds `pattern`
+- **THEN** loading fails naming `pattern` and `table-row`
 
 ### Requirement: Scopes and namespaces say where an id lives and how far it reaches
 A profile SHALL declare its scopes (corpus, folder, file, section, each with one parent, private when it does not export) and, per

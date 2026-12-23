@@ -1,0 +1,43 @@
+package dev.hodos.adapter.profile;
+
+import dev.hodos.core.tree.Block;
+import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.Heading;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+
+record Placed(Block block, List<Heading> above) {
+
+  Placed {
+    above = List.copyOf(above);
+  }
+
+  static List<Placed> of(DocumentTree tree) {
+    Deque<Heading> open = new ArrayDeque<>();
+    List<Placed> placed = new ArrayList<>();
+    for (Block block : tree.blocks()) {
+      if (block instanceof Heading heading) {
+        while (!open.isEmpty() && open.peekLast().level() >= heading.level()) {
+          open.removeLast();
+        }
+        placed.add(new Placed(block, new ArrayList<>(open)));
+        open.addLast(heading);
+      } else {
+        placed.add(new Placed(block, new ArrayList<>(open)));
+      }
+    }
+    return placed;
+  }
+
+  boolean under(Optional<String> heading) {
+    return heading.isEmpty()
+        || above.stream().anyMatch(each -> Plain.text(each.inlines()).equals(heading.get()));
+  }
+
+  Optional<Heading> nearest() {
+    return above.isEmpty() ? Optional.empty() : Optional.of(above.getLast());
+  }
+}

@@ -7,6 +7,7 @@ import dev.hodos.core.tree.Cell;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.FencedBlock;
+import dev.hodos.core.tree.FrontMatter;
 import dev.hodos.core.tree.Header;
 import dev.hodos.core.tree.Heading;
 import dev.hodos.core.tree.Link;
@@ -16,12 +17,36 @@ import dev.hodos.core.tree.Row;
 import dev.hodos.core.tree.Table;
 import dev.hodos.core.tree.Text;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class DocumentTreeBuilderTest {
 
   private final DocumentTreeBuilder builder = new DocumentTreeBuilder();
+
+  @Test
+  void frontMatterIsOneBlockHoldingEachKeyWithItsValuesAndLines() {
+    DocumentTree tree =
+        builder.read(
+            "decisions/d4.md",
+            """
+            ---
+            id: D4
+            tags:
+              - billing
+              - orders
+            ---
+            # Refunds
+            """);
+
+    assertThat(tree.blocks().getFirst())
+        .isEqualTo(
+            new FrontMatter(
+                new TreeMap<>(Map.of("id", List.of("D4"), "tags", List.of("billing", "orders"))),
+                new Span("decisions/d4.md", 1, 6)));
+  }
 
   @Test
   void aCommentHeaderNumberedHeadingsAndTableRowsEachHoldTheirLines() {

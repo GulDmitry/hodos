@@ -3,12 +3,16 @@ package dev.hodos.adapter.profile;
 import dev.hodos.adapter.yaml.StrictYaml;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.profile.Column;
 import dev.hodos.core.profile.FieldRule;
 import dev.hodos.core.profile.FileSelector;
+import dev.hodos.core.profile.IdRule;
+import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
 import dev.hodos.core.profile.ProfileException;
+import dev.hodos.core.profile.Selection;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -60,6 +64,10 @@ public final class ProfileLoader {
         tree.path("profile").asString(),
         tree.path("version").asInt(),
         tree.path("files").valueStream().map(ProfileLoader::file).toList(),
+        tree.path("ignore")
+            .valueStream()
+            .map(ignore -> new IgnoreRule(text(ignore.path("glob")), text(ignore.path("block"))))
+            .toList(),
         List.copyOf(tree.path("namespaces").propertyNames()),
         tree.path("nodes").valueStream().map(node -> node(node, source)).toList(),
         tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList());
@@ -74,10 +82,15 @@ public final class ProfileLoader {
     return new NodeRule(
         NodeKind.named(node.path("kind").asString(), source),
         node.path("in").asString(),
-        node.path("select").asString(),
+        new Selection(
+            node.path("select").asString(),
+            node.path("levels").valueStream().map(JsonNode::asInt).toList(),
+            text(node.path("under-heading"))),
         text(node.path("pattern")),
-        text(node.path("id").path("pattern")),
-        text(node.path("id").path("heading-pattern")),
+        new IdRule(
+            columns(node.path("id").path("column")),
+            text(node.path("id").path("pattern")),
+            text(node.path("id").path("heading-pattern"))),
         text(node.path("namespace")),
         node.path("fields").properties().stream()
             .map(field -> field(field.getKey(), field.getValue(), source))
@@ -89,6 +102,7 @@ public final class ProfileLoader {
     List<JsonNode> each = targets.isString() ? List.of(targets) : List.copyOf(targets.values());
     return new FieldRule(
         name,
+        columns(field.path("column")),
         text(field.path("edge")).map(edge -> EdgeKind.named(edge, source)),
         each.stream().map(target -> NodeKind.named(target.asString(), source)).toList());
   }
@@ -98,6 +112,17 @@ public final class ProfileLoader {
         mention.path("pattern").asString(),
         mention.path("namespace").asString(),
         EdgeKind.named(mention.path("edge").asString(), source));
+  }
+
+  private static List<Column> columns(JsonNode column) {
+    List<JsonNode> each = column.isArray() ? List.copyOf(column.values()) : List.of(column);
+    return each.stream()
+        .filter(name -> !name.isMissingNode())
+        .map(name ->
+            name.isInt()
+                ? (Column) new Column.Position(name.asInt())
+                : new Column.Header(name.asString()))
+        .toList();
   }
 
   private static Optional<String> text(JsonNode node) {

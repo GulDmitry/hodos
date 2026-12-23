@@ -19,6 +19,8 @@ class ConstructorsTest {
     Set<String> awaitingCaller =
         Set.of(
             "dev.hodos.adapter.markdown.DocumentTreeBuilder.<init>()",
+            "dev.hodos.adapter.profile.FileSelectors.<init>(dev.hodos.core.profile.Profile)",
+            "dev.hodos.adapter.profile.NodeRules.<init>(dev.hodos.core.profile.Profile)",
             "dev.hodos.adapter.profile.ProfileLoader.<init>()");
     DescribedPredicate<JavaConstructor> pickedByPicocli =
         DescribedPredicate.describe(

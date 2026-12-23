@@ -5,12 +5,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.profile.Column;
 import dev.hodos.core.profile.FieldRule;
 import dev.hodos.core.profile.FileSelector;
+import dev.hodos.core.profile.IdRule;
+import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
 import dev.hodos.core.profile.ProfileException;
+import dev.hodos.core.profile.Selection;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
@@ -84,12 +88,15 @@ class ProfileLoaderTest {
         schema: hodos-profile/1
         files:
           - { id: part, glob: "*/*.md", header: '^<!--\\s*(?P<role>part)\\s*-->' }
+        ignore:
+          - { glob: "**/archive/**" }
         namespaces:
           decision: { declared-in: folder, reach: corpus }
         nodes:
           - kind: decision
             in: part
             select: field-table
+            under-heading: Decisions
             id: { heading-pattern: '^(?P<id>D\\d+)\\b' }
             namespace: decision
             fields:
@@ -107,22 +114,27 @@ class ProfileLoaderTest {
                 List.of(
                     new FileSelector(
                         "part", "*/*.md", Optional.of("^<!--\\s*(?P<role>part)\\s*-->"))),
+                List.of(new IgnoreRule(Optional.of("**/archive/**"), Optional.empty())),
                 List.of("decision"),
                 List.of(
                     new NodeRule(
                         NodeKind.DECISION,
                         "part",
-                        "field-table",
+                        new Selection("field-table", List.of(), Optional.of("Decisions")),
                         Optional.empty(),
-                        Optional.empty(),
-                        Optional.of("^(?P<id>D\\d+)\\b"),
+                        new IdRule(List.of(), Optional.empty(), Optional.of("^(?P<id>D\\d+)\\b")),
                         Optional.of("decision"),
                         List.of(
                             new FieldRule(
                                 "Supersedes",
+                                List.of(),
                                 Optional.of(EdgeKind.SUPERSEDES),
                                 List.of(NodeKind.DECISION)),
-                            new FieldRule("Owner", Optional.empty(), List.of())))),
+                            new FieldRule(
+                                "Owner",
+                                List.of(new Column.Position(2)),
+                                Optional.empty(),
+                                List.of())))),
                 List.of(new MentionRule("\\b(?P<id>D\\d+)\\b", "decision", EdgeKind.MENTIONS))));
   }
 
@@ -139,6 +151,21 @@ class ProfileLoaderTest {
         .hasMessageContaining(file.toString())
         .hasMessageContaining("/nodes/0")
         .hasMessageContaining("when");
+  }
+
+  @Test
+  void aKeyTheSelectDoesNotReadFailsLoadingNamingTheKeyAndTheSelect() throws IOException {
+    Path file = root.resolve("profile.yml");
+    Files.writeString(
+        file,
+        "{profile: acme, version: 1, schema: hodos-profile/1, files: [{id: part, glob: '*.md'}],"
+            + " nodes: [{kind: requirement, in: part, select: table-row, pattern: '^R'}]}");
+
+    assertThatThrownBy(() -> new ProfileLoader().load(file))
+        .isInstanceOf(ProfileException.class)
+        .hasMessageContaining(file.toString())
+        .hasMessageContaining("/nodes/0/pattern")
+        .hasMessageContaining("`table-row`");
   }
 
   @Test

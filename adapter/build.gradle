@@ -7,6 +7,7 @@ dependencies {
     api project(':core')
     implementation libs.commonmark
     implementation libs.commonmark.ext.gfm.tables
+    implementation libs.commonmark.ext.yaml.front.matter
     implementation libs.jsoup
     implementation libs.jackson.dataformat.yaml
     implementation libs.json.schema.validator

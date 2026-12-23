@@ -18,9 +18,9 @@ class ProfileLintTest {
       textBlock =
           """
           {files: [{id: part, glob: '*.md', header: '(a)\\1'}]} | /files/0/header
-          {nodes: [{kind: section, in: part, select: heading, pattern: '(a)\\1'}]} | /nodes/0/pattern
-          {nodes: [{kind: requirement, in: part, select: table-row, id: {column: 1, pattern: '(a)\\1'}}]} | /nodes/0/id/pattern
-          {nodes: [{kind: decision, in: part, select: field-table, id: {heading-pattern: '(a)\\1'}}]} | /nodes/0/id/heading-pattern
+          {files: [{id: part, glob: '*.md'}], nodes: [{kind: section, in: part, select: heading, pattern: '(a)\\1'}]} | /nodes/0/pattern
+          {files: [{id: part, glob: '*.md'}], nodes: [{kind: requirement, in: part, select: table-row, id: {column: 1, pattern: '(a)\\1'}}]} | /nodes/0/id/pattern
+          {files: [{id: part, glob: '*.md'}], nodes: [{kind: decision, in: part, select: field-table, id: {heading-pattern: '(a)\\1'}}]} | /nodes/0/id/heading-pattern
           """)
   void aPatternOfEveryPlaceIsCompiled(String profile, String place) {
     assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
@@ -33,7 +33,8 @@ class ProfileLintTest {
       strings = {
         "{files: [{id: part, glob: '*.md',"
             + " header: '^<!--(?P<role>part)\\|(?P<attrs>[^>]*)-->'}]}",
-        "{nodes: [{kind: section, in: part, select: heading,"
+        "{files: [{id: part, glob: '*.md'}],"
+            + " nodes: [{kind: section, in: part, select: heading,"
             + " pattern: '^(?P<id>\\d+) (?P<title>.+)$'}]}",
         "{mentions: [{pattern: '(?P<prefix>R|D)(?P<n>\\d+)', namespace: by-prefix,"
             + " edge: mentions}]}",
@@ -52,7 +53,8 @@ class ProfileLintTest {
                 .problems(
                     new StrictYaml()
                         .read(
-                            "{nodes: [{kind: decision, in: part, select: field-table,"
+                            "{files: [{id: part, glob: '*.md'}],"
+                                + " nodes: [{kind: decision, in: part, select: field-table,"
                                 + " fields: {'In/Out': {edge: replaces}}}]}")))
         .singleElement(STRING)
         .contains("/nodes/0/fields/In~1Out/edge");
@@ -65,7 +67,8 @@ class ProfileLintTest {
                 .problems(
                     new StrictYaml()
                         .read(
-                            "{nodes: [{kind: section, in: part, select: heading,"
+                            "{files: [{id: part, glob: '*.md'}],"
+                                + " nodes: [{kind: section, in: part, select: heading,"
                                 + " pattern: '^(?P<id>\\d+)\\s+(?P<rank>\\d)"
                                 + "\\s+(?P<title>.+)$'}]}")))
         .singleElement(STRING)
@@ -80,7 +83,8 @@ class ProfileLintTest {
                 .problems(
                     new StrictYaml()
                         .read(
-                            "{nodes: [{kind: requirement, in: part, select: table-row,"
+                            "{files: [{id: part, glob: '*.md'}],"
+                                + " nodes: [{kind: requirement, in: part, select: table-row,"
                                 + " id: {column: 1, pattern: '(?P<n>R\\d+)'}}]}")))
         .singleElement(STRING)
         .endsWith(
@@ -104,19 +108,19 @@ class ProfileLintTest {
         .contains("`decision`", "/namespaces/decision");
   }
 
-  @Test
-  void aRuleNamingNamespaceNoneDeclaresFailsNamingIt() {
-    assertThat(
-            new ProfileLint()
-                .problems(
-                    new StrictYaml()
-                        .read(
-                            "{namespaces: {requirement: {declared-in: folder, reach: corpus}},"
-                                + " nodes: [{kind: requirement, in: part, select: table-row,"
-                                + " namespace: requirment}, {kind: requirement, in: part,"
-                                + " select: table-row, namespace: requirement}]}")))
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      textBlock =
+          """
+          "{files: [{id: part, glob: '*.md'}], namespaces: {requirement: {declared-in: folder, reach: corpus}}, nodes: [{kind: requirement, in: part, select: table-row, namespace: requirment}, {kind: requirement, in: part, select: table-row, namespace: requirement}]}" | /nodes/0/namespace
+          "{namespaces: {requirement: {declared-in: folder, reach: corpus}}, nodes: [{kind: requirement, in: part, select: table-row, namespace: requirement}], files: [{id: part, glob: '*.md'}], mentions: [{pattern: '(?P<id>R\\d+)', namespace: requirment, edge: mentions}]}" | /mentions/0/namespace
+          """)
+  void aRuleNamingNamespaceNoneDeclaresFailsNamingIt(String profile, String place) {
+    assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
         .singleElement(STRING)
-        .contains("`requirment`", "/nodes/0/namespace", "requirement");
+        .contains("`requirment`", place, "requirement");
   }
 
   @Test
@@ -130,16 +134,35 @@ class ProfileLintTest {
         .contains("`section`", "/namespaces/section");
   }
 
-  @Test
-  void aMentionByPrefixWithoutPrefixGroupFailsNamingThePattern() {
-    assertThat(
-            new ProfileLint()
-                .problems(
-                    new StrictYaml()
-                        .read(
-                            "{mentions: [{pattern: '\\b(?P<id>R\\d+)\\b',"
-                                + " namespace: by-prefix, edge: mentions}]}")))
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      textBlock =
+          """
+          {namespaces: {requirement: {declared-in: folder, reach: corpus}}, mentions: [{pattern: '\\bR\\d+\\b', namespace: requirement, edge: mentions}]} | `\\bR\\d+\\b` | `id`
+          {mentions: [{pattern: '(?P<prefix>R)\\d+', namespace: by-prefix, edge: mentions}]} | `(?P<prefix>R)\\d+` | `n`
+          """)
+  void mentionPatternWithoutIdGroupFailsLoadingNamingThePattern(
+      String profile, String pattern, String group) {
+    assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
         .singleElement(STRING)
-        .contains("`\\b(?P<id>R\\d+)\\b`", "`prefix`");
+        .contains(pattern, group, "/mentions/0/pattern");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      textBlock =
+          """
+          {files: [{id: part, glob: '*.md'}], nodes: [{kind: section, in: parts, select: heading}]} | `parts` | /nodes/0/in
+          {files: [{id: delta, glob: '*.md'}], scopes: {delta: {from: file(deltas)}}} | `deltas` | /scopes/delta/from
+          """)
+  void nodeRuleNamingUndeclaredFileIdFailsLoadingNamingIt(
+      String profile, String file, String place) {
+    assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
+        .singleElement(STRING)
+        .contains(file, place);
   }
 }

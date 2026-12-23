@@ -67,7 +67,9 @@ tables, ids local to a delta file: [`profile.yml`](../../adapter/src/test/resour
 loaded by `ProfileLoaderTest` (2026-12-23). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
 
 Libraries: commonmark-java 0.32.0, the catalog's (BSD-2, source spans, GFM tables; V; a first-line comment is an
-`HtmlBlock` before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9
+`HtmlBlock` before the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23;
+its YAML front-matter extension of the same version gives each key with its list of values and the block its lines:
+V, `DocumentTreeBuilderTest`, 2026-12-23), networknt json-schema-validator 3.0.9
 (Apache-2.0, 2020-12, Jackson 3; V; runs on Jackson 3.3.1, its message names neither the location nor the value: V,
 `ProfileSchemaTest`, 2026-12-23), RE2/J 1.9 (linear time; `Go License` in its POM, BSD-3-Clause text; both `(?P<name>…)`
 and `(?<name>…)` name a group, a backreference is `invalid escape sequence`, a lookahead `invalid or unsupported Perl

@@ -5,6 +5,7 @@ import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Header;
 import java.util.List;
 import java.util.Optional;
+import org.commonmark.ext.front.matter.YamlFrontMatterExtension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.HtmlBlock;
 import org.commonmark.node.Node;
@@ -15,7 +16,7 @@ public final class DocumentTreeBuilder {
 
   private final Parser parser =
       Parser.builder()
-          .extensions(List.of(TablesExtension.create()))
+          .extensions(List.of(TablesExtension.create(), YamlFrontMatterExtension.create()))
           .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES)
           .build();
 

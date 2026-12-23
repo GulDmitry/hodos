@@ -119,7 +119,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | ArchUnit | <https://github.com/TNG/ArchUnit> | 1.5.1, `libs.versions.toml` | 2026-12-23 |
 | AssertJ | <https://github.com/assertj/assertj> | 3.27.7, `libs.versions.toml` | 2026-12-23 |
 | Checkstyle | <https://github.com/checkstyle/checkstyle> | 14.4.0, `libs.versions.toml` | 2026-12-23 |
-| commonmark-java | <https://github.com/commonmark/commonmark-java> | 0.32.0, `libs.versions.toml`; 0.33.0 is out | 2026-12-23 |
+| commonmark-java | <https://github.com/commonmark/commonmark-java> | 0.32.0 with its tables and YAML front-matter extensions, `libs.versions.toml`; 0.33.0 is out | 2026-12-23 |
 | CycloneDX Gradle plugin | <https://github.com/CycloneDX/cyclonedx-gradle-plugin> | 3.6.1, `libs.versions.toml` | 2026-12-23 |
 | Error Prone | <https://github.com/google/error-prone> | 2.52.0, `libs.versions.toml` | 2026-12-23 |
 | Error Prone Gradle plugin | <https://github.com/tbroyer/gradle-errorprone-plugin> | 5.2.0, `libs.versions.toml` | 2026-12-23 |

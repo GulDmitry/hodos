@@ -62,6 +62,7 @@ org.checkerframework:checker-qual:4.3.1=annotationProcessor,testAnnotationProces
 org.checkerframework:dataflow-nullaway:4.3.1=annotationProcessor,testAnnotationProcessor
 org.commonmark:commonmark-ext-gfm-tables:0.29.0=annotationProcessor,testAnnotationProcessor
 org.commonmark:commonmark-ext-gfm-tables:0.32.0=mainPmdAuxClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
+org.commonmark:commonmark-ext-yaml-front-matter:0.32.0=mainPmdAuxClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.commonmark:commonmark:0.29.0=annotationProcessor,testAnnotationProcessor
 org.commonmark:commonmark:0.32.0=mainPmdAuxClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.eclipse.jgit:org.eclipse.jgit:8.0.0.202612020050-r=mainPmdAuxClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath

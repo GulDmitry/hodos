@@ -7,10 +7,9 @@ import java.util.Optional;
 public record NodeRule(
     NodeKind kind,
     String in,
-    String select,
+    Selection select,
     Optional<String> pattern,
-    Optional<String> idPattern,
-    Optional<String> headingPattern,
+    IdRule id,
     Optional<String> namespace,
     List<FieldRule> fields) {
 

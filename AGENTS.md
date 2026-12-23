@@ -88,7 +88,8 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 - Work lands on `release`; `main` moves by a green pull request.
 - **Never `git add -A`**: stage explicit paths.
 - **No git hook in the repository, ever.**
-- **One feature, one commit**; its fixes fold into it.
+- **One feature, one commit**; its fixes fold into it. In a group task a feature is a plan stream, never a part: about ten
+  commits a task, not one per part.
 
 ## Writing
 

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T15:34:00Z'
+updated_date: '2026-12-23T16:24:00Z'
 labels:
   - loop
 dependencies: []
@@ -41,3 +42,9 @@ Order: the change lands in jagt while no jagt-loop runs, since installLoop repla
 - [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
 - [ ] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Marker: hodos's loop scripts carry the header line `# hodos harness`, never `# harness` (jagt's harness gate claims every script whose line is exactly `# harness`). Installed copies in the home bin already carry it; they have no source in this tree yet. When this task brings the loop script into the tree, a gate test checks the marker on every script it installs.
+<!-- SECTION:NOTES:END -->
