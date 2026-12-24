@@ -21,4 +21,13 @@ class GateReachTest {
         .allMatch(
             task -> task.matches(".*:(pitest|mentionBudget|spotless(Java)?(Apply|Diagnose))"));
   }
+
+  @Test
+  void gateReachesNoTaskThatCallsModel() {
+    Set<String> reached = Set.of(System.getProperty("hodos.gate").split(";", -1));
+
+    assertThat(System.getProperty("hodos.modelled").split(";", -1))
+        .contains(":cli:stand")
+        .noneMatch(reached::contains);
+  }
 }

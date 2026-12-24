@@ -2,8 +2,8 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.model.ModelDrivers;
-import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.port.Model;
@@ -22,13 +22,13 @@ final class NavModels {
     this.spec = spec;
   }
 
-  Model model(Arm arm, Configuration configuration, List<Case> cases) {
+  Model model(Arm arm, Navigation nav, List<Case> cases) {
     if (arm == Arm.ORACLE) {
       return new Oracle(cases);
     }
     Optional<Model> configured;
     try {
-      configured = new ModelDrivers(System.getenv(), new JdkHttp()).model(configuration.nav());
+      configured = new ModelDrivers(System.getenv(), new JdkHttp()).model(nav);
     } catch (ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }

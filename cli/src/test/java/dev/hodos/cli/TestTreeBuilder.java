@@ -26,9 +26,33 @@ final class TestTreeBuilder {
     return root;
   }
 
+  Path standWithout(String fixture, String file) {
+    try {
+      Path tree = stand(fixture);
+      Path gone = tree.resolve(file);
+      Files.delete(gone);
+      for (Path folder = Objects.requireNonNull(gone.getParent());
+          !folder.equals(tree) && empty(folder);
+          folder = Objects.requireNonNull(folder.getParent())) {
+        Files.delete(folder);
+      }
+      return tree;
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot copy " + fixture, e);
+    } catch (URISyntaxException e) {
+      throw new IllegalArgumentException(fixture, e);
+    }
+  }
+
   Path own(String folder) throws IOException {
     copy(Path.of(System.getProperty("hodos.root")).resolve(folder), root.resolve(folder));
     return root;
+  }
+
+  private static boolean empty(Path folder) throws IOException {
+    try (Stream<Path> entries = Files.list(folder)) {
+      return entries.findAny().isEmpty();
+    }
   }
 
   private static void copy(Path source, Path target) throws IOException {

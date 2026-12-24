@@ -148,17 +148,17 @@ A case of a corpus the bench does not hold SHALL run on the first tree as a cont
 - **THEN** it is scored as a control
 
 ### Requirement: A bench's configuration is checked before it runs
-The key `nav.arms` SHALL default to the oracle arm alone; an empty or repeated arm list, or a price or ceiling under `nav`
+The key `nav.arms` SHALL default to the oracle arm alone. An empty or repeated arm list, or a price or ceiling under `nav`
 not above 0, SHALL fail naming its key (`NavKeys`).
 #### Scenario: An arm named twice
 - **WHEN** the key `nav.arms` names `flat` twice
 - **THEN** reading the configuration fails naming the key `nav.arms`
 
 ### Requirement: A lint is judged by an ablation
-`hodos nav ablate` SHALL inject one defect class into each clean corpus, bench both and report each arm's paired change
-with its clustered error, tokens and cost (`Ablation`). The threshold, naming its metric, SHALL be written before the
-run in `stand/thresholds/<class>.yml` (`ThresholdFile`), its change below 0. The hybrid arm
-SHALL be refused: its vectors come from the clean tree alone.
+`hodos nav ablate` SHALL bench each clean corpus against itself with one defect class injected (`Ablation`). It SHALL
+report each arm's paired change with its clustered error, tokens and cost. The threshold, naming its metric, SHALL be
+written before the run in `stand/thresholds/<class>.yml` (`ThresholdFile`), its change below 0. The hybrid arm SHALL be
+refused: its vectors come from the clean tree alone.
 #### Scenario: Injected duplicate titles
 - **WHEN** duplicate titles are injected into a tenth of the requirements
 - **THEN** the report holds the paired change of precision against the clean corpus and the threshold named beforehand
@@ -230,3 +230,14 @@ can rewrite its text (`Mutator`), and every corpus SHALL be injected before the 
 #### Scenario: Nothing to inject
 - **WHEN** a corpus holds nothing of the defect class
 - **THEN** `hodos nav ablate` exits 2 naming the class and the corpus, and no model is called
+
+### Requirement: A bench runs the cases and models it is given
+`hodos nav bench --cases` SHALL run only the cases of those ids. Each `--model` folder SHALL run the bench once, the `model`
+and `nav.price` of its `hodos.yml` in place of the first tree's, its transcripts and log under the folder's name
+(`NavBenchCommand`).
+#### Scenario: Chosen cases
+- **WHEN** `hodos nav bench` is given `--cases` naming one of two cases, or an id no case has
+- **THEN** the log holds the runs of that case alone, or the bench exits 2 naming the id
+#### Scenario: Two models
+- **WHEN** `hodos nav bench` is given two `--model` folders
+- **THEN** each folder's model runs every case, its transcripts and log apart under the folder's name

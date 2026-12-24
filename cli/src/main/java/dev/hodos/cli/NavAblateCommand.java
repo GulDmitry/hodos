@@ -101,7 +101,7 @@ final class NavAblateCommand implements Callable<Integer> {
       List<Indexing.Indexed> trees =
           roots.stream().map(root -> new Indexing(spec).index(root, false)).toList();
       Navigation nav = trees.getFirst().configuration().nav();
-      Spend spend = spend(trees.getFirst(), nav);
+      Spend spend = spend(nav);
       List<Case> cases = new CaseReader().read(directory);
       Path stand = out == null ? roots.getFirst().resolve(".hodos/stand") : out;
       List<Corpus> clean = trees.stream().map(tree -> NavBenchCommand.corpus(tree, nav)).toList();
@@ -128,7 +128,7 @@ final class NavAblateCommand implements Callable<Integer> {
     return 0;
   }
 
-  private Spend spend(Indexing.Indexed first, Navigation nav) {
+  private Spend spend(Navigation nav) {
     if (nav.arms().contains(Arm.HYBRID)) {
       throw new ParameterException(
           spec.commandLine(),
@@ -138,7 +138,7 @@ final class NavAblateCommand implements Callable<Integer> {
         new NavModels(spec)
             .model(
                 nav.arms().stream().filter(arm -> arm != Arm.ORACLE).findFirst().orElse(Arm.ORACLE),
-                first.configuration(),
+                nav,
                 List.of()),
         nav.spending());
   }

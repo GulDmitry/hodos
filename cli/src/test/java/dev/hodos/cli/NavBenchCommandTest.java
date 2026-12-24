@@ -134,4 +134,96 @@ class NavBenchCommandTest {
     assertThat(err.toString().lines().findFirst())
         .hasValueSatisfying(line -> assertThat(line).startsWith("the option `" + option + "`"));
   }
+
+  @Test
+  void benchGivenOneOfTwoCasesLogsTheRunsOfThatCaseAlone() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/kept.yml"),
+        "id: kept\ntask: Which rule holds for tokens?\nclass: control\ngap: tokens\n");
+    Files.writeString(
+        root.resolve("cases/left.yml"),
+        "id: left\ntask: Which rule holds for secrets?\nclass: control\ngap: secrets\n");
+
+    Hodos.commandLine()
+        .execute(
+            "nav",
+            "bench",
+            root.resolve("cases").toString(),
+            "--cases",
+            "kept",
+            "--tree",
+            root.toString(),
+            "--minutes",
+            "1",
+            "--out",
+            root.resolve("stand").toString());
+
+    assertThat(Files.readAllLines(root.resolve("stand/runs.log")))
+        .extracting(line -> line.split("\t", -1)[1])
+        .containsOnly("kept");
+  }
+
+  @Test
+  void benchGivenAnIdNoCaseHasExitsTwoNamingIt() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute(
+                "nav",
+                "bench",
+                root.resolve("cases").toString(),
+                "--cases",
+                "ABC-42",
+                "--tree",
+                root.toString(),
+                "--minutes",
+                "1");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("no case has the id `ABC-42`");
+  }
+
+  @Test
+  void benchGivenTwoModelFoldersLogsEveryCaseUnderEachFolderName() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [oracle], seeds: 3}\n");
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/only.yml"),
+        "id: only\ntask: Which rule holds for tokens?\nclass: control\ngap: tokens\n");
+    Files.createDirectories(root.resolve("models/small"));
+    Files.writeString(
+        root.resolve("models/small/hodos.yml"),
+        "model: {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: small,"
+            + " local: true}\n");
+    Files.createDirectories(root.resolve("models/large"));
+    Files.writeString(
+        root.resolve("models/large/hodos.yml"),
+        "model: {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: large,"
+            + " local: true}\nnav: {price: {input: 1.5, output: 6}}\n");
+
+    Hodos.commandLine()
+        .execute(
+            "nav",
+            "bench",
+            root.resolve("cases").toString(),
+            "--tree",
+            root.toString(),
+            "--minutes",
+            "1",
+            "--model",
+            root.resolve("models/small").toString(),
+            "--model",
+            root.resolve("models/large").toString(),
+            "--out",
+            root.resolve("stand").toString());
+
+    assertThat(List.of("small", "large"))
+        .allSatisfy(model ->
+            assertThat(Files.readAllLines(root.resolve("stand/" + model + "/runs.log")))
+                .hasSize(3));
+  }
 }

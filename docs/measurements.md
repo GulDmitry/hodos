@@ -10,6 +10,14 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the stand's pilot on a local model, blocked
+
+- `./gradlew stand -Pcases=<ten case ids> -Pmodels=<one local model folder>`: 10 cases, 2 arms, 1 seed, 20 runs, on a
+  local Qwen3.5-9B at Q4_K_M; the model folder is not tracked; the ten ids and the commit are unknown.
+- 0 of 20 runs finished in about 25 minutes: each turn read 8144 prompt tokens at about 190 tokens per second.
+- Led to: no tokens, seconds or cost per run; the case counts, the token limit and both spend ceilings stay at their
+  unmeasured defaults ([`nav`](../openspec/specs/nav/spec.md)); the pilot runs again in stream 21 of the backlog.
+
 ## 2026-12-24 the stand's generated cases against a second labeller
 
 - 60 `nav` cases under `stand/cases/`, written by one Fable agent from the corpora at the commits of

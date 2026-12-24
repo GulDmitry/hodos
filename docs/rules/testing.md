@@ -10,9 +10,10 @@
 - A test is a straight line: arrange, act, assert. No branch, loop or computed expectation.
 - A test's data is necessary and sufficient: each item it arranges changes the outcome if removed, and a wrong
   implementation fails on it; two codes that pin the case, never fifty. The same holds for a fixture tree, a planted
-  defect and a `nav` case. Necessary, its measurable part: a collection or array literal, a parameter source and a text
-  block stay within the budgets of `TestDataBudgetTest`, set from [their measurement](../measurements.md); one over
-  them is a row of `gradle/test-data.tsv` with its reason. Sufficient: the mutants of the changed main lines
+  defect (`CheckRunTest`: each file it removes changes the output or the exit code) and a `nav` case. Necessary, its
+  measurable part: a collection or array literal, a parameter source and a text block stay within the budgets of
+  `TestDataBudgetTest`, set from [their measurement](../measurements.md); one over them is a row of
+  `gradle/test-data.tsv` with its reason. Sufficient: the mutants of the changed main lines
   ([the build](../../ARCHITECTURE.md#the-build)); a change touching tests alone runs none.
 - No case is pinned twice: two tests, fixtures or `nav` cases asserting one case are one; a case a lower ring pins is not
   repeated above it, the one command test through the real rings aside. `TestCasesOnceTest` fails on two test methods
@@ -54,7 +55,9 @@
   none of them reaches.
 - A block CPD finds copied in a test is fixed as in main: by the shared builder, fake or parameterized test.
 - A mutant surviving on a line you changed is killed by a test ([the build](../../ARCHITECTURE.md#the-build)).
-- A test never calls a model or the network; a model is a fake of its port.
+- A new test's result is predicted before its first run; a run that differs is understood before anything changes.
+- A test never calls a model or the network; a model is a fake of its port. The stand calls one: it runs before a
+  release, as gate 9 of [the refresh](../refresh.md), never in `gate` or CI (`GateReachTest`).
 - A flaky test is a defect, fixed when first seen; one that does not reproduce follows [`flaky-tests`](flaky-tests.md),
   and `@Disabled` is only its quarantine (`FlakyRegisterTest`).
 - Every fixed bug gets a regression test, verified red by reverting the fix and running it; its commit carries the

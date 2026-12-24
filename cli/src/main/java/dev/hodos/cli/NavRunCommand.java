@@ -72,7 +72,7 @@ final class NavRunCommand implements Callable<Integer> {
     }
     Configuration configuration = indexed.configuration();
     try {
-      List<Case> cases = chosen(new CaseReader().read(directory));
+      List<Case> cases = chosen(new CaseReader().read(directory), only, spec);
       ArmTools tools =
           new ArmTools(
               arm,
@@ -84,7 +84,7 @@ final class NavRunCommand implements Callable<Integer> {
                   indexed.reading()::dense));
       List<Transcript> runs =
           new NavRun(
-                  new NavModels(spec).model(arm, configuration, cases),
+                  new NavModels(spec).model(arm, configuration.nav(), cases),
                   configuration.nav().limits(),
                   InstantSource.system())
               .run(tools, cases);
@@ -107,7 +107,7 @@ final class NavRunCommand implements Callable<Integer> {
     return 0;
   }
 
-  private List<Case> chosen(List<Case> read) {
+  static List<Case> chosen(List<Case> read, List<String> only, CommandSpec spec) {
     List<String> ids = read.stream().map(Case::id).toList();
     only.stream()
         .filter(id -> !ids.contains(id))

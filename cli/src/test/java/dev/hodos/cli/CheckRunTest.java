@@ -1,12 +1,17 @@
 package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.contentOf;
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -48,5 +53,45 @@ class CheckRunTest {
             "README.md:1: link text `details` leads to 2 files on one page: `a.md`, `b.md`"
                 + " [navigability, advisory]",
             "README.md:3: link `missing.md` reaches no file [links]");
+  }
+
+  @Test
+  void everyFileOfPlantedTreeIsNeededForItsFinding() throws IOException, URISyntaxException {
+    Path stand = Path.of(Objects.requireNonNull(getClass().getResource("/.stand")).toURI());
+    List<Path> trees;
+    try (Stream<Path> walk = Files.walk(stand)) {
+      trees =
+          walk.filter(Files::isRegularFile)
+              .map(stand::relativize)
+              .filter(file -> file.getNameCount() > 2 && !file.endsWith("expected.txt"))
+              .filter(
+                  file -> stand.resolve(file.subpath(0, 2) + "/expected.txt").toFile().length() > 0)
+              .map(file ->
+                  new TestTreeBuilder(root.resolve(file.toString()))
+                      .standWithout(
+                          file.subpath(0, 2).toString(),
+                          file.subpath(2, file.getNameCount()).toString()))
+              .toList();
+    }
+
+    assertThat(trees)
+        .filteredOn(tree -> {
+          StringWriter out = new StringWriter();
+          Path file = root.relativize(tree);
+          Hodos.commandLine()
+              .setOut(new PrintWriter(out))
+              .execute("check", file.getName(0).toString(), tree.toString());
+          return out.toString()
+              .equals(contentOf(stand.resolve(file.subpath(0, 2) + "/expected.txt").toFile()));
+        })
+        .filteredOn(tree -> {
+          Path file = root.relativize(tree);
+          Path whole =
+              new TestTreeBuilder(tree.resolveSibling(file.getFileName() + "~"))
+                  .standWithout(file.subpath(0, 2).toString(), "expected.txt");
+          return Hodos.commandLine().execute("check", file.getName(0).toString(), tree.toString())
+              == Hodos.commandLine().execute("check", file.getName(0).toString(), whole.toString());
+        })
+        .isEmpty();
   }
 }

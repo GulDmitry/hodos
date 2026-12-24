@@ -1,3 +1,0 @@
-code:
-  sources: [src/main/java]
-  governs: { demo: ['src/main/java/**'] }

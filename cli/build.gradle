@@ -82,6 +82,10 @@ afterEvaluate {
         if (item instanceof Iterable || item instanceof Object[]) return item.collectMany { declared(owner, it) }
         throw new GradleException("A dependency of ${owner.path} is of a kind the gate reach does not read: ${item.getClass()}")
     }
+    // A task that starts `nav` may call a model; the gate is deterministic and reaches none of them.
+    def modelled = rootProject.allprojects.collectMany { module ->
+        module.tasks.withType(JavaExec).matching { it.args && it.args.first() == 'nav' }.collect { it.path }
+    }.sort()
     def reached = [] as Set
     def toWalk = [rootProject.tasks.named('gate').get()]
     while (toWalk) {
@@ -98,6 +102,7 @@ afterEvaluate {
         inputs.property('checked', checked)
         inputs.property('verification', verification)
         inputs.property('gate', reached.sort())
+        inputs.property('modelled', modelled)
         inputs.files(fileTree(rootDir) {
             include 'gradle/**'
             include 'build-logic/*.txt'
@@ -113,6 +118,7 @@ afterEvaluate {
         systemProperty 'hodos.checked', checked.join(';')
         systemProperty 'hodos.verification', verification.join(';')
         systemProperty 'hodos.gate', reached.sort().join(';')
+        systemProperty 'hodos.modelled', modelled.join(';')
         systemProperty 'hodos.root', '..'
         systemProperty 'hodos.classes', modules.collectMany { module ->
             module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }
@@ -187,4 +193,19 @@ tasks.register('adviseOwn', JavaExec) {
     description = 'Runs hodos advise over hodos\'s own tree: every recommendation is applied, none printed.'
     // advise exits 0 whatever it prints, so a recommendation left standing fails here.
     ownRun(it, 'advise', "hodos advise recommends over hodos's own tree", true, true)
+}
+
+// -Pminutes the expected minutes of each model; -Pcases, -Pmodels (folders of stand/models) and -Ptrees (corpus folders) comma lists.
+tasks.register('stand', JavaExec) {
+    group = 'measurement'
+    description = 'Runs hodos nav bench over the stand: the cases and models named, on the local or hosted model.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    workingDir = rootDir
+    def listed = { String name -> (findProperty(name) ?: '').toString().split(',').findAll() }
+    args(['nav', 'bench', 'stand/cases', '--tree', '.', '--minutes', (findProperty('minutes') ?: '0').toString()]
+            + listed('trees').collectMany { ['--tree', it] }
+            + (listed('cases') ? ['--cases', listed('cases').join(',')] : [])
+            + listed('models').collectMany { ['--model', "stand/models/${it}".toString()] })
+    outputs.upToDateWhen { false }
 }
