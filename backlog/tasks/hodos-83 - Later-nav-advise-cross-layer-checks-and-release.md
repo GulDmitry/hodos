@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T15:52:00Z'
+updated_date: '2026-12-24T16:44:00Z'
 labels:
   - nav
 dependencies: []
@@ -250,4 +250,7 @@ Stream 9 decided unasked (second agent): `RecommendationAblation.apply` is stati
 Stream 9 review rejected: a negative change above its error prints as measured, as AC 56 #3 words it (whether it should read harmful is an open question); flatten-index and move-to-owner parse gate messages, as the plan chose (depth from the `navigability` findings); `RecommendationAblation` has no `nav` entry point, stream 21 wires it; a corpus `commit` is not format-checked, the requirement asks that it is named; the 40 mentions and 30 files and the `IntStream` that builds them are the criteria's own data.
 Stream 9 review left open for the next stream touching advise, each with a regression test: an unresolved `TESTS` edge should not count as accepted (`AcceptanceLinkRecommender`); a count cell of 19 or more digits throws in `CountColumns` (`Long.parseLong`); two declaring files in one folder give a still-ambiguous qualified form; the declare-local-scope test asserts only the count of files; no test goes from a record through `GateRun` to the measured heading.
 Stream 9 review fixes (third agent), each test seen red first: an unresolved `TESTS` edge no longer counts as accepted; a count cell of any length is compared as a `BigInteger`, since one-source asks for drift on any count the column restates and a 19-digit count is drift, not a non-count; the qualified form is the shortest trailing folders no other declaring path holds, else the file's path from its folder (`billing/spec §7`); chosen by the orchestrator pending the owner's veto, a kind whose change plus its error is below zero prints under a `harmful` heading after the unmeasured ones, its evidence `measured` false and prefixed `harmful, `, and the above-error test's negative row became 0.031. Still open: the declare-local-scope count-only test, the record-through-`GateRun` test.
+
+Done: Stream 9 (HODOS-55, 56) 09e6a84. Merge fix (orchestrator): `harmful` was a prefix of the evidence source string; it is now a field of `Evidence`, so `hodos review` marks harmful advice `[harmful]` (it printed `[unmeasured]`, test seen red) and advice JSON carries `harmful`.
+Next: streams 11, 14, 15, 16, 17, 18, 20, 21 in plan order, one plan part per agent.
 <!-- SECTION:NOTES:END -->
