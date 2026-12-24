@@ -1,10 +1,10 @@
 ---
 id: HODOS-83
 title: 'Later: nav, advise, cross-layer checks and release'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T06:02:00Z'
+updated_date: '2026-12-24T06:56:00Z'
 labels:
   - nav
 dependencies:
@@ -199,4 +199,9 @@ Risks: the native image may not hold Jena, swagger-parser or protobuf without ha
 Decided (chosen unasked, orchestrator): a generated case is accepted by the gate's model-free case rule tests (test stand step 4) and a sample of 10 % of cases, at least 5, is labelled by a fresh Fable agent that did not generate them, its agreement recorded in docs/measurements.md. BLOCKED for the owner: any release step that publishes (a GitHub release, its assets, a pushed tag) is never taken unasked; the stream builds and verifies everything up to it and stops.
 
 Decided (chosen unasked, orchestrator): a Markdown hard line break (two trailing spaces or a backslash) ends a line and so a sentence, as an HTML br does; built by the first HODOS-83 stream that touches check/.
+
+Stream 2 (navigability) takes the hard line break decision above: it is the first stream in merge order that touches check/; stream 12 leaves it alone.
+
+Stream 12 plan corrections (chosen unasked): ScenarioClauses cannot resolve a clause, since resolution runs after every file is read; it reads GIVEN into the field given and keeps code spans' backticks, and check/Situations resolves a clause through the scenario's mentions edges whose text the clause holds. State naming lives in check/StateNames (a code span after the entity's name), split from Machines for PMD's method count. A state node carries entity, title, kind (initial or terminal); a transition entity, from, to: the profile language's table-row rule expressed them, so adapter/profile/node is untouched. OutcomesGate also notices a profile without states, as StatesGate does. The test named samePreconditionAndTriggerSettingOneEntityToTwoStatesGiveOneFindingNamingBothScenariosAndTheEntity is samePreconditionAndTriggerSettingOneEntityToTwoStatesGiveOneFindingNamingBoth, the long name past Checkstyle's 100 columns. The flat index stood at 7998 of 8000 tokens on release; the new requirements fit by shortening four summaries (states, outcomes, OpenSpec clauses, word requirement), no cap raised. The hard line break: adapter/markdown/Inlines reads it as U+2028, its old test pinning newline text replaced.
+Crash 2026-12-24: a system crash killed the four running build agents; their uncommitted work survives in their worktrees and each is resumed by a fresh agent in the same worktree, serially, in merge order: stream 1 in .claude/worktrees/agent-af162560ccb7f80ed, stream 2 in agent-ab0546e45ca1e4439, stream 12 in agent-a96a8cb9d28b727b0, stream 19 in agent-a71b3b76e29fa47b3. Next action: resume stream 1.
 <!-- SECTION:NOTES:END -->
