@@ -2,6 +2,7 @@ package dev.hodos.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
 class WorkflowsTest {
@@ -41,5 +42,79 @@ class WorkflowsTest {
         .flatExtracting(Workflows.Job::runs)
         .anyMatch(
             run -> run.contains(":cli:nativeCompile") && run.contains(":cli:nativeSmokeTest"));
+  }
+
+  @Test
+  void releaseWorkflowPublishesOnlyAfterItsGateJob() {
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "release.yml".equals(job.file()))
+        .filteredOn(job -> !job.runs().contains("./gradlew gate"))
+        .isNotEmpty()
+        .allSatisfy(job -> assertThat(job.upstream()).as(job.where()).contains("gate"));
+  }
+
+  @Test
+  void releaseWorkflowScanStepStopsTheBuildOnAnyFinding() {
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "release.yml".equals(job.file()))
+        .isNotEmpty()
+        .allSatisfy(job -> {
+          assertThat(job.continueOnError()).as(job.where()).isEmpty();
+          assertThat(job.steps())
+              .as(job.where())
+              .allSatisfy(step -> {
+                assertThat(step.continueOnError()).isEmpty();
+                assertThat(step.run()).doesNotContain("|| true");
+                assertThat(step.with()).doesNotContainEntry("fail-on-vuln", "false");
+              });
+        })
+        .filteredOn(job -> job.runs().stream().anyMatch(run -> run.contains("gh release create")))
+        .singleElement()
+        .satisfies(publish ->
+            assertThat(workflows.jobs())
+                .filteredOn(job -> "release.yml".equals(job.file()))
+                .filteredOn(job -> publish.upstream().contains(job.id()))
+                .flatExtracting(Workflows.Job::steps)
+                .anySatisfy(step -> {
+                  assertThat(step.uses())
+                      .startsWith("google/osv-scanner-action/osv-scanner-action@");
+                  assertThat(step.with().get("scan-args")).contains("hodos.cdx.json");
+                }));
+  }
+
+  @Test
+  void everyReleaseAssetHasItsChecksumAndProvenanceStep() {
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "release.yml".equals(job.file()))
+        .filteredOn(job -> job.runs().stream().anyMatch(run -> run.contains("gh release create")))
+        .singleElement()
+        .extracting(Workflows.Job::steps)
+        .asInstanceOf(InstanceOfAssertFactories.list(Workflows.JobStep.class))
+        .anySatisfy(step -> {
+          assertThat(step.uses()).startsWith("actions/download-artifact@");
+          assertThat(step.with())
+              .containsEntry("path", "assets")
+              .doesNotContainKeys("name", "pattern");
+        })
+        .anySatisfy(step -> assertThat(step.run()).contains("sha256sum assets/*"))
+        .anySatisfy(step -> {
+          assertThat(step.id()).isEqualTo("provenance");
+          assertThat(step.uses()).startsWith("actions/attest@");
+          assertThat(step.with())
+              .containsEntry("subject-path", "assets/*")
+              .doesNotContainKey("sbom-path");
+        })
+        .anySatisfy(step -> {
+          assertThat(step.id()).isEqualTo("sbom");
+          assertThat(step.uses()).startsWith("actions/attest@");
+          assertThat(step.with()).containsEntry("sbom-path", "assets/hodos.cdx.json");
+        })
+        .anySatisfy(step ->
+            assertThat(step.env().values())
+                .contains(
+                    "${{ steps.provenance.outputs.bundle-path }}",
+                    "${{ steps.sbom.outputs.bundle-path }}"))
+        .anySatisfy(
+            step -> assertThat(step.run()).contains("gh release create").contains("assets/*"));
   }
 }

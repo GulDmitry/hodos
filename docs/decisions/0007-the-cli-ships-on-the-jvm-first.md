@@ -4,7 +4,8 @@
 
 ## Status
 
-Accepted 2026-12-23.
+Accepted 2026-12-23. The native-image and package-manager part is superseded by
+[0020](0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md).
 
 ## Context
 

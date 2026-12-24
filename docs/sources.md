@@ -211,6 +211,9 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | Spotless | <https://github.com/diffplug/spotless> | 8.11.0, `libs.versions.toml` | 2026-12-23 |
 | Renovate | <https://docs.renovatebot.com/> | hosted, unpinned; `renovate.json` | 2026-12-23 |
 | GitHub Actions | <https://docs.github.com/en/actions> | each action's commit and version: its `uses:` line in `.github/workflows/` | 2026-12-23 |
+| osv-scanner | <https://google.github.io/osv-scanner/> | the `google/osv-scanner-action` pin in `release.yml`; `scan source -L` reads a `*.cdx.json` SBOM, exit 1 on a known vulnerability | 2026-12-24 |
+| Artifact attestations | <https://github.com/actions/attest> | the `actions/attest` pin in `release.yml`; provenance without `sbom-path`, an SBOM attestation with it | 2026-12-24 |
+| GitHub immutable releases | <https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases> | draft, attach every asset, publish; read for [0020](decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md) | 2026-12-24 |
 | CodeQL | <https://codeql.github.com/> | the `github/codeql-action` pin in `codeql.yml` | 2026-12-23 |
 | OpenSSF Scorecard | <https://securityscorecards.dev/> | the `ossf/scorecard-action` pin in `scorecard.yml` | 2026-12-23 |
 | gitleaks | <https://github.com/gitleaks/gitleaks> | 8.30.1, `secret-scan.yml`; MIT, the binary, never the separately licensed action | 2026-12-23 |

@@ -32,3 +32,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0017 — Advise is a ring that sees core alone](0017-advise-is-a-ring-that-sees-core-alone.md)
 - [0018 — A layer adds its facts after the specs are resolved](0018-a-layer-adds-its-facts-after-the-specs-are-resolved.md)
 - [0019 — Proof is a ring that advises until its precision is measured](0019-proof-is-a-ring-that-advises-until-its-precision-is-measured.md)
+- [0020 — A tag releases the distribution and native binaries on GitHub](0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)

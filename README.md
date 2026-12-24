@@ -11,6 +11,16 @@ It reads OpenSpec first; another format is an adapter.
 `hodos.yml` are built; the first measurement
 of the gates is in [`docs/measurements.md`](docs/measurements.md). The roadmap is [`backlog/`](backlog/config.yml).
 
+## Install a release
+
+From the first release on, each [release](https://github.com/GulDmitry/hodos/releases) holds the distribution zip (JDK 25
+needed), a binary for Linux x64, Linux arm64 and macOS arm64 (no Java needed), the SBOM and `SHA256SUMS`. Check a download:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify hodos-linux-x64 --repo GulDmitry/hodos
+```
+
 ## Install from source
 
 You need JDK 25 and git.

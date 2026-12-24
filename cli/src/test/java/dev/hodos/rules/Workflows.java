@@ -5,8 +5,14 @@ import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.snakeyaml.engine.v2.api.LoadSettings;
@@ -24,19 +30,56 @@ final class Workflows {
       Path.of(System.getProperty("hodos.root")).resolve(".github/workflows");
 
   List<Job> jobs() {
-    return jobNodes()
+    List<NamedNode> nodes = jobNodes().toList();
+    Map<String, List<String>> needs =
+        nodes.stream()
+            .collect(
+                Collectors.toMap(
+                    NamedNode::where,
+                    job ->
+                        value(job.node(), "needs")
+                            .map(node ->
+                                node instanceof SequenceNode sequence
+                                    ? sequence.getValue().stream()
+                                        .map(item ->
+                                            job.file() + ": " + ((ScalarNode) item).getValue())
+                                        .toList()
+                                    : List.of(job.file() + ": " + ((ScalarNode) node).getValue()))
+                            .orElse(List.of())));
+    return nodes.stream()
         .filter(job -> value(job.node(), "uses").isEmpty())
         .map(job ->
             new Job(
-                job.where(),
+                job.file(),
+                job.id(),
                 scalar(job.node(), "timeout-minutes").orElse(""),
-                stepNodes(job.node()).flatMap(step -> scalar(step, "run").stream()).toList(),
-                stepNodes(job.node())
-                    .filter(step -> scalar(step, "uses").orElse("").startsWith("actions/checkout@"))
-                    .flatMap(step -> value(step, "with").stream())
-                    .flatMap(with -> scalar((MappingNode) with, "fetch-depth").stream())
-                    .collect(Collectors.joining())))
+                upstream(job.where(), needs),
+                scalar(job.node(), "continue-on-error").orElse(""),
+                stepNodes(job.node()).map(JobStep::of).toList()))
         .toList();
+  }
+
+  private static Set<String> upstream(String job, Map<String, List<String>> needs) {
+    Set<String> reached = new TreeSet<>();
+    Deque<String> toWalk = new ArrayDeque<>(needs.get(job));
+    while (!toWalk.isEmpty()) {
+      String next = toWalk.pop();
+      if (reached.add(next.substring(next.indexOf(": ") + 2))) {
+        toWalk.addAll(needs.get(next));
+      }
+    }
+    return reached;
+  }
+
+  private static Map<String, String> scalars(MappingNode mapping, String key) {
+    return value(mapping, key).stream()
+        .flatMap(node -> ((MappingNode) node).getValue().stream())
+        .collect(
+            Collectors.toMap(
+                tuple -> ((ScalarNode) tuple.getKeyNode()).getValue(),
+                tuple -> ((ScalarNode) tuple.getValueNode()).getValue(),
+                (first, _) -> first,
+                TreeMap::new));
   }
 
   private static Stream<MappingNode> stepNodes(MappingNode job) {
@@ -75,7 +118,8 @@ final class Workflows {
                   .flatMap(jobs -> ((MappingNode) jobs).getValue().stream())
                   .map(job ->
                       new NamedNode(
-                          file.getFileName() + ": " + ((ScalarNode) job.getKeyNode()).getValue(),
+                          file.getFileName().toString(),
+                          ((ScalarNode) job.getKeyNode()).getValue(),
                           (MappingNode) job.getValueNode())));
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot list the workflows in " + directory, e);
@@ -104,9 +148,54 @@ final class Workflows {
         .findFirst();
   }
 
-  record Job(String where, String timeoutMinutes, List<String> runs, String fetchDepth) {}
+  record Job(
+      String file,
+      String id,
+      String timeoutMinutes,
+      Set<String> upstream,
+      String continueOnError,
+      List<JobStep> steps) {
+
+    String where() {
+      return file + ": " + id;
+    }
+
+    List<String> runs() {
+      return steps.stream().map(JobStep::run).filter(run -> !run.isEmpty()).toList();
+    }
+
+    String fetchDepth() {
+      return steps.stream()
+          .filter(step -> step.uses().startsWith("actions/checkout@"))
+          .map(step -> step.with().getOrDefault("fetch-depth", ""))
+          .collect(Collectors.joining());
+    }
+  }
+
+  record JobStep(
+      String id,
+      String uses,
+      String run,
+      String continueOnError,
+      Map<String, String> with,
+      Map<String, String> env) {
+
+    static JobStep of(MappingNode step) {
+      return new JobStep(
+          scalar(step, "id").orElse(""),
+          scalar(step, "uses").orElse(""),
+          scalar(step, "run").orElse(""),
+          scalar(step, "continue-on-error").orElse(""),
+          scalars(step, "with"),
+          scalars(step, "env"));
+    }
+  }
 
   record Step(String where, String uses, String comment) {}
 
-  private record NamedNode(String where, MappingNode node) {}
+  private record NamedNode(String file, String id, MappingNode node) {
+    String where() {
+      return file + ": " + id;
+    }
+  }
 }

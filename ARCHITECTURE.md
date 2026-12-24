@@ -133,5 +133,6 @@ cli ──► check ──► core
 | `scorecard.yml` | a push to `main`, a branch-protection change, weekly | OpenSSF Scorecard, published, its SARIF in the Security tab |
 | `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD` with its reports kept; `gate --rerun-tasks` with no cache, both on the head of `release` |
 | `secret-scan.yml` | a pull request, a push to `main` or `release` | gitleaks over every commit |
+| `release.yml` | a `v*` tag, on demand | the gate; then the distribution with its SBOM scanned by osv-scanner, and a binary per platform run against the JVM distribution; on a tag, `SHA256SUMS`, provenance and the SBOM attested, and a draft release ([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)) |
 
 - Renovate alone proposes version bumps, actions included (`renovate.json`); there is no Dependabot configuration.

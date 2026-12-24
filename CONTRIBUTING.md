@@ -13,4 +13,7 @@ hodos is pre-alpha: open an issue before you write code, so the work is not done
    ([`A fix carries its postmortem`](openspec/specs/spec-changes/spec.md)); `checkFixTrailers` refuses one without them.
 7. Open a pull request against `release`: one feature, one commit.
 
+A release is the owner's: a `v*` tag on `main` runs `release.yml`, which leaves a draft release the owner publishes
+([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)).
+
 Any agent CLI and any model may do the work; `AGENTS.md` binds it in full.
