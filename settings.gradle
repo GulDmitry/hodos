@@ -21,6 +21,7 @@ include 'core'
 include 'check'
 include 'nav'
 include 'advise'
+include 'proof'
 include 'adapter'
 include 'cli'
 

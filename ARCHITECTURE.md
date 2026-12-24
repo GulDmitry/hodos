@@ -25,7 +25,8 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | advice | recommendations derived from a tree and its gates' findings, each naming its evidence or `unmeasured` | `core/advise/Recommender` | `advise/`, `adapter/json/` | built: `Advice` (the order and the text), `SplitNodeRecommender`, `FlattenIndexRecommender`, `AdviceJson`; `Reviews` and `ReviewJson` (each finding beside its advice) |
 | model | one turn of a language model: a conversation, its tools and the time left in, the next turn and its token counts out | `core/port/Model` | `nav/`, `adapter/openaicompatible/`, `adapter/anthropic/`, `adapter/http/`, `adapter/model/` | built: `Oracle`, the gold as a model; `OpenAiCompatibleModel` and `MessagesModel` over the JDK's HTTP client (`Http`, `JdkHttp`, `ModelEndpoint`), the one `adapter/model/ModelDrivers` builds from the key `model` |
 | scorer | a navigation run scored against its case | `nav/Scorer` | `nav/`, `adapter/nav/`, `adapter/json/` | built: `NavRun` over one arm's `ArmTools`, `Scorer`, `Report`, `CaseReader`, `NavReportJson`; `Drafter` over the `History` port (`GitHistory`), `CaseWriter`; `Bench` over `Runs`, whose thread pool `Pool` and hang guard live in `cli`, `BenchReport`, `ClusteredError`, `Spend`, `TranscriptFile`, `RunLog` |
-| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `advise`, `review`, `profile test`, `profile suggest`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp`, `nav run`, `nav draft`, `nav bench`, `nav score`, `nav ablate` |
+| test run | the tests a configured command runs on a copy of the tree, a diff applied: each test's outcome | `core/port/TestRun` | `adapter/process/`, `adapter/diff/` | built: `CommandTestRun` reading JUnit XML reports, `UnifiedDiff` (JGit); `Proof` judges a scenario by it, its mutants kept by `adapter/json/MutantFile` |
+| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `advise`, `review`, `profile test`, `profile suggest`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp`, `nav run`, `nav draft`, `nav bench`, `nav score`, `nav ablate`, `proof`, `proof accept` |
 
 ## The rings
 
@@ -36,6 +37,7 @@ cli ──► check ──► core
  │                 ▲
  ├────► nav ───────┤
  ├────► advise ────┤
+ ├────► proof ─────┤
  └────► adapter ───┘
 ```
 
@@ -45,6 +47,7 @@ cli ──► check ──► core
 | `check` | the gates | `core` |
 | `nav` | the navigation run and its scorer | `core` |
 | `advise` | the recommenders ([0017](docs/decisions/0017-advise-is-a-ring-that-sees-core-alone.md)) | `core` |
+| `proof` | the verdict per scenario from a mutant and the tests ([0019](docs/decisions/0019-proof-is-a-ring-that-advises-until-its-precision-is-measured.md)) | `core` |
 | `adapter` | the filesystem, the configuration file, each format, each model vendor | `core`, its own libraries |
 | `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
 
@@ -54,7 +57,8 @@ cli ──► check ──► core
   resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
   ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
 - A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore and
-  attribute rules, the MCP Java SDK with its Reactor, swagger-parser with its Jackson 2, JSqlParser and Jena SHACL to `adapter`. Picocli and the SLF4J no-op binding, which
+  attribute rules, the MCP Java SDK with its Reactor, swagger-parser with its Jackson 2, JSqlParser and Jena SHACL to `adapter`.
+  So does the JDK's XML parser, reading JUnit reports. Picocli and the SLF4J no-op binding, which
   silences their logs, belong to `cli`.
 
 ## Where a new thing goes

@@ -3,10 +3,12 @@ package dev.hodos.adapter.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.core.config.Advisory;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
+import dev.hodos.core.config.Proving;
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Arm;
 import java.io.IOException;
@@ -42,7 +44,7 @@ class NavKeysTest {
                     OptionalDouble.empty(),
                     OptionalDouble.empty(),
                     OptionalDouble.empty()),
-                new Meaning(false, 0.9)));
+                new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600))));
   }
 
   @Test
@@ -61,6 +63,7 @@ class NavKeysTest {
            name: nomic-embed-text, local: true}
         corpus: {private: true}
         meaning: {gating: true, floor: 0.95}
+        proof: {command: [./gradlew, test], time-limit: 900}
         """);
 
     assertThat(
@@ -92,6 +95,7 @@ class NavKeysTest {
                     OptionalDouble.of(2),
                     OptionalDouble.of(0.01),
                     OptionalDouble.of(3)),
-                new Meaning(true, 0.95)));
+                new Advisory(
+                    new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900))));
   }
 }

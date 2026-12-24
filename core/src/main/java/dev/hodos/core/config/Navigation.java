@@ -12,7 +12,7 @@ public record Navigation(
     List<Arm> arms,
     int seeds,
     Spending spending,
-    Meaning meaning) {
+    Advisory advisory) {
 
   public static final int SEEDS = 3;
 

@@ -35,7 +35,7 @@ binary that needs no Java; `./gradlew :cli:nativeSmokeTest` compares it with the
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
-| `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
+| `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | built, advisory: its precision unmeasured |
 
 ### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
 
@@ -113,6 +113,14 @@ their own heading. It writes nothing and exits 0, or 2 when it could not run.
 |------|------------|
 | `split-node` | a page past its size budget divided at its parts, a node at its own sentences; requirements on shared lines given their own |
 | `flatten-index` | every requirement more than one link from the `index` page linked from it directly |
+
+### `hodos proof [<directory>]` and `hodos proof accept <scenario> [<directory>]`
+
+For each scenario whose requirement names a code symbol, asks the model of the key `model` for a diff in git's format
+breaking it. It runs `proof.command` on a temporary copy with the diff applied and reads the JUnit XML reports written.
+It prints each verdict with its mutant and failed tests, writes the mutants to `.hodos/proof/`, and exits 0, or 2 when a
+test fails before any mutant. `accept` stores a scenario's last mutant in `hodos-proof/`, replayed without a model while
+the scenario's text is unchanged.
 
 ### `hodos review [<directory>] [--format json]`
 
@@ -232,6 +240,9 @@ locales: [en, de]                  # the locales every UI state needs its text i
 meaning:                   # the model check; these are the defaults
   gating: false            # true: its findings fail the run, once its stored precision holds the floor
   floor: 0.9               # the least stored precision to gate; an estimate
+proof:                     # what hodos proof runs
+  command: [./gradlew, test]       # the tests, writing JUnit XML reports; none by default
+  time-limit: 600          # seconds one test run may take; the default, unmeasured
 nav:                       # the limits of one nav run; these are the defaults, unmeasured
   hop-limit: 12
   token-limit: 40000

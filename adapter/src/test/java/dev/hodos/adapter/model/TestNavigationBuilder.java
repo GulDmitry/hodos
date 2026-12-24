@@ -1,9 +1,11 @@
 package dev.hodos.adapter.model;
 
+import dev.hodos.core.config.Advisory;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
+import dev.hodos.core.config.Proving;
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Arm;
 import java.util.List;
@@ -44,6 +46,6 @@ final class TestNavigationBuilder {
             OptionalDouble.empty(),
             OptionalDouble.empty(),
             OptionalDouble.empty()),
-        new Meaning(false, 0.9));
+        new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600)));
   }
 }

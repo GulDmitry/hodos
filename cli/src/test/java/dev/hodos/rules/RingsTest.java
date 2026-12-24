@@ -15,7 +15,13 @@ class RingsTest {
 
   @ParameterizedTest
   @ValueSource(
-      strings = {"dev.hodos.core..", "dev.hodos.check..", "dev.hodos.nav..", "dev.hodos.advise.."})
+      strings = {
+        "dev.hodos.core..",
+        "dev.hodos.check..",
+        "dev.hodos.nav..",
+        "dev.hodos.advise..",
+        "dev.hodos.proof.."
+      })
   void aRingBelowTheAdaptersSeesOnlyTheCentreAndTheJdk(String ring) {
     classes()
         .that()
@@ -54,6 +60,8 @@ class RingsTest {
             "org.eclipse.jgit.storage.file..",
             "org.eclipse.jgit.treewalk..",
             "org.eclipse.jgit.api..",
+            "org.eclipse.jgit.diff..",
+            "org.eclipse.jgit.patch..",
             "com.github.javaparser..",
             "io.modelcontextprotocol..",
             "reactor.core..",
@@ -64,6 +72,9 @@ class RingsTest {
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",
+            "javax.xml..",
+            "org.w3c.dom..",
+            "org.xml.sax..",
             "org.jspecify..",
             "org.junit..",
             "org.assertj..",

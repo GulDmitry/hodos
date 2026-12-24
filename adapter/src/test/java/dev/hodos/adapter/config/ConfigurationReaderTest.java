@@ -240,7 +240,8 @@ class ConfigurationReaderTest {
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
                 + " exempt, index, layers, leak-terms, locales, meaning, model, nav,"
-                + " navigability, node-chars, page-lines, profile, roots, rules, sentence-words,"
+                + " navigability, node-chars, page-lines, profile, proof, roots, rules,"
+                + " sentence-words,"
                 + " site-root, site-urls");
   }
 

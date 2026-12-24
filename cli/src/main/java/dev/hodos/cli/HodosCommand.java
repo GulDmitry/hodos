@@ -18,6 +18,7 @@ import picocli.CommandLine.Command;
       OpenCommand.class,
       NeighboursCommand.class,
       NavCommand.class,
+      ProofCommand.class,
       ExportCommand.class,
       McpCommand.class
     })

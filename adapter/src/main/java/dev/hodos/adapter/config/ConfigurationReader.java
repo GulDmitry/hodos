@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.profile.load.ProfileLoader;
 import dev.hodos.adapter.yaml.StrictYaml;
+import dev.hodos.core.config.Advisory;
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
@@ -42,7 +43,7 @@ public final class ConfigurationReader {
           null,
           null,
           new LayerKeys(null, null, null, null),
-          new NavigationKeys(null, null, null, null, null));
+          new NavigationKeys(null, null, null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -111,7 +112,13 @@ public final class ConfigurationReader {
         nav.arms(file),
         nav.seeds(file),
         nav.spending(file),
-        Optional.ofNullable(keys.meaning()).orElseGet(() -> new MeaningKey(null, null)).read(file));
+        new Advisory(
+            Optional.ofNullable(keys.meaning())
+                .orElseGet(() -> new MeaningKey(null, null))
+                .read(file),
+            Optional.ofNullable(keys.proof())
+                .orElseGet(() -> new ProofKey(null, null))
+                .read(file)));
   }
 
   private static void known(String source, String path, List<String> named, List<String> known) {
@@ -207,7 +214,8 @@ public final class ConfigurationReader {
       @Nullable ModelKey model,
       @Nullable ModelKey embedding,
       @Nullable CorpusKey corpus,
-      @Nullable MeaningKey meaning) {}
+      @Nullable MeaningKey meaning,
+      @Nullable ProofKey proof) {}
 
   private record CorpusKey(@JsonProperty("private") boolean privateCorpus) {}
 

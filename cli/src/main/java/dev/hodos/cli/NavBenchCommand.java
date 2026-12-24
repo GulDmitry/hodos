@@ -137,7 +137,7 @@ final class NavBenchCommand implements Callable<Integer> {
             model.spending().outputPrice(),
             first.spending().callCeiling(),
             first.spending().runCeiling()),
-        first.meaning());
+        first.advisory());
   }
 
   private void bench(List<Indexing.Indexed> trees, List<Case> cases, Navigation nav, Path into) {

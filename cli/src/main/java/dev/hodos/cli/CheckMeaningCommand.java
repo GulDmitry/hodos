@@ -60,7 +60,7 @@ final class CheckMeaningCommand implements Callable<Integer> {
               model,
               Duration.ofSeconds(nav.limits().seconds()),
               new ModelCheck.Calibration(
-                  name, nav.meaning(), new PrecisionFile(options.root()).read()));
+                  name, nav.advisory().meaning(), new PrecisionFile(options.root()).read()));
       if (recall) {
         ModelCheck.Recall found = check.recall(run.tree());
         spec.commandLine()

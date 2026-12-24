@@ -6,10 +6,10 @@ Holds how a model's code mutant per scenario and the tests it breaks say whether
 ## Requirements
 
 ### Requirement: A mutant breaks one scenario
-`hodos proof` SHALL ask the model port for one mutant per scenario, a unified diff breaking that scenario alone.
-Only a scenario whose requirement names a resolved code anchor SHALL get one. The diff SHALL change only the source
-files of those anchors, never a test; any other diff is refused. A mutant stored under `hodos-proof/` for the scenario's
-current text SHALL be replayed without calling the model.
+`hodos proof` SHALL ask the model port for one mutant per scenario, a unified diff breaking that scenario alone. Only a
+scenario whose requirement names a resolved code anchor SHALL get one (`Proof`); the diff is in git's format. The diff
+SHALL change only the source files of those anchors, never a test; any other diff is refused. A mutant stored under
+`hodos-proof/` for the scenario's current text SHALL be replayed without calling the model (`MutantFile`).
 #### Scenario: A planned requirement
 - **WHEN** a scenario's requirement names no code anchor
 - **THEN** no model is called for it, and it is counted as planned
@@ -21,10 +21,11 @@ current text SHALL be replayed without calling the model.
 - **THEN** the diff is refused, and the scenario's verdict is inconclusive
 
 ### Requirement: A verdict comes from the configured tests
-The tests SHALL run by `proof.command` in a mutated copy of the tree, never in the tree. A test is
-tagged for the scenarios its `tests` edges name. The verdict SHALL be `pinned` when a test of the scenario fails,
-`mislinked` when only other tests fail, `unpinned` when none fails, and `inconclusive` when the mutant does not apply or
-compile or the run passes `proof.time-limit`. A test failing on the unmutated copy SHALL stop the run with exit 2.
+The tests SHALL run by `proof.command` in a mutated copy of the tree (`CommandTestRun`). A test, `Class#method` as its
+JUnit XML report names it, is tagged for the scenarios its `tests` edges name. The verdict SHALL be `pinned` when a test
+of the scenario fails, `mislinked` when only other tests fail, `unpinned` when none fails, and `inconclusive` when the
+mutant does not apply or compile or the run passes `proof.time-limit`. A test failing on the unmutated copy SHALL stop
+the run with exit 2.
 #### Scenario: A surviving mutant
 - **WHEN** a scenario's mutant survives every test
 - **THEN** the verdict is unpinned
@@ -43,8 +44,9 @@ compile or the run passes `proof.time-limit`. A test failing on the unmutated co
 
 ### Requirement: Proof advises
 `hodos proof` SHALL exit 0 whatever the verdicts, 2 when it could not run. It SHALL print each verdict with its mutant
-and the tests that failed. It SHALL write only `.hodos/proof/`; `hodos proof accept <scenario>` SHALL move that
-scenario's last mutant into `hodos-proof/`. It runs neither in `hodos check` nor in `gate`: its precision is unmeasured
+and the tests that failed. It SHALL write only `.hodos/proof/` (`ProofCommand`); `hodos proof accept <scenario>` SHALL
+copy that scenario's last mutant into `hodos-proof/` (`ProofAcceptCommand`). It runs neither in `hodos check` nor in
+`gate`: its precision is unmeasured
 ([0019](../../../docs/decisions/0019-proof-is-a-ring-that-advises-until-its-precision-is-measured.md)).
 #### Scenario: Unpinned scenarios
 - **WHEN** a run gives two scenarios the verdict unpinned
