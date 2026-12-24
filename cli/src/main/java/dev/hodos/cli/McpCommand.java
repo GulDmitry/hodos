@@ -1,7 +1,11 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.mcp.Surface;
 import dev.hodos.adapter.mcp.ToolServer;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.Answer;
+import dev.hodos.core.index.Index;
+import dev.hodos.core.index.Instructions;
 import dev.hodos.core.index.Verb;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -25,6 +29,15 @@ final class McpCommand implements Callable<Integer> {
   @Option(names = "--tree", paramLabel = "<directory>", description = "The tree; default `.`.")
   private Path root = Path.of(".");
 
+  @Option(
+      names = "--name",
+      paramLabel = "<name>",
+      description = "The tree's name in the server's instructions; default its folder's name.")
+  private String name = "";
+
+  @Option(names = "--check", description = "Serves the tool `check` beside the verbs.")
+  private boolean check;
+
   @Mixin private final CacheOptions options = new CacheOptions();
 
   @Spec private CommandSpec spec;
@@ -38,7 +51,32 @@ final class McpCommand implements Callable<Integer> {
   }
 
   ToolServer server() {
-    return new ToolServer(this::answer, new ManifestVersion().getVersion()[0]);
+    CacheAssembly cache = CacheAssembly.of(root, options);
+    try {
+      Indexing.Indexed indexed = new Indexing(spec).index(root, false, cache);
+      Index index = indexed.index();
+      String version = new ManifestVersion().getVersion()[0];
+      Surface surface =
+          new Surface(
+              version,
+              new Instructions(named()).of(index),
+              indexed.tree().kinds().stream().map(NodeKind::label).sorted().toList(),
+              index.edges().stream().map(edge -> edge.kind().label()).distinct().sorted().toList());
+      return new ToolServer(
+          this::answer,
+          surface,
+          check ? Optional.of(new McpJudging(spec, root, options)) : Optional.empty());
+    } finally {
+      cache.finish();
+    }
+  }
+
+  private String named() {
+    if (!name.isEmpty()) {
+      return name;
+    }
+    Path folder = root.toAbsolutePath().normalize().getFileName();
+    return folder == null ? "tree" : folder.toString();
   }
 
   private Answer answer(Verb verb, List<String> given, Optional<String> continued) {

@@ -7,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.provider.Arguments;
 
@@ -74,6 +76,24 @@ final class TestTreeBuilder {
     Files.createDirectories(named);
     Files.copy(folder.resolve("profile.yml"), named.resolve("profile.yml"));
     return root;
+  }
+
+  SortedMap<String, String> texts() throws IOException {
+    SortedMap<String, String> texts = new TreeMap<>();
+    try (Stream<Path> walk = Files.walk(root)) {
+      walk.filter(Files::isRegularFile)
+          .filter(file -> !root.relativize(file).startsWith(".hodos"))
+          .forEach(file -> texts.put(root.relativize(file).toString(), read(file)));
+    }
+    return texts;
+  }
+
+  private static String read(Path file) {
+    try {
+      return Files.readString(file);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + file, e);
+    }
   }
 
   private static boolean empty(Path folder) throws IOException {

@@ -79,7 +79,7 @@ Stream 1
    Check: `./gradlew :core:test --tests '*RoutesTest'`.
 5. Described tools. Files: `core/index/Parameter` (new record: name, description, required, many, values),
    `core/index/Verb` (`schema()`; each description states purpose, when to call, what comes back, the next call, under
-   600 characters), `adapter/mcp/Tools` (description, `required`, `ids` as an array of one to five strings, `kind` and
+   600 characters), `adapter/mcp/Tools` (description, `required`, `open`'s `id` as an array of one to five strings, `kind` and
    `edge` enums from the profile's kinds handed in by `cli/McpCommand`). Tests first, `ToolServerTest`:
    `theToolListHoldsTheFiveReadToolsInFixedOrderEachDescribed`, `everyParameterIsDescribedAndTheRequiredOnesAreMarked`,
    `kindAndEdgeAreEnumsOfTheProfilesKinds`. Check: `./gradlew :adapter:test --tests '*ToolServerTest'`.
@@ -87,7 +87,7 @@ Stream 1
    capability list; the first 512 characters end on a sentence and stand alone; 2000 at most), `core/index/Steering`
    (new: a cut answer's last line names the continuation and the narrower call, an empty answer says so and names the
    next tool; applied by the tool, never by the command), `adapter/mcp/ToolServer` (the builder's `instructions`),
-   `adapter/mcp/Tools`, `core/config/Configuration` (key `name`, default the root folder's name). Tests first,
+   `adapter/mcp/Tools`, `cli/McpCommand` (`--name`, default the root folder's name). Tests first,
    `InstructionsTest`: `theFirst512CharactersOfTheInstructionsEndOnASentence`,
    `instructionsOfATreeWithFortyCapabilitiesStayUnder2000Characters`; `SteeringTest`:
    `anEmptySearchSaysSoAndNamesRoute`, `aCutAnswerNamesItsContinuationAndTheNarrowerCall`; `ToolServerTest`:
@@ -263,6 +263,19 @@ Stream 3 steps 12-14 decided unasked:
 - The verb tools of an arm, their names, descriptions, tree and caps, are `VerbTools`; `ArmTools` keeps the arm's
   dispatch (PMD's method count). `Totals` holds the walk as `Walking`, so the JSON report nests it (record size).
 - No experiment ran: they need step 17's variants and a model; a hosted run waits for the owner's spend ceiling.
+
+Stream 1 steps 5-7 decided unasked:
+- Step 5's `ids` stays `id`, an array on the tool: renaming it changes stream 3's `Oracle`, `Scorer` and stored
+  transcripts. Step 6's key `name` is `hodos mcp --name`: `Configuration` holds checkstyle's eight record components.
+- Instructions and enums are built once, when the server starts (the SDK takes instructions at build); a call still
+  rebuilds the index. Node kinds are `SpecTree.kinds()`, the profile's; edge kinds those the index holds.
+- A required parameter stays required beside `continue`: both SDKs validate arguments against the schema.
+- One `Definition` list (`Catalog`) feeds both SDKs' tool types; the legacy era is chosen per connection by its first
+  `initialize` without a modern version claim.
+- `check`'s scope is a path, file or folder, or a node id, its span; a path leaving the tree is refused in `Catalog`
+  before any gate runs; no finding reads `No finding.`.
+- A whole answer gets no steering line: `Capped.cut` read every one-line answer as cut until a mutation showed it.
+- Tool descriptions are `Verb.description()`, also the verbs' command help and nav's `described-today` baseline.
 
 OPEN QUESTIONS: which model runs the six experiments and under what spend ceiling; whether a private git source needs a credential in v1.
 <!-- SECTION:NOTES:END -->

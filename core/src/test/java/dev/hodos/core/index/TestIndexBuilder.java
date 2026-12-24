@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 
 final class TestIndexBuilder {
 
@@ -73,6 +74,21 @@ final class TestIndexBuilder {
     fields.put("title", name);
     nodes.add(new IndexNode(id, NodeKind.CAPABILITY, new Span(file, 1, 9), "", 1, "", fields));
     searched.add(new Postings.Searched(id, name, "", "", body));
+    return this;
+  }
+
+  TestIndexBuilder capabilities(int count, String summary) {
+    IntStream.rangeClosed(1, count)
+        .forEach(each ->
+            nodes.add(
+                new IndexNode(
+                    "c" + each + "#capability:c" + each,
+                    NodeKind.CAPABILITY,
+                    new Span("specs/c/spec.md", 1, 9),
+                    "",
+                    1,
+                    summary,
+                    new TreeMap<>(Map.of("title", "c" + each)))));
     return this;
   }
 
