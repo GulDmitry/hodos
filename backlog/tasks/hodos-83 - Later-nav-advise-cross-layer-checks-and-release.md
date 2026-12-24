@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T14:32:00Z'
+updated_date: '2026-12-24T15:05:00Z'
 labels:
   - nav
 dependencies: []
@@ -236,4 +236,7 @@ Stream 6 review fixes, each test seen red with its fix reverted: a lint gates on
 Done: Stream 6 (HODOS-49) 724e554; batch gate on it exit 0. Decided unasked (earlier stream 6 agents, their lines lost with their context): thresholds themselves are written by stream 21; `nav ablate` refuses the hybrid arm, its vectors come from the clean tree alone; injection rewrites text through the `core` port `Mutator`, its driver `adapter/markdown/MarkdownMutator`; a requirement keeps its id when retitled, since case gold names it; a page whose text changes is re-read through the port; a corpus with nothing of the class exits 2 naming the class and the corpus; a case's gold names requirement ids only, never a scenario id. Merge fixes: a CPD duplicate in `AblationTest` (the zero-bound test got its own data, seen red with the fix reverted); the flat index stood at 8011 of 8000 tokens, brought under by shortening four nav summaries (ablate, injection, bench keys, private corpus), cap not raised.
 Next: stream 7 (the test stand: corpora, generated cases, model-free tests, the runner, the pilot), then 9, 11, 14, 15, 16, 17, 18, 20, 21 in plan order.
 Stream 7 steps 12 and 13 decided unasked: corpus commits live in `stand/corpora.yml` alone, `docs/sources.md` links it (one source); each outside corpus's `.ids` is the REQUIREMENT ids of the `.hodos/index.json` `hodos index` writes at its commit, hodos's own ids come from the live graph, never a tracked list; a case may name `row` (nav spec, `CaseReader` ignores it) so the read-first rule can read it; the replay test is `dev.hodos.cli.StandTest` (`Hodos.commandLine()` is package-private, and `TestNamesTest` wants a main class), its transcripts seed 1 of an oracle bench run over a copy named `hodos`; the oracle runs over a `@TempDir` copy of `openspec/specs/` (`TestTreeBuilder.own`), so no test writes hodos's own `.hodos/`; hodos's ids are the graph's requirements under `openspec/specs/`; `:cli:test` reads `stand/**`, `openspec/specs/**`, `AGENTS.md` as inputs (OwnTreeTest read the specs undeclared); the class-and-gold-set rule leaves controls out (every control's gold is empty). jagt's pinned commit is on its public `release` branch. Review rejected: owes of three search-shaped cases (`open`) and a two-gold distractor kept, the brief allowed both. Left to step 14: the rule that a fixture tree holds only the nodes its plant needs (its home is `docs/rules/testing.md`).
+
+Done: Stream 7 steps 12 and 13 fe66c28; batch gate on it exit 0. 60 draft cases over five pinned corpora; a second Fable labeller agreed on 5 of 6 gold sets, the gap fixed. Open for step 14: the rule that a fixture tree holds only the nodes its plant needs.
+Next: Stream 7 step 14 (the runner task `stand`, `GateReachTest`, testing.md and refresh.md rules, the pilot on a local model), then 9, 11, 14, 15, 16, 17, 18, 20, 21 in plan order.
 <!-- SECTION:NOTES:END -->
