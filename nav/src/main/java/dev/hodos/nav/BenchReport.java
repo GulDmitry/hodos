@@ -53,18 +53,11 @@ public record BenchReport(List<Arm> arms, List<Ran> runs) {
                 .toList());
     return String.format(
         Locale.ROOT,
-        "%s - %s: f1 %.2f, clustered error %s, 95%% from %.2f to %.2f over %d clusters%s\n",
+        "%s - %s: f1 %.2f, %s\n",
         label(arm),
         label(arms.getFirst()),
         error.mean(),
-        error.error().stream()
-            .mapToObj(each -> String.format(Locale.ROOT, "%.2f", each))
-            .findFirst()
-            .orElse("unknown"),
-        error.low(),
-        error.high(),
-        error.clusters(),
-        error.few() ? ", few clusters" : "");
+        error.text());
   }
 
   private Map<String, Double> perCase(Arm arm, boolean control, ToDoubleFunction<Score> value) {

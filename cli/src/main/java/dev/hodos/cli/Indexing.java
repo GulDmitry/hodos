@@ -60,6 +60,7 @@ final class Indexing {
               rebuild);
       Optional<Embedder> embedder =
           new ModelDrivers(System.getenv(), new JdkHttp()).embedder(configuration.nav());
+      Summaries summaries = new Summaries(new SummariesFile(root).read());
       return new Indexed(
           configuration,
           new Reading(
@@ -68,7 +69,8 @@ final class Indexing {
                   embedder
                       .map(each -> dense(new Ranked(root, configuration, compiled, tree), each))
                       .orElseGet(Dense::off)),
-          new Summaries(new SummariesFile(root).read()).served(compiled, tree));
+          summaries.served(compiled, tree),
+          summaries);
     } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
@@ -90,7 +92,7 @@ final class Indexing {
 
   private record Ranked(Path root, Configuration configuration, Index index, SpecTree tree) {}
 
-  record Indexed(Configuration configuration, Reading reading, Index index) {
+  record Indexed(Configuration configuration, Reading reading, Index index, Summaries summaries) {
 
     SpecTree tree() {
       return reading.tree();

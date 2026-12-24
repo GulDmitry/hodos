@@ -149,21 +149,29 @@ A case of a corpus the bench does not hold SHALL run on the first tree as a cont
 
 ### Requirement: A bench's configuration is checked before it runs
 The key `nav.arms` SHALL default to the oracle arm alone; an empty or repeated arm list, or a price or ceiling under `nav`
-that is not positive, SHALL fail naming its key (`NavKeys`).
+not above 0, SHALL fail naming its key (`NavKeys`).
 #### Scenario: An arm named twice
 - **WHEN** the key `nav.arms` names `flat` twice
 - **THEN** reading the configuration fails naming the key `nav.arms`
 
 ### Requirement: A lint is judged by an ablation
-`hodos nav ablate` SHALL inject one defect class into a clean corpus, run the benchmark on both and report the paired change.
-The threshold that makes a lint gating SHALL be written down before the run.
+`hodos nav ablate` SHALL inject one defect class into each clean corpus, bench both and report each arm's paired change
+with its clustered error, tokens and cost (`Ablation`). The threshold, naming its metric, SHALL be written before the
+run in `stand/thresholds/<class>.yml` (`ThresholdFile`), its change below 0. The hybrid arm
+SHALL be refused: its vectors come from the clean tree alone.
 #### Scenario: Injected duplicate titles
 - **WHEN** duplicate titles are injected into a tenth of the requirements
 - **THEN** the report holds the paired change of precision against the clean corpus and the threshold named beforehand
+#### Scenario: No threshold file
+- **WHEN** no threshold file exists for the defect class
+- **THEN** `hodos nav ablate` exits 2 naming the class, and no model is called
+#### Scenario: The cost
+- **WHEN** an ablation ran
+- **THEN** the report holds the tokens and the cost beside the paired change
 
 ### Requirement: A private corpus stays on the machine
-A corpus the configuration marks private with the key `corpus.private` SHALL be sent only to a model driver it marks
-local (`ModelDrivers`).
+A corpus marked private by the key `corpus.private` SHALL be sent only to a model driver marked local
+(`ModelDrivers`).
 Its report SHALL hold totals only: no case, id, path or text.
 #### Scenario: A hosted model and a private corpus
 - **WHEN** the corpus is marked private and the configured model is a hosted vendor's
@@ -207,3 +215,15 @@ A cost past a ceiling of `nav.ceiling` SHALL end the bench naming it; an unknown
 #### Scenario: No minutes
 - **WHEN** `hodos nav bench` is given `--minutes 0` or `--parallel 0`
 - **THEN** it exits 2 naming the option
+
+### Requirement: A defect is injected in memory from a seed
+An injection SHALL change, in memory, a seeded share of one defect class's nodes, one corpus per seed (`MutatedTree`).
+The classes SHALL be broken link, orphan, depth, ambiguous link text, duplicate title, oversized
+node, missing scenario and two-meaning term (`Injectors`). A node SHALL be a candidate only where its format's driver
+can rewrite its text (`Mutator`), and every corpus SHALL be injected before the first model call (`Injection`).
+#### Scenario: One seed
+- **WHEN** the same seed injects twice
+- **THEN** both corpora are equal
+#### Scenario: Nothing to inject
+- **WHEN** a corpus holds nothing of the defect class
+- **THEN** `hodos nav ablate` exits 2 naming the class and the corpus, and no model is called

@@ -5,6 +5,7 @@ import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.KeptTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.adapter.java.JavaSymbols;
+import dev.hodos.adapter.markdown.MarkdownMutator;
 import dev.hodos.adapter.openapi.OpenApiLayer;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
@@ -13,6 +14,7 @@ import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.layer.LayerTree;
+import dev.hodos.core.port.Mutator;
 import dev.hodos.core.port.SpecTree;
 import java.nio.file.Path;
 import java.util.List;
@@ -27,6 +29,10 @@ final class ConfigurationAssembly {
 
   Configuration configuration(Path root) {
     return configuration.read(root);
+  }
+
+  Mutator mutator() {
+    return new MarkdownMutator();
   }
 
   ProfileReader reader(Path root, Configuration read) {

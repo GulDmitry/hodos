@@ -27,7 +27,7 @@ cli/build/install/hodos/bin/hodos --help
 | command | what it does | state |
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations` built, `navigability` advisory; the rest planned |
-| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench` and `nav score` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
+| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |

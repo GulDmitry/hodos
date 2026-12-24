@@ -10,6 +10,7 @@ import picocli.CommandLine.Command;
       NavRunCommand.class,
       NavDraftCommand.class,
       NavBenchCommand.class,
-      NavScoreCommand.class
+      NavScoreCommand.class,
+      NavAblateCommand.class
     })
 final class NavCommand {}

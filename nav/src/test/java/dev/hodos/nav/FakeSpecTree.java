@@ -8,7 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-record FakeSpecTree(Graph graph, Map<String, String> texts, Map<String, DocumentTree> documents)
+public record FakeSpecTree(
+    Graph graph, Map<String, String> texts, Map<String, DocumentTree> documents)
     implements SpecTree {
 
   @Override

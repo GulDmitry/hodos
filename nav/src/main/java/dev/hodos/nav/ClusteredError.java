@@ -1,6 +1,7 @@
 package dev.hodos.nav;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.stream.Collectors;
@@ -47,5 +48,19 @@ public record ClusteredError(
 
   public boolean few() {
     return clusters < FEW;
+  }
+
+  public String text() {
+    return String.format(
+        Locale.ROOT,
+        "clustered error %s, 95%% from %.2f to %.2f over %d clusters%s",
+        error.stream()
+            .mapToObj(each -> String.format(Locale.ROOT, "%.2f", each))
+            .findFirst()
+            .orElse("unknown"),
+        low,
+        high,
+        clusters,
+        few() ? ", few clusters" : "");
   }
 }

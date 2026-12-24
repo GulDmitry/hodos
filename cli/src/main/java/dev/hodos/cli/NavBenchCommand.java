@@ -93,9 +93,7 @@ final class NavBenchCommand implements Callable<Integer> {
     try {
       List<Case> cases = new CaseReader().read(directory);
       List<Benched> benched =
-          IntStream.range(0, trees.size())
-              .mapToObj(at -> benched(roots.get(at), trees.get(at), nav))
-              .toList();
+          benched(roots, trees.stream().map(tree -> corpus(tree, nav)).toList(), nav);
       Stand stand =
           new Stand(
               out == null ? roots.getFirst().resolve(".hodos/stand") : out,
@@ -131,17 +129,29 @@ final class NavBenchCommand implements Callable<Integer> {
     }
   }
 
-  private static Benched benched(Path root, Indexing.Indexed tree, Navigation nav) {
+  static Corpus corpus(Indexing.Indexed tree, Navigation nav) {
     Dense dense = nav.arms().contains(Arm.HYBRID) ? tree.reading().dense() : Dense.off();
-    Corpus corpus =
-        new Corpus(
-            tree.index(),
-            tree.tree(),
-            tree.configuration().caps(),
-            tree.configuration().reach().index(),
-            () -> dense);
-    return new Benched(
-        String.valueOf(root.toAbsolutePath().normalize().getFileName()),
-        nav.arms().stream().map(arm -> new ArmTools(arm, corpus)).toList());
+    return new Corpus(
+        tree.index(),
+        tree.tree(),
+        tree.configuration().caps(),
+        tree.configuration().reach().index(),
+        () -> dense);
+  }
+
+  static List<Benched> benched(List<Path> roots, List<Corpus> corpora, Navigation nav) {
+    List<String> names = names(roots);
+    return IntStream.range(0, roots.size())
+        .mapToObj(at ->
+            new Benched(
+                names.get(at),
+                nav.arms().stream().map(arm -> new ArmTools(arm, corpora.get(at))).toList()))
+        .toList();
+  }
+
+  static List<String> names(List<Path> roots) {
+    return roots.stream()
+        .map(root -> String.valueOf(root.toAbsolutePath().normalize().getFileName()))
+        .toList();
   }
 }
