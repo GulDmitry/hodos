@@ -7,6 +7,8 @@ import java.util.TreeMap;
 public record Node(
     CanonicalId id, NodeKind kind, String layer, Span span, SortedMap<String, String> fields) {
 
+  public static final String ARCHIVED = "archived";
+
   public Node {
     fields = Collections.unmodifiableSortedMap(new TreeMap<>(fields));
   }

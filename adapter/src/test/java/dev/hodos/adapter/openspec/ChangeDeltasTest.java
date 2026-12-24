@@ -47,11 +47,12 @@ class ChangeDeltasTest {
                         """)));
 
     assertThat(reading.facts().nodes())
-        .extracting(Node::id, Node::kind)
+        .extracting(Node::id, Node::kind, node -> node.fields().get(Node.ARCHIVED))
         .containsExactly(
             tuple(
                 new CanonicalId("openspec/changes/archive#change:2026-01-01-abc-42"),
-                NodeKind.CHANGE));
+                NodeKind.CHANGE,
+                "true"));
     assertThat(reading.facts().edges())
         .extracting(Edge::from, Edge::kind, Edge::to)
         .containsExactlyInAnyOrder(
@@ -63,6 +64,34 @@ class ChangeDeltasTest {
                 new CanonicalId("openspec/changes/archive#change:2026-01-01-abc-42"),
                 EdgeKind.SPECIFIES,
                 new CanonicalId("check#requirement:a-page-is-reachable")));
+  }
+
+  @Test
+  void requirementUnderRemovedPointsTheChangeAtItMarkedRemoved() {
+    Reading reading =
+        new Profiles()
+            .reader("openspec", root)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "openspec/changes/abc-42/proposal.md",
+                        "# abc-42: links go\n",
+                        "openspec/changes/abc-42/specs/check/spec.md",
+                        """
+                        ## REMOVED Requirements
+
+                        ### Requirement: A link reaches a file
+                        """)));
+
+    assertThat(reading.facts().edges())
+        .extracting(Edge::to, Edge::attributes)
+        .containsExactly(
+            tuple(
+                new CanonicalId("check#requirement:a-link-reaches-a-file"),
+                Map.of(Edge.REMOVES, "true")));
+    assertThat(reading.facts().nodes())
+        .extracting(node -> node.fields().containsKey(Node.ARCHIVED))
+        .containsExactly(false);
   }
 
   @Test

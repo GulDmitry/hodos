@@ -19,6 +19,8 @@ public record Edge(
     implements Comparable<Edge> {
 
   public static final String DECLARES = "declares";
+  public static final String REMOVES = "removes";
+  public static final String RENAMED_FROM = "renamed-from";
 
   private static final Comparator<Edge> ORDER =
       Comparator.comparing(Edge::from)

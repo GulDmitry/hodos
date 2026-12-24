@@ -1,4 +1,4 @@
-package dev.hodos.nav;
+package dev.hodos.core.nav;
 
 public enum Arm {
   RAW,

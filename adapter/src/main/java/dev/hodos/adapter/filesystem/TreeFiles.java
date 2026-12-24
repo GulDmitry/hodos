@@ -66,7 +66,7 @@ public final class TreeFiles {
   private List<Path> walked() {
     List<Path> read = files;
     if (read == null) {
-      read = walk();
+      read = List.copyOf(walk());
       files = read;
     }
     return read;

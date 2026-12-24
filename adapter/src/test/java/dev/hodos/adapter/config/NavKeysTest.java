@@ -1,0 +1,93 @@
+package dev.hodos.adapter.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.core.config.ModelSettings;
+import dev.hodos.core.config.NavLimits;
+import dev.hodos.core.config.Navigation;
+import dev.hodos.core.config.Spending;
+import dev.hodos.core.nav.Arm;
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class NavKeysTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void aDirectoryWithoutConfigurationFileGivesEveryNavigationDefault() {
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root)
+                .nav())
+        .isEqualTo(
+            new Navigation(
+                new NavLimits(12, 40_000, 600),
+                Optional.empty(),
+                Optional.empty(),
+                false,
+                List.of(Arm.ORACLE),
+                3,
+                new Spending(
+                    OptionalDouble.empty(),
+                    OptionalDouble.empty(),
+                    OptionalDouble.empty(),
+                    OptionalDouble.empty())));
+  }
+
+  @Test
+  void aFileSettingEveryNavigationKeyGivesThoseValues() throws IOException {
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        nav:
+          {hop-limit: 6, token-limit: 9000, time-limit: 120, arms: [flat, oracle], seeds: 5,
+           price: {input: 0.25, output: 2}, ceiling: {call: 0.01, run: 3}}
+        model:
+          {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: qwen3:8b,
+           local: true, key-variable: ABC_KEY}
+        embedding:
+          {driver: openai-compatible, endpoint: 'http://localhost:11434/v1',
+           name: nomic-embed-text, local: true}
+        corpus: {private: true}
+        """);
+
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root)
+                .nav())
+        .isEqualTo(
+            new Navigation(
+                new NavLimits(6, 9000, 120),
+                Optional.of(
+                    new ModelSettings(
+                        "openai-compatible",
+                        URI.create("http://localhost:11434/v1"),
+                        "qwen3:8b",
+                        true,
+                        Optional.of("ABC_KEY"))),
+                Optional.of(
+                    new ModelSettings(
+                        "openai-compatible",
+                        URI.create("http://localhost:11434/v1"),
+                        "nomic-embed-text",
+                        true,
+                        Optional.empty())),
+                true,
+                List.of(Arm.FLAT, Arm.ORACLE),
+                5,
+                new Spending(
+                    OptionalDouble.of(0.25),
+                    OptionalDouble.of(2),
+                    OptionalDouble.of(0.01),
+                    OptionalDouble.of(3))));
+  }
+}

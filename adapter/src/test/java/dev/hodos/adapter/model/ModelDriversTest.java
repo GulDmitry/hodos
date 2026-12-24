@@ -8,7 +8,6 @@ import dev.hodos.adapter.http.Http;
 import dev.hodos.adapter.http.HttpAnswer;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.ModelSettings;
-import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Conversation;
 import java.net.URI;
@@ -45,17 +44,15 @@ class ModelDriversTest {
 
     new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), http)
         .model(
-            new Navigation(
-                new NavLimits(12, 40_000, 600),
-                Optional.of(
+            new TestNavigationBuilder()
+                .model(
                     new ModelSettings(
                         driver,
                         URI.create("https://abc.invalid/v1"),
                         "abc-small",
                         false,
-                        Optional.of("ABC_KEY"))),
-                Optional.empty(),
-                false))
+                        Optional.of("ABC_KEY")))
+                .build())
         .orElseThrow()
         .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(500));
 
@@ -97,17 +94,16 @@ class ModelDriversTest {
         };
     ModelDrivers drivers = new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42", "ABC_BLANK", " "), http);
     Navigation navigation =
-        new Navigation(
-            new NavLimits(12, 40_000, 600),
-            Optional.of(
+        new TestNavigationBuilder()
+            .model(
                 new ModelSettings(
                     driver,
                     URI.create(scheme + "://abc.invalid/v1"),
                     "abc-small",
                     local,
-                    Optional.of(variable).filter(name -> !name.isEmpty()))),
-            Optional.empty(),
-            privateCorpus);
+                    Optional.of(variable).filter(name -> !name.isEmpty())))
+            .privateCorpus(privateCorpus)
+            .build();
 
     assertThatThrownBy(() -> drivers.model(navigation))
         .isInstanceOf(ConfigurationException.class)
@@ -126,17 +122,16 @@ class ModelDriversTest {
 
     new ModelDrivers(Map.of(), http)
         .model(
-            new Navigation(
-                new NavLimits(12, 40_000, 600),
-                Optional.of(
+            new TestNavigationBuilder()
+                .model(
                     new ModelSettings(
                         "openai-compatible",
                         URI.create("http://localhost:11434/v1"),
                         "qwen3:8b",
                         true,
-                        Optional.empty())),
-                Optional.empty(),
-                true))
+                        Optional.empty()))
+                .privateCorpus(true)
+                .build())
         .orElseThrow()
         .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(500));
 
@@ -148,17 +143,15 @@ class ModelDriversTest {
     ModelDrivers drivers =
         new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
     Navigation navigation =
-        new Navigation(
-            new NavLimits(12, 40_000, 600),
-            Optional.empty(),
-            Optional.of(
+        new TestNavigationBuilder()
+            .embedding(
                 new ModelSettings(
                     "anthropic-messages",
                     URI.create("https://abc.invalid/v1"),
                     "abc-embed",
                     false,
-                    Optional.of("ABC_KEY"))),
-            false);
+                    Optional.of("ABC_KEY")))
+            .build();
 
     assertThatThrownBy(() -> drivers.embedder(navigation))
         .isInstanceOf(ConfigurationException.class)
@@ -172,17 +165,16 @@ class ModelDriversTest {
     ModelDrivers drivers =
         new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
     Navigation navigation =
-        new Navigation(
-            new NavLimits(12, 40_000, 600),
-            Optional.empty(),
-            Optional.of(
+        new TestNavigationBuilder()
+            .embedding(
                 new ModelSettings(
                     "openai-compatible",
                     URI.create("https://abc.invalid/v1"),
                     "abc-embed",
                     false,
-                    Optional.of("ABC_KEY"))),
-            true);
+                    Optional.of("ABC_KEY")))
+            .privateCorpus(true)
+            .build();
 
     assertThatThrownBy(() -> drivers.embedder(navigation))
         .isInstanceOf(ConfigurationException.class)

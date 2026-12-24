@@ -13,6 +13,10 @@ import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.Summary;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.Heading;
+import dev.hodos.core.tree.Passage;
+import dev.hodos.core.tree.Text;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,11 +44,12 @@ final class TestCorpusBuilder {
   private final List<Edge> edges = new ArrayList<>();
   private final Map<String, String> texts = new HashMap<>();
   private Dense dense = Dense.off();
+  private final Map<String, DocumentTree> documents = new HashMap<>();
 
   TestCorpusBuilder() {
     page(SPEC, TEXT);
-    requirement("check#requirement:links-resolve", 5, 6);
-    requirement("check#requirement:anchors-resolve", 8, 9);
+    requirement("check#requirement:links-resolve", "check#requirement:links-resolve", 5, 6);
+    requirement("check#requirement:anchors-resolve", "check#requirement:anchors-resolve", 8, 9);
   }
 
   TestCorpusBuilder dense(Dense ranked) {
@@ -80,8 +85,52 @@ final class TestCorpusBuilder {
     return this;
   }
 
+  TestCorpusBuilder change(String name, String sentence) {
+    return proposal(name, sentence, Map.of(Node.ARCHIVED, "true"));
+  }
+
+  TestCorpusBuilder proposal(String name, String sentence, Map<String, String> fields) {
+    String file = "changes/archive/" + name + "/proposal.md";
+    nodes.add(
+        new Node(
+            new CanonicalId("changes/archive#change:" + name),
+            NodeKind.CHANGE,
+            "spec",
+            new Span(file, 1, 3),
+            new TreeMap<>(fields)));
+    documents.put(
+        file,
+        new DocumentTree(
+            file,
+            Optional.empty(),
+            List.of(
+                new Heading(1, List.of(new Text(name, new Span(file, 1, 1))), new Span(file, 1, 1)),
+                new Passage(
+                    List.of(new Text(sentence, new Span(file, 3, 3))), new Span(file, 3, 3)))));
+    return this;
+  }
+
+  TestCorpusBuilder delta(
+      String name, String requirement, String title, Map<String, String> attributes) {
+    edges.add(
+        new Edge(
+            new CanonicalId("changes/archive#change:" + name),
+            EdgeKind.SPECIFIES,
+            new CanonicalId(requirement),
+            new Span("changes/archive/" + name + "/specs/check/spec.md", 1, 1),
+            "Requirement: " + title,
+            title,
+            true,
+            new TreeMap<>(attributes)));
+    return this;
+  }
+
+  SpecTree tree() {
+    return new FakeSpecTree(new Graph(nodes, edges, List.of()), texts, documents);
+  }
+
   Corpus corpus(Optional<String> indexPage, int flatIndexTokens) {
-    SpecTree tree = new FakeSpecTree(new Graph(nodes, edges, List.of()), texts);
+    SpecTree tree = tree();
     return new Corpus(
         new IndexCompiler(new Summary(200))
             .compile(tree, IndexMeta.of("openspec@1", "", new TreeMap<>())),
@@ -91,13 +140,14 @@ final class TestCorpusBuilder {
         () -> dense);
   }
 
-  private void requirement(String id, int first, int last) {
+  TestCorpusBuilder requirement(String id, String title, int first, int last) {
     nodes.add(
         new Node(
             new CanonicalId(id),
             NodeKind.REQUIREMENT,
             "spec",
             new Span(SPEC, first, last),
-            new TreeMap<>(Map.of("title", id))));
+            new TreeMap<>(Map.of("title", title))));
+    return this;
   }
 }

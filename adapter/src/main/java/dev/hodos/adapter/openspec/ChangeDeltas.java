@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -25,6 +26,8 @@ public final class ChangeDeltas implements Hook {
 
   private static final Pattern DELTA = Pattern.compile("^(ADDED|MODIFIED|REMOVED) Requirements$");
   private static final String ADDED = "ADDED Requirements";
+  private static final String REMOVED = "REMOVED Requirements";
+  private static final String ARCHIVE = "archive";
   private static final String LAYER = "spec";
   private static final String REQUIREMENT = "Requirement:";
   private static final String RENAMED = "RENAMED Requirements";
@@ -62,7 +65,8 @@ public final class ChangeDeltas implements Hook {
         OpenSpecProfile.change(OpenSpecProfile.folder(tree.file(), 1)),
         NodeKind.CHANGE,
         LAYER,
-        new Span(tree.file(), 1, last));
+        new Span(tree.file(), 1, last),
+        archived(tree.file(), new TreeMap<>()));
   }
 
   private static Node change(DocumentTree tree, Node node) {
@@ -71,7 +75,15 @@ public final class ChangeDeltas implements Hook {
         node.kind(),
         node.layer(),
         node.span(),
-        node.fields());
+        archived(tree.file(), new TreeMap<>(node.fields())));
+  }
+
+  private static SortedMap<String, String> archived(String file, SortedMap<String, String> fields) {
+    String holder = OpenSpecProfile.folder(file, 2);
+    if (ARCHIVE.equals(holder.substring(holder.lastIndexOf('/') + 1))) {
+      fields.put(Node.ARCHIVED, "true");
+    }
+    return fields;
   }
 
   private static List<Edge> deltas(DocumentTree tree) {
@@ -92,14 +104,22 @@ public final class ChangeDeltas implements Hook {
         from = renamed.isPresent() ? Optional.empty() : Renames.from(block).or(() -> pending);
         renamed.ifPresent(edges::add);
       } else if (DELTA.matcher(section).matches()) {
-        delta(block, change, capability, ADDED.equals(section)).ifPresent(edges::add);
+        delta(block, change, capability, section).ifPresent(edges::add);
       }
     }
     return edges;
   }
 
+  private static SortedMap<String, String> attributes(String section) {
+    return switch (section) {
+      case ADDED -> new TreeMap<>(Map.of(Edge.DECLARES, "true"));
+      case REMOVED -> new TreeMap<>(Map.of(Edge.REMOVES, "true"));
+      default -> new TreeMap<>();
+    };
+  }
+
   private static Optional<Edge> delta(
-      Block block, CanonicalId change, String capability, boolean declares) {
+      Block block, CanonicalId change, String capability, String section) {
     if (block instanceof Heading heading && heading.level() == REQUIREMENT_LEVEL) {
       String text = Plain.text(heading.inlines());
       if (text.startsWith(REQUIREMENT)) {
@@ -113,7 +133,7 @@ public final class ChangeDeltas implements Hook {
                 text,
                 title,
                 true,
-                declares ? new TreeMap<>(Map.of(Edge.DECLARES, "true")) : new TreeMap<>()));
+                attributes(section)));
       }
     }
     return Optional.empty();

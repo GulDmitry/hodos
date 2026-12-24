@@ -3,13 +3,18 @@ package dev.hodos.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.nav.Accuracy;
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseClass;
 import dev.hodos.core.nav.Effort;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.Origin;
+import dev.hodos.core.nav.Outcome;
 import dev.hodos.core.nav.Score;
+import dev.hodos.core.nav.Step;
 import dev.hodos.core.nav.ToolCall;
+import dev.hodos.core.nav.Transcript;
+import dev.hodos.core.nav.Usage;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

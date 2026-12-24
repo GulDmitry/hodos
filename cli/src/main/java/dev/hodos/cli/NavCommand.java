@@ -6,5 +6,10 @@ import picocli.CommandLine.Command;
     name = "nav",
     description = "Measures how a model finds the requirements a task needs.",
     mixinStandardHelpOptions = true,
-    subcommands = NavRunCommand.class)
+    subcommands = {
+      NavRunCommand.class,
+      NavDraftCommand.class,
+      NavBenchCommand.class,
+      NavScoreCommand.class
+    })
 final class NavCommand {}

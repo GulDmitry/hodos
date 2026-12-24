@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.Vector;
 import dev.hodos.core.index.Vectors;
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;

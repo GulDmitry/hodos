@@ -103,22 +103,56 @@ configuration names, never written to a file or a log.
 - **THEN** `hodos nav` exits 2 naming the endpoint, and no key is sent
 
 ### Requirement: Cases are drafted from archived changes
-`hodos nav draft` SHALL write one case per archived change: its task from the proposal, its gold from the requirements the change touched.
-The task text SHALL hold no title or identifier of a gold requirement, and the case SHALL name the commit before the change.
-A drafted case SHALL be marked as a draft until a human accepts it.
+`hodos nav draft` SHALL write one case per archived change that added, modified or renamed a requirement (`Drafter`).
+Its task SHALL be the proposal's sentence without a title or identifier the change touched; its gold, those requirements.
+The case SHALL name the commit before the change, or the change's own when it added or renamed a gold requirement.
+It SHALL be marked a draft until a human accepts it, and an existing case file SHALL be kept.
 #### Scenario: An archived change touching two requirements
 - **WHEN** an archived change modified one requirement and added another
 - **THEN** the drafted case names both as gold and is marked a draft
 #### Scenario: A proposal quoting a requirement's title
 - **WHEN** the proposal's first sentence holds the title of a requirement the change touched
 - **THEN** the drafted task holds the sentence without that title
+#### Scenario: A change touching no requirement
+- **WHEN** an archived change touched no requirement
+- **THEN** no case is drafted for it
+#### Scenario: A change not yet archived
+- **WHEN** a change under work modified a requirement
+- **THEN** no case is drafted for it
+#### Scenario: A removed requirement
+- **WHEN** an archived change modified one requirement and removed another
+- **THEN** the drafted case names only the modified one as gold
+#### Scenario: A change only modifying its gold
+- **WHEN** an archived change modified a requirement and added none
+- **THEN** the drafted case names the commit before the change
+#### Scenario: A change renaming its gold
+- **WHEN** an archived change renamed a requirement and added none
+- **THEN** the drafted case names the change's own commit
+#### Scenario: A proposal quoting a renamed requirement's old title
+- **WHEN** the proposal's first sentence holds the old title of a requirement the change renamed
+- **THEN** the drafted task holds the sentence without that old title
 
 ### Requirement: Arms are compared by paired differences
-`hodos nav bench` SHALL run every case under every configured arm and model with three seeds or more, and SHALL report each arm's
-difference to the baseline arm paired by case, with a standard error clustered by repository. It SHALL store every transcript.
-#### Scenario: Two arms over ten cases
-- **WHEN** two arms run ten cases with three seeds each
+`hodos nav bench` SHALL run every case under each arm of the key `nav.arms` with `nav.seeds` seeds, three or more (`Bench`).
+It SHALL report each arm's means and its difference to the first arm, paired by case, with a standard error clustered by
+repository, marked when the clusters are fewer than fifty (`ClusteredError`).
+A case of a corpus the bench does not hold SHALL run on the first tree as a control.
+#### Scenario: Two arms over cases of two repositories
+- **WHEN** two arms run a case of each of two repositories with three seeds each
 - **THEN** the report holds each arm's means and one paired difference with its clustered standard error
+#### Scenario: Two seeds
+- **WHEN** the key `nav.seeds` is 2
+- **THEN** `hodos nav bench` exits 2 naming the minimum of three
+#### Scenario: A case of another repository
+- **WHEN** a case of one repository runs against another repository's tree
+- **THEN** it is scored as a control
+
+### Requirement: A bench's configuration is checked before it runs
+The key `nav.arms` SHALL default to the oracle arm alone; an empty or repeated arm list, or a price or ceiling under `nav`
+that is not positive, SHALL fail naming its key (`NavKeys`).
+#### Scenario: An arm named twice
+- **WHEN** the key `nav.arms` names `flat` twice
+- **THEN** reading the configuration fails naming the key `nav.arms`
 
 ### Requirement: A lint is judged by an ablation
 `hodos nav ablate` SHALL inject one defect class into a clean corpus, run the benchmark on both and report the paired change.
@@ -148,3 +182,28 @@ it SHALL be a draft unless it says `draft: false`.
 #### Scenario: Neither owes nor gap
 - **WHEN** a case names neither `owes` nor `gap`
 - **THEN** reading fails naming the case
+
+### Requirement: A bench is replayable and bounded
+`hodos nav bench` SHALL store every transcript and log each run's seconds, tokens and cost (`TranscriptFile`, `RunLog`).
+`hodos nav score` SHALL score stored transcripts with no model (`NavScoreCommand`).
+The log SHALL hold the runs in the order of case, arm and seed (`Stand`).
+The bench SHALL print its expected minutes and stop at three times them (`NavBenchCommand`).
+A cost past a ceiling of `nav.ceiling` SHALL end the bench naming it; an unknown price leaves the cost unknown (`Spend`).
+#### Scenario: A stored transcript
+- **WHEN** the transcripts a bench stored are scored by `hodos nav score`
+- **THEN** each gives the score the bench gave
+#### Scenario: A spend ceiling
+- **WHEN** the bench's cost passes the key `nav.ceiling.run` in its first of three runs
+- **THEN** the bench ends naming the ceiling, the first run is stored as a model failure and the other two never start
+#### Scenario: Runs at once
+- **WHEN** two cases run under two arms with three seeds
+- **THEN** the log holds the first case's runs of the first arm by seed, then of the second arm, then the second case's
+#### Scenario: A control the bench made
+- **WHEN** a case of a corpus the bench does not hold is benched and its transcript scored by `hodos nav score`
+- **THEN** it is scored as a control
+#### Scenario: A second bench
+- **WHEN** a bench runs where an earlier one left a log and a transcript
+- **THEN** the log holds only the new runs and the old transcript is gone
+#### Scenario: No minutes
+- **WHEN** `hodos nav bench` is given `--minutes 0` or `--parallel 0`
+- **THEN** it exits 2 naming the option

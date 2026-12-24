@@ -12,6 +12,7 @@ final class TestCaseBuilder {
   private String task = "Which rule holds for links?";
   private List<String> gold = List.of("check#requirement:links-resolve");
   private CaseClass caseClass = CaseClass.SINGLE;
+  private Optional<String> corpus = Optional.empty();
 
   TestCaseBuilder id(String value) {
     id = value;
@@ -29,6 +30,11 @@ final class TestCaseBuilder {
     return this;
   }
 
+  TestCaseBuilder corpus(String value) {
+    corpus = Optional.of(value);
+    return this;
+  }
+
   Case build() {
     return new Case(
         id,
@@ -37,6 +43,6 @@ final class TestCaseBuilder {
         caseClass,
         Optional.of("nav"),
         Optional.empty(),
-        new Origin(Optional.empty(), Optional.empty(), true));
+        new Origin(corpus, Optional.empty(), true));
   }
 }

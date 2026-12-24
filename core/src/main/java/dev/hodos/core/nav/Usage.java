@@ -1,3 +1,3 @@
-package dev.hodos.nav;
+package dev.hodos.core.nav;
 
 public record Usage(int inputTokens, int outputTokens) {}

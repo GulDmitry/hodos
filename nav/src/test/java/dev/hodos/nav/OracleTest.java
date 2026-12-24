@@ -3,13 +3,16 @@ package dev.hodos.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseClass;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Conversation;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.nav.Outcome;
 import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.nav.Transcript;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;

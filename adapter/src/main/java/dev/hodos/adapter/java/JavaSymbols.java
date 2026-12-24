@@ -49,7 +49,7 @@ public final class JavaSymbols implements Symbols {
   public Optional<Span> declaration(String symbol) {
     Map<String, Span> types = declared;
     if (types == null) {
-      types = types();
+      types = Map.copyOf(types());
       declared = types;
     }
     return Optional.ofNullable(types.get(symbol));

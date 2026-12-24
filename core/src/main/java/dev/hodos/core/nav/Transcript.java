@@ -1,4 +1,4 @@
-package dev.hodos.nav;
+package dev.hodos.core.nav;
 
 import java.util.List;
 

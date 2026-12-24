@@ -7,6 +7,7 @@ import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Reading;
 import dev.hodos.core.index.Verb;
 import dev.hodos.core.index.Verbs;
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;

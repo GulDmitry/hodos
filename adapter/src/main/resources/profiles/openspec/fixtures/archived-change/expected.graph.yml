@@ -20,7 +20,7 @@ nodes:
               title: A broken anchor, when: a page links a heading its target lacks, then: the link is reported}}
   - {id: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: change,
      file: openspec/changes/archive/2026-01-01-abc-42/proposal.md, lines: 1-5,
-     fields: {path: 'abc-42: an anchor reaches a heading', title: 'abc-42: an anchor reaches a heading'}}
+     fields: {archived: 'true', path: 'abc-42: an anchor reaches a heading', title: 'abc-42: an anchor reaches a heading'}}
 edges:
   - {from: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: specifies,
      to: 'anchors#requirement:an-anchor-reaches-a-heading',

@@ -1,0 +1,147 @@
+package dev.hodos.cli;
+
+import dev.hodos.adapter.nav.CaseReader;
+import dev.hodos.core.config.Navigation;
+import dev.hodos.core.index.Dense;
+import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.Case;
+import dev.hodos.core.nav.CaseException;
+import dev.hodos.core.port.Model;
+import dev.hodos.nav.ArmTools;
+import dev.hodos.nav.Bench;
+import dev.hodos.nav.Benched;
+import dev.hodos.nav.Corpus;
+import dev.hodos.nav.Spend;
+import dev.hodos.nav.SpendException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.InstantSource;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+
+@Command(
+    name = "bench",
+    description =
+        "Runs every case under every configured arm and seed, and prints each arm's means and its"
+            + " paired difference to the first arm.",
+    mixinStandardHelpOptions = true)
+final class NavBenchCommand implements Callable<Integer> {
+
+  private static final int GUARD = 3;
+  private static final int LEAST = 1;
+
+  @Parameters(index = "0", paramLabel = "<cases>", description = "The directory of the cases.")
+  private Path directory;
+
+  @Option(
+      names = "--tree",
+      paramLabel = "<directory>",
+      description =
+          "A corpus, named by its folder; repeatable. The first holds the configuration and runs"
+              + " the cases of a corpus not named. Default `.`.")
+  private List<Path> roots = List.of(Path.of("."));
+
+  @Option(
+      names = "--minutes",
+      required = true,
+      paramLabel = "<minutes>",
+      description = "The minutes the bench is expected to take; it stops at three times them.")
+  private int minutes;
+
+  @Option(
+      names = "--parallel",
+      defaultValue = "1",
+      paramLabel = "<runs>",
+      description = "The runs at once. Default: ${DEFAULT-VALUE}.")
+  private int parallel;
+
+  @Option(
+      names = "--out",
+      paramLabel = "<directory>",
+      description =
+          "Where transcripts and the run log go; default `.hodos/stand` in the first tree.")
+  private @Nullable Path out;
+
+  @Spec private CommandSpec spec;
+
+  @Override
+  public Integer call() {
+    least("--minutes", minutes);
+    least("--parallel", parallel);
+    List<Indexing.Indexed> trees =
+        roots.stream().map(root -> new Indexing(spec).index(root, false)).toList();
+    Navigation nav = trees.getFirst().configuration().nav();
+    Model model =
+        new NavModels(spec)
+            .model(
+                nav.arms().stream().filter(arm -> arm != Arm.ORACLE).findFirst().orElse(Arm.ORACLE),
+                trees.getFirst().configuration(),
+                List.of());
+    spec.commandLine()
+        .getOut()
+        .printf(
+            "expected %d minutes; the hang guard stops the bench at %d%n",
+            minutes, minutes * GUARD);
+    try {
+      List<Case> cases = new CaseReader().read(directory);
+      List<Benched> benched =
+          IntStream.range(0, trees.size())
+              .mapToObj(at -> benched(roots.get(at), trees.get(at), nav))
+              .toList();
+      Stand stand =
+          new Stand(
+              out == null ? roots.getFirst().resolve(".hodos/stand") : out,
+              nav.spending(),
+              benched.stream().map(Benched::corpus).toList());
+      stand.clear();
+      Bench bench =
+          new Bench(new Spend(model, nav.spending()), nav.limits(), InstantSource.system());
+      String report =
+          bench
+              .run(
+                  benched,
+                  cases,
+                  nav.seeds(),
+                  new Pool(
+                      parallel, Duration.ofMinutes((long) minutes * GUARD), InstantSource.system()),
+                  stand::store)
+              .text();
+      spec.commandLine().getOut().printf("%s", report);
+    } catch (CaseException e) {
+      throw new ParameterException(spec.commandLine(), e.getMessage(), e);
+    } catch (SpendException | BenchException e) {
+      spec.commandLine().getErr().printf("%s%n", e.getMessage());
+      return 1;
+    }
+    return 0;
+  }
+
+  private void least(String option, int value) {
+    if (value < LEAST) {
+      throw new ParameterException(
+          spec.commandLine(), "the option `" + option + "` needs 1 or more, and names " + value);
+    }
+  }
+
+  private static Benched benched(Path root, Indexing.Indexed tree, Navigation nav) {
+    Dense dense = nav.arms().contains(Arm.HYBRID) ? tree.reading().dense() : Dense.off();
+    Corpus corpus =
+        new Corpus(
+            tree.index(),
+            tree.tree(),
+            tree.configuration().caps(),
+            tree.configuration().reach().index(),
+            () -> dense);
+    return new Benched(
+        String.valueOf(root.toAbsolutePath().normalize().getFileName()),
+        nav.arms().stream().map(arm -> new ArmTools(arm, corpus)).toList());
+  }
+}

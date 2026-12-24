@@ -10,14 +10,10 @@ import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.Layers;
-import dev.hodos.core.config.ModelSettings;
-import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigability;
-import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -28,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigurationReaderTest {
 
@@ -36,9 +31,10 @@ class ConfigurationReaderTest {
 
   @Test
   void aDirectoryWithoutConfigurationFileGivesEveryDefault() {
-    assertThat(
-            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
-                .read(root))
+    Configuration read =
+        new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size")).read(root);
+
+    assertThat(read)
         .isEqualTo(
             new Configuration(
                 "openspec",
@@ -87,8 +83,7 @@ class ConfigurationReaderTest {
                 new Layers(
                     new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
                     List.of()),
-                new Navigation(
-                    new NavLimits(12, 40_000, 600), Optional.empty(), Optional.empty(), false)));
+                read.nav()));
   }
 
   @Test
@@ -118,20 +113,13 @@ class ConfigurationReaderTest {
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
         layers: {openapi: ['api/*.yaml']}
-        nav: {hop-limit: 6, token-limit: 9000, time-limit: 120}
         navigability: {gating: true, fan-out: 12}
-        model:
-          {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: qwen3:8b,
-           local: true, key-variable: ABC_KEY}
-        embedding:
-          {driver: openai-compatible, endpoint: 'http://localhost:11434/v1',
-           name: nomic-embed-text, local: true}
-        corpus: {private: true}
         """);
 
-    assertThat(
-            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
-                .read(root))
+    Configuration read =
+        new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size")).read(root);
+
+    assertThat(read)
         .isEqualTo(
             new Configuration(
                 "acme",
@@ -153,23 +141,7 @@ class ConfigurationReaderTest {
                         new TreeMap<>(Map.of("check", List.of("check/src/**"))),
                         new TreeMap<>(Map.of("Class", "a commit trailer"))),
                     List.of("api/*.yaml")),
-                new Navigation(
-                    new NavLimits(6, 9000, 120),
-                    Optional.of(
-                        new ModelSettings(
-                            "openai-compatible",
-                            URI.create("http://localhost:11434/v1"),
-                            "qwen3:8b",
-                            true,
-                            Optional.of("ABC_KEY"))),
-                    Optional.of(
-                        new ModelSettings(
-                            "openai-compatible",
-                            URI.create("http://localhost:11434/v1"),
-                            "nomic-embed-text",
-                            true,
-                            Optional.empty())),
-                    true)));
+                read.nav()));
   }
 
   @ParameterizedTest
@@ -201,7 +173,7 @@ class ConfigurationReaderTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "# nothing set yet\n", "---\n"})
+  @CsvSource({"''", "'# nothing set yet\n'", "'---\n'"})
   void anEmptyConfigurationFileGivesEveryDefault(String text) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text);
 
@@ -260,8 +232,14 @@ class ConfigurationReaderTest {
         "'caps: {flat-index-tokens: -1}' | key `caps.flat-index-tokens` holds no positive number",
         "'caps: {route-tokens: 0}' | key `caps.route-tokens` holds no positive number",
         "'caps: {route-capabilities: 0}' | key `caps.route-capabilities` holds no positive number",
-        "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number",
         "'navigability: {fan-out: 0}' | key `navigability.fan-out` holds no positive number",
+        "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number",
+        "'nav: {arms: [web]}' | key `nav.arms` names `web`, not one of: raw, own, flat, search,"
+            + " hybrid, neighbours, oracle",
+        "'nav: {arms: []}' | key `nav.arms` names no arm",
+        "'nav: {arms: [flat, oracle, flat]}' | key `nav.arms` names an arm twice",
+        "'nav: {price: {input: 0}}' | key `nav.price.input` holds no positive number",
+        "'nav: {ceiling: {run: -1}}' | key `nav.ceiling.run` holds no positive number",
         "'model: {endpoint: ''http://a/v1'', name: m}' | key `model.driver` holds no value",
         "'model: {driver: d, name: m}' | key `model.endpoint` holds no value",
         "'model: {driver: d, endpoint: ''http://a/v1''}' | key `model.name` holds no value",
@@ -300,7 +278,7 @@ class ConfigurationReaderTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"profile: \"a\n", "profile: openspec\nprofile: acme\n"})
+  @CsvSource({"'profile: \"a\n'", "'profile: openspec\nprofile: acme\n'"})
   void aFileThatIsNoYamlOrWritesKeyTwiceFailsNamingTheFile(String text) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text);
 

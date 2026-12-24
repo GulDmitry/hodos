@@ -8,11 +8,15 @@ import dev.hodos.core.nav.Conversation;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.Message;
 import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.nav.Outcome;
 import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.nav.Step;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
 import dev.hodos.core.nav.ToolResult;
+import dev.hodos.core.nav.Transcript;
 import dev.hodos.core.nav.Turn;
+import dev.hodos.core.nav.Usage;
 import dev.hodos.core.port.Model;
 import java.time.Duration;
 import java.time.Instant;
@@ -21,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -53,6 +56,11 @@ public final class NavRun {
   }
 
   public List<Transcript> run(ArmTools tools, List<Case> cases) {
+    verify(tools, cases);
+    return cases.stream().map(asked -> new Walk(tools, asked).run()).toList();
+  }
+
+  public void verify(ArmTools tools, List<Case> cases) {
     Set<String> ids = tools.ids();
     String stale =
         cases.stream()
@@ -69,7 +77,6 @@ public final class NavRun {
     if (!stale.isEmpty()) {
       throw new CaseException(stale);
     }
-    return cases.stream().map(asked -> new Walk(tools, asked).run()).toList();
   }
 
   private final class Walk {
@@ -122,7 +129,7 @@ public final class NavRun {
             end(
                 left(start).isPositive() ? Ending.MODEL_FAILURE : Ending.STALLED,
                 List.of(),
-                Optional.of(Objects.requireNonNullElse(e.getMessage(), "no cause given"))));
+                Optional.of(Optional.ofNullable(e.getMessage()).orElse("no cause given"))));
       }
       input += turn.inputTokens();
       output += turn.outputTokens();

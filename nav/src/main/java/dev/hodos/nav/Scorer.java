@@ -6,6 +6,8 @@ import dev.hodos.core.nav.CaseClass;
 import dev.hodos.core.nav.Effort;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.Score;
+import dev.hodos.core.nav.Step;
+import dev.hodos.core.nav.Transcript;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.OptionalInt;

@@ -1,6 +1,5 @@
-package dev.hodos.nav;
+package dev.hodos.core.nav;
 
-import dev.hodos.core.nav.Ending;
 import java.util.List;
 import java.util.Optional;
 

@@ -1,7 +1,9 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.config.NavLimits;
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
+import dev.hodos.core.nav.Transcript;
 import dev.hodos.core.port.Model;
 import java.time.Instant;
 import java.time.InstantSource;

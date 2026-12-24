@@ -38,7 +38,7 @@ final class Renames {
         title,
         true,
         new TreeMap<>(
-            Map.of("renamed-from", OpenSpecProfile.requirement(capability, old).value())));
+            Map.of(Edge.RENAMED_FROM, OpenSpecProfile.requirement(capability, old).value())));
   }
 
   static Optional<String> from(Block block) {

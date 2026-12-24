@@ -11,7 +11,6 @@ import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.Layers;
-import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.profile.ProfileDefaults;
@@ -35,7 +34,6 @@ public final class ConfigurationReader {
   private static final String FILE = "hodos.yml";
   private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
   private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10);
-  private static final NavLimits NAV = new NavLimits(12, 40_000, 600);
   private static final Keys NONE =
       new Keys(
           null,
@@ -100,16 +98,21 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.layers().layers())
                 .orElseGet(() -> new LayersKey(null))
                 .openapi(file)),
-        new Navigation(
-            Optional.ofNullable(keys.navigation().nav())
-                .orElseGet(() -> new NavKey(null, null, null))
-                .read(file),
-            Optional.ofNullable(keys.navigation().model()).map(model -> model.read(file, "model")),
-            Optional.ofNullable(keys.navigation().embedding())
-                .map(embedding -> embedding.read(file, "embedding")),
-            Optional.ofNullable(keys.navigation().corpus())
-                .map(CorpusKey::privateCorpus)
-                .orElse(false)));
+        navigation(keys.navigation(), file));
+  }
+
+  private static Navigation navigation(NavigationKeys keys, Path file) {
+    NavKeys nav =
+        Optional.ofNullable(keys.nav())
+            .orElseGet(() -> new NavKeys(null, null, null, null, null, null, null));
+    return new Navigation(
+        nav.limits(file),
+        Optional.ofNullable(keys.model()).map(model -> model.read(file, "model")),
+        Optional.ofNullable(keys.embedding()).map(embedding -> embedding.read(file, "embedding")),
+        Optional.ofNullable(keys.corpus()).map(CorpusKey::privateCorpus).orElse(false),
+        nav.arms(file),
+        nav.seeds(file),
+        nav.spending(file));
   }
 
   private static void known(String source, String path, List<String> named, List<String> known) {
@@ -197,7 +200,7 @@ public final class ConfigurationReader {
   private record LayerKeys(@Nullable CodeKey code, @Nullable LayersKey layers) {}
 
   private record NavigationKeys(
-      @Nullable NavKey nav,
+      @Nullable NavKeys nav,
       @Nullable ModelKey model,
       @Nullable ModelKey embedding,
       @Nullable CorpusKey corpus) {}
@@ -210,17 +213,6 @@ public final class ConfigurationReader {
       @Nullable List<String> siteUrls,
       @Nullable String index,
       @Nullable NavigabilityKey navigability) {}
-
-  private record NavKey(
-      @Nullable Integer hopLimit, @Nullable Integer tokenLimit, @Nullable Integer timeLimit) {
-
-    NavLimits read(Path file) {
-      return new NavLimits(
-          budget(hopLimit, NAV.hops(), "nav.hop-limit", file),
-          budget(tokenLimit, NAV.tokens(), "nav.token-limit", file),
-          budget(timeLimit, NAV.seconds(), "nav.time-limit", file));
-    }
-  }
 
   private record BudgetKeys(
       @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}

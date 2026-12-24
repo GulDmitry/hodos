@@ -8,7 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-record FakeSpecTree(Graph graph, Map<String, String> texts) implements SpecTree {
+record FakeSpecTree(Graph graph, Map<String, String> texts, Map<String, DocumentTree> documents)
+    implements SpecTree {
 
   @Override
   public boolean holds(String path) {
@@ -22,7 +23,7 @@ record FakeSpecTree(Graph graph, Map<String, String> texts) implements SpecTree 
 
   @Override
   public Optional<DocumentTree> document(String path) {
-    return Optional.empty();
+    return Optional.ofNullable(documents.get(path));
   }
 
   @Override
