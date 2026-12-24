@@ -42,6 +42,14 @@ Cadence: every refresh. Releases: `gh api repos/<repo>/releases/latest --jq .tag
 | MCP roadmap | what the protocol plans | <https://modelcontextprotocol.io/development/roadmap> | search over resources; anything that moves [0009](decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) | unknown | 2026-12-23, reachable only |
 | ast-grep | structural code search by pattern | [`ast-grep/ast-grep`](https://github.com/ast-grep/ast-grep), <https://ast-grep.github.io/> | a rule format a profile's code-symbol hook could reuse | 0.51.4 | 2026-12-23 |
 | NASA FRET | structured requirements to temporal logic | [`NASA-SW-VnV/fret`](https://github.com/NASA-SW-VnV/fret) | a consistency check that needs no rewritten requirements | v3.1.0 | 2026-12-23 |
+| agnix | a linter and language server for agent configuration files | [`agent-sh/agnix`](https://github.com/agent-sh/agnix) | rules on entry files and skills hodos could call or mirror; its output formats | v0.66.2 | 2026-12-24 |
+| AsItIs agent tools | a linter for agent instruction files: limits, tokens loaded, hidden content | [`Katta041/asitis-agent-tools`](https://github.com/Katta041/asitis-agent-tools) | per-tool load rules and the hidden-content checks | v0.4.16, 4 stars | 2026-12-24 |
+| agents-md | a linter for the Markdown agents read | [`rumpl/agents-md`](https://github.com/rumpl/agents-md) | a rule hodos lacks; it shares the line-citation ban | pushed 2026-12-07, no stars | 2026-12-24 |
+| spec-drift | drift between spec rules and the code naming them, per pull request | [`SaintsLuis/spec-drift`](https://github.com/SaintsLuis/spec-drift) | how a requirement is tied to code with no tag | pushed 2026-12-06, 1 star | 2026-12-24 |
+| SpecSync | module contracts checked against code, with a change lifecycle | [`CorvidLabs/spec-sync`](https://github.com/CorvidLabs/spec-sync) | its drift classes, score and stale-evidence rule; not the specsync row above | 6.6.0 per its README, 7 stars | 2026-12-24 |
+| SpecGov | an artefact graph over several spec workflows, with code-to-artefact domains | [`paladini/specgov`](https://github.com/paladini/specgov) | chain completeness and staleness policies | v0.1.0, 4 stars | 2026-12-24 |
+| Vale | a prose linter with rules as YAML | [`vale-cli/vale`](https://github.com/vale-cli/vale), <https://docs.vale.sh/> | a check kind a requirement-smell lint could run on; result format | v3.33.1 | 2026-12-24 |
+| lychee | a link checker for remote URLs | [`lycheeverse/lychee`](https://github.com/lycheeverse/lychee) | what it checks that the links gate leaves to it | lychee-v0.24.2 | 2026-12-24 |
 
 ## Research
 

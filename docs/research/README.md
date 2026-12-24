@@ -10,3 +10,4 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`test-stand.md`](test-stand.md) | what a stand with real models needs: cases, their rule tests, scores, budgets, records, and what jagt's stand gives hodos |
 | [`what-a-gate-reads.md`](what-a-gate-reads.md) | which files a gate leaves alone (generated, changelogs) and how it reads a destination that is no URI |
 | [`reachability.md`](reachability.md) | which documents a reader or an agent finds with no link: entry files by name, site routes, paths in code, files a program opens |
+| [`peer-features.md`](peer-features.md) | which features tools in this space offer that hodos neither has nor plans, each with its fit |
