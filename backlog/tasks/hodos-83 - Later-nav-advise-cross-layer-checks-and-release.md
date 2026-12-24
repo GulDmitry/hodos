@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T15:05:00Z'
+updated_date: '2026-12-24T15:52:00Z'
 labels:
   - nav
 dependencies: []
@@ -241,4 +241,8 @@ Done: Stream 7 steps 12 and 13 fe66c28; batch gate on it exit 0. 60 draft cases 
 Next: Stream 7 step 14 (the runner task `stand`, `GateReachTest`, testing.md and refresh.md rules, the pilot on a local model), then 9, 11, 14, 15, 16, 17, 18, 20, 21 in plan order.
 Pilot BLOCKED: a local Qwen3.5-9B Q4_K_M finished 0 of 20 runs in about 25 minutes, each turn reading 8144 prompt tokens at about 190 tokens per second (docs/measurements.md); case counts, token limit and ceilings stay unmeasured; the pilot reruns with stream 21.
 Stream 7 step 14 decided unasked: `stand` takes each model as a folder of `stand/models/` (`-Pmodels`, its `hodos.yml` holding `model` and `nav.price`), `-Pminutes` the expected minutes, `-Ptrees` the corpus folders; the gate test is `gateReachesNoTaskThatCallsModel` ("A" dropped for Checkstyle); the fixture rule `CheckRunTest.everyFileOfPlantedTreeIsNeededForItsFinding` counts a file needed when removing it changes the output or the exit code, and a removed file takes its emptied folders with it, as git keeps none; so no configuration is exempted by name: 23 fixture files went, `symbols/missing-symbol`'s source file stays (without it no source root exists and the exit is 0); the pilot command in docs/measurements.md names its ids and commit unknown; the `nav.arms` and `nav ablate` first sentences split to keep the flat index under 8000. Review fixed: a default `nav.arms` line dropped from a bench test; the `stand` comment says `-Pminutes` holds per model and no longer restates the gate rule. Review rejected: the fixture rule stays a loop in `CheckRunTest` (a rule over every fixture, as the `dev.hodos.rules` scans; `TestNamesTest` wants a main class); the whole tree lacking `expected.txt` (no gate reads a `.txt`); a test that a folder's `model` and `nav.price` replace the tree's (only a non-oracle arm reads them, which needs a model; left to stream 21); `./gradlew stand` without `-Pminutes` exits 2 by design, the expected minutes are stated before a run.
+
+Done: Stream 7 step 14 ba7a9cf; batch gate on it exit 0. Stream 7 is done but its pilot (BLOCKED, reruns with stream 21).
+Chosen unasked (orchestrator): the pilot is not rerun now on a smaller local model, it reruns with stream 21; `-Pminutes` stays optional, the bench prints its expected minutes and guards at three times them; the test that a model folder's `model` and `nav.price` replace the tree's waits for stream 21, when a real model first runs.
+Next: stream 9 (HODOS-55, 56: the other recommenders and the measured mark), then 11, 14, 15, 16, 17, 18, 20, 21 in plan order.
 <!-- SECTION:NOTES:END -->
