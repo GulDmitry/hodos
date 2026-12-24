@@ -33,4 +33,22 @@ class TypedFieldRecommenderTest {
             """)
         .doesNotContain("D2");
   }
+
+  @Test
+  void proseFieldCitingOneIdAmongManyWordsIsNotAdvisedAnIdList() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .node("specs/a.md", "R3", NodeKind.REQUIREMENT, 2, 3)
+            .fielded(
+                "d.md",
+                "D1",
+                NodeKind.DECISION,
+                Map.of(
+                    "Why", "the owner chose this after R3, as the old page confused each reader"));
+
+    assertThat(
+            new TypedFieldRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .isEmpty();
+  }
 }

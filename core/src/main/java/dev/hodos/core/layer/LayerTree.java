@@ -19,6 +19,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -105,5 +106,10 @@ public final class LayerTree implements SpecTree {
     Span span = diagnostic.spans().getFirst();
     throw new ConfigurationException(
         span.file() + ":" + span.firstLine() + ": does not parse: " + diagnostic.subject());
+  }
+
+  @Override
+  public SortedMap<String, String> aliases() {
+    return tree.aliases();
   }
 }

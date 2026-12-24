@@ -7,6 +7,7 @@ import dev.hodos.core.tree.DocumentTree;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 
@@ -48,5 +49,10 @@ public final class KeptTree implements SpecTree {
   @Override
   public Optional<String> text(String path) {
     return tree.text(path);
+  }
+
+  @Override
+  public SortedMap<String, String> aliases() {
+    return tree.aliases();
   }
 }

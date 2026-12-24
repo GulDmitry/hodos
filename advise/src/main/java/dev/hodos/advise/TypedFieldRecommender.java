@@ -22,6 +22,9 @@ public final class TypedFieldRecommender implements Recommender {
           "the typed-field ablation of `hodos nav`, settling whether an id list"
               + " outnavigates prose");
 
+  // A field whose ids are fewer than a third of its words is prose citing them, not a list.
+  private static final int LIST_SHARE = 3;
+
   private final Set<String> joins = Set.of("", "and", "or");
 
   @Override
@@ -43,8 +46,10 @@ public final class TypedFieldRecommender implements Recommender {
       Node node, Map.Entry<String, String> field, Set<String> ids) {
     List<String> words = Arrays.asList(field.getValue().split("[^A-Za-z0-9-]+"));
     List<String> named = words.stream().filter(ids::contains).distinct().toList();
-    boolean prose = words.stream().anyMatch(word -> !ids.contains(word) && !joins.contains(word));
-    return named.isEmpty() || !prose
+    List<String> meant = words.stream().filter(word -> !joins.contains(word)).toList();
+    long cited = meant.stream().filter(ids::contains).count();
+    boolean prose = cited < meant.size();
+    return named.isEmpty() || !prose || cited * LIST_SHARE < meant.size()
         ? Stream.empty()
         : Stream.of(
             new Recommendation(

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -82,6 +83,10 @@ public final class ProfileReader {
     declared.files().forEach(file -> fired.addAll(file.ruled().fired()));
     linked.forEach(file -> fired.addAll(file.fired()));
     return new Reading(read, facts, fired);
+  }
+
+  public SortedMap<String, String> aliases(SortedMap<String, String> files) {
+    return new TreeMap<>(nodes.declared(files).manifests().aliases());
   }
 
   private static Fragment joined(Stream<Fragment> fragments) {

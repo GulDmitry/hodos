@@ -3,8 +3,10 @@ package dev.hodos.core.port;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.tree.DocumentTree;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 
 /**
  * The graph a run reads, and what else the tree holds.
@@ -25,4 +27,12 @@ public interface SpecTree {
   Optional<DocumentTree> document(String path);
 
   Optional<String> text(String path);
+
+  /**
+   * The name the format declares for a scope, keyed by the scope a canonical id carries; none by
+   * default.
+   */
+  default SortedMap<String, String> aliases() {
+    return Collections.emptySortedMap();
+  }
 }

@@ -8,9 +8,17 @@ import dev.hodos.core.tree.DocumentTree;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-record FakeSpecTree(Graph graph, Map<String, DocumentTree> documents) implements SpecTree {
+record FakeSpecTree(
+    Graph graph, Map<String, DocumentTree> documents, SortedMap<String, String> aliases)
+    implements SpecTree {
+
+  FakeSpecTree(Graph graph, Map<String, DocumentTree> documents) {
+    this(graph, documents, new TreeMap<>());
+  }
 
   @Override
   public boolean holds(String path) {

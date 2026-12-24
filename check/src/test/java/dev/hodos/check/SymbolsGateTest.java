@@ -98,6 +98,27 @@ class SymbolsGateTest {
   }
 
   @Test
+  void decisionFieldGoverningSectionNoFolderDeclaresGivesNoGlobFinding() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .edge(
+                    new Edge(
+                        new CanonicalId("shop#decision:D4"),
+                        EdgeKind.GOVERNS,
+                        new CanonicalId("shop#section:7.3"),
+                        new Span("billing/03-decisions.md", 9, 9),
+                        "7.3",
+                        "7.3",
+                        false,
+                        new TreeMap<>()))
+                .build(),
+            Set.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void treeWithNoSourceRootGivesOneNoticeThatNoSymbolWasChecked() {
     FakeSpecTree tree =
         new FakeSpecTree(

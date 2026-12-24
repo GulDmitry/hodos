@@ -47,7 +47,7 @@ public final class SymbolsGate implements Gate {
                   + edge.from().value()
                   + "` is declared in no source root"));
     }
-    if (edge.kind() == EdgeKind.GOVERNS) {
+    if (edge.kind() == EdgeKind.GOVERNS && local.startsWith("glob:")) {
       String capability = edge.from().local().orElse("");
       return Optional.of(
           finding(

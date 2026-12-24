@@ -66,6 +66,11 @@ public final class DirectoryTree implements SpecTree {
   }
 
   @Override
+  public SortedMap<String, String> aliases() {
+    return reader.aliases(sources());
+  }
+
+  @Override
   public Set<NodeKind> kinds() {
     return reader.kinds();
   }

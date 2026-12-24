@@ -7,6 +7,7 @@ import dev.hodos.core.tree.DocumentTree;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 
 public record MutatedTree(
     SpecTree clean,
@@ -41,5 +42,10 @@ public record MutatedTree(
   @Override
   public Optional<String> text(String path) {
     return Optional.ofNullable(texts.get(path)).or(() -> clean.text(path));
+  }
+
+  @Override
+  public SortedMap<String, String> aliases() {
+    return clean.aliases();
   }
 }

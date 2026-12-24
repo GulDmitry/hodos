@@ -10,7 +10,19 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
-## 2026-12-24 the share of the custom profile a suggest draft holds
+## 2026-12-24 check and advise over a private custom-format corpus, without a model
+
+- `hodos check` and `hodos advise` over a private custom-format corpus, read by a profile and a baseline kept in a
+  git-ignored `local/`; no model called. Totals after this commit's repairs, the count before them in brackets.
+- Findings per gate: supersession 1153 (1744), size 1111, references 858, structure 431, symbols 0 (38); every
+  other gate 0 or not run for want of its kind.
+- Judged sample, 26 findings drawn by seed 7 across the five gates: 21 right (81 %); after the repairs 22 of the 24
+  left (92 %). The 2 still wrong cite a superseded decision in a dated record of the answer it gave then.
+- Recommendations per kind: qualify-reference 347 (61 of them on an ambiguous mention), split-node 219, typed-field
+  51 (509), acceptance-link 3. Judged sample of 14: 11 right; the 3 wrong were typed-field on prose, and a new
+  sample of 4 after the repair was right.
+- Led to: a governs edge to no glob is no symbols finding; a line citing a decision and its successor is no
+  supersession finding; typed-field needs a third ids. No rule needed a fourth hook.
 
 - `hodos profile suggest examples/profiles/custom/fixtures/shop` against
   [`examples/profiles/custom/profile.yml`](../examples/profiles/custom/profile.yml), on the commit adding both.

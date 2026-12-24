@@ -73,6 +73,52 @@ class SupersessionGateTest {
   }
 
   @Test
+  void lineCitingTheSupersededDecisionBesideItsSuccessorGivesNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:D9"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:D4"),
+                        new Span("log.md", 20, 20),
+                        "D4",
+                        "D4"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("ship#requirement:pack"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("#decision:D4"),
+                        new Span("ship/spec.md", 7, 7),
+                        "D4",
+                        "D4"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("ship#requirement:pack"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("#decision:D9"),
+                        new Span("ship/spec.md", 7, 7),
+                        "D9",
+                        "D9"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("ship#requirement:pack"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("#decision:D4"),
+                        new Span("ship/spec.md", 9, 9),
+                        "D4",
+                        "D4"))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.DECISION),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).extracting(Finding::line).containsExactly(9);
+  }
+
+  @Test
   void mentionInsideTheSupersedingDecisionGivesNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(

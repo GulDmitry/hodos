@@ -62,12 +62,19 @@ public final class SupersessionGate implements Gate {
       Graph graph,
       Map<CanonicalId, Node> nodes,
       SortedMap<CanonicalId, SortedSet<CanonicalId>> successors) {
-    return graph.edges().stream()
-        .filter(edge -> edge.kind() == EdgeKind.MENTIONS && edge.resolved())
+    List<Edge> mentions =
+        graph.edges().stream()
+            .filter(edge -> edge.kind() == EdgeKind.MENTIONS && edge.resolved())
+            .toList();
+    Set<String> cited =
+        mentions.stream().map(edge -> line(edge.span(), edge.to())).collect(Collectors.toSet());
+    return mentions.stream()
         .filter(edge ->
             successors.containsKey(edge.to())
                 && successors.getOrDefault(edge.to(), new TreeSet<>()).stream()
-                    .noneMatch(successor -> inside(edge, successor, nodes)))
+                    .noneMatch(successor ->
+                        inside(edge, successor, nodes)
+                            || cited.contains(line(edge.span(), successor))))
         .map(edge -> citation(edge, successors.getOrDefault(edge.to(), new TreeSet<>())));
   }
 
@@ -84,6 +91,10 @@ public final class SupersessionGate implements Gate {
             + successors.stream()
                 .map(successor -> "`" + name(successor) + "`")
                 .collect(Collectors.joining(", ")));
+  }
+
+  private static String line(Span span, CanonicalId target) {
+    return span.file() + ":" + span.firstLine() + ":" + target.value();
   }
 
   private static boolean inside(Edge mention, CanonicalId successor, Map<CanonicalId, Node> nodes) {

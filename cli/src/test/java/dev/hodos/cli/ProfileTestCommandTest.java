@@ -167,6 +167,25 @@ class ProfileTestCommandTest {
     assertThat(out.toString().lines())
         .filteredOn(line -> line.startsWith("- "))
         .extracting(line -> line.substring(2, line.indexOf(':')))
-        .containsOnlyOnce("move-to-owner", "qualify-reference", "rename-collision");
+        .containsOnlyOnce("move-to-owner", "rename-collision")
+        .contains("qualify-reference");
+  }
+
+  @Test
+  void adviseOnTheFixtureQualifiesEachSectionInTheAliasItsFolderDeclares() throws IOException {
+    Path tree = new TestTreeBuilder(root).profiled("examples/profiles/custom", "shop");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine().setOut(new PrintWriter(out)).execute("advise", tree.toString());
+
+    assertThat(out.toString().lines())
+        .filteredOn(line -> line.startsWith("  change: write "))
+        .filteredOn(line -> line.contains("`§2`"))
+        .containsExactly(
+            "  change: write the 1 mentions of `§2` in `billing/01-overview.md` as `Ledger §2`:"
+                + " `shipping/01-overview.md` declares `§2` too",
+            "  change: write each of the 1 mentions of `§2` in `glossary.md` as the one it means:"
+                + " `Ledger §2` for `billing/01-overview.md`, `Parcel §2` for"
+                + " `shipping/01-overview.md`");
   }
 }

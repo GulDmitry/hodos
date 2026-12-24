@@ -5,19 +5,27 @@ import dev.hodos.core.advise.Recommendation;
 import dev.hodos.core.advise.Recommender;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public final class QualifyReferenceRecommender implements Recommender {
+
+  private static final String KIND = "qualify-reference";
 
   private static final Evidence EVIDENCE =
       new Evidence(
@@ -52,15 +60,68 @@ public final class QualifyReferenceRecommender implements Recommender {
                     edge -> edge.span().file() + "\n" + edge.to().value(),
                     TreeMap::new,
                     Collectors.toList()));
-    return shared.values().stream()
-        .map(edges -> {
-          CanonicalId to = edges.getFirst().to();
-          return qualified(
-              edges,
-              files.getOrDefault(to, to.scope()),
-              declaring.getOrDefault(to.local().orElse(""), new TreeSet<>()));
-        })
+    SortedMap<String, String> aliases = tree.aliases();
+    Map<String, String> scopes = new TreeMap<>();
+    tree.graph().nodes().stream()
+        .filter(node -> node.id().local().isPresent())
+        .forEach(node -> scopes.putIfAbsent(node.span().file(), node.id().scope()));
+    return Stream.concat(
+            shared.values().stream().map(edges -> qualified(edges, files, declaring, aliases)),
+            ambiguous(tree, file -> Optional.ofNullable(aliases.get(scopes.get(file)))))
         .toList();
+  }
+
+  private static Stream<Recommendation> ambiguous(
+      SpecTree tree, Function<String, Optional<String>> alias) {
+    Map<Span, Edge> unresolved = new HashMap<>();
+    tree.graph().edges().stream()
+        .filter(edge -> !edge.resolved() && bare(edge))
+        .forEach(edge -> unresolved.putIfAbsent(edge.span(), edge));
+    Map<String, List<Edge>> mentions = new TreeMap<>();
+    Map<String, SortedSet<String>> candidates = new TreeMap<>();
+    tree.graph().diagnostics().stream()
+        .filter(diagnostic -> "ambiguous-reference".equals(diagnostic.code()))
+        .forEach(diagnostic ->
+            Optional.ofNullable(unresolved.get(diagnostic.spans().getFirst()))
+                .ifPresent(edge -> {
+                  String key = edge.span().file() + "\n" + edge.text();
+                  mentions.computeIfAbsent(key, _ -> new ArrayList<>()).add(edge);
+                  diagnostic.spans().stream()
+                      .skip(1)
+                      .forEach(span ->
+                          candidates.computeIfAbsent(key, _ -> new TreeSet<>()).add(span.file()));
+                }));
+    return mentions.entrySet().stream()
+        .map(entry ->
+            candidates(
+                entry.getValue(), candidates.getOrDefault(entry.getKey(), new TreeSet<>()), alias));
+  }
+
+  private static Recommendation candidates(
+      List<Edge> edges, SortedSet<String> declaring, Function<String, Optional<String>> alias) {
+    Edge first = edges.getFirst();
+    return new Recommendation(
+        KIND,
+        List.of(first.span().file(), first.to().value()),
+        "write each of the "
+            + edges.size()
+            + " mentions of `"
+            + first.text()
+            + "` in `"
+            + first.span().file()
+            + "` as the one it means: "
+            + declaring.stream()
+                .map(file ->
+                    "`"
+                        + form(file, declaring, alias.apply(file))
+                        + " "
+                        + first.text()
+                        + "` for `"
+                        + file
+                        + "`")
+                .collect(Collectors.joining(", ")),
+        List.of(),
+        EVIDENCE);
   }
 
   private static boolean bare(Edge edge) {
@@ -74,12 +135,20 @@ public final class QualifyReferenceRecommender implements Recommender {
             .noneMatch(Character::isLetterOrDigit);
   }
 
-  private static Recommendation qualified(List<Edge> edges, String owner, Set<String> declaring) {
+  private static Recommendation qualified(
+      List<Edge> edges,
+      Map<CanonicalId, String> files,
+      Map<String, SortedSet<String>> all,
+      SortedMap<String, String> aliases) {
     Edge first = edges.getFirst();
+    CanonicalId to = first.to();
+    String owner = files.getOrDefault(to, to.scope());
+    SortedSet<String> declaring = all.getOrDefault(to.local().orElse(""), new TreeSet<>());
     String record = first.span().file();
-    String form = qualifier(owner, declaring) + " " + first.text();
+    String form =
+        form(owner, declaring, Optional.ofNullable(aliases.get(to.scope()))) + " " + first.text();
     return new Recommendation(
-        "qualify-reference",
+        KIND,
         List.of(record, first.to().value()),
         "write the "
             + edges.size()
@@ -99,6 +168,10 @@ public final class QualifyReferenceRecommender implements Recommender {
             + "` too",
         List.of(),
         EVIDENCE);
+  }
+
+  private static String form(String owner, Set<String> declaring, Optional<String> alias) {
+    return alias.orElseGet(() -> qualifier(owner, declaring));
   }
 
   private static String qualifier(String owner, Set<String> declaring) {

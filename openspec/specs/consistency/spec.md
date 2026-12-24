@@ -83,7 +83,7 @@ A term's text SHALL be its field `definition`; two definitions equal but for sur
 
 ### Requirement: No superseded decision is cited
 `hodos check supersession` SHALL report a mention of a decision a `supersedes` edge points at, and a cycle of such edges (`SupersessionGate`).
-A mention inside the superseding decision itself SHALL NOT be reported.
+A mention inside the superseding decision itself, or on a line also citing it, SHALL NOT be reported.
 A profile giving no decision node SHALL give one notice and no finding.
 #### Scenario: A citation of a replaced decision
 - **WHEN** decision `D7` supersedes `D3` and a requirement cites `D3`
@@ -94,6 +94,9 @@ A profile giving no decision node SHALL give one notice and no finding.
 #### Scenario: Two decisions superseding each other
 - **WHEN** `D3` supersedes `D7` and `D7` supersedes `D3`
 - **THEN** one finding names the cycle
+#### Scenario: Beside its successor
+- **WHEN** `D7` supersedes `D3` and one line of a requirement cites both
+- **THEN** nothing is reported for that line
 
 ### Requirement: Every state a scenario names is declared and reachable
 `hodos check states` SHALL report an undeclared state a scenario names, a dead end and a state no initial one reaches
