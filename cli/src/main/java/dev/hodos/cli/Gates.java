@@ -6,11 +6,13 @@ import dev.hodos.check.DuplicatesGate;
 import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
+import dev.hodos.check.OutcomesGate;
 import dev.hodos.check.ReachableGate;
 import dev.hodos.check.ReferencesGate;
 import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SiteRoutes;
 import dev.hodos.check.SizeGate;
+import dev.hodos.check.StatesGate;
 import dev.hodos.check.StructureGate;
 import dev.hodos.check.SupersessionGate;
 import dev.hodos.check.SymbolsGate;
@@ -53,6 +55,8 @@ final class Gates {
     gates.put("supersession", "No superseded decision is cited and no supersession is a cycle.");
     gates.put(
         "symbols", "Every code symbol a requirement names exists; every governs glob matches.");
+    gates.put("states", "Every state a scenario names is declared and reachable.");
+    gates.put("outcomes", "The same situation has one outcome.");
     return gates;
   }
 
@@ -77,6 +81,8 @@ final class Gates {
     all.put("terms", TermsGate::new);
     all.put("supersession", SupersessionGate::new);
     all.put("symbols", SymbolsGate::new);
+    all.put("states", StatesGate::new);
+    all.put("outcomes", OutcomesGate::new);
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

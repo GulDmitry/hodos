@@ -11,6 +11,7 @@ import dev.hodos.core.tree.Heading;
 import dev.hodos.core.tree.ListItem;
 import dev.hodos.core.tree.Passage;
 import dev.hodos.core.tree.Plain;
+import dev.hodos.core.tree.Text;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -23,8 +24,8 @@ import java.util.stream.Collectors;
 public final class ScenarioClauses implements Hook {
 
   private static final Pattern CLAUSE =
-      Pattern.compile("^(WHEN|THEN|AND)\\s+(.*)$", Pattern.DOTALL);
-  private static final Pattern INNER = Pattern.compile("\\s+(?=(?:THEN|AND)\\s)");
+      Pattern.compile("^(GIVEN|WHEN|THEN|AND)\\s+(.*)$", Pattern.DOTALL);
+  private static final Pattern INNER = Pattern.compile("\\s+(?=(?:WHEN|THEN|AND)\\s)");
   private static final String KEPT = "\u001F";
   private static final String PATH = "path";
   private static final String AND = "AND";
@@ -97,7 +98,9 @@ public final class ScenarioClauses implements Hook {
                     .inlines().stream()
                         .map(inline ->
                             inline instanceof Code code
-                                ? new Code(INNER.matcher(code.text()).replaceAll(KEPT), code.span())
+                                ? new Text(
+                                    "`" + INNER.matcher(code.text()).replaceAll(KEPT) + "`",
+                                    code.span())
                                 : inline)
                         .toList()))
         .collect(Collectors.joining("\n"));

@@ -25,7 +25,7 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols` built; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes` built; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run` built over the oracle arm; a model's driver planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
@@ -49,6 +49,8 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `terms` | a marked term no term node defines, a word two terms share, a term defined twice with other text |
 | `supersession` | a mention of a superseded decision outside its successor, a cycle of supersessions |
 | `symbols` | a backticked type a requirement names that no source root declares, a `governs` glob matching no file |
+| `states` | a state a scenario names that its entity does not declare, a non-terminal state with no way out, a state no initial one reaches |
+| `outcomes` | two scenarios in one resolved situation setting one entity to two states |
 
 ```text
 $ hodos check .

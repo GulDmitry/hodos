@@ -1,0 +1,73 @@
+package dev.hodos.check;
+
+import dev.hodos.core.gate.Gate;
+import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.model.Finding;
+import dev.hodos.core.port.SpecTree;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+
+public final class StatesGate implements Gate {
+
+  private static final String ID = "states";
+
+  @Override
+  public String id() {
+    return ID;
+  }
+
+  @Override
+  public GateResult run(SpecTree tree) {
+    if (!tree.kinds().contains(NodeKind.STATE)) {
+      return new GateResult(
+          List.of(), List.of("the profile gives no states, so no state was checked"));
+    }
+    List<Node> nodes = tree.graph().nodes();
+    Machines machines = new Machines(nodes);
+    StateNames names = new StateNames(nodes);
+    Stream<Finding> undeclared =
+        Machines.ofKind(nodes, NodeKind.SCENARIO).stream()
+            .flatMap(scenario ->
+                Machines.clauses(scenario)
+                    .flatMap(clause -> names.named(clause).stream())
+                    .filter(named -> !machines.declares(named))
+                    .distinct()
+                    .map(named ->
+                        finding(
+                            scenario,
+                            named,
+                            "named by `" + scenario.id().value() + "` is not declared")));
+    Stream<Finding> deadEnds =
+        machines
+            .deadEnds()
+            .map(state -> finding(state, "is not terminal and has no transition out"));
+    Stream<Finding> unreachable =
+        machines
+            .unreachable()
+            .map(state ->
+                finding(state, "is reached by no chain of transitions from an initial state"));
+    return GateResult.of(
+        Stream.of(undeclared, deadEnds, unreachable)
+            .flatMap(each -> each)
+            .sorted(
+                Comparator.comparing(Finding::path)
+                    .thenComparingInt(Finding::line)
+                    .thenComparing(Finding::message))
+            .toList());
+  }
+
+  private static Finding finding(Node state, String what) {
+    return finding(state, Machines.of(state), what);
+  }
+
+  private static Finding finding(Node at, Machines.Named named, String what) {
+    return new Finding(
+        ID,
+        at.span().file(),
+        at.span().firstLine(),
+        "state `" + named.state() + "` of `" + named.entity() + "` " + what);
+  }
+}

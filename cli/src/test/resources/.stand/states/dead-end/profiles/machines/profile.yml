@@ -1,0 +1,30 @@
+profile: machines
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: states, glob: "states.md" }
+  - { id: spec, glob: "specs/*.md" }
+ignore:
+  - { heading: '.*', in: states }
+scopes:
+  corpus: {}
+namespaces:
+  state: { declared-in: corpus, reach: corpus }
+  transition: { declared-in: corpus, reach: corpus }
+  requirement: { declared-in: corpus, reach: corpus }
+nodes:
+  - kind: state
+    in: states
+    select: table-row
+    id: { column: State }
+    namespace: state
+    fields: { entity: { column: Entity }, title: { column: State }, kind: { column: Kind } }
+  - kind: transition
+    in: states
+    select: table-row
+    id: { column: Transition }
+    namespace: transition
+    fields: { entity: { column: Entity }, from: { column: From }, to: { column: To } }
+  - { kind: requirement, in: spec, select: heading, levels: [2], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
+  - { kind: scenario, in: spec, select: heading, levels: [3], pattern: '^Scenario:\s*(?P<title>.+)$' }
+hooks: [scenario-clauses]

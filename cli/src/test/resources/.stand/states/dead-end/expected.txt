@@ -1,0 +1,1 @@
+states.md:7: state `shipped` of `order` is not terminal and has no transition out [states]

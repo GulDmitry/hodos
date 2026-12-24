@@ -83,6 +83,41 @@ class ScenarioClausesTest {
     assertThat(reading.facts().nodes())
         .filteredOn(node -> node.kind() == NodeKind.SCENARIO)
         .extracting(node -> node.fields().get("when"), node -> node.fields().get("then"))
-        .containsExactly(tuple("a page links a folder\nit holds A AND B", "nothing is reported"));
+        .containsExactly(tuple("a page links a folder\nit holds `A AND B`", "nothing is reported"));
+  }
+
+  @Test
+  void givenLineIsTheFieldGivenAndWhenOnItsLineStartsClauseOfItsOwn() {
+    Reading reading =
+        new Profiles()
+            .reader("openspec", root)
+            .read(
+                new TreeMap<>(
+                    Map.of(
+                        "specs/orders/spec.md",
+                        """
+                        # orders Specification
+
+                        ## Requirements
+
+                        ### Requirement: An order is paid once
+                        An order SHALL be paid once.
+                        #### Scenario: A second payment
+                        - **GIVEN** the order is `paid`
+                        - **AND** its invoice is sent
+                        - **WHEN** the buyer pays **THEN** the order stays `paid`
+                        """)));
+
+    assertThat(reading.facts().nodes())
+        .filteredOn(node -> node.kind() == NodeKind.SCENARIO)
+        .extracting(
+            node -> node.fields().get("given"),
+            node -> node.fields().get("when"),
+            node -> node.fields().get("then"))
+        .containsExactly(
+            tuple(
+                "the order is `paid`\nits invoice is sent",
+                "the buyer pays",
+                "the order stays `paid`"));
   }
 }

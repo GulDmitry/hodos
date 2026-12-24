@@ -1,0 +1,1 @@
+specs/orders.md:6: state `archived` of `order` named by `#requirement:an-order-is-paid-before-it-closes/a-payment` is not declared [states]

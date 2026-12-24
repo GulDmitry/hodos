@@ -96,18 +96,53 @@ A profile giving no decision node SHALL give one notice and no finding.
 - **THEN** one finding names the cycle
 
 ### Requirement: Every state a scenario names is declared and reachable
-`hodos check states` SHALL report a state a scenario names outside its entity's declared set, a non-terminal state with no
-outbound transition and a state no chain of transitions from the initial one reaches.
+`hodos check states` SHALL report an undeclared state a scenario names, a dead end and a state no initial one reaches
+(`StatesGate`). A dead end SHALL be a non-terminal state with no transition out; a state SHALL be reached through a chain of
+transitions.
+A profile giving no state node SHALL give one notice and no finding.
 #### Scenario: A state nobody declared
 - **WHEN** an order declares `open`, `paid`, `closed` and a scenario says the order becomes `archived`
 - **THEN** the finding names the scenario and `archived`
+#### Scenario: A dead end
+- **WHEN** `shipped` is no terminal state of the order and no transition leaves it
+- **THEN** the finding names `shipped`
+#### Scenario: A state out of reach
+- **WHEN** `open` is the order's one initial state and no chain of transitions from it reaches `lost`
+- **THEN** the finding names `lost`
+#### Scenario: A profile without states
+- **WHEN** the profile declares no state node rule
+- **THEN** nothing is reported and one notice says so
+
+### Requirement: A clause names a state
+A clause SHALL name a state by a code span after its entity's name, the case ignored, before the next entity's name on
+that line (`StateNames`).
+A state node SHALL carry the fields `entity`, `title` and `kind`, holding `initial` or `terminal`; a transition node the
+fields `entity`, `from` and `to` (`Machines`).
+#### Scenario: Two entities in one clause
+- **WHEN** the order and the invoice declare states and a WHEN reads ``the invoice of the Order is `closed` ``
+- **THEN** it names the order's state `closed` and no state of the invoice
 
 ### Requirement: The same situation has one outcome
-`hodos check outcomes` SHALL report two scenarios whose resolved precondition and trigger are equal and whose THEN assign
-different values to one node.
+`hodos check outcomes` SHALL report two scenarios in one situation setting one entity to two states (`OutcomesGate`).
+A situation SHALL be the fields `given` and `when`, their mentions replaced by the nodes they resolve to and normalised as
+a clause is (`Situations`); a clause holding a mention that resolves to no node SHALL leave its scenario out.
+A precedence SHALL NOT silence a finding, an exemption with its reason SHALL. A profile giving no state node SHALL give one
+notice and no finding.
 #### Scenario: Two outcomes for one trigger
 - **WHEN** two scenarios hold the same GIVEN and WHEN, one THEN sets the order `paid` and the other `closed`
-- **THEN** one finding names both scenarios and the order's state
+- **THEN** one finding, at the later scenario, names both scenarios and the order
+#### Scenario: Two triggers
+- **WHEN** two scenarios hold the same GIVEN, the WHEN `the buyer pays` and `the buyer cancels`, and set the order to two states
+- **THEN** nothing is reported
+#### Scenario: An alias in one trigger
+- **WHEN** two scenarios set the order to two states and differ only in naming one term by its name and by its alias
+- **THEN** one finding names both scenarios and the order
+#### Scenario: A term that does not resolve
+- **WHEN** two scenarios hold one WHEN naming a term that resolves to no node, and set the order to two states
+- **THEN** nothing is reported
+#### Scenario: One word, two nodes
+- **WHEN** two scenarios hold one WHEN whose word `ledger` resolves to a term of each one's capability, and set the order to two states
+- **THEN** nothing is reported
 
 ### Requirement: Every operation is specified and every named operation exists
 `hodos check operations` SHALL report an operation of an API or message contract no requirement specifies, and an operation a
