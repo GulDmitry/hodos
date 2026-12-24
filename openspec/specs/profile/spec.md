@@ -153,6 +153,7 @@ A rule SHALL declare a prefix when its id pattern accepts the prefix followed by
 A mention rule SHALL scan inline text outside code for its pattern and give one edge of its kind per id; a range SHALL expand
 to every id it spans (`MentionScan`). A mention SHALL resolve or be on a mention rule's `allow` list (`ReferencesGate`).
 An id inside a longer word SHALL give no mention, and a mention pattern matching empty text SHALL fail loading.
+A lookup SHALL be one hash access by namespace and name (`ScopeGraph`).
 #### Scenario: A bare id and a range
 - **WHEN** a sentence holds `R3` and `R5–R7`
 - **THEN** four mentions are built: `R3`, `R5`, `R6` and `R7`, each with the span of its text
@@ -162,6 +163,9 @@ An id inside a longer word SHALL give no mention, and a mention pattern matching
 #### Scenario: An id inside a longer word
 - **WHEN** a sentence holds `PR3` and `R3x`
 - **THEN** no mention is built
+#### Scenario: Ten thousand mentions
+- **WHEN** two hundred files hold ten thousand mentions of their declared ids
+- **THEN** every mention resolves, and the task `mentionBudget` fails past its recorded budget
 
 ### Requirement: A field table maps a field to a typed edge
 A field rule SHALL turn the ids in a named field of a field table into edges of its kind, limited to its target kinds, carrying
@@ -250,8 +254,9 @@ An entry of one id whose fields changed SHALL be named once, as changed.
 - **THEN** the output lists `/mentions/1`
 
 ### Requirement: A profile is drafted from a tree and nothing is written
-`hodos profile suggest` SHALL count id shapes, table headers, heading numbering and first-line headers of a tree and print a draft
-profile with the hit count of each rule. It SHALL write no file.
+`hodos profile suggest` SHALL count id shapes, table headers, heading numbering and first-line headers of a tree's
+Markdown and print a draft profile with the hit count of each rule (`Counts`, `Draft`, `ProfileSuggestCommand`). It SHALL
+write no file, and one tree SHALL give one draft.
 #### Scenario: A tree of requirement tables
 - **WHEN** forty table rows of a tree start with a cell matching `R<number>`
 - **THEN** the draft holds a table-row node rule for that pattern with the count 40, and the tree is unchanged

@@ -6,5 +6,5 @@ import picocli.CommandLine.Command;
     name = "profile",
     description = "Works on the profile a format is read through.",
     mixinStandardHelpOptions = true,
-    subcommands = ProfileTestCommand.class)
+    subcommands = {ProfileTestCommand.class, ProfileSuggestCommand.class})
 final class ProfileCommand {}

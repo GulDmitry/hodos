@@ -10,6 +10,21 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 ten thousand mentions read through a profile
+
+- `./gradlew :adapter:mentionBudget` from this section's commit: `TestMentionTreeBuilder`, seed 7, 200 files declaring 2000
+  ids and mentioning them 10000 times.
+- The figure is the test method's JUnit time, no JaCoCo agent, on one machine. Its load average stood above 100 from
+  parallel builds, so each figure is high and noisy.
+
+| `ScopeGraph` lookup | runs | seconds |
+|---------------------|------|---------|
+| every declaration filtered per lookup, before this commit | 1 | 8.0 |
+| one hash access by namespace and name | 4 | 2.6, 3.4, 4.3, 5.0 |
+
+- Led to: the hash lookup, and the budget `mentionBudgetSeconds` in `adapter/build.gradle`, which the old lookup fails;
+  unmeasured on an idle machine.
+
 ## 2026-12-24 one graph per run, and hodos's own runs taken from the build cache
 
 - `cli/build/install/hodos/bin/hodos <command> .` over hodos, built from `release` before and from this section's commit

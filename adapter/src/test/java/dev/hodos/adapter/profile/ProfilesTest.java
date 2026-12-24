@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.profile.ProfileException;
 import java.io.IOException;
@@ -94,5 +95,32 @@ class ProfilesTest {
         .hasMessage(
             "acme/profile.yml: hook `delta-headers` is not installed; installed:"
                 + " capability-purpose, change-deltas, fake-drop, scenario-clauses");
+  }
+
+  @Test
+  void tenThousandMentionsOverTwoHundredFilesAllResolve() {
+    assertThat(
+            new Profiles()
+                .loaded(
+                    "acme/profile.yml",
+                    """
+                    {profile: acme, version: 1, schema: hodos-profile/1,
+                    files: [{id: part, glob: '*/*.md'}], scopes: {corpus: {}},
+                    namespaces: {requirement: {declared-in: corpus, reach: corpus}},
+                    nodes: [{kind: requirement, in: part, select: table-row,
+                    id: {column: 1, pattern: '^R\\d+$'}, namespace: requirement}],
+                    mentions: [{pattern: '(?P<id>R\\d+)', namespace: requirement, edge: mentions}]}
+                    """)
+                .read(new TestMentionTreeBuilder(7).files())
+                .facts()
+                .edges())
+        .filteredOn(Edge::resolved)
+        .hasSize(10_000);
+  }
+
+  @Test
+  void mentionBudgetFixtureGeneratedTwiceFromOneSeedIsEqual() {
+    assertThat(new TestMentionTreeBuilder(7).files())
+        .isEqualTo(new TestMentionTreeBuilder(7).files());
   }
 }

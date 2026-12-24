@@ -22,28 +22,32 @@ public final class ScopeGraph {
           .thenComparing(declaration -> declaration.node().span());
 
   private final Map<String, Scope> scopes;
-  private final List<Declaration> declarations;
+  private final Map<String, List<Declaration>> declarations;
 
   public ScopeGraph(Collection<Scope> scopes, Collection<Declaration> declarations) {
     Map<String, Scope> byId = new TreeMap<>();
     scopes.forEach(scope -> byId.putIfAbsent(scope.id(), scope));
     this.scopes = Collections.unmodifiableMap(byId);
     this.declarations =
-        List.copyOf(
-            declarations.stream()
-                .sorted(ORDER)
-                .collect(
-                    Collectors.toMap(
-                        declaration ->
-                            declaration.namespace()
-                                + " "
-                                + declaration.node().id()
-                                + " "
-                                + declaration.name(),
-                        Function.identity(),
-                        (first, _) -> first,
-                        LinkedHashMap::new))
-                .values());
+        declarations.stream()
+            .sorted(ORDER)
+            .collect(
+                Collectors.toMap(
+                    declaration ->
+                        declaration.namespace()
+                            + " "
+                            + declaration.node().id()
+                            + " "
+                            + declaration.name(),
+                    Function.identity(),
+                    (first, _) -> first,
+                    LinkedHashMap::new))
+            .values()
+            .stream()
+            .collect(
+                Collectors.groupingBy(
+                    declaration -> key(declaration.namespace(), declaration.name()),
+                    Collectors.toUnmodifiableList()));
   }
 
   public List<Declaration> visible(String from, String namespace, String name) {
@@ -67,12 +71,11 @@ public final class ScopeGraph {
   }
 
   private Stream<Declaration> named(String namespace, String name) {
-    return declarations.stream()
-        .filter(declaration -> declaration.namespace().equals(namespace))
-        .filter(declaration ->
-            TermName.NAMESPACE.equals(namespace)
-                ? TermName.folded(declaration.name()).equals(TermName.folded(name))
-                : declaration.name().equals(name));
+    return declarations.getOrDefault(key(namespace, name), List.of()).stream();
+  }
+
+  private static String key(String namespace, String name) {
+    return namespace + " " + (TermName.NAMESPACE.equals(namespace) ? TermName.folded(name) : name);
   }
 
   private List<Declaration> nearest(List<String> from, Stream<Declaration> candidates) {

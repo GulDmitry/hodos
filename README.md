@@ -6,8 +6,9 @@ An agent is only as good as the part of the specification it finds, so hodos che
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
 It reads OpenSpec first; another format is an adapter.
 
-**Status: pre-alpha.** `hodos check` with thirteen gates and its baseline, `hodos advise`, `hodos profile test`, the compiled index with
-`route`, `search`, `open`, `neighbours`, `export llms-txt` and `hodos mcp`, and `hodos.yml` are built; the first measurement
+**Status: pre-alpha.** `hodos check` with thirteen gates and its baseline, `hodos advise`, `hodos profile test` and
+`suggest`, the compiled index with `route`, `search`, `open`, `neighbours`, `export llms-txt` and `hodos mcp`, and
+`hodos.yml` are built; the first measurement
 of the gates is in [`docs/measurements.md`](docs/measurements.md). The roadmap is [`backlog/`](backlog/config.yml).
 
 ## Install from source
@@ -116,6 +117,11 @@ rule `/mentions/1` is fired by no fixture
 
 Exit 0 when every fixture equals its expected graph, 1 naming each missing or extra node, edge and diagnostic, 2 when the
 profile cannot load. `--coverage` lists each rule no fixture fires, by its JSON Pointer into the profile.
+
+### `hodos profile suggest [<directory>]`
+
+Counts the id shapes, table headers, heading numbering and first-line headers of a tree's Markdown and prints a draft
+profile, each rule ending with its count; kinds and roles are guesses to edit. It writes nothing; exit 0.
 
 The built-in profile `openspec`, the default, reads each spec's capability with its Purpose, its requirements and their
 scenarios with the WHEN and THEN clauses, and each change with the requirements its deltas name.

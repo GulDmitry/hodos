@@ -17,3 +17,26 @@ dependencies {
     implementation libs.mcp
     implementation libs.swagger.parser.v3
 }
+
+// A wall time, so a measurement outside `gate`: no test reads the clock (`TestTimingTest`).
+def mentionBudgetSeconds = 6
+tasks.register('mentionBudget', Test) {
+    group = 'measurement'
+    description = "Fails when ten thousand mentions over two hundred files take over ${mentionBudgetSeconds} s to read."
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter { includeTestsMatching '*ProfilesTest.tenThousandMentions*' }
+    setFinalizedBy([])
+    jacoco { enabled = false }
+    outputs.upToDateWhen { false }
+    def results = reports.junitXml.outputLocation
+    doLast {
+        def report = new groovy.xml.XmlSlurper().parse(results.file(
+            'TEST-dev.hodos.adapter.profile.ProfilesTest.xml').get().asFile)
+        def seconds = report.testcase.find { it.@name.text().startsWith('tenThousand') }.@time.toDouble()
+        logger.lifecycle("mentionBudget: ${seconds} s of ${mentionBudgetSeconds} s")
+        if (seconds > mentionBudgetSeconds) {
+            throw new GradleException("mentionBudget: ${seconds} s is past the budget of ${mentionBudgetSeconds} s")
+        }
+    }
+}
