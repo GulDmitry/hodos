@@ -36,9 +36,9 @@ that day; U = unverified.
   the fillers, the invisible operators, U+FEFF past a file's first character, the tag block, a variation selector after
   no base it changes. U+200D between two emoji and U+200C or U+200D between two letters are left alone. A page quoting
   one writes it as `U+200B`, never the character.
-- A comment reads as an instruction when it holds a sentence and one cue as whole words: an address to an assistant, an
-  agent or a model; ignore or disregard with instructions; hiding from the user or the reviewer; secretly; run or
-  execute with a command; send with a secret, a key or a token. A marker of keys joined by `:` or `=` is none. Its
+- A comment reads as an instruction when it holds a sentence and one cue as whole words. The cues: an address to an
+  assistant, agent or model; ignore or disregard with instructions; hiding from the user or reviewer; secretly; run or
+  execute with a command; send with a secret, key or token. A marker of keys joined by `:` or `=` is none. Its
   precision is unmeasured: advisory until set gating.
 - Entry files in dot folders are read by their own globs, the defaults those of agnix's table that hold prose.
 - agnix runs as a program, its JSON read as findings; its rules are never mirrored in hodos.

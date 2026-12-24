@@ -3,7 +3,7 @@
 ## Why
 
 Rule and skill files steer every agent session, and an invisible character or an HTML comment can carry an instruction
-a reviewer never sees ([agent files](../../../docs/research/agent-files.md)).
+a reviewer never sees ([agent files](../../../../docs/research/agent-files.md)).
 
 ## What Changes
 

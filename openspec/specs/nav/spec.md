@@ -60,11 +60,11 @@ A case naming a requirement the tree does not hold SHALL fail the run before any
 - **THEN** reading fails naming the case
 
 ### Requirement: A run is scored per case
-Each case SHALL be scored on recall, precision and F1 against its gold (`Scorer`). It SHALL also be
-scored on the tokens read, those read up to the first gold, the hops, the share of opened nodes that are gold and the
-wrong-tool calls, a listed tool refusing (`NavRun`); a control case on whether it answered naming nothing. No model SHALL
-judge a run; one transcript SHALL give one score. `hodos nav run` SHALL print a row per case and the totals, controls
-apart (`NavRunCommand`, `Report`).
+Each case SHALL be scored on recall, precision and F1 against its gold (`Scorer`). It SHALL also be scored on
+the tokens read, those before the first gold, the hops, the share of opened nodes in its gold and the wrong-tool
+calls, a listed tool refusing (`NavRun`). A control case is scored on whether it answered naming nothing. No model
+SHALL judge a run; one transcript SHALL give one score. `hodos nav run` SHALL print a row per case and the totals,
+controls apart (`NavRunCommand`, `Report`).
 #### Scenario: Half of the gold found with one extra
 - **WHEN** the gold holds two requirements and the model names one of them and one other
 - **THEN** recall is 0.5 and precision is 0.5

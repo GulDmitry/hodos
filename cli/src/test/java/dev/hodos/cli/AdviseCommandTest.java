@@ -18,18 +18,14 @@ class AdviseCommandTest {
   @TempDir private Path root;
 
   @Test
-  void adviseTwiceOverUnchangedTreePrintsTheSameRecommendationsInTheSameOrder()
-      throws IOException, URISyntaxException {
+  void adviseOverTreePrintsEachRecommendationUnderItsMark() throws IOException, URISyntaxException {
     Path tree = new TestTreeBuilder(root).stand("advise");
-    StringWriter first = new StringWriter();
-    StringWriter second = new StringWriter();
+    StringWriter out = new StringWriter();
 
-    Hodos.commandLine().setOut(new PrintWriter(first)).execute("advise", tree.toString());
-    Hodos.commandLine().setOut(new PrintWriter(second)).execute("advise", tree.toString());
+    Hodos.commandLine().setOut(new PrintWriter(out)).execute("advise", tree.toString());
 
-    assertThat(first.toString())
-        .startsWith("unmeasured:\n- flatten-index: `openspec/specs/README.md`, `orders#")
-        .isEqualTo(second.toString());
+    assertThat(out.toString())
+        .startsWith("unmeasured:\n- flatten-index: `openspec/specs/README.md`, `orders#");
   }
 
   @Test

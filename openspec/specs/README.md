@@ -17,6 +17,7 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 | capability | Purpose |
 |------------|---------|
 | [check](check/spec.md) | Holds how a gate runs, how findings are told and frozen, and the gates over a tree's structure; read it before changing a gate. |
+| [links](links/spec.md) | Holds where a link, an anchor, a site route and a path in code lead, for the `links` and `reachable` gates; read it before changing either. |
 | [consistency](consistency/spec.md) | Holds the gates that find contradictions and gaps in a specification and between it and its API, data and UI layers; read it first. |
 | [index](index/spec.md) | Holds the compiled flat index and the five read-only verbs over it on the command line; read it before changing one. |
 | [mcp](mcp/spec.md) | Holds the MCP server that serves a tree's verbs to an agent: its tools, instructions, transports and sources; read it before changing the server. |

@@ -3,7 +3,9 @@ package dev.hodos.nav.ablate;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -47,5 +49,10 @@ public record MutatedTree(
   @Override
   public SortedMap<String, String> aliases() {
     return clean.aliases();
+  }
+
+  @Override
+  public List<Comment> comments(String path) {
+    return clean.comments(path);
   }
 }

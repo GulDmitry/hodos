@@ -37,9 +37,6 @@ class CachedGatesTest {
 
   @Test
   void noCacheReadsAndWritesNothingUnderTheCacheFolder() throws IOException {
-    Files.createDirectories(root.resolve("src/main/java"));
-    Files.writeString(root.resolve("src/main/java/Order.java"), "class Order {}\n");
-    Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src/main/java]}\n");
     Files.writeString(root.resolve("README.md"), "# hodos\n");
 
     Hodos.commandLine()

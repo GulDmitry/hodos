@@ -4,7 +4,7 @@
 `hodos nav` SHALL give the model a case's task and one arm's tools (`NavRun`, `ArmTools`). The arms are raw files with
 `grep`, the page the key `index` names with `open(link)`, the flat index with `open`, it plus `search`, it plus
 `neighbours`, every verb (`tools`), raw files and every verb (`mixed`), or the gold (`oracle`). A tool SHALL return only
-what the [index](../index/spec.md) verb of its name returns; a link no opened page holds SHALL be refused. The model
+what the [index](../../../../../specs/index/spec.md) verb of its name returns; a link no opened page holds SHALL be refused. The model
 SHALL end with `answer`.
 #### Scenario: A link of an opened page
 - **WHEN** the arm is the spec's own index and the model opens `check/spec.md`, a link the index holds

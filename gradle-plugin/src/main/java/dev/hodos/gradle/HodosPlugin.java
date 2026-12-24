@@ -24,6 +24,7 @@ public final class HodosPlugin implements Plugin<Project> {
 
   // The Java version the distribution is compiled for.
   private static final int JAVA = 25;
+  private static final String HODOS = ".hodos";
 
   @Override
   public void apply(Project project) {
@@ -66,9 +67,9 @@ public final class HodosPlugin implements Plugin<Project> {
     task.getReport().set(project.getLayout().getBuildDirectory().file("reports/hodos/check.txt"));
   }
 
-  // Any file a link names decides, so every file is an input but what builds write.
+  // Any file a link names decides, so every file is an input but what builds and hodos write.
   private static void treeFiles(PatternFilterable files) {
-    files.exclude("**/build/**", "**/.gradle/**");
+    files.exclude("**/build/**", "**/.gradle/**", HODOS, HODOS + "/**");
   }
 
   // Gradle's default excludes drop these from every file tree, though the gates read them.
@@ -78,7 +79,9 @@ public final class HodosPlugin implements Plugin<Project> {
             tree,
             Integer.MAX_VALUE,
             (path, _) ->
-                Set.of(".gitignore", ".gitattributes").contains(path.getFileName().toString()))) {
+                !path.startsWith(tree.resolve(HODOS))
+                    && Set.of(".gitignore", ".gitattributes")
+                        .contains(path.getFileName().toString()))) {
       return found.map(Path::toFile).toList();
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot walk " + tree, e);

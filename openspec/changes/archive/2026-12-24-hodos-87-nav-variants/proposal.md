@@ -3,7 +3,7 @@
 ## Why
 
 The six experiments of the MCP surface compare tool names, descriptions, caps, a tree argument and raw files beside the
-tools ([mcp-surface](../../../docs/research/mcp-surface.md)). Each needs an arm that serves what the server serves, a
+tools ([mcp-surface](../../../../docs/research/mcp-surface.md)). Each needs an arm that serves what the server serves, a
 variant of it, and a score for calls that miss.
 
 ## What Changes

@@ -3,8 +3,14 @@ package dev.hodos.core.cache;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import dev.hodos.core.layer.FakeSpecTree;
+import dev.hodos.core.tree.Comment;
+import dev.hodos.core.tree.DocumentTree;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -27,5 +33,25 @@ class AskedTreeTest {
     assertThat(outside).isFalse();
     assertThat(tree.asked())
         .containsExactly(Map.entry("../outside.md", false), Map.entry("README.md", true));
+  }
+
+  @Test
+  void everyQuestionButWhetherPathIsHeldIsAnsweredByTheWrappedTree() {
+    Comment note = new Comment("draft", new Span("README.md", 3, 3));
+    DocumentTree page = new DocumentTree("README.md", Optional.empty(), List.of());
+    AskedTree tree =
+        new AskedTree(
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()),
+                Set.of(NodeKind.REQUIREMENT),
+                Map.of("README.md", page),
+                Map.of("README.md", "# hodos\n"),
+                Map.of("README.md", List.of(note))));
+
+    assertThat(tree.kinds()).containsExactly(NodeKind.REQUIREMENT);
+    assertThat(tree.document("README.md")).contains(page);
+    assertThat(tree.text("README.md")).contains("# hodos\n");
+    assertThat(tree.comments("README.md")).containsExactly(note);
+    assertThat(tree.asked()).isEmpty();
   }
 }

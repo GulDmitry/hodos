@@ -3,7 +3,7 @@
 ## Why
 
 An agent working on code reaches the spec it implements through one server, with the fewest tokens and hops
-([mcp-surface](../../../docs/research/mcp-surface.md)). The flat index was on no tool, `open` took one id per hop and
+([mcp-surface](../../../../docs/research/mcp-surface.md)). The flat index was on no tool, `open` took one id per hop and
 `route` named capabilities an agent then had to search again.
 
 ## What Changes

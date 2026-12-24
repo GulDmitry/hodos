@@ -3,14 +3,28 @@ package dev.hodos.core.layer;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-record FakeSpecTree(
-    Graph graph, Set<NodeKind> kinds, Map<String, DocumentTree> pages, Map<String, String> texts)
+public record FakeSpecTree(
+    Graph graph,
+    Set<NodeKind> kinds,
+    Map<String, DocumentTree> pages,
+    Map<String, String> texts,
+    Map<String, List<Comment>> notes)
     implements SpecTree {
+
+  public FakeSpecTree(
+      Graph graph,
+      Set<NodeKind> kinds,
+      Map<String, DocumentTree> pages,
+      Map<String, String> texts) {
+    this(graph, kinds, pages, texts, Map.of());
+  }
 
   @Override
   public boolean holds(String path) {
@@ -25,5 +39,10 @@ record FakeSpecTree(
   @Override
   public Optional<String> text(String path) {
     return Optional.ofNullable(texts.get(path));
+  }
+
+  @Override
+  public List<Comment> comments(String path) {
+    return notes.getOrDefault(path, List.of());
   }
 }

@@ -22,6 +22,11 @@ code:
   governs:
     check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java',
             'gradle-plugin/src/**']
+    links: ['check/src/main/java/dev/hodos/check/LinksGate.java', 'check/src/main/java/dev/hodos/check/ReachableGate.java',
+            'check/src/main/java/dev/hodos/check/SiteRoutes.java', 'check/src/main/java/dev/hodos/check/PathMentions.java',
+            'adapter/src/main/java/dev/hodos/adapter/markdown/HeadingSlugs.java',
+            'adapter/src/main/java/dev/hodos/adapter/markdown/HtmlAnchors.java',
+            'adapter/src/main/java/dev/hodos/adapter/markdown/Destinations.java']
     graph: ['core/src/main/java/dev/hodos/core/graph/**']
     cache: ['core/src/main/java/dev/hodos/core/cache/**', 'core/src/main/java/dev/hodos/core/port/Cache.java',
             'adapter/src/main/java/dev/hodos/adapter/cache/**',
