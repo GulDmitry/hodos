@@ -1,0 +1,1 @@
+openspec/specs/ship/spec.md:8: requirement `ship#requirement:ship-an-order` is 2 links from the index `openspec/specs/README.md` [navigability, advisory]

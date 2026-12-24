@@ -10,6 +10,7 @@ import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.NavLimits;
+import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import java.io.IOException;
@@ -52,7 +53,8 @@ class ConfigurationReaderTest {
                         "**/changes/*/*.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.empty()),
+                    Optional.empty(),
+                    new Navigability(false, 50)),
                 List.of(
                     new Exemption(
                         "**/changes/archive/**",
@@ -108,6 +110,7 @@ class ConfigurationReaderTest {
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
         nav: {hop-limit: 6, token-limit: 9000, time-limit: 120}
+        navigability: {gating: true, fan-out: 12}
         """);
 
     assertThat(
@@ -120,7 +123,8 @@ class ConfigurationReaderTest {
                     List.of("AGENTS.md", "README.md"),
                     Optional.of("docs/site"),
                     List.of("https://example.com/acme/blob/main/"),
-                    Optional.of("openspec/specs/README.md")),
+                    Optional.of("openspec/specs/README.md"),
+                    new Navigability(true, 12)),
                 List.of(
                     new Exemption(
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
@@ -205,8 +209,8 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, exempt, index,"
-                + " leak-terms, nav, node-chars, page-lines, profile, roots, sentence-words,"
-                + " site-root, site-urls");
+                + " leak-terms, nav, navigability, node-chars, page-lines, profile, roots,"
+                + " sentence-words, site-root, site-urls");
   }
 
   @ParameterizedTest
@@ -221,7 +225,8 @@ class ConfigurationReaderTest {
         "'caps: {flat-index-tokens: -1}' | key `caps.flat-index-tokens` holds no positive number",
         "'caps: {route-tokens: 0}' | key `caps.route-tokens` holds no positive number",
         "'caps: {route-capabilities: 0}' | key `caps.route-capabilities` holds no positive number",
-        "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number"
+        "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number",
+        "'navigability: {fan-out: 0}' | key `navigability.fan-out` holds no positive number"
       })
   void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text, String problem)
       throws IOException {

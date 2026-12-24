@@ -36,7 +36,7 @@ public final class ConfigurationReader {
   private static final Keys NONE =
       new Keys(
           null,
-          new ReachKeys(null, null, null, null),
+          new ReachKeys(null, null, null, null, null),
           null,
           new BudgetKeys(null, null, null),
           null,
@@ -74,7 +74,10 @@ public final class ConfigurationReader {
                     () -> defaults.roots().isEmpty() ? List.of("README.md") : defaults.roots()),
             Optional.ofNullable(keys.reach().siteRoot()),
             Optional.ofNullable(keys.reach().siteUrls()).orElse(List.of()),
-            Optional.ofNullable(keys.reach().index())),
+            Optional.ofNullable(keys.reach().index()),
+            Optional.ofNullable(keys.reach().navigability())
+                .orElseGet(() -> new NavigabilityKey(null, null))
+                .read(file)),
         Optional.ofNullable(keys.exempt())
             .map(written -> written.stream().map(exemption -> exemption.read(file, gates)).toList())
             .orElse(defaults.exempt()),
@@ -107,7 +110,7 @@ public final class ConfigurationReader {
         });
   }
 
-  private static int budget(@Nullable Integer written, int fallback, String key, Path file) {
+  static int budget(@Nullable Integer written, int fallback, String key, Path file) {
     int budget = Optional.ofNullable(written).orElse(fallback);
     if (budget <= 0) {
       throw new ConfigurationException(file + ": key `" + key + "` holds no positive number");
@@ -177,7 +180,8 @@ public final class ConfigurationReader {
       @Nullable List<String> roots,
       @Nullable String siteRoot,
       @Nullable List<String> siteUrls,
-      @Nullable String index) {}
+      @Nullable String index,
+      @Nullable NavigabilityKey navigability) {}
 
   private record NavKey(
       @Nullable Integer hopLimit, @Nullable Integer tokenLimit, @Nullable Integer timeLimit) {

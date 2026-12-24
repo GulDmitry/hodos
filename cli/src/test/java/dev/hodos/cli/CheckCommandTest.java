@@ -33,7 +33,8 @@ class CheckCommandTest {
   }
 
   @Test
-  void formatJsonPrintsOneDocumentWhoseFindingsHoldGatePathLineAndMessage() throws IOException {
+  void formatJsonPrintsOneDocumentWhoseFindingsHoldGatePathLineMessageAndAdvisoryMark()
+      throws IOException {
     Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
     StringWriter out = new StringWriter();
     CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
@@ -49,7 +50,8 @@ class CheckCommandTest {
                 "gate" : "links",
                 "path" : "README.md",
                 "line" : 1,
-                "message" : "link `missing.md` reaches no file"
+                "message" : "link `missing.md` reaches no file",
+                "advisory" : false
               } ]
             }
             """);

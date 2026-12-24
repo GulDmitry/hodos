@@ -1,0 +1,1 @@
+openspec/specs/README.md:8: link text `details` leads to 2 files on one page: `openspec/specs/pay/spec.md`, `openspec/specs/ship/spec.md` [navigability, advisory]

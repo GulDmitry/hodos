@@ -255,22 +255,43 @@ A baseline entry of a gate that ran and no finding matches SHALL be reported as 
 
 ### Requirement: Findings are reported for a human and as JSON
 `hodos check` with no gate named SHALL run every gate and report all findings together, sorted by path and line (`CheckCommand`).
-`--format json` SHALL print one JSON document holding every finding's gate, path, line and message (`FindingsJson`).
+`--format json` SHALL print one JSON document holding every finding's gate, path, line, message and `advisory` mark
+(`FindingsJson`). An advisory finding SHALL be printed with `advisory` after its gate, SHALL leave the exit code
+alone and SHALL NOT be frozen (`CheckRun`).
 The exit codes SHALL be those of a single gate.
 #### Scenario: Every gate in one run
 - **WHEN** `hodos check` runs over a tree with one broken link and one orphan document
 - **THEN** both findings are printed and the exit code is 1
 #### Scenario: JSON for a machine
 - **WHEN** `hodos check --format json` runs over a tree with one broken link
-- **THEN** standard output is one JSON document whose `findings` holds one entry with `gate`, `path`, `line` and `message`
+- **THEN** standard output is one JSON document whose `findings` holds one entry with `gate`, `path`, `line`, `message`
+  and `advisory`
+#### Scenario: An advisory finding alone
+- **WHEN** `hodos check navigability` runs over a tree whose one finding is advisory
+- **THEN** the finding is printed ending `[navigability, advisory]` and the exit code is 0
 
 ### Requirement: A navigability lint reports without gating until its ablation
-`hodos check navigability` SHALL report a requirement more than one link from the index, an index page past its fan-out budget
-and a link text two links of one page share with different targets.
-Its findings SHALL NOT change the exit code until the configuration sets the lint gating.
+`hodos check navigability` SHALL report deep requirements, wide index pages and ambiguous link text (`NavigabilityGate`).
+Depth SHALL count links as `reachable` follows them (`Depths`), from the key `index`, else from the roots, a notice
+naming a start that matches no document.
+Fan-out SHALL count the files and folders an index page links, once each, against `navigability.fan-out`, 50 by
+default, unmeasured.
+Its findings SHALL be advisory until `navigability.gating` is `true`.
 #### Scenario: Two links with one text
 - **WHEN** a page links `details` twice to two different files
 - **THEN** one finding names the page and both targets, and the exit code is 0
+#### Scenario: A requirement two pages from the index
+- **WHEN** a requirement is reached only through two pages from the index
+- **THEN** one finding names it and the depth 2
+#### Scenario: The lint set gating
+- **WHEN** `navigability.gating` is `true` and a finding exists
+- **THEN** the exit code is 1
+#### Scenario: An index page past its fan-out budget
+- **WHEN** the fan-out budget is 2 and the index links two files, one of them twice, and a folder of three
+- **THEN** the finding names the index, 3 and 2
+#### Scenario: A tree with no index
+- **WHEN** no index is configured and a requirement sits two links below the root
+- **THEN** the finding names the depth 2 and one notice says depth is counted from the roots
 
 ### Requirement: Static identifiers use the format's own syntax
 hodos SHALL read requirement identifiers and test tags in the syntax the profile in use declares and SHALL NOT define its own
@@ -405,8 +426,8 @@ A nearer file SHALL override a farther one and a later line an earlier one; `-li
 A sentence's words SHALL be its tokens holding a letter or a digit (`Sentences`): an arrow or a breadcrumb mark is no word.
 A middle dot between spaces SHALL end a sentence: it joins fields as a line break does.
 A full stop inside a code span SHALL NOT end a sentence, and one before a closing bracket or quote SHALL.
-An HTML `<br>` SHALL end its line, U+2028 in the document tree (`Inlines`), and so its sentence: it closes an item of a
-list written as lines.
+An HTML `<br>` or a Markdown hard line break (two trailing spaces, a backslash) SHALL end its line, U+2028 in the
+tree (`Inlines`), and so its sentence.
 #### Scenario: Separators between words
 - **WHEN** a sentence holds seven words and five `→` marks and the budget is eight words
 - **THEN** nothing is reported
@@ -421,6 +442,9 @@ list written as lines.
 - **THEN** nothing is reported
 #### Scenario: Lines ended by a break
 - **WHEN** two lines each end in `<br>`, each under the word budget and together over it
+- **THEN** nothing is reported
+#### Scenario: Lines ended by a hard line break
+- **WHEN** one line ends in two spaces and the next in a backslash, each under the word budget and together over it
 - **THEN** nothing is reported
 
 ### Requirement: A path written as code reaches the document it names

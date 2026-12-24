@@ -9,11 +9,14 @@ import org.junit.jupiter.api.Test;
 class FindingsJsonTest {
 
   @Test
-  void findingsAreOneDocumentHoldingGatePathLineAndMessage() {
+  void findingsAreOneDocumentHoldingGatePathLineMessageAndAdvisoryMark() {
     assertThat(
             new FindingsJson()
                 .write(
-                    List.of(new Finding("links", "README.md", 3, "link `a.md` reaches no file"))))
+                    List.of(
+                        new Finding("links", "README.md", 3, "link `a.md` reaches no file"),
+                        new Finding("navigability", "README.md", 1, "index page `README.md` links")
+                            .asAdvisory())))
         .isEqualTo(
             """
             {
@@ -21,7 +24,14 @@ class FindingsJsonTest {
                 "gate" : "links",
                 "path" : "README.md",
                 "line" : 3,
-                "message" : "link `a.md` reaches no file"
+                "message" : "link `a.md` reaches no file",
+                "advisory" : false
+              }, {
+                "gate" : "navigability",
+                "path" : "README.md",
+                "line" : 1,
+                "message" : "index page `README.md` links",
+                "advisory" : true
               } ]
             }
             """);

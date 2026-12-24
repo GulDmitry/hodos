@@ -10,6 +10,25 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the navigability lint over hodos and jagt
+
+- `hodos check navigability <corpus>`, built from this section's commit; jagt at the commit of
+  [`sources.md`](sources.md#corpora), read at its root, with no `hodos.yml` and once with `index: openspec/specs/README.md`.
+- hodos under its own `hodos.yml`, the lint set gating: 0 findings. Two were repaired first, each a link text leading to
+  two or three files: `research` in the read-first table of `AGENTS.md`, `consistency` in `sources.md`.
+- Repaired before the run: fan-out counted every document a folder link or a path in code reaches, 2282 for jagt's
+  `AGENTS.md`; it now counts the files and folders an index page's links name.
+
+| jagt, configured | findings | depth | fan-out | link text |
+|------------------|----------|-------|---------|-----------|
+| no `hodos.yml` | 10 | 0 | 2 | 8 |
+| `index` set | 9 | 0 | 1 | 8 |
+
+- Depth is 0 both ways: the profile roots every spec, and jagt's specs index links each spec.
+- Fan-out: the specs index links 61 targets and `AGENTS.md` 55, past the default of 50, which is unmeasured.
+- Link text: 5 of 8 are `spec`, one text leading to up to 43 specs on one page; none is judged yet.
+- Led to: the lint stays advisory by default; HODOS-49's ablation sets each class's threshold and whether it gates.
+
 ## 2026-12-24 every gate judged against its spec, usefulness beside it
 
 - The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs), every gate, the corpora at

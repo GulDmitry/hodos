@@ -6,6 +6,7 @@ import dev.hodos.check.DuplicatesGate;
 import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
+import dev.hodos.check.NavigabilityGate;
 import dev.hodos.check.OutcomesGate;
 import dev.hodos.check.ReachableGate;
 import dev.hodos.check.ReferencesGate;
@@ -57,6 +58,10 @@ final class Gates {
         "symbols", "Every code symbol a requirement names exists; every governs glob matches.");
     gates.put("states", "Every state a scenario names is declared and reachable.");
     gates.put("outcomes", "The same situation has one outcome.");
+    gates.put(
+        "navigability",
+        "A requirement is one link from the index, an index page within its fan-out, a link text"
+            + " one file; advisory unless set gating.");
     return gates;
   }
 
@@ -83,6 +88,7 @@ final class Gates {
     all.put("symbols", SymbolsGate::new);
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);
+    all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

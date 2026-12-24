@@ -62,7 +62,8 @@ final class CheckRun {
     List<Finding> kept = new Exemptions(configuration.exempt()).keep(found);
     BaselineStore baseline = new BaselineFile(root);
     if (freeze) {
-      baseline.write(kept.stream().map(Finding::frozen).toList());
+      baseline.write(
+          kept.stream().filter(finding -> !finding.advisory()).map(Finding::frozen).toList());
       return 0;
     }
     List<Finding> reported =
@@ -75,9 +76,13 @@ final class CheckRun {
           spec.commandLine()
               .getOut()
               .printf(
-                  "%s:%d: %s [%s]%n",
-                  finding.path(), finding.line(), finding.message(), finding.gate()));
+                  "%s:%d: %s [%s%s]%n",
+                  finding.path(),
+                  finding.line(),
+                  finding.message(),
+                  finding.gate(),
+                  finding.advisory() ? ", advisory" : ""));
     }
-    return reported.isEmpty() ? 0 : 1;
+    return reported.stream().allMatch(Finding::advisory) ? 0 : 1;
   }
 }

@@ -25,7 +25,7 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes` built; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes` built, `navigability` advisory; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run` built over the oracle arm; a model's driver planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
@@ -51,6 +51,7 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `symbols` | a backticked type a requirement names that no source root declares, a `governs` glob matching no file |
 | `states` | a state a scenario names that its entity does not declare, a non-terminal state with no way out, a state no initial one reaches |
 | `outcomes` | two scenarios in one resolved situation setting one entity to two states |
+| `navigability` | a requirement two links or more below the index, an index page past its fan-out, one link text leading to two files; advisory, the exit code left alone, until set gating |
 
 ```text
 $ hodos check .
@@ -150,6 +151,9 @@ caps:                      # the index's caps; these are the defaults
   open-tokens: 2000
   neighbours-tokens: 2000
   route-capabilities: 5     # the most capabilities route lists; unmeasured
+navigability:              # the navigability lint; these are the defaults
+  gating: false            # true: its findings fail the run
+  fan-out: 50              # the most files and folders an index page links; unmeasured
 code:
   sources: [src/main/java]         # where a named symbol is looked up; the default
   governs: { check: ['check/**'] } # globs per capability, each must match a file

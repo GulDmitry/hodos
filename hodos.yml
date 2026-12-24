@@ -35,3 +35,5 @@ code:
     - { word: What, reason: a change proposal's heading named as written }
     - { word: Spec, reason: a backlog task's field named as written }
     - { word: ServiceLoader, reason: a type of the JDK and of no source root }
+
+navigability: {gating: true}

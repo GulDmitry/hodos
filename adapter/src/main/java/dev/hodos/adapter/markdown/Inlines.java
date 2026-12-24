@@ -37,7 +37,8 @@ final class Inlines {
       case org.commonmark.node.Link link ->
           Stream.of(new Link(link.getDestination(), of(link, span), span));
       case Image image -> Stream.of(new Link(image.getDestination(), of(image, span), span));
-      case SoftLineBreak _, HardLineBreak _ -> Stream.of(new Text("\n", span));
+      case SoftLineBreak _ -> Stream.of(new Text("\n", span));
+      case HardLineBreak _ -> Stream.of(new Text(Text.LINE_END, span));
       case HtmlInline html when BREAK.matcher(html.getLiteral()).matches() ->
           Stream.of(new Text(Text.LINE_END, span));
       case null, default -> of(node, span).stream();

@@ -135,7 +135,7 @@ class DocumentTreeBuilderTest {
   }
 
   @Test
-  void aHardLineBreakIsNewlineTextLikeSoftOne() {
+  void aHardLineBreakEndsItsLineAsAnHtmlBreakDoes() {
     DocumentTree tree =
         builder.read(
             "rules.md",
@@ -149,7 +149,7 @@ class DocumentTreeBuilderTest {
             new Passage(
                 List.of(
                     new Text("A refund names", new Span("rules.md", 1, 1)),
-                    new Text("\n", new Span("rules.md", 1, 1)),
+                    new Text(Text.LINE_END, new Span("rules.md", 1, 1)),
                     new Text("its order", new Span("rules.md", 2, 2))),
                 new Span("rules.md", 1, 2)));
   }
