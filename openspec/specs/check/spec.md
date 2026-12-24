@@ -254,11 +254,11 @@ A baseline entry of a gate that ran and no finding matches SHALL be reported as 
 - **THEN** both baseline files are equal byte for byte
 
 ### Requirement: Findings are reported for a human and as JSON
-`hodos check` with no gate named SHALL run every gate and report all findings together, sorted by path and line (`CheckCommand`).
-`--format json` SHALL print one JSON document holding every finding's gate, path, line, message and `advisory` mark
-(`FindingsJson`). An advisory finding SHALL be printed with `advisory` after its gate, SHALL leave the exit code
-alone and SHALL NOT be frozen (`CheckRun`).
-The exit codes SHALL be those of a single gate.
+`hodos check` SHALL run every gate and report all findings sorted by path and line (`CheckCommand`), with a single
+gate's exit codes. `--format json` SHALL print each finding's gate, path, line, message and `advisory` mark
+(`FindingsJson`); an advisory finding SHALL leave the exit code alone and stay unfrozen (`CheckRun`).
+The plugin `dev.hodos` SHALL run `hodos check` as `hodosCheck` under `check`, in its own JVM, failing on a finding
+(`HodosPlugin`, `HodosCheckTask`).
 #### Scenario: Every gate in one run
 - **WHEN** `hodos check` runs over a tree with one broken link and one orphan document
 - **THEN** both findings are printed and the exit code is 1
@@ -269,6 +269,12 @@ The exit codes SHALL be those of a single gate.
 #### Scenario: An advisory finding alone
 - **WHEN** `hodos check navigability` runs over a tree whose one finding is advisory
 - **THEN** the finding is printed ending `[navigability, advisory]` and the exit code is 0
+#### Scenario: A finding fails a Gradle build
+- **WHEN** a build applies the plugin and its tree holds a link to a missing file
+- **THEN** `check` fails and its output names the link
+#### Scenario: An unchanged tree in a Gradle build
+- **WHEN** `hodosCheck` runs twice over a clean, unchanged tree
+- **THEN** the second run reports the task up to date
 
 ### Requirement: A navigability lint reports without gating until its ablation
 `hodos check navigability` SHALL report deep requirements, wide index pages and ambiguous link text (`NavigabilityGate`).

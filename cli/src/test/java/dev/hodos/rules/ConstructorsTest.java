@@ -6,6 +6,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaConstructor;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ConstructorsTest {
@@ -16,16 +17,16 @@ class ConstructorsTest {
   void everyNonPrivateConstructorIsCalledFromProduction() {
     DescribedPredicate<JavaConstructor> reflected =
         DescribedPredicate.describe(
-            "the no-argument one picocli or the ServiceLoader calls by reflection",
+            "the one picocli, the ServiceLoader or Gradle calls by reflection",
             constructor ->
-                constructor.getRawParameterTypes().isEmpty()
-                    && (constructor.getOwner().isAnnotatedWith("picocli.CommandLine$Command")
-                        || constructor
-                            .getOwner()
-                            .isAssignableTo("picocli.CommandLine$IVersionProvider")
-                        || constructor
-                            .getOwner()
-                            .isAssignableTo("dev.hodos.adapter.profile.hook.Hook")));
+                constructor.getOwner().isAssignableTo("org.gradle.api.DefaultTask")
+                    || (constructor.getRawParameterTypes().isEmpty()
+                        && (constructor.getOwner().isAnnotatedWith("picocli.CommandLine$Command")
+                            || Stream.of(
+                                    "picocli.CommandLine$IVersionProvider",
+                                    "dev.hodos.adapter.profile.hook.Hook",
+                                    "org.gradle.api.Plugin")
+                                .anyMatch(constructor.getOwner()::isAssignableTo))));
     constructors()
         .that()
         .areNotPrivate()

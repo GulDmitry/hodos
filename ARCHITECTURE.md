@@ -47,6 +47,9 @@ cli ──► check ──► core
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
 - `build-tools` sits beside the rings: the build's checks with logic ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)).
+- `gradle-plugin` sits beside them too: the plugin `dev.hodos` runs the distribution its build's configuration `hodos`
+  resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
+  ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
 - A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore and
   attribute rules and the MCP Java SDK with its Reactor to `adapter`. Picocli and the SLF4J no-op binding, which
   silences their logs, belong to `cli`.
@@ -62,6 +65,7 @@ cli ──► check ──► core
 | a configuration key | a component of `core/config/Configuration` and a key read by `ConfigurationReader`, landing with the unit that reads it, its default in that unit's requirement |
 | a command or an option | a class in `cli/`; it assembles, it decides nothing a gate could decide |
 | a rule about the code itself | a rule test in `cli/src/test/java/dev/hodos/rules/`, named in `AGENTS.md` |
+| what a Gradle build runs | `gradle-plugin/`, the task's inputs and outputs declared so an unchanged tree is up to date |
 | a build check with cases to test | a class in `build-tools/`; its wiring alone in `build-logic/` ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)) |
 | a linter rule turned off | its row in `gradle/linters.tsv` |
 | the work loop's settings and prompts | `loop/profile`, read in place by jagt-loop's `--profile`; its marker: [`AGENTS.md`](AGENTS.md#code) |

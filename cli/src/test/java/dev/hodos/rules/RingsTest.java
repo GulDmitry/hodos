@@ -89,6 +89,32 @@ class RingsTest {
   }
 
   @Test
+  void theGradlePluginSeesNoRingAndNoRingSeesIt() {
+    classes()
+        .that()
+        .resideInAPackage("dev.hodos.gradle..")
+        .should()
+        .onlyDependOnClassesThat()
+        .resideInAnyPackage(
+            "dev.hodos.gradle..",
+            "org.gradle..",
+            "javax.inject..",
+            "java..",
+            "org.jspecify..",
+            "org.junit..",
+            "org.assertj..",
+            "net.jqwik..")
+        .check(classes);
+    noClasses()
+        .that()
+        .resideOutsideOfPackage("dev.hodos.gradle..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("dev.hodos.gradle..")
+        .check(classes);
+  }
+
+  @Test
   void noRingAndNoPackageDependsOnItselfThroughAnother() {
     slices().matching("dev.hodos.(*)..").should().beFreeOfCycles().check(classes);
     slices().matching("dev.hodos.(**)").should().beFreeOfCycles().check(classes);

@@ -69,6 +69,20 @@ standard error.
 | 1 | at least one finding, one per line |
 | 2 | the command could not run: a wrong argument, no such directory, a broken `hodos.yml`, a leak terms file git would track |
 
+#### In a Gradle build
+
+The plugin `dev.hodos` in `gradle-plugin/` adds `hodosCheck` to `check`. It runs the distribution the configuration `hodos`
+holds on a Java 25 toolchain and fails on a finding. It is not published: put its jar on the build's class path.
+
+```groovy
+buildscript { dependencies { classpath files('../hodos/gradle-plugin/build/libs/gradle-plugin-0.1.0-SNAPSHOT.jar') } }
+apply plugin: 'dev.hodos'
+dependencies { hodos fileTree('../hodos/cli/build/install/hodos/lib') }
+```
+
+Its inputs are every file of the project but what builds write, so an unchanged tree is up to date. Its report is
+`build/reports/hodos/check.txt`.
+
 ### `hodos profile test <name> [<directory>] [--coverage]`
 
 Builds each folder under the profile's `fixtures/` and compares its graph with the folder's `expected.graph.yml`. A
