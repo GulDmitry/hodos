@@ -19,6 +19,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SizeGateTest {
 
@@ -154,6 +157,41 @@ class SizeGateTest {
                 "scenario `check#requirement:r/s` holds 69 characters, over its budget of 40"));
   }
 
+  @ParameterizedTest
+  @CsvSource({"4, 0", "3, 1"})
+  void changeThatIsItsWholePageIsMeasuredByThePageBudgetAlone(int lastLine, int findings) {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("changes/abc-42/proposal.md"),
+                    NodeKind.DOCUMENT,
+                    new Span("changes/abc-42/proposal.md", 1, 5))
+                .node(
+                    new CanonicalId("changes#change:abc-42"),
+                    NodeKind.CHANGE,
+                    new Span("changes/abc-42/proposal.md", 1, lastLine))
+                .node(
+                    new CanonicalId("changes/abc-42/proposal.md#why"),
+                    NodeKind.SECTION,
+                    new Span("changes/abc-42/proposal.md", 2, 2))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.CHANGE),
+            Map.of(),
+            Map.of(
+                "changes/abc-42/proposal.md",
+                """
+                # Add a route
+                ## Why
+                A route is missing, so a reader cannot reach the page at all.
+                It is added.
+
+                """));
+
+    assertThat(gate.run(tree).findings()).hasSize(findings);
+  }
+
   @Test
   void sentencePastWordBudgetNamesItsLineOpeningAndCount() {
     FakeSpecTree tree =
@@ -187,8 +225,15 @@ class SizeGateTest {
                 "sentence `Then a sentence that runs on …` holds 11 words, over its budget of 8"));
   }
 
-  @Test
-  void linesOpeningWithKeyAreSentencesOfTheirOwn() {
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "Start › Guides › Using › Change course teaches the flow",
+        "Slice 1.4 → 3.1 → 3.2 → 3.3 → 4.1 → done",
+        "Reads: any readable format · Writes: any writable format · Memory: one record",
+        "Kind: unit tests and the plumbing\nHolds: the one list of two readers\nwritten: an old"
+      })
+  void keyLinesSeparatorsAndMiddleDotFieldsGiveNoSentenceOverBudget(String text) {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder().document("a.md").build(),
@@ -201,15 +246,8 @@ class SizeGateTest {
                     Optional.empty(),
                     List.of(
                         new Passage(
-                            List.of(
-                                new Text(
-                                    "Kind: unit tests and the plumbing", new Span("a.md", 4, 4)),
-                                new Text("\n", new Span("a.md", 4, 4)),
-                                new Text(
-                                    "Holds: the one list of two readers", new Span("a.md", 5, 5)),
-                                new Text("\n", new Span("a.md", 5, 5)),
-                                new Text("written: an old commit", new Span("a.md", 6, 6))),
-                            new Span("a.md", 4, 6))))),
+                            List.of(new Text(text, new Span("a.md", 4, 4))),
+                            new Span("a.md", 4, 4))))),
             Map.of());
 
     assertThat(gate.run(tree).findings()).isEmpty();

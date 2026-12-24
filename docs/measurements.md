@@ -10,6 +10,41 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 links, size and duplicates judged by two labellers
+
+- The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs) for `links`, `size` and
+  `duplicates` alone, `hodos check <gate> <corpus> --format json`, built from this section's commit, the corpora at the
+  commits of [`sources.md`](sources.md#corpora), no `hodos.yml`.
+
+| corpus | links | size | duplicates |
+|--------|-------|------|------------|
+| jagt | 5 | 100 | 0 |
+| OpenSpec | 0 | 295 | 1 |
+| nita-webapp | 0 | 29 | 0 |
+| undatum | 1 | 34 | 0 |
+
+- Judged: 30 `size` findings drawn from the four corpora pooled, sorted by corpus, path, line and message (seed 30), and
+  every finding of `links` and `duplicates`; 37 in all. Two fresh Claude agents labelled them apart, given the findings,
+  the trees and the gate specs only. Right means true and a finding the tree's maintainers would act on by changing the
+  text.
+
+| gate | right | wrong | precision | agreement | wrong: hodos misreads / default configuration / normal for the format |
+|------|-------|-------|-----------|-----------|------------------------------------------------------------------------|
+| links | 6 | 0 | 1.00 | 6 of 6 | 0 / 0 / 0 |
+| duplicates | 1 | 0 | 1.00 | 1 of 1 | 0 / 0 / 0 |
+| size | 13 | 17 | 0.43 | 30 of 30 | 0 / 13 to 17 / 0 to 4 |
+
+- `size` per corpus, right of judged: jagt 8 of 8, nita-webapp 2 of 2, undatum 0 of 2, OpenSpec 3 of 18.
+- Every wrong `size` finding is true by the spec, in text both labellers said the tree would exempt: an initiative's
+  working notes and roadmap log, skill files a script writes with no `linguist-generated` mark, one-off research
+  reports. No default can tell them apart from live pages; a tree's `exempt` can. The two labellers split them
+  differently between configuration and format; the verdicts agree on every finding.
+- Before the last repair two other labellers judged an earlier sample of the same gates, agreeing on all 37: the same
+  precision for `links` and `duplicates`, `size` 14 of 30. Three were misreads, repaired before this run: separator
+  marks counted as words, and fields joined by a middle dot read as one sentence.
+- Led to: the repairs of HODOS-82's Stream 10d; `size` stays under 0.9 on OpenSpec and undatum, its causes configuration,
+  said in HODOS-82's notes.
+
 ## 2026-12-24 the check measurement rerun after the repairs
 
 - The procedure of [the first measurement](#2026-12-24-the-first-check-measurement-every-gate-over-five-openspec-corpora),

@@ -29,13 +29,13 @@ public final class DirectoryTree implements SpecTree {
 
   private final Path root;
   private final ProfileReader reader;
-  private final GitIgnore ignore;
+  private final GitPaths git;
   private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
 
   public DirectoryTree(Path root, ProfileReader reader) {
     this.root = root;
     this.reader = reader;
-    this.ignore = new GitIgnore(root);
+    this.git = new GitPaths(root);
   }
 
   @Override
@@ -116,7 +116,7 @@ public final class DirectoryTree implements SpecTree {
   }
 
   private boolean isRead(Path path, boolean directory) {
-    return !path.getFileName().toString().startsWith(".") && !ignore.ignores(path, directory);
+    return !path.getFileName().toString().startsWith(".") && !git.leavesOut(path, directory);
   }
 
   private String read(Path relative) {

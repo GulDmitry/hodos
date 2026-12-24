@@ -35,3 +35,6 @@ defaults:
   roots: [README.md, "**/specs/*/spec.md", "**/changes/*/*.md"]
   exempt:
     - { path: "**/changes/archive/**", reason: "an archived change is the record of a past delta, never edited" }
+    - path: "**/CHANGELOG.md"
+      gates: [size]
+      reason: "a changelog grows by a section per release, its entries often written by a tool from change files"

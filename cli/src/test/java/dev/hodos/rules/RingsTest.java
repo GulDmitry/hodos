@@ -47,6 +47,7 @@ class RingsTest {
             "com.networknt..",
             "org.jsoup..",
             "org.eclipse.jgit.ignore..",
+            "org.eclipse.jgit.attributes..",
             "com.github.javaparser..",
             "io.modelcontextprotocol..",
             "reactor.core..",

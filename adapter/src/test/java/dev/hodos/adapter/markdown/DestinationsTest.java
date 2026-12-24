@@ -34,12 +34,12 @@ class DestinationsTest {
   @ValueSource(
       strings = {"https://example.com/missing.md", "mailto:someone@example.com", "//example.com/a"})
   void aDestinationWithSchemeOrHostIsOutside(String destination) {
-    assertThat(destinations.resolve(destination).map(Destinations::isOutside)).contains(true);
+    assertThat(Destinations.isOutside(destination)).isTrue();
   }
 
   @Test
   void aDestinationInsideTheTreeIsNotOutside() {
-    assertThat(destinations.resolve("../README.md").map(Destinations::isOutside)).contains(false);
+    assertThat(Destinations.isOutside("../README.md")).isFalse();
   }
 
   @Test

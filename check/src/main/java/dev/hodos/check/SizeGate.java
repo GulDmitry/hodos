@@ -54,10 +54,17 @@ public final class SizeGate implements Gate {
                         budgets.pageLines())));
     Map<String, List<Span>> spans =
         nodes.stream().map(Node::span).collect(Collectors.groupingBy(Span::file));
+    Map<String, List<Node>> typed =
+        nodes.stream().filter(SizeGate::isTyped).collect(Collectors.groupingBy(SizeGate::file));
     Stream<Finding> parts =
         nodes.stream()
             .filter(node -> node.kind() != NodeKind.DOCUMENT && node.kind() != NodeKind.CODE_SYMBOL)
-            .flatMap(node -> part(tree, node, spans.getOrDefault(node.span().file(), List.of())));
+            .flatMap(node ->
+                part(
+                    tree,
+                    node,
+                    spans.getOrDefault(file(node), List.of()),
+                    typed.getOrDefault(file(node), List.of())));
     Stream<Finding> sentences =
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
@@ -70,7 +77,19 @@ public final class SizeGate implements Gate {
             .toList());
   }
 
-  private Stream<Finding> part(SpecTree tree, Node node, List<Span> spans) {
+  private static boolean isTyped(Node node) {
+    return node.kind() != NodeKind.DOCUMENT
+        && node.kind() != NodeKind.SECTION
+        && node.kind() != NodeKind.CODE_SYMBOL;
+  }
+
+  private static String file(Node node) {
+    return node.span().file();
+  }
+
+  // A node that is its page's one typed node, only blank lines after it, is the page: the page
+  // budget measures it, else a page of one node would be held to a node's budget.
+  private Stream<Finding> part(SpecTree tree, Node node, List<Span> spans, List<Node> typed) {
     Span span = node.span();
     Set<Integer> nested =
         spans.stream()
@@ -78,6 +97,10 @@ public final class SizeGate implements Gate {
             .flatMap(other -> IntStream.rangeClosed(other.firstLine(), other.lastLine()).boxed())
             .collect(Collectors.toSet());
     List<String> lines = tree.text(span.file()).stream().flatMap(String::lines).toList();
+    if (List.of(node).equals(typed)
+        && lines.stream().skip(span.lastLine()).allMatch(String::isBlank)) {
+      return Stream.empty();
+    }
     int characters =
         IntStream.rangeClosed(span.firstLine(), Math.min(span.lastLine(), lines.size()))
             .filter(line -> !nested.contains(line))

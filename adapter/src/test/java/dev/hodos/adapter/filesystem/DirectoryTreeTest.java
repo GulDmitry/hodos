@@ -47,13 +47,16 @@ class DirectoryTreeTest {
   }
 
   @Test
-  void aHiddenOrIgnoredDirectoryOrFileIsNotRead() throws IOException {
+  void aHiddenIgnoredOrGeneratedDirectoryOrFileIsNotRead() throws IOException {
     Files.createDirectories(root.resolve(".git/hooks"));
     Files.writeString(root.resolve(".git/hooks/README.md"), "[gone](missing.md)\n");
     Files.writeString(root.resolve(".draft.md"), "[gone](missing.md)\n");
     Files.writeString(root.resolve(".gitignore"), "build/\n");
     Files.createDirectories(root.resolve("build"));
     Files.writeString(root.resolve("build/report.md"), "# Report\n[gone](missing.md)\n");
+    Files.writeString(root.resolve(".gitattributes"), "fixtures/** linguist-generated=true\n");
+    Files.createDirectories(root.resolve("fixtures"));
+    Files.writeString(root.resolve("fixtures/SKILL.md"), "# Skill\n[gone](missing.md)\n");
     Files.writeString(root.resolve("README.md"), "# hodos\n");
 
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));

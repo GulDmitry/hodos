@@ -14,8 +14,10 @@ import java.util.regex.Pattern;
 final class Sentences {
 
   private static final Pattern SENTENCE =
-      Pattern.compile("(?s)\\S.*?(?:[.!?](?=\\s|$)|(?=\\n[\\p{L}\\p{N}][\\w-]*:\\s)|$)");
+      Pattern.compile(
+          "(?s)\\S.*?(?:[.!?](?=\\s|$)|(?=\\s+·\\s)|(?=\\n[\\p{L}\\p{N}][\\w-]*:\\s)|$)");
   private static final Pattern SPACE = Pattern.compile("\\s+");
+  private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}]");
 
   private Sentences() {}
 
@@ -44,7 +46,7 @@ final class Sentences {
   record Sentence(String text, int line) {
 
     List<String> words() {
-      return List.of(SPACE.split(text));
+      return SPACE.splitAsStream(text).filter(token -> WORD.matcher(token).find()).toList();
     }
   }
 }

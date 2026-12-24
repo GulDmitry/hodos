@@ -8,3 +8,4 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`consistency.md`](consistency.md) | which contradictions and gaps a deterministic gate can find across business rules, UI, data and contracts |
 | [`format-profiles.md`](format-profiles.md) | how a custom spec format becomes the same typed graph without Java: profiles, scopes, name resolution |
 | [`test-stand.md`](test-stand.md) | what a stand with real models needs: cases, their rule tests, scores, budgets, records, and what jagt's stand gives hodos |
+| [`what-a-gate-reads.md`](what-a-gate-reads.md) | which files a gate leaves alone (generated, changelogs) and how it reads a destination that is no URI |

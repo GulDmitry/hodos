@@ -14,7 +14,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 |------|-------------|-----------|-----------------|-------|
 | gate | one deterministic check over a tree: findings and notices (`GateResult`), or none | `core/gate/Gate` | `check/` | built: `LinksGate`, `StructureGate`, `ReachableGate`, `SizeGate`, `CitedLinesGate`, `LeakGate`, `ReferencesGate`, `ShapeGate`, `DuplicatesGate`, `IndexGate`, `TermsGate`, `SupersessionGate`, `SymbolsGate` |
 | symbols | which backticked words are code symbols, where a source root declares one, which globs match a file | `core/port/Symbols` | `adapter/java/`, `core/code/` | built: `JavaSymbols`, JavaParser listing the declared types; `CodeTree` adds its code-symbol nodes and `governs` edges to a checked tree's graph (`CodeFacts`) |
-| tree | the graph a run reads and what else the tree holds: a page's text and neutral tree, the kinds its format gives | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches; `TreeFiles`, the files a glob resolves to |
+| tree | the graph a run reads and what else the tree holds: a page's text and neutral tree, the kinds its format gives | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches and `GitAttributes` marks generated; `TreeFiles`, the files a glob resolves to |
 | baseline | the frozen findings a run leaves out | `core/port/BaselineStore` | `adapter/json/` | built: `BaselineFile`, matched by `check/Baseline` |
 | graph | the typed nodes, edges, scopes and source spans every gate and verb reads ([0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)) | `core/graph/Graph` | `core/graph/` | built: `Graph`, `GraphBuilder`, `ScopeGraph`, `Resolver` |
 | format | one specification format read into the graph: a profile, data, plus named hooks (`adapter/profile/hook/Hook`) | `core/profile/Profile` | `adapter/markdown/`, `adapter/profile/` (subpackages by stage: `role`, `select`, `node`, `declare`, `mention`, `manifest`, `load`, `lint`, `hook`, `coverage`, `text`), `adapter/src/main/resources/profiles/`, `adapter/openspec/` | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`, `ProfileLoader`, `ProfileReader` (stages `TreeNodes`, `FileNodes`, `Links`), `Fixtures`, `GraphYaml`, `RuleCoverage`, `Unmatched`; the built-in profile `openspec` with its fixtures and its three hooks `CapabilityPurpose`, `ScenarioClauses`, `ChangeDeltas` |
@@ -47,8 +47,9 @@ cli ──► check ──► core
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
 - `build-tools` sits beside the rings: the build's checks with logic ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)).
-- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore rules and the MCP
-  Java SDK with its Reactor to `adapter`. Picocli and the SLF4J no-op binding, which silences their logs, belong to `cli`.
+- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore and
+  attribute rules and the MCP Java SDK with its Reactor to `adapter`. Picocli and the SLF4J no-op binding, which
+  silences their logs, belong to `cli`.
 
 ## Where a new thing goes
 

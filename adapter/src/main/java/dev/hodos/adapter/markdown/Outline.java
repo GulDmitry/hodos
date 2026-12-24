@@ -90,11 +90,14 @@ final class Outline extends AbstractVisitor {
   }
 
   private void follow(String destination, org.commonmark.node.Node written) {
+    if (Destinations.isOutside(destination)) {
+      return;
+    }
     Span span = span(written);
     Optional<URI> target = destinations.resolve(destination);
     if (target.isEmpty()) {
       diagnostics.add(new Diagnostic("unfollowable-link", destination, List.of(span)));
-    } else if (!Destinations.isOutside(target.get())) {
+    } else {
       edges.add(
           new Edge(
               document,

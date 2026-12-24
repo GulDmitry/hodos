@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -33,17 +34,24 @@ public final class DuplicatesGate implements Gate {
     List<Node> nodes = tree.graph().nodes();
     List<Node> requirements =
         nodes.stream().filter(node -> node.kind() == NodeKind.REQUIREMENT).toList();
-    Map<SortedSet<String>, List<Node>> byClauses =
+    List<Statement> statements =
         requirements.stream()
-            .collect(
-                Collectors.groupingBy(
-                    requirement -> clauses(tree, nodes, requirement),
-                    LinkedHashMap::new,
-                    Collectors.toList()));
-    byClauses.remove(new TreeSet<>());
+            .map(requirement -> statement(tree, nodes, requirement))
+            .filter(statement -> !statement.clauses().isEmpty())
+            .toList();
     Stream<Finding> stated =
-        byClauses.values().stream()
+        Stream.<Function<Statement, Object>>of(Statement::title, Statement::scenarios)
+            .flatMap(other ->
+                statements.stream()
+                    .collect(
+                        Collectors.groupingBy(
+                            statement -> List.of(statement.clauses(), other.apply(statement)),
+                            LinkedHashMap::new,
+                            Collectors.mapping(Statement::requirement, Collectors.toList())))
+                    .values()
+                    .stream())
             .filter(group -> group.size() > 1)
+            .distinct()
             .map(group -> finding(group, "state the same clauses"));
     Map<List<String>, List<Node>> byTitle =
         requirements.stream()
@@ -73,7 +81,9 @@ public final class DuplicatesGate implements Gate {
             .toList());
   }
 
-  private static SortedSet<String> clauses(SpecTree tree, List<Node> nodes, Node requirement) {
+  // Two requirements sharing only a lead, under another title and with other scenarios, state
+  // two rules: the lead's subject is the one its title names.
+  private static Statement statement(SpecTree tree, List<Node> nodes, Node requirement) {
     Span span = requirement.span();
     Set<Integer> nested =
         nodes.stream()
@@ -82,14 +92,21 @@ public final class DuplicatesGate implements Gate {
             .filter(other -> other.firstLine() > span.firstLine())
             .flatMap(other -> IntStream.rangeClosed(other.firstLine(), other.lastLine()).boxed())
             .collect(Collectors.toSet());
-    Set<Integer> own =
+    Map<Boolean, Set<Integer>> lines =
         IntStream.rangeClosed(span.firstLine(), span.lastLine())
-            .filter(line -> !nested.contains(line))
             .boxed()
-            .collect(Collectors.toSet());
-    return tree.document(span.file())
-        .map(document -> Clauses.of(document, own, named(requirement)))
-        .orElseGet(TreeSet::new);
+            .collect(Collectors.partitioningBy(nested::contains, Collectors.toSet()));
+    Set<String> named = named(requirement);
+    Function<Set<Integer>, SortedSet<String>> clauses =
+        owned ->
+            tree.document(span.file())
+                .map(document -> Clauses.of(document, owned, named))
+                .orElseGet(TreeSet::new);
+    return new Statement(
+        requirement,
+        clauses.apply(lines.getOrDefault(false, Set.of())),
+        Clauses.normal(requirement.fields().getOrDefault(TITLE, "")),
+        clauses.apply(lines.getOrDefault(true, Set.of())));
   }
 
   private static Set<String> named(Node requirement) {
@@ -114,4 +131,7 @@ public final class DuplicatesGate implements Gate {
             + " "
             + problem);
   }
+
+  private record Statement(
+      Node requirement, SortedSet<String> clauses, String title, SortedSet<String> scenarios) {}
 }

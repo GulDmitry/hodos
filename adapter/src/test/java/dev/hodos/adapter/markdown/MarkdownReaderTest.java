@@ -171,7 +171,12 @@ class MarkdownReaderTest {
 
   @ParameterizedTest
   @ValueSource(
-      strings = {"https://example.com/missing.md", "mailto:someone@example.com", "//example.com/a"})
+      strings = {
+        "https://example.com/missing.md",
+        "mailto:someone@example.com",
+        "//example.com/a",
+        "https://example.com/blob/[version_template]/README.md"
+      })
   void aDestinationWithSchemeOrHostGivesNoEdge(String destination) {
     Fragment fragment = reader.read("README.md", "[out](" + destination + ")\n");
 

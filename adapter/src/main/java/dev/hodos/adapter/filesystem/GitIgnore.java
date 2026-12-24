@@ -19,7 +19,7 @@ public final class GitIgnore {
 
   public GitIgnore(Path root) {
     start = root.toAbsolutePath().normalize();
-    repository = repositoryAround(start);
+    repository = Repository.around(start);
   }
 
   public boolean ignores(Path path, boolean directory) {
@@ -76,15 +76,6 @@ public final class GitIgnore {
       }
     }
     return node;
-  }
-
-  private static Optional<Path> repositoryAround(Path start) {
-    for (Path folder = start; folder != null; folder = folder.getParent()) {
-      if (Files.exists(folder.resolve(".git"))) {
-        return Optional.of(folder);
-      }
-    }
-    return Optional.empty();
   }
 
   private static String slashed(Path relative) {

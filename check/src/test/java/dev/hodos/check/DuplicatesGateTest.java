@@ -32,7 +32,7 @@ class DuplicatesGateTest {
                     new CanonicalId("pages#requirement:every-link-resolves"),
                     NodeKind.REQUIREMENT,
                     new Span("specs/pages/spec.md", 3, 7),
-                    Map.of("title", "Every link resolves"))
+                    Map.of("title", "a LINK reaches a file!"))
                 .node(
                     new CanonicalId("pages#requirement:a-page-is-short"),
                     NodeKind.REQUIREMENT,
@@ -52,7 +52,7 @@ class DuplicatesGateTest {
                     .build(),
                 "specs/pages/spec.md",
                 new TestDocumentBuilder("specs/pages/spec.md")
-                    .heading(3, 3, "Requirement: Every link resolves")
+                    .heading(3, 3, "Requirement: a LINK reaches a file!")
                     .item(4, "`hodos  check` REPORTS it!")
                     .table(5, "", "[every relative link, shall reach a](x.md) | FILE")
                     .passage(9, "A page stays short.")
@@ -199,5 +199,49 @@ class DuplicatesGateTest {
                 3,
                 "requirements `billing#requirement:R1`, `shipping#requirement:R7` state the same"
                     + " clauses"));
+  }
+
+  @Test
+  void requirementsSharingOnlyTheirLeadUnderOtherTitlesAndScenariosGiveNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("fork#requirement:fork-outputs-json"),
+                    NodeKind.REQUIREMENT,
+                    new Span("specs/fork/spec.md", 1, 4),
+                    Map.of("title", "Fork outputs JSON"))
+                .node(
+                    new CanonicalId("fork#requirement:fork-outputs-json/success"),
+                    NodeKind.SCENARIO,
+                    new Span("specs/fork/spec.md", 3, 4))
+                .node(
+                    new CanonicalId("init#requirement:init-outputs-json"),
+                    NodeKind.REQUIREMENT,
+                    new Span("specs/init/spec.md", 1, 4),
+                    Map.of("title", "Init outputs JSON"))
+                .node(
+                    new CanonicalId("init#requirement:init-outputs-json/success"),
+                    NodeKind.SCENARIO,
+                    new Span("specs/init/spec.md", 3, 4))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT, NodeKind.SCENARIO),
+            Map.of(
+                "specs/fork/spec.md",
+                new TestDocumentBuilder("specs/fork/spec.md")
+                    .heading(1, 3, "Requirement: Fork outputs JSON")
+                    .passage(2, "The CLI SHALL support `--json` for machine-readable output.")
+                    .item(4, "**THEN** the output holds `forked` and `source`")
+                    .build(),
+                "specs/init/spec.md",
+                new TestDocumentBuilder("specs/init/spec.md")
+                    .heading(1, 3, "Requirement: Init outputs JSON")
+                    .passage(2, "The CLI SHALL support `--json` for machine-readable output.")
+                    .item(4, "**THEN** the output holds `created` and `path`")
+                    .build()),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
   }
 }

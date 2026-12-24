@@ -83,6 +83,23 @@ class ConfigurationAssemblyTest {
   }
 
   @Test
+  void aChangelogPastEveryBudgetWithoutConfigurationGivesNoSizeFinding() throws IOException {
+    Files.writeString(
+        root.resolve("CHANGELOG.md"),
+        "# Changelog\n\n## 2.0.0\n\n- "
+            + "word ".repeat(45)
+            + "ends here.\n"
+            + "- a line\n".repeat(600));
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "size", root.toString());
+
+    assertThat(out.toString()).isEmpty();
+    assertThat(exit).isZero();
+  }
+
+  @Test
   void aKeyHodosDoesNotKnowExitsTwoNamingTheKeyAndTheFile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "rots: [AGENTS.md]\n");
     StringWriter out = new StringWriter();

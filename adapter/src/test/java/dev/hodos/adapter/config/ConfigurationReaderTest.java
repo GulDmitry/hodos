@@ -30,7 +30,9 @@ class ConfigurationReaderTest {
 
   @Test
   void aDirectoryWithoutConfigurationFileGivesEveryDefault() {
-    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .isEqualTo(
             new Configuration(
                 "openspec",
@@ -41,7 +43,12 @@ class ConfigurationReaderTest {
                     new Exemption(
                         "**/changes/archive/**",
                         List.of(),
-                        "an archived change is the record of a past delta, never edited")),
+                        "an archived change is the record of a past delta, never edited"),
+                    new Exemption(
+                        "**/CHANGELOG.md",
+                        List.of("size"),
+                        "a changelog grows by a section per release, its entries often written by a"
+                            + " tool from change files")),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 Optional.empty(),
@@ -75,7 +82,9 @@ class ConfigurationReaderTest {
           symbols: [{word: Class, reason: a commit trailer}]
         """);
 
-    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .isEqualTo(
             new Configuration(
                 "acme",
@@ -107,13 +116,13 @@ class ConfigurationReaderTest {
         "'code: {governs: {check: [''a[b'']}}' | governs glob `a[b` is no glob: Missing ']",
         "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']",
         "exempt: [{path: notes.md, gates: [reachble], reason: old}] | exemption `notes.md` names"
-            + " the gate `reachble`, not one hodos has; it has: links, reachable"
+            + " the gate `reachble`, not one hodos has; it has: links, reachable, size"
       })
   void exemptionLackingReasonPathGlobOrKnownGateExitsTwoNamingIt(String text, String problem)
       throws IOException {
     Path file = Files.writeString(root.resolve("hodos.yml"), text + "\n");
     ConfigurationReader reader =
-        new ConfigurationReader(new Profiles(), List.of("links", "reachable"));
+        new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"));
 
     assertThatThrownBy(() -> reader.read(root))
         .isInstanceOf(ConfigurationException.class)
@@ -125,7 +134,9 @@ class ConfigurationReaderTest {
   void anEmptyConfigurationFileGivesEveryDefault(String text) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text);
 
-    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .extracting(Configuration::profile)
         .isEqualTo("openspec");
   }
@@ -133,7 +144,7 @@ class ConfigurationReaderTest {
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',
-      value = {"roots: [AGENTS.md] | AGENTS.md | 1", "profile: acme | README.md | 0"})
+      value = {"roots: [AGENTS.md] | AGENTS.md | 2", "profile: acme | README.md | 0"})
   void rootsWrittenReplaceTheProfileDefaultAndProfileWithoutDefaultsRootsTheReadme(
       String text, String roots, int exemptions) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text + "\n");
@@ -142,7 +153,9 @@ class ConfigurationReaderTest {
         root.resolve("profiles/acme/profile.yml"),
         "{profile: acme, version: 1, schema: hodos-profile/1}");
 
-    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .extracting(
             configuration -> configuration.reach().roots(),
             configuration -> configuration.exempt().size())
@@ -153,8 +166,9 @@ class ConfigurationReaderTest {
   void aKeyHodosDoesNotKnowFailsNamingTheKeyAndTheFile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "rots: [AGENTS.md]\n");
 
-    assertThatThrownBy(
-            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
@@ -179,8 +193,9 @@ class ConfigurationReaderTest {
       throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text + "\n");
 
-    assertThatThrownBy(
-            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(root.resolve("hodos.yml") + ": " + problem);
   }
@@ -194,12 +209,13 @@ class ConfigurationReaderTest {
         "{profile: pages, version: 1, schema: hodos-profile/1,"
             + " defaults: {exempt: [{path: old/**, gates: [reachble], reason: old}]}}");
 
-    assertThatThrownBy(
-            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             "profile `pages`: exemption `old/**` names the gate `reachble`, not one hodos has;"
-                + " it has: links, reachable");
+                + " it has: links, reachable, size");
   }
 
   @ParameterizedTest
@@ -207,8 +223,9 @@ class ConfigurationReaderTest {
   void aFileThatIsNoYamlOrWritesKeyTwiceFailsNamingTheFile(String text) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text);
 
-    assertThatThrownBy(
-            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
         .isInstanceOf(ConfigurationException.class)
         .hasMessageStartingWith(root.resolve("hodos.yml") + ": ");
   }
@@ -218,7 +235,9 @@ class ConfigurationReaderTest {
     Path tree = Files.createDirectories(root.resolve("tree"));
     Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
 
-    assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(tree))
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(tree))
         .extracting(Configuration::profile)
         .isEqualTo("openspec");
   }
