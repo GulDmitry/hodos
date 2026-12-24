@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-24T07:55:00Z'
+updated_date: '2026-12-24T19:07:00Z'
 labels:
   - change
 dependencies:
@@ -43,3 +44,295 @@ Touches: core (the revision pair), adapter (git revisions, SARIF), check, cli; t
 - [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
 - [ ] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Five streams, one commit each, 22 steps. Streams 1, 2 and 3 touch disjoint files and build in parallel worktrees cut
+from `release` after HODOS-83, HODOS-87 and HODOS-89 land; they merge in the order 1, 2, 3. Streams 4 and 5 are built
+on the merged `release`, in that order. A stream keeps its delta in its own `openspec/changes/hodos-85-<stream>/` and
+archives it on `release` at its merge, so `check/spec.md` is written by one stream at a time. A step's check is one
+targeted test run; `./gradlew gate` runs once at the end of each stream, never per step.
+
+Stream 1: gates over one revision (`check/MarkersGate`, `CyclesGate`, `SmellsGate`, `SupersessionGate`, `cli/Gates`,
+`core/config/Wording`, the profile's defaults, `nav/ablate/Vague`, `.stand/`, the research note). Steps 1-5.
+Stream 2: SARIF (new `adapter/sarif`, `cli/ReportFormat`, `cli/CheckRun`, `cli/CheckOptions`). Steps 6-7.
+Stream 3: the revision pair and `hodos diff` (new `core/change`, `core/port/Symbols`, `adapter/java/JavaSymbols`,
+`adapter/filesystem/GitRevisions`, `cli/DiffCommand`, `cli/RevisionAssembly`, the new `change` spec). Steps 8-12.
+Stream 4: cited commands and ids named in code (`core/port/BuildTargets`, `adapter/build`, `core/port/SourceMentions`,
+`adapter/java/JavaMentions`, `core/code/CodeFacts`, `core/profile/Profile`, `cli/Gates`). Steps 13-16.
+Stream 5: drift, stamps, impact, the own-tree gate, the measurement, the records. Steps 17-22.
+
+Stream 1
+
+1. The evidence and the change. Files: `docs/research/change-detection.md` (new: the pages of this task's Evidence
+   list, each claim with its status; what a stamp hashes, what SARIF a code host reads, what a cited command is, which
+   markers), `docs/research/README.md` (its row), `openspec/changes/hodos-85-gates/` (proposal; `check` ADDED "No page
+   holds an unresolved marker", "No edge kind forms a cycle", "A requirement smell is a lint"; `consistency` MODIFIED:
+   the supersession requirement loses its cycle clause). No test. Check: `openspec validate hodos-85-gates --strict`.
+2. Markers. Files: `core/config/Wording` (new component of `Configuration`: `markers`, `smells`),
+   `core/profile/ProfileDefaults` (`markers`), `adapter/config/ConfigurationReader` (key `markers`), the `openspec`
+   profile's defaults (`TBD`, `TBC`, `TODO`, `???`, `[NEEDS CLARIFICATION`) and `ProfileSchema`, `check/MarkersGate`
+   (a marker as a whole token of prose outside code, one finding naming the file, the line and the id of the node
+   holding it), `cli/Gates`, `.stand/markers/{clean,marker}`. Tests first, `MarkersGateTest`:
+   `aMarkerInARequirementIsReportedWithItsFileLineAndNodeId`, `aMarkerWrittenAsCodeIsNotReported`,
+   `aWordThatOnlyHoldsAMarkerIsNotReported`, `aProfileDeclaringNoMarkerGivesOneNotice`; `ConfigurationReaderTest`:
+   `theMarkersKeyReplacesTheProfilesList`.
+   Check: `./gradlew :check:test --tests '*MarkersGateTest' :adapter:test --tests '*ConfigurationReaderTest'`.
+3. Cycles. Files: `check/CyclesGate` (new: one finding per cycle of one edge kind, every kind but `links` and
+   `mentions`, naming the kind and every id sorted, at the first id's span; the walk moves here from
+   `SupersessionGate`), `check/SupersessionGate` (citations only), `cli/Gates`, `.stand/cycles/{clean,supersedes,
+   depends-on}` (`.stand/supersession/cycle` moves). Tests first, `CyclesGateTest`: one parameterized
+   `aCycleOfOneEdgeKindIsOneFindingNamingTheKindAndEveryId` (supersedes, depends-on, governs),
+   `linksAndMentionsFormingALoopAreNotReported`, `aNodePointingAtItselfIsACycleOfOne`,
+   `twoCyclesSharingNoNodeAreTwoFindings`; the cycle case leaves `SupersessionGateTest`.
+   Check: `./gradlew :check:test --tests '*CyclesGateTest' --tests '*SupersessionGateTest' :cli:test --tests '*CheckRunTest'`.
+4. Smells. Files: `check/SmellsGate` (advisory always, no gating key: a vague word, an escape clause, an open-ended
+   list, read on a requirement's own lines outside code; the word lists are the key `smells`, their defaults the
+   profile's), `nav/ablate/Vague` (an injector adding one vague word to a sampled requirement) and `Injectors`,
+   `cli/Gates`, `.stand/smells/{clean,vague}`. Tests first, `SmellsGateTest`:
+   `aVagueWordInARequirementIsAnAdvisoryFinding`, `anEscapeClauseIsAnAdvisoryFinding`,
+   `aSmellWordInAScenarioOrACodeSpanIsNotReported`; `VagueTest`: `theInjectedRequirementIsReportedBySmells`;
+   `GateCommandTest`: `aSmellAloneExitsZero`.
+   Check: `./gradlew :check:test --tests '*SmellsGateTest' :nav:test --tests '*VagueTest' :cli:test --tests '*GateCommandTest'`.
+5. hodos's own tree. Run `hodos check markers`, `cycles` and `smells` over hodos; each finding fixed in the page: a
+   marker word a doc discusses written as code, a smell reworded, or a word removed from the default list with its
+   reason in the research note; `cli/StandTest` rows for the new stand trees. No new test. Check: the three commands
+   print nothing, the change archived, `./gradlew gate`.
+
+Stream 2
+
+6. The writer. Files: `openspec/changes/hodos-85-sarif/` (proposal; `check` MODIFIED "Findings are reported for a human
+   and as JSON": the third form), `adapter/sarif/FindingsSarif` (new, Jackson 3 records: one run, `tool.driver` named
+   hodos with its version and one rule per gate with its description, a result per finding with `ruleId`, `level`
+   `error` or `note`, `message.text`, one location with a relative `artifactLocation.uri` and `region.startLine`, and
+   `partialFingerprints` holding the SHA-256 of gate, path and message; no time, no absolute path),
+   `adapter/sarif/package-info.java`, `adapter/src/test/resources/sarif-schema-2.1.0.json` (the OASIS errata 01
+   schema). Tests first, `FindingsSarifTest`, the log validated by json-schema-validator:
+   `theLogOfOneFindingValidatesAgainstTheSarifSchema`, `aRunWithNoFindingValidatesAndHoldsEveryGateAsARule`,
+   `anAdvisoryFindingIsANoteAndAGatingOneAnError`, `aFindingMovedThreeLinesKeepsItsFingerprint`,
+   `theSameFindingsTwiceGiveTheSameBytes`.
+   Check: `openspec validate hodos-85-sarif --strict`, `./gradlew :adapter:test --tests '*FindingsSarifTest'`.
+7. The flag. Files: `cli/ReportFormat` (`SARIF`), `cli/CheckRun` (the rules from `Gates.descriptions()`, read only,
+   the version from `ManifestVersion`), `cli/CheckOptions` (the option's description). Tests first, `CheckCommandTest`:
+   `formatSarifPrintsOneLogHoldingTheBrokenLinkAsAResult`; `GateCommandTest`: `aSingleGateInSarifStillValidates`.
+   Check: `./gradlew :cli:test --tests '*CheckCommandTest' --tests '*GateCommandTest'`, the change archived,
+   `./gradlew gate`.
+
+Stream 3
+
+8. The change and the new capability. Files: `openspec/changes/hodos-85-pair/` (proposal; new capability `change`:
+   "A revision is read as its own tree", "A node's fingerprint is its text", "Two revisions are compared by canonical
+   id", "`hodos diff` lists what changed", each naming its class), `openspec/specs/README.md` (its row), `hodos.yml`
+   (`code.governs.change`: `core/src/main/java/dev/hodos/core/change/**`, `cli/src/main/java/dev/hodos/cli/Diff*.java`,
+   `Impact*.java`, `Revision*.java`). No test. Check: `openspec validate hodos-85-pair --strict`.
+9. Fingerprints. Files: `core/port/Symbols` (`text(symbol)`: the declaration's lines), `adapter/java/JavaSymbols`,
+   every fake of the port, `core/change/Revision` (a record: a tree and its symbols), `core/change/Fingerprints` (a
+   node's SHA-256 over its span's text, runs of white space as one space; a requirement's span holds its scenarios; a
+   code symbol's text comes from the port, never from a node field, so the index does not change with the code),
+   `core/change/package-info.java`. Tests first, `FingerprintsTest`: `aRequirementWrappedAnewKeepsItsFingerprint`,
+   `aChangedScenarioChangesItsRequirementsFingerprint`, `aRequirementMovedInItsFileKeepsItsFingerprint`,
+   `aChangedDeclarationChangesItsSymbolsFingerprint`; `JavaSymbolsTest`: `aSymbolsTextIsItsDeclaration`.
+   Check: `./gradlew :core:test --tests '*FingerprintsTest' :adapter:test --tests '*JavaSymbolsTest'`.
+10. The diff. Files: `core/change/RevisionPair` (a record: before, after), `core/change/Change` (id, kind, the id
+    before a rename), `core/change/GraphDiff` (nodes of one kind matched by canonical id: only after is added, only
+    before removed, both with another fingerprint changed; an `Edge.RENAMED_FROM` the format records joins two ids as
+    renamed; no match is ever guessed). Tests first, `GraphDiffTest`: `aRequirementOnlyInTheLaterRevisionIsAdded`,
+    `aRequirementOnlyInTheEarlierRevisionIsRemoved`, `aRewordedRequirementIsChanged`,
+    `aRequirementARecordedRenameCarriesIsRenamed`, `aRetitledRequirementWithNoRecordedRenameIsRemovedAndAdded`; jqwik
+    `aTreeComparedWithItselfHasNoChange`. Check: `./gradlew :core:test --tests '*GraphDiffTest'`.
+11. A revision as a folder. Files: `adapter/filesystem/GitRevisions` (new, JGit: a revision resolved to its commit;
+    the commit's files written under `.hodos/revisions/<commit>/` through a temporary folder and one rename, by the
+    writer HODOS-87's `adapter/source/GitSource` already has, moved to a shared class if it is private; `touched(rev)`:
+    every path differing between the commit and the working tree, ignored files left out). Tests first,
+    `GitRevisionsTest` over a `@TempDir` repository JGit creates: `aRevisionsFilesAreWrittenAsItsCommitHeldThem`,
+    `aRevisionAlreadyWrittenIsNotWrittenAgain`, `aRevisionNoCommitCarriesIsRefusedNamingIt`,
+    `aFolderInNoRepositoryIsRefused`, `touchedNamesCommittedStagedUnstagedAndUntrackedPaths`,
+    `anIgnoredFileIsNeverTouched`. Check: `./gradlew :adapter:test --tests '*GitRevisionsTest'`.
+12. `hodos diff`. Files: `cli/RevisionAssembly` (new: the `Revision` of a folder, built as `GateRun` builds its tree),
+    `cli/DiffCommand` (new: `hodos diff <A> [<B>]`, the working tree when B is left out; one line `<kind> <canonical
+    id>` per requirement, sorted; `--format json`; exit 0, or 2 naming why), `adapter/json/ChangesJson`,
+    `cli/HodosCommand`. Tests first, `DiffCommandTest` over a `@TempDir` repository:
+    `diffListsEachRequirementAddedRemovedAndChangedByItsCanonicalId`, `diffOfOneRevisionComparesItWithTheWorkingTree`,
+    `diffAsJsonHoldsEachChangesKindAndId`, `anUnknownRevisionExitsTwoNamingIt`.
+    Check: `./gradlew :cli:test --tests '*DiffCommandTest'`, the change archived, `./gradlew gate`.
+
+Stream 4
+
+13. The change, the port and the gate for commands. Files: `openspec/changes/hodos-85-anchors/` (proposal; `check`
+    ADDED "Every cited command exists", "Every requirement id the code names is defined"; `profile` ADDED the key
+    `code-mentions`), `core/port/BuildTargets` (new: the targets one command line names, each with whether it exists;
+    none for a line of no known runner), `check/CommandsGate` (a command line is a code span or a line of a shell
+    fenced block; a target holding a `<placeholder>` is skipped; no build file read gives one notice). Tests first,
+    `CommandsGateTest` over a fake of the port: `aCitedTargetNoBuildFileDeclaresIsReportedWithItsFileLineAndTarget`,
+    `aLineOfNoKnownRunnerIsNotReported`, `aTargetHoldingAPlaceholderIsNotReported`,
+    `aCommandInAFencedShellBlockIsRead`, `aTreeWithNoBuildFileGivesOneNotice`.
+    Check: `openspec validate hodos-85-anchors --strict`, `./gradlew :check:test --tests '*CommandsGateTest'`.
+14. The driver. Files: `adapter/build/TextTargets` (new, text only, no build tool started: a `make` target is a rule
+    of the Makefile; a Gradle task is a name a build script or a `build-logic` plugin registers, its project path an
+    included project; an `npm run` script is a key of `scripts` in `package.json`), `adapter/build/package-info.java`,
+    `core/config` and `ConfigurationReader` (key `commands.known`: runner, target and reason, for a task a plugin
+    brings), `cli/ConfigurationAssembly`, `cli/Gates`, `.stand/commands/{clean,missing-target}`. Tests first,
+    `TextTargetsTest` over `@TempDir`: `aMakeTargetIsARuleOfTheMakefile`,
+    `aGradleTaskIsOneABuildScriptRegistersOrTheConfigurationKnows`, `aGradleProjectPathNamesAnIncludedProject`,
+    `anNpmScriptIsAKeyOfThePackageFilesScripts`; `ConfigurationReaderTest`: `aKnownTargetWithoutAReasonExitsTwo`.
+    Check: `./gradlew :adapter:test --tests '*TextTargetsTest' --tests '*ConfigurationReaderTest' :cli:test --tests '*CheckRunTest'`.
+15. Ids named in code. Files: `core/profile/Profile` (`codeMentions`, each a `MentionRule`), `adapter/profile/load`
+    (the key and its schema), `core/port/SourceMentions` (new: each match in the source roots with its span and the
+    type holding it), `adapter/java/JavaMentions` (new, RE2/J over comments, names and annotations), `core/code/CodeFacts`
+    (a `realizes` edge from the code-symbol node of that type to the one node declaring the id, unresolved when none or
+    two do), the `custom` example profile and its fixture. The `openspec` profile declares none (decision 0005). Tests
+    first, `JavaMentionsTest`: `anIdInACommentATestNameAndAnAnnotationIsFoundWithItsLineAndType`; `CodeFactsTest`:
+    `anIdACommentNamesIsARealizesEdgeFromItsTypeToItsRequirement`, `anIdNoSpecDefinesIsAnUnresolvedEdge`.
+    Check: `./gradlew :core:test --tests '*CodeFactsTest' :adapter:test --tests '*JavaMentionsTest' :cli:profileTestCustom`.
+16. The gate and hodos's own tree. Files: `check/AnchorsGate` (new: each unresolved `realizes` edge is one finding
+    naming the source file, the line and the id; a profile declaring no code mention gives one notice), `cli/Gates`,
+    `.stand/anchors/{clean,unknown-id}`, `hodos.yml` (`commands.known` for the tasks plugins bring). Tests first,
+    `AnchorsGateTest`: `aCodeMentionOfAnIdNoSpecDefinesIsReportedWithItsFileLineAndId`,
+    `aProfileDeclaringNoCodeMentionGivesOneNotice`; `CheckCommandTest`:
+    `anUnknownIdAMarkerAMissingCommandAndACycleEachGiveOneFindingNamingFileAndId`. Then `hodos check commands .` over
+    hodos: a command no build file declares is fixed in the page citing it.
+    Check: `./gradlew :check:test --tests '*AnchorsGateTest' :cli:test --tests '*CheckCommandTest'`, the change
+    archived, `./gradlew gate`.
+
+Stream 5
+
+17. `--since` and drift. Files: `openspec/changes/hodos-85-change/` (proposal; `change` ADDED drift, stamps, impact and
+    the revision a check compares with), `cli/CheckOptions` (`--since <revision>`), `cli/GateRun`, `cli/ChangeGates`
+    (new, as `LayerGates`: the gates needing a `Revision`), `check/DriftGate` (new: built with the earlier `Revision`;
+    for a requirement in both, its fingerprint changed and no code or test it names did, or the reverse, is one
+    finding at the requirement; both or neither is none; advisory until `drift.gating`; no `--since` gives one notice),
+    `core/config` (`drift.gating`), `.stand/drift`. Tests first, `DriftGateTest`:
+    `aRewordedRequirementWhoseNamedCodeStoodStillIsOneFinding`,
+    `changedCodeUnderARequirementWhoseTextStoodStillIsOneFinding`, `aRequirementAndItsCodeChangedTogetherAreNotReported`,
+    `aRequirementNamingNoCodeIsNotReported`, `anAddedRequirementIsNotDrift`, `noEarlierRevisionGivesOneNotice`,
+    `driftSetGatingFailsTheRun`; `CheckCommandTest`: `checkDriftSinceARevisionReportsTheRewordedRequirement`.
+    Check: `openspec validate hodos-85-change --strict`, `./gradlew :check:test --tests '*DriftGateTest' :cli:test --tests '*CheckCommandTest'`.
+18. Stamps. Files: `core/change/Stamp` (a link's two ids, its kind, the fingerprint of its specification end),
+    `core/port/StampStore`, `adapter/json/StampsFile` (`hodos-stamps.json` beside the baseline, sorted),
+    `check/StampsGate` (a stamped link whose requirement or scenario has another fingerprint is suspect, at the link's
+    span; a stamp whose link is gone is stale; an unstamped link and a tree with no file give no finding, the file's
+    absence one notice), `cli/CheckCommand` and `GateCommand` (`--stamp`: every `tests`, `realizes` and `specifies`
+    link and every mention of a code symbol stamped), `cli/ChangeGates`. Tests first, `StampsGateTest`:
+    `aLinkWhoseRequirementChangedSinceItsStampIsSuspect`, `aStampWhoseLinkIsGoneIsStale`,
+    `aLinkNeverStampedIsNotReported`, `noStampsFileGivesOneNotice`; `StampsFileTest`:
+    `stampsWrittenTwiceAreEqualByteForByte`; `CheckCommandTest`: `aSuspectLinkIsReportedUntilItIsStampedAgain`.
+    Check: `./gradlew :check:test --tests '*StampsGateTest' :adapter:test --tests '*StampsFileTest' :cli:test --tests '*CheckCommandTest'`.
+19. Impact. Files: `core/change/Impact` (new: for touched paths, the requirements with a resolved edge to a symbol
+    declared there, the capabilities whose `governs` glob matches, the nodes linking the page; sorted, each with its
+    reason), `cli/ImpactCommand` (new: `hodos impact <path or symbol>...` or `--since <revision>`; `--format json`),
+    `cli/HodosCommand`, `adapter/json/ChangesJson`. Tests first, `ImpactTest`:
+    `aTouchedFileDeclaringANamedSymbolImpactsTheRequirementNamingIt`, `aTouchedFileUnderAGovernsGlobImpactsItsCapability`,
+    `aTouchedPageImpactsTheNodesLinkingIt`, `aTouchedFileNothingNamesImpactsNothing`; `ImpactCommandTest`:
+    `impactSinceARevisionListsTheRequirementsNamingEachTouchedFile`, `impactOfASymbolListsItsRequirements`.
+    Check: `./gradlew :core:test --tests '*ImpactTest' :cli:test --tests '*ImpactCommandTest'`.
+20. hodos's own tree in the gate. Files: `cli/build.gradle` (`ownTree` leaves out `.hodos/revisions/**`; `checkOwn`
+    passes `--since` the fork point `pitestDiff` resolves, that commit an input property), `core/cache/RunKey` (the
+    earlier commit in the key, so a stored run never answers for another base), `hodos-stamps.json` (written by
+    `hodos check --stamp`), `hodos.yml`. Tests first, `OwnRunInputsTest`: `theEarlierCommitIsAnInputOfCheckOwn`,
+    `aWrittenRevisionIsNoInputOfTheOwnTasks`; `RunKeyTest`: a row `the earlier revision` in
+    `aChangeToAnyInputChangesTheRunKey`. Each finding `drift` and `stamps` give over hodos fixed or stamped.
+    Check: `./gradlew :cli:test --tests '*OwnRunInputsTest' :core:test --tests '*RunKeyTest'`, then `./gradlew gate`
+    twice: the second finds `checkOwn` up to date.
+21. The measurement. Files: `docs/measurements.md` (one dated section), `docs/research/change-detection.md` (each
+    unmeasured mark replaced by a link to it). Runs over hodos's history, jagt's `openspec/` and three public OpenSpec
+    repositories: `hodos diff` and `hodos check drift --since` over the last 30 commit pairs of each (findings,
+    seconds for the written revision and the second graph); a hand-labelled sample of the drift findings for
+    precision; `hodos nav ablate` with `Vague` where a model is configured, else the lint stays marked unmeasured.
+    `drift.gating` is set in `hodos.yml` only at or above decision 0010's floor; a smells list with no measured cost
+    is removed with its default. No test. Check: `cli/build/install/hodos/bin/hodos diff HEAD~1` prints the last
+    commit's requirement changes.
+22. The records. Files: `docs/decisions/<next>-a-change-is-two-graphs-compared-by-canonical-id.md` (a revision written
+    to a folder and read by the one assembly; fingerprints over text; drift advisory; stamps opt-in in one file;
+    reopens on a measured precision or a tree too large to write out), `docs/decisions/README.md`, `ARCHITECTURE.md`
+    (the gate row, a kind row `change`, the commands `diff` and `impact`, `checkOwn`'s `--since` in The build),
+    `README.md` (`diff`, `impact`, `--since`, `--stamp`, `--format sarif`, `hodos-stamps.json`), `docs/sources.md`
+    (the SARIF standard, Doorstop, planlint), `docs/research/peer-features.md` (the rows taken). No test. Check: the
+    change archived, `./gradlew gate`, `./gradlew pitest` on the changed lines, one review pass, the leak grep over
+    `git diff --cached`.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decided:
+- Spec: the task names none; it continues `check` ("A gate reads the graph", "Findings are reported for a human and as
+  JSON"), `consistency` (supersession) and adds the capability `change` (source: `spec-changes`, "A task names the
+  requirement it continues").
+- One commit and one change folder per stream, `hodos-85-<stream>` (source: `AGENTS.md`, Git; the HODOS-89 plan).
+- A revision is written to `.hodos/revisions/<commit>/` and read by the one assembly, not read from git objects in
+  memory: the symbols and every layer read files (source: `GateRun`, `JavaSymbols`; HODOS-87's `GitSource`).
+- Two revisions are matched by canonical id only; a rename counts when the format records it; hodos guesses no match
+  (source: `graph` spec, "An ambiguous or dangling reference is a finding, never a choice").
+- A fingerprint is SHA-256 over the node's text, white space collapsed; a code symbol's text comes from the `Symbols`
+  port, never a node field, so the index stays byte-identical when code changes (source: Doorstop item reference;
+  `IndexNode` holds the fields).
+- A stamp keeps the fingerprint of the link's specification end, the parent in Doorstop's terms, also where the edge
+  runs from the requirement to its code; stamps are opt-in, in `hodos-stamps.json`, written by `--stamp` as `--freeze`
+  writes the baseline; an unstamped link is no finding (source: Doorstop item reference; `check` spec, baseline).
+- Drift is advisory until `drift.gating`, as `navigability` is: its precision is unmeasured (source: decision 0010).
+- The two-revision gates run inside `hodos check` under `--since <revision>`; without it each gives one notice
+  (source: `check` spec, "A gate needing a fact ... SHALL give a notice").
+- `./gradlew gate` compares hodos with the fork point `pitestDiff` already resolves (source: `hodos.root.gradle`).
+- The cycles gate reads every edge kind but `links` and `mentions`, whose loops are back links; one kind per cycle;
+  the supersession cycle moves into it, so one cycle is one finding (source: Doorstop validation list; `SupersessionGate`).
+- Markers are profile data, default `TBD`, `TBC`, `TODO`, `???`, `[NEEDS CLARIFICATION`, whole tokens outside code
+  (source: Spec Kit analyze pass B; planlint S001; StrictDoc statistics in peer-features).
+- A cited command is checked from text only, no build tool started: Makefile rules, Gradle task registrations,
+  `package.json` scripts; a task a plugin brings is a `commands.known` row with its reason (source: planlint G004,
+  "it never shells out to make").
+- An id named in code is read by a profile key `code-mentions`; the `openspec` profile declares none, so its trees get
+  a notice (source: decision 0005).
+- SARIF is written by Jackson 3 records, not a library: java-sarif binds Jackson 2 (`com.fasterxml`) and shows no
+  release; the test validates against the OASIS errata 01 schema with the json-schema-validator already locked.
+- A SARIF result carries a fingerprint of gate, path and message, the baseline's identity; hodos does not compute the
+  code host's `primaryLocationLineHash`, which its upload action fills (source: the code host's SARIF support page).
+- Smells are an advisory lint with no gating key, kept only if its `Vague` ablation shows a cost (source: Smella,
+  precision 59%, in peer-features).
+- `hodos diff` and `hodos impact` are command-line verbs only; an MCP tool for them belongs to HODOS-87's surface.
+- `hodos diff` lists requirements; a changed scenario is its requirement changed.
+
+Evidence (read 2026-12-24):
+- `docs/research/peer-features.md`, items 1 to 5 and 8 to 10; `check`, `graph`, `spec-changes`, `proof` specs;
+  decisions 0005, 0008, 0010, 0018, 0019; `ARCHITECTURE.md`; `docs/rules/testing.md`.
+- https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html: SARIF 2.1.0 plus Errata 01, OASIS Standard,
+  2023-08-28; schema at `.../errata01/os/schemas/sarif-schema-2.1.0.json`; a relative `uri` goes with a `uriBaseId`.
+  The required properties of `result` were not read: the page was cut; the schema test settles them (unverified).
+- https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning:
+  only 2.1.0; `message.text`, one location with a repository-relative `uri` and `region.startLine` are used; only
+  `primaryLocationLineHash` of `partialFingerprints` is read and the upload action fills it when absent; 25,000
+  results a run, 10 MB gzip; levels `note`, `warning`, `error`. Whether another `$schema` URL is refused: unverified.
+- https://github.com/doorstop-dev/doorstop/blob/develop/docs/reference/item.md: the fingerprint is SHA-256, URL-safe
+  Base64, over the UID, text, ref and link UIDs; a link stores its parent's fingerprint at review. The exact suspect
+  rule and the hashed serialisation are not on the page (unverified).
+- https://github.com/ianshank/planlint: G004 "every cited `make <target>` exists", text only; G011 generic stages when
+  the repository uses Make; S001 names `[NEEDS CLARIFICATION]` only; Action pinned at v0.3.0.
+- https://github.com/github/spec-kit/blob/main/templates/commands/analyze.md: pass B flags "TODO, TKTK, ???,
+  `<placeholder>`, etc.".
+- https://github.com/Contrast-Security-OSS/java-sarif: POJOs on `com.fasterxml.jackson`, MIT, version 2.0 in the
+  README, no release listed; its Jackson version and last commit date: unverified.
+
+Risks:
+- `CollaboratorsTest`: `cli/Gates` already holds three; the new gates' needs go through `ChangeGates`, as `LayerGates`.
+- `core/port/Symbols` gains a method: every fake and `JavaSymbols` change in stream 3; HODOS-89's `DeclaredTypes`
+  cache must hold the lines it serves the text from.
+- `Configuration` gains components (`Wording`, `commands`, `drift`): every `TestConfigurationBuilder` call site, and
+  HODOS-89's run key, which hashes `hodos.yml`, so no key change is needed there.
+- HODOS-89's run cache: `--since` findings depend on a second tree; step 20 puts the earlier commit in `RunKey`.
+- `.hodos/revisions/` must stay out of `ownTree` and of the Gradle plugin's `treeFiles`, or a written revision makes
+  `checkOwn` stale and its pages are read as the tree's.
+- Writing a whole commit to a folder costs time on a large repository: measured in step 21, unmeasured before.
+- A whole-declaration fingerprint reports drift on a refactoring that keeps behaviour: the reason drift stays advisory.
+- `markers` and `smells` over hodos's own docs: the count of findings is unknown until step 5; pages that discuss the
+  words must write them as code.
+- `TextTargets` reads Gradle scripts as text: a task registered through a variable name is not seen and needs a
+  `commands.known` row; recall is unmeasured.
+- The vendored SARIF schema is OASIS's file in test resources: `checkLicences` and the notice file may need a row.
+- Moving the cycle finding from `supersession` to `cycles` changes a finding's gate: a consumer's baseline entry for it
+  goes stale; said in the change's proposal.
+- `RingsTest`: `core/change` sees `core/graph`, `core/port` and the JDK only; `adapter/build` and `adapter/sarif` see
+  no other adapter package cycle.
+- `TestTimingTest` and `ConcurrentTestsTest`: every git test builds its repository under its own `@TempDir`.
+
+OPEN QUESTIONS: the next decision number and its acceptance are the owner's; which model runs the `Vague` ablation and under what spend; whether `--stamp` should take ids to restamp one link at a time.
+<!-- SECTION:NOTES:END -->
