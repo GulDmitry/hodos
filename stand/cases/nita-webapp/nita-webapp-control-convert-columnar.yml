@@ -1,0 +1,7 @@
+id: nita-webapp-control-convert-columnar
+task: Convert a dataset between a columnar and a delimited file format through an embedded analytical engine.
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: nita-webapp
+commit: 0951017dbff3276a38a35c338727b18698da7a7e

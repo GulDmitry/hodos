@@ -1,0 +1,7 @@
+id: jagt-identity-provider-login
+task: Put the page behind a company identity provider so that only one named account gets in and the provider sends the browser back to the externally visible address.
+gold: ['oidc-login#requirement:only-the-allowed-subject-logs-in-through-the-provider', 'oidc-login#requirement:the-provider-returns-to-the-public-url']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

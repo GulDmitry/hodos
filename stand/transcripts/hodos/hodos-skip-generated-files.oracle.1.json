@@ -1,0 +1,27 @@
+{
+  "caseId" : "hodos-skip-generated-files",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated"
+      }
+    },
+    "tokens" : 220,
+    "opened" : [ "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated" ],
+    "refused" : false
+  } ],
+  "hops" : 1,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

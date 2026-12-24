@@ -1,0 +1,27 @@
+{
+  "caseId" : "hodos-glossary-shared-alias",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "consistency#requirement:one-term-has-one-meaning",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "consistency#requirement:one-term-has-one-meaning"
+      }
+    },
+    "tokens" : 233,
+    "opened" : [ "consistency#requirement:one-term-has-one-meaning" ],
+    "refused" : false
+  } ],
+  "hops" : 1,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "consistency#requirement:one-term-has-one-meaning" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

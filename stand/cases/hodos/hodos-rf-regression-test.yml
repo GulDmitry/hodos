@@ -1,0 +1,7 @@
+id: hodos-rf-regression-test
+task: 'Write the regression test for a defect just repaired, with the notes its commit owes, and deal with another test that fails only now and then.'
+gold: ['spec-changes#requirement:a-fixed-bug-names-its-case', 'spec-changes#requirement:a-fix-carries-its-postmortem', 'spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a test'

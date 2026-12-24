@@ -10,6 +10,15 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the stand's generated cases against a second labeller
+
+- 60 `nav` cases under `stand/cases/`, written by one Fable agent from the corpora at the commits of
+  [`stand/corpora.yml`](../stand/corpora.yml).
+- Every tenth case by file name (6, 10 %) labelled by a fresh Fable agent that saw the task and the corpus, never the gold.
+- Agreement: 6 of 6 on whether gold exists (3 controls, 3 with gold); 5 of 6 gold sets equal. The one apart: the
+  labeller added a second requirement the generator had marked unsure; it was added to the case.
+- Led to: the cases stay `draft`; the sample's size is the plan's minimum, so the agreement is an estimate.
+
 ## 2026-12-24 ten thousand mentions read through a profile
 
 - `./gradlew :adapter:mentionBudget` from this section's commit: `TestMentionTreeBuilder`, seed 7, 200 files declaring 2000

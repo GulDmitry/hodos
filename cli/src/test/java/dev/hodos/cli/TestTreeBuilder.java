@@ -20,18 +20,27 @@ final class TestTreeBuilder {
   Path stand(String fixture) throws IOException, URISyntaxException {
     Path source =
         Path.of(Objects.requireNonNull(getClass().getResource("/.stand/" + fixture)).toURI());
-    List<Path> files;
-    try (Stream<Path> walk = Files.walk(source)) {
-      files = walk.filter(Files::isRegularFile).toList();
-    }
-    files.forEach(file -> copy(source, file));
+    copy(source, root);
     Files.createDirectories(root.resolve(".git"));
     Files.writeString(root.resolve(".gitignore"), "*.local.txt\n");
     return root;
   }
 
-  private void copy(Path source, Path file) {
-    Path target = root.resolve(source.relativize(file).toString());
+  Path own(String folder) throws IOException {
+    copy(Path.of(System.getProperty("hodos.root")).resolve(folder), root.resolve(folder));
+    return root;
+  }
+
+  private static void copy(Path source, Path target) throws IOException {
+    List<Path> files;
+    try (Stream<Path> walk = Files.walk(source)) {
+      files = walk.filter(Files::isRegularFile).toList();
+    }
+    files.forEach(file -> copy(source, file, target));
+  }
+
+  private static void copy(Path source, Path file, Path into) {
+    Path target = into.resolve(source.relativize(file).toString());
     try {
       Files.createDirectories(Objects.requireNonNull(target.getParent()));
       Files.copy(file, target);

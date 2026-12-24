@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-module-placement",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "check#requirement:a-gate-reads-the-graph",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:a-gate-reads-the-graph"
+      }
+    },
+    "tokens" : 259,
+    "opened" : [ "check#requirement:a-gate-reads-the-graph" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "nav#requirement:a-model-is-called-through-a-port",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "nav#requirement:a-model-is-called-through-a-port"
+      }
+    },
+    "tokens" : 452,
+    "opened" : [ "nav#requirement:a-model-is-called-through-a-port" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "graph#requirement:the-node-kinds-are-closed",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "graph#requirement:the-node-kinds-are-closed"
+      }
+    },
+    "tokens" : 152,
+    "opened" : [ "graph#requirement:the-node-kinds-are-closed" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "check#requirement:a-gate-reads-the-graph", "nav#requirement:a-model-is-called-through-a-port", "graph#requirement:the-node-kinds-are-closed" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

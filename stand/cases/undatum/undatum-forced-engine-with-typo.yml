@@ -1,0 +1,7 @@
+id: undatum-forced-engine-with-typo
+task: The row-selection command should honour an execution engine the user forces and refuse a misspelled engine name.
+gold: ['querying#requirement:explicit-engine-override-for-select', 'error-handling#requirement:engine-option-validation']
+class: several
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: undatum
+commit: f2b043030405ff3b1d95a2c2900cbdedcf472d15

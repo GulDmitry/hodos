@@ -1,0 +1,7 @@
+id: undatum-google-bucket-default-login
+task: 'Read a dataset from a Google bucket address using the machine''s default application login, with no secret file of the tool''s own.'
+gold: ['cloud-connectors#requirement:gcs-uri-support', 'cloud-connectors#requirement:gcs-credential-handling']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: undatum
+commit: f2b043030405ff3b1d95a2c2900cbdedcf472d15

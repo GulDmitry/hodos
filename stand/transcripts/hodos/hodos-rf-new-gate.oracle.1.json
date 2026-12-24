@@ -1,0 +1,60 @@
+{
+  "caseId" : "hodos-rf-new-gate",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "check#requirement:a-gate-is-deterministic",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:a-gate-is-deterministic"
+      }
+    },
+    "tokens" : 88,
+    "opened" : [ "check#requirement:a-gate-is-deterministic" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "check#requirement:a-gate-reads-the-graph",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:a-gate-reads-the-graph"
+      }
+    },
+    "tokens" : 259,
+    "opened" : [ "check#requirement:a-gate-reads-the-graph" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome"
+      }
+    },
+    "tokens" : 291,
+    "opened" : [ "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:findings-are-reported-for-a-human-and-as-json"
+      }
+    },
+    "tokens" : 385,
+    "opened" : [ "check#requirement:findings-are-reported-for-a-human-and-as-json" ],
+    "refused" : false
+  } ],
+  "hops" : 4,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "check#requirement:a-gate-is-deterministic", "check#requirement:a-gate-reads-the-graph", "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome", "check#requirement:findings-are-reported-for-a-human-and-as-json" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

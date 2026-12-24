@@ -1,0 +1,7 @@
+id: hodos-rf-build-gate
+task: 'Change what the build runs before a commit is accepted, locally and in the pipeline, over the project''s own specifications, pages and commits.'
+gold: ['spec-changes#requirement:the-specs-validate-strictly', 'spec-changes#requirement:one-entry-point-leads-to-every-part-by-links', 'spec-changes#requirement:a-fix-carries-its-postmortem', 'index#requirement:the-flat-index-is-one-line-per-requirement']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a Gradle file, `build-logic/`, a linter rule, CI'

@@ -1,0 +1,7 @@
+id: undatum-browser-session-never-edits-cells
+task: The local browser session must never let a user change a single cell of the opened file.
+gold: ['web-ui#requirement:web-ui-is-not-a-spreadsheet']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: undatum
+commit: f2b043030405ff3b1d95a2c2900cbdedcf472d15

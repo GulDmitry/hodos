@@ -1,0 +1,7 @@
+id: openspec-machine-readable-resolution
+task: 'Give the command that tells where a workflow definition''s name resolves from an output a script can parse.'
+gold: ['schema-which-command#requirement:schema-which-outputs-json-format']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: OpenSpec
+commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239

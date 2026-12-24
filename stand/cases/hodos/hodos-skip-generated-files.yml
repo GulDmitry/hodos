@@ -1,0 +1,6 @@
+id: hodos-skip-generated-files
+task: Files the repository attributes flag as machine-generated should not be read by the check command.
+gold: ['check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: hodos

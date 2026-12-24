@@ -1,0 +1,7 @@
+id: jagt-rewrite-project-entry-keep-comments
+task: 'Rewriting or deleting one project''s entry in the configuration file must leave its comments and every unrelated line untouched.'
+gold: ['project-setup#requirement:a-project-is-edited-or-removed']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

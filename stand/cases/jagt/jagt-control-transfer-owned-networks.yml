@@ -1,0 +1,7 @@
+id: jagt-control-transfer-owned-networks
+task: 'Let an administrator move all networks a user owns to a colleague before deleting that user''s account.'
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

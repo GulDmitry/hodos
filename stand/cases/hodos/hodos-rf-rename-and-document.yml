@@ -1,0 +1,7 @@
+id: hodos-rf-rename-and-document
+task: 'Rename a class that a requirement points at and rewrite the page describing it, saying where in the source it lives.'
+gold: ['check#requirement:every-code-symbol-a-spec-names-exists', 'check#requirement:no-prose-cites-a-line-number', 'check#requirement:pages-requirements-and-sentences-stay-within-their-budgets', 'spec-changes#requirement:a-built-requirement-names-its-code-anchor']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a comment, a doc, the shape of a class'

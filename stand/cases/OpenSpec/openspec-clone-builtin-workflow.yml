@@ -1,0 +1,7 @@
+id: openspec-clone-builtin-workflow
+task: 'Clone a built-in workflow definition into the project together with all its templates, asking before replacing one already there.'
+gold: ['schema-fork-command#requirement:schema-fork-copies-existing-schema', 'schema-fork-command#requirement:schema-fork-preserves-all-schema-files', 'schema-fork-command#requirement:schema-fork-prevents-accidental-overwrites']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: OpenSpec
+commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239

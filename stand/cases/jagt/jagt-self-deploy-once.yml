@@ -1,0 +1,7 @@
+id: jagt-self-deploy-once
+task: 'A request the code host marks approved should go out on its own exactly once, also across a process restart, and only while its pipeline is green.'
+gold: ['deploy-on-approval#requirement:an-approved-request-deploys-itself-when-deploy-onapproval-is-on', 'deploy-on-approval#requirement:the-once-per-arrival-guard-survives-a-restart', 'deploy-on-approval#requirement:deploy-waits-for-green-checks-on-the-head']
+class: several
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

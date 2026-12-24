@@ -1,0 +1,7 @@
+id: openspec-control-proposal-as-pdf
+task: 'Render a change''s proposal as a PDF to hand to stakeholders.'
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: OpenSpec
+commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239

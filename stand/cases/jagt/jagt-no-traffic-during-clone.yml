@@ -1,0 +1,7 @@
+id: jagt-no-traffic-during-clone
+task: 'The container platform must send no traffic while a project is still being cloned, yet must not wait on a clone that failed.'
+gold: ['readiness#requirement:the-readiness-probe-holds-traffic-until-the-start-is-done']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

@@ -77,6 +77,22 @@ class CaseReaderTest {
   }
 
   @Test
+  void caseNamingItsRowIsReadAsTheSameCaseWithoutIt() {
+    CaseReader reader = new CaseReader();
+
+    Case read =
+        reader.read(
+            "nav/abc-3.yml",
+            "{id: abc-3, task: Which rule?, gold: [], class: control, gap: none, row: a test}");
+
+    assertThat(read)
+        .isEqualTo(
+            reader.read(
+                "nav/abc-3.yml",
+                "{id: abc-3, task: Which rule?, gold: [], class: control, gap: none}"));
+  }
+
+  @Test
   void emptyGoldWithoutControlMarkFailsNamingTheCase() {
     CaseReader reader = new CaseReader();
 

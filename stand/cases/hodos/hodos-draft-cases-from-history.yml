@@ -1,0 +1,6 @@
+id: hodos-draft-cases-from-history
+task: Generate starter benchmark tasks automatically from the history of finished specification changes.
+gold: ['nav#requirement:cases-are-drafted-from-archived-changes']
+class: single
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: hodos

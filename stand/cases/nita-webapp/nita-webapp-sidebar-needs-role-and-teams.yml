@@ -1,0 +1,7 @@
+id: nita-webapp-sidebar-needs-role-and-teams
+task: 'The sidebar needs the logged-in user''s role and the teams they belong to from the call that describes the current user.'
+gold: ['auth#requirement:me-endpoint-returns-role-and-teams']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: nita-webapp
+commit: 0951017dbff3276a38a35c338727b18698da7a7e

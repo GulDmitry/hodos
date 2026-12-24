@@ -1,0 +1,7 @@
+id: hodos-rf-module-placement
+task: 'Decide which module takes code that names a specification format, code that calls a model vendor, and a new kind of node.'
+gold: ['check#requirement:a-gate-reads-the-graph', 'nav#requirement:a-model-is-called-through-a-port', 'graph#requirement:the-node-kinds-are-closed']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a module, a package, a dependency, a new kind'

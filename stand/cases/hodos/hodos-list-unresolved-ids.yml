@@ -1,0 +1,6 @@
+id: hodos-list-unresolved-ids
+task: 'Make the check command list every identifier in the text that nothing declares or that two things declare, except those on an allow list.'
+gold: ['consistency#requirement:every-reference-resolves-to-exactly-one-node']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: hodos

@@ -1,0 +1,7 @@
+id: nita-webapp-control-mail-on-failed-job
+task: 'Send an e-mail to a network''s owner when a job triggered on it fails.'
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: nita-webapp
+commit: 0951017dbff3276a38a35c338727b18698da7a7e

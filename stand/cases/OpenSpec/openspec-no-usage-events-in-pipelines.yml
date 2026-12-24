@@ -1,0 +1,7 @@
+id: openspec-no-usage-events-in-pipelines
+task: Usage reporting must switch itself off when the tool runs inside a continuous integration job.
+gold: ['telemetry#requirement:ci-environment-auto-disable']
+class: single
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: OpenSpec
+commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239

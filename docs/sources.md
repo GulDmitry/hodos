@@ -148,16 +148,17 @@ Titles and versions come from the arXiv API on the checked date; the findings ea
 
 ## Corpora
 
-The trees every gate and `nav` arm is measured on (`docs/research/test-stand.md`, step 1), each pinned at a commit;
-[`measurements.md`](measurements.md) names the commit each figure was taken at.
+The trees every gate and `nav` arm is measured on (`docs/research/test-stand.md`, step 1), each pinned at the commit
+[`stand/corpora.yml`](../stand/corpora.yml) names; [`measurements.md`](measurements.md) names the commit each figure was
+taken at.
 
-| corpus | source | commit | licence | checked |
-|---|---|---|---|---|
-| hodos | this repository | the commit of the measurement | Apache-2.0 | 2026-12-24 |
-| jagt | jagt's public repository, its `openspec/` tree, on branch `release` | `204f63ca564c71b7ce9f7ac9fabbd7883375de63` | Apache-2.0 | 2026-12-24 |
-| OpenSpec | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec) | `cbd4eddfba9997ad58bdc51c69b3f1d39013a239` | MIT | 2026-12-24 |
-| nita-webapp | [`Juniper/nita-webapp`](https://github.com/Juniper/nita-webapp) | `0951017dbff3276a38a35c338727b18698da7a7e` | Apache-2.0 | 2026-12-24 |
-| undatum | [`datenoio/undatum`](https://github.com/datenoio/undatum) | `f2b043030405ff3b1d95a2c2900cbdedcf472d15` | MIT | 2026-12-24 |
+| corpus | source | licence | checked |
+|---|---|---|---|
+| hodos | this repository | Apache-2.0 | 2026-12-24 |
+| jagt | jagt's public repository, its `openspec/` tree, on branch `release` | Apache-2.0 | 2026-12-24 |
+| OpenSpec | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec) | MIT | 2026-12-24 |
+| nita-webapp | [`Juniper/nita-webapp`](https://github.com/Juniper/nita-webapp) | Apache-2.0 | 2026-12-24 |
+| undatum | [`datenoio/undatum`](https://github.com/datenoio/undatum) | MIT | 2026-12-24 |
 
 The public three were picked from a GitHub code search for `### Requirement:` under `openspec/specs/` on 2026-12-24: the
 upstream's own tree and the two largest trees under a permissive licence (48, 31 and 27 `spec.md` files).

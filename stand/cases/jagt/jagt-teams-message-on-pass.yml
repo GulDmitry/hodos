@@ -1,0 +1,7 @@
+id: jagt-teams-message-on-pass
+task: 'Post a message to a Microsoft Teams channel, once for each task, when an enabled role reports that it passed.'
+gold: ['notification-routing#requirement:a-teams-channel-posts-an-adaptive-card-to-a-workflows-webhook', 'notification-routing#requirement:a-point-is-routed-to-the-channels-jagt-yml-lists-told-once-per-key', 'notification-routing#requirement:a-role-declares-its-points']
+class: several
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

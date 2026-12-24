@@ -1,0 +1,7 @@
+id: hodos-rf-status-contradiction
+task: 'Report a scenario that puts an order into a status nobody declared, and two scenarios that leave it in different statuses after the same trigger.'
+gold: ['consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable', 'consistency#requirement:the-same-situation-has-one-outcome', 'consistency#requirement:a-clause-names-a-state']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a contradiction, a gap, a cross-layer check (states, contracts, schema, copy)'

@@ -1,0 +1,7 @@
+id: undatum-fail-pipeline-on-removed-rows
+task: Make the comparison of two versions of a dataset fail a pipeline when too many rows were removed.
+gold: ['data-diff#requirement:ci-thresholds-and-exit-status']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: undatum
+commit: f2b043030405ff3b1d95a2c2900cbdedcf472d15

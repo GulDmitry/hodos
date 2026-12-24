@@ -1,0 +1,7 @@
+id: hodos-rf-fifth-tool
+task: 'Add a fifth read-only tool to the server agents connect to, with long answers cut and continued the way the existing ones are.'
+gold: ['index#requirement:the-mcp-server-serves-the-same-four-verbs', 'index#requirement:every-answer-stays-under-its-token-cap', 'index#requirement:a-continuation-id-holds-its-whole-question']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'the index, search, an MCP tool, `route`/`open`/`neighbours`'

@@ -115,6 +115,7 @@ public final class CaseReader {
       @JsonProperty("class") @Nullable String caseClass,
       @Nullable String owes,
       @Nullable String gap,
+      @Nullable String row,
       @JsonUnwrapped OriginKeys origin) {}
 
   private record OriginKeys(

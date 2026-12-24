@@ -1,0 +1,7 @@
+id: hodos-rf-new-provider
+task: Add a driver for another model provider to the navigation runs and report recall and precision for each task it answers.
+gold: ['nav#requirement:a-model-is-called-through-a-port', 'nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm', 'nav#requirement:a-run-is-scored-per-case']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a case, a model call, a score, `hodos nav`'

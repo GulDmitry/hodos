@@ -1,0 +1,60 @@
+{
+  "caseId" : "hodos-rf-behaviour-change",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-behaviour-change-carries-its-change"
+      }
+    },
+    "tokens" : 164,
+    "opened" : [ "spec-changes#requirement:a-behaviour-change-carries-its-change" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:a-built-requirement-names-its-code-anchor",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-built-requirement-names-its-code-anchor"
+      }
+    },
+    "tokens" : 97,
+    "opened" : [ "spec-changes#requirement:a-built-requirement-names-its-code-anchor" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:a-task-names-the-requirement-it-continues",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-task-names-the-requirement-it-continues"
+      }
+    },
+    "tokens" : 143,
+    "opened" : [ "spec-changes#requirement:a-task-names-the-requirement-it-continues" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:the-specs-validate-strictly",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:the-specs-validate-strictly"
+      }
+    },
+    "tokens" : 93,
+    "opened" : [ "spec-changes#requirement:the-specs-validate-strictly" ],
+    "refused" : false
+  } ],
+  "hops" : 4,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "spec-changes#requirement:a-behaviour-change-carries-its-change", "spec-changes#requirement:a-built-requirement-names-its-code-anchor", "spec-changes#requirement:a-task-names-the-requirement-it-continues", "spec-changes#requirement:the-specs-validate-strictly" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

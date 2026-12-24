@@ -1,0 +1,7 @@
+id: nita-webapp-teammates-see-run-history
+task: 'A team member should see the networks of their team and the past runs on them, and nothing from networks outside their teams.'
+gold: ['network-ownership#requirement:network-visibility-scoping', 'network-ownership#requirement:action-history-visibility-scoping']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: nita-webapp
+commit: 0951017dbff3276a38a35c338727b18698da7a7e

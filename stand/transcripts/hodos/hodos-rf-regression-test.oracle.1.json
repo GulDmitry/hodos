@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-regression-test",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "spec-changes#requirement:a-fixed-bug-names-its-case",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-fixed-bug-names-its-case"
+      }
+    },
+    "tokens" : 180,
+    "opened" : [ "spec-changes#requirement:a-fixed-bug-names-its-case" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-fix-carries-its-postmortem"
+      }
+    },
+    "tokens" : 311,
+    "opened" : [ "spec-changes#requirement:a-fix-carries-its-postmortem" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered"
+      }
+    },
+    "tokens" : 264,
+    "opened" : [ "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "spec-changes#requirement:a-fixed-bug-names-its-case", "spec-changes#requirement:a-fix-carries-its-postmortem", "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

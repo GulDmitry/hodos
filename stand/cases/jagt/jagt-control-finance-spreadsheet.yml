@@ -1,0 +1,7 @@
+id: jagt-control-finance-spreadsheet
+task: 'Export every task''s history as a spreadsheet for the finance team.'
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

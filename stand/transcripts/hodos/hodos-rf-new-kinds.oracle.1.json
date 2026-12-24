@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-new-kinds",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "graph#requirement:the-node-kinds-are-closed",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "graph#requirement:the-node-kinds-are-closed"
+      }
+    },
+    "tokens" : 152,
+    "opened" : [ "graph#requirement:the-node-kinds-are-closed" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "graph#requirement:the-edge-kinds-are-closed",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "graph#requirement:the-edge-kinds-are-closed"
+      }
+    },
+    "tokens" : 116,
+    "opened" : [ "graph#requirement:the-edge-kinds-are-closed" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "graph#requirement:every-edge-is-derived-and-names-its-source",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "graph#requirement:every-edge-is-derived-and-names-its-source"
+      }
+    },
+    "tokens" : 125,
+    "opened" : [ "graph#requirement:every-edge-is-derived-and-names-its-source" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "graph#requirement:the-node-kinds-are-closed", "graph#requirement:the-edge-kinds-are-closed", "graph#requirement:every-edge-is-derived-and-names-its-source" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

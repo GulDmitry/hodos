@@ -1,0 +1,7 @@
+id: hodos-rf-new-kinds
+task: Introduce a kind of node for a monitoring dashboard and a kind of edge from a requirement to it.
+gold: ['graph#requirement:the-node-kinds-are-closed', 'graph#requirement:the-edge-kinds-are-closed', 'graph#requirement:every-edge-is-derived-and-names-its-source']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'the graph, a node or edge kind, name resolution'

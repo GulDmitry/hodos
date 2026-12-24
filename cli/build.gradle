@@ -106,6 +106,9 @@ afterEvaluate {
             include '*/src/test/resources/**'
             include '*/src/**/*.java'
             include 'loop/**'
+            include 'stand/**'
+            include 'openspec/specs/**'
+            include 'AGENTS.md'
         }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty 'hodos.checked', checked.join(';')
         systemProperty 'hodos.verification', verification.join(';')

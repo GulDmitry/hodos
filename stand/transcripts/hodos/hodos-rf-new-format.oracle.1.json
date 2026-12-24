@@ -1,0 +1,60 @@
+{
+  "caseId" : "hodos-rf-new-format",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "profile#requirement:a-format-is-a-profile-chosen-by-configuration",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "profile#requirement:a-format-is-a-profile-chosen-by-configuration"
+      }
+    },
+    "tokens" : 242,
+    "opened" : [ "profile#requirement:a-format-is-a-profile-chosen-by-configuration" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "profile#requirement:node-rules-turn-structure-into-nodes",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "profile#requirement:node-rules-turn-structure-into-nodes"
+      }
+    },
+    "tokens" : 309,
+    "opened" : [ "profile#requirement:node-rules-turn-structure-into-nodes" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook"
+      }
+    },
+    "tokens" : 258,
+    "opened" : [ "profile#requirement:what-a-profile-cannot-express-is-a-named-hook" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "profile#requirement:a-profile-is-tested-against-fixtures",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "profile#requirement:a-profile-is-tested-against-fixtures"
+      }
+    },
+    "tokens" : 271,
+    "opened" : [ "profile#requirement:a-profile-is-tested-against-fixtures" ],
+    "refused" : false
+  } ],
+  "hops" : 4,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "profile#requirement:a-format-is-a-profile-chosen-by-configuration", "profile#requirement:node-rules-turn-structure-into-nodes", "profile#requirement:what-a-profile-cannot-express-is-a-named-hook", "profile#requirement:a-profile-is-tested-against-fixtures" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

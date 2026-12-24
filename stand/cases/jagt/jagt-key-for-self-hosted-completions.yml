@@ -1,0 +1,7 @@
+id: jagt-key-for-self-hosted-completions
+task: The key for the self-hosted chat-completion endpoint that answers tool-free reads must come from a named environment variable and travel as a bearer token.
+gold: ['agent-seams#requirement:a-keyed-local-model-endpoint-is-reached-with-its-key']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

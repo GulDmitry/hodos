@@ -1,0 +1,7 @@
+id: nita-webapp-hand-over-departing-users-resources
+task: An administrator must be able to move every network and network type a departing user holds to a colleague in one call.
+gold: ['user-management#requirement:bulk-ownership-transfer-admin-only']
+class: single
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: nita-webapp
+commit: 0951017dbff3276a38a35c338727b18698da7a7e

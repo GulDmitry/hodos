@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-fifth-tool",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "index#requirement:the-mcp-server-serves-the-same-four-verbs",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "index#requirement:the-mcp-server-serves-the-same-four-verbs"
+      }
+    },
+    "tokens" : 279,
+    "opened" : [ "index#requirement:the-mcp-server-serves-the-same-four-verbs" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "index#requirement:every-answer-stays-under-its-token-cap",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "index#requirement:every-answer-stays-under-its-token-cap"
+      }
+    },
+    "tokens" : 236,
+    "opened" : [ "index#requirement:every-answer-stays-under-its-token-cap" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "index#requirement:a-continuation-id-holds-its-whole-question",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "index#requirement:a-continuation-id-holds-its-whole-question"
+      }
+    },
+    "tokens" : 120,
+    "opened" : [ "index#requirement:a-continuation-id-holds-its-whole-question" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "index#requirement:the-mcp-server-serves-the-same-four-verbs", "index#requirement:every-answer-stays-under-its-token-cap", "index#requirement:a-continuation-id-holds-its-whole-question" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}
