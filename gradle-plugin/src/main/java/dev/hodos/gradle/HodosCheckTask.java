@@ -16,6 +16,7 @@ import org.gradle.api.tasks.CacheableTask;
 import org.gradle.api.tasks.Classpath;
 import org.gradle.api.tasks.InputFiles;
 import org.gradle.api.tasks.Internal;
+import org.gradle.api.tasks.LocalState;
 import org.gradle.api.tasks.Nested;
 import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.PathSensitive;
@@ -50,6 +51,10 @@ public abstract class HodosCheckTask extends DefaultTask {
   @InputFiles
   @PathSensitive(PathSensitivity.RELATIVE)
   public abstract ConfigurableFileCollection getTreeFiles();
+
+  // hodos's cache between runs: no input, dropped when the report comes from the build cache.
+  @LocalState
+  public abstract DirectoryProperty getCache();
 
   @OutputFile
   public abstract RegularFileProperty getReport();

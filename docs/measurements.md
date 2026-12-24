@@ -10,6 +10,29 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the cache: uncached, cold and warm runs
+
+- `hodos check`, `advise` and `index` from `:cli:installDist` of this section's commit, over a copy of hodos's tree and
+  of jagt's `openspec/`; processor time (user and system) in seconds, three runs each, the median first and the
+  three after it. Cold: `.hodos/cache/` deleted before each run; warm: after a run over the same tree.
+
+| tree | command | uncached | cold | warm |
+|------|---------|----------|------|------|
+| hodos | check | 15.8 (15.8, 16.4, 15.8) | 17.6 (17.6, 19.0, 17.3) | 3.6 (3.7, 3.6, 3.4) |
+| hodos | advise | 16.3 (16.6, 16.3, 16.2) | 17.1 (17.0, 17.1, 19.6) | 3.6 (5.0, 3.6, 3.5) |
+| hodos | index | 12.8 (12.8, 12.4, 13.1) | 13.7 (13.7, 13.7, 14.1) | 8.0 (8.2, 8.0, 7.7) |
+| jagt | check | 21.1 (22.2, 21.1, 20.4) | 20.9 (20.9, 21.4, 20.0) | 3.4 (3.4, 3.3, 3.4) |
+| jagt | advise | 26.7 (27.8, 23.4, 26.7) | 24.0 (22.5, 26.3, 24.0) | 2.8 (3.0, 2.8, 2.7) |
+| jagt | index | 11.4 (10.3, 11.4, 12.0) | 11.3 (12.5, 11.3, 11.1) | 11.2 (10.7, 11.2, 11.3) |
+
+- `check` with the run's entry deleted and the declared types kept: 10.3 (10.3, 9.7, 11.0) on hodos, against 17.6
+  cold. On jagt 15.7 (19.7, 15.7, 14.7): its tree configures no source root, so no type is kept.
+- Two `hodos check` started together over an empty cache, on each tree: both printed the uncached output, and so did
+  the warm run after them.
+- Led to: both entry kinds stay; the declared types pay on a tree with sources, the whole run on every tree. A cold
+  run costs up to 1.8 s more than an uncached one, the hashes and the writes. `index` compiles on every run, so only
+  the declared types shorten it.
+
 ## 2026-12-24 check and advise over a private custom-format corpus, without a model
 
 - `hodos check` and `hodos advise` over a private custom-format corpus, read by a profile and a baseline kept in a

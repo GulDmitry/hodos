@@ -199,7 +199,7 @@ afterEvaluate {
 // of them). Every environment variable hodos reads is one hodos.yml names as a key-variable.
 def ownTree = fileTree(rootDir) {
     exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**', '**/.jqwik-database'
-    exclude '.hodos/index.json'
+    exclude '.hodos/index.json', '.hodos/cache/**'
 }
 def gitFiles = fileTree(rootDir) {
     include '**/.gitignore', '**/.gitattributes'
@@ -207,12 +207,15 @@ def gitFiles = fileTree(rootDir) {
 }
 def keyVariables = (rootProject.file('hodos.yml').exists() ? rootProject.file('hodos.yml').text : '')
         .findAll(/key-variable:\s*['"]?([A-Za-z0-9_]+)/) { all, name -> name }
+// The own runs keep hodos's cache in .hodos/cache, no input of theirs. A release run, `-PnoCache`, runs uncached:
+// `--rerun-tasks` is no key of the configuration cache, so it cannot decide this.
+def uncached = providers.gradleProperty('noCache').present ? ['--no-cache'] : []
 def ownRun = { JavaExec task, String command, String failure, boolean silent, boolean quoted ->
     task.group = 'verification'
     task.classpath = sourceSets.main.runtimeClasspath
     task.mainClass = application.mainClass
     task.workingDir = rootDir
-    task.args command, '.'
+    task.args([command] + uncached + ['.'])
     task.inputs.files(ownTree).withPropertyName('tree').withPathSensitivity(PathSensitivity.RELATIVE)
     task.inputs.files(gitFiles).withPropertyName('gitFiles').withPathSensitivity(PathSensitivity.RELATIVE)
     keyVariables.each { String name ->

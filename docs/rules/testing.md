@@ -37,6 +37,8 @@
   opts out (`@ResourceLock`, `@Isolated`, `@Execution(SAME_THREAD)`, `@BeforeAll`, `@TestInstance`, `@TestMethodOrder`).
   A file a test writes is under its `@TempDir` (`ConcurrentTestsTest`: a test class that writes declares one, a static
   approximation).
+- A jqwik property gets no `@TempDir`: one that writes takes a folder of its own from `TestCacheTreeBuilder.temporary()`,
+  deleted when the try closes it.
 
 ## Where a test lives
 

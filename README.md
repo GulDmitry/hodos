@@ -87,6 +87,9 @@ docs/notes.md:1: document `docs/notes.md` is linked from no document a root reac
 runs leave those out and report each entry no finding matches. A fact the profile does not give is said once on
 standard error.
 
+Every command reading a tree keeps what it may reuse in `.hodos/cache/`, git-ignored by itself: a repeated run over an
+unchanged tree prints the same and runs no gate again. `--no-cache` reads and writes no entry.
+
 `hodos check meaning [<directory>] [--recall]` asks the model of the key `model` whether two requirements sharing two
 resolved nodes or more, left undecided by `duplicates` and `outcomes`, contradict or duplicate each other. Its findings
 are advisory. Set gating while its precision stored in `hodos-model-check.json` for that model and prompt version is under
@@ -109,7 +112,7 @@ apply plugin: 'dev.hodos'
 dependencies { hodos fileTree('../hodos/cli/build/install/hodos/lib') }
 ```
 
-Its inputs are every file of the project but what builds write, so an unchanged tree is up to date. Its report is
+Its inputs are every file of the project but what builds and hodos write, so an unchanged tree is up to date. Its report is
 `build/reports/hodos/check.txt`.
 
 ### `hodos advise [<directory>] [--format json]`

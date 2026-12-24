@@ -18,8 +18,8 @@ Accepted 2026-12-24.
 - The task runs `dev.hodos.cli.Hodos check` in its own JVM, on a Java 25 toolchain, from what the configuration `hodos`
   resolves to; its exit code and printed findings are the command's own.
 - It sees no ring and no ring sees it (`RingsTest`); it is built and tested, never published from here.
-- Inputs: the distribution and every file of the tree but `build/` and `.gradle/`, since a link may name any file;
-  output: the report. An unchanged tree is up to date.
+- Inputs: the distribution and every file of the tree but `build/`, `.gradle/` and hodos's own `.hodos/`, since a link
+  may name any file; output: the report; local state: `.hodos/cache/`. An unchanged tree is up to date.
 
 ## Rejected
 

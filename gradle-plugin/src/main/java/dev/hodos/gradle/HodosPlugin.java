@@ -64,6 +64,7 @@ public final class HodosPlugin implements Plugin<Project> {
     task.getTree().set(tree);
     task.getTreeFiles().from(project.fileTree(tree, HodosPlugin::treeFiles));
     task.getTreeFiles().from(project.provider(() -> ignoreFiles(tree.getAsFile().toPath())));
+    task.getCache().set(tree.dir(HODOS + "/cache"));
     task.getReport().set(project.getLayout().getBuildDirectory().file("reports/hodos/check.txt"));
   }
 

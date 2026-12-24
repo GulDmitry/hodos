@@ -22,9 +22,9 @@ an error. The folder SHALL carry a `.gitignore` holding `*` and a `CACHEDIR.TAG`
 - **THEN** each reads the whole entry
 
 ### Requirement: An unused entry is dropped
-A run SHALL delete each entry neither it nor the last run used (`CacheFolder`).
-It SHALL record the keys it read or wrote and those of the run before, written by rename; a run naming the keys of the
-last one SHALL not shift them, and a missing or unreadable record SHALL delete nothing. No entry SHALL be dropped by
+An entry the last two runs did not use SHALL be deleted (`CacheFolder`).
+A run SHALL record the keys it read or wrote and those of the run before, written by rename. A run naming the keys of
+the last one SHALL not shift them; a missing or unreadable record SHALL delete nothing. No entry SHALL be dropped by
 its age.
 #### Scenario: Three runs
 - **WHEN** three runs each use one other entry
@@ -34,7 +34,7 @@ its age.
 - **THEN** the entries of the run before that are kept
 
 ### Requirement: Declared types are kept per file
-Declared types SHALL be kept per path and text (`DeclaredTypes`).
+Types SHALL be kept per file (`DeclaredTypes`).
 Each type SHALL be a name with its first and last line, in declared order, kept under the tool key, the file's path and
 its text's hash. The file SHALL be parsed only on a miss or a payload that is no type list.
 #### Scenario: An unchanged file
@@ -58,7 +58,7 @@ cache once its command printed.
 - **THEN** the index is stale
 
 ### Requirement: Whole runs are kept
-Findings and advice SHALL be kept by run key (`CachedGates`).
+Results SHALL be kept by run key (`CachedGates`).
 A run of every gate SHALL keep each gate's result with each path it asked the tree about and the answer (`AskedTree`),
 served only while each answers the same. `leaks` SHALL run on every run and never be kept; no entry SHALL be read for
 advice or written while it reports. A run of selected gates SHALL read the entry and never write it. Advice SHALL be
@@ -72,3 +72,16 @@ keyed by the run key and the kept findings.
 #### Scenario: A leak reported
 - **WHEN** `leaks` reports a page
 - **THEN** advice is computed again and not kept
+
+### Requirement: Cached runs print as uncached ones
+A cached run SHALL print as an uncached one (`CacheAssembly`).
+A cold, a warm and an uncached run SHALL print the same and write the same index over every stand tree, every profile
+fixture and hodos's own pages, after any edit and with every entry damaged. No build task SHALL take the cache as an
+input: the own runs leave `.hodos/cache/` out and run uncached under `-PnoCache`; the plugin's task leaves `.hodos/` out
+and keeps the cache as its local state (`HodosPlugin`).
+#### Scenario: A random edit
+- **WHEN** a random file of a tree with a warm cache is edited
+- **THEN** the cached run prints what the uncached run prints
+#### Scenario: Every entry damaged
+- **WHEN** every entry of a warm cache has one byte changed
+- **THEN** the run prints what the uncached run prints

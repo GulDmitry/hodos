@@ -177,7 +177,7 @@ hash, each source file's path and text hash, and the sorted list of files each `
   created where a broken link pointed, the profile, `hodos.yml`, a type's name in a source file, the leak terms.
 - Each entry of a warm cache cut short or with one byte changed still gives the uncached output.
 - Two runs started together over an empty cache both give the uncached output.
-- The release run and the nightly `gate --rerun-tasks` pass `--no-cache`.
+- The release run and the nightly `gate --rerun-tasks` pass `--no-cache`, through `-PnoCache`.
 
 ## What to build, in order
 
@@ -185,8 +185,8 @@ hash, each source file's path and text hash, and the sorted list of files each `
 |---|---|---|---|
 | 1 | one graph, one read of each file and one neutral tree per page for the whole run: a `SpecTree` that keeps them | measured: the gates' main thread from 6.6 s to 2.1 s on hodos, from 23.5 s to 3.7 s on jagt | none: one process, one snapshot; it removes today's many reads at different moments |
 | 2 | the tool key in `IndexMeta`; `IndexFile` writes by rename | none in time | closes a stale index between two development builds of one version |
-| 3 | the declared types of each source file on disk | estimate: up to 1.0 s of main thread on hodos's 569 files, the stage's whole cost less the entries read | low: a pure function of one file |
-| 4 | a whole run's findings and advice under the run key, with the gates' recorded questions | estimate: an unchanged tree costs the configuration, the profile, the read and the hashes, about 0.5 s of main thread on hodos and 0.7 s on jagt, beside the JVM's start | medium: every input must be in the key; the equivalence test is its guard |
+| 3 | the declared types of each source file on disk | measured: [the cache](../measurements.md#2026-12-24-the-cache-uncached-cold-and-warm-runs) | low: a pure function of one file |
+| 4 | a whole run's findings and advice under the run key, with the gates' recorded questions | measured: [the cache](../measurements.md#2026-12-24-the-cache-uncached-cold-and-warm-runs) | medium: every input must be in the key; the equivalence test is its guard |
 | 5 | each page's fragment on disk; early cutoff for resolved edges | unmeasured | high for its gain today; measure on a larger tree first |
 | - | the class loading of the JVM itself: an ahead-of-time cache the distribution ships | unmeasured here | JEP 483, U: the page refused an automated read |
 

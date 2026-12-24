@@ -28,4 +28,20 @@ class OwnRunInputsTest {
 
     assertThat(build).contains("key-variable").contains("providers.environmentVariable(name)");
   }
+
+  @Test
+  void theCacheFolderIsNoInputOfTheCachedOwnTasks() throws IOException {
+    String build = Files.readString(root.resolve("cli/build.gradle"));
+
+    assertThat(build).contains("exclude '.hodos/index.json', '.hodos/cache/**'");
+  }
+
+  @Test
+  void aReleaseRunRunsTheOwnTasksWithoutTheCache() throws IOException {
+    String build = Files.readString(root.resolve("cli/build.gradle"));
+
+    assertThat(build)
+        .contains("providers.gradleProperty('noCache').present ? ['--no-cache'] : []")
+        .contains("task.args([command] + uncached + ['.'])");
+  }
 }
