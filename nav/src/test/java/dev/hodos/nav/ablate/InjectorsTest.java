@@ -124,7 +124,7 @@ class InjectorsTest {
     Corpus corpus =
         new Corpus(
             new IndexCompiler(new Summary(200))
-                .compile(clean, IndexMeta.of("openspec@1", "", new TreeMap<>())),
+                .compile(clean, IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>())),
             clean,
             new Caps(200, 2000, 2000, 2000, 2000, 2000, 5, 10),
             Optional.empty(),

@@ -247,4 +247,16 @@ Risks:
 - The cli test time: step 13 runs nine commands a tree; the test heap is 1 GB.
 - HODOS-87 edits `McpCommand` and `VerbOptions`: whichever lands second rebases `--no-cache`.
 - A native image built by HODOS-83 must still find the `tool-key` resource: its smoke test is run in step 15.
+
+Decided while building stream 1:
+- The tool key is defined in the `index` requirement on staleness, beside the profile's hash; the requirement on rebuild
+  gains only the key and the rename: `openspec validate --strict` refuses a requirement text over 500 characters.
+- `toolKey` digests `cli` and the modules of its `implementation` project dependencies, so a new ring is read without
+  an edit; `ClassesDigest` runs from a `classesDigest` configuration of `build-tools`.
+- `FreshIndex` takes the tool key by its constructor, a value, not a collaborator.
+- `theIndexMetaHoldsTheToolKey` sits in `IndexingTest`, not `IndexCommandTest`: PMD's `TooManyMethods` refuses a twelfth.
+- The temporary index is `index.<random>.tmp` beside it, not `Files.createTempFile`, whose file is owner-only on POSIX.
+- The two `IndexFileTest` cases pin the rename but pass against a direct write too: a JDK write takes no injected fault.
+- One SHA-256 helper later: `IndexMeta.sha256` (core) and stream 2's `core/cache/Sha256` become one when stream 2 lands;
+  `ClassesDigest` keeps its own, as `build-tools` sees no ring.
 <!-- SECTION:NOTES:END -->

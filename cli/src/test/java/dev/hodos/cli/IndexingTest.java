@@ -3,6 +3,8 @@ package dev.hodos.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -32,5 +34,20 @@ class IndexingTest {
     Hodos.commandLine().execute("search", "list", "--tree", root.toString());
 
     assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(before);
+  }
+
+  @Test
+  void theIndexMetaHoldsTheToolKey() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("index", root.toString());
+
+    assertThat(Files.readString(root.resolve(".hodos/index.json")))
+        .containsPattern("\"tool\" ?: \"" + new ToolKey().value() + "\"");
   }
 }

@@ -32,6 +32,35 @@ tasks.named('jar') {
     manifest { attributes 'Implementation-Version': project.version }
 }
 
+// The tool key: a digest of every ring's classes and resources and the runtime jars' names. A resource in a folder of its
+// own, not a manifest attribute: tests, the own runs and the native image run with no manifest.
+def classesDigest = configurations.create('classesDigest') {
+    canBeConsumed = false
+    description = 'ClassesDigest from build-tools, the class path of toolKey alone.'
+}
+dependencies.add(classesDigest.name, dependencies.project(path: ':build-tools'))
+def rings = [project] + configurations.implementation.dependencies.withType(ProjectDependency).collect { project(it.path) }
+rings.findAll { it != project }.each { evaluationDependsOn(it.path) }
+def toolKeyFolder = layout.buildDirectory.dir('tool-key')
+def toolKey = tasks.register('toolKey', JavaExec) {
+    description = 'Writes the tool key, the digest of what hodos runs, as the resource dev/hodos/cli/tool-key.'
+    classpath = classesDigest
+    mainClass = 'dev.hodos.buildtools.ClassesDigest'
+    def folders = files(rings.collect { [it.sourceSets.main.output.classesDirs, it.tasks.named('processResources')] })
+    def jars = configurations.runtimeClasspath.incoming.artifactView {
+        componentFilter { it instanceof ModuleComponentIdentifier }
+    }.files
+    inputs.files(folders).withPropertyName('classes').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(jars).withPropertyName('jars').withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.dir(toolKeyFolder)
+    def key = toolKeyFolder.map { it.file('dev/hodos/cli/tool-key') }
+    // The class path is resolved only once the task runs.
+    doFirst { JavaExec run ->
+        run.args([key.get().asFile.absolutePath] + folders.files*.absolutePath + jars.files*.absolutePath)
+    }
+}
+sourceSets.main.output.dir(toolKeyFolder, builtBy: toolKey)
+
 // picocli fills these fields after construction.
 tasks.withType(JavaCompile).configureEach {
     options.errorprone.option('NullAway:ExcludedFieldAnnotations',

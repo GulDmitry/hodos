@@ -11,10 +11,12 @@ public final class FreshIndex {
 
   private final IndexStore store;
   private final IndexCompiler compiler;
+  private final String tool;
 
-  public FreshIndex(IndexStore store, IndexCompiler compiler) {
+  public FreshIndex(IndexStore store, IndexCompiler compiler, String tool) {
     this.store = store;
     this.compiler = compiler;
+    this.tool = tool;
   }
 
   public Index index(
@@ -23,7 +25,7 @@ public final class FreshIndex {
       String profile,
       String profileText,
       boolean rebuild) {
-    IndexMeta now = IndexMeta.of(profile, profileText, sources);
+    IndexMeta now = IndexMeta.of(tool, profile, profileText, sources);
     return store
         .read()
         .filter(stored -> !rebuild && stored.meta().equals(now))

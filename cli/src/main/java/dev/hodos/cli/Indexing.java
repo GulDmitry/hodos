@@ -47,7 +47,8 @@ final class Indexing {
       FreshIndex index =
           new FreshIndex(
               new IndexFile(root),
-              new IndexCompiler(new Summary(configuration.caps().summaryChars())));
+              new IndexCompiler(new Summary(configuration.caps().summaryChars())),
+              new ToolKey().value());
       DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
       JavaSymbols symbols = assembly.symbols(root, configuration);
       SpecTree tree = assembly.coded(root, configuration, files, symbols);

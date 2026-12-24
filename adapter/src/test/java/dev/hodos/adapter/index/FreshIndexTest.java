@@ -6,6 +6,7 @@ import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
+import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Postings;
 import dev.hodos.core.index.Summary;
@@ -31,7 +32,8 @@ class FreshIndexTest {
         spec,
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    FreshIndex index = new FreshIndex(new IndexFile(root), new IndexCompiler(new Summary(200)));
+    FreshIndex index =
+        new FreshIndex(new IndexFile(root), new IndexCompiler(new Summary(200)), "abc-25");
     index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
     Files.writeString(
         spec,
@@ -62,7 +64,7 @@ class FreshIndexTest {
     Files.writeString(spec, "# check Specification\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
     IndexFile file = new IndexFile(root);
-    FreshIndex index = new FreshIndex(file, new IndexCompiler(new Summary(200)));
+    FreshIndex index = new FreshIndex(file, new IndexCompiler(new Summary(200)), "abc-25");
     file.write(
         new Index(
             List.of(),
@@ -75,5 +77,28 @@ class FreshIndexTest {
     Index answered = index.index(tree, tree.sources(), profile, text, rebuild);
 
     assertThat(answered.nodes().isEmpty()).isEqualTo(fromStore);
+  }
+
+  @Test
+  void anIndexWrittenByAnotherBuildIsRebuilt() throws IOException {
+    Path spec = root.resolve("openspec/specs/check/spec.md");
+    Files.createDirectories(spec.getParent());
+    Files.writeString(spec, "# check Specification\n");
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    IndexFile file = new IndexFile(root);
+    file.write(
+        new Index(
+            List.of(),
+            List.of(),
+            List.of(),
+            new Postings(new TreeMap<>(), new TreeMap<>()),
+            List.of(),
+            IndexMeta.of("abc-25", "openspec@1", "files: []", tree.sources())));
+    FreshIndex index = new FreshIndex(file, new IndexCompiler(new Summary(200)), "abd-25");
+
+    Index answered = index.index(tree, tree.sources(), "openspec@1", "files: []", false);
+
+    assertThat(answered.nodes()).isNotEmpty();
+    assertThat(answered.meta().tool()).isEqualTo("abd-25");
   }
 }

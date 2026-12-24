@@ -1,0 +1,24 @@
+package dev.hodos.cli;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+
+final class ToolKey {
+
+  private static final String RESOURCE = "tool-key";
+
+  String value() {
+    try (InputStream digest = ToolKey.class.getResourceAsStream(RESOURCE)) {
+      if (digest == null) {
+        return "development";
+      }
+      return new String(digest.readAllBytes(), StandardCharsets.UTF_8).strip()
+          + "-"
+          + Runtime.version().feature();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read the resource " + RESOURCE, e);
+    }
+  }
+}
