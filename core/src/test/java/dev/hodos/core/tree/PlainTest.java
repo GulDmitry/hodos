@@ -24,4 +24,15 @@ class PlainTest {
                     line)))
         .isEqualTo("Run hodos check | the rule");
   }
+
+  @Test
+  void lineEndedByBreakReadsAsSpace() {
+    Span line = new Span("a.md", 3, 3);
+
+    assertThat(
+            Plain.text(
+                List.of(
+                    new Text("five", line), new Text(Text.LINE_END, line), new Text("six", line))))
+        .isEqualTo("five six");
+  }
 }

@@ -21,10 +21,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ReachableGateTest {
 
   private final ReachableGate gate =
-      new ReachableGate(List.of("AGENTS.md"), new SiteRoutes(Optional.empty()));
+      new ReachableGate(
+          List.of("AGENTS.md"),
+          new SiteRoutes(Optional.empty(), List.of("https://example.com/acme/blob/main")));
 
   @Test
-  void documentLinkedFromNoReachableDocumentOrOnlyByRouteEndingTwoPathsIsNamed() {
+  void documentLinkedFromNoReachableDocumentOrOnlyByRouteEndingTwoPathsOrMissingLinkIsNamed() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -35,6 +37,7 @@ class ReachableGateTest {
                 .node("src/Main.java", NodeKind.CODE_SYMBOL)
                 .link("docs/old.md", 3, "notes.md", "docs/notes.md")
                 .link("AGENTS.md", 4, "/notes", "notes")
+                .link("AGENTS.md", 6, "gone.md", "gone.md")
                 .build(),
             Set.of());
 
@@ -58,7 +61,7 @@ class ReachableGateTest {
   }
 
   @Test
-  void pageReachedThroughAnotherByLinkOrPathInCodeGivesNothing() {
+  void pageReachedThroughAnotherByLinkPathInCodeOwnUrlOrFolderGivesNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -66,14 +69,22 @@ class ReachableGateTest {
                 .document("docs/README.md")
                 .document("docs/rules/style.md", "names")
                 .document("docs/notes.md")
+                .document("install.md")
+                .document("guides/start.md")
+                .document("guides/deep/more.md")
                 .link("AGENTS.md", 5, "docs/README.md", "docs/README.md")
+                .link("AGENTS.md", 6, "guides/", "guides/")
                 .link("docs/README.md", 2, "rules/style.md#names", "docs/rules/style.md#names")
                 .build(),
-            Set.of(),
+            Set.of("guides"),
             Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
             Map.of(
                 "docs/README.md",
-                new TestDocumentBuilder("docs/README.md").passage(3, "Notes: `notes.md`.").build()),
+                new TestDocumentBuilder("docs/README.md")
+                    .passage(3, "Notes: `notes.md`.")
+                    .passage(
+                        4, "See [install](https://example.com/acme/blob/main/install.md#steps).")
+                    .build()),
             Map.of());
 
     assertThat(gate.run(tree).findings()).isEmpty();
@@ -205,7 +216,8 @@ class ReachableGateTest {
             Set.of());
 
     assertThat(
-            new ReachableGate(List.of("specs/*/spec.md"), new SiteRoutes(Optional.empty()))
+            new ReachableGate(
+                    List.of("specs/*/spec.md"), new SiteRoutes(Optional.empty(), List.of()))
                 .run(tree)
                 .findings())
         .extracting(Finding::path)

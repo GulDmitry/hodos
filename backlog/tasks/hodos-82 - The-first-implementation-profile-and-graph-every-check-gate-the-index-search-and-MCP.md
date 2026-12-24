@@ -3,10 +3,10 @@ id: HODOS-82
 title: >-
   The first implementation: profile and graph, every check gate, the index,
   search and MCP
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T04:06:00Z'
+updated_date: '2026-12-24T05:59:00Z'
 labels:
   - profile
 dependencies:
@@ -26,20 +26,20 @@ Done: ./gradlew gate --rerun-tasks
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every acceptance criterion of every part holds
-- [ ] #2 ./gradlew gate --rerun-tasks exits 0
+- [x] #1 Every acceptance criterion of every part holds
+- [x] #2 ./gradlew gate --rerun-tasks exits 0
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
-- [ ] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
-- [ ] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
-- [ ] #4 Bug: regression test verified red, Case trailer
-- [ ] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
-- [ ] #6 One review pass over what this task touched
-- [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
-- [ ] #8 One commit; every branch, log and temporary file this task created removed
+- [x] #1 Behaviour change: openspec change validated --strict, archived in the task's commit; a built requirement names its code anchor
+- [x] #2 ./gradlew gate exits 0, run for real: a cached green is not a run
+- [x] #3 Every acceptance criterion is a test named as its case; ./gradlew pitest survivors on the changed lines killed or their reason said
+- [x] #4 Bug: regression test verified red, Case trailer
+- [x] #5 Decision record for an architectural decision; README and ARCHITECTURE.md state updated for a new capability
+- [x] #6 One review pass over what this task touched
+- [x] #7 git diff --cached names no user, employer, ticket, machine or home path
+- [x] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -343,4 +343,17 @@ Done: Stream 10c (structure, reachable)
 Decided (chosen unasked, orchestrator, Streams 10c and 10d questions, built in Stream 10e): a gate's precision is judged against its spec; size's findings are true by the spec, so size passes HODOS-30 by spec precision (13 of 13 spec-true) and its usefulness, 0.43 on OpenSpec, is recorded beside it, the remedy being configuration that advise (HODOS-83) suggests, never a default exemption; an orphan page in a notes folder is a configuration matter, exempted per corpus in hodos.yml, not by default; a link to a folder with no README reaches every document below it, as a backticked folder does; a page linked by the repository's own absolute URL is recognised through an optional hodos.yml key naming the site's base URLs; a full stop inside a code span ends no sentence; a wrapped line opening with a word and a colon is a key line only at a paragraph's start; an HTML br ends a line. Stream 10e: those, then the close.
 
 Stream 10e also: the gate log shows a ParseException on hodos's own Unmatched.java at '->' and the gate still passes; find which parser reads it (likely JavaParser for code symbols without the Java 25 language level), set the level, and make a parse failure a finding or a loud notice, never silent.
+
+Stream 10e, not committed (context ran out), in worktree branch worktree-agent-a7396f1272cdb679b, staged plus unstaged edits on release 152bf2c:
+Built, each seen red first (stand rows reachable/folder-link, own-url, size/code-stop, wrapped-colon, br-lines; SizeGateTest, ReachableGateTest, DocumentTreeBuilderTest, ProseTest): a full stop in a code span ends no sentence (Sentences JOINER), one before a closing bracket does; a word-and-colon line is a key line only in a paragraph opening with one; an HTML br is U+2028 (Text.LINE_END, Inlines) and ends its sentence; a folder link without README reaches every document below (ReachableGate.targets); key site-urls (Reach, ConfigurationReader, SiteRoutes.owned, Prose.links). Change archived: 2026-12-24-hodos-82-sentences-reach.
+ParseException: PMD 7.29.0 grammar fails on a lambda inside a case guard (Unmatched.java), at Java 21, 25 and 27 alike (checked with the PMD API); Gradle cannot pass PMD a language version (targetJdk has no effect for PMD 5+), so "set Java 25" is moot. Fixed: the guard is a method; hodos.conventions.gradle fails every Pmd task whose XML report holds an <error> (seen red on Unmatched).
+Decided (chosen unasked, Stream 10e): precision judged against the spec, usefulness beside it; notes-folder orphans are right by spec, their remedy exempt. Measurement recorded in docs/measurements.md (76 judged, two Fable labellers agree 76 of 76; every gate >= 0.9 by spec; size useful 0.30-0.40). AC walk of HODOS-8..40 by a fresh agent: 108 of 108 hold.
+Remaining, exact: (1) SizeGateTest case "`Kind`: unit tests..." in keyLinesSeparatorsFieldsBreaksAndBracketedStopsGiveNoSentenceOverBudget is built as plain Text, so it fails: move it to a TestDocumentBuilder-based case (pins Sentences KEY accepting the code-span JOINER, a review finding). (2) cli:checkOwn failed in the last gate run on hodos own tree: run cli/build/install/hodos/bin/hodos check . and fix the finding (likely a size sentence in the edited check spec or measurements.md). (3) ./gradlew gate --rerun-tasks green; review finding open: PMD incremental cache may hide a repeated parse error (unverified). (4) leak grep, one commit, then backlog task edit HODOS-82 -s Done --check-ac 1 --check-ac 2 --check-dod 1..8.
+Not Done: Stream 10e and the close; HODOS-82 stays In Progress.
+
+Decided (chosen unasked, orchestrator, built in Stream 10e): e.g., i.e., etc., cf. and vs. end no sentence (own requirement, its scenario, SizeGateTest row); a key opens with a letter, so a paragraph opening with a date is one entry named from its first line (stand size/dated-line), the one wrong sentence start found on the corpora (a wrapped agents: line under an opening date); the nine-lines-early finding was not reproduced on the four corpora, hodos or jagt root by script, a stand size/later-line pins the line its sentence starts on; PMD incremental cache verified not to hide a parse error (warm cache, unchanged bad file, other file changed: still reported and failing), so incremental analysis stays on. Plain reads U+2028 as a space (PlainTest), so a br never reaches a summary. Spec check: a closing quote ends a sentence as a bracket does (row seen red). Size rerun after these repairs: OpenSpec 299 to 296, others unchanged, recorded in docs/measurements.md.
+Review (fresh agent) fixed: criterion-5 test (later-line), Text Javadoc limited to br, Plain U+2028, quote row, two WHAT comments removed. Rejected: hard line break as br (editors wrap with trailing spaces; unmeasured, open), a root ./ link without root README (that root has no entry, every page is an orphan anyway), own-URL decoding and http/https (configured URLs are written as the host serves them; unmeasured), a links test for own URLs (links never follows a URL with a scheme, pinned by the URL-template requirement).
+
+Gate: ./gradlew gate --rerun-tasks -q exit 0 (indexOwn back under its 8000-token cap by moving the key definition and the abbreviation anchor out of the summary sentences; pitestDiff no survivor on a changed line). Commit d9e8964 on worktree-agent-a7396f1272cdb679b, for the orchestrator to cherry-pick onto release.
+Done: Stream 10e and the close
 <!-- SECTION:NOTES:END -->

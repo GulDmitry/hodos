@@ -58,13 +58,11 @@ final class Gates {
 
   List<Gate> select(Set<String> ids) {
     Map<String, Supplier<Gate>> all = new LinkedHashMap<>();
-    all.put("links", () -> new LinksGate(new SiteRoutes(configuration.reach().siteRoot())));
+    SiteRoutes routes =
+        new SiteRoutes(configuration.reach().siteRoot(), configuration.reach().siteUrls());
+    all.put("links", () -> new LinksGate(routes));
     all.put("structure", StructureGate::new);
-    all.put(
-        "reachable",
-        () ->
-            new ReachableGate(
-                configuration.reach().roots(), new SiteRoutes(configuration.reach().siteRoot())));
+    all.put("reachable", () -> new ReachableGate(configuration.reach().roots(), routes));
     all.put("size", () -> new SizeGate(configuration.budgets()));
     all.put("lines", CitedLinesGate::new);
     all.put(

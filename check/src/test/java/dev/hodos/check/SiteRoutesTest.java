@@ -6,6 +6,7 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -26,7 +27,7 @@ class SiteRoutesTest {
             "/getting-started/usage",
             "usage");
 
-    assertThat(new SiteRoutes(Optional.empty()).target(link)).isEmpty();
+    assertThat(new SiteRoutes(Optional.empty(), List.of()).target(link)).isEmpty();
   }
 
   @ParameterizedTest
@@ -48,7 +49,8 @@ class SiteRoutesTest {
             "/specs/README.md#purpose",
             "the index");
 
-    assertThat(new SiteRoutes(Optional.of(root)).target(link)).contains(new CanonicalId(target));
+    assertThat(new SiteRoutes(Optional.of(root), List.of()).target(link))
+        .contains(new CanonicalId(target));
   }
 
   @Test
@@ -62,7 +64,7 @@ class SiteRoutesTest {
             "rules/style.md",
             "style");
 
-    assertThat(new SiteRoutes(Optional.of("site")).target(link))
+    assertThat(new SiteRoutes(Optional.of("site"), List.of()).target(link))
         .contains(new CanonicalId("docs/rules/style.md"));
   }
 
@@ -85,7 +87,7 @@ class SiteRoutesTest {
             "usage");
 
     assertThat(
-            new SiteRoutes(Optional.empty())
+            new SiteRoutes(Optional.empty(), List.of())
                 .reached(
                     link,
                     Set.of(

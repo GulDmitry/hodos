@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T00:21:00Z'
+updated_date: '2026-12-24T06:02:00Z'
 labels:
   - nav
 dependencies:
@@ -197,4 +197,6 @@ Risks: the model budget: about 60 cases, 7 arms, 3 seeds and 3 models is near 3,
 Risks: the native image may not hold Jena, swagger-parser or protobuf without hand-written reachability metadata; if it does not, the binary ships without those layers and decision 0007 is reopened. The swagger-parser model may give no source location. A private corpus must not reach a tracked file: `local/` is ignored before its first file exists, and the leak gate and grep run before each commit.
 
 Decided (chosen unasked, orchestrator): a generated case is accepted by the gate's model-free case rule tests (test stand step 4) and a sample of 10 % of cases, at least 5, is labelled by a fresh Fable agent that did not generate them, its agreement recorded in docs/measurements.md. BLOCKED for the owner: any release step that publishes (a GitHub release, its assets, a pushed tag) is never taken unasked; the stream builds and verifies everything up to it and stops.
+
+Decided (chosen unasked, orchestrator): a Markdown hard line break (two trailing spaces or a backslash) ends a line and so a sentence, as an HTML br does; built by the first HODOS-83 stream that touches check/.
 <!-- SECTION:NOTES:END -->

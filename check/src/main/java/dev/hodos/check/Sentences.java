@@ -13,9 +13,21 @@ import java.util.regex.Pattern;
 
 final class Sentences {
 
-  private static final Pattern SENTENCE =
-      Pattern.compile(
-          "(?s)\\S.*?(?:[.!?](?=\\s|$)|(?=\\s+·\\s)|(?=\\n[\\p{L}\\p{N}][\\w-]*:\\s)|$)");
+  private static final String JOINER = "\u2060";
+  private static final String KEY = "\\p{L}[\\w-]*" + JOINER + "?:\\s";
+  private static final String ABBREVIATION = "(?<!\\b(?i:e\\.g|i\\.e|etc|cf|vs))";
+  private static final String BODY =
+      "(?s)[^\\s"
+          + Text.LINE_END
+          + "].*?(?:"
+          + ABBREVIATION
+          + "[.!?][)\\]\"'’”]*(?=\\s|$)|(?=\\s+·\\s)|(?="
+          + Text.LINE_END
+          + ")";
+  private static final Pattern SENTENCE = Pattern.compile(BODY + "|$)");
+  // A paragraph opening with a key is a list of fields: each line opening with a key starts one.
+  private static final Pattern FIELD = Pattern.compile(BODY + "|(?=\\n" + KEY + ")|$)");
+  private static final Pattern FIELDS = Pattern.compile("\\s*" + KEY);
   private static final Pattern SPACE = Pattern.compile("\\s+");
   private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}]");
 
@@ -29,16 +41,18 @@ final class Sentences {
       text.append(
           switch (inline) {
             case Text written -> written.text();
-            case Code code -> SPACE.matcher(code.text()).replaceAll("\u00a0");
+            case Code code -> SPACE.matcher(code.text()).replaceAll("\u00a0") + JOINER;
             case Link _ -> "";
             case null -> "";
           });
     }
     List<Sentence> sentences = new ArrayList<>();
-    Matcher matcher = SENTENCE.matcher(text);
+    Matcher matcher = (FIELDS.matcher(text).lookingAt() ? FIELD : SENTENCE).matcher(text);
     while (matcher.find()) {
       sentences.add(
-          new Sentence(matcher.group().strip(), lines.floorEntry(matcher.start()).getValue()));
+          new Sentence(
+              matcher.group().replace(JOINER, "").strip(),
+              lines.floorEntry(matcher.start()).getValue()));
     }
     return sentences;
   }

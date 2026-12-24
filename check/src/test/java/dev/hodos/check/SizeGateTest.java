@@ -7,12 +7,9 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
-import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.FencedBlock;
 import dev.hodos.core.tree.FrontMatter;
-import dev.hodos.core.tree.Passage;
-import dev.hodos.core.tree.Text;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -192,28 +189,48 @@ class SizeGateTest {
     assertThat(gate.run(tree).findings()).hasSize(findings);
   }
 
-  @Test
-  void sentencePastWordBudgetNamesItsLineOpeningAndCount() {
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "Start › Guides › Using › Change course teaches the flow",
+        "Slice 1.4 → 3.1 → 3.2 → 3.3 → 4.1 → done",
+        "Reads: any readable format · Writes: any writable format · Memory: one record",
+        "Kind: unit tests and the plumbing\nHolds: the one list of two readers\nwritten: an old",
+        "One two three four five\u2028six seven eight nine ten",
+        "One two three four (five six.) Seven eight nine ten eleven.",
+        "One two three four \"five six.\" Seven eight nine ten eleven.",
+        "`Kind`: unit tests and the plumbing\nHolds: the one list of two readers"
+      })
+  void keyLinesSeparatorsFieldsBreaksAndBracketedStopsGiveNoSentenceOverBudget(String text) {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder().document("a.md", "intro", "usage").build(),
+            new TestGraphBuilder().document("a.md").build(),
             Set.of(),
             Set.of(NodeKind.DOCUMENT),
-            Map.of(
-                "a.md",
-                new DocumentTree(
-                    "a.md",
-                    Optional.empty(),
-                    List.of(
-                        new Passage(
-                            List.of(
-                                new Text(
-                                    "Exactly eight words stand in this sentence here."
-                                        + " Then a sentence that runs on past ",
-                                    new Span("a.md", 4, 4)),
-                                new Code("the budget", new Span("a.md", 5, 5)),
-                                new Text(" of eight words.", new Span("a.md", 5, 5))),
-                            new Span("a.md", 4, 5))))),
+            Map.of("a.md", new TestDocumentBuilder("a.md").passage(4, text).build()),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "Eight words stand here. Then a sentence runs on past `the budget` of eight words."
+            + " | Then a sentence runs on past … | 10",
+        "Call `x.` then the reader runs on past it. | Call x. then the reader runs … | 9",
+        "'The reader runs on and on past\nnote: the budget.' | The reader runs on and on … | 10",
+        "E.g. tools i.e. one, etc. and cf. two vs. three run on."
+            + " | E.g. tools i.e. one, etc. and … | 12"
+      })
+  void sentencePastWordBudgetNamesItsLineOpeningAndCount(String text, String opening, int words) {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("a.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT),
+            Map.of("a.md", new TestDocumentBuilder("a.md").passage(3, text).build()),
             Map.of());
 
     assertThat(gate.run(tree).findings())
@@ -221,36 +238,8 @@ class SizeGateTest {
             new Finding(
                 "size",
                 "a.md",
-                4,
-                "sentence `Then a sentence that runs on …` holds 11 words, over its budget of 8"));
-  }
-
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "Start › Guides › Using › Change course teaches the flow",
-        "Slice 1.4 → 3.1 → 3.2 → 3.3 → 4.1 → done",
-        "Reads: any readable format · Writes: any writable format · Memory: one record",
-        "Kind: unit tests and the plumbing\nHolds: the one list of two readers\nwritten: an old"
-      })
-  void keyLinesSeparatorsAndMiddleDotFieldsGiveNoSentenceOverBudget(String text) {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder().document("a.md").build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT),
-            Map.of(
-                "a.md",
-                new DocumentTree(
-                    "a.md",
-                    Optional.empty(),
-                    List.of(
-                        new Passage(
-                            List.of(new Text(text, new Span("a.md", 4, 4))),
-                            new Span("a.md", 4, 4))))),
-            Map.of());
-
-    assertThat(gate.run(tree).findings()).isEmpty();
+                3,
+                "sentence `" + opening + "` holds " + words + " words, over its budget of 8"));
   }
 
   @Test

@@ -155,6 +155,28 @@ class DocumentTreeBuilderTest {
   }
 
   @Test
+  void anHtmlBreakEndsItsLineAndOtherInlineHtmlGivesNoText() {
+    DocumentTree tree =
+        builder.read(
+            "rules.md",
+            """
+            A refund<BR/> names <b>its</b> order<br>
+            """);
+
+    assertThat(tree.blocks())
+        .containsExactly(
+            new Passage(
+                List.of(
+                    new Text("A refund", new Span("rules.md", 1, 1)),
+                    new Text(Text.LINE_END, new Span("rules.md", 1, 1)),
+                    new Text(" names ", new Span("rules.md", 1, 1)),
+                    new Text("its", new Span("rules.md", 1, 1)),
+                    new Text(" order", new Span("rules.md", 1, 1)),
+                    new Text(Text.LINE_END, new Span("rules.md", 1, 1))),
+                new Span("rules.md", 1, 1)));
+  }
+
+  @Test
   void aCellKeepsItsInlineCodeAndItsLinkWithTheirSpans() {
     DocumentTree tree =
         builder.read(

@@ -49,7 +49,8 @@ class ConfigurationReaderTest {
                         "**/SUPPORT.md",
                         "**/specs/*/spec.md",
                         "**/changes/*/*.md"),
-                    Optional.empty()),
+                    Optional.empty(),
+                    List.of()),
                 List.of(
                     new Exemption(
                         "**/changes/archive/**",
@@ -96,6 +97,7 @@ class ConfigurationReaderTest {
         leak-terms: terms.local.txt
         index: openspec/specs/README.md
         site-root: docs/site
+        site-urls: ['https://example.com/acme/blob/main/']
         caps:
           {summary-chars: 120, flat-index-tokens: 4000, route-tokens: 1000, search-tokens: 900,
            open-tokens: 800, neighbours-tokens: 700, route-capabilities: 3}
@@ -111,7 +113,10 @@ class ConfigurationReaderTest {
         .isEqualTo(
             new Configuration(
                 "acme",
-                new Reach(List.of("AGENTS.md", "README.md"), Optional.of("docs/site")),
+                new Reach(
+                    List.of("AGENTS.md", "README.md"),
+                    Optional.of("docs/site"),
+                    List.of("https://example.com/acme/blob/main/")),
                 List.of(
                     new Exemption(
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
@@ -196,7 +201,8 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, exempt, index,"
-                + " leak-terms, node-chars, page-lines, profile, roots, sentence-words, site-root");
+                + " leak-terms, node-chars, page-lines, profile, roots, sentence-words, site-root,"
+                + " site-urls");
   }
 
   @ParameterizedTest

@@ -92,6 +92,19 @@ pmd {
     consoleOutput = true
 }
 
+// PMD prints a file it cannot parse and passes, so that file goes unchecked; the gate fails on it.
+tasks.withType(Pmd).configureEach {
+    reports { xml.required = true }
+    def xml = reports.xml.outputLocation
+    doLast {
+        def unread = new groovy.xml.XmlSlurper().parse(xml.get().asFile).error
+        if (unread.size() > 0) {
+            throw new GradleException('PMD could not parse, so it checked nothing in:\n' +
+                unread.collect { "${it.@filename}: ${it.@msg.text().replaceFirst(/(?s)\s+Was expecting.*/, '')}" }.join('\n'))
+        }
+    }
+}
+
 jacoco { toolVersion = versionOf('jacoco') }
 tasks.named('jacocoTestReport') { reports { xml.required = true } }
 tasks.named('jacocoTestCoverageVerification') {

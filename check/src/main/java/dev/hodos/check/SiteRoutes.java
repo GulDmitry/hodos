@@ -2,6 +2,9 @@ package dev.hodos.check;
 
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
+import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.Link;
+import dev.hodos.core.tree.Prose;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -12,11 +15,23 @@ public final class SiteRoutes {
   private static final String ROUTE = "/";
 
   private final Optional<String> prefix;
+  private final List<String> urls;
 
-  public SiteRoutes(Optional<String> root) {
+  public SiteRoutes(Optional<String> root, List<String> urls) {
     prefix =
         root.map(folder -> folder.replaceFirst("^\\.(?:/|$)", "").replaceFirst("/*$", ""))
             .map(folder -> folder.isEmpty() ? "" : folder + ROUTE);
+    this.urls = urls.stream().map(url -> url.endsWith(ROUTE) ? url : url + ROUTE).toList();
+  }
+
+  Stream<String> owned(DocumentTree page) {
+    return Prose.links(page)
+        .map(Link::destination)
+        .flatMap(destination ->
+            urls.stream()
+                .filter(destination::startsWith)
+                .map(url -> destination.substring(url.length()).replaceFirst("[?#].*$", ""))
+                .limit(1));
   }
 
   Optional<CanonicalId> target(Edge link) {

@@ -10,6 +10,51 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 every gate judged against its spec, usefulness beside it
+
+- The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs), every gate, the corpora at
+  the commits of [`sources.md`](sources.md#corpora), no `hodos.yml`; hodos under its own `hodos.yml`: 0 findings.
+- Built from this section's commit before its last `size` repairs, which the rerun below measures.
+- Repaired before the run: a full stop in a code span, a wrapped line opening `word:` and an HTML `<br>`. A link to a
+  folder with no `README.md` and a page linked by the site's own URL (key `site-urls`) now reach their pages.
+
+| corpus | findings | size | other gates |
+|--------|----------|------|-------------|
+| jagt | 104 | 99 | links 5 |
+| OpenSpec | 331 | 299 | references 16, lines 12, reachable 3, duplicates 1 |
+| nita-webapp | 35 | 29 | reachable 3, structure 2, shape 1 |
+| undatum | 37 | 34 | lines 2, links 1 |
+
+- Judged: 30 `size` findings drawn at random (seed 30), every finding of each other gate; 76 in all. Two fresh Fable
+  agents labelled them apart, given the findings, the trees and the gate specs. Right means true and reported by the
+  gate's spec under the default configuration; useful means the maintainers would change the text.
+
+| gate | judged | right, both | precision | agreement | useful, labeller A / B |
+|------|--------|-------------|-----------|-----------|------------------------|
+| references | 16 | 16 | 1.00 | 16 of 16 | 16 / 16 |
+| lines | 14 | 14 | 1.00 | 14 of 14 | 0 / 0 |
+| links | 6 | 6 | 1.00 | 6 of 6 | 6 / 6 |
+| reachable | 6 | 6 | 1.00 | 6 of 6 | 5 / 5 |
+| structure | 2 | 2 | 1.00 | 2 of 2 | 2 / 2 |
+| shape | 1 | 1 | 1.00 | 1 of 1 | 1 / 1 |
+| duplicates | 1 | 1 | 1.00 | 1 of 1 | 1 / 0 |
+| size | 30 | 29 | 0.97 | 30 of 30 | 9 / 12 |
+
+- Every gate is at 0.9 or over against its spec. The wrong `size` finding was a misread: a full stop before a closing
+  bracket kept the sentence open. Its repair, in this section's commit, came after the run; the build before it gives
+  the table.
+- `size`'s usefulness is 0.30 to 0.40: jagt 8 of 8, OpenSpec 1 to 3 of 19. The rest are working notes, generated skills
+  and sentences of 41 to 43 words, true by the spec; their remedy is a tree's `exempt` and budgets, which `advise`
+  (HODOS-83) is to suggest. `lines` is 0 useful: test inputs quoting line numbers, which a tree exempts.
+- `reachable` on OpenSpec: with `site-urls` naming its GitHub blob URL, `install.md` is no longer reported.
+- `size` rerun after its last repairs (a full stop before a closing bracket, `e.g.`, `i.e.`, `etc.`, `cf.` and `vs.`, a
+  paragraph opening with a date): jagt 99, OpenSpec 296, nita-webapp 29, undatum 34. On OpenSpec 13 findings went and
+  10 came, each the same text cut at its true sentence ends; the new ones are unlabelled.
+- A finding at a line nine lines before its sentence was not reproduced: every sentence finding on the four corpora,
+  hodos and jagt's root names the line its first word stands on, checked by script. The one start found wrong was a
+  wrapped `agents:` line read as a key under an opening date, now repaired.
+- Led to: HODOS-82 closes; usefulness drives HODOS-83's `advise`.
+
 ## 2026-12-24 structure and reachable after their repairs, labelled twice
 
 - The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs), `structure` and `reachable`

@@ -21,7 +21,7 @@ public final class Plain {
 
   private static String text(Inline inline) {
     return switch (inline) {
-      case Text text -> text.text();
+      case Text text -> text.text().replace(Text.LINE_END, " ");
       case Code code -> code.text();
       case Link link -> text(link.inlines());
       case null -> "";

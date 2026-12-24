@@ -130,6 +130,7 @@ A tool's text is the command's for the same arguments; `continue` takes a contin
 profile: openspec          # the format the tree is written in; the default
 roots: [README.md]         # path globs reachability starts from; the profile's default
 site-root: .               # the folder a link starting `/` resolves from; such links are skipped without it
+site-urls: ['https://example.com/acme/blob/main/']   # the site's own base URLs; none by default
 exempt:                    # paths a gate leaves out, each with its reason; the profile's default
   - path: backlog/**
     gates: [reachable]     # every gate when left out

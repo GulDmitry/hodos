@@ -102,12 +102,18 @@ public final class ReachableGate implements Gate {
       to.ifPresent(each ->
           next.merge(
               owner(edge.from(), nodes),
-              Set.of(target(owner(each, nodes), documents)),
+              targets(owner(each, nodes), documents),
               ReachableGate::union));
     }
     documents.forEach(document ->
         tree.document(document)
-            .map(page -> mentions.named(page, documents))
+            .map(page ->
+                union(
+                    mentions.named(page, documents),
+                    routes
+                        .owned(page)
+                        .flatMap(path -> targets(path, documents).stream())
+                        .collect(Collectors.toSet())))
             .ifPresent(named -> next.merge(document, named, ReachableGate::union)));
     Set<String> reached = new HashSet<>();
     Deque<String> toWalk = new ArrayDeque<>();
@@ -128,9 +134,18 @@ public final class ReachableGate implements Gate {
     return node == null ? id.scope() : node.span().file();
   }
 
-  private static String target(String path, Set<String> documents) {
+  private static Set<String> targets(String path, Set<String> documents) {
     String index = path.replaceFirst("/?$", "/README.md").replaceFirst("^/", "");
-    return documents.contains(path) || !documents.contains(index) ? path : index;
+    if (documents.contains(path)) {
+      return Set.of(path);
+    }
+    if (documents.contains(index)) {
+      return Set.of(index);
+    }
+    String folder = path.replaceFirst("/+$", "") + "/";
+    return documents.stream()
+        .filter(document -> document.startsWith(folder))
+        .collect(Collectors.toSet());
   }
 
   private static Set<String> union(Set<String> one, Set<String> other) {

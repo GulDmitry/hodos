@@ -42,7 +42,7 @@ final class Unmatched {
               rule -> atLevel(rule, heading.level()) ? rule.heading() : Optional.empty(),
               Plain.text(heading.inlines()),
               heading.span());
-      case Table table when built.stream().noneMatch(each -> each.claims(table, blocks)) ->
+      case Table table when !claimed(table, built, blocks) ->
           reported(
               role,
               IgnoreRule::table,
@@ -59,6 +59,10 @@ final class Unmatched {
   private static boolean claimed(Heading heading, List<Built> built) {
     return built.stream()
         .anyMatch(each -> each.node().span().firstLine() == heading.span().firstLine());
+  }
+
+  private static boolean claimed(Table table, List<Built> built, List<Block> blocks) {
+    return built.stream().anyMatch(each -> each.claims(table, blocks));
   }
 
   private static boolean atLevel(IgnoreRule rule, int level) {

@@ -8,19 +8,26 @@ public final class Prose {
   private Prose() {}
 
   public static Stream<List<Inline>> of(DocumentTree tree) {
-    return tree.blocks().stream().flatMap(Prose::of);
+    return written(tree).map(Prose::flat);
   }
 
-  private static Stream<List<Inline>> of(Block block) {
+  public static Stream<Link> links(DocumentTree tree) {
+    return written(tree).flatMap(List::stream).filter(Link.class::isInstance).map(Link.class::cast);
+  }
+
+  private static Stream<List<Inline>> written(DocumentTree tree) {
+    return tree.blocks().stream().flatMap(Prose::written);
+  }
+
+  private static Stream<List<Inline>> written(Block block) {
     return switch (block) {
-      case Passage passage -> Stream.of(flat(passage.inlines()));
-      case Heading heading -> Stream.of(flat(heading.inlines()));
-      case ListItem item -> item.blocks().stream().flatMap(Prose::of);
+      case Passage passage -> Stream.of(passage.inlines());
+      case Heading heading -> Stream.of(heading.inlines());
+      case ListItem item -> item.blocks().stream().flatMap(Prose::written);
       case Table table ->
           Stream.concat(Stream.of(table.head()), table.rows().stream())
               .flatMap(row -> row.cells().stream())
-              .map(Cell::inlines)
-              .map(Prose::flat);
+              .map(Cell::inlines);
       case FencedBlock _, FrontMatter _ -> Stream.empty();
       case null -> Stream.empty();
     };
