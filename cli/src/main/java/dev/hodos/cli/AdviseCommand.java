@@ -24,12 +24,13 @@ final class AdviseCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
+    ReportFormat chosen = options.format().withoutFindings(spec.commandLine());
     List<Recommendation> recommendations = GateRun.of(spec, options.root(), Set.of()).advice();
     spec.commandLine()
         .getOut()
         .printf(
             "%s",
-            options.format() == ReportFormat.JSON
+            chosen == ReportFormat.JSON
                 ? new AdviceJson().write(recommendations)
                 : Advice.text(recommendations));
     return 0;

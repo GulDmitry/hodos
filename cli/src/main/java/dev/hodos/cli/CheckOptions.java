@@ -20,7 +20,8 @@ final class CheckOptions {
       defaultValue = "human",
       paramLabel = "<format>",
       description =
-          "human: one finding per line; json: one JSON document. Default: ${DEFAULT-VALUE}.")
+          "human: one finding per line; json: one JSON document; sarif: one SARIF 2.1.0 log, for"
+              + " a command reporting findings. Default: ${DEFAULT-VALUE}.")
   private ReportFormat format = ReportFormat.HUMAN;
 
   Path root() {

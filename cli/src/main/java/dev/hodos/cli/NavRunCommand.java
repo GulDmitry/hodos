@@ -66,6 +66,7 @@ final class NavRunCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
+    ReportFormat chosen = format.withoutFindings(spec.commandLine());
     Indexing.Indexed indexed = new Indexing(spec).index(root, false);
     if (!Files.isDirectory(directory)) {
       throw new ParameterException(spec.commandLine(), "No directory of cases: " + directory);
@@ -98,7 +99,7 @@ final class NavRunCommand implements Callable<Integer> {
           .getOut()
           .printf(
               "%s",
-              format == ReportFormat.JSON
+              chosen == ReportFormat.JSON
                   ? new NavReportJson().write(report.rows(), report.totals())
                   : report.text());
     } catch (CaseException | ConfigurationException e) {

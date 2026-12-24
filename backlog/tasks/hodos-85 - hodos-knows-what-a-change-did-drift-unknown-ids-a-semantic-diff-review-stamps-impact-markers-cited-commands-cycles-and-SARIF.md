@@ -334,5 +334,21 @@ Risks:
   no other adapter package cycle.
 - `TestTimingTest` and `ConcurrentTestsTest`: every git test builds its repository under its own `@TempDir`.
 
+Decided in stream 2 (SARIF), unasked:
+- SARIF is an ADDED `check` requirement, not a MODIFIED one: "Findings are reported for a human and as JSON" stands
+  near openspec's 500-character limit.
+- `advise`, `review` and `nav run` refuse `--format sarif` with exit 2 before any run, as printing human text instead
+  would be silent; `check meaning` prints its findings through `CheckRun`, SARIF included.
+- One command test, `CheckRunTest.formatSarifPrintsOneLogHoldingTheBrokenLinkAsResult` over `check links`: `check`
+  and a gate print through the same `CheckRun`, so a second would pin one case twice; `CheckCommandTest` and
+  `GateCommandTest` are at PMD's method count. The schema test lives in `adapter` alone, as `cli` tests have no schema library on their class
+  path; `aRunWithNoFinding...` asserts the rules, not the schema, which the one-finding test settles.
+- The flat index stood 8 characters under its cap: five first sentences of `check` requirements are split at their
+  code anchor, so their summaries end there.
+- The OASIS errata 01 schema is draft-04 and `result` requires only `message` (settles the unverified note above).
+- A location is `%SRCROOT%`-relative with no `originalUriBaseIds`, so no absolute path; its path is percent-encoded; a
+  line below 1 is written as 1, the schema's minimum; the fingerprint key is `findingHash/v1`.
+- `theSameFindingsTwiceGiveTheSameBytes` passed against the stub: it guards against a time or random field only.
+
 OPEN QUESTIONS: the next decision number and its acceptance are the owner's; which model runs the `Vague` ablation and under what spend; whether `--stamp` should take ids to restamp one link at a time.
 <!-- SECTION:NOTES:END -->

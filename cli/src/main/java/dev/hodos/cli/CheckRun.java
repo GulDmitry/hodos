@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.json.BaselineFile;
 import dev.hodos.adapter.json.FindingsJson;
+import dev.hodos.adapter.sarif.FindingsSarif;
 import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Set;
@@ -29,12 +30,23 @@ final class CheckRun {
       return 0;
     }
     List<Finding> reported = run.reported(spec);
-    if (options.format() == ReportFormat.JSON) {
-      spec.commandLine().getOut().printf("%s", new FindingsJson().write(reported));
-    } else {
-      reported.forEach(finding -> spec.commandLine().getOut().println(finding.printed()));
-    }
+    print(reported);
     return exit(reported);
+  }
+
+  void print(List<Finding> reported) {
+    switch (options.format()) {
+      case JSON -> spec.commandLine().getOut().printf("%s", new FindingsJson().write(reported));
+      case SARIF ->
+          spec.commandLine()
+              .getOut()
+              .printf(
+                  "%s",
+                  new FindingsSarif(new ManifestVersion().getVersion()[0], Gates.descriptions())
+                      .write(reported));
+      case HUMAN ->
+          reported.forEach(finding -> spec.commandLine().getOut().println(finding.printed()));
+    }
   }
 
   static int exit(List<Finding> reported) {

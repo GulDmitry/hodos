@@ -1,7 +1,6 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.http.JdkHttp;
-import dev.hodos.adapter.json.FindingsJson;
 import dev.hodos.adapter.json.PrecisionFile;
 import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.check.Exemptions;
@@ -73,11 +72,7 @@ final class CheckMeaningCommand implements Callable<Integer> {
       GateResult result = check.run(run.tree(), run.kept());
       result.notices().forEach(spec.commandLine().getErr()::println);
       List<Finding> reported = new Exemptions(run.configuration().exempt()).keep(result.findings());
-      if (options.format() == ReportFormat.JSON) {
-        spec.commandLine().getOut().printf("%s", new FindingsJson().write(reported));
-      } else {
-        reported.forEach(finding -> spec.commandLine().getOut().println(finding.printed()));
-      }
+      new CheckRun(spec, options).print(reported);
       return CheckRun.exit(reported);
     } catch (ConfigurationException | ModelException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);

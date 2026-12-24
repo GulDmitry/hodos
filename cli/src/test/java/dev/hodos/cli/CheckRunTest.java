@@ -21,6 +21,25 @@ class CheckRunTest {
   @TempDir private Path root;
 
   @Test
+  void formatSarifPrintsOneLogHoldingTheBrokenLinkAsResult() throws IOException {
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", "--format", "sarif", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString())
+        .startsWith("{\n  \"$schema\" : \"https://docs.oasis-open.org/sarif/")
+        .contains(
+            "\"ruleId\" : \"links\"",
+            "\"text\" : \"link `missing.md` reaches no file\"",
+            "\"uri\" : \"README.md\"",
+            "\"startLine\" : 1",
+            "\"id\" : \"navigability\"");
+  }
+
+  @Test
   void fixedAdvisoryFindingAfterFreezeLeavesNoStaleEntryAndExitIsZero() throws IOException {
     Files.writeString(root.resolve("README.md"), "[details](a.md)\n[details](b.md)\n");
     Files.writeString(root.resolve("a.md"), "# A\n");

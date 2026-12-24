@@ -75,6 +75,19 @@ class AdviseCommandTest {
   }
 
   @Test
+  void formatSarifOfCommandReportingNoFindingsExitsTwoNamingTheFormat() {
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("advise", root.toString(), "--format", "sarif");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).startsWith("--format sarif reports findings: hodos check,");
+  }
+
+  @Test
   void findingsFrozenInTheBaselineAreStillAdvisedForThePageAndTheRequirement()
       throws IOException, URISyntaxException {
     Path tree = new TestTreeBuilder(root).stand("advise");

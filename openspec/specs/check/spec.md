@@ -14,7 +14,7 @@ A gate SHALL NOT call a model, the network or the clock.
 
 ### Requirement: The tree is every Markdown and YAML file under one directory
 `hodos check` SHALL read every `.md`, `.yml` and `.yaml` file under the directory it is given, the working directory when none is
-given (`DirectoryTree`); a `.md` file is a document, a YAML file only what the profile reads from it.
+given (`DirectoryTree`). A `.md` file is a document, a YAML file only what the profile reads from it.
 A file or directory whose name starts with a dot SHALL NOT be read.
 A document SHALL be named by its path from that directory, with `/` between its parts.
 A run SHALL read each file and build its graph once, its gates reading that one snapshot (`KeptTree`).
@@ -33,7 +33,7 @@ A run SHALL read each file and build its graph once, its gates reading that one 
 
 ### Requirement: The tree leaves out what the repository's gitignore leaves out
 Inside a repository, `hodos check` SHALL NOT read a path a `.gitignore` of that repository matches, nor anything under a
-matched directory; the rules are read as git reads them, a deeper file overriding a higher one (`GitIgnore`).
+matched directory (`GitIgnore`). The rules are read as git reads them, a deeper file overriding a higher one.
 Only the `.gitignore` files from the repository's root down SHALL decide.
 The directory given SHALL be read whatever rule matches it or a directory above it; only such a rule is set aside.
 A directory in no repository SHALL be read whole.
@@ -364,7 +364,7 @@ A `governs` key naming no capability of the graph SHALL exit 2 naming the key an
 
 ### Requirement: A link starting with a slash is a site route
 A site route SHALL be resolved from the folder the key `site-root` names, and SHALL NOT be followed by `links` while that key
-is absent (`SiteRoutes`): a site generator, not the repository, decides where it leads. With no site root, `reachable` SHALL
+is absent (`SiteRoutes`). A site generator, not the repository, decides where it leads. With no site root, `reachable` SHALL
 follow a route to the one document whose path ends with it, as `<route>`, `<route>.md`, `<route>/index.md` or
 `<route>/README.md`, and
 SHALL NOT follow one that ends two documents' paths.
@@ -416,8 +416,7 @@ template holds a placeholder no URI allows, and still names another host.
 
 ### Requirement: A node that is its page is measured as the page
 A node that is its page's one typed node, only blank lines after it, SHALL be measured by the page budget alone
-(`SizeGate`):
-else a page of one node is held to a node's budget, far under the page's.
+(`SizeGate`). Else a page of one node is held to a node's budget, far under the page's.
 #### Scenario: A proposal that is one node
 - **WHEN** a change node is its page's one typed node, only a blank line after it, and holds more characters than the
   node budget
@@ -425,7 +424,7 @@ else a page of one node is held to a node's budget, far under the page's.
 
 ### Requirement: The tree leaves out what git attributes mark generated
 Inside a repository, `hodos check` SHALL NOT read a file a `.gitattributes` of that repository marks `linguist-generated`,
-set or with any value but `false` (`GitAttributes`): nobody edits a generated file, so no finding there can be acted on.
+set or with any value but `false` (`GitAttributes`). Nobody edits a generated file, so no finding there can be acted on.
 A nearer file SHALL override a farther one and a later line an earlier one; `-linguist-generated` reads the file.
 #### Scenario: Generated fixtures
 - **WHEN** the repository's `.gitattributes` holds `fixtures/** linguist-generated=true` and `fixtures/SKILL.md` links
@@ -496,3 +495,21 @@ which `links` SHALL NOT check: a host serves both.
 #### Scenario: Common abbreviations
 - **WHEN** a sentence holds `E.g.`, `i.e.`, `etc.`, `cf.` and `vs.` and runs on past the word budget
 - **THEN** the finding names that one sentence from its first word
+
+### Requirement: Findings are reported as SARIF
+`--format sarif` SHALL print one SARIF 2.1.0 log. It SHALL hold a rule per gate and a result per finding with its level,
+message, relative location and a fingerprint of gate, path and message, with no time and no absolute path
+(`FindingsSarif`, `CheckRun`). A command reporting no findings SHALL refuse the format and exit 2 (`ReportFormat`).
+#### Scenario: A broken link as SARIF
+- **WHEN** `hodos check links --format sarif` runs over a tree with one broken link
+- **THEN** standard output is one log valid against the SARIF 2.1.0 schema, the link an `error` result of rule `links`
+  and the exit code is 1
+#### Scenario: An advisory finding as SARIF
+- **WHEN** a reported finding is advisory
+- **THEN** its result's level is `note`
+#### Scenario: A finding moved
+- **WHEN** a finding moves three lines down a page
+- **THEN** its fingerprint is unchanged
+#### Scenario: No findings to report
+- **WHEN** `hodos advise --format sarif` runs
+- **THEN** it exits 2 naming the format
