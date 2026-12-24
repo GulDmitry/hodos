@@ -131,6 +131,8 @@ class ProfileLoaderTest {
                         Optional.empty(),
                         Optional.empty(),
                         Optional.empty(),
+                        Optional.empty(),
+                        List.of(),
                         Optional.empty())),
                 List.of(
                     new ScopeRule(

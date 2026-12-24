@@ -1,0 +1,1 @@
+openspec/specs/pages/spec.md:1: structure `ADDED Requirements` is claimed by no node rule and no ignore rule [structure]

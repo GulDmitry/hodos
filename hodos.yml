@@ -2,9 +2,6 @@ index: openspec/specs/README.md
 roots: [AGENTS.md, README.md]
 site-root: .
 exempt:
-  - path: CLAUDE.md
-    gates: [reachable]
-    reason: a symlink to AGENTS.md, the name one vendor's agent reads
   - path: backlog/**
     gates: [reachable, size, lines]
     reason: a task is a work record read through the board, and its cases name the lines a finding reports

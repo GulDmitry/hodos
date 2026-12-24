@@ -74,6 +74,8 @@ class FileSelectorsTest {
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
+                    Optional.empty(),
+                    List.of(),
                     Optional.empty())),
             List.of(),
             List.of(),
@@ -95,19 +97,7 @@ class FileSelectorsTest {
             List.of(
                 new FileSelector("delta", "*/deltas/*.md", Optional.empty()),
                 new FileSelector("page", "**.md", Optional.empty())),
-            List.of(
-                new IgnoreRule(
-                    Optional.of("**/archive/**"),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty()),
-                new IgnoreRule(
-                    Optional.empty(),
-                    Optional.of("fenced"),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty())),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),

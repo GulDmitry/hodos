@@ -10,6 +10,39 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 structure and reachable after their repairs, labelled twice
+
+- The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs), `structure` and `reachable`
+  only, built from this section's commit on the same corpus commits; hodos under its own `hodos.yml`: 0 findings.
+- Repaired: a column header in another case, prose sections and proposal tables OpenSpec ignores, entry files found by
+  name, a symbolic link read twice, site routes, paths and folders written as code, files a program opens
+  ([evidence](research/reachability.md)).
+
+| corpus | structure before | structure after | reachable before | reachable after |
+|--------|------------------|-----------------|------------------|-----------------|
+| jagt | 5 | 0 | 8 | 0 |
+| OpenSpec | 5 | 0 | 250 | 3 |
+| nita-webapp | 2 | 2 | 6 | 3 |
+| undatum | 1 | 0 | 123 | 0 |
+
+- Labelled: every finding of both gates on the build before the last repair (a folder written as code), 28, fewer than
+  30 per gate. Two fresh Fable agents labelled them apart, each given the findings, the trees and the gate specs.
+  They agreed on 12 of 28 (Cohen's kappa 0.14). 16 were unlinked pages of a notes folder: right for one as worth
+  exempting, configuration for the other. The last repair removed those 16 and 4 both called wrong; on the 8 left they
+  agree on every label.
+
+| gate | corpus | findings | right, both labellers | precision |
+|------|--------|----------|-----------------------|-----------|
+| structure | nita-webapp | 2 | 2 | 1.00 |
+| reachable | OpenSpec | 3 | 2 | 0.67 |
+| reachable | nita-webapp | 3 | 3 | 1.00 |
+
+- jagt and undatum give no finding of either gate; OpenSpec none of `structure`.
+- Under 0.9: `reachable` on OpenSpec, 3 findings: the wrong one is a page linked only by the repository's own absolute
+  URL, which hodos cannot tell from another site's without knowing that URL.
+- Led to: whether a link to a folder without `README.md` reaches what it holds, as a folder written as code now does,
+  open in HODOS-82's notes; a Docusaurus sidebar reader stays unmeasured.
+
 ## 2026-12-24 links, size and duplicates judged by two labellers
 
 - The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs) for `links`, `size` and

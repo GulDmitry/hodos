@@ -2,7 +2,10 @@ package dev.hodos.check;
 
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
 
 public final class SiteRoutes {
 
@@ -21,5 +24,22 @@ public final class SiteRoutes {
       return Optional.of(link.to());
     }
     return prefix.map(folder -> new CanonicalId(folder + link.to().value()));
+  }
+
+  Optional<CanonicalId> reached(Edge link, Set<String> documents) {
+    if (prefix.isPresent() || !link.reference().startsWith(ROUTE)) {
+      return target(link);
+    }
+    String route = link.to().value().replaceFirst("#.*$", "").replaceFirst("/+$", "");
+    List<String> ends =
+        Stream.of(route + ".md", route + "/index.md", route + "/README.md", route)
+            .map(end -> end.replaceFirst("^/", ""))
+            .toList();
+    List<String> found =
+        documents.stream()
+            .filter(document ->
+                ends.stream().anyMatch(end -> document.equals(end) || document.endsWith("/" + end)))
+            .toList();
+    return found.size() == 1 ? Optional.of(new CanonicalId(found.getFirst())) : Optional.empty();
   }
 }

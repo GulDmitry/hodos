@@ -36,7 +36,9 @@ final class ProfileBinding {
                     text(ignore.path("block")),
                     text(ignore.path("heading")),
                     text(ignore.path("table")),
-                    text(ignore.path("in"))))
+                    text(ignore.path("in")),
+                    ignore.path("levels").valueStream().map(JsonNode::asInt).toList(),
+                    text(ignore.path("except"))))
             .toList(),
         ScopeRules.scopes(tree.path("scopes")),
         ScopeRules.namespaces(tree.path("namespaces")),

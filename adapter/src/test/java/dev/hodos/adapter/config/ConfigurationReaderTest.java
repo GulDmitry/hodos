@@ -37,7 +37,18 @@ class ConfigurationReaderTest {
             new Configuration(
                 "openspec",
                 new Reach(
-                    List.of("README.md", "**/specs/*/spec.md", "**/changes/*/*.md"),
+                    List.of(
+                        "**/README.md",
+                        "**/index.md",
+                        "**/CHANGELOG.md",
+                        "**/AGENTS.md",
+                        "**/SKILL.md",
+                        "**/SECURITY.md",
+                        "**/CONTRIBUTING.md",
+                        "**/CODE_OF_CONDUCT.md",
+                        "**/SUPPORT.md",
+                        "**/specs/*/spec.md",
+                        "**/changes/*/*.md"),
                     Optional.empty()),
                 List.of(
                     new Exemption(
@@ -48,7 +59,19 @@ class ConfigurationReaderTest {
                         "**/CHANGELOG.md",
                         List.of("size"),
                         "a changelog grows by a section per release, its entries often written by a"
-                            + " tool from change files")),
+                            + " tool from change files"),
+                    new Exemption(
+                        "**/fixtures/**",
+                        List.of("reachable"),
+                        "a fixture is the input its test opens"),
+                    new Exemption(
+                        "**/src/*/resources/**",
+                        List.of("reachable"),
+                        "a resource is a file its program opens"),
+                    new Exemption(
+                        "**/schemas/*/templates/**",
+                        List.of("reachable"),
+                        "a template is copied into a change, not read in place")),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 Optional.empty(),
@@ -144,7 +167,7 @@ class ConfigurationReaderTest {
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',
-      value = {"roots: [AGENTS.md] | AGENTS.md | 2", "profile: acme | README.md | 0"})
+      value = {"roots: [AGENTS.md] | AGENTS.md | 5", "profile: acme | README.md | 0"})
   void rootsWrittenReplaceTheProfileDefaultAndProfileWithoutDefaultsRootsTheReadme(
       String text, String roots, int exemptions) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), text + "\n");

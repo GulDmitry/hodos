@@ -26,7 +26,7 @@ final class IgnoreLint {
 
   private static List<String> problems(JsonNode ignore, String at, Set<String> files) {
     List<String> problems = new ArrayList<>();
-    for (String key : List.of("heading", "table")) {
+    for (String key : List.of("heading", "table", "except")) {
       if (ignore.path(key).isString()) {
         problems.addAll(
             PatternPlace.ID.problems(ignore.path(key).stringValue(), at + "/" + key, List.of()));

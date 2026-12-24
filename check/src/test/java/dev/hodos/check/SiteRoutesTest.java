@@ -7,6 +7,8 @@ import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Span;
 import java.util.Optional;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -62,5 +64,36 @@ class SiteRoutesTest {
 
     assertThat(new SiteRoutes(Optional.of("site")).target(link))
         .contains(new CanonicalId("docs/rules/style.md"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "/commands/sql, commands/sql, docs/docs/commands/sql.md",
+    "/formats/, formats/, docs/docs/formats/index.md",
+    "/guide#usage, guide#usage, site/guide/README.md",
+    "/notes, notes, "
+  })
+  void siteRouteWithNoSiteRootReachesTheOneDocumentWhosePathEndsWithIt(
+      String route, String to, @Nullable String document) {
+    Edge link =
+        new Edge(
+            new CanonicalId("AGENTS.md"),
+            EdgeKind.LINKS,
+            new CanonicalId(to),
+            new Span("AGENTS.md", 3, 3),
+            route,
+            "usage");
+
+    assertThat(
+            new SiteRoutes(Optional.empty())
+                .reached(
+                    link,
+                    Set.of(
+                        "docs/docs/commands/sql.md",
+                        "docs/docs/formats/index.md",
+                        "site/guide/README.md",
+                        "docs/notes.md",
+                        "blog/notes.md")))
+        .isEqualTo(Optional.ofNullable(document).map(CanonicalId::new));
   }
 }

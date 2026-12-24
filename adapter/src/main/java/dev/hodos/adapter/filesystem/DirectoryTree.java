@@ -103,6 +103,7 @@ public final class DirectoryTree implements SpecTree {
             public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
               if (read.stream().anyMatch(file.toString()::endsWith)
                   && Files.isRegularFile(file)
+                  && !linkedInside(file)
                   && isRead(file, false)) {
                 pages.add(file);
               }
@@ -113,6 +114,14 @@ public final class DirectoryTree implements SpecTree {
       throw new UncheckedIOException("Cannot read the tree under " + root, e);
     }
     return pages;
+  }
+
+  private boolean linkedInside(Path file) {
+    try {
+      return Files.isSymbolicLink(file) && file.toRealPath().startsWith(root.toRealPath());
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot resolve the link " + file, e);
+    }
   }
 
   private boolean isRead(Path path, boolean directory) {

@@ -32,6 +32,8 @@ class ProfileTest {
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
+                    Optional.empty(),
+                    List.of(),
                     Optional.empty())));
     List<NodeRule> nodes =
         new ArrayList<>(

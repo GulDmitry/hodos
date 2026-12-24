@@ -13,7 +13,10 @@ final class Columns {
         .map(column ->
             switch (column) {
               case Column.Header header ->
-                  Optional.of(headers.indexOf(header.text())).filter(at -> at >= 0);
+                  headers.stream()
+                      .filter(header.text()::equalsIgnoreCase)
+                      .findFirst()
+                      .map(headers::indexOf);
               case Column.Position position ->
                   Optional.of(position.number() - 1).filter(at -> at < headers.size());
               case null -> Optional.<Integer>empty();

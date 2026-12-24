@@ -37,7 +37,11 @@ final class Unmatched {
       Block block, String role, List<Built> built, List<Block> blocks) {
     return switch (block) {
       case Heading heading when !claimed(heading, built) ->
-          reported(role, IgnoreRule::heading, Plain.text(heading.inlines()), heading.span());
+          reported(
+              role,
+              rule -> atLevel(rule, heading.level()) ? rule.heading() : Optional.empty(),
+              Plain.text(heading.inlines()),
+              heading.span());
       case Table table when built.stream().noneMatch(each -> each.claims(table, blocks)) ->
           reported(
               role,
@@ -57,11 +61,20 @@ final class Unmatched {
         .anyMatch(each -> each.node().span().firstLine() == heading.span().firstLine());
   }
 
+  private static boolean atLevel(IgnoreRule rule, int level) {
+    return rule.levels().isEmpty() || rule.levels().contains(level);
+  }
+
   private Stream<Diagnostic> reported(
       String role, Function<IgnoreRule, Optional<String>> pattern, String subject, Span span) {
     boolean ignored =
         ignores.stream()
             .filter(ignore -> ignore.in().map(role::equals).orElse(true))
+            .filter(ignore ->
+                ignore
+                    .except()
+                    .filter(except -> Groups.of(Optional.of(except), subject).isPresent())
+                    .isEmpty())
             .map(pattern)
             .flatMap(Optional::stream)
             .anyMatch(written -> Groups.of(Optional.of(written), subject).isPresent());

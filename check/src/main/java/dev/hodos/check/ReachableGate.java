@@ -31,6 +31,7 @@ public final class ReachableGate implements Gate {
 
   private final List<String> roots;
   private final SiteRoutes routes;
+  private final PathMentions mentions = new PathMentions();
 
   public ReachableGate(List<String> roots, SiteRoutes routes) {
     this.roots = List.copyOf(roots);
@@ -52,7 +53,7 @@ public final class ReachableGate implements Gate {
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
             .map(node -> node.span().file())
             .collect(Collectors.toCollection(TreeSet::new));
-    Set<String> reached = reached(graph, nodes, documents);
+    Set<String> reached = reached(tree, graph, nodes, documents);
     List<String> notices = new ArrayList<>();
     roots.stream()
         .filter(root -> documents.stream().noneMatch(new Glob(root)::matches))
@@ -88,12 +89,13 @@ public final class ReachableGate implements Gate {
         notices);
   }
 
-  private Set<String> reached(Graph graph, Map<CanonicalId, Node> nodes, Set<String> documents) {
+  private Set<String> reached(
+      SpecTree tree, Graph graph, Map<CanonicalId, Node> nodes, Set<String> documents) {
     Map<String, Set<String>> next = new TreeMap<>();
     for (Edge edge : graph.edges()) {
       Optional<CanonicalId> to =
           switch (edge.kind()) {
-            case LINKS -> routes.target(edge);
+            case LINKS -> routes.reached(edge, documents);
             case MENTIONS -> Optional.of(edge.to()).filter(_ -> edge.resolved());
             case null, default -> Optional.empty();
           };
@@ -103,6 +105,10 @@ public final class ReachableGate implements Gate {
               Set.of(target(owner(each, nodes), documents)),
               ReachableGate::union));
     }
+    documents.forEach(document ->
+        tree.document(document)
+            .map(page -> mentions.named(page, documents))
+            .ifPresent(named -> next.merge(document, named, ReachableGate::union)));
     Set<String> reached = new HashSet<>();
     Deque<String> toWalk = new ArrayDeque<>();
     roots.stream()

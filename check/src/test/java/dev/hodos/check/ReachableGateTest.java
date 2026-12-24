@@ -24,21 +24,27 @@ class ReachableGateTest {
       new ReachableGate(List.of("AGENTS.md"), new SiteRoutes(Optional.empty()));
 
   @Test
-  void documentLinkedFromNoReachableDocumentOrOnlyBySiteRouteIsNamed() {
+  void documentLinkedFromNoReachableDocumentOrOnlyByRouteEndingTwoPathsIsNamed() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
                 .document("AGENTS.md")
+                .document("blog/notes.md")
                 .document("docs/notes.md")
                 .document("docs/old.md")
                 .node("src/Main.java", NodeKind.CODE_SYMBOL)
                 .link("docs/old.md", 3, "notes.md", "docs/notes.md")
-                .link("AGENTS.md", 4, "/docs/notes.md", "docs/notes.md")
+                .link("AGENTS.md", 4, "/notes", "notes")
                 .build(),
             Set.of());
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
+            new Finding(
+                "reachable",
+                "blog/notes.md",
+                1,
+                "document `blog/notes.md` is linked from no document a root reaches"),
             new Finding(
                 "reachable",
                 "docs/notes.md",
@@ -52,7 +58,7 @@ class ReachableGateTest {
   }
 
   @Test
-  void pageReachedThroughAnotherGivesNothing() {
+  void pageReachedThroughAnotherByLinkOrPathInCodeGivesNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -61,10 +67,14 @@ class ReachableGateTest {
                 .document("docs/rules/style.md", "names")
                 .document("docs/notes.md")
                 .link("AGENTS.md", 5, "docs/README.md", "docs/README.md")
-                .link("AGENTS.md", 6, "docs/notes.md", "docs/notes.md")
                 .link("docs/README.md", 2, "rules/style.md#names", "docs/rules/style.md#names")
                 .build(),
-            Set.of());
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
+            Map.of(
+                "docs/README.md",
+                new TestDocumentBuilder("docs/README.md").passage(3, "Notes: `notes.md`.").build()),
+            Map.of());
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }

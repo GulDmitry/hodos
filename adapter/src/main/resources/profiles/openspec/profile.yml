@@ -8,8 +8,9 @@ files:
   - { id: glossary, glob: "**/glossary.md" }
 ignore:
   - { glob: "**/profiles/*/fixtures/**" }
-  - { heading: '^(Purpose|Requirements)$', in: spec }
+  - { heading: '.*', levels: [2], except: '^(ADDED|MODIFIED|REMOVED|RENAMED) Requirements$', in: spec }
   - { heading: '.*', in: change }
+  - { table: '.*', in: change }
   - { heading: '.*', in: change-delta }
   - { heading: '.*', in: glossary }
 scopes:
@@ -32,9 +33,13 @@ nodes:
     fields: { title: { column: Term }, aliases: { column: Aliases }, definition: { column: Definition } }
 hooks: [capability-purpose, scenario-clauses, change-deltas]
 defaults:
-  roots: [README.md, "**/specs/*/spec.md", "**/changes/*/*.md"]
+  roots: ["**/README.md", "**/index.md", "**/CHANGELOG.md", "**/AGENTS.md", "**/SKILL.md", "**/SECURITY.md",
+          "**/CONTRIBUTING.md", "**/CODE_OF_CONDUCT.md", "**/SUPPORT.md", "**/specs/*/spec.md", "**/changes/*/*.md"]
   exempt:
     - { path: "**/changes/archive/**", reason: "an archived change is the record of a past delta, never edited" }
     - path: "**/CHANGELOG.md"
       gates: [size]
       reason: "a changelog grows by a section per release, its entries often written by a tool from change files"
+    - { path: "**/fixtures/**", gates: [reachable], reason: "a fixture is the input its test opens" }
+    - { path: "**/src/*/resources/**", gates: [reachable], reason: "a resource is a file its program opens" }
+    - { path: "**/schemas/*/templates/**", gates: [reachable], reason: "a template is copied into a change, not read in place" }
