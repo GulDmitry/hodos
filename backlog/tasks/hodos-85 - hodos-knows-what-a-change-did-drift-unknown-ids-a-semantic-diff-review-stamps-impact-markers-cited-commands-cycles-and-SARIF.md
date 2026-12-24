@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-24T07:55:00Z'
-updated_date: '2026-12-24T19:07:00Z'
+updated_date: '2026-12-24T22:16:00Z'
 labels:
   - change
 dependencies:
@@ -351,4 +351,6 @@ Decided in stream 2 (SARIF), unasked:
 - `theSameFindingsTwiceGiveTheSameBytes` passed against the stub: it guards against a time or random field only.
 
 OPEN QUESTIONS: the next decision number and its acceptance are the owner's; which model runs the `Vague` ablation and under what spend; whether `--stamp` should take ids to restamp one link at a time.
+
+Next (2026-12-24 hand-off): stream 2 (SARIF) is on release (5071e0b). Streams 1, 3, 4 and 5 remain; by the owner's rule one agent builds the streams that share files in order. Ablations run on the local llama-server.
 <!-- SECTION:NOTES:END -->

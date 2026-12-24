@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-24T07:55:00Z'
-updated_date: '2026-12-24T19:13:00Z'
+updated_date: '2026-12-24T22:16:00Z'
 labels:
   - agents
 dependencies:
@@ -243,4 +243,6 @@ Risks:
 - The JSON shape is agnix's, unversioned by a schema hodos checked: `AgnixReport` refuses what it cannot read and names the linter.
 
 OPEN QUESTIONS: does agnix honour `.gitignore`; is its `diagnostics[]` order stable; which agnix level a `MEDIUM` rule prints; the comment lint's precision.
+
+Next (2026-12-24 hand-off): stream 1 is on release (3fd9528). Stream 2 (steps 7-10) waits on local branch `hodos-86-stream2` (71750f0), unmerged until stream 3 wires it from cli (`ConstructorsTest`): stream 3 (steps 11-14) cherry-picks it first. Chosen unasked: an agnix run that times out gets its own message, not "no agnix on the PATH". The comment-lint precision (step 13) is measured on hodos's own tree and jagt's only; the lint stays advisory. The check spec was split (links is its own capability, 966ea7a): rebase stream 2 onto it.
 <!-- SECTION:NOTES:END -->

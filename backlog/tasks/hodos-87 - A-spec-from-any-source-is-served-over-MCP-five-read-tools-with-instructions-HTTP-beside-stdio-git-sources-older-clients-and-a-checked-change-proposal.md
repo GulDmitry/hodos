@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-24T08:25:00Z'
-updated_date: '2026-12-24T18:51:00Z'
+updated_date: '2026-12-24T22:16:00Z'
 labels:
   - mcp
 dependencies:
@@ -278,4 +278,6 @@ Stream 1 steps 5-7 decided unasked:
 - Tool descriptions are `Verb.description()`, also the verbs' command help and nav's `described-today` baseline.
 
 OPEN QUESTIONS: which model runs the six experiments and under what spend ceiling; whether a private git source needs a credential in v1.
+
+Next (2026-12-24 hand-off): steps 1-7 and stream 3 are on release (ee98878, 86d578d, 5aaee4e). Stream 2 (steps 8-11) waits on local branch `hodos-87-stream2` (e4b1d41), unmerged because `ConstructorsTest` is red until step 15 calls HttpEndpoints, EraSwitch, GitSource and Source: stream 4 (steps 15-20) cherry-picks it first, then builds step 15. Experiments run on the local OpenAI-compatible llama-server (owner, no hosted spend).
 <!-- SECTION:NOTES:END -->

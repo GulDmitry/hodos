@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T21:56:00Z'
+updated_date: '2026-12-24T22:16:00Z'
 labels:
   - nav
 dependencies: []
@@ -288,4 +288,6 @@ Owner decisions (2026-12-24), to cut wall time and tokens:
 - The loop's budget cap is weekly 99 %; pace balanced.
 Decided unasked (cleanup): `check` split along `links`: the eight requirements on where a link, anchor, site route or path in code leads (`links` and `reachable` gates) moved whole to a new `links` capability, `code.governs.links` naming their classes.
 Decided unasked (cleanup): a class wrapping a `SpecTree` extends `ForwardingSpecTree` (core/port), which forwards every method; `WrappersTest` fails any wrapper dropping an interface's default. The Gradle plugin's inputs leave out the tree's `.hodos/` folder.
+
+Next (2026-12-24 hand-off), in order: (1) the linters-off-the-test-path part, alone, measured; (2) the flat index redesign, measured with nav (index at its cap after HODOS-89); (3) HODOS-86 stream 3, HODOS-87 stream 4, HODOS-85 streams 1/3/4/5; (4) stream 21 and the pilot on the local llama-server; (5) the native build with GraalVM CE 25.6.5.1 (SDKMAN, not the default JDK); (6) HODOS-84 step 8 when no loop runs; (7) HODOS-88 last, then the final architectural review. Batch on release since bb043a6: 5071e0b, a7942eb, ee98878, 3fd9528, 660fed4, e9b1875, f2ff1bd, 5aaee4e, 966ea7a, 86d578d, 09f5ba2 (HODOS-89 Done). Agents now run :cli:checkOwn before their commit.
 <!-- SECTION:NOTES:END -->
