@@ -85,6 +85,8 @@ class ConfigurationReaderTest {
                     List.of(),
                     List.of(),
                     List.of(),
+                    List.of(),
+                    List.of(),
                     List.of()),
                 read.nav()));
   }
@@ -115,7 +117,12 @@ class ConfigurationReaderTest {
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
-        layers: {openapi: ['api/*.yaml'], migrations: ['db/*.sql'], entities: ['src/**/*.java']}
+        layers:
+          openapi: ['api/*.yaml']
+          migrations: ['db/*.sql']
+          entities: ['src/**/*.java']
+          asyncapi: ['events/*.yaml']
+          proto: ['api/*.binpb']
         rules: ['rules/*.ttl']
         navigability: {gating: true, fan-out: 12}
         """);
@@ -147,6 +154,8 @@ class ConfigurationReaderTest {
                     List.of("api/*.yaml"),
                     List.of("db/*.sql"),
                     List.of("src/**/*.java"),
+                    List.of("events/*.yaml"),
+                    List.of("api/*.binpb"),
                     List.of("rules/*.ttl")),
                 read.nav()));
   }

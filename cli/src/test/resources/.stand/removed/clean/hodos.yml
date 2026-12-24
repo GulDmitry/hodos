@@ -1,0 +1,3 @@
+layers:
+  openapi: [api/openapi.yaml]
+  asyncapi: [events/asyncapi.yaml]

@@ -60,6 +60,7 @@ class RingsTest {
             "io.swagger.v3..",
             "org.apache.jena..",
             "net.sf.jsqlparser..",
+            "com.google.protobuf..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",

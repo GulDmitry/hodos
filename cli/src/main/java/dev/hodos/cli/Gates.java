@@ -12,6 +12,7 @@ import dev.hodos.check.OperationsGate;
 import dev.hodos.check.OutcomesGate;
 import dev.hodos.check.ReachableGate;
 import dev.hodos.check.ReferencesGate;
+import dev.hodos.check.RemovedGate;
 import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SiteRoutes;
 import dev.hodos.check.SizeGate;
@@ -25,7 +26,6 @@ import dev.hodos.core.gate.Gate;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -66,6 +66,8 @@ final class Gates {
     gates.put("rules", "Every node holds to the SHACL shapes the configuration names.");
     gates.put("fields", "Every field a requirement names agrees with the schema and the entity.");
     gates.put(
+        "removed", "No operation, message or field outlives the requirement a change removes.");
+    gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
             + " one file; advisory unless set gating.");
@@ -73,7 +75,7 @@ final class Gates {
   }
 
   List<Gate> select(Set<String> ids) {
-    Map<String, Supplier<Gate>> all = new LinkedHashMap<>();
+    SequencedMap<String, Supplier<Gate>> all = new LinkedHashMap<>();
     SiteRoutes routes =
         new SiteRoutes(configuration.reach().siteRoot(), configuration.reach().siteUrls());
     all.put("links", () -> new LinksGate(routes));
@@ -98,6 +100,7 @@ final class Gates {
     all.put("operations", OperationsGate::new);
     all.put("rules", () -> RulesAssembly.gate(root, configuration.layers().rules()));
     all.put("fields", FieldsGate::new);
+    all.put("removed", RemovedGate::new);
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))

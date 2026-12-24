@@ -1,5 +1,6 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.asyncapi.AsyncApiLayer;
 import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.KeptTree;
@@ -10,6 +11,7 @@ import dev.hodos.adapter.markdown.MarkdownMutator;
 import dev.hodos.adapter.openapi.OpenApiLayer;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.adapter.proto.ProtoLayer;
 import dev.hodos.adapter.sql.SqlLayer;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
@@ -59,7 +61,9 @@ final class ConfigurationAssembly {
         List.of(
             new OpenApiLayer(files.texts(read.layers().openapi())),
             new SqlLayer(files.texts(read.layers().migrations())),
-            new EntityLayer(files.texts(read.layers().entities()))));
+            new EntityLayer(files.texts(read.layers().entities())),
+            new AsyncApiLayer(files.texts(read.layers().asyncapi())),
+            new ProtoLayer(files.bytes(read.layers().proto()))));
   }
 
   SortedMap<String, String> sources(
@@ -72,6 +76,7 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().openapi()));
     sources.putAll(files.texts(read.layers().migrations()));
     sources.putAll(files.texts(read.layers().entities()));
+    sources.putAll(files.texts(read.layers().asyncapi()));
     return sources;
   }
 

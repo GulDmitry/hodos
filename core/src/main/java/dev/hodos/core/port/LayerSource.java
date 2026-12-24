@@ -12,7 +12,8 @@ import java.util.Set;
  * read, never a judgement; any diagnostic stops the run. {@link #kinds()} is empty when no artefact
  * of the layer is configured. A word in the layer's own notation, as {@code GET /orders} for an API
  * operation, names the node it would be, whether or not an artefact holds it; any other word names
- * none.
+ * none. A notation with no syntax of its own, as a channel address, names only what an artefact
+ * holds.
  */
 public interface LayerSource {
 

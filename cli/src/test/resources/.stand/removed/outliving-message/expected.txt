@@ -1,0 +1,1 @@
+events/asyncapi.yaml:3: message `orders/exported` of `events/asyncapi.yaml` still realizes `orders#requirement:orders-are-exported`, which change `openspec/changes#change:drop-export` removes [removed]
