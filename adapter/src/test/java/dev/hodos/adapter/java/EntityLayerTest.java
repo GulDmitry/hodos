@@ -90,7 +90,7 @@ class EntityLayerTest {
   }
 
   @Test
-  void entityWithNoExplicitTableOrColumnNameMapsToSnakeCaseNames() {
+  void everyUnquotedEntityAndFieldNameMapsToSnakeCaseAnnotatedOrNot() {
     EntityLayer layer =
         new EntityLayer(
             new TreeMap<>(
@@ -102,13 +102,22 @@ class EntityLayerTest {
                       private String unitPrice;
                       @Column(name = "skuCode") private String sku;
                     }
+                    """,
+                    "src/Refund.java",
+                    """
+                    @Entity
+                    @Table(name = "RefundEntry")
+                    class Refund {
+                      @Column(name = "\\"reasonCode\\"") private String reason;
+                    }
                     """)));
 
     assertThat(layer.facts().nodes())
         .extracting(Node::id)
         .containsExactly(
-            new CanonicalId("#field:entity:order_line.skucode"),
-            new CanonicalId("#field:entity:order_line.unit_price"));
+            new CanonicalId("#field:entity:order_line.sku_code"),
+            new CanonicalId("#field:entity:order_line.unit_price"),
+            new CanonicalId("#field:entity:refund_entry.reasoncode"));
   }
 
   @Test

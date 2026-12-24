@@ -20,6 +20,7 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 | [index](index/spec.md) | Holds the compiled flat index and the four read-only verbs over it, on the command line and as an MCP server; read it before changing one. |
 | [nav](nav/spec.md) | Holds how a model's walk through a specification is run, scored and compared across arms; read it before changing a case or a score. |
 | [advise](advise/spec.md) | Holds the recommendations hodos derives for restructuring a specification and the evidence each must name; read it before changing one. |
+| [proof](proof/spec.md) | Holds how a model's code mutant per scenario and the tests it breaks say whether each scenario is pinned; read it before changing proof. |
 
 ## How hodos itself changes
 

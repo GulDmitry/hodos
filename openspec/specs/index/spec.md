@@ -153,8 +153,9 @@ a nav experiment settles it). A route SHALL be a `governs` edge from a capabilit
 - **THEN** the answer lists the five ranked first
 
 ### Requirement: Every answer stays under its token cap
-Each verb SHALL cut its answer at its token cap, `caps.<verb>-tokens`, 2000 by default (unmeasured), on a line border, inside a
-line only when that line alone passes the cap (`Capped`). A cut answer SHALL end with a blank line and `continuation: <id>`.
+Each verb SHALL cut its answer at its token cap, `caps.<verb>-tokens`, 2000 by default (unmeasured) (`Capped`). The cut
+falls on a line border, inside a line only when that line alone passes the cap.
+A cut answer SHALL end with a blank line and `continuation: <id>`.
 Asking with `--continue <id>` SHALL return the rest, and the parts together SHALL equal the uncut answer.
 A cap SHALL be a positive integer; zero or less SHALL exit 2 naming its key (`ConfigurationReader`).
 #### Scenario: A long result

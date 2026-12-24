@@ -7,6 +7,9 @@ final class PhysicalNames {
   private PhysicalNames() {}
 
   static String of(String logical) {
+    if (quoted(logical)) {
+      return logical.substring(1, logical.length() - 1);
+    }
     String name = logical.replace('.', '_');
     StringBuilder physical = new StringBuilder();
     for (int at = 0; at < name.length(); at++) {
@@ -16,6 +19,12 @@ final class PhysicalNames {
       physical.append(name.charAt(at));
     }
     return physical.toString().toLowerCase(Locale.ROOT);
+  }
+
+  private static boolean quoted(String name) {
+    return name.length() > 1
+        && (name.charAt(0) == '"' || name.charAt(0) == '`')
+        && name.charAt(name.length() - 1) == name.charAt(0);
   }
 
   private static boolean boundary(String name, int at) {

@@ -61,8 +61,8 @@ Its commit SHALL also carry its postmortem: see `A fix carries its postmortem`.
 - **THEN** the commit says `Case: none` and owes no scenario
 
 ### Requirement: A fix carries its postmortem
-A commit carrying `Case` SHALL carry `Class` (a short name), `Uncaught` (a layer of `UncaughtLayer`, then why) and
-`Prevents` (`rule-test`, `linter`, `type` or `scenario`, then its name).
+A commit carrying `Case` SHALL carry the trailers `Class`, `Uncaught` and `Prevents`. `Class` is a short name, `Uncaught`
+a layer of `UncaughtLayer` then why, `Prevents` `rule-test`, `linter`, `type` or `scenario` then its name.
 A `Class` a fix of the 14 days before carries SHALL be prevented by a rule test, a linter row or a type.
 `./gradlew gate` SHALL judge each commit since the merge base with `main` in CI (`FixTrailers`, `checkFixTrailers`).
 #### Scenario: A fix without its postmortem

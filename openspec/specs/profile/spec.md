@@ -295,8 +295,9 @@ a mention rule when an edge's text matches its pattern.
 - **THEN** `/nodes/1/fields/Supersedes` fires and `/nodes/0/fields/Supersedes` does not
 
 ### Requirement: A profile reads a tree in one pass of stages
-A tree SHALL be read through its profile in this order (`ProfileReader`): file roles, manifests, scope chains, node rules,
-hooks, declarations, one scope graph of every file, mentions, field tables, range owners (`TreeNodes`, `FileNodes`, `Links`).
+A tree SHALL be read through its profile in one fixed order (`ProfileReader`). The stages are file roles, manifests, scope
+chains, node rules, hooks, declarations, one scope graph of every file, mentions, field tables, range owners (`TreeNodes`,
+`FileNodes`, `Links`).
 The page facts of every `.md` file SHALL be kept apart from the profile's facts.
 A mention on a row a field table reads SHALL give no `mentions` edge: the field's edge stands for it (`FieldRows`).
 #### Scenario: A field naming a decision
@@ -364,8 +365,8 @@ The profile `openspec` SHALL ignore a spec's level-two headings but delta headin
 - **THEN** nothing is reported for it
 
 ### Requirement: An OpenSpec rename points the change at the new id
-A `FROM:` and `TO:` pair of a `## RENAMED Requirements` section SHALL point the change at the requirement under its new title,
-the edge's attribute `renamed-from` holding the old id; a `FROM:` without its `TO:` SHALL give no edge (`ChangeDeltas`).
+A `FROM:` and `TO:` pair of a `## RENAMED Requirements` section SHALL point the change at the requirement's new title.
+The edge's attribute `renamed-from` SHALL hold the old id; a `FROM:` without its `TO:` SHALL give no edge (`ChangeDeltas`).
 #### Scenario: A renamed requirement
 - **WHEN** a change's `RENAMED` section holds `FROM:` `Old rule` and `TO:` `New rule`
 - **THEN** the change points at `New rule`, its edge naming `Old rule`'s id as `renamed-from`
@@ -432,16 +433,17 @@ A symbolic link inside the tree to a file inside the tree SHALL NOT be read as a
 - **THEN** one finding names `AGENTS.md` and none names `CLAUDE.md`
 
 ### Requirement: An entry file found by its name is a root
-The profile `openspec` SHALL root each file a host, a site generator or an agent finds by its name, each the entry of its
-folder: `README.md`, `index.md`, `CHANGELOG.md`, `AGENTS.md`, `SKILL.md`, `SECURITY.md`, `CONTRIBUTING.md`,
+The profile `openspec` SHALL root each folder's entry file. An entry file is one a host, a site generator or an agent
+finds by its name: `README.md`, `index.md`, `CHANGELOG.md`, `AGENTS.md`, `SKILL.md`, `SECURITY.md`, `CONTRIBUTING.md`,
 `CODE_OF_CONDUCT.md` and `SUPPORT.md` (`profiles/openspec/profile.yml`).
 #### Scenario: A folder's entry file nothing links
 - **WHEN** a tree has no `hodos.yml`, nothing links `docs/README.md` or `CHANGELOG.md`, and `docs/README.md` links `docs/guide.md`
 - **THEN** `reachable` reports nothing for the three
 
 ### Requirement: A file a program opens is exempt from reach
-The profile `openspec` SHALL exempt from `reachable` every file under a `fixtures` folder, under `src/*/resources` and under a
-schema's `templates`: a test, a program or a schema opens it, not a reader (`profiles/openspec/profile.yml`).
+The profile `openspec` SHALL exempt from `reachable` each file a test, a program or a schema opens, not a reader. These are
+the files under a `fixtures` folder, under `src/*/resources` and under a schema's `templates`
+(`profiles/openspec/profile.yml`).
 #### Scenario: A test fixture nothing links
 - **WHEN** a tree has no `hodos.yml` and nothing links `test/fixtures/out.md` or `src/test/resources/brief.md`
 - **THEN** `reachable` reports nothing for them

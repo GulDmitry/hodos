@@ -108,10 +108,10 @@ public final class EntityLayer implements LayerSource {
       Map<String, List<String>> enums,
       List<FieldFact> fields) {
     String table =
-        JpaAnnotations.value(type, "Table", "name")
-            .orElseGet(() ->
-                PhysicalNames.of(
-                    JpaAnnotations.value(type, "Entity", "name").orElse(type.getNameAsString())));
+        PhysicalNames.of(
+            JpaAnnotations.value(type, "Table", "name")
+                .or(() -> JpaAnnotations.value(type, "Entity", "name"))
+                .orElse(type.getNameAsString()));
     type.getFields().stream()
         .filter(field -> !field.isStatic() && !field.isTransient())
         .filter(field -> field.getAnnotations().stream().noneMatch(JpaAnnotations::unmapped))
@@ -146,8 +146,8 @@ public final class EntityLayer implements LayerSource {
     return new FieldFact(
         LAYER,
         table,
-        JpaAnnotations.value(field, "Column", "name")
-            .orElseGet(() -> PhysicalNames.of(variable.getNameAsString())),
+        PhysicalNames.of(
+            JpaAnnotations.value(field, "Column", "name").orElse(variable.getNameAsString())),
         family,
         !required,
         new Span(file, line, line),

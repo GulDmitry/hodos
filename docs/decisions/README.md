@@ -31,3 +31,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0016 — The Gradle plugin runs the distribution in its own JVM](0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)
 - [0017 — Advise is a ring that sees core alone](0017-advise-is-a-ring-that-sees-core-alone.md)
 - [0018 — A layer adds its facts after the specs are resolved](0018-a-layer-adds-its-facts-after-the-specs-are-resolved.md)
+- [0019 — Proof is a ring that advises until its precision is measured](0019-proof-is-a-ring-that-advises-until-its-precision-is-measured.md)
