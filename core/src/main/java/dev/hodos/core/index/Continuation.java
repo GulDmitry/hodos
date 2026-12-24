@@ -19,9 +19,10 @@ public record Continuation(String verb, List<String> arguments, int offset, Stri
     return new Continuation(verb, arguments, next, index);
   }
 
-  public Optional<String> refused(String asked, int count, String now) {
-    if (!verb.equals(asked) || arguments.size() != count) {
-      return Optional.of("continuation id belongs to `" + verb + "`, not to `" + asked + "`");
+  public Optional<String> refused(Verb asked, String now) {
+    if (!verb.equals(asked.label()) || !asked.takes(arguments.size())) {
+      return Optional.of(
+          "continuation id belongs to `" + verb + "`, not to `" + asked.label() + "`");
     }
     return index.equals(now)
         ? Optional.empty()

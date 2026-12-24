@@ -42,7 +42,11 @@ class RouteCommandTest {
 
     assertThat(exit).isZero();
     assertThat(out.toString())
-        .isEqualTo("check#capability:check governs check/**\nindex#capability:index search\n");
+        .isEqualTo(
+            """
+            check#capability:check governs check/**: check#requirement:gates
+            index#capability:index search: index#requirement:links
+            """);
   }
 
   @Test
@@ -70,7 +74,8 @@ class RouteCommandTest {
             .execute("route", "rank the nodes", "--tree", root.toString());
 
     assertThat(exit).isZero();
-    assertThat(out.toString()).isEqualTo("index#capability:index search\n");
+    assertThat(out.toString())
+        .isEqualTo("index#capability:index search: index#requirement:ranks\n");
   }
 
   @Test

@@ -5,12 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.index.Answer;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ToolServerTest {
 
   @Test
-  void discoverListsFourToolsInTheOrderRouteSearchOpenNeighbours() {
+  void discoverListsFiveToolsInTheOrderIndexRouteSearchOpenNeighbours() {
     StringWriter out = new StringWriter();
 
     new ToolServer((_, _, _) -> Answer.of(""), "1.0")
@@ -26,21 +27,18 @@ class ToolServerTest {
                 """),
             out);
 
-    assertThat(out.toString().lines())
-        .satisfiesExactly(
-            discover ->
-                assertThat(discover)
-                    .contains("\"supportedVersions\":[\"2026-07-28\"]", "\"tools\":{"),
-            tools -> {
-              assertThat(tools.split("\"inputSchema\":", -1)).hasSize(5);
-              assertThat(tools)
-                  .containsSubsequence(
-                      "\"name\":\"route\"",
-                      "\"name\":\"search\"",
-                      "\"name\":\"open\"",
-                      "\"name\":\"neighbours\"")
-                  .contains("\"readOnlyHint\":true", "\"query\":{\"type\":\"string\"}");
-            });
+    List<String> lines = out.toString().lines().toList();
+    assertThat(lines).hasSize(2);
+    assertThat(lines.getFirst()).contains("\"supportedVersions\":[\"2026-07-28\"]", "\"tools\":{");
+    assertThat(lines.getLast().split("\"inputSchema\":", -1)).hasSize(6);
+    assertThat(lines.getLast())
+        .containsSubsequence(
+            "\"name\":\"index\"",
+            "\"name\":\"route\"",
+            "\"name\":\"search\"",
+            "\"name\":\"open\"",
+            "\"name\":\"neighbours\"")
+        .contains("\"readOnlyHint\":true", "\"query\":{\"type\":\"string\"}");
   }
 
   @Test

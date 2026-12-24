@@ -25,8 +25,8 @@ code:
     graph: ['core/src/main/java/dev/hodos/core/graph/**']
     profile: ['core/src/main/java/dev/hodos/core/profile/**', 'adapter/src/main/java/dev/hodos/adapter/profile/**',
               'adapter/src/main/resources/profiles/**']
-    index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**',
-            'adapter/src/main/java/dev/hodos/adapter/mcp/**']
+    index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**']
+    mcp: ['adapter/src/main/java/dev/hodos/adapter/mcp/**', 'cli/src/main/java/dev/hodos/cli/Mcp*.java']
     nav: ['nav/**', 'adapter/src/main/java/dev/hodos/adapter/http/**',
           'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
           'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',

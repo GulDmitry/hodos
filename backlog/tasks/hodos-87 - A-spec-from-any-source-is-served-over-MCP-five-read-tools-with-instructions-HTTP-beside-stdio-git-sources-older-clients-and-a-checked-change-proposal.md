@@ -60,7 +60,7 @@ Stream 4: integration, own-tree gate, experiments, records (after 1, 2, 3 merged
 
 Stream 1
 
-1. The change folder and the new capability. Files: `openspec/changes/serve-a-spec-over-mcp/` (proposal, deltas:
+1. The change folder and the new capability. Files: `openspec/changes/hodos-87-serve-a-spec-over-mcp/` (proposal, deltas:
    `index` loses "The MCP server serves the same four verbs", gains the `index` verb, `open` with one to five ids,
    `route` with requirement ids; new capability `mcp` with one requirement per step 3-6, 8-11, 15-16), `hodos.yml`
    (`code.governs.mcp`: `adapter/src/main/java/dev/hodos/adapter/mcp/**`, `adapter/src/main/java/dev/hodos/adapter/source/**`,
@@ -224,6 +224,26 @@ Risks:
 - Experiments need a model that finishes runs: the last local pilot finished 0 of 20. Without one, criterion 6 stays open and the caps and names stay unmeasured.
 - CPD (74 tokens) between `ServeCommand` and `McpCommand`, and between the modern and legacy tool definitions.
 - The instructions name the tree by its folder name unless `name` is set: two checkouts of one tree differ.
+
+Stream 1 steps 1-4 decided unasked:
+- The change is `hodos-87-serve-a-spec-over-mcp`, named after its task (`spec-changes`), and archived in the steps' commit
+  (`own:ChangeIsArchived`): the `mcp` spec holds steps 5-7, 9-11, 15-16 as planned requirements naming no anchor; the
+  commit building one carries its own change adding the anchor.
+- `code.governs.mcp` holds `adapter/mcp/**` and `cli/Mcp*.java` only: a governs glob must match a file, so
+  `adapter/source/**`, `Serve*.java` and `Source*.java` join it in the commit creating them.
+- `route`'s requirement ids are a requirement of their own, `Route names a capability's best requirements`: `openspec`
+  warned on the route requirement past 500 characters. A line reads `<id> search: <req> <req> <req>`; ties go by place in
+  the file, a requirement scoring zero still fills.
+- `open` is renamed `Open returns one to five nodes verbatim`; two nodes are parted by a blank line. The stand's `owes`
+  and the fifth-tool case's gold and transcript follow the renamed and moved ids.
+- `Verb.takes(count)` and `Verb.most()` carry the arity; `Continuation.refused` takes the `Verb`. `Verb.parameters()`
+  keeps its shape, `open`'s parameter stays `id` until step 5 names it `ids` on the tool.
+- `hodos index` keeps its own help: `Hodos` gives a verb's description only to a command that has none.
+- `Caps` holds the five verb caps as one `TokenCaps`, read by `CapsKey`, now its own file: checkstyle allows a record
+  eight components, PMD `ConfigurationReader` no more imports.
+- The flat index of hodos's tree stood at 8479 tokens with the new requirements: the first sentences of the `mcp`
+  requirements and of thirteen `index` ones were split, leaving 7950 of 8000; the next part adding requirements has
+  almost no room.
 
 OPEN QUESTIONS: which model runs the six experiments and under what spend ceiling; whether a private git source needs a credential in v1.
 <!-- SECTION:NOTES:END -->

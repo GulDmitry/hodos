@@ -17,7 +17,7 @@ class RoutesTest {
             .route("core/index/**", "index")
             .build();
 
-    String answer = new Routes(index, 5).answer("fix the links in `src/LinksGate.java`.");
+    String answer = new Routes(index, 5, 3).answer("fix the links in `src/LinksGate.java`.");
 
     assertThat(answer)
         .isEqualTo("check#capability:check governs src/**\nindex#capability:index search\n");
@@ -33,7 +33,7 @@ class RoutesTest {
             .route("check/**", "check")
             .build();
 
-    String answer = new Routes(index, 5).answer("ranks nodes of the trees");
+    String answer = new Routes(index, 5, 3).answer("ranks nodes of the trees");
 
     assertThat(answer).isEqualTo("index#capability:index search\ncheck#capability:check search\n");
   }
@@ -47,9 +47,9 @@ class RoutesTest {
             .node("check#requirement:anchors", NodeKind.REQUIREMENT, "Anchors", "an anchor")
             .build();
 
-    String answer = new Routes(index, 5).answer("anchor");
+    String answer = new Routes(index, 5, 3).answer("anchor");
 
-    assertThat(answer).isEqualTo("check#capability:check search\n");
+    assertThat(answer).isEqualTo("check#capability:check search: check#requirement:anchors\n");
   }
 
   @Test
@@ -60,7 +60,7 @@ class RoutesTest {
             .route("check/**", "check")
             .build();
 
-    assertThat(new Routes(index, 5).answer("nav/src/Case.java")).isEmpty();
+    assertThat(new Routes(index, 5, 3).answer("nav/src/Case.java")).isEmpty();
   }
 
   @Test
@@ -76,7 +76,7 @@ class RoutesTest {
             .capability("g", "specs/g/spec.md", "gates")
             .build();
 
-    assertThat(new Routes(index, 5).answer("gates"))
+    assertThat(new Routes(index, 5, 3).answer("gates"))
         .isEqualTo(
             """
             a#capability:a search
@@ -88,6 +88,23 @@ class RoutesTest {
   }
 
   @Test
+  void aRoutedCapabilityNamesItsThreeBestRequirementIds() {
+    Index index =
+        new TestIndexBuilder()
+            .capability("check", "specs/a/spec.md", "gates")
+            .node("check#requirement:a", NodeKind.REQUIREMENT, "A", "links other other")
+            .node("check#requirement:b", NodeKind.REQUIREMENT, "B", "links links other")
+            .node("check#requirement:c", NodeKind.REQUIREMENT, "C", "links links links")
+            .node("check#requirement:d", NodeKind.REQUIREMENT, "D", "other other other")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("links"))
+        .isEqualTo(
+            "check#capability:check search: check#requirement:c check#requirement:b"
+                + " check#requirement:a\n");
+  }
+
+  @Test
   void wordOfQuotesAloneNamesNoPath() {
     Index index =
         new TestIndexBuilder()
@@ -95,6 +112,6 @@ class RoutesTest {
             .route("**", "check")
             .build();
 
-    assertThat(new Routes(index, 5).answer("``")).isEmpty();
+    assertThat(new Routes(index, 5, 3).answer("``")).isEmpty();
   }
 }

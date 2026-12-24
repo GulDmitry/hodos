@@ -53,6 +53,53 @@ class OpenCommandTest {
   }
 
   @Test
+  void openWithThreeIdsReturnsTheThreeNodesVerbatimInTheOrderAsked() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates read
+        A gate SHALL read.
+
+        ### Requirement: Gates report
+        A gate SHALL report.
+
+        ### Requirement: Gates stop
+        A gate SHALL stop.
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "open",
+                "check#requirement:gates-stop",
+                "check#requirement:gates-read",
+                "check#requirement:gates-report",
+                "--tree",
+                root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .isEqualTo(
+            """
+            ### Requirement: Gates stop
+            A gate SHALL stop.
+
+            ### Requirement: Gates read
+            A gate SHALL read.
+
+            ### Requirement: Gates report
+            A gate SHALL report.
+            """);
+  }
+
+  @Test
   void openOfUnknownIdExitsTwoNamingIt() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(root.resolve("openspec/specs/check/spec.md"), "# check Specification\n");

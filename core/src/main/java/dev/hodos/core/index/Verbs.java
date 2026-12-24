@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public final class Verbs {
 
@@ -24,9 +25,11 @@ public final class Verbs {
 
   public Answer answer(Verb verb, List<String> given, Optional<String> continued) {
     String label = verb.label();
-    if (continued.isEmpty() && given.getFirst().isEmpty()) {
-      return Answer.refused(
-          "`" + label + "` needs its `" + verb.parameters().getFirst() + "` or a continuation id");
+    if (continued.isEmpty()) {
+      Optional<String> refused = unasked(verb, given);
+      if (refused.isPresent()) {
+        return Answer.refused(refused.get());
+      }
     }
     String hash = index.meta().hash();
     Optional<Continuation> decoded = continued.flatMap(Continuation::of);
@@ -34,7 +37,7 @@ public final class Verbs {
       return Answer.refused("`" + continued.get() + "` is no continuation id");
     }
     Continuation asked = decoded.orElseGet(() -> new Continuation(label, given, 0, hash));
-    Optional<String> refused = asked.refused(label, verb.parameters().size(), hash);
+    Optional<String> refused = asked.refused(verb, hash);
     if (refused.isPresent()) {
       return Answer.refused(refused.get());
     }
@@ -42,6 +45,28 @@ public final class Verbs {
     return whole.refusal().isPresent()
         ? whole
         : Answer.of(new Capped(cap(verb)).part(whole.text(), asked));
+  }
+
+  private static Optional<String> unasked(Verb verb, List<String> given) {
+    List<String> parameters = verb.parameters();
+    if (!parameters.isEmpty() && (given.isEmpty() || given.getFirst().isEmpty())) {
+      return Optional.of(
+          "`" + verb.label() + "` needs its `" + parameters.getFirst() + "` or a continuation id");
+    }
+    if (verb.takes(given.size())) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        parameters.isEmpty()
+            ? "`" + verb.label() + "` takes no argument"
+            : "`"
+                + verb.label()
+                + "` takes at most "
+                + verb.most()
+                + " of `"
+                + parameters.getFirst()
+                + "`, not "
+                + given.size());
   }
 
   private Answer searched(String query, Optional<NodeKind> kind) {
@@ -54,33 +79,50 @@ public final class Verbs {
   }
 
   private Answer whole(Verb verb, List<String> arguments) {
-    String first = arguments.getFirst();
     Lookup lookup = new Lookup(index);
     return switch (verb) {
-      case ROUTE -> Answer.of(new Routes(index, caps.routeCapabilities()).answer(first));
-      case SEARCH -> kind(arguments.get(1), "kind", NodeKind::named, kind -> searched(first, kind));
-      case OPEN ->
-          lookup
-              .node(first)
-              .map(node -> Answer.of(new Open(reading.tree()).answer(node)))
-              .orElseGet(() -> Answer.refused(lookup.unknown(first)));
+      case INDEX -> Answer.of(new FlatIndex(caps.flatIndexTokens()).render(index));
+      case ROUTE ->
+          Answer.of(
+              new Routes(index, caps.routeCapabilities(), caps.routeRequirements())
+                  .answer(arguments.getFirst()));
+      case SEARCH ->
+          kind(
+              arguments.get(1),
+              "kind",
+              NodeKind::named,
+              kind -> searched(arguments.getFirst(), kind));
+      case OPEN -> opened(lookup, arguments);
       case NEIGHBOURS ->
-          lookup.node(first).isEmpty()
-              ? Answer.refused(lookup.unknown(first))
+          lookup.node(arguments.getFirst()).isEmpty()
+              ? Answer.refused(lookup.unknown(arguments.getFirst()))
               : kind(
                   arguments.get(1),
                   "edge",
                   EdgeKind::named,
-                  kind -> Answer.of(new Neighbours(index).answer(first, kind)));
+                  kind -> Answer.of(new Neighbours(index).answer(arguments.getFirst(), kind)));
     };
+  }
+
+  private Answer opened(Lookup lookup, List<String> ids) {
+    Optional<String> unknown = ids.stream().filter(id -> lookup.node(id).isEmpty()).findFirst();
+    if (unknown.isPresent()) {
+      return Answer.refused(lookup.unknown(unknown.get()));
+    }
+    Open open = new Open(reading.tree());
+    return Answer.of(
+        ids.stream()
+            .map(id -> open.answer(lookup.node(id).orElseThrow()))
+            .collect(Collectors.joining("\n")));
   }
 
   private int cap(Verb verb) {
     return switch (verb) {
-      case ROUTE -> caps.routeTokens();
-      case SEARCH -> caps.searchTokens();
-      case OPEN -> caps.openTokens();
-      case NEIGHBOURS -> caps.neighboursTokens();
+      case INDEX -> caps.tokens().index();
+      case ROUTE -> caps.tokens().route();
+      case SEARCH -> caps.tokens().search();
+      case OPEN -> caps.tokens().open();
+      case NEIGHBOURS -> caps.tokens().neighbours();
     };
   }
 

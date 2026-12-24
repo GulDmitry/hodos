@@ -7,7 +7,6 @@ import dev.hodos.adapter.profile.load.ProfileLoader;
 import dev.hodos.adapter.yaml.StrictYaml;
 import dev.hodos.core.config.Advisory;
 import dev.hodos.core.config.Budgets;
-import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
@@ -34,7 +33,6 @@ public final class ConfigurationReader {
 
   private static final String FILE = "hodos.yml";
   private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
-  private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10);
   private static final Keys NONE =
       new Keys(
           null,
@@ -90,9 +88,7 @@ public final class ConfigurationReader {
             budget(
                 keys.budgets().sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
         Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"),
-        Optional.ofNullable(keys.caps())
-            .orElse(new CapsKey(null, null, null, null, null, null, null, null))
-            .read(file),
+        Optional.ofNullable(keys.caps()).orElse(CapsKey.NONE).read(file),
         LayersKey.read(
             keys.layers().code(),
             keys.layers().layers(),
@@ -234,29 +230,6 @@ public final class ConfigurationReader {
 
   private record BudgetKeys(
       @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}
-
-  private record CapsKey(
-      @Nullable Integer summaryChars,
-      @Nullable Integer flatIndexTokens,
-      @Nullable Integer routeTokens,
-      @Nullable Integer searchTokens,
-      @Nullable Integer openTokens,
-      @Nullable Integer neighboursTokens,
-      @Nullable Integer routeCapabilities,
-      @Nullable Integer denseNodes) {
-
-    Caps read(Path file) {
-      return new Caps(
-          budget(summaryChars, CAPS.summaryChars(), "caps.summary-chars", file),
-          budget(flatIndexTokens, CAPS.flatIndexTokens(), "caps.flat-index-tokens", file),
-          budget(routeTokens, CAPS.routeTokens(), "caps.route-tokens", file),
-          budget(searchTokens, CAPS.searchTokens(), "caps.search-tokens", file),
-          budget(openTokens, CAPS.openTokens(), "caps.open-tokens", file),
-          budget(neighboursTokens, CAPS.neighboursTokens(), "caps.neighbours-tokens", file),
-          budget(routeCapabilities, CAPS.routeCapabilities(), "caps.route-capabilities", file),
-          budget(denseNodes, CAPS.denseNodes(), "caps.dense-nodes", file));
-    }
-  }
 
   private record ExemptKey(
       @Nullable String path, @Nullable List<String> gates, @Nullable String reason) {

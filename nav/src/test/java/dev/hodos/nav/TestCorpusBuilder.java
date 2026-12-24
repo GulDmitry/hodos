@@ -1,6 +1,7 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.config.Caps;
+import dev.hodos.core.config.TokenCaps;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -135,7 +136,7 @@ final class TestCorpusBuilder {
         new IndexCompiler(new Summary(200))
             .compile(tree, IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>())),
         tree,
-        new Caps(200, flatIndexTokens, 2000, 2000, 2000, 2000, 5, 10),
+        new Caps(200, flatIndexTokens, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
         indexPage,
         () -> dense);
   }

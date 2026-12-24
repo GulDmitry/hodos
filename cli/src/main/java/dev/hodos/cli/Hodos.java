@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.core.index.Verb;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 import picocli.CommandLine;
 
@@ -23,11 +24,13 @@ public final class Hodos {
           check.addSubcommand(id, gate);
         });
     Arrays.stream(Verb.values())
-        .forEach(verb ->
-            Objects.requireNonNull(hodos.getSubcommands().get(verb.label()))
-                .getCommandSpec()
-                .usageMessage()
-                .description(verb.description()));
+        .map(verb ->
+            Map.entry(
+                verb,
+                Objects.requireNonNull(hodos.getSubcommands().get(verb.label())).getCommandSpec()))
+        .filter(command -> command.getValue().usageMessage().description().length == 0)
+        .forEach(command ->
+            command.getValue().usageMessage().description(command.getKey().description()));
     return hodos.setCaseInsensitiveEnumValuesAllowed(true);
   }
 }

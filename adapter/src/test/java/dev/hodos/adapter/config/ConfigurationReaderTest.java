@@ -14,6 +14,7 @@ import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
+import dev.hodos.core.config.TokenCaps;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,7 +81,7 @@ class ConfigurationReaderTest {
                         "a template is copied into a change, not read in place")),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
-                new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10),
+                new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
                 new Layers(
                     new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
                     List.of(),
@@ -114,7 +115,7 @@ class ConfigurationReaderTest {
         caps:
           {summary-chars: 120, flat-index-tokens: 4000, route-tokens: 1000, search-tokens: 900,
            open-tokens: 800, neighbours-tokens: 700, route-capabilities: 3,
-           dense-nodes: 4}
+           dense-nodes: 4, index-tokens: 600, route-requirements: 2}
         code:
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
@@ -151,7 +152,7 @@ class ConfigurationReaderTest {
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
-                new Caps(120, 4000, 1000, 900, 800, 700, 3, 4),
+                new Caps(120, 4000, new TokenCaps(600, 1000, 900, 800, 700), 3, 2, 4),
                 new Layers(
                     new SourceCode(
                         List.of("core/src/main/java"),

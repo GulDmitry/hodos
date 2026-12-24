@@ -68,9 +68,9 @@ class ContinuationTest {
 
   @Test
   void continuationAfterIndexChangeSaysSoAndNamesNoPartialResult() {
-    Continuation asked = new Continuation("search", List.of("gate"), 40, "ab");
+    Continuation asked = new Continuation("search", List.of("gate", ""), 40, "ab");
 
-    assertThat(asked.refused("search", 1, "cd"))
+    assertThat(asked.refused(Verb.SEARCH, "cd"))
         .contains("the index changed since this continuation id was given; ask again without it");
   }
 
@@ -78,7 +78,7 @@ class ContinuationTest {
   void continuationOfAnotherVerbIsRefusedNamingBoth() {
     Continuation asked = new Continuation("open", List.of("check#requirement:gates"), 40, "ab");
 
-    assertThat(asked.refused("search", 1, "ab"))
+    assertThat(asked.refused(Verb.SEARCH, "ab"))
         .contains("continuation id belongs to `open`, not to `search`");
   }
 
@@ -94,7 +94,7 @@ class ContinuationTest {
   void continuationWithOtherArgumentCountIsRefused() {
     Continuation asked = new Continuation("open", List.of(), 0, "ab");
 
-    assertThat(asked.refused("open", 1, "ab")).isPresent();
+    assertThat(asked.refused(Verb.OPEN, "ab")).isPresent();
   }
 
   @Test

@@ -183,20 +183,20 @@ Each reads the index of `--tree <directory>`, the working directory by default, 
 ```text
 $ hodos route "fix the anchor check in check/src/main/java/dev/hodos/check/LinksGate.java"
 $ hodos search "continuation id" --kind requirement
-$ hodos open 'index#requirement:open-returns-one-node-verbatim'
-$ hodos neighbours 'index#requirement:open-returns-one-node-verbatim' --edge links
+$ hodos open 'index#requirement:open-returns-one-to-five-nodes-verbatim'
+$ hodos neighbours 'index#requirement:open-returns-one-to-five-nodes-verbatim' --edge links
 ```
 
 `route` lists the capabilities whose `code.governs` glob matches a path the task names, then the rest by search over its
-words. `search` ranks nodes by BM25 and lists one line each: id, kind and summary; a glossary alias is searched as its term.
-`open` prints one node as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
+words, each with its best requirement ids. `search` ranks nodes by BM25 and lists one line each: id, kind and summary; a
+glossary alias is searched as its term. `open` prints one to five nodes as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
 kind and its direction. An unknown id exits 2. An answer past its cap ends with `continuation: <id>`; `--continue <id>` prints
 the rest, and exits 2 when the index changed since.
 
 ### `hodos mcp`
 
-Serves the same four verbs as read-only tools of an MCP server, revision 2026-07-28, stateless, over standard input and output.
-A tool's text is the command's for the same arguments; `continue` takes a continuation id.
+Serves `index` and the four verbs as read-only tools of an MCP server, revision 2026-07-28, stateless, over standard input
+and output. A tool's text is the command's for the same arguments, `index` cut at its cap; `continue` takes a continuation id.
 
 ```json
 {"mcpServers": {"hodos": {"command": "hodos", "args": ["mcp", "--tree", "."]}}}
@@ -229,6 +229,8 @@ caps:                      # the index's caps; these are the defaults
   neighbours-tokens: 2000
   route-capabilities: 5     # the most capabilities route lists; unmeasured
   dense-nodes: 10           # the nearest nodes an embedding ranks into search; unmeasured
+  index-tokens: 2000        # the cap of the index verb's answer; unmeasured
+  route-requirements: 3     # the most requirement ids a route line names; unmeasured
 navigability:              # the navigability lint; these are the defaults
   gating: false            # true: its findings fail the run
   fan-out: 50              # the most files and folders an index page links; unmeasured

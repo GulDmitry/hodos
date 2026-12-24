@@ -4,21 +4,35 @@ import java.util.List;
 import java.util.Locale;
 
 public enum Verb {
+  INDEX("Prints the flat index: one line per requirement, its id and its summary.", 1),
   ROUTE(
       "Ranks the capabilities a task touches: governs globs matching a path it names first, then"
-          + " search over its words.",
+          + " search over its words; each with its best requirement ids.",
+      1,
       "task"),
   SEARCH(
-      "Ranks the tree's nodes by BM25 over the query's words, one line per node.", "query", "kind"),
-  OPEN("Prints one node's own source text as written: a requirement with its scenarios.", "id"),
+      "Ranks the tree's nodes by BM25 over the query's words, one line per node.",
+      1,
+      "query",
+      "kind"),
+  OPEN(
+      "Prints one to five nodes' own source text as written, in the order asked: a requirement"
+          + " with its scenarios.",
+      5,
+      "id"),
   NEIGHBOURS(
-      "Lists the nodes one edge away: edge kind, direction and id, by kind then id.", "id", "edge");
+      "Lists the nodes one edge away: edge kind, direction and id, by kind then id.",
+      1,
+      "id",
+      "edge");
 
   private final String description;
+  private final int most;
   private final String parameters;
 
-  Verb(String description, String... parameters) {
+  Verb(String description, int most, String... parameters) {
     this.description = description;
+    this.most = most;
     this.parameters = String.join(" ", parameters);
   }
 
@@ -31,6 +45,15 @@ public enum Verb {
   }
 
   public List<String> parameters() {
-    return List.of(parameters.split(" "));
+    return parameters.isEmpty() ? List.of() : List.of(parameters.split(" "));
+  }
+
+  public int most() {
+    return most;
+  }
+
+  public boolean takes(int count) {
+    int named = parameters().size();
+    return count >= named && count < named + most;
   }
 }

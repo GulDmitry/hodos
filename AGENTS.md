@@ -47,7 +47,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 | a contradiction, a gap, a cross-layer check (states, contracts, schema, copy) | [`consistency`](openspec/specs/consistency/spec.md), [consistency research](docs/research/consistency.md) |
 | the graph, a node or edge kind, name resolution | [`graph`](openspec/specs/graph/spec.md), [0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md) |
 | a format, a profile, a hook | [`profile`](openspec/specs/profile/spec.md), [profile research](docs/research/format-profiles.md) |
-| the index, search, an MCP tool, `route`/`open`/`neighbours` | [`index`](openspec/specs/index/spec.md), [0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md), [retrieval research](docs/research/retrieval.md) |
+| the index, search, an MCP tool, `route`/`open`/`neighbours` | [`index`](openspec/specs/index/spec.md), [`mcp`](openspec/specs/mcp/spec.md), [0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md), [retrieval research](docs/research/retrieval.md) |
 | a recommendation, `hodos advise` | [`advise`](openspec/specs/advise/spec.md) |
 | a case, a model call, a score, `hodos nav` | [`nav`](openspec/specs/nav/spec.md), [0004](docs/decisions/0004-model-calls-go-through-a-port.md), [`retrieval`](docs/research/retrieval.md#hodos-nav-evaluation) |
 | a research note, a new design question | [`docs/research/`](docs/research/README.md): research before design, the question answered from primary sources |

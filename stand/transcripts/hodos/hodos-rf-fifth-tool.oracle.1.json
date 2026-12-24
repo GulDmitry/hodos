@@ -4,14 +4,14 @@
   "contextTokens" : 0,
   "steps" : [ {
     "call" : {
-      "id" : "index#requirement:the-mcp-server-serves-the-same-four-verbs",
+      "id" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
       "tool" : "open",
       "arguments" : {
-        "id" : "index#requirement:the-mcp-server-serves-the-same-four-verbs"
+        "id" : "mcp#requirement:the-mcp-server-serves-the-five-verbs"
       }
     },
     "tokens" : 279,
-    "opened" : [ "index#requirement:the-mcp-server-serves-the-same-four-verbs" ],
+    "opened" : [ "mcp#requirement:the-mcp-server-serves-the-five-verbs" ],
     "refused" : false
   }, {
     "call" : {
@@ -39,7 +39,7 @@
   "hops" : 3,
   "outcome" : {
     "ending" : "ANSWERED",
-    "named" : [ "index#requirement:the-mcp-server-serves-the-same-four-verbs", "index#requirement:every-answer-stays-under-its-token-cap", "index#requirement:a-continuation-id-holds-its-whole-question" ],
+    "named" : [ "mcp#requirement:the-mcp-server-serves-the-five-verbs", "index#requirement:every-answer-stays-under-its-token-cap", "index#requirement:a-continuation-id-holds-its-whole-question" ],
     "cause" : null
   },
   "usage" : {

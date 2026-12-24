@@ -22,10 +22,12 @@ public final class Routes {
   private final Index index;
   private final Synonyms synonyms;
   private final int top;
+  private final int requirements;
 
-  public Routes(Index index, int top) {
+  public Routes(Index index, int top, int requirements) {
     this.index = index;
     this.top = top;
+    this.requirements = requirements;
     synonyms = new Synonyms(index.terms());
   }
 
@@ -56,19 +58,37 @@ public final class Routes {
             .filter(each -> paths.stream().anyMatch(new Glob(each)::matches))
             .findFirst()
             .orElse("");
-    double score =
+    List<IndexNode> file =
         index.nodes().stream()
             .filter(node -> node.span().file().equals(capability.span().file()))
+            .toList();
+    double score =
+        file.stream()
             .map(node -> scores.getOrDefault(node.id(), 0.0))
             .max(Comparator.naturalOrder())
             .orElse(0.0);
-    return new Ranked(capability.id(), glob, score);
+    List<String> best =
+        file.stream()
+            .filter(node -> node.kind() == NodeKind.REQUIREMENT)
+            .sorted(
+                Comparator.comparing(
+                        (IndexNode node) -> scores.getOrDefault(node.id(), 0.0),
+                        Comparator.reverseOrder())
+                    .thenComparingInt(node -> node.span().firstLine())
+                    .thenComparing(IndexNode::id))
+            .limit(requirements)
+            .map(IndexNode::id)
+            .toList();
+    return new Ranked(capability.id(), glob, score, best);
   }
 
-  private record Ranked(String capability, String glob, double score) {
+  private record Ranked(String capability, String glob, double score, List<String> best) {
 
     String line() {
-      return capability + (glob.isEmpty() ? " search" : " governs " + glob) + "\n";
+      return capability
+          + (glob.isEmpty() ? " search" : " governs " + glob)
+          + (best.isEmpty() ? "" : ": " + String.join(" ", best))
+          + "\n";
     }
   }
 }

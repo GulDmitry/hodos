@@ -9,10 +9,11 @@ import org.junit.jupiter.api.Test;
 class VerbTest {
 
   @Test
-  void verbsAreRouteSearchOpenNeighboursInThatOrderEachWithItsParametersAndDescription() {
+  void verbsAreIndexRouteSearchOpenNeighboursInThatOrderEachWithItsParametersAndDescription() {
     assertThat(Verb.values())
         .extracting(Verb::label, Verb::parameters, verb -> verb.description().isEmpty())
         .containsExactly(
+            tuple("index", List.of(), false),
             tuple("route", List.of("task"), false),
             tuple("search", List.of("query", "kind"), false),
             tuple("open", List.of("id"), false),
