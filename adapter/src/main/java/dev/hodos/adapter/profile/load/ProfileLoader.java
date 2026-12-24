@@ -2,6 +2,7 @@ package dev.hodos.adapter.profile.load;
 
 import dev.hodos.adapter.yaml.StrictYaml;
 import dev.hodos.core.profile.Profile;
+import dev.hodos.core.profile.ProfileDefaults;
 import dev.hodos.core.profile.ProfileException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,6 +26,10 @@ public final class ProfileLoader {
 
   public Profile load(String source, String text) {
     return checks.checked(read(source, text), source);
+  }
+
+  public ProfileDefaults defaults(String source, String text) {
+    return ProfileBinding.defaults(read(source, text));
   }
 
   private JsonNode read(String source, String text) {

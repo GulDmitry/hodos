@@ -18,6 +18,8 @@ public record Edge(
     SortedMap<String, String> attributes)
     implements Comparable<Edge> {
 
+  public static final String DECLARES = "declares";
+
   private static final Comparator<Edge> ORDER =
       Comparator.comparing(Edge::from)
           .thenComparing(Edge::kind)
@@ -35,6 +37,10 @@ public record Edge(
   public Edge(
       CanonicalId from, EdgeKind kind, CanonicalId to, Span span, String reference, String text) {
     this(from, kind, to, span, reference, text, true, Collections.emptySortedMap());
+  }
+
+  public boolean declares() {
+    return "true".equals(attributes.get(DECLARES));
   }
 
   @Override

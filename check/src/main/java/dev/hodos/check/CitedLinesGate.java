@@ -15,12 +15,23 @@ import java.util.stream.Stream;
 public final class CitedLinesGate implements Gate {
 
   private static final String ID = "lines";
+  private static final String FILE =
+      "(?:[\\w.-]+/)*[\\w-]+\\."
+          + "(?:java|kt|kts|groovy|gradle|py|js|jsx|ts|tsx|go|rs|rb|c|h|cc|cpp|hpp|cs|swift"
+          + "|scala|php|sh|sql|xml|yml|yaml|json|toml|md|txt)";
+  private static final String LINE = "(?i:lines?) \\d+";
   private static final Pattern CITATION =
       Pattern.compile(
-          "(?<![\\w./-])(?:[\\w.-]+/)*[\\w-]+\\."
-              + "(?:java|kt|kts|groovy|gradle|py|js|jsx|ts|tsx|go|rs|rb|c|h|cc|cpp|hpp|cs|swift"
-              + "|scala|php|sh|sql|xml|yml|yaml|json|toml|md|txt)(?::|#L)\\d+"
-              + "|(?i)\\blines? \\d+\\b");
+          "(?<![\\w./-])"
+              + FILE
+              + "(?:(?::|#L)\\d+|,? "
+              + LINE
+              + "\\b)"
+              + "|\\b"
+              + LINE
+              + " (?:of|in) "
+              + FILE
+              + "\\b");
 
   @Override
   public String id() {

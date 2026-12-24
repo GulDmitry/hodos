@@ -66,7 +66,8 @@ class CodeFactsTest {
             new FakeSymbols(
                 Set.of("GateResult", "LinksGate", "Gate", "ExampleGate", "OldGate"),
                 Map.of("Gate", new Span("src/Gate.java", 3, 9)),
-                Set.of()),
+                Set.of(),
+                true),
             new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()));
 
     Graph coded = facts.coded(graph, _ -> Optional.of(spec));
@@ -124,13 +125,53 @@ class CodeFactsTest {
                     new Span("specs/check/spec.md", 4, 4))));
     CodeFacts facts =
         new CodeFacts(
-            new FakeSymbols(Set.of("Class"), Map.of(), Set.of()),
+            new FakeSymbols(Set.of("Class"), Map.of(), Set.of(), true),
             new SourceCode(
                 List.of("src"),
                 new TreeMap<>(),
                 new TreeMap<>(Map.of("Class", "a commit trailer's name"))));
 
     assertThat(facts.coded(graph, _ -> Optional.of(spec)).edges()).isEmpty();
+  }
+
+  @Test
+  void treeWithNoSourceRootGivesNoCodeSymbolKindAndNoMentionButItsGovernsEdges() {
+    Node check =
+        new Node(
+            new CanonicalId("check#capability:check"),
+            NodeKind.CAPABILITY,
+            "spec",
+            new Span("specs/check/spec.md", 1, 4));
+    Node links =
+        new Node(
+            new CanonicalId("check#requirement:links"),
+            NodeKind.REQUIREMENT,
+            "spec",
+            new Span("specs/check/spec.md", 3, 4));
+    DocumentTree spec =
+        new DocumentTree(
+            "specs/check/spec.md",
+            Optional.empty(),
+            List.of(
+                new Passage(
+                    List.of(new Code("AppLayout", new Span("specs/check/spec.md", 4, 4))),
+                    new Span("specs/check/spec.md", 4, 4))));
+    CodeFacts facts =
+        new CodeFacts(
+            new FakeSymbols(Set.of("AppLayout"), Map.of(), Set.of(), false),
+            new SourceCode(
+                List.of("src/main/java"),
+                new TreeMap<>(Map.of("check", List.of("gone/**"))),
+                new TreeMap<>()));
+
+    assertThat(facts.kinds()).isEmpty();
+    assertThat(
+            facts
+                .coded(
+                    new Graph(List.of(check, links), List.of(), List.of()), _ -> Optional.of(spec))
+                .edges())
+        .extracting(Edge::kind)
+        .containsExactly(EdgeKind.GOVERNS);
   }
 
   @Test
@@ -143,7 +184,7 @@ class CodeFactsTest {
             new Span("specs/check/spec.md", 1, 1));
     CodeFacts facts =
         new CodeFacts(
-            new FakeSymbols(Set.of(), Map.of(), Set.of("check/src/**")),
+            new FakeSymbols(Set.of(), Map.of(), Set.of("check/src/**"), true),
             new SourceCode(
                 List.of("src"),
                 new TreeMap<>(Map.of("check", List.of("check/src/**", "gone/**"))),
@@ -182,7 +223,7 @@ class CodeFactsTest {
             new Span("specs/check/spec.md", 1, 1));
     CodeFacts facts =
         new CodeFacts(
-            new FakeSymbols(Set.of(), Map.of(), Set.of("nav/**")),
+            new FakeSymbols(Set.of(), Map.of(), Set.of("nav/**"), true),
             new SourceCode(
                 List.of("src"), new TreeMap<>(Map.of("nav", List.of("nav/**"))), new TreeMap<>()));
     Graph graph = new Graph(List.of(check), List.of(), List.of());

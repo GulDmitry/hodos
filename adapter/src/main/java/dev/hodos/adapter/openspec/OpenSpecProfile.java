@@ -5,6 +5,7 @@ import dev.hodos.core.graph.CanonicalId;
 final class OpenSpecProfile {
 
   static final String CHANGE_DELTA = "change-delta";
+  static final String CHANGE = "change";
 
   private OpenSpecProfile() {}
 

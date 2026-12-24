@@ -128,8 +128,9 @@ A tool's text is the command's for the same arguments; `continue` takes a contin
 
 ```yaml
 profile: openspec          # the format the tree is written in; the default
-roots: [README.md]         # where reachability starts; the default
-exempt:                    # paths a gate leaves out, each with its reason
+roots: [README.md]         # path globs reachability starts from; the profile's default
+site-root: .               # the folder a link starting `/` resolves from; such links are skipped without it
+exempt:                    # paths a gate leaves out, each with its reason; the profile's default
   - path: backlog/**
     gates: [reachable]     # every gate when left out
     reason: a task is read through the board
@@ -152,6 +153,9 @@ code:
   symbols:                         # backticked words the symbols gate leaves out
     - { word: Class, reason: a commit trailer }
 ```
+
+The profile `openspec` roots `README.md`, every spec and every active change, and exempts archived changes; a key
+written replaces that default.
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos
 does not have exits 2 and says what is wrong. So does a cap of zero or less.

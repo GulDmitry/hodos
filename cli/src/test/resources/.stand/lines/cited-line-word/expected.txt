@@ -1,1 +1,1 @@
-README.md:3: citation `line 4` names a line, which the next edit moves [lines]
+README.md:3: citation `line 4 of guide.md` names a line, which the next edit moves [lines]

@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T01:35:00Z'
+updated_date: '2026-12-24T02:44:00Z'
 labels:
   - profile
 dependencies:
@@ -320,4 +320,10 @@ Not Done: Stream 10 (HODOS-30) built in part; the close waits on the Remaining i
 OPEN QUESTIONS (stream 10): who labels the measurement's sample (Claude judged it); should an OpenSpec tree default its roots to every spec and active change and exempt archived changes; should symbols stay silent with no source root present.
 
 Decided (chosen unasked, orchestrator, Stream 10 questions, built in Stream 10b): the sample is labelled by a fresh Fable agent that neither built the gates nor ran the measurement (as HODOS-83's case labels), its agreement recorded; an OpenSpec tree defaults its roots to every spec and every active change, and archived changes are exempt; the symbols gate with no source root gives one notice, no finding; jagt's pinned commit is on no remote branch (checked 2026-12-24 against local remote refs), so the pin moves to the newest jagt commit contained in origin/release, publicly checkable. Stream 10b: the repair list in these notes, those four lines, the measurement rerun on the repaired build, per-corpus baselines frozen only after it, then the close. Owner: a stash entry s10-red-check is left in the shared stash list; dropping it is denied in the session.
+
+Stream 10b (commit 165bfd6 on worktree-agent-a734da4c9e1168a4b, gate --rerun-tasks exit 0): the eight misreadings repaired, each test seen red; OpenSpec profile defaults roots README.md, every spec and active change, archived changes exempt; symbols with no source root gives one notice; site-root key, absent by default, hodos.yml sets it; jagt re-pinned to 204f63c of origin/release; rerun recorded in docs/measurements.md; baselines frozen for OpenSpec, nita-webapp, undatum.
+Decided (chosen unasked, Stream 10b): the fresh labeller is one Fable agent; agreement with a second labeller is unmeasured. jagt's baseline is not committed: its messages quote a jagt ticket key (AGENTS.md: never a real ticket key). Review rejected: two H1 headings giving one capability id twice (OpenSpec gives a spec one H1); archived deltas as reachability roots (an exempt record still links); kinds() depending on a source root existing (the Symbols port says so).
+Not done, so the task stays In Progress: (1) gates still under 0.9 in the rerun, said so in measurements.md and to be repaired under HODOS-30: structure 0.15 (a glossary.md with lower-case term | definition headers and no Aliases column is misread field by field; six format-normal), reachable 0.23 (folder-addressed work trees, folder READMEs, CHANGELOG), links 0.67 (URL templates with placeholders), size 0.73 (fixtures, released changelogs), duplicates 0.50 of 2; (2) a second labeller over the 115-finding sample for agreement; (3) jagt's baseline with its ticket key, the owner's call; (4) then the AC walk of HODOS-8..40 over what these repairs touch, and the close.
+
+Decided (chosen unasked, orchestrator, Stream 10b questions, built in Stream 10c): jagt's baseline is never committed while it quotes a ticket key (AGENTS.md: never a real ticket key); it stays a git-ignored local file and only its aggregate counts are tracked; a folder's README and a CHANGELOG are reachable by convention, each the entry of its folder. Stream 10c: repair structure (0.15), reachable (0.23), duplicates (0.50), links (0.67) and size (0.73) until each judged sample is at least 0.9 on every corpus, a sample of at least 30 findings per gate where the corpora hold that many, two Fable labellers so agreement is measured; then the close.
 <!-- SECTION:NOTES:END -->

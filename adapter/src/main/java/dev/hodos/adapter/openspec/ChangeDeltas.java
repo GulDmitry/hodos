@@ -7,19 +7,25 @@ import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
 import dev.hodos.core.tree.Block;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Heading;
 import dev.hodos.core.tree.Plain;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public final class ChangeDeltas implements Hook {
 
   private static final Pattern DELTA = Pattern.compile("^(ADDED|MODIFIED|REMOVED) Requirements$");
+  private static final String ADDED = "ADDED Requirements";
+  private static final String LAYER = "spec";
   private static final String REQUIREMENT = "Requirement:";
   private static final String RENAMED = "RENAMED Requirements";
   private static final int DELTA_DEPTH = 3;
@@ -38,12 +44,25 @@ public final class ChangeDeltas implements Hook {
 
   @Override
   public Fragment apply(DocumentTree tree, String role, List<Node> nodes) {
-    return new Fragment(
+    List<Node> changed =
         nodes.stream()
             .map(node -> node.kind() == NodeKind.CHANGE ? change(tree, node) : node)
-            .toList(),
+            .toList();
+    return new Fragment(
+        OpenSpecProfile.CHANGE.equals(role) && changed.isEmpty()
+            ? Stream.concat(changed.stream(), Stream.of(proposal(tree))).toList()
+            : changed,
         OpenSpecProfile.CHANGE_DELTA.equals(role) ? deltas(tree) : List.of(),
         List.of());
+  }
+
+  private static Node proposal(DocumentTree tree) {
+    int last = tree.blocks().isEmpty() ? 1 : tree.blocks().getLast().span().lastLine();
+    return new Node(
+        OpenSpecProfile.change(OpenSpecProfile.folder(tree.file(), 1)),
+        NodeKind.CHANGE,
+        LAYER,
+        new Span(tree.file(), 1, last));
   }
 
   private static Node change(DocumentTree tree, Node node) {
@@ -73,13 +92,14 @@ public final class ChangeDeltas implements Hook {
         from = renamed.isPresent() ? Optional.empty() : Renames.from(block).or(() -> pending);
         renamed.ifPresent(edges::add);
       } else if (DELTA.matcher(section).matches()) {
-        delta(block, change, capability).ifPresent(edges::add);
+        delta(block, change, capability, ADDED.equals(section)).ifPresent(edges::add);
       }
     }
     return edges;
   }
 
-  private static Optional<Edge> delta(Block block, CanonicalId change, String capability) {
+  private static Optional<Edge> delta(
+      Block block, CanonicalId change, String capability, boolean declares) {
     if (block instanceof Heading heading && heading.level() == REQUIREMENT_LEVEL) {
       String text = Plain.text(heading.inlines());
       if (text.startsWith(REQUIREMENT)) {
@@ -91,7 +111,9 @@ public final class ChangeDeltas implements Hook {
                 OpenSpecProfile.requirement(capability, title),
                 heading.span(),
                 text,
-                title));
+                title,
+                true,
+                declares ? new TreeMap<>(Map.of(Edge.DECLARES, "true")) : new TreeMap<>()));
       }
     }
     return Optional.empty();

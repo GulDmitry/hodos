@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -93,6 +95,20 @@ class SymbolsGateTest {
                 "specs/check/spec.md",
                 1,
                 "glob `gone/**` of capability `check` matches no file"));
+  }
+
+  @Test
+  void treeWithNoSourceRootGivesOneNoticeThatNoSymbolWasChecked() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("specs/check/spec.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).notices())
+        .containsExactly("no configured source root exists, so no code symbol was checked");
   }
 
   @Test

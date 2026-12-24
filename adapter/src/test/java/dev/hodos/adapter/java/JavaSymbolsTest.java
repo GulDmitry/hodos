@@ -78,6 +78,15 @@ class JavaSymbolsTest {
   }
 
   @Test
+  void sourceRootExistsOnlyWhenConfiguredRootIsFolder() throws IOException {
+    Files.createDirectories(root.resolve("src/main/java"));
+    Files.writeString(root.resolve("lib"), "a file, not a folder");
+
+    assertThat(new JavaSymbols(root, List.of("lib", "gone")).hasSourceRoot()).isFalse();
+    assertThat(new JavaSymbols(root, List.of("gone", "src/main/java")).hasSourceRoot()).isTrue();
+  }
+
+  @Test
   void textsHoldEachJavaFileOfTheSourceRootsByItsPath() throws IOException {
     Files.createDirectories(root.resolve("src/main/java/demo"));
     Files.createDirectories(root.resolve("docs"));

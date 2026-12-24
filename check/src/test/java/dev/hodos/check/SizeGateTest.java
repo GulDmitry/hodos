@@ -188,6 +188,34 @@ class SizeGateTest {
   }
 
   @Test
+  void linesOpeningWithKeyAreSentencesOfTheirOwn() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("a.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT),
+            Map.of(
+                "a.md",
+                new DocumentTree(
+                    "a.md",
+                    Optional.empty(),
+                    List.of(
+                        new Passage(
+                            List.of(
+                                new Text(
+                                    "Kind: unit tests and the plumbing", new Span("a.md", 4, 4)),
+                                new Text("\n", new Span("a.md", 4, 4)),
+                                new Text(
+                                    "Holds: the one list of two readers", new Span("a.md", 5, 5)),
+                                new Text("\n", new Span("a.md", 5, 5)),
+                                new Text("written: an old commit", new Span("a.md", 6, 6))),
+                            new Span("a.md", 4, 6))))),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void longSentenceInFencedBlockGivesNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(

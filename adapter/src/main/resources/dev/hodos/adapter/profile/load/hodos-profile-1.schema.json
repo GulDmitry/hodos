@@ -18,7 +18,27 @@
     },
     "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
     "mentions": { "type": "array", "items": { "$ref": "#/$defs/mention" } },
-    "hooks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } }
+    "hooks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roots": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "exempt": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "reason"],
+            "properties": {
+              "path": { "$ref": "#/$defs/text" },
+              "gates": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    }
   },
   "$defs": {
     "text": { "type": "string", "minLength": 1 },

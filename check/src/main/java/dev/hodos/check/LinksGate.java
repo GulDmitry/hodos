@@ -22,6 +22,12 @@ public final class LinksGate implements Gate {
   private static final String ID = "links";
   private static final String UNFOLLOWABLE = "unfollowable-link";
 
+  private final SiteRoutes routes;
+
+  public LinksGate(SiteRoutes routes) {
+    this.routes = routes;
+  }
+
   @Override
   public String id() {
     return ID;
@@ -40,9 +46,9 @@ public final class LinksGate implements Gate {
         graph.edges().stream()
             .filter(edge -> edge.kind() == EdgeKind.LINKS)
             .flatMap(edge ->
-                unreached(tree, documents, ids, edge.to())
-                    .map(problem -> finding(edge, problem))
-                    .stream());
+                routes.target(edge).stream()
+                    .flatMap(to -> unreached(tree, documents, ids, to).stream())
+                    .map(problem -> finding(edge, problem)));
     Stream<Finding> unfollowable =
         graph.diagnostics().stream()
             .filter(diagnostic -> UNFOLLOWABLE.equals(diagnostic.code()))

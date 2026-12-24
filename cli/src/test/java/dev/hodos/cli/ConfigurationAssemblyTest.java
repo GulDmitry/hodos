@@ -34,6 +34,55 @@ class ConfigurationAssemblyTest {
   }
 
   @Test
+  void treeWithoutConfigurationRootsEverySpecAndActiveChangeAndExemptsArchivedOnes()
+      throws IOException {
+    Files.writeString(root.resolve("README.md"), "# routes\n");
+    Files.createDirectories(root.resolve("openspec/specs/routes"));
+    Files.writeString(
+        root.resolve("openspec/specs/routes/spec.md"),
+        """
+        # Routes Specification
+
+        ## Purpose
+        Every route names its page.
+
+        ## Requirements
+
+        ### Requirement: A route names a page
+        Every route SHALL name a page.
+        #### Scenario: A route without a page
+        - **WHEN** a route names no page **THEN** the route is reported
+        """);
+    Files.createDirectories(root.resolve("openspec/changes/abc-42/specs/routes"));
+    Files.writeString(root.resolve("openspec/changes/abc-42/proposal.md"), "## Why\n\nRoutes.\n");
+    Files.writeString(
+        root.resolve("openspec/changes/abc-42/specs/routes/spec.md"),
+        """
+        ## ADDED Requirements
+
+        ### Requirement: A route is new
+        Every route SHALL be new.
+        #### Scenario: A new route
+        - **WHEN** a route is added
+        - **THEN** it is new
+        """);
+    Files.createDirectories(
+        root.resolve("openspec/changes/archive/2026-01-01-abc-41/specs/routes"));
+    Files.writeString(
+        root.resolve("openspec/changes/archive/2026-01-01-abc-41/proposal.md"), "## Why\n");
+    Files.writeString(
+        root.resolve("openspec/changes/archive/2026-01-01-abc-41/specs/routes/spec.md"),
+        "## MODIFIED Requirements\n\n### Requirement: A route is gone\nNo route SHALL go.\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", root.toString());
+
+    assertThat(out.toString()).isEmpty();
+    assertThat(exit).isZero();
+  }
+
+  @Test
   void aKeyHodosDoesNotKnowExitsTwoNamingTheKeyAndTheFile() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "rots: [AGENTS.md]\n");
     StringWriter out = new StringWriter();

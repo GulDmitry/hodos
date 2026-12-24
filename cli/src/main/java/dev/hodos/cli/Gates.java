@@ -9,6 +9,7 @@ import dev.hodos.check.LinksGate;
 import dev.hodos.check.ReachableGate;
 import dev.hodos.check.ReferencesGate;
 import dev.hodos.check.ShapeGate;
+import dev.hodos.check.SiteRoutes;
 import dev.hodos.check.SizeGate;
 import dev.hodos.check.StructureGate;
 import dev.hodos.check.SupersessionGate;
@@ -57,9 +58,13 @@ final class Gates {
 
   List<Gate> select(Set<String> ids) {
     Map<String, Supplier<Gate>> all = new LinkedHashMap<>();
-    all.put("links", LinksGate::new);
+    all.put("links", () -> new LinksGate(new SiteRoutes(configuration.reach().siteRoot())));
     all.put("structure", StructureGate::new);
-    all.put("reachable", () -> new ReachableGate(configuration.roots()));
+    all.put(
+        "reachable",
+        () ->
+            new ReachableGate(
+                configuration.reach().roots(), new SiteRoutes(configuration.reach().siteRoot())));
     all.put("size", () -> new SizeGate(configuration.budgets()));
     all.put("lines", CitedLinesGate::new);
     all.put(

@@ -50,7 +50,8 @@ public final class TreeNodes {
                     owners.diagnostics(manifests.prefixes(), declarations).stream(),
                     declared.stream().flatMap(file -> file.hooked().diagnostics().stream()),
                     hooked.stream()
-                        .filter(edge -> !joins(edge, ids))
+                        .filter(edge ->
+                            !(edge.declares() && ids.contains(edge.from())) && !joins(edge, ids))
                         .map(edge ->
                             new Diagnostic(
                                 "dangling-reference", edge.reference(), List.of(edge.span()))))

@@ -1,5 +1,6 @@
 index: openspec/specs/README.md
 roots: [AGENTS.md, README.md]
+site-root: .
 exempt:
   - path: CLAUDE.md
     gates: [reachable]

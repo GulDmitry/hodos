@@ -115,7 +115,7 @@ The trees every gate and `nav` arm is measured on (`docs/research/test-stand.md`
 | corpus | source | commit | licence | checked |
 |---|---|---|---|---|
 | hodos | this repository | the commit of the measurement | Apache-2.0 | 2026-12-24 |
-| jagt | jagt's repository, its `openspec/` tree | `590c99919ba12d0e891e76c42aef85b3d35e4a71`; on a public remote: unknown | Apache-2.0 | 2026-12-24 |
+| jagt | jagt's public repository, its `openspec/` tree, on branch `release` | `204f63ca564c71b7ce9f7ac9fabbd7883375de63` | Apache-2.0 | 2026-12-24 |
 | OpenSpec | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec) | `cbd4eddfba9997ad58bdc51c69b3f1d39013a239` | MIT | 2026-12-24 |
 | nita-webapp | [`Juniper/nita-webapp`](https://github.com/Juniper/nita-webapp) | `0951017dbff3276a38a35c338727b18698da7a7e` | Apache-2.0 | 2026-12-24 |
 | undatum | [`datenoio/undatum`](https://github.com/datenoio/undatum) | `f2b043030405ff3b1d95a2c2900cbdedcf472d15` | MIT | 2026-12-24 |

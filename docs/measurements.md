@@ -10,6 +10,44 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the check measurement rerun after the repairs
+
+- The procedure of [the first measurement](#2026-12-24-the-first-check-measurement-every-gate-over-five-openspec-corpora),
+  built from this section's commit; jagt re-pinned to the newest commit of its `release` branch, the table in
+  [`sources.md`](sources.md#corpora). Before the repairs that pin gave 4446 findings.
+- hodos under its own `hodos.yml`: 0 findings. The four outside corpora under the default configuration, no `hodos.yml`:
+
+| corpus | findings | in archived changes | on an explicit anchor |
+|--------|----------|---------------------|-----------------------|
+| jagt | 124 | 0.00 | 0.04 |
+| OpenSpec | 758 | 0.00 | 0.02 |
+| nita-webapp | 48 | 0.00 | 0.06 |
+| undatum | 229 | 0.00 | 0.00 |
+
+- `symbols` gave one notice per corpus in place of findings: none has a source root at `src/main/java`.
+- Judged: 30 findings per gate drawn at random (seed 30), every finding of a gate with fewer; 115 in all, labelled by a
+  fresh Claude agent given the findings, the trees and the gate specs, not the repairs. Its agreement with a second
+  labeller is unmeasured.
+
+| gate | right | wrong | precision | wrong: hodos misreads / default configuration / normal for the format |
+|------|-------|-------|-----------|------------------------------------------------------------------------|
+| lines | 14 | 0 | 1.00 | 0 / 0 / 0 |
+| references | 16 | 0 | 1.00 | 0 / 0 / 0 |
+| shape | 1 | 0 | 1.00 | 0 / 0 / 0 |
+| size | 22 | 8 | 0.73 | 0 / 6 / 2 |
+| links | 6 | 3 | 0.67 | 0 / 3 / 0 |
+| duplicates | 1 | 1 | 0.50 | 0 / 0 / 1 |
+| reachable | 7 | 23 | 0.23 | 0 / 22 / 1 |
+| structure | 2 | 11 | 0.15 | 5 / 0 / 6 |
+
+- The eight misreadings of the first measurement are gone. One is left: a `glossary.md` whose table has lower-case
+  `term | definition` headers and no Aliases column is reported field by field.
+- Most wrong findings are now configuration: folder-addressed work trees the default roots miss, templates and released
+  changelogs a tree would exempt.
+- Baselines: `hodos check <corpus> --freeze` per outside corpus, in `docs/measurements/2026-12-24-check/`; jagt's is
+  held back, its messages quoting a ticket key.
+- Led to: the glossary misreading, structure's format-normal findings and a second labeller, open in HODOS-82's notes.
+
 ## 2026-12-24 the first check measurement: every gate over five OpenSpec corpora
 
 - `hodos check <corpus> --format json`, every gate, built from this section's commit; the corpora and their commits are the

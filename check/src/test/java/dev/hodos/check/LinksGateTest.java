@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class LinksGateTest {
 
-  private final LinksGate gate = new LinksGate();
+  private final LinksGate gate = new LinksGate(new SiteRoutes(Optional.empty()));
 
   @ParameterizedTest
   @ValueSource(

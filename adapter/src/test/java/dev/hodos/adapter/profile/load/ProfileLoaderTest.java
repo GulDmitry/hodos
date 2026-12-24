@@ -112,6 +112,10 @@ class ProfileLoaderTest {
               Owner: { column: 2 }
         mentions:
           - { pattern: '\\b(?P<id>D\\d+)\\b', namespace: decision, edge: mentions, allow: [D0] }
+        defaults:
+          roots: [README.md, "*/index.md"]
+          exempt:
+            - { path: "**/archive/**", gates: [size], reason: an archive is never edited }
         """);
 
     assertThat(new ProfileLoader().load(file))
@@ -173,6 +177,10 @@ class ProfileLoaderTest {
                         false,
                         List.of("D0"))),
                 List.of()));
+    assertThat(new ProfileLoader().defaults(file.toString(), Files.readString(file)))
+        .hasToString(
+            "ProfileDefaults[roots=[README.md, */index.md], exempt=[Exemption[path=**/archive/**,"
+                + " gates=[size], reason=an archive is never edited]]]");
   }
 
   @Test

@@ -9,6 +9,7 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,8 +34,14 @@ class ConfigurationReaderTest {
         .isEqualTo(
             new Configuration(
                 "openspec",
-                List.of("README.md"),
-                List.of(),
+                new Reach(
+                    List.of("README.md", "**/specs/*/spec.md", "**/changes/*/*.md"),
+                    Optional.empty()),
+                List.of(
+                    new Exemption(
+                        "**/changes/archive/**",
+                        List.of(),
+                        "an archived change is the record of a past delta, never edited")),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 Optional.empty(),
@@ -58,6 +65,7 @@ class ConfigurationReaderTest {
         sentence-words: 30
         leak-terms: terms.local.txt
         index: openspec/specs/README.md
+        site-root: docs/site
         caps:
           {summary-chars: 120, flat-index-tokens: 4000, route-tokens: 1000, search-tokens: 900,
            open-tokens: 800, neighbours-tokens: 700, route-capabilities: 3}
@@ -71,7 +79,7 @@ class ConfigurationReaderTest {
         .isEqualTo(
             new Configuration(
                 "acme",
-                List.of("AGENTS.md", "README.md"),
+                new Reach(List.of("AGENTS.md", "README.md"), Optional.of("docs/site")),
                 List.of(
                     new Exemption(
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
@@ -122,13 +130,23 @@ class ConfigurationReaderTest {
         .isEqualTo("openspec");
   }
 
-  @Test
-  void aFileNamingProfileGivesThatProfile() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {"roots: [AGENTS.md] | AGENTS.md | 1", "profile: acme | README.md | 0"})
+  void rootsWrittenReplaceTheProfileDefaultAndProfileWithoutDefaultsRootsTheReadme(
+      String text, String roots, int exemptions) throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), text + "\n");
+    Files.createDirectories(root.resolve("profiles/acme"));
+    Files.writeString(
+        root.resolve("profiles/acme/profile.yml"),
+        "{profile: acme, version: 1, schema: hodos-profile/1}");
 
     assertThat(new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
-        .extracting(Configuration::profile)
-        .isEqualTo("acme");
+        .extracting(
+            configuration -> configuration.reach().roots(),
+            configuration -> configuration.exempt().size())
+        .containsExactly(List.of(roots), exemptions);
   }
 
   @Test
@@ -141,18 +159,7 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, exempt, index,"
-                + " leak-terms, node-chars, page-lines, profile, roots, sentence-words");
-  }
-
-  @Test
-  void aKeyWrittenTwiceFailsNamingTheKeyAndTheFile() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "profile: openspec\nprofile: acme\n");
-
-    assertThatThrownBy(
-            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
-        .isInstanceOf(ConfigurationException.class)
-        .hasMessageStartingWith(root.resolve("hodos.yml") + ": ")
-        .hasMessageContaining("profile");
+                + " leak-terms, node-chars, page-lines, profile, roots, sentence-words, site-root");
   }
 
   @ParameterizedTest
@@ -179,8 +186,26 @@ class ConfigurationReaderTest {
   }
 
   @Test
-  void aFileThatIsNoYamlFailsNamingTheFile() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "profile: \"a\n");
+  void profileDefaultExemptionNamingUnknownGateFailsNamingItAndTheProfile() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "profile: pages\n");
+    Files.createDirectories(root.resolve("profiles/pages"));
+    Files.writeString(
+        root.resolve("profiles/pages/profile.yml"),
+        "{profile: pages, version: 1, schema: hodos-profile/1,"
+            + " defaults: {exempt: [{path: old/**, gates: [reachble], reason: old}]}}");
+
+    assertThatThrownBy(
+            () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(
+            "profile `pages`: exemption `old/**` names the gate `reachble`, not one hodos has;"
+                + " it has: links, reachable");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"profile: \"a\n", "profile: openspec\nprofile: acme\n"})
+  void aFileThatIsNoYamlOrWritesKeyTwiceFailsNamingTheFile(String text) throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), text);
 
     assertThatThrownBy(
             () -> new ConfigurationReader(new Profiles(), List.of("links", "reachable")).read(root))

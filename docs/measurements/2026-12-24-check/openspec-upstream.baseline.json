@@ -1,0 +1,3035 @@
+{
+  "findings" : [ {
+    "gate" : "reachable",
+    "path" : "AGENTS.md",
+    "message" : "document `AGENTS.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "CHANGELOG.md",
+    "message" : "document `CHANGELOG.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "page `CHANGELOG.md` holds 1693 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- Generated skills for tools without …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- Keys in a change's .openspec.yaml …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- Lifecycle actions (Apply checkpoints): the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- Lifecycle actions (Create and Archive …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- The continue, update, verify, sync, …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- The stale-CLI check hardens its …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `- openspec validate and openspec archive now warn …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A REMOVED delta block carries only …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A REMOVED written in the bullet …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A blocked apply also names the …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A change that declares retire_capabilities: true in …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A checkbox with no text after …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A config file that exists but …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A delta file that wrote the …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A delta that both RENAMEs and …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A markdown file that carries delta …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `A requirement absorbs anything below it …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `ADDED and the RENAMED target compared …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `After a hand edit left a …` holds 63 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Also fixed: the archive delta gate …` holds 65 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `An AI agent (or any script) …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Archive stops on a failed spec …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Archive workflow guidance also gets two …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Archive workflow templates no longer teach …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Auto-approve the OpenSpec CLI in generated …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Both readings were defensible from the …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Bulk archive now stops when you …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Checkboxes are still counted wherever they …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Cleanup runs before the config migration, …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Custom schema instructions are no longer …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Custom schemas get the same guarantee: …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Each confirmation now reports what it …` holds 75 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Every cross-workflow handoff is now decided …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Every requirement under the discarded copy …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Explore mode refuses to implement, but …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Explore states twice that the agent …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Guard against deeply nested brace patterns …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `If a RENAMED requirement's source header …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `In the default spec-driven schema, the …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Install adds the OpenSpec block at …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `It said to edit only the …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Its confirmation prompts and the no-argument …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Its only job was printing a …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `One thing to know before retiring: …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Previously a change created by openspec new change …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Regenerated artifacts now pick up your …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Remove deletes the target's folder recursively, …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Requirement reading fidelity — The requirement …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Requirement text and scenarios are read …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Specs can be nested by domain …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Step 4 told the agent to …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Task progress reads nested/glob tasks.md — …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The CLI's own runtime instructions no …` holds 58 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The check is reactive — it …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The check read the generatedBy version …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The command name is now derived …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The delta scenario counter counted every …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The exact-duplicate error is unchanged, a …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The explore skill and command now …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The explore skill and command now …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The final assembly in buildUpdatedSpec collapsed …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The guardrail keeps its teeth for …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The other 21 write .../opsx-<id>.md, where …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The six pre-skills tools that kept …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The task counter shared by list, …` holds 58 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The templates now state that the …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The tip now prints from the …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The trailing # run stayed in …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `The workflows listed only proposal/design/tasks and …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `To sort changes by recency, list …` holds 62 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Users and agents say \"openspec propose\" …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Verify now reads which delta section …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `When a task needs work beyond …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `When the baseline cannot be recovered …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `When the change lives in a …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `With no named exit, agents finished …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `openspec __complete, which the completion scripts run …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `openspec init now shows it as \"Other …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `openspec list now marks the folder not a change …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `openspec show <change> --diff now prints a colorized unified …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `openspec status separates planning from implementation — …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `openspec validate accepts a zero-delta change that …` holds 71 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `validate and archive read a change's …` holds 71 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "README.md",
+    "message" : "sentence `→ Quickstart: your first change, start …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "README_OLD.md",
+    "message" : "document `README_OLD.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "SECURITY.md",
+    "message" : "document `SECURITY.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "SECURITY.md",
+    "message" : "sentence `That request sends no data about …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "lines",
+    "path" : "docs-lab/Notes.md",
+    "message" : "citation `new-change.ts:118` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "docs-lab/Notes.md",
+    "message" : "citation `project-config.ts:420` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "docs-lab/Notes.md",
+    "message" : "citation `schema.ts:383` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "docs-lab/Notes.md",
+    "message" : "citation `schema.ts:706` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "docs-lab/Notes.md",
+    "message" : "citation `schema.ts:999` names a line, which the next edit moves"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/Notes.md",
+    "message" : "document `docs-lab/Notes.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/README.md",
+    "message" : "document `docs-lab/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/README.md",
+    "message" : "sentence `A file whose name is the …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/README.md",
+    "message" : "sentence `A page documenting one file carries …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/README.md",
+    "message" : "sentence `Most folders publish as one sidebar …` holds 60 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/README.md",
+    "message" : "sentence `OpenSpec never commits or branches, so …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/README.md",
+    "message" : "sentence `Style guide follow-up (.agents/skills/write-openspec-docs/writing.md), from the …` holds 91 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/README.md",
+    "message" : "sentence `Website QOL backlog, site build not …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/community/index.md",
+    "message" : "document `docs-lab/community/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/lifecycle-actions.md",
+    "message" : "document `docs-lab/customize/lifecycle-actions.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/overview.md",
+    "message" : "document `docs-lab/customize/overview.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/presets.md",
+    "message" : "document `docs-lab/customize/presets.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/profiles.md",
+    "message" : "document `docs-lab/customize/profiles.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/project-config.md",
+    "message" : "document `docs-lab/customize/project-config.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/schemas.md",
+    "message" : "document `docs-lab/customize/schemas.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/customize/skills.md",
+    "message" : "document `docs-lab/customize/skills.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/apply.md",
+    "message" : "document `docs-lab/guides/apply.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/change-course.md",
+    "message" : "document `docs-lab/guides/change-course.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/concepts.md",
+    "message" : "document `docs-lab/guides/concepts.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/examples.md",
+    "message" : "document `docs-lab/guides/examples.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/existing-codebases.md",
+    "message" : "document `docs-lab/guides/existing-codebases.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/explore.md",
+    "message" : "document `docs-lab/guides/explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/presets.md",
+    "message" : "document `docs-lab/guides/presets.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/review-the-plan.md",
+    "message" : "document `docs-lab/guides/review-the-plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/guides/teams.md",
+    "message" : "document `docs-lab/guides/teams.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/help/faq.md",
+    "message" : "document `docs-lab/help/faq.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/help/legacy/migration.md",
+    "message" : "document `docs-lab/help/legacy/migration.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/help/troubleshooting.md",
+    "message" : "document `docs-lab/help/troubleshooting.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/help/upgrade-to-2-1.md",
+    "message" : "document `docs-lab/help/upgrade-to-2-1.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/help/upgrade-to-2.md",
+    "message" : "document `docs-lab/help/upgrade-to-2.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/message-map.md",
+    "message" : "document `docs-lab/message-map.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/message-map.md",
+    "message" : "sentence `Start › Overview will carry the …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/message-map.md",
+    "message" : "sentence `Start › Quickstart teaches only the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/multi-repo/stores.md",
+    "message" : "document `docs-lab/multi-repo/stores.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/multi-repo/worksets.md",
+    "message" : "document `docs-lab/multi-repo/worksets.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/architecture/design-decisions.md",
+    "message" : "document `docs-lab/reference/architecture/design-decisions.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/architecture/index.md",
+    "message" : "document `docs-lab/reference/architecture/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/architecture/workflow-runs.md",
+    "message" : "document `docs-lab/reference/architecture/workflow-runs.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/cli.md",
+    "message" : "document `docs-lab/reference/cli.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/reference/cli.md",
+    "message" : "page `docs-lab/reference/cli.md` holds 3004 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/reference/cli.md",
+    "message" : "sentence `If the config file exists but …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/configuration/change-metadata.md",
+    "message" : "document `docs-lab/reference/configuration/change-metadata.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/configuration/config-json.md",
+    "message" : "document `docs-lab/reference/configuration/config-json.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/configuration/config-yaml.md",
+    "message" : "document `docs-lab/reference/configuration/config-yaml.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/configuration/environment-variables.md",
+    "message" : "document `docs-lab/reference/configuration/environment-variables.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/configuration/index.md",
+    "message" : "document `docs-lab/reference/configuration/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/configuration/stores.md",
+    "message" : "document `docs-lab/reference/configuration/stores.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/glossary.md",
+    "message" : "document `docs-lab/reference/glossary.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/schemas/index.md",
+    "message" : "document `docs-lab/reference/schemas/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/schemas/schema-yaml.md",
+    "message" : "document `docs-lab/reference/schemas/schema-yaml.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/schemas/spec-driven/index.md",
+    "message" : "document `docs-lab/reference/schemas/spec-driven/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/reference/schemas/spec-driven/index.md",
+    "message" : "page `docs-lab/reference/schemas/spec-driven/index.md` holds 505 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/skills.md",
+    "message" : "document `docs-lab/reference/skills.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/reference/supported-tools.md",
+    "message" : "document `docs-lab/reference/supported-tools.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/sources.md",
+    "message" : "document `docs-lab/sources.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/start/installation.md",
+    "message" : "document `docs-lab/start/installation.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/start/overview.md",
+    "message" : "document `docs-lab/start/overview.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/start/quickstart.md",
+    "message" : "document `docs-lab/start/quickstart.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs-lab/start/quickstart.md",
+    "message" : "sentence `Every change moves through the same …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs-lab/start/setup.md",
+    "message" : "document `docs-lab/start/setup.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/README.md",
+    "message" : "document `docs/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/agent-contract.md",
+    "message" : "document `docs/agent-contract.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/agent-contract.md",
+    "message" : "sentence `For a store-selected root, allowedEditRoots is …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/agent-contract.md",
+    "message" : "sentence `The artifacts array is in dependency …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/agent-contract.md",
+    "message" : "sentence `specsUpdated is true only when at …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/agent-contract.md",
+    "message" : "sentence `~~In --json mode, several failure paths …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/cli.md",
+    "message" : "document `docs/cli.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "page `docs/cli.md` holds 1399 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `Artifacts are listed in dependency order …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `Every tool is one of two …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `From then on, openspec instructions output in …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `Supported tool IDs (--tools) — windsurf …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `The report separates root health, store …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `Without a terminal: an AI agent, …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `failures lists tools the real update …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/cli.md",
+    "message" : "sentence `open launches the chosen tool: editors …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/commands.md",
+    "message" : "document `docs/commands.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/commands.md",
+    "message" : "page `docs/commands.md` holds 779 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/community.md",
+    "message" : "document `docs/community.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/concepts.md",
+    "message" : "document `docs/concepts.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/concepts.md",
+    "message" : "page `docs/concepts.md` holds 631 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/customization.md",
+    "message" : "document `docs/customization.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/editing-changes.md",
+    "message" : "document `docs/editing-changes.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/editing-changes.md",
+    "message" : "sentence `In chat, just say what you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/examples.md",
+    "message" : "document `docs/examples.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/existing-projects.md",
+    "message" : "document `docs/existing-projects.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/existing-projects.md",
+    "message" : "sentence `If you'd rather watch the whole …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/existing-projects.md",
+    "message" : "sentence `If your work genuinely spans multiple …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/explore.md",
+    "message" : "document `docs/explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/faq.md",
+    "message" : "document `docs/faq.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/getting-started.md",
+    "message" : "document `docs/getting-started.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/glossary.md",
+    "message" : "document `docs/glossary.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/how-commands-work.md",
+    "message" : "document `docs/how-commands-work.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/installation.md",
+    "message" : "document `docs/installation.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/migration-guide.md",
+    "message" : "document `docs/migration-guide.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/migration-guide.md",
+    "message" : "page `docs/migration-guide.md` holds 604 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/multi-language.md",
+    "message" : "document `docs/multi-language.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/opsx.md",
+    "message" : "document `docs/opsx.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/opsx.md",
+    "message" : "page `docs/opsx.md` holds 675 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/overview.md",
+    "message" : "document `docs/overview.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/reviewing-changes.md",
+    "message" : "document `docs/reviewing-changes.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/stores-beta/user-guide.md",
+    "message" : "document `docs/stores-beta/user-guide.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/supported-tools.md",
+    "message" : "document `docs/supported-tools.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/supported-tools.md",
+    "message" : "sentence `Available tool IDs (--tools) — windsurf …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/supported-tools.md",
+    "message" : "sentence `Because .agents/skills/ is shared by Codex, …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/supported-tools.md",
+    "message" : "sentence `If a project owns .agents as …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/supported-tools.md",
+    "message" : "sentence `The Devin Local agent does not …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/supported-tools.md",
+    "message" : "sentence `The command path patterns above are …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/team-workflow.md",
+    "message" : "document `docs/team-workflow.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/team-workflow.md",
+    "message" : "sentence `When your planning genuinely spans several …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/troubleshooting.md",
+    "message" : "document `docs/troubleshooting.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/troubleshooting.md",
+    "message" : "sentence `Current versions read the confirmation prompts …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/troubleshooting.md",
+    "message" : "sentence `If you instead ran archive with …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/workflows.md",
+    "message" : "document `docs/workflows.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/workflows.md",
+    "message" : "page `docs/workflows.md` holds 552 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/writing-specs.md",
+    "message" : "document `docs/writing-specs.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "install.md",
+    "message" : "document `install.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "install.md",
+    "message" : "sentence `Finish by telling the user how …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "install.md",
+    "message" : "sentence `If Node is missing or older, …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "install.md",
+    "message" : "sentence `If the command isn't found, it …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "install.md",
+    "message" : "sentence `If the user uses a version …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "install.md",
+    "message" : "sentence `Then work out which AI coding …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec-parallel-merge-plan.md",
+    "message" : "document `openspec-parallel-merge-plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/add-presets/proposal.md",
+    "message" : "change `openspec/changes#change:add-presets` holds 7214 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/add-tool-command-surface-capabilities/proposal.md",
+    "message" : "change `openspec/changes#change:add-tool-command-surface-capabilities` holds 5858 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/install-skills-globally/proposal.md",
+    "message" : "change `openspec/changes#change:install-skills-globally` holds 1306 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/remove-skill-cli-fallbacks/proposal.md",
+    "message" : "change `openspec/changes#change:remove-skill-cli-fallbacks` holds 2095 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/share-skills-in-agents-folder/design.md",
+    "message" : "sentence `In MiniMax's ~/.minimax/skills (shared by every …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/share-skills-in-agents-folder/design.md",
+    "message" : "sentence `RETIRED_TOOLS in config.ts names it, its …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/share-skills-in-agents-folder/proposal.md",
+    "message" : "change `openspec/changes#change:share-skills-in-agents-folder` holds 3043 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/share-skills-in-agents-folder/specs/cli-update/spec.md",
+    "message" : "sentence `Update SHALL remove the files earlier …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/simplify-skill-installation/proposal.md",
+    "message" : "change `openspec/changes#change:simplify-skill-installation` holds 6555 characters, over its budget of 1200"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/changes/simplify-skill-installation/proposal.md",
+    "message" : "structure `Profile | Workflows | Description` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Command generation per tool (REPLACES fixed 9-command mandate)` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Init applies configured profile without confirmation` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Init performs migration on existing projects` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Init preserves existing workflows` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Init respects global config` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Init tool confirmation UX` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Skill generation per tool (REPLACES fixed 9-skill mandate)` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Smart defaults init flow` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+    "message" : "reference `Requirement: Tool auto-detection` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: Extra workflows synchronized to active profile` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: One-time migration for existing users` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: Update detects configured tools from skills or commands` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: Update detects new tool directories` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: Update requires an OpenSpec project` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: Update respects delivery setting` resolves to no node"
+  }, {
+    "gate" : "references",
+    "path" : "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+    "message" : "reference `Requirement: Update respects global profile config` resolves to no node"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/explorations/explore-workflow-ux.md",
+    "message" : "document `openspec/explorations/explore-workflow-ux.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/explorations/workspace-architecture.md",
+    "message" : "document `openspec/explorations/workspace-architecture.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/explorations/workspace-architecture.md",
+    "message" : "page `openspec/explorations/workspace-architecture.md` holds 857 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/explorations/workspace-roadmap.md",
+    "message" : "document `openspec/explorations/workspace-roadmap.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/explorations/workspace-user-journeys.md",
+    "message" : "document `openspec/explorations/workspace-user-journeys.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/explorations/workspace-user-journeys.md",
+    "message" : "page `openspec/explorations/workspace-user-journeys.md` holds 2259 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/explorations/workspace-ux-simplification.md",
+    "message" : "document `openspec/explorations/workspace-ux-simplification.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/README.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/decisions.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/decisions.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/direction-git-native-work.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/direction-git-native-work.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/direction.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/direction.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/questions.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/questions.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/roadmap.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/roadmap.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/initiatives/context-store-and-initiatives/roadmap.md",
+    "message" : "page `openspec/initiatives/context-store-and-initiatives/roadmap.md` holds 775 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/decision-review.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/decision-review.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/10-let-workspaces-open-initiatives/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/10-let-workspaces-open-initiatives/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/10-let-workspaces-open-initiatives/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/10-let-workspaces-open-initiatives/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/notes.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/notes.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/notes.md",
+    "message" : "sentence `The implementation treats it as \"remove …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/notes.md",
+    "message" : "sentence `Use or create a context-store initiative …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/plan.md",
+    "message" : "sentence `Setup should be protective around risky …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/14-workspaces-beta-guide-split/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/14-workspaces-beta-guide-split/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/14-workspaces-beta-guide-split/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/14-workspaces-beta-guide-split/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/16-add-escalation-ux/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/16-add-escalation-ux/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/16-add-escalation-ux/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/16-add-escalation-ux/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/17-harden-team-shared-coordination/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/17-harden-team-shared-coordination/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/17-harden-team-shared-coordination/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/17-harden-team-shared-coordination/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/19-review-workspace-beta-compatibility-before-public-release/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/19-review-workspace-beta-compatibility-before-public-release/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/19-review-workspace-beta-compatibility-before-public-release/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/19-review-workspace-beta-compatibility-before-public-release/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/evidence.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/evidence.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/plan.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/tasks.md",
+    "message" : "document `openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "capability `cli-archive#capability:cli-archive` holds 1205 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "sentence `AND carrying its ## Purpose body over …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "sentence `Interactive selection: Reduces typing and helps …` holds 122 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "sentence `The tracked-tasks artifact SHALL be identified …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "sentence `openspec archive's incomplete-task gate — the check …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "structure `Command Syntax` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/specs/cli-archive/spec.md",
+    "message" : "structure `Why These Decisions` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-init/spec.md",
+    "message" : "sentence `AND spell each command the way …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/specs/cli-init/spec.md",
+    "message" : "structure `Why` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/specs/cli-list/spec.md",
+    "message" : "structure `Why` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "duplicates",
+    "path" : "openspec/specs/cli-show/spec.md",
+    "message" : "requirements `cli-show#requirement:interactivity-controls`, `cli-validate#requirement:interactivity-controls` state the same clauses"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-show/spec.md",
+    "message" : "scenario `cli-show#requirement:output-format-options/diff-output-in-text-mode` holds 1878 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-show/spec.md",
+    "message" : "sentence `AND for MODIFIED requirements, extract the …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-update/spec.md",
+    "message" : "sentence `The update command SHALL refresh existing …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-validate/spec.md",
+    "message" : "page `openspec/specs/cli-validate/spec.md` holds 752 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-validate/spec.md",
+    "message" : "requirement `cli-validate#requirement:spec-validation-shall-report-a-purpose-left-as-the-archive-placeholder` holds 2304 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-validate/spec.md",
+    "message" : "sentence `All SHALL/MUST detection SHALL use one …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-validate/spec.md",
+    "message" : "sentence `Requirement-text extraction SHALL capture every body …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-validate/spec.md",
+    "message" : "sentence `The targeted message SHALL be emitted …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-validate/spec.md",
+    "message" : "sentence `When a requirement places the normative …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/cli-view/spec.md",
+    "message" : "requirement `cli-view#requirement:task-progress-shall-be-resolved-through-the-tracked-tasks-artifact-glob` holds 1719 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/lifecycle-actions/spec.md",
+    "message" : "sentence `Rejected problems include unknown keys at …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/openspec-conventions/spec.md",
+    "message" : "sentence `AND treat a REMOVED header that …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/opsx-archive-skill/spec.md",
+    "message" : "scenario `opsx-archive-skill#requirement:spec-sync-prompt/delta-specs-exist` holds 1203 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/opsx-archive-skill/spec.md",
+    "message" : "sentence `AND verify every capability that has …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/opsx-verify-skill/spec.md",
+    "message" : "scenario `opsx-verify-skill#requirement:correctness-verification/removed-requirement` holds 1285 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/opsx-verify-skill/spec.md",
+    "message" : "sentence `AND unless the TO name also …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "duplicates",
+    "path" : "openspec/specs/schema-fork-command/spec.md",
+    "message" : "requirements `schema-fork-command#requirement:schema-fork-outputs-json-format`, `schema-init-command#requirement:schema-init-outputs-json-format`, `schema-which-command#requirement:schema-which-outputs-json-format` state the same clauses"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/AGENTS.md",
+    "message" : "document `openspec/work/AGENTS.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/README.md",
+    "message" : "document `openspec/work/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/gauntlet.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/capstone/gauntlet.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/gauntlet.md",
+    "message" : "sentence `Queued for the fix round (cheap, …` holds 111 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/gauntlet.md",
+    "message" : "sentence `Recorded as known gaps for the …` holds 86 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/gauntlet.md",
+    "message" : "sentence `Run 2026-06-11 over origin/main...HEAD with four …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/journeys.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/capstone/journeys.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/journeys.md",
+    "message" : "sentence `The agent discovers the relationship from …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/journeys.md",
+    "message" : "sentence `test/cli-e2e/store-lifecycle.test.ts (the 1.3 journey, maintained through …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/release-readiness.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/capstone/release-readiness.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/release-readiness.md",
+    "message" : "sentence `Capstone fixes: the nearest walk now …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/release-readiness.md",
+    "message" : "sentence `That is the whole journey to …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/technical-audits.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/capstone/technical-audits.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/technical-audits.md",
+    "message" : "sentence `Notes (recorded, no action): mkdir fixture …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/technical-audits.md",
+    "message" : "sentence `The rest (severity low/medium: snake_case vs …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/capstone/usability-audits.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/capstone/usability-audits.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/goal.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/goal.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/roadmap.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "page `openspec/work/simplify-context-and-workspace-model/roadmap.md` holds 2197 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-10: Locked the 1.2 decisions and …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Added Phase 6 (final acceptance …` holds 69 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): 3.3 …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): 4.1's …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): amended …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): docs …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): orphan …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): the …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Decided autonomously (review me): the …` holds 58 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Folded a code-quality review round: …` holds 70 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Folded plan-review findings into the …` holds 77 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Folded review findings into the …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Implemented slice 1.3 with the …` holds 62 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Implemented slice 1.4 in four …` holds 139 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Implemented slice 3.1 (store references) …` holds 70 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Implemented slice 3.2 (declared-store fallback) …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Implemented slice 3.3 (store canonical …` holds 94 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Implemented the delete-legacy-command-groups slice (the …` holds 78 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Locked the 1.3 decisions and …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Wrote the declared-store-fallback plan (3.2, …` holds 116 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Wrote the delete-legacy-command-groups plan (five …` holds 115 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Wrote the delete-legacy-command-groups slice spec …` holds 106 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Wrote the store-canonical-remote plan (3.3, …` holds 138 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Wrote the store-references plan (3.1, …` holds 105 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-11: Wrote the store-references slice spec …` holds 79 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-12: Continued owner design review replaced …` holds 76 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-12: Decided autonomously (review me): the …` holds 138 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-12: Ran the 7.1 post-implementation review …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-12: Ran the 7.1 research checkpoint …` holds 73 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-12: User-directed (owner review of the …` holds 109 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `2026-06-12: Wrote the personal-worksets plan (7.1, …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `A project repo can reference the …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Also folded: openspec init refuses to scaffold …` holds 62 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Also folded: register's contract restated precisely …` holds 114 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Also folded: the false \"foundation tests …` holds 135 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Also folded: the no-tool open path …` holds 91 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Also folded: the parity test's workspace-planning …` holds 69 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Behavioral fixes: the open fallback rule …` holds 169 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Both converged on the same flaw …` holds 76 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `CP1 (e8bf29b): src/core/file-state.ts extracts the lock/atomic-write …` holds 66 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `CP2 (d6fb613): the workset command group …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Cold start: a fresh headless codex …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Dead-code sweep: no P2s; five P3s …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Decided autonomously (review me): five warning …` holds 71 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Deleted schemas/workspace-planning/ (no src code named …` holds 99 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Journeys 2 and 3 added as …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `PR #1190 review-comment disposition: the two …` holds 71 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Post-implementation review ran three parallel mechanisms …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Results: capstone/technical-audits.md — both invariants HOLD …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Results: capstone/usability-audits.md — 55 wrong turns …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Scripted walk in a scratch env …` holds 73 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Sequence: guidance surfaces die in slice …` holds 69 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Tests: the guided-flow success path, post-save-cancel, …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The PM/architect-to-dev layering use case (high-level …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The biggest catch: the spec's own …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The deletion spec's planning-home scenario was …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The deletion-grounding P1s: binding.ts dies WHOLE …` holds 75 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The error-catalog walk covered 55 wrong …` holds 63 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The fallback case is a config-only …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The remainder executed 2026-06-11 after 4.1 …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The review round (spec-compliance + /code-review …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The review round caught and fixed: …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `The whole-delta gauntlet ran four mechanisms …` holds 96 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `This item absorbed roadmap item 2.3 …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Three post-implementation review mechanisms found no …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Three review mechanisms found one real …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `Two renames riders: remove the second …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `[x] Terminology decided (2026-06-11): the noun …` holds 59 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `agents: reuse, simplification, efficiency, altitude) and …` holds 143 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `capstone: the resolver's both-shapes stderr warning …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `checkpoints: mechanical rename, riders, guidance regeneration …` holds 93 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `docs/agent-contract.md committed: the full agent contract …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `folded: the change-status-policy cascade enumerated (summarizeAffectedAreas …` holds 88 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `folded: the corrected token inventory (45 …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+    "message" : "sentence `optional pre-args + one attach flag …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/runbook.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `Architecture: the goal-driven main loop is …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `Every slice lands on the single …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `Prove the feature end to end …` holds 60 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `Technical audits: single-resolver invariant (one precedence …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `The run is complete when every …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `The work queue, in order: slice …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/runbook.md",
+    "message" : "sentence `Usability audits: an error-catalog walk (every …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/assemble-working-context/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/assemble-working-context/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/assemble-working-context/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/assemble-working-context/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "sentence `Config-only → targeted read: no config …` holds 73 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "sentence `Malformed pointer (non-string, unparseable YAML) → …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "sentence `Planning shape → today's path, plus …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "sentence `Real root + pointer: stdout byte-identical …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "sentence `Source-keyed consumers to switch to the …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+    "message" : "sentence `e2e externalized-planning journey (test/cli-e2e/ or test/commands/, …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+    "message" : "sentence `\"Store-selected\" means root.storeId is set; every …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+    "message" : "sentence `Both absent (config-only) → a warning-silent …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+    "message" : "sentence `In a config-only directory, a present-but-malformed …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+    "message" : "sentence `Resolver: in resolveOpenSpecRoot (src/core/root-selection.ts:275-313), after findRepoPlanningRootSync …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+    "message" : "sentence `Tests: resolver unit coverage (pointer resolves; …` holds 83 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/deletion-ledger.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/deletion-ledger.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/deletion-ledger.md",
+    "message" : "sentence `They belonged to the workspace state …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/plan.md",
+    "message" : "sentence `Partial edits: test/commands/config-profile.test.ts (the workspace-profile helper …` holds 65 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/remainder.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/remainder.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `A team with old beta data …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `AND the only test diffs are …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `Delete-don't-hide applies transitively to code whose …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `Ground truth discovered during implementation: workspace-planning …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `One surviving workspace-planning constraint string still …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `THEN every kept test passes unchanged …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `Tests of deleted surfaces: test/commands/workspace.test.ts, workspace.interactive.test.ts, …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `This narrows the roadmap's \"opening machinery …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `deletion-ledger.md in this slice folder records …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+    "message" : "sentence `docs/cli.md loses its workspace and initiative …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/capstone-dogfood.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/capstone-dogfood.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/capstone-dogfood.md",
+    "message" : "sentence `A fresh codex exec session (gpt-5.5, medium) …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/capstone-dogfood.md",
+    "message" : "sentence `Environment: a scratch dir with isolated …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/capstone-dogfood.md",
+    "message" : "sentence `Every runbook capstone check passes: compose→list→open …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `Interactive coverage (plan-review fix; runCLI forces …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `Interactive flows: cancellation and declined confirms …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `Launch mechanics that fake executables cannot …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `Pure withWorkset (throws workset_exists) / withoutWorkset …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `The existing suite does NOT pin …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `open --json flag shape: hidden Option (.hideHelp()) …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `src/core/store/foundation.ts:188-194 — strict zod state schema …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `the empty shape), remove (+confirmation-required, not-found, …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+    "message" : "sentence `withWorksetsLock: re-read + regenerate .code-workspace unconditionally …` holds 65 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/research.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/research.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/research.md",
+    "message" : "sentence `Old wizard shape worth imitating (f858c19^:workspace.ts:435-551, …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/research.md",
+    "message" : "sentence `Sources: the deleted workspace opener machinery …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/research.md",
+    "message" : "sentence `The old availability error showed the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "page `openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md` holds 668 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `\"claude\": { \"attach_flag\": \"--dir\" }; adding zed is \"zed\": { \"style\": \"workspace-file\" }.) Config …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `(otherwise free-form — they are display …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `A config file that fails JSON …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `A user who works across several …` holds 65 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `AND the hand-edit contract holds (decision …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Command (src/commands/workset.ts): the four subcommands, prompts, …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Concurrency (review round): open performs its …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Diagnostic code family (all new, workset_*-prefixed, …` holds 131 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Fallback is the failure path (FR2.4), …` holds 96 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Generated .code-workspace files live beside the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Missing and unknown subcommands share one …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Missing members degrade, absent worksets fail: …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Module homes (dependency direction: core never …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Saved-views storage: one machine-local YAML file …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Tests: unit — worksets storage (parse/serialize/lock/rebuilds/ …` holds 119 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `The .code-workspace content comes from a …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `The availability scan sharpens the old …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `The hand-edit parse contract (the file …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `The opener table is read only …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `Then save, confirm-to-open (default yes; declining …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `attach-dirs: argv = [...args, ...existingMembers.flatMap(m => [attachFlag, m.path])] — pre-args …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `first, validated exists-and-is-directory, name inferred from …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+    "message" : "sentence `workset open does not support --json (recorded …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/relationship-health/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/relationship-health/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/relationship-health/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/relationship-health/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+    "message" : "citation `project-config.ts:60` names a line, which the next edit moves"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+    "message" : "sentence `Tests: parser both shapes + the …` holds 93 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+    "message" : "sentence `Tests: round-trip with/without remote; pre-3.3 parse; …` holds 67 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+    "message" : "sentence `project-config.ts: ReferenceDeclaration {id, remote?}; the ZOD schema's references …` holds 69 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+    "message" : "sentence `references.ts: AssembleReferenceIndexInput.references: ReferenceDeclaration[]; the id loop walks …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "citation `foundation.ts:184` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "citation `foundation.ts:24` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "citation `operations.ts:708` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "citation `registry.ts:169` names a line, which the next edit moves"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "citation `store.ts:500` names a line, which the next edit moves"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `A store can record where it …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `Hand-editing store.yaml is the supported retrofit …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `References: references: entries accept string | {id, remote?} (parser …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `Register's 1.3 contract, stated precisely: it …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `Register: read-only probe git remote get-url origin (new function …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `Tests: metadata round-trip (with/without remote; pre-3.3 …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `The observed origin is machine-local and …` holds 62 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `When the remote is known, reference_unresolved's …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+    "message" : "sentence `mixed duplicates ([x, {id: x, remote: r}] → one entry, …` holds 66 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `Git preflight, only when Git will …` holds 60 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `Placeholder boundaries: placeholders are created by …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `The commit set depends on who …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `Today .openspec-store/store.yaml is written inside commitContextStoreRegistration …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `context-store setup team-context --path <tmp>/store --json (no Git flags) — created_files …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `src/commands/context-store.ts (738 lines) is the command …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+    "message" : "sentence `test/commands/context-store.test.ts: setup now errors without --path …` holds 98 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/spec.md",
+    "message" : "sentence `A registered standalone OpenSpec repo provably …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/spec.md",
+    "message" : "sentence `To make that proof honest, this …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-references/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/plan.md",
+    "message" : "sentence `Command layer (instructions.ts): after root resolution, …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/plan.md",
+    "message" : "sentence `Tests: instructions JSON shape for both …` holds 131 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/plan.md",
+    "message" : "sentence `resolveStoreRoot keeps stages 1-3 (validate, registry …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+    "message" : "sentence `A project repo can declare, once, …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+    "message" : "sentence `Because that pipeline is async while …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+    "message" : "sentence `The rendered index shares the spirit …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+    "message" : "sentence `missing checkout path, self-reference, zero-spec store, …` holds 62 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+    "message" : "sentence `readProjectConfig accepts references as an optional …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/dogfood-transcript.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/dogfood-transcript.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "lines",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "citation `resolution.ts:192` names a line, which the next edit moves"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Checked-in guidance + docs: rewrite .codex/skills/use-openspec/SKILL.md …` holds 106 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Dogfood proof: scratch project repo, openspec init <scratch> --tools claude --profile core …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `New tests added by this slice: …` holds 64 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Remove --store/--store-path from workspace open — the …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Telemetry: one assertion that the tracked …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Tests: workspace-open unknown-option rejection (rewrite the …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `The dogfood depends on agent CLI …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Token sweep over diagnostics and JSON: …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+    "message" : "sentence `Unknown-subcommand hint on the store group: …` holds 65 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `.codex/skills/use-openspec/references/shared-context-beta.md advertises initiative/workspace flows that the …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `Dogfood acceptance (runbook): a headless agent …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `Generated workflow skills (src/core/templates/workflows/, 12 templates): …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `Hint strings on kept-alive paths: every …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `Machine tokens, repo-wide per the rename …` holds 82 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `The initiative and workspace groups are …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `The rename deletes the documented context-store …` holds 88 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `The same pass makes stores discoverable …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `Their --store selectors (for example initiative create --store, …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+    "message" : "sentence `This includes the initiative and workspace …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/plan.md",
+    "message" : "page `openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/plan.md` holds 629 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/plan.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/plan.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/plan.md",
+    "message" : "page `openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/plan.md` holds 571 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/spec.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/work/simplify-context-and-workspace-model/workset-direction.md",
+    "message" : "document `openspec/work/simplify-context-and-workspace-model/workset-direction.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/work/simplify-context-and-workspace-model/workset-direction.md",
+    "message" : "sentence `Three tiers: closed-set product objects get …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "schemas/spec-driven/templates/design.md",
+    "message" : "document `schemas/spec-driven/templates/design.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "schemas/spec-driven/templates/proposal.md",
+    "message" : "document `schemas/spec-driven/templates/proposal.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "schemas/spec-driven/templates/spec.md",
+    "message" : "document `schemas/spec-driven/templates/spec.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "schemas/spec-driven/templates/tasks.md",
+    "message" : "document `schemas/spec-driven/templates/tasks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "scripts/README.md",
+    "message" : "document `scripts/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/README.md",
+    "message" : "document `skills/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-apply-change/SKILL.md",
+    "message" : "document `skills/openspec-apply-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-apply-change/SKILL.md",
+    "message" : "sentence `A task needs work beyond what …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-apply-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-archive-change/SKILL.md",
+    "message" : "document `skills/openspec-archive-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-archive-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-archive-change/SKILL.md",
+    "message" : "sentence `Then run the openspec-sync-specs workflow inline …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-bulk-archive-change/SKILL.md",
+    "message" : "document `skills/openspec-bulk-archive-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-bulk-archive-change/SKILL.md",
+    "message" : "sentence `Run the openspec-sync-specs workflow inline if …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-bulk-archive-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "document `skills/openspec-continue-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `For spec-driven's specs, read the proposal …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `If any are missing, write only …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `If the instruction field directs you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `If the resolvedOutputPath specified in instructions …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `The instruction field from the instructions …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-explore/SKILL.md",
+    "message" : "document `skills/openspec-explore/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-explore/references/create-change.md",
+    "message" : "document `skills/openspec-explore/references/create-change.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-explore/references/project-recovery.md",
+    "message" : "document `skills/openspec-explore/references/project-recovery.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-ff-change/SKILL.md",
+    "message" : "document `skills/openspec-ff-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `If resolvedOutputPath is a glob, follow …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `If the instruction field directs you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-new-change/SKILL.md",
+    "message" : "document `skills/openspec-new-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-new-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-onboard/SKILL.md",
+    "message" : "document `skills/openspec-onboard/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-onboard/SKILL.md",
+    "message" : "page `skills/openspec-onboard/SKILL.md` holds 524 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-onboard/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-propose/SKILL.md",
+    "message" : "document `skills/openspec-propose/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-propose/SKILL.md",
+    "message" : "sentence `If resolvedOutputPath is a glob, follow …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-propose/SKILL.md",
+    "message" : "sentence `If the instruction field directs you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-propose/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-sync-specs/SKILL.md",
+    "message" : "document `skills/openspec-sync-specs/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-sync-specs/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-update-change/SKILL.md",
+    "message" : "document `skills/openspec-update-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-update-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec-verify-change/SKILL.md",
+    "message" : "document `skills/openspec-verify-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `If that file holds no requirement …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `Match it by exact normalized name, …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `Otherwise, read the baseline requirement in …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `The REMOVED and RENAMED checks under …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec/SKILL.md",
+    "message" : "document `skills/openspec/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec/references/answers.md",
+    "message" : "document `skills/openspec/references/answers.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec/references/project-config.md",
+    "message" : "document `skills/openspec/references/project-config.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "skills/openspec/references/where-things-stand.md",
+    "message" : "document `skills/openspec/references/where-things-stand.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/AGENTS.md",
+    "message" : "document `test/AGENTS.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/published-skills/v1.17.0-openspec-explore.md",
+    "message" : "document `test/fixtures/released-output/published-skills/v1.17.0-openspec-explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v1.17.0-openspec-explore.md",
+    "message" : "sentence `Choose the output path before creating …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v1.17.0-openspec-explore.md",
+    "message" : "sentence `Dependencies are enablers, not gates: if …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v1.17.0-openspec-explore.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v1.17.0-openspec-explore.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/published-skills/v2.0.0-openspec-explore.md",
+    "message" : "document `test/fixtures/released-output/published-skills/v2.0.0-openspec-explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v2.0.0-openspec-explore.md",
+    "message" : "sentence `Choose the output path before creating …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v2.0.0-openspec-explore.md",
+    "message" : "sentence `Dependencies are enablers, not gates: if …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v2.0.0-openspec-explore.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/published-skills/v2.0.0-openspec-explore.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v0.23.0-CLAUDE.md",
+    "message" : "document `test/fixtures/released-output/v0.23.0-CLAUDE.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v0.23.0-claude-command-apply.md",
+    "message" : "document `test/fixtures/released-output/v0.23.0-claude-command-apply.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v0.23.0-claude-command-archive.md",
+    "message" : "document `test/fixtures/released-output/v0.23.0-claude-command-archive.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v0.23.0-claude-command-proposal.md",
+    "message" : "document `test/fixtures/released-output/v0.23.0-claude-command-proposal.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.0.0-claude-command-opsx-explore.md",
+    "message" : "document `test/fixtures/released-output/v1.0.0-claude-command-opsx-explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.0.0-codex-prompt-opsx-new.md",
+    "message" : "document `test/fixtures/released-output/v1.0.0-codex-prompt-opsx-new.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-apply.md",
+    "message" : "document `test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-apply.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-apply.md",
+    "message" : "sentence `A task needs work beyond what …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-apply.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-explore.md",
+    "message" : "document `test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-explore.md",
+    "message" : "sentence `Dependencies are enablers, not gates: if …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/prompts/opsx-explore.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/skills/openspec-explore/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.10.0-amazonq/skills/openspec-explore/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/skills/openspec-explore/SKILL.md",
+    "message" : "sentence `Dependencies are enablers, not gates: if …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.10.0-amazonq/skills/openspec-explore/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-apply-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-apply-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-apply-change/SKILL.md",
+    "message" : "sentence `A task needs work beyond what …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-apply-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-apply-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-archive-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-archive-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-archive-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-archive-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-bulk-archive-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-bulk-archive-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-bulk-archive-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-bulk-archive-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `For spec-driven's specs, read the proposal …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `If any are missing, write only …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `If the instruction field directs you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `If the resolvedOutputPath specified in instructions …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-continue-change/SKILL.md",
+    "message" : "sentence `The instruction field from the instructions …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-explore/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-explore/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-explore/SKILL.md",
+    "message" : "sentence `Choose the output path before creating …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-explore/SKILL.md",
+    "message" : "sentence `Dependencies are enablers, not gates: if …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-explore/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-explore/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-ff-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-ff-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `If resolvedOutputPath is a glob, follow …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `If the instruction field directs you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-ff-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-new-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-new-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-new-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-new-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-onboard/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-onboard/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-onboard/SKILL.md",
+    "message" : "page `test/fixtures/released-output/v1.16.0-claude-skills/openspec-onboard/SKILL.md` holds 575 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-onboard/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-onboard/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-propose/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-propose/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-propose/SKILL.md",
+    "message" : "sentence `If resolvedOutputPath is a glob, follow …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-propose/SKILL.md",
+    "message" : "sentence `If the instruction field directs you …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-propose/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-propose/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-sync-specs/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-sync-specs/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-sync-specs/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-sync-specs/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-update-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-update-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-update-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-update-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `If that file holds no requirement …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `Match it by exact normalized name, …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `One \"root\": null is not about setup: …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `Otherwise, read the baseline requirement in …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.16.0-claude-skills/openspec-verify-change/SKILL.md",
+    "message" : "sentence `The REMOVED and RENAMED checks under …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-apply.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-apply.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-apply.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-archive.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-archive.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-archive.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-bulk-archive.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-bulk-archive.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-bulk-archive.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-continue.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-continue.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-continue.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-explore.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-explore.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-explore.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-ff.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-ff.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-ff.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-new.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-new.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-new.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-onboard.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-onboard.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-onboard.md",
+    "message" : "page `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-onboard.md` holds 548 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-onboard.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-propose.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-propose.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-propose.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-sync.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-sync.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-sync.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-update.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-update.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-update.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-verify.md",
+    "message" : "document `test/fixtures/released-output/v1.6.0-codex-prompts/opsx-verify.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.6.0-codex-prompts/opsx-verify.md",
+    "message" : "sentence `Store selection: If the user names …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.9.0-agents-skills/openspec-propose/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.9.0-agents-skills/openspec-propose/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.9.0-agents-skills/openspec-propose/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "test/fixtures/released-output/v1.9.0-codex-agents-skills/openspec-propose/SKILL.md",
+    "message" : "document `test/fixtures/released-output/v1.9.0-codex-agents-skills/openspec-propose/SKILL.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "test/fixtures/released-output/v1.9.0-codex-agents-skills/openspec-propose/SKILL.md",
+    "message" : "sentence `Store selection: If the user names …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "website/README.md",
+    "message" : "document `website/README.md` is linked from no document a root reaches"
+  } ]
+}

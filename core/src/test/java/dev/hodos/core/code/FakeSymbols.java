@@ -6,7 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-record FakeSymbols(Set<String> symbols, Map<String, Span> declared, Set<String> globs)
+record FakeSymbols(
+    Set<String> symbols, Map<String, Span> declared, Set<String> globs, boolean hasSourceRoot)
     implements Symbols {
 
   FakeSymbols {

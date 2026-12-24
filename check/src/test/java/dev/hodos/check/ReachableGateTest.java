@@ -11,6 +11,7 @@ import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -19,10 +20,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ReachableGateTest {
 
-  private final ReachableGate gate = new ReachableGate(List.of("AGENTS.md"));
+  private final ReachableGate gate =
+      new ReachableGate(List.of("AGENTS.md"), new SiteRoutes(Optional.empty()));
 
   @Test
-  void documentLinkedFromNoReachableDocumentIsNamed() {
+  void documentLinkedFromNoReachableDocumentOrOnlyBySiteRouteIsNamed() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -31,6 +33,7 @@ class ReachableGateTest {
                 .document("docs/old.md")
                 .node("src/Main.java", NodeKind.CODE_SYMBOL)
                 .link("docs/old.md", 3, "notes.md", "docs/notes.md")
+                .link("AGENTS.md", 4, "/docs/notes.md", "docs/notes.md")
                 .build(),
             Set.of());
 
@@ -181,7 +184,22 @@ class ReachableGateTest {
             Map.of());
 
     assertThat(gate.run(tree).notices())
-        .containsExactly("root `AGENTS.md` is no document of the tree");
+        .containsExactly("root `AGENTS.md` matches no document of the tree");
+  }
+
+  @Test
+  void everyDocumentRootGlobMatchesIsReached() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("specs/links/spec.md").document("specs/a.md").build(),
+            Set.of());
+
+    assertThat(
+            new ReachableGate(List.of("specs/*/spec.md"), new SiteRoutes(Optional.empty()))
+                .run(tree)
+                .findings())
+        .extracting(Finding::path)
+        .containsExactly("specs/a.md");
   }
 
   @Test

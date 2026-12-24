@@ -26,7 +26,7 @@ class DirectoryTreeTest {
   @Test
   void everyMarkdownFileIsDocumentNamedByItsPathFromTheRoot() throws IOException {
     Files.createDirectories(root.resolve("specs/check"));
-    Files.writeString(root.resolve("specs/check/spec.md"), "# Purpose\n[index](../README.md)\n");
+    Files.writeString(root.resolve("specs/check/spec.md"), "## Purpose\n[index](../README.md)\n");
     Files.writeString(root.resolve("README.md"), "# hodos\n");
     Files.writeString(root.resolve("notes.txt"), "[not a page](missing.md)\n");
     Files.createDirectories(root.resolve("folder.md"));

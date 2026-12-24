@@ -20,7 +20,7 @@ namespaces:
   requirement: { declared-in: capability, reach: corpus }
   term: { declared-in: corpus, reach: corpus }
 nodes:
-  - { kind: capability, in: spec, select: heading, levels: [1], pattern: '^(?P<id>\S+) Specification$', namespace: capability }
+  - { kind: capability, in: spec, select: heading, levels: [1], pattern: '^(?P<id>.+)$', namespace: capability }
   - { kind: requirement, in: spec, select: heading, levels: [3], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
   - { kind: scenario, in: spec, select: heading, levels: [4], pattern: '^Scenario:\s*(?P<title>.+)$' }
   - { kind: change, in: change, select: heading, levels: [1] }
@@ -31,3 +31,7 @@ nodes:
     namespace: term
     fields: { title: { column: Term }, aliases: { column: Aliases }, definition: { column: Definition } }
 hooks: [capability-purpose, scenario-clauses, change-deltas]
+defaults:
+  roots: [README.md, "**/specs/*/spec.md", "**/changes/*/*.md"]
+  exempt:
+    - { path: "**/changes/archive/**", reason: "an archived change is the record of a past delta, never edited" }

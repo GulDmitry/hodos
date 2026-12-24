@@ -1,5 +1,6 @@
 package dev.hodos.adapter.profile.load;
 
+import dev.hodos.core.config.Exemption;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.profile.Column;
@@ -10,6 +11,7 @@ import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
+import dev.hodos.core.profile.ProfileDefaults;
 import dev.hodos.core.profile.Selection;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +43,21 @@ final class ProfileBinding {
         tree.path("nodes").valueStream().map(node -> node(node, source)).toList(),
         tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList(),
         tree.path("hooks").valueStream().map(JsonNode::asString).toList());
+  }
+
+  static ProfileDefaults defaults(JsonNode tree) {
+    JsonNode defaults = tree.path("defaults");
+    return new ProfileDefaults(
+        defaults.path("roots").valueStream().map(JsonNode::asString).toList(),
+        defaults
+            .path("exempt")
+            .valueStream()
+            .map(exempt ->
+                new Exemption(
+                    exempt.path("path").asString(),
+                    exempt.path("gates").valueStream().map(JsonNode::asString).toList(),
+                    exempt.path("reason").asString()))
+            .toList());
   }
 
   private static FileSelector file(JsonNode file) {

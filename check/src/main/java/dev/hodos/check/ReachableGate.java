@@ -4,12 +4,12 @@ import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
-import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Glob;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -17,6 +17,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -29,9 +30,11 @@ public final class ReachableGate implements Gate {
   private static final String ID = "reachable";
 
   private final List<String> roots;
+  private final SiteRoutes routes;
 
-  public ReachableGate(List<String> roots) {
+  public ReachableGate(List<String> roots, SiteRoutes routes) {
     this.roots = List.copyOf(roots);
+    this.routes = routes;
   }
 
   @Override
@@ -52,8 +55,8 @@ public final class ReachableGate implements Gate {
     Set<String> reached = reached(graph, nodes, documents);
     List<String> notices = new ArrayList<>();
     roots.stream()
-        .filter(root -> !documents.contains(root))
-        .forEach(root -> notices.add("root `" + root + "` is no document of the tree"));
+        .filter(root -> documents.stream().noneMatch(new Glob(root)::matches))
+        .forEach(root -> notices.add("root `" + root + "` matches no document of the tree"));
     if (!tree.kinds().contains(NodeKind.REQUIREMENT)) {
       notices.add("the profile gives no requirements, so only documents were checked for reach");
     }
@@ -88,16 +91,23 @@ public final class ReachableGate implements Gate {
   private Set<String> reached(Graph graph, Map<CanonicalId, Node> nodes, Set<String> documents) {
     Map<String, Set<String>> next = new TreeMap<>();
     for (Edge edge : graph.edges()) {
-      if (edge.kind() == EdgeKind.LINKS || (edge.kind() == EdgeKind.MENTIONS && edge.resolved())) {
-        next.merge(
-            owner(edge.from(), nodes),
-            Set.of(target(owner(edge.to(), nodes), documents)),
-            ReachableGate::union);
-      }
+      Optional<CanonicalId> to =
+          switch (edge.kind()) {
+            case LINKS -> routes.target(edge);
+            case MENTIONS -> Optional.of(edge.to()).filter(_ -> edge.resolved());
+            case null, default -> Optional.empty();
+          };
+      to.ifPresent(each ->
+          next.merge(
+              owner(edge.from(), nodes),
+              Set.of(target(owner(each, nodes), documents)),
+              ReachableGate::union));
     }
     Set<String> reached = new HashSet<>();
     Deque<String> toWalk = new ArrayDeque<>();
-    roots.stream().filter(documents::contains).forEach(toWalk::add);
+    roots.stream()
+        .map(Glob::new)
+        .forEach(root -> documents.stream().filter(root::matches).forEach(toWalk::add));
     while (!toWalk.isEmpty()) {
       String document = toWalk.pop();
       if (reached.add(document)) {

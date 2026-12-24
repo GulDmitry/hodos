@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public record Configuration(
     String profile,
-    List<String> roots,
+    Reach reach,
     List<Exemption> exempt,
     Budgets budgets,
     String leakTerms,
@@ -14,7 +14,6 @@ public record Configuration(
     SourceCode code) {
 
   public Configuration {
-    roots = List.copyOf(roots);
     exempt = List.copyOf(exempt);
   }
 }

@@ -13,7 +13,8 @@ import java.util.regex.Pattern;
 
 final class Sentences {
 
-  private static final Pattern SENTENCE = Pattern.compile("(?s)\\S.*?(?:[.!?](?=\\s|$)|$)");
+  private static final Pattern SENTENCE =
+      Pattern.compile("(?s)\\S.*?(?:[.!?](?=\\s|$)|(?=\\n[\\p{L}\\p{N}][\\w-]*:\\s)|$)");
   private static final Pattern SPACE = Pattern.compile("\\s+");
 
   private Sentences() {}

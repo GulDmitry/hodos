@@ -5,6 +5,7 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Heading;
 import dev.hodos.core.tree.ListItem;
@@ -23,6 +24,8 @@ public final class ScenarioClauses implements Hook {
 
   private static final Pattern CLAUSE =
       Pattern.compile("^(WHEN|THEN|AND)\\s+(.*)$", Pattern.DOTALL);
+  private static final Pattern INNER = Pattern.compile("\\s+(?=(?:THEN|AND)\\s)");
+  private static final String KEPT = "\u001F";
   private static final String PATH = "path";
   private static final String AND = "AND";
 
@@ -68,6 +71,8 @@ public final class ScenarioClauses implements Hook {
             .takeWhile(block -> !(block instanceof Heading))
             .filter(ListItem.class::isInstance)
             .map(item -> text((ListItem) item))
+            .flatMap(INNER::splitAsStream)
+            .map(text -> text.replace(KEPT, " "))
             .toList()) {
       Matcher matcher = CLAUSE.matcher(clause);
       if (matcher.matches()) {
@@ -86,7 +91,15 @@ public final class ScenarioClauses implements Hook {
   private static String text(ListItem item) {
     return item.blocks().stream()
         .filter(Passage.class::isInstance)
-        .map(passage -> Plain.text(((Passage) passage).inlines()))
+        .map(passage ->
+            Plain.text(
+                ((Passage) passage)
+                    .inlines().stream()
+                        .map(inline ->
+                            inline instanceof Code code
+                                ? new Code(INNER.matcher(code.text()).replaceAll(KEPT), code.span())
+                                : inline)
+                        .toList()))
         .collect(Collectors.joining("\n"));
   }
 }

@@ -30,7 +30,8 @@ public final class CodeTree implements SpecTree {
 
   @Override
   public Set<NodeKind> kinds() {
-    Set<NodeKind> kinds = EnumSet.of(NodeKind.CODE_SYMBOL);
+    Set<NodeKind> kinds = EnumSet.noneOf(NodeKind.class);
+    kinds.addAll(facts.kinds());
     kinds.addAll(tree.kinds());
     return Set.copyOf(kinds);
   }

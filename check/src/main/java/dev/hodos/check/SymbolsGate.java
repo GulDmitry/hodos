@@ -4,9 +4,11 @@ import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 public final class SymbolsGate implements Gate {
@@ -20,14 +22,17 @@ public final class SymbolsGate implements Gate {
 
   @Override
   public GateResult run(SpecTree tree) {
-    return GateResult.of(
+    return new GateResult(
         tree.graph().edges().stream()
             .filter(edge -> !edge.resolved())
             .map(SymbolsGate::finding)
             .flatMap(Optional::stream)
             .distinct()
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
-            .toList());
+            .toList(),
+        tree.kinds().contains(NodeKind.CODE_SYMBOL)
+            ? List.of()
+            : List.of("no configured source root exists, so no code symbol was checked"));
   }
 
   private static Optional<Finding> finding(Edge edge) {

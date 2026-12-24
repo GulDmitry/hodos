@@ -1,0 +1,195 @@
+{
+  "findings" : [ {
+    "gate" : "reachable",
+    "path" : "ARCHITECTURE.md",
+    "message" : "document `ARCHITECTURE.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "ARCHITECTURE.md",
+    "message" : "sentence `jenkins_jobs.py:89 invoke_job(..., initiated_by=user): action triggers act as …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "BUILD.md",
+    "message" : "document `BUILD.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "IMPLEMENTATION_PLAN.md",
+    "message" : "document `IMPLEMENTATION_PLAN.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "README.md",
+    "message" : "sentence `IN NO EVENT SHALL THE AUTHORS …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "README.md",
+    "message" : "sentence `Permission is hereby granted, free of …` holds 66 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "README.md",
+    "message" : "sentence `The webapp session is also your …` holds 68 words, over its budget of 40"
+  }, {
+    "gate" : "links",
+    "path" : "build-templates/README.md",
+    "message" : "link `https://github.com/Juniper/nita/blob/[version_template]/README.md` is not a link a reader can follow"
+  }, {
+    "gate" : "links",
+    "path" : "build-templates/README.md",
+    "message" : "link `https://github.com/Juniper/nita/blob/[version_template]/README.md` is not a link a reader can follow"
+  }, {
+    "gate" : "links",
+    "path" : "build-templates/README.md",
+    "message" : "link `https://github.com/Juniper/nita/tree/[version_template]` is not a link a reader can follow"
+  }, {
+    "gate" : "reachable",
+    "path" : "build-templates/README.md",
+    "message" : "document `build-templates/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "build-templates/README.md",
+    "message" : "sentence `IN NO EVENT SHALL THE AUTHORS …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "build-templates/README.md",
+    "message" : "sentence `Permission is hereby granted, free of …` holds 66 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "frontend/README.md",
+    "message" : "document `frontend/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "nita-cmd/README.md",
+    "message" : "document `nita-cmd/README.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/design.md",
+    "message" : "sentence `Rejected: mirroring webapp users into Jenkins' …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/design.md",
+    "message" : "sentence `The webapp asserts an identity on …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/proposal.md",
+    "message" : "change `openspec/changes#change:gate-jenkins-behind-webapp-session` holds 6561 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/proposal.md",
+    "message" : "sentence `Combined with the Jenkins-side defaults (anonymous …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/proposal.md",
+    "message" : "sentence `network_template_mgr writes a per-job matrix into …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/specs/frontend-skeleton/spec.md",
+    "message" : "sentence `On success it updates AuthContext and …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/tasks.md",
+    "message" : "sentence `[ ] 6.2 End-to-end on the …` holds 53 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/tasks.md",
+    "message" : "sentence `[x] 5.7 Per-network ACLs: network_template_mgr takes …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/gate-jenkins-behind-webapp-session/tasks.md",
+    "message" : "sentence `[x] 6.6 Live on Kubernetes (isolation): …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/let-team-members-operate-shared-networks/proposal.md",
+    "message" : "change `openspec/changes#change:let-team-members-operate-shared-networks` holds 2614 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/let-team-members-operate-shared-networks/proposal.md",
+    "message" : "sentence `Sharing a network with a team …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/let-team-members-operate-shared-networks/tasks.md",
+    "message" : "sentence `[x] 4.2 Live on Kubernetes: member …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/console-streaming/spec.md",
+    "message" : "requirement `console-streaming#requirement:stream-console-log-via-sse` holds 1847 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/console-streaming/spec.md",
+    "message" : "sentence `The SPA client consuming this endpoint …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/specs/django-spa-serve/spec.md",
+    "message" : "structure `ADDED Requirements` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/specs/docker-node-build-stage/spec.md",
+    "message" : "structure `ADDED Requirements` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/frontend-testing/spec.md",
+    "message" : "sentence `Tests SHALL isolate the application from …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/network-lifecycle-history/spec.md",
+    "message" : "sentence `For each run it SHALL report …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/network-lifecycle-streaming/spec.md",
+    "message" : "sentence `A shared backend library for invoking …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/network-lifecycle-streaming/spec.md",
+    "message" : "sentence `The generator SHALL poll the Jenkins …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/network-lifecycle-streaming/spec.md",
+    "message" : "sentence `The helper SHALL authenticate using the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/network-lifecycle-streaming/spec.md",
+    "message" : "sentence `The nginx reverse proxy SHALL disable …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-layout/spec.md",
+    "message" : "sentence `The SPA layout SHALL show navigation …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-network-types/spec.md",
+    "message" : "sentence `On a successful upload, the page …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-network-types/spec.md",
+    "message" : "sentence `The console viewer SHALL indicate the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-networks/spec.md",
+    "message" : "requirement `spa-networks#requirement:action-history-console-viewer` holds 1733 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-networks/spec.md",
+    "message" : "sentence `On a successful create, the page …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-networks/spec.md",
+    "message" : "sentence `The console viewer SHALL indicate the …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-networks/spec.md",
+    "message" : "sentence `When the value is empty — …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "shape",
+    "path" : "openspec/specs/spa-user-management/spec.md",
+    "message" : "scenario `spa-user-management#requirement:inline-role-and-status-management/self-row-is-protected` holds no WHEN"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-user-management/spec.md",
+    "message" : "sentence `For a power_user the screen SHALL …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/spa-user-management/spec.md",
+    "message" : "sentence `The SPA SHALL provide a Users …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/workbook/spec.md",
+    "message" : "sentence `Each sheet in the returned workbook …` holds 50 words, over its budget of 40"
+  } ]
+}

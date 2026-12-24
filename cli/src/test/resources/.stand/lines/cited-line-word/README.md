@@ -1,3 +1,3 @@
 # Home
 
-See line 4 of the guide.
+See line 4 of guide.md.

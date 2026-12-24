@@ -2,13 +2,16 @@ package dev.hodos.adapter.config;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.adapter.profile.load.ProfileLoader;
 import dev.hodos.adapter.yaml.StrictYaml;
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
+import dev.hodos.core.profile.ProfileDefaults;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileSystems;
@@ -33,9 +36,18 @@ public final class ConfigurationReader {
   private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
   private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000, 2000, 5);
   private static final Keys NONE =
-      new Keys(null, null, null, new BudgetKeys(null, null, null), null, null, null, null);
+      new Keys(
+          null,
+          new ReachKeys(null, null),
+          null,
+          new BudgetKeys(null, null, null),
+          null,
+          null,
+          null,
+          null);
 
   private final StrictYaml yaml = new StrictYaml();
+  private final ProfileLoader loader = new ProfileLoader();
   private final Profiles profiles;
   private final List<String> gates;
 
@@ -47,12 +59,25 @@ public final class ConfigurationReader {
   public Configuration read(Path root) {
     Path file = root.resolve(FILE);
     Keys keys = (Files.exists(file) ? parse(file) : Optional.<Keys>empty()).orElse(NONE);
+    String profile = Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName);
+    ProfileDefaults defaults =
+        keys.reach().roots() == null || keys.exempt() == null
+            ? loader.defaults("profile `" + profile + "`", profiles.text(profile, root))
+            : new ProfileDefaults(List.of(), List.of());
+    defaults
+        .exempt()
+        .forEach(exemption ->
+            known("profile `" + profile + "`", exemption.path(), exemption.gates(), gates));
     return new Configuration(
-        Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName),
-        Optional.ofNullable(keys.roots()).orElse(List.of("README.md")),
-        Optional.ofNullable(keys.exempt()).orElse(List.of()).stream()
-            .map(exemption -> exemption.read(file, gates))
-            .toList(),
+        profile,
+        new Reach(
+            Optional.ofNullable(keys.reach().roots())
+                .orElseGet(
+                    () -> defaults.roots().isEmpty() ? List.of("README.md") : defaults.roots()),
+            Optional.ofNullable(keys.reach().siteRoot())),
+        Optional.ofNullable(keys.exempt())
+            .map(written -> written.stream().map(exemption -> exemption.read(file, gates)).toList())
+            .orElse(defaults.exempt()),
         new Budgets(
             budget(keys.budgets().pageLines(), BUDGETS.pageLines(), "page-lines", file),
             budget(keys.budgets().nodeChars(), BUDGETS.nodeChars(), "node-chars", file),
@@ -64,6 +89,22 @@ public final class ConfigurationReader {
             .orElse(new CapsKey(null, null, null, null, null, null, null))
             .read(file),
         Optional.ofNullable(keys.code()).orElseGet(() -> new CodeKey(null, null, null)).read(file));
+  }
+
+  private static void known(String source, String path, List<String> named, List<String> known) {
+    named.stream()
+        .filter(gate -> !known.contains(gate))
+        .findFirst()
+        .ifPresent(gate -> {
+          throw new ConfigurationException(
+              source
+                  + ": exemption `"
+                  + path
+                  + "` names the gate `"
+                  + gate
+                  + "`, not one hodos has; it has: "
+                  + String.join(", ", known));
+        });
   }
 
   private static int budget(@Nullable Integer written, int fallback, String key, Path file) {
@@ -124,13 +165,15 @@ public final class ConfigurationReader {
 
   private record Keys(
       @Nullable String profile,
-      @Nullable List<String> roots,
+      @JsonUnwrapped ReachKeys reach,
       @Nullable List<ExemptKey> exempt,
       @JsonUnwrapped BudgetKeys budgets,
       @Nullable String leakTerms,
       @Nullable String index,
       @Nullable CapsKey caps,
       @Nullable CodeKey code) {}
+
+  private record ReachKeys(@Nullable List<String> roots, @Nullable String siteRoot) {}
 
   private record BudgetKeys(
       @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}
@@ -232,19 +275,7 @@ public final class ConfigurationReader {
             file + ": exemption `" + path + "` is no glob: " + e.getDescription(), e);
       }
       List<String> named = Optional.ofNullable(gates).orElse(List.of());
-      named.stream()
-          .filter(gate -> !known.contains(gate))
-          .findFirst()
-          .ifPresent(gate -> {
-            throw new ConfigurationException(
-                file
-                    + ": exemption `"
-                    + path
-                    + "` names the gate `"
-                    + gate
-                    + "`, not one hodos has; it has: "
-                    + String.join(", ", known));
-          });
+      known(file.toString(), path, named, known);
       return new Exemption(path, named, reason);
     }
   }

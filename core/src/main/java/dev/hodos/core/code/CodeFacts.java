@@ -35,10 +35,16 @@ public final class CodeFacts {
     this.code = code;
   }
 
+  public Set<NodeKind> kinds() {
+    return symbols.hasSourceRoot() ? Set.of(NodeKind.CODE_SYMBOL) : Set.of();
+  }
+
   public Graph coded(Graph graph, Function<String, Optional<DocumentTree>> documents) {
     List<Node> nodes = graph.nodes();
+    boolean coded = symbols.hasSourceRoot();
     List<Edge> mentions =
         nodes.stream()
+            .filter(_ -> coded)
             .filter(node -> node.kind() == NodeKind.REQUIREMENT)
             .flatMap(requirement ->
                 named(requirement, nested(nodes, requirement), documents)
@@ -89,7 +95,15 @@ public final class CodeFacts {
             .filter(node -> node.kind() == NodeKind.CAPABILITY)
             .collect(
                 Collectors.toMap(
-                    CodeFacts::name, Function.identity(), (one, _) -> one, TreeMap::new));
+                    capability ->
+                        capability
+                            .id()
+                            .local()
+                            .orElse(capability.id().value())
+                            .replaceFirst("^[^:]*:", ""),
+                    Function.identity(),
+                    (one, _) -> one,
+                    TreeMap::new));
     return code.governs().entrySet().stream()
         .flatMap(entry ->
             governs(
@@ -136,10 +150,5 @@ public final class CodeFacts {
 
   private static CanonicalId id(String namespace, String name) {
     return CanonicalId.namespaced("", namespace, name);
-  }
-
-  private static String name(Node capability) {
-    String local = capability.id().local().orElse(capability.id().value());
-    return local.substring(local.indexOf(':') + 1);
   }
 }

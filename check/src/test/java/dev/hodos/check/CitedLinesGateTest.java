@@ -34,8 +34,9 @@ class CitedLinesGateTest {
       value = {
         "The check lives in src/Main.java:12 today. | src/Main.java:12",
         "See Gate.java#L40 for it. | Gate.java#L40",
-        "The rule is on line 7 of the page. | line 7",
-        "Lines 3 to 5 hold it. | Lines 3"
+        "The rule is on line 12 of Main.java today. | line 12 of Main.java",
+        "The rule sits in src/Main.java, line 12. | src/Main.java, line 12",
+        "Gate.java lines 3 to 5 hold it. | Gate.java lines 3"
       })
   void proseCitingSourceFileByLineNamesPageLineAndCitation(String prose, String citation) {
     FakeSpecTree tree =
@@ -63,8 +64,35 @@ class CitedLinesGateTest {
                 "citation `" + citation + "` names a line, which the next edit moves"));
   }
 
+  @Test
+  void lineNumberTiedToNoFileNameGivesNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("docs/a.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT),
+            Map.of(
+                "docs/a.md",
+                new DocumentTree(
+                    "docs/a.md",
+                    Optional.empty(),
+                    List.of(
+                        new Passage(
+                            List.of(
+                                new Text(
+                                    "The parser keeps body line 2.", new Span("docs/a.md", 2, 2)),
+                                new Text(
+                                    " The rule is on line 7 of the page.",
+                                    new Span("docs/a.md", 3, 3)),
+                                new Text(" Lines 3 to 5 hold it.", new Span("docs/a.md", 4, 4))),
+                            new Span("docs/a.md", 2, 4))))),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
   @ParameterizedTest
-  @ValueSource(strings = {"src/Main.java:12", "line 7"})
+  @ValueSource(strings = {"src/Main.java:12", "line 7 of Main.java"})
   void citationWrittenAsCodeGivesNothing(String code) {
     FakeSpecTree tree =
         new FakeSpecTree(
@@ -105,7 +133,7 @@ class CitedLinesGateTest {
                     List.of(
                         new Heading(
                             1,
-                            List.of(new Text("On line 1", new Span("a.md", 1, 1))),
+                            List.of(new Text("On Main.java line 1", new Span("a.md", 1, 1))),
                             new Span("a.md", 1, 1)),
                         new ListItem(
                             List.of(
@@ -113,7 +141,10 @@ class CitedLinesGateTest {
                                     List.of(
                                         new Link(
                                             "b.md",
-                                            List.of(new Text("see line 2", new Span("a.md", 2, 2))),
+                                            List.of(
+                                                new Text(
+                                                    "see line 2 of Gate.java",
+                                                    new Span("a.md", 2, 2))),
                                             new Span("a.md", 2, 2))),
                                     new Span("a.md", 2, 2))),
                             new Span("a.md", 2, 2)),
@@ -128,7 +159,8 @@ class CitedLinesGateTest {
                                 new Row(
                                     List.of(
                                         new Cell(
-                                            List.of(new Text("at line 5", new Span("a.md", 5, 5))),
+                                            List.of(
+                                                new Text("at Main.java:5", new Span("a.md", 5, 5))),
                                             new Span("a.md", 5, 5))),
                                     new Span("a.md", 5, 5))),
                             new Span("a.md", 3, 5))))),

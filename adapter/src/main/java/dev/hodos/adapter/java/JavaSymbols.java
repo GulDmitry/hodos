@@ -36,6 +36,11 @@ public final class JavaSymbols implements Symbols {
   }
 
   @Override
+  public boolean hasSourceRoot() {
+    return sources.stream().map(root::resolve).anyMatch(Files::isDirectory);
+  }
+
+  @Override
   public boolean isSymbol(String word) {
     return SYMBOL.matches(word);
   }
