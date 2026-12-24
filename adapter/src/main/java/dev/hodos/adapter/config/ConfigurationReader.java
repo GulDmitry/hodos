@@ -39,7 +39,7 @@ public final class ConfigurationReader {
           new ReachKeys(null, null, null, null, null),
           null,
           new BudgetKeys(null, null, null),
-          null,
+          new DisclosureKeys(null, null),
           null,
           new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null));
@@ -87,7 +87,7 @@ public final class ConfigurationReader {
             budget(keys.budgets().nodeChars(), BUDGETS.nodeChars(), "node-chars", file),
             budget(
                 keys.budgets().sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
-        Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"),
+        keys.disclosure().read(),
         Optional.ofNullable(keys.caps()).orElse(CapsKey.NONE).read(file),
         LayersKey.read(
             keys.layers().code(),
@@ -197,7 +197,7 @@ public final class ConfigurationReader {
       @JsonUnwrapped ReachKeys reach,
       @Nullable List<ExemptKey> exempt,
       @JsonUnwrapped BudgetKeys budgets,
-      @Nullable String leakTerms,
+      @JsonUnwrapped DisclosureKeys disclosure,
       @Nullable CapsKey caps,
       @JsonUnwrapped LayerKeys layers,
       @JsonUnwrapped NavigationKeys navigation) {}

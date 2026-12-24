@@ -2,8 +2,10 @@ package dev.hodos.core.port;
 
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -34,5 +36,10 @@ public interface SpecTree {
    */
   default SortedMap<String, String> aliases() {
     return Collections.emptySortedMap();
+  }
+
+  /** The comments a page's format hides from its reader, in page order; none by default. */
+  default List<Comment> comments(String path) {
+    return List.of();
   }
 }

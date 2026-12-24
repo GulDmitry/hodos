@@ -14,6 +14,8 @@
     { "type": "dev.hodos.adapter.config.ConfigurationReader$LayerKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$NavigationKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$ReachKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.config.DisclosureKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.config.HiddenKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.LayersKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.MeaningKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ModelKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
@@ -96,7 +98,9 @@
     { "type": "dev.hodos.core.config.Caps", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.config.Configuration", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.config.CopyLayers", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.config.Disclosure", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.config.Exemption", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.config.Hidden", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.config.Layers", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.config.Meaning", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.config.ModelSettings", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
@@ -190,7 +194,9 @@
     { "type": "dev.hodos.core.profile.Source", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.tree.Cell", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.tree.Code", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.tree.Comment", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.tree.DocumentTree", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.tree.EntryFile", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.tree.FencedBlock", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.tree.FrontMatter", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.tree.Header", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
@@ -222,6 +228,7 @@
     { "glob": "profiles/**" },
     { "glob": "dev/hodos/adapter/profile/load/*.schema.json" },
     { "glob": "docs/measurements/advise/**" },
-    { "glob": "META-INF/services/*" }
+    { "glob": "META-INF/services/*" },
+    { "module": "java.base", "glob": "java/lang/uniName.dat" }
   ]
 }

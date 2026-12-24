@@ -24,3 +24,6 @@ bin/
 
 # Private measurements, never tracked
 local/
+
+# Agent worktrees: each a copy of the tree
+.claude/worktrees/

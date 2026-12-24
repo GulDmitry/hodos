@@ -3,8 +3,10 @@ package dev.hodos.core.code;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -50,5 +52,10 @@ public final class CodeTree implements SpecTree {
   @Override
   public SortedMap<String, String> aliases() {
     return tree.aliases();
+  }
+
+  @Override
+  public List<Comment> comments(String path) {
+    return tree.comments(path);
   }
 }

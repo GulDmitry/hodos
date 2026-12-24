@@ -151,8 +151,7 @@ notice and no finding.
 - **THEN** nothing is reported
 
 ### Requirement: Every operation is specified and every named operation exists
-`hodos check operations` SHALL report an operation of an API description no requirement specifies, and an operation a
-requirement names that no description holds (`OperationsGate`).
+`operations` SHALL report an operation no requirement specifies and a named one no API holds (`OperationsGate`).
 A requirement SHALL name one by a code span of its own lines holding a method and a path (`LayerTree`).
 `layers.openapi` SHALL hold the globs of the API descriptions, none by default (`ConfigurationReader`).
 One only a requirement a pending change removes names SHALL be left to `removed` (`PendingRemovals`).

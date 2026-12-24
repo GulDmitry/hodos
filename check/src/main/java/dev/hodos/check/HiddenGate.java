@@ -1,0 +1,129 @@
+package dev.hodos.check;
+
+import dev.hodos.core.config.Hidden;
+import dev.hodos.core.gate.Gate;
+import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.model.Finding;
+import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Comment;
+import dev.hodos.core.tree.EntryFile;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public final class HiddenGate implements Gate {
+
+  private static final String ID = "hidden";
+  private static final int QUOTED = 60;
+  private static final int NEWLINE = '\n';
+
+  private final Invisible invisible = new Invisible();
+  private final Cues cues;
+  private final boolean gating;
+  private final List<EntryFile> entries;
+
+  public HiddenGate(Hidden hidden, List<EntryFile> entries) {
+    cues = new Cues(hidden.cues());
+    this.gating = hidden.gating();
+    this.entries = List.copyOf(entries);
+  }
+
+  @Override
+  public String id() {
+    return ID;
+  }
+
+  @Override
+  public GateResult run(SpecTree tree) {
+    List<String> pages =
+        tree.graph().nodes().stream()
+            .filter(node -> node.kind() == NodeKind.DOCUMENT)
+            .map(node -> node.span().file())
+            .toList();
+    Stream<Finding> characters =
+        Stream.concat(
+            pages.stream()
+                .flatMap(path -> tree.text(path).stream().flatMap(text -> characters(path, text))),
+            entries.stream().flatMap(entry -> characters(entry.path(), entry.text())));
+    Stream<Finding> comments =
+        Stream.concat(
+                pages.stream().flatMap(path -> tree.comments(path).stream()),
+                entries.stream().flatMap(entry -> entry.comments().stream()))
+            .flatMap(comment -> instruction(comment).stream());
+    return GateResult.of(Stream.concat(characters, comments).toList());
+  }
+
+  private Stream<Finding> characters(String path, String text) {
+    int[] points = text.codePoints().toArray();
+    List<Finding> found = new ArrayList<>();
+    int line = 1;
+    int column = 1;
+    int at = 0;
+    while (at < points.length) {
+      if (points[at] == NEWLINE) {
+        line++;
+        column = 1;
+        at++;
+      } else if (invisible.at(points, at)) {
+        int start = at;
+        while (at < points.length && invisible.at(points, at)) {
+          at++;
+        }
+        found.add(new Finding(ID, path, line, held(column, points, start, at)));
+        column += at - start;
+      } else {
+        column++;
+        at++;
+      }
+    }
+    return found.stream();
+  }
+
+  private static String held(int column, int[] points, int start, int end) {
+    int count = end - start;
+    String listed =
+        Arrays.stream(points, start, end)
+            .distinct()
+            .mapToObj(point -> "`" + name(point) + "`")
+            .collect(Collectors.joining(", "));
+    return "column `"
+        + column
+        + "` holds "
+        + (count == 1 ? "the invisible character " : count + " invisible characters ")
+        + listed;
+  }
+
+  private static String name(int point) {
+    return String.format(
+            Locale.ROOT,
+            "U+%04X %s",
+            point,
+            Optional.ofNullable(Character.getName(point)).orElse(""))
+        .strip();
+  }
+
+  private Optional<Finding> instruction(Comment comment) {
+    return cues.cue(comment.text())
+        .map(cue ->
+            new Finding(
+                ID,
+                comment.span().file(),
+                comment.span().firstLine(),
+                "comment `"
+                    + quoted(comment)
+                    + "` reads as an instruction to an agent: `"
+                    + cue
+                    + "`",
+                !gating));
+  }
+
+  private static String quoted(Comment comment) {
+    String flat = String.join(" ", comment.text().strip().split("\\s+"));
+    return flat.substring(0, Math.min(QUOTED, flat.length()));
+  }
+}

@@ -9,7 +9,9 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.CopyLayers;
+import dev.hodos.core.config.Disclosure;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.Hidden;
 import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.Reach;
@@ -80,7 +82,7 @@ class ConfigurationReaderTest {
                         List.of("reachable"),
                         "a template is copied into a change, not read in place")),
                 new Budgets(500, 1200, 40),
-                "leak-terms.local.txt",
+                new Disclosure("leak-terms.local.txt", Hidden.defaults()),
                 new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
                 new Layers(
                     new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
@@ -132,6 +134,7 @@ class ConfigurationReaderTest {
         locales: [en, de]
         enums: {catalogs: {orders.status: order.status}}
         navigability: {gating: true, fan-out: 12}
+        hidden: {gating: true}
         """);
 
     Configuration read =
@@ -151,7 +154,9 @@ class ConfigurationReaderTest {
                     new Exemption(
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
                 new Budgets(200, 900, 30),
-                "terms.local.txt",
+                new Disclosure(
+                    "terms.local.txt",
+                    new Hidden(true, Hidden.defaults().cues(), Hidden.defaults().files())),
                 new Caps(120, 4000, new TokenCaps(600, 1000, 900, 800, 700), 3, 2, 4),
                 new Layers(
                     new SourceCode(
@@ -244,7 +249,7 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " enums, exempt, index, layers, leak-terms, locales, meaning, model, nav,"
+                + " enums, exempt, hidden, index, layers, leak-terms, locales, meaning, model, nav,"
                 + " navigability, node-chars, page-lines, profile, proof, roots, rules,"
                 + " sentence-words,"
                 + " site-root, site-urls");

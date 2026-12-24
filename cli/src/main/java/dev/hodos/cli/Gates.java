@@ -1,8 +1,10 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.filesystem.EntryFiles;
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.DuplicatesGate;
+import dev.hodos.check.HiddenGate;
 import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
@@ -47,6 +49,10 @@ final class Gates {
     gates.put("size", "Pages, nodes and sentences stay within their budgets.");
     gates.put("lines", "No prose cites a line number.");
     gates.put("leaks", "No page names a term of the git-ignored leak terms file.");
+    gates.put(
+        "hidden",
+        "No page or entry file hides an invisible character or an instructing comment; comments"
+            + " advisory unless set gating.");
     gates.put("references", "Every reference resolves to exactly one node.");
     gates.put("shape", "Requirements have scenarios, scenarios WHEN and THEN, specs a Purpose.");
     gates.put("duplicates", "No requirement is stated twice.");
@@ -87,7 +93,14 @@ final class Gates {
         "leaks",
         () ->
             new LeakGate(
-                configuration.leakTerms(), new LeakTerms(root).read(configuration.leakTerms())));
+                configuration.disclosure().leakTerms(),
+                new LeakTerms(root).read(configuration.disclosure().leakTerms())));
+    all.put(
+        "hidden",
+        () ->
+            new HiddenGate(
+                configuration.disclosure().hidden(),
+                new EntryFiles(root).read(configuration.disclosure().hidden().files())));
     all.put("references", () -> new ReferencesGate(allowed));
     all.put("shape", ShapeGate::new);
     all.put("duplicates", DuplicatesGate::new);

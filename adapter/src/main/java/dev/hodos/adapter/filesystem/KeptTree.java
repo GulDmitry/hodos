@@ -1,9 +1,12 @@
 package dev.hodos.adapter.filesystem;
 
+import dev.hodos.adapter.markdown.Comments;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -14,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 public final class KeptTree implements SpecTree {
 
   private final SpecTree tree;
+  private final Comments comments = new Comments();
   private final Map<String, Optional<DocumentTree>> documents = new ConcurrentHashMap<>();
   private @Nullable Graph graph;
 
@@ -54,5 +58,13 @@ public final class KeptTree implements SpecTree {
   @Override
   public SortedMap<String, String> aliases() {
     return tree.aliases();
+  }
+
+  @Override
+  public List<Comment> comments(String path) {
+    return text(path)
+        .filter(_ -> path.endsWith(".md"))
+        .map(written -> comments.of(path, written))
+        .orElse(List.of());
   }
 }

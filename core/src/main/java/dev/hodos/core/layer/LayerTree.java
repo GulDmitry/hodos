@@ -12,6 +12,7 @@ import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Code;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.OwnCode;
 import java.util.Collections;
@@ -111,5 +112,10 @@ public final class LayerTree implements SpecTree {
   @Override
   public SortedMap<String, String> aliases() {
     return tree.aliases();
+  }
+
+  @Override
+  public List<Comment> comments(String path) {
+    return tree.comments(path);
   }
 }

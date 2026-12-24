@@ -7,7 +7,7 @@ public record Configuration(
     Reach reach,
     List<Exemption> exempt,
     Budgets budgets,
-    String leakTerms,
+    Disclosure disclosure,
     Caps caps,
     Layers layers,
     Navigation nav) {
