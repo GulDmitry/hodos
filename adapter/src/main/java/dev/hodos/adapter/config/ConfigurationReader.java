@@ -20,6 +20,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
@@ -42,7 +43,7 @@ public final class ConfigurationReader {
           new BudgetKeys(null, null, null),
           null,
           null,
-          new LayerKeys(null, null, null, null),
+          new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
@@ -67,6 +68,7 @@ public final class ConfigurationReader {
         .exempt()
         .forEach(exemption ->
             known("profile `" + profile + "`", exemption.path(), exemption.gates(), gates));
+    EnumsKey enums = keys.layers().enums();
     return new Configuration(
         profile,
         new Reach(
@@ -96,6 +98,7 @@ public final class ConfigurationReader {
             keys.layers().layers(),
             keys.layers().rules(),
             keys.layers().locales(),
+            enums == null ? null : enums.catalogs(),
             file),
         navigation(keys.navigation(), file));
   }
@@ -207,7 +210,10 @@ public final class ConfigurationReader {
       @Nullable CodeKey code,
       @Nullable LayersKey layers,
       @Nullable List<String> rules,
-      @Nullable List<String> locales) {}
+      @Nullable List<String> locales,
+      @Nullable EnumsKey enums) {}
+
+  private record EnumsKey(@Nullable Map<String, String> catalogs) {}
 
   private record NavigationKeys(
       @Nullable NavKeys nav,

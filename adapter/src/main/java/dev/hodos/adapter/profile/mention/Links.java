@@ -31,11 +31,16 @@ public final class Links {
             prefixes);
     Fielded fielded =
         fields.edges(file.file().tree(), file.ruled().built(), file.nodes(), resolver, place);
-    Fragment mentioned =
+    Fragment resolved =
         resolver.resolve(
             mentions.references(file.file().tree(), file.nodes(), place).stream()
                 .filter(reference -> !fielded.lines().contains(reference.span().firstLine()))
                 .toList());
+    Fragment mentioned =
+        new Fragment(
+            List.of(),
+            resolved.edges().stream().map(mentions::dated).toList(),
+            resolved.diagnostics());
     Set<String> fired =
         Stream.concat(
                 Stream.concat(mentioned.edges().stream(), fielded.facts().edges().stream())

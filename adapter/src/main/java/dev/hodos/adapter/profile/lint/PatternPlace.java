@@ -16,7 +16,7 @@ enum PatternPlace {
     return switch (this) {
       case HEADER, ID -> List.of();
       case NODE -> List.of("id", "title");
-      case MENTION -> List.of("id", "qualifier", "prefix", "n", "to");
+      case MENTION -> List.of("id", "qualifier", "prefix", "n", "to", "date");
     };
   }
 

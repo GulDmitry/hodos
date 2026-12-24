@@ -88,7 +88,7 @@ class ConfigurationReaderTest {
                     List.of(),
                     List.of(),
                     List.of(),
-                    new CopyLayers(List.of(), List.of(), List.of()),
+                    new CopyLayers(List.of(), List.of(), List.of(), new TreeMap<>()),
                     List.of()),
                 read.nav()));
   }
@@ -129,6 +129,7 @@ class ConfigurationReaderTest {
           routes: [ui/routes.yaml]
         rules: ['rules/*.ttl']
         locales: [en, de]
+        enums: {catalogs: {orders.status: order.status}}
         navigability: {gating: true, fan-out: 12}
         """);
 
@@ -162,7 +163,10 @@ class ConfigurationReaderTest {
                     List.of("events/*.yaml"),
                     List.of("api/*.binpb"),
                     new CopyLayers(
-                        List.of("i18n/*.json"), List.of("ui/routes.yaml"), List.of("en", "de")),
+                        List.of("i18n/*.json"),
+                        List.of("ui/routes.yaml"),
+                        List.of("en", "de"),
+                        new TreeMap<>(Map.of("orders.status", "order.status"))),
                     List.of("rules/*.ttl")),
                 read.nav()));
   }
@@ -239,7 +243,7 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " exempt, index, layers, leak-terms, locales, meaning, model, nav,"
+                + " enums, exempt, index, layers, leak-terms, locales, meaning, model, nav,"
                 + " navigability, node-chars, page-lines, profile, proof, roots, rules,"
                 + " sentence-words,"
                 + " site-root, site-urls");

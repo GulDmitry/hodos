@@ -9,6 +9,7 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.layer.FieldFact;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,8 @@ class CatalogLayerTest {
                       },
                       "plural": ["eins", "viele"]
                     }
-                    """)));
+                    """)),
+            new TreeMap<>());
 
     Graph facts = layer.facts();
 
@@ -69,7 +71,8 @@ class CatalogLayerTest {
                     # checkout
                     checkout.failed = Zahlung fehlgeschlagen
                     checkout.paid: Bezahlt
-                    """)));
+                    """)),
+            new TreeMap<>());
 
     assertThat(layer.facts().nodes())
         .extracting(Node::id, node -> node.span().firstLine(), Node::fields)
@@ -85,8 +88,39 @@ class CatalogLayerTest {
   }
 
   @Test
+  void conceptGivesOneFieldNodeHoldingTheKeysUnderItsPrefixInEveryLocale() {
+    CatalogLayer layer =
+        new CatalogLayer(
+            new TreeMap<>(
+                Map.of(
+                    "i18n/de.json",
+                    """
+                    {"order": {"status": {"open": "Offen", "paid": {"label": "Bezahlt"}}}}
+                    """,
+                    "i18n/en.json",
+                    """
+                    {"order": {"status": {"open": "Open", "closed": "Closed"}, "note": "Note"}}
+                    """)),
+            new TreeMap<>(Map.of("Orders.Status", "order.status")));
+
+    assertThat(layer.facts().nodes())
+        .filteredOn(node -> node.kind() == NodeKind.FIELD)
+        .containsExactly(
+            new Node(
+                new CanonicalId("#field:copy:orders.status"),
+                NodeKind.FIELD,
+                "copy",
+                new Span("i18n/de.json", 1, 1),
+                new TreeMap<>(Map.of(FieldFact.VALUES, "closed\nopen\npaid"))));
+    assertThat(layer.named("orders.status")).contains(new CanonicalId("#field:copy:orders.status"));
+    assertThat(layer.named("orders.total")).isEmpty();
+    assertThat(layer.kinds()).containsExactlyInAnyOrder(NodeKind.COPY_KEY, NodeKind.FIELD);
+  }
+
+  @Test
   void catalogThatDoesNotParseGivesParseDiagnosticNamingTheFile() {
-    CatalogLayer layer = new CatalogLayer(new TreeMap<>(Map.of("i18n/en.json", "{\"checkout\": ")));
+    CatalogLayer layer =
+        new CatalogLayer(new TreeMap<>(Map.of("i18n/en.json", "{\"checkout\": ")), new TreeMap<>());
 
     assertThat(layer.facts().diagnostics())
         .extracting(Diagnostic::code, diagnostic -> diagnostic.spans().getFirst().file())
@@ -95,7 +129,7 @@ class CatalogLayerTest {
 
   @Test
   void noCatalogConfiguredGivesNoKindAndNoWordNamesCopyKey() {
-    CatalogLayer layer = new CatalogLayer(new TreeMap<>());
+    CatalogLayer layer = new CatalogLayer(new TreeMap<>(), new TreeMap<>());
 
     assertThat(layer.kinds()).isEmpty();
     assertThat(layer.named("checkout.failed")).isEmpty();

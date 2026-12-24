@@ -26,16 +26,23 @@ public final class CatalogLayer implements LayerSource {
   private static final String PROPERTIES = ".properties";
 
   private final SortedMap<String, String> catalogs;
+  private final CatalogConcepts concepts;
   private final JsonMapper mapper = new JsonMapper();
   private @Nullable Graph read;
 
-  public CatalogLayer(SortedMap<String, String> catalogs) {
+  public CatalogLayer(SortedMap<String, String> catalogs, SortedMap<String, String> concepts) {
     this.catalogs = new TreeMap<>(catalogs);
+    this.concepts = new CatalogConcepts(concepts, LAYER);
   }
 
   @Override
   public Set<NodeKind> kinds() {
-    return catalogs.isEmpty() ? Set.of() : Set.of(NodeKind.COPY_KEY);
+    if (catalogs.isEmpty()) {
+      return Set.of();
+    }
+    return concepts.isEmpty()
+        ? Set.of(NodeKind.COPY_KEY)
+        : Set.of(NodeKind.COPY_KEY, NodeKind.FIELD);
   }
 
   @Override
@@ -45,6 +52,7 @@ public final class CatalogLayer implements LayerSource {
       List<Node> nodes = new ArrayList<>();
       List<Diagnostic> diagnostics = new ArrayList<>();
       catalogs.forEach((file, text) -> read(file, text, nodes, diagnostics));
+      nodes.addAll(concepts.fields(List.copyOf(nodes)));
       facts = new Graph(nodes, List.of(), diagnostics);
       read = facts;
     }
@@ -53,7 +61,9 @@ public final class CatalogLayer implements LayerSource {
 
   @Override
   public Optional<CanonicalId> named(String word) {
-    return Optional.empty();
+    return concepts
+        .named(word)
+        .filter(id -> facts().nodes().stream().anyMatch(node -> node.id().equals(id)));
   }
 
   private void read(String file, String text, List<Node> nodes, List<Diagnostic> diagnostics) {

@@ -10,6 +10,7 @@ import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class SupersessionGateTest {
@@ -70,6 +71,38 @@ class SupersessionGateTest {
                 "pay/spec.md",
                 7,
                 "decision `D3` cited from `pay#requirement:settle` is superseded by `D7`"));
+  }
+
+  @Test
+  void datedAnswerCitingTheDecisionTakenAtItsDateGivesNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:D7"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:D3"),
+                        new Span("decisions.md", 12, 12),
+                        "D3",
+                        "D3"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#section:questions"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("#decision:D3"),
+                        new Span("questions.md", 4, 4),
+                        "D3",
+                        "2026-11-02 (D3)",
+                        true,
+                        new TreeMap<>(Map.of(Edge.DATED, "2026-11-02"))))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.DECISION),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
   }
 
   @Test

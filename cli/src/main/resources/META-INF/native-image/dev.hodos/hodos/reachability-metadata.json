@@ -7,6 +7,7 @@
     { "type": "dev.hodos.adapter.config.ConfigurationReader$BudgetKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$CapsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$CorpusKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.config.ConfigurationReader$EnumsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$ExemptKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$Keys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$LayerKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

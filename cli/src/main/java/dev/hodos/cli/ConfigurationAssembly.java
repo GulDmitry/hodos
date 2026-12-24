@@ -66,7 +66,8 @@ final class ConfigurationAssembly {
             new EntityLayer(files.texts(read.layers().entities())),
             new AsyncApiLayer(files.texts(read.layers().asyncapi())),
             new ProtoLayer(files.bytes(read.layers().proto())),
-            new CatalogLayer(files.texts(read.layers().copy().catalogs())),
+            new CatalogLayer(
+                files.texts(read.layers().copy().catalogs()), read.layers().copy().concepts()),
             new RouteInventory(files.texts(read.layers().copy().routes()))));
   }
 

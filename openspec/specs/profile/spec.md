@@ -152,8 +152,8 @@ A rule SHALL declare a prefix when its id pattern accepts the prefix followed by
 ### Requirement: Mentions are patterns mapped to a namespace and an edge kind
 A mention rule SHALL scan inline text outside code for its pattern and give one edge of its kind per id; a range SHALL expand
 to every id it spans (`MentionScan`). A mention SHALL resolve or be on a mention rule's `allow` list (`ReferencesGate`).
-An id inside a longer word SHALL give no mention, and a mention pattern matching empty text SHALL fail loading.
-A lookup SHALL be one hash access by namespace and name (`ScopeGraph`).
+An id inside a longer word SHALL give no mention; a pattern matching empty text SHALL fail loading; a group `date` SHALL
+date the edge. A lookup SHALL be one hash access by namespace and name (`ScopeGraph`).
 #### Scenario: A bare id and a range
 - **WHEN** a sentence holds `R3` and `R5–R7`
 - **THEN** four mentions are built: `R3`, `R5`, `R6` and `R7`, each with the span of its text
@@ -166,6 +166,9 @@ A lookup SHALL be one hash access by namespace and name (`ScopeGraph`).
 #### Scenario: Ten thousand mentions
 - **WHEN** two hundred files hold ten thousand mentions of their declared ids
 - **THEN** every mention resolves, and the task `mentionBudget` fails past its recorded budget
+#### Scenario: A dated mention
+- **WHEN** the pattern `(?P<date>\d{4}-\d{2}-\d{2}) \((?P<id>D\d+)\)` matches `2026-11-02 (D3)`
+- **THEN** the mention of `D3` carries `dated` `2026-11-02`
 
 ### Requirement: A field table maps a field to a typed edge
 A field rule SHALL turn the ids in a named field of a field table into edges of its kind, limited to its target kinds, carrying

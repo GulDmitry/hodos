@@ -69,6 +69,7 @@ public final class SupersessionGate implements Gate {
     Set<String> cited =
         mentions.stream().map(edge -> line(edge.span(), edge.to())).collect(Collectors.toSet());
     return mentions.stream()
+        .filter(edge -> !edge.attributes().containsKey(Edge.DATED))
         .filter(edge ->
             successors.containsKey(edge.to())
                 && successors.getOrDefault(edge.to(), new TreeSet<>()).stream()

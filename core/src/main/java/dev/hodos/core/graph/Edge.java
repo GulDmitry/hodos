@@ -18,6 +18,7 @@ public record Edge(
     SortedMap<String, String> attributes)
     implements Comparable<Edge> {
 
+  public static final String DATED = "dated";
   public static final String DECLARES = "declares";
   public static final String REMOVES = "removes";
   public static final String RENAMED_FROM = "renamed-from";
@@ -39,6 +40,12 @@ public record Edge(
   public Edge(
       CanonicalId from, EdgeKind kind, CanonicalId to, Span span, String reference, String text) {
     this(from, kind, to, span, reference, text, true, Collections.emptySortedMap());
+  }
+
+  public Edge attributed(String name, String value) {
+    SortedMap<String, String> now = new TreeMap<>(attributes);
+    now.put(name, value);
+    return new Edge(from, kind, to, span, reference, text, resolved, now);
   }
 
   public boolean declares() {

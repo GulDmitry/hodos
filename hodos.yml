@@ -52,3 +52,4 @@ code:
 navigability: {gating: true}
 # The flat index passed its 8000-token cap at 200 characters a summary once the specs grew; shorter summaries, not a higher cap.
 caps: {summary-chars: 185}
+rules: [openspec/rules/*.ttl]

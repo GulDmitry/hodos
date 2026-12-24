@@ -1,0 +1,11 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix h: <urn:hodos:graph:> .
+@prefix own: <urn:hodos:own:> .
+
+own:ChangeIsArchived a sh:NodeShape ;
+  sh:targetClass h:change ;
+  sh:property [
+    sh:path h:archived ;
+    sh:hasValue "true" ;
+    sh:message "is not archived: a commit carries its change folded into the specs"
+  ] .

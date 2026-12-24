@@ -4,7 +4,9 @@ import dev.hodos.core.config.CopyLayers;
 import dev.hodos.core.config.Layers;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 record LayersKey(
@@ -21,6 +23,7 @@ record LayersKey(
       @Nullable LayersKey layers,
       @Nullable List<String> rules,
       @Nullable List<String> locales,
+      @Nullable Map<String, String> concepts,
       Path file) {
     LayersKey read =
         Optional.ofNullable(layers)
@@ -35,7 +38,8 @@ record LayersKey(
         new CopyLayers(
             globs("layers.catalogs", read.catalogs, file),
             globs("layers.routes", read.routes, file),
-            Optional.ofNullable(locales).orElse(List.of())),
+            Optional.ofNullable(locales).orElse(List.of()),
+            concepts == null ? new TreeMap<>() : new TreeMap<>(concepts)),
         globs("rules", rules, file));
   }
 

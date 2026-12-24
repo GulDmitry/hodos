@@ -3,6 +3,7 @@ package dev.hodos.adapter.profile.mention;
 import com.google.re2j.Matcher;
 import com.google.re2j.Pattern;
 import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.Reference;
 import dev.hodos.core.graph.Span;
@@ -54,6 +55,14 @@ final class MentionScan {
 
   List<Reference> references(List<Inline> inlines, CanonicalId from, MentionPlace place) {
     return inlines(inlines.stream()).flatMap(text -> scan(text, from, place)).toList();
+  }
+
+  Edge dated(Edge edge) {
+    return alternations.stream()
+        .flatMap(alternation -> alternation.date(edge.text()).stream())
+        .findFirst()
+        .map(date -> edge.attributed(Edge.DATED, date))
+        .orElse(edge);
   }
 
   private Stream<Reference> scan(Text text, CanonicalId from, MentionPlace place) {
@@ -159,6 +168,11 @@ final class MentionScan {
                   text.span(),
                   matcher.group()))
           .toList();
+    }
+
+    Optional<String> date(String written) {
+      Matcher matcher = pattern.matcher(written);
+      return matcher.matches() ? group(matcher, "date", matched(matcher)) : Optional.empty();
     }
 
     private int matched(Matcher matcher) {

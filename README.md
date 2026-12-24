@@ -247,6 +247,8 @@ layers:
   routes: [ui/routes.yaml]         # the route inventory, route to state to copy key, `copy` reads; none by default
 rules: ['rules/*.ttl']             # the SHACL shape files `rules` runs; none by default
 locales: [en, de]                  # the locales every UI state needs its text in; none by default
+enums:
+  catalogs: { orders.status: order.status } # a concept's key prefix: `enums` reads the keys under it as values
 meaning:                   # the model check; these are the defaults
   gating: false            # true: its findings fail the run, once its stored precision holds the floor
   floor: 0.9               # the least stored precision to gate; an estimate
