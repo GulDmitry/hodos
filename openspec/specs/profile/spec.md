@@ -185,7 +185,8 @@ resolution.
 - **THEN** three edges are built, each with the span of its id
 
 ### Requirement: What a profile cannot express is a named hook
-A profile SHALL list each Java hook it needs by name under `hooks`; a hook SHALL be found by `ServiceLoader` (`InstalledHooks`),
+A profile SHALL list each Java hook it needs by name under `hooks`.
+A hook SHALL be found by `ServiceLoader` (`InstalledHooks`),
 and a listed hook that is not installed SHALL fail loading, naming it.
 A hook (`Hook`) SHALL be given a file, its role and the nodes its rules built, and SHALL return the file's nodes and the edges it
 adds (`FileNodes`).
@@ -225,8 +226,9 @@ whatever its headings, pointing at each requirement its deltas name (`ChangeDelt
 - **THEN** its capability has no field `purpose`
 
 ### Requirement: A structure no rule claims is reported
-A heading or a table of a file with a role, in a list item or not, that no node rule and no ignore rule claims SHALL be
-one `unmatched-structure` diagnostic on its first line (`Unmatched`).
+A heading or table no rule claims SHALL be one `unmatched-structure` diagnostic (`Unmatched`).
+It holds for a file with a role, in a list item or not, when no node rule and no ignore rule claims it.
+The diagnostic stands on its first line.
 It SHALL name the heading's text or the header's cells joined by ` | `.
 A rule SHALL claim the heading its node starts at; a table-row rule SHALL claim the table its node ends in, and a field-table
 rule the first table of its node's span (`Built`).
@@ -265,7 +267,8 @@ write no file, and one tree SHALL give one draft.
 - **THEN** the draft holds a table-row node rule for that pattern with the count 40, and the tree is unchanged
 
 ### Requirement: A scope a rule names is declared
-Loading SHALL fail, naming the scope or file id and its place (`ScopeLint`), on:
+Loading SHALL fail on a broken scope (`ScopeLint`).
+It SHALL name the scope or file id and its place, on:
 - a scope a rule names and none declares;
 - a `reach` that holds no `declared-in`, a scope that is its own ancestor, or one with a parent and no `from`;
 - a `from` that is no directory, file or file of one role, or a source file id none declares;

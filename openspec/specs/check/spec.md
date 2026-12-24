@@ -321,8 +321,8 @@ of the graph as one finding at its first span (`StructureGate`).
 - **THEN** one finding names `README.md#usage` and both places
 
 ### Requirement: No prose cites a line number
-`hodos check lines` SHALL report each citation of a line in prose outside code: a source file with its line, as `Main.java:12`
-or `Main.java#L12`, or the word line with a number tied to a file name, as `Main.java line 12` or `line 12 of Main.java`
+`hodos check lines` SHALL report each citation of a line in prose outside code.
+A citation is a source file with its line, as `Main.java:12` or `Main.java#L12`, or the word line with a number tied to a file name, as `Main.java line 12` or `line 12 of Main.java`
 (`CitedLinesGate`). A finding SHALL name the page, its line and the citation.
 #### Scenario: A source file cited by its line
 - **WHEN** a page's prose says the rule sits in `src/Main.java:12`, written as plain text
@@ -408,8 +408,8 @@ globs SHALL still be checked (`CodeTree`).
 - **THEN** nothing is reported for it and one notice says no symbol was checked
 
 ### Requirement: A URL template is no relative link
-A destination with a scheme or a host SHALL NOT be followed by `links` even when it is no URI (`Destinations`): a URL
-template holds a placeholder no URI allows, and still names another host.
+A destination with a scheme or a host SHALL NOT be followed by `links` even when it is no URI (`Destinations`).
+A URL template holds a placeholder no URI allows, and still names another host.
 #### Scenario: A URL template
 - **WHEN** a document links `https://example.com/blob/[version]/README.md`
 - **THEN** nothing is reported for it
