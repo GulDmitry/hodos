@@ -4,10 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class TestCasesOnceTest {
 
-  private final TestSyntax syntax = new TestSyntax(new CodeBase().sourceRoots());
+  private final TestSyntax syntax;
+
+  TestCasesOnceTest(CodeBase codeBase) {
+    syntax = new TestSyntax(codeBase.sourceRoots());
+  }
 
   @Test
   void twoTestMethodsOfOneFileEqualButForLayoutCommentsAndLocalNamesFailNamingBoth() {

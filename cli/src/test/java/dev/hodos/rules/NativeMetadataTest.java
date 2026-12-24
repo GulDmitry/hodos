@@ -2,15 +2,22 @@ package dev.hodos.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 
+@ExtendWith(SharedCodeBase.class)
 class NativeMetadataTest {
 
-  private final CodeBase codeBase = new CodeBase();
+  private final CodeBase codeBase;
+
+  NativeMetadataTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+  }
 
   @Test
   void reflectionMetadataOpensExactlyTheRecordsAndEnumsTheBinaryHolds() {
@@ -29,9 +36,10 @@ class NativeMetadataTest {
                 + " the build tools and the Gradle plugin are outside the binary")
         .extracting(type -> String.valueOf(((Map<?, ?>) type).get("type")))
         .containsExactlyInAnyOrderElementsOf(
-            new ClassFiles()
-                .mainRecordsAndEnums(codeBase.classDirectories()).stream()
-                    .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle)\\..*"))
-                    .toList());
+            codeBase.mainClasses().stream()
+                .filter(type -> type.isRecord() || type.isEnum())
+                .map(JavaClass::getName)
+                .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle)\\..*"))
+                .toList());
   }
 }

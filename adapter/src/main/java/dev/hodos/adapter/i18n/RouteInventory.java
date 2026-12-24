@@ -6,15 +6,14 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.layer.FileFacts;
 import dev.hodos.core.port.LayerSource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
@@ -25,12 +24,11 @@ public final class RouteInventory implements LayerSource {
   private static final String LAYER = "ui";
   private static final String ROUTE = "route";
 
-  private final SortedMap<String, String> inventories;
   private final YAMLMapper mapper = new YAMLMapper();
-  private @Nullable Graph read;
+  private final FileFacts inventories;
 
   public RouteInventory(SortedMap<String, String> inventories) {
-    this.inventories = new TreeMap<>(inventories);
+    this.inventories = new FileFacts(inventories, this::read, _ -> List.of());
   }
 
   @Override
@@ -40,21 +38,12 @@ public final class RouteInventory implements LayerSource {
 
   @Override
   public Graph facts() {
-    Graph facts = read;
-    if (facts == null) {
-      List<Node> nodes = new ArrayList<>();
-      List<Diagnostic> diagnostics = new ArrayList<>();
-      inventories.forEach((file, text) -> read(file, text, nodes, diagnostics));
-      facts = new Graph(nodes, List.of(), diagnostics);
-      read = facts;
-    }
-    return facts;
+    return inventories.graph();
   }
 
   @Override
   public Optional<CanonicalId> named(String word) {
-    CanonicalId id = id(word);
-    return facts().nodes().stream().map(Node::id).filter(id::equals).findFirst();
+    return inventories.held(id(word));
   }
 
   private void read(String file, String text, List<Node> nodes, List<Diagnostic> diagnostics) {

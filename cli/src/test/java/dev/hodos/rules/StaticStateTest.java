@@ -11,10 +11,16 @@ import com.tngtech.archunit.core.domain.JavaModifier;
 import java.util.Collection;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class StaticStateTest {
 
-  private final JavaClasses classes = new CodeBase().classes();
+  private final JavaClasses classes;
+
+  StaticStateTest(CodeBase codeBase) {
+    classes = codeBase.classes();
+  }
 
   @Test
   void everyStaticFieldIsFinal() {

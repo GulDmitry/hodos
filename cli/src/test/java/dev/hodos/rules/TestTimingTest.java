@@ -15,10 +15,16 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class TestTimingTest {
 
-  private final JavaClasses tests = new CodeBase().testClasses();
+  private final JavaClasses tests;
+
+  TestTimingTest(CodeBase codeBase) {
+    tests = codeBase.testClasses();
+  }
 
   @Test
   void noTestSleepsTimesOutOrStartsThreadOrExecutor() {

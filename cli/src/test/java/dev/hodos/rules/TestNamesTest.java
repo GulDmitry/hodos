@@ -7,11 +7,18 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class TestNamesTest {
 
-  private final CodeBase codeBase = new CodeBase();
-  private final JavaClasses production = codeBase.mainClasses();
+  private final CodeBase codeBase;
+  private final JavaClasses production;
+
+  TestNamesTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+    production = codeBase.mainClasses();
+  }
 
   @Test
   void everyUnitTestIsNamedAfterMainClassOfItsPackage() {

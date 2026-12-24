@@ -1,5 +1,6 @@
 package dev.hodos.rules;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -14,20 +15,24 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+// One import of every module, made on construction; SharedCodeBase builds one instance per run.
 final class CodeBase {
 
-  private final Path root = Path.of(System.getProperty("hodos.root"));
+  private final Path root = Path.of(System.getProperty("hodos.root")).toAbsolutePath().normalize();
+  private final JavaClasses imported =
+      new ClassFileImporter()
+          .importPaths(classDirectories().stream().filter(Files::isDirectory).toList());
 
   JavaClasses classes() {
-    return importOf(classDirectories());
+    return imported;
   }
 
   JavaClasses mainClasses() {
-    return importOf(classDirectories().stream().filter(CodeBase::isMain).toList());
+    return compiledFrom(true);
   }
 
   JavaClasses testClasses() {
-    return importOf(classDirectories().stream().filter(directory -> !isMain(directory)).toList());
+    return compiledFrom(false);
   }
 
   boolean isSharedByTests(JavaClass type) {
@@ -65,9 +70,21 @@ final class CodeBase {
     }
   }
 
-  private static JavaClasses importOf(List<Path> directories) {
-    return new ClassFileImporter()
-        .importPaths(directories.stream().filter(Files::isDirectory).toList());
+  private JavaClasses compiledFrom(boolean main) {
+    List<String> directories =
+        classDirectories().stream()
+            .filter(directory -> isMain(directory) == main)
+            .map(directory -> directory.toUri().toString())
+            .toList();
+    return classes()
+        .that(
+            DescribedPredicate.describe(
+                main ? "compiled from a main source set" : "compiled from a test source set",
+                (JavaClass type) ->
+                    type.getSource()
+                        .map(source -> source.getUri().toString())
+                        .filter(uri -> directories.stream().anyMatch(uri::startsWith))
+                        .isPresent()));
   }
 
   private static boolean isMain(Path classDirectory) {

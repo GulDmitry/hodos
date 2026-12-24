@@ -30,6 +30,8 @@
 - A fake of a port (`FakeSpecTree`), a `Test<Thing>Builder`, a file scanner (`CodeBase`): nothing else; a test class
   holds only tests (`TestMethodsTest`).
 - A fake holds no branch beyond the port's own answer.
+- A rule test takes the run's one `CodeBase` through `SharedCodeBase`, never builds its own: JUnit builds a test class
+  per method, and an ArchUnit import of every module per instance filled the test heap (`ConcurrentTestsTest`).
 - A test builds a class through the constructor production uses (`ConstructorsTest`).
 - Tests share no state: every module runs methods and classes concurrently (`junit-platform.properties`), and no test
   opts out (`@ResourceLock`, `@Isolated`, `@Execution(SAME_THREAD)`, `@BeforeAll`, `@TestInstance`, `@TestMethodOrder`).

@@ -9,17 +9,24 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class FlakyRegisterTest {
 
-  private final CodeBase codeBase = new CodeBase();
-  private final List<String> rows =
-      codeBase
-          .text("gradle/flaky-tests.tsv")
-          .lines()
-          .skip(1)
-          .filter(row -> !row.isBlank())
-          .toList();
+  private final CodeBase codeBase;
+  private final List<String> rows;
+
+  FlakyRegisterTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+    rows =
+        codeBase
+            .text("gradle/flaky-tests.tsv")
+            .lines()
+            .skip(1)
+            .filter(row -> !row.isBlank())
+            .toList();
+  }
 
   @Test
   void everyRowHoldsEveryColumn() {

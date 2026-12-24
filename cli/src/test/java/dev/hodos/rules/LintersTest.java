@@ -6,10 +6,16 @@ import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class LintersTest {
 
-  private final CodeBase codeBase = new CodeBase();
+  private final CodeBase codeBase;
+
+  LintersTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+  }
 
   @Test
   void everyRuleLeftOutOfPmdHasOneRowNamingItsOwnerOrReason() {

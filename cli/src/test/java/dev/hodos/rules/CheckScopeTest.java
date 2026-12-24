@@ -4,10 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class CheckScopeTest {
 
-  private final CodeBase codeBase = new CodeBase();
+  private final CodeBase codeBase;
+
+  CheckScopeTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+  }
 
   @Test
   void everySourceSetOfEveryModuleRunsTheWholeCheckChain() {

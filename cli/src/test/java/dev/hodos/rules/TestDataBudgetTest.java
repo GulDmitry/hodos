@@ -6,26 +6,32 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class TestDataBudgetTest {
 
-  private final CodeBase codeBase = new CodeBase();
   private final Map<String, Integer> budgets = Map.of("elements", 5, "rows", 11, "lines", 16);
-  private final List<TestData.Literal> literals =
-      new TestData(new TestSyntax(codeBase.sourceRoots())).literals();
-  private final List<String> overBudget =
-      literals.stream()
-          .filter(literal -> literal.size() > budgets.getOrDefault(literal.measure(), 0))
-          .map(literal -> literal.place() + "\t" + literal.measure() + "\t" + literal.size())
-          .toList();
-  private final List<String[]> register =
-      codeBase
-          .text("gradle/test-data.tsv")
-          .lines()
-          .skip(1)
-          .filter(row -> !row.isBlank())
-          .map(row -> row.split("\t", -1))
-          .toList();
+  private final List<TestData.Literal> literals;
+  private final List<String> overBudget;
+  private final List<String[]> register;
+
+  TestDataBudgetTest(CodeBase codeBase) {
+    literals = new TestData(new TestSyntax(codeBase.sourceRoots())).literals();
+    overBudget =
+        literals.stream()
+            .filter(literal -> literal.size() > budgets.getOrDefault(literal.measure(), 0))
+            .map(literal -> literal.place() + "\t" + literal.measure() + "\t" + literal.size())
+            .toList();
+    register =
+        codeBase
+            .text("gradle/test-data.tsv")
+            .lines()
+            .skip(1)
+            .filter(row -> !row.isBlank())
+            .map(row -> row.split("\t", -1))
+            .toList();
+  }
 
   @Test
   void literalOverItsBudgetFailsUnlessRegisterRowNamesItsPlaceMeasureAndSize() {

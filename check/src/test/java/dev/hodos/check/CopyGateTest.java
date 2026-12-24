@@ -3,10 +3,6 @@ package dev.hodos.check;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.gate.GateResult;
-import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.Edge;
-import dev.hodos.core.graph.EdgeKind;
-import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
@@ -23,31 +19,20 @@ class CopyGateTest {
   void stateWithKeyOnlyInEnIsReportedNamingTheStateAndDe() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node("checkout#requirement:a-failed-payment-is-shown", NodeKind.REQUIREMENT)
-                .node(
-                    new CanonicalId("#ui-state:payment-failed"),
-                    NodeKind.UI_STATE,
+                .uiState(
+                    "payment-failed",
                     new Span("ui/routes.yaml", 3, 3),
-                    Map.of("route", "/checkout", Node.KEY, "checkout.failed"))
-                .node(
-                    new CanonicalId("#copy-key:en/checkout.failed"),
-                    NodeKind.COPY_KEY,
-                    new Span("i18n/en.json", 3, 3),
-                    Map.of(Node.LOCALE, "en", Node.KEY, "checkout.failed"))
-                .node(
-                    new CanonicalId("#copy-key:de/checkout.paid"),
-                    NodeKind.COPY_KEY,
-                    new Span("i18n/de.json", 3, 3),
-                    Map.of(Node.LOCALE, "de", Node.KEY, "checkout.paid"))
-                .edge(
-                    new Edge(
-                        new CanonicalId("checkout#requirement:a-failed-payment-is-shown"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#ui-state:payment-failed"),
-                        new Span("specs/checkout/spec.md", 9, 9),
-                        "payment-failed",
-                        "payment-failed"))
+                    "/checkout",
+                    "checkout.failed")
+                .copyKey("en", "checkout.failed", new Span("i18n/en.json", 3, 3))
+                .copyKey("de", "checkout.paid", new Span("i18n/de.json", 3, 3))
+                .specifies(
+                    "checkout#requirement:a-failed-payment-is-shown",
+                    new Span("specs/checkout/spec.md", 9, 9),
+                    "#ui-state:payment-failed",
+                    "payment-failed")
                 .build(),
             Set.of(),
             Set.of(NodeKind.UI_STATE, NodeKind.COPY_KEY),
@@ -68,31 +53,20 @@ class CopyGateTest {
   void stateWithKeyInEveryConfiguredLocaleReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node("checkout#requirement:a-failed-payment-is-shown", NodeKind.REQUIREMENT)
-                .node(
-                    new CanonicalId("#ui-state:payment-failed"),
-                    NodeKind.UI_STATE,
+                .uiState(
+                    "payment-failed",
                     new Span("ui/routes.yaml", 3, 3),
-                    Map.of("route", "/checkout", Node.KEY, "checkout.failed"))
-                .node(
-                    new CanonicalId("#copy-key:en/checkout.failed"),
-                    NodeKind.COPY_KEY,
-                    new Span("i18n/en.json", 3, 3),
-                    Map.of(Node.LOCALE, "en", Node.KEY, "checkout.failed"))
-                .node(
-                    new CanonicalId("#copy-key:de/checkout.failed"),
-                    NodeKind.COPY_KEY,
-                    new Span("i18n/de.json", 3, 3),
-                    Map.of(Node.LOCALE, "de", Node.KEY, "checkout.failed"))
-                .edge(
-                    new Edge(
-                        new CanonicalId("checkout#requirement:a-failed-payment-is-shown"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#ui-state:payment-failed"),
-                        new Span("specs/checkout/spec.md", 9, 9),
-                        "payment-failed",
-                        "payment-failed"))
+                    "/checkout",
+                    "checkout.failed")
+                .copyKey("en", "checkout.failed", new Span("i18n/en.json", 3, 3))
+                .copyKey("de", "checkout.failed", new Span("i18n/de.json", 3, 3))
+                .specifies(
+                    "checkout#requirement:a-failed-payment-is-shown",
+                    new Span("specs/checkout/spec.md", 9, 9),
+                    "#ui-state:payment-failed",
+                    "payment-failed")
                 .build(),
             Set.of(),
             Set.of(NodeKind.UI_STATE, NodeKind.COPY_KEY),
@@ -109,17 +83,13 @@ class CopyGateTest {
   void catalogKeyNoStateUsesReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("#ui-state:payment-failed"),
-                    NodeKind.UI_STATE,
+            new TestLayerBuilder()
+                .uiState(
+                    "payment-failed",
                     new Span("ui/routes.yaml", 3, 3),
-                    Map.of("route", "/checkout", Node.KEY, "checkout.failed"))
-                .node(
-                    new CanonicalId("#copy-key:en/checkout.unused"),
-                    NodeKind.COPY_KEY,
-                    new Span("i18n/en.json", 4, 4),
-                    Map.of(Node.LOCALE, "en", Node.KEY, "checkout.unused"))
+                    "/checkout",
+                    "checkout.failed")
+                .copyKey("en", "checkout.unused", new Span("i18n/en.json", 4, 4))
                 .build(),
             Set.of(),
             Set.of(NodeKind.UI_STATE, NodeKind.COPY_KEY),
@@ -133,12 +103,8 @@ class CopyGateTest {
   void treeWithNoRouteInventoryGivesOneNoticeAndNoFinding() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("#copy-key:en/checkout.failed"),
-                    NodeKind.COPY_KEY,
-                    new Span("i18n/en.json", 3, 3),
-                    Map.of(Node.LOCALE, "en", Node.KEY, "checkout.failed"))
+            new TestLayerBuilder()
+                .copyKey("en", "checkout.failed", new Span("i18n/en.json", 3, 3))
                 .build(),
             Set.of(),
             Set.of(NodeKind.COPY_KEY),

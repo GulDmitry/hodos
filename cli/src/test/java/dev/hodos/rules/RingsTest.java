@@ -6,12 +6,18 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ExtendWith(SharedCodeBase.class)
 class RingsTest {
 
-  private final JavaClasses classes = new CodeBase().classes();
+  private final JavaClasses classes;
+
+  RingsTest(CodeBase codeBase) {
+    classes = codeBase.classes();
+  }
 
   @ParameterizedTest
   @ValueSource(

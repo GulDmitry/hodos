@@ -22,36 +22,32 @@ class RemovedGateTest {
   void operationRealizingRemovedRequirementAndStillInTheContractIsReportedNamingBoth() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node("openspec/changes#change:drop-export", NodeKind.CHANGE)
                 .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
                 .node("orders#requirement:orders-are-listed", NodeKind.REQUIREMENT)
                 .node(
-                    new CanonicalId("#operation:GET /exports"),
-                    NodeKind.OPERATION,
-                    new Span("api/openapi.yaml", 4, 6))
-                .node(
-                    new CanonicalId("#operation:GET /orders"),
-                    NodeKind.OPERATION,
-                    new Span("api/openapi.yaml", 8, 10))
-                .edge(
-                    new Edge(
-                        new CanonicalId("openspec/changes#change:drop-export"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
-                        "Requirement: Orders are exported",
-                        "Orders are exported",
-                        true,
-                        new TreeMap<>(Map.of(Edge.REMOVES, "true"))))
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        EdgeKind.SPECIFIES,
+                    new Node(
                         new CanonicalId("#operation:GET /exports"),
-                        new Span("specs/orders/spec.md", 12, 12),
-                        "GET /exports",
-                        "GET /exports"))
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 4, 6)))
+                .node(
+                    new Node(
+                        new CanonicalId("#operation:GET /orders"),
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 8, 10)))
+                .removes(
+                    "openspec/changes#change:drop-export",
+                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
+                    "orders#requirement:orders-are-exported",
+                    "Orders are exported")
+                .specifies(
+                    "orders#requirement:orders-are-exported",
+                    new Span("specs/orders/spec.md", 12, 12),
+                    "#operation:GET /exports",
+                    "GET /exports")
                 .edge(
                     new Edge(
                         new CanonicalId("orders#requirement:orders-are-exported"),
@@ -60,14 +56,11 @@ class RemovedGateTest {
                         new Span("specs/orders/spec.md", 13, 13),
                         "GET /orders",
                         "GET /orders"))
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:orders-are-listed"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#operation:GET /orders"),
-                        new Span("specs/orders/spec.md", 20, 20),
-                        "GET /orders",
-                        "GET /orders"))
+                .specifies(
+                    "orders#requirement:orders-are-listed",
+                    new Span("specs/orders/spec.md", 20, 20),
+                    "#operation:GET /orders",
+                    "GET /orders")
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
@@ -89,29 +82,25 @@ class RemovedGateTest {
   void operationGoneWithItsRequirementReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node("openspec/changes#change:drop-export", NodeKind.CHANGE)
                 .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
-                .edge(
-                    new Edge(
-                        new CanonicalId("openspec/changes#change:drop-export"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
-                        "Requirement: Orders are exported",
-                        "Orders are exported",
-                        true,
-                        new TreeMap<>(Map.of(Edge.REMOVES, "true"))))
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#operation:GET /exports"),
-                        new Span("specs/orders/spec.md", 12, 12),
-                        "GET /exports",
-                        "GET /exports",
-                        false,
-                        new TreeMap<>()))
+                .removes(
+                    "openspec/changes#change:drop-export",
+                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
+                    "orders#requirement:orders-are-exported",
+                    "Orders are exported")
+                .unresolved(
+                    "orders#requirement:orders-are-exported",
+                    new Span("specs/orders/spec.md", 12, 12),
+                    "#operation:GET /exports",
+                    "GET /exports")
+                .node(
+                    new Node(
+                        new CanonicalId("#operation:GET /orders"),
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 8, 10)))
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
@@ -125,35 +114,31 @@ class RemovedGateTest {
   void operationOfRequirementRemovedByArchivedChangeAndSpecifiedAgainReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node(
-                    new CanonicalId("openspec/changes#change:drop-export"),
-                    NodeKind.CHANGE,
-                    new Span("changes/archive/drop-export/proposal.md", 1, 5),
-                    Map.of(Node.ARCHIVED, "true"))
+                    new Node(
+                        new CanonicalId("openspec/changes#change:drop-export"),
+                        NodeKind.CHANGE,
+                        "spec",
+                        new Span("changes/archive/drop-export/proposal.md", 1, 5),
+                        new TreeMap<>(Map.of(Node.ARCHIVED, "true"))))
                 .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
                 .node(
-                    new CanonicalId("#operation:GET /exports"),
-                    NodeKind.OPERATION,
-                    new Span("api/openapi.yaml", 4, 6))
-                .edge(
-                    new Edge(
-                        new CanonicalId("openspec/changes#change:drop-export"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        new Span("changes/archive/drop-export/specs/orders/spec.md", 3, 3),
-                        "Requirement: Orders are exported",
-                        "Orders are exported",
-                        true,
-                        new TreeMap<>(Map.of(Edge.REMOVES, "true"))))
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        EdgeKind.SPECIFIES,
+                    new Node(
                         new CanonicalId("#operation:GET /exports"),
-                        new Span("specs/orders/spec.md", 12, 12),
-                        "GET /exports",
-                        "GET /exports"))
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 4, 6)))
+                .removes(
+                    "openspec/changes#change:drop-export",
+                    new Span("changes/archive/drop-export/specs/orders/spec.md", 3, 3),
+                    "orders#requirement:orders-are-exported",
+                    "Orders are exported")
+                .specifies(
+                    "orders#requirement:orders-are-exported",
+                    new Span("specs/orders/spec.md", 12, 12),
+                    "#operation:GET /exports",
+                    "GET /exports")
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),

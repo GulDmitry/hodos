@@ -22,16 +22,23 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.ResourceLocks;
 
+@ExtendWith(SharedCodeBase.class)
 class ConcurrentTestsTest {
 
-  private final CodeBase codeBase = new CodeBase();
-  private final JavaClasses tests = codeBase.testClasses();
+  private final CodeBase codeBase;
+  private final JavaClasses tests;
+
+  ConcurrentTestsTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+    tests = codeBase.testClasses();
+  }
 
   @Test
   void everyModuleRunsTestMethodsAndClassesConcurrently() {
@@ -85,6 +92,11 @@ class ConcurrentTestsTest {
                 .orShould()
                 .beMetaAnnotatedWith(sameThread))
         .check(tests);
+  }
+
+  @Test
+  void everyRuleTestTakesTheOneCodeBaseOfTheRun() {
+    noClasses().should().callConstructor(CodeBase.class).check(tests);
   }
 
   @Test

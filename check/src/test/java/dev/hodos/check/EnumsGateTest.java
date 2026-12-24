@@ -2,9 +2,6 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.Edge;
-import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
@@ -25,26 +22,21 @@ class EnumsGateTest {
   void threeValuesInTheSpecAndTwoInTheApiSchemaAreReportedNamingBothSourcesAndTheMissingValue() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new Graph(
-                List.of(
-                    new FieldFact(
-                            "api",
-                            "order",
-                            "status",
-                            Optional.of(TypeFamily.TEXT),
-                            true,
-                            new Span("api/openapi.yaml", 12, 12))
-                        .holding(List.of("open", "paid"))
-                        .node()),
-                List.of(
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:api:order.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "Order.status",
-                        "Order.status")),
-                List.of()),
+            new TestLayerBuilder()
+                .textField(
+                    "api",
+                    "order",
+                    "status",
+                    true,
+                    new Span("api/openapi.yaml", 12, 12),
+                    "open",
+                    "paid")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:api:order.status",
+                    "Order.status")
+                .build(),
             Set.of(),
             Set.of(NodeKind.FIELD),
             Map.of(),
@@ -66,42 +58,34 @@ class EnumsGateTest {
   void everyLayerHoldingTheConceptWithTheSameValuesReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new Graph(
-                List.of(
-                    new FieldFact(
-                            "schema",
-                            "orders",
-                            "status",
-                            Optional.of(TypeFamily.TEXT),
-                            false,
-                            new Span("db/V1__orders.sql", 3, 3))
-                        .holding(List.of("paid", "open"))
-                        .node(),
-                    new FieldFact(
-                            "entity",
-                            "orders",
-                            "status",
-                            Optional.of(TypeFamily.TEXT),
-                            true,
-                            new Span("src/Order.java", 8, 8))
-                        .holding(List.of("OPEN", "PAID"))
-                        .node()),
-                List.of(
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:schema:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status"),
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:entity:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status")),
-                List.of()),
+            new TestLayerBuilder()
+                .textField(
+                    "schema",
+                    "orders",
+                    "status",
+                    false,
+                    new Span("db/V1__orders.sql", 3, 3),
+                    "paid",
+                    "open")
+                .textField(
+                    "entity",
+                    "orders",
+                    "status",
+                    true,
+                    new Span("src/Order.java", 8, 8),
+                    "OPEN",
+                    "PAID")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:schema:orders.status",
+                    "orders.status")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:entity:orders.status",
+                    "orders.status")
+                .build(),
             Set.of(),
             Set.of(NodeKind.FIELD),
             Map.of(),
@@ -116,8 +100,8 @@ class EnumsGateTest {
   void layerNotHoldingTheConceptIsLeftOutOfTheComparison() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new Graph(
-                List.of(
+            new TestLayerBuilder()
+                .node(
                     new FieldFact(
                             "schema",
                             "orders",
@@ -125,39 +109,31 @@ class EnumsGateTest {
                             Optional.of(TypeFamily.TEXT),
                             false,
                             new Span("db/V1__orders.sql", 3, 3))
-                        .node(),
-                    new FieldFact(
-                            "entity",
-                            "orders",
-                            "status",
-                            Optional.of(TypeFamily.TEXT),
-                            true,
-                            new Span("src/Order.java", 8, 8))
-                        .holding(List.of("open", "paid"))
-                        .node()),
-                List.of(
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:schema:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status"),
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:entity:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status"),
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:api:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status")),
-                List.of()),
+                        .node())
+                .textField(
+                    "entity",
+                    "orders",
+                    "status",
+                    true,
+                    new Span("src/Order.java", 8, 8),
+                    "open",
+                    "paid")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:schema:orders.status",
+                    "orders.status")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:entity:orders.status",
+                    "orders.status")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:api:orders.status",
+                    "orders.status")
+                .build(),
             Set.of(),
             Set.of(NodeKind.FIELD),
             Map.of(),
@@ -172,42 +148,35 @@ class EnumsGateTest {
   void twoLayersDifferingWhereTheSpecListsNoValueAreReportedNamingBothAndTheExtraValue() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new Graph(
-                List.of(
-                    new FieldFact(
-                            "schema",
-                            "orders",
-                            "status",
-                            Optional.of(TypeFamily.TEXT),
-                            false,
-                            new Span("db/V1__orders.sql", 3, 3))
-                        .holding(List.of("open", "paid", "refunded"))
-                        .node(),
-                    new FieldFact(
-                            "entity",
-                            "orders",
-                            "status",
-                            Optional.of(TypeFamily.TEXT),
-                            true,
-                            new Span("src/Order.java", 8, 8))
-                        .holding(List.of("open", "paid"))
-                        .node()),
-                List.of(
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:schema:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status"),
-                    new Edge(
-                        new CanonicalId("orders#requirement:status"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:entity:orders.status"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.status",
-                        "orders.status")),
-                List.of()),
+            new TestLayerBuilder()
+                .textField(
+                    "schema",
+                    "orders",
+                    "status",
+                    false,
+                    new Span("db/V1__orders.sql", 3, 3),
+                    "open",
+                    "paid",
+                    "refunded")
+                .textField(
+                    "entity",
+                    "orders",
+                    "status",
+                    true,
+                    new Span("src/Order.java", 8, 8),
+                    "open",
+                    "paid")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:schema:orders.status",
+                    "orders.status")
+                .specifies(
+                    "orders#requirement:status",
+                    new Span("specs/orders/spec.md", 2, 2),
+                    "#field:entity:orders.status",
+                    "orders.status")
+                .build(),
             Set.of(),
             Set.of(NodeKind.FIELD),
             Map.of(),

@@ -8,10 +8,16 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaConstructor;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class ConstructorsTest {
 
-  private final JavaClasses production = new CodeBase().mainClasses();
+  private final JavaClasses production;
+
+  ConstructorsTest(CodeBase codeBase) {
+    production = codeBase.mainClasses();
+  }
 
   @Test
   void everyNonPrivateConstructorIsCalledFromProduction() {
@@ -38,7 +44,10 @@ class ConstructorsTest {
             be(
                 DescribedPredicate.describe(
                     "called from production",
-                    (JavaConstructor constructor) -> !constructor.getAccessesToSelf().isEmpty())))
+                    (JavaConstructor constructor) ->
+                        constructor.getAccessesToSelf().stream()
+                            .anyMatch(
+                                access -> production.contain(access.getOriginOwner().getName())))))
         .check(production);
   }
 }

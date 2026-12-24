@@ -6,6 +6,7 @@ import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
@@ -22,24 +23,25 @@ class OperationsGateTest {
   void operationNoRequirementSpecifiesIsReportedNamingTheContractFileAndTheOperation() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node(
-                    new CanonicalId("#operation:GET /orders"),
-                    NodeKind.OPERATION,
-                    new Span("api/openapi.yaml", 4, 7))
-                .node(
-                    new CanonicalId("#operation:DELETE /orders/{id}"),
-                    NodeKind.OPERATION,
-                    new Span("api/openapi.yaml", 9, 12))
-                .node("orders#requirement:list", NodeKind.REQUIREMENT)
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:list"),
-                        EdgeKind.SPECIFIES,
+                    new Node(
                         new CanonicalId("#operation:GET /orders"),
-                        new Span("specs/orders/spec.md", 9, 9),
-                        "GET /orders",
-                        "GET /orders"))
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 4, 7)))
+                .node(
+                    new Node(
+                        new CanonicalId("#operation:DELETE /orders/{id}"),
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 9, 12)))
+                .node("orders#requirement:list", NodeKind.REQUIREMENT)
+                .specifies(
+                    "orders#requirement:list",
+                    new Span("specs/orders/spec.md", 9, 9),
+                    "#operation:GET /orders",
+                    "GET /orders")
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
@@ -60,17 +62,12 @@ class OperationsGateTest {
   void operationNamedByRequirementThatNoContractHoldsIsReportedNamingBoth() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:refund"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#operation:POST /refunds"),
-                        new Span("specs/orders/spec.md", 14, 14),
-                        "POST /refunds",
-                        "POST /refunds",
-                        false,
-                        new TreeMap<>()))
+            new TestLayerBuilder()
+                .unresolved(
+                    "orders#requirement:refund",
+                    new Span("specs/orders/spec.md", 14, 14),
+                    "#operation:POST /refunds",
+                    "POST /refunds")
                 .edge(
                     new Edge(
                         new CanonicalId("orders#requirement:refund"),
@@ -81,16 +78,11 @@ class OperationsGateTest {
                         "GET /refunds",
                         false,
                         new TreeMap<>()))
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:refund"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:refund.note"),
-                        new Span("specs/orders/spec.md", 16, 16),
-                        "note",
-                        "note",
-                        false,
-                        new TreeMap<>()))
+                .unresolved(
+                    "orders#requirement:refund",
+                    new Span("specs/orders/spec.md", 16, 16),
+                    "#field:refund.note",
+                    "note")
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
@@ -110,29 +102,19 @@ class OperationsGateTest {
   void operationNamedOnlyByRequirementPendingChangeRemovesIsLeftToCheckRemoved() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node("openspec/changes#change:drop-export", NodeKind.CHANGE)
                 .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
-                .edge(
-                    new Edge(
-                        new CanonicalId("openspec/changes#change:drop-export"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
-                        "Requirement: Orders are exported",
-                        "Orders are exported",
-                        true,
-                        new TreeMap<>(Map.of(Edge.REMOVES, "true"))))
-                .edge(
-                    new Edge(
-                        new CanonicalId("orders#requirement:orders-are-exported"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#operation:GET /exports"),
-                        new Span("specs/orders/spec.md", 12, 12),
-                        "GET /exports",
-                        "GET /exports",
-                        false,
-                        new TreeMap<>()))
+                .removes(
+                    "openspec/changes#change:drop-export",
+                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
+                    "orders#requirement:orders-are-exported",
+                    "Orders are exported")
+                .unresolved(
+                    "orders#requirement:orders-are-exported",
+                    new Span("specs/orders/spec.md", 12, 12),
+                    "#operation:GET /exports",
+                    "GET /exports")
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
@@ -146,11 +128,13 @@ class OperationsGateTest {
   void treeWithNoApiDescriptionGivesOneNoticeAndNoFinding() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder()
+            new TestLayerBuilder()
                 .node(
-                    new CanonicalId("#operation:GET /orders"),
-                    NodeKind.OPERATION,
-                    new Span("api/openapi.yaml", 4, 7))
+                    new Node(
+                        new CanonicalId("#operation:GET /orders"),
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 4, 7)))
                 .build(),
             Set.of());
 

@@ -6,15 +6,14 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.layer.FileFacts;
 import dev.hodos.core.port.LayerSource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
@@ -25,14 +24,13 @@ public final class CatalogLayer implements LayerSource {
   private static final String LAYER = "copy";
   private static final String PROPERTIES = ".properties";
 
-  private final SortedMap<String, String> catalogs;
   private final CatalogConcepts concepts;
   private final JsonMapper mapper = new JsonMapper();
-  private @Nullable Graph read;
+  private final FileFacts catalogs;
 
   public CatalogLayer(SortedMap<String, String> catalogs, SortedMap<String, String> concepts) {
-    this.catalogs = new TreeMap<>(catalogs);
     this.concepts = new CatalogConcepts(concepts, LAYER);
+    this.catalogs = new FileFacts(catalogs, this::read, this.concepts::fields);
   }
 
   @Override
@@ -47,23 +45,12 @@ public final class CatalogLayer implements LayerSource {
 
   @Override
   public Graph facts() {
-    Graph facts = read;
-    if (facts == null) {
-      List<Node> nodes = new ArrayList<>();
-      List<Diagnostic> diagnostics = new ArrayList<>();
-      catalogs.forEach((file, text) -> read(file, text, nodes, diagnostics));
-      nodes.addAll(concepts.fields(List.copyOf(nodes)));
-      facts = new Graph(nodes, List.of(), diagnostics);
-      read = facts;
-    }
-    return facts;
+    return catalogs.graph();
   }
 
   @Override
   public Optional<CanonicalId> named(String word) {
-    return concepts
-        .named(word)
-        .filter(id -> facts().nodes().stream().anyMatch(node -> node.id().equals(id)));
+    return concepts.named(word).flatMap(catalogs::held);
   }
 
   private void read(String file, String text, List<Node> nodes, List<Diagnostic> diagnostics) {

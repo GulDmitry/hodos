@@ -9,10 +9,16 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class CollaboratorsTest {
 
-  private final JavaClasses classes = new CodeBase().classes();
+  private final JavaClasses classes;
+
+  CollaboratorsTest(CodeBase codeBase) {
+    classes = codeBase.classes();
+  }
 
   @Test
   void noClassButValueRecordTakesMoreThanThreeCollaborators() {
