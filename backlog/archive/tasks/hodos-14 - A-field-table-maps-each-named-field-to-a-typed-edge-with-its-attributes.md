@@ -28,7 +28,7 @@ Done: ./gradlew :adapter:test --tests '*FieldTable*'
 <!-- AC:BEGIN -->
 - [ ] #1 WHEN a decision's `Supersedes` field names `D3` THEN one supersedes edge to `D3` carries the declared precedence attribute
 - [ ] #2 WHEN a field names an id of a kind outside its targets THEN no edge is built and one finding names the field and the id
-- [ ] #3 WHEN a field holds three ids THEN three edges are built, each with the span of its id
+- [ ] #3 WHEN a field holds three ids THEN three edges are built, each with the span of the line its id stands on
 <!-- AC:END -->
 
 ## Definition of Done

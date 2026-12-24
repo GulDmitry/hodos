@@ -25,7 +25,7 @@ class VerbsTest {
     Verbs verbs =
         new TestIndexBuilder()
             .node("adr#d7", NodeKind.DECISION, "D7", "gates")
-            .verbs(new Caps(200, 8000, 2000, 2000, 2000, 2000));
+            .verbs(new Caps(200, 8000, 2000, 2000, 2000, 2000, 5));
 
     Answer answer = verbs.answer(verb, List.of(first), Optional.empty());
 
@@ -45,7 +45,7 @@ class VerbsTest {
     Verbs verbs =
         new TestIndexBuilder()
             .node("adr#d7", NodeKind.DECISION, "D7", "gates")
-            .verbs(new Caps(200, 8000, 2000, 2000, 2000, 2000));
+            .verbs(new Caps(200, 8000, 2000, 2000, 2000, 2000, 5));
 
     Answer answer = verbs.answer(verb, List.of(first, second), Optional.empty());
 
@@ -55,7 +55,7 @@ class VerbsTest {
   @Test
   void continuationIdOfAnotherVerbOrNoIdAtAllIsRefused() {
     TestIndexBuilder index = new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "");
-    Verbs verbs = index.verbs(new Caps(200, 8000, 2000, 2000, 2000, 2000));
+    Verbs verbs = index.verbs(new Caps(200, 8000, 2000, 2000, 2000, 2000, 5));
     String open = new Continuation("open", List.of("adr#d7"), 0, index.build().meta().hash()).id();
 
     assertThat(verbs.answer(Verb.ROUTE, List.of(""), Optional.of(open)).refusal())
@@ -72,7 +72,7 @@ class VerbsTest {
             .node("adr#d7", NodeKind.DECISION, "D7", "gates")
             .node("adr#d8", NodeKind.DECISION, "D8", "gates")
             .edge("adr#d7", EdgeKind.GOVERNS, "adr#d8")
-            .verbs(new Caps(200, 8000, 1000, 1, 1000, 1000));
+            .verbs(new Caps(200, 8000, 1000, 1, 1000, 1000, 5));
 
     assertThat(verbs.answer(Verb.ROUTE, List.of("gates"), Optional.empty()).text())
         .isEqualTo("check#capability:check search\n");

@@ -1,0 +1,27 @@
+package dev.hodos.adapter.filesystem;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TreeFilesTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void governsGlobResolvesToTheSortedFilesItMatchesLeavingHiddenOnesOut() throws IOException {
+    Files.createDirectories(root.resolve("tools/.cache"));
+    Files.writeString(root.resolve("tools/b.sh"), "b\n");
+    Files.writeString(root.resolve("tools/a.sh"), "a\n");
+    Files.writeString(root.resolve("tools/.cache/c.sh"), "c\n");
+
+    assertThat(new TreeFiles(root).governed(List.of("tools/**", "nav/**")))
+        .isEqualTo(Map.of("glob:nav/**", "", "glob:tools/**", "tools/a.sh\ntools/b.sh"));
+  }
+}

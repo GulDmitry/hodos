@@ -107,6 +107,22 @@ One call lists every current version: `https://export.arxiv.org/api/query?id_lis
 
 Titles and versions come from the arXiv API on the checked date; the findings each note draws from them keep their own status there.
 
+## Corpora
+
+The trees every gate and `nav` arm is measured on (`docs/research/test-stand.md`, step 1), each pinned at a commit;
+[`measurements.md`](measurements.md) names the commit each figure was taken at.
+
+| corpus | source | commit | licence | checked |
+|---|---|---|---|---|
+| hodos | this repository | the commit of the measurement | Apache-2.0 | 2026-12-24 |
+| jagt | jagt's repository, its `openspec/` tree | `590c99919ba12d0e891e76c42aef85b3d35e4a71`; on a public remote: unknown | Apache-2.0 | 2026-12-24 |
+| OpenSpec | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec) | `cbd4eddfba9997ad58bdc51c69b3f1d39013a239` | MIT | 2026-12-24 |
+| nita-webapp | [`Juniper/nita-webapp`](https://github.com/Juniper/nita-webapp) | `0951017dbff3276a38a35c338727b18698da7a7e` | Apache-2.0 | 2026-12-24 |
+| undatum | [`datenoio/undatum`](https://github.com/datenoio/undatum) | `f2b043030405ff3b1d95a2c2900cbdedcf472d15` | MIT | 2026-12-24 |
+
+The public three were picked from a GitHub code search for `### Requirement:` under `openspec/specs/` on 2026-12-24: the
+upstream's own tree and the two largest trees under a permissive licence (48, 31 and 27 `spec.md` files).
+
 ## Technologies
 
 Cadence: every refresh, with the dependency bumps. The version's home is the file named; this column is what that file held on the checked date.
@@ -131,6 +147,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | jqwik | <https://github.com/jqwik-team/jqwik> | 1.10.2, `libs.versions.toml` | 2026-12-23 |
 | json-schema-validator | <https://github.com/networknt/json-schema-validator> | 3.0.9, `libs.versions.toml` | 2026-12-23 |
 | jsoup | <https://github.com/jhy/jsoup> | 1.24.1, `libs.versions.toml` | 2026-12-23 |
+| JavaParser | <https://github.com/javaparser/javaparser> | 3.29.0, `libs.versions.toml`; Apache-2.0 of its dual licence; language level `JAVA_25` | 2026-12-24 |
 | MCP Java SDK | <https://github.com/modelcontextprotocol/java-sdk> | 2.2.1 (`mcp`: `mcp-core`, `mcp-json-jackson3`, Reactor 3.9.0), `libs.versions.toml`; its modern server answers `server/discover` with versions and capabilities, `tools/list` the tools | 2026-12-24 |
 | NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |

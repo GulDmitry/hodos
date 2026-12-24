@@ -2,8 +2,7 @@ package dev.hodos.check;
 
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.model.Finding;
-import java.nio.file.FileSystems;
-import java.nio.file.Path;
+import dev.hodos.core.tree.Glob;
 import java.util.List;
 
 public final class Exemptions {
@@ -22,10 +21,6 @@ public final class Exemptions {
     return rules.stream()
         .filter(
             exemption -> exemption.gates().isEmpty() || exemption.gates().contains(finding.gate()))
-        .anyMatch(exemption -> matches(exemption.path(), finding.path()));
-  }
-
-  private static boolean matches(String glob, String path) {
-    return FileSystems.getDefault().getPathMatcher("glob:" + glob).matches(Path.of(path));
+        .anyMatch(exemption -> new Glob(exemption.path()).matches(finding.path()));
   }
 }

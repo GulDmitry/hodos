@@ -48,7 +48,7 @@ public final class Verbs {
     String first = arguments.getFirst();
     Lookup lookup = new Lookup(index);
     return switch (verb) {
-      case ROUTE -> Answer.of(new Routes(index).answer(first));
+      case ROUTE -> Answer.of(new Routes(index, caps.routeCapabilities()).answer(first));
       case SEARCH ->
           kind(
               arguments.get(1),

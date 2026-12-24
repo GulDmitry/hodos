@@ -164,4 +164,22 @@ class IndexCommandTest {
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains("key `code.governs.nav` names no capability");
   }
+
+  @Test
+  void fileAddedUnderGovernsGlobAfterTheIndexWasWrittenRebuildsTheIndexForTheNextVerb()
+      throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.createDirectories(root.resolve("tools"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {governs: {check: ['tools/**']}}\n");
+    Hodos.commandLine().execute("index", root.toString());
+    byte[] written = Files.readAllBytes(root.resolve(".hodos/index.json"));
+    Files.writeString(root.resolve("tools/run.sh"), "echo\n");
+
+    Hodos.commandLine().execute("route", "gates", "--tree", root.toString());
+
+    assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
+  }
 }

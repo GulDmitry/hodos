@@ -145,7 +145,7 @@ Each notice SHALL be printed once on standard error (`CheckRun`).
 `hodos check reachable` SHALL report every document no chain of links or mentions from a root document reaches (`ReachableGate`).
 It SHALL report each requirement of such a document; a link to a folder SHALL reach its `README.md`.
 The roots SHALL be the key `roots`, `README.md` by default; an `exempt` entry SHALL name its path glob, its reason and only
-gates hodos has (`Exemptions`, `ConfigurationReader`).
+gates hodos has (`Exemptions`, `ConfigurationReader`); a glob's leading `**/` SHALL also match at the root (`Glob`).
 #### Scenario: An orphan document
 - **WHEN** `docs/notes.md` is linked from no document reachable from the root `AGENTS.md`
 - **THEN** the finding names `docs/notes.md`
@@ -161,6 +161,9 @@ gates hodos has (`Exemptions`, `ConfigurationReader`).
 #### Scenario: An exemption naming an unknown gate
 - **WHEN** an `exempt` entry names the gate `reachble`
 - **THEN** the run exits 2 naming `reachble` and `hodos.yml`
+#### Scenario: An exemption glob at the root
+- **WHEN** an `exempt` entry names `**/fixtures/**` and a finding names `fixtures/abc/spec.md`
+- **THEN** nothing is reported for it
 
 ### Requirement: The index lists every capability once
 `hodos check index` SHALL report a capability the spec index does not list, one it lists twice, and a row naming no capability (`IndexGate`).

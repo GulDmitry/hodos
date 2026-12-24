@@ -17,7 +17,7 @@ class RoutesTest {
             .route("core/index/**", "index")
             .build();
 
-    String answer = new Routes(index).answer("fix the links in `src/LinksGate.java`.");
+    String answer = new Routes(index, 5).answer("fix the links in `src/LinksGate.java`.");
 
     assertThat(answer)
         .isEqualTo("check#capability:check governs src/**\nindex#capability:index search\n");
@@ -33,7 +33,7 @@ class RoutesTest {
             .route("check/**", "check")
             .build();
 
-    String answer = new Routes(index).answer("ranks nodes of the trees");
+    String answer = new Routes(index, 5).answer("ranks nodes of the trees");
 
     assertThat(answer).isEqualTo("index#capability:index search\ncheck#capability:check search\n");
   }
@@ -47,7 +47,7 @@ class RoutesTest {
             .node("check#requirement:anchors", NodeKind.REQUIREMENT, "Anchors", "an anchor")
             .build();
 
-    String answer = new Routes(index).answer("anchor");
+    String answer = new Routes(index, 5).answer("anchor");
 
     assertThat(answer).isEqualTo("check#capability:check search\n");
   }
@@ -60,7 +60,31 @@ class RoutesTest {
             .route("check/**", "check")
             .build();
 
-    assertThat(new Routes(index).answer("nav/src/Case.java")).isEmpty();
+    assertThat(new Routes(index, 5).answer("nav/src/Case.java")).isEmpty();
+  }
+
+  @Test
+  void taskSevenCapabilitiesMatchListsOnlyTheTopFive() {
+    Index index =
+        new TestIndexBuilder()
+            .capability("a", "specs/a/spec.md", "gates")
+            .capability("b", "specs/b/spec.md", "gates")
+            .capability("c", "specs/c/spec.md", "gates")
+            .capability("d", "specs/d/spec.md", "gates")
+            .capability("e", "specs/e/spec.md", "gates")
+            .capability("f", "specs/f/spec.md", "gates")
+            .capability("g", "specs/g/spec.md", "gates")
+            .build();
+
+    assertThat(new Routes(index, 5).answer("gates"))
+        .isEqualTo(
+            """
+            a#capability:a search
+            b#capability:b search
+            c#capability:c search
+            d#capability:d search
+            e#capability:e search
+            """);
   }
 
   @Test
@@ -71,6 +95,6 @@ class RoutesTest {
             .route("**", "check")
             .build();
 
-    assertThat(new Routes(index).answer("``")).isEmpty();
+    assertThat(new Routes(index, 5).answer("``")).isEmpty();
   }
 }

@@ -26,3 +26,5 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0011 — Dependencies resolve from a Maven Central mirror first](0011-dependencies-resolve-from-a-central-mirror-first.md)
 - [0012 — The configuration is one file at the root of the tree](0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)
 - [0013 — Build checks with logic are a module outside the rings](0013-build-checks-with-logic-are-a-module-outside-the-rings.md)
+- [0014 — Ranking and token counting are hodos's own code in core](0014-ranking-and-token-counting-are-hodos-own-code-in-core.md)
+- [0015 — The MCP server is the protocol's Java SDK in adapter](0015-the-mcp-server-is-the-protocol-s-java-sdk-in-adapter.md)

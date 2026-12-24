@@ -31,14 +31,16 @@ class ToolServerTest {
             discover ->
                 assertThat(discover)
                     .contains("\"supportedVersions\":[\"2026-07-28\"]", "\"tools\":{"),
-            tools ->
-                assertThat(tools)
-                    .containsSubsequence(
-                        "\"name\":\"route\"",
-                        "\"name\":\"search\"",
-                        "\"name\":\"open\"",
-                        "\"name\":\"neighbours\"")
-                    .contains("\"readOnlyHint\":true", "\"query\":{\"type\":\"string\"}"));
+            tools -> {
+              assertThat(tools.split("\"inputSchema\":", -1)).hasSize(5);
+              assertThat(tools)
+                  .containsSubsequence(
+                      "\"name\":\"route\"",
+                      "\"name\":\"search\"",
+                      "\"name\":\"open\"",
+                      "\"name\":\"neighbours\"")
+                  .contains("\"readOnlyHint\":true", "\"query\":{\"type\":\"string\"}");
+            });
   }
 
   @Test

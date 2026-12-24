@@ -27,7 +27,7 @@ Done: ./gradlew :cli:test --tests '*Mcp*'
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 WHEN a client sends `server/discover` THEN the answer lists four tools in the order route, search, open, neighbours
+- [ ] #1 WHEN a client sends `server/discover`, then `tools/list` THEN discovery names the tools capability and the list holds exactly four tools in the order route, search, open, neighbours
 - [ ] #2 WHEN the tool `open` and the command `hodos open` get the same id THEN both return the same text
 - [ ] #3 WHEN a result passes the cap THEN it is cut and carries a continuation id
 - [ ] #4 WHEN a client calls a tool the server does not list THEN the answer is the protocol's error naming the tool

@@ -35,6 +35,18 @@ class ExemptionsTest {
   }
 
   @Test
+  void exemptionGlobOpeningWithAnyFolderExemptsThatFolderAtTheRoot() {
+    Exemptions anyFolder =
+        new Exemptions(
+            List.of(new Exemption("**/fixtures/**", List.of(), "a fixture plants its defects")));
+
+    assertThat(
+            anyFolder.keep(
+                List.of(new Finding("references", "fixtures/abc/spec.md", 2, "dangles"))))
+        .isEmpty();
+  }
+
+  @Test
   void pathOutsideEveryExemptionIsKept() {
     Finding finding = new Finding("reachable", "docs/notes.md", 1, "document is orphan");
 

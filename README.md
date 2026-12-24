@@ -6,7 +6,9 @@ An agent is only as good as the part of the specification it finds, so hodos che
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
 It reads OpenSpec first; another format is an adapter.
 
-**Status: pre-alpha.** `hodos check` with ten gates, its baseline and its `hodos.yml` are built. The roadmap is [`backlog/`](backlog/config.yml).
+**Status: pre-alpha.** `hodos check` with thirteen gates and its baseline, `hodos profile test`, the compiled index with
+`route`, `search`, `open`, `neighbours`, `export llms-txt` and `hodos mcp`, and `hodos.yml` are built; the first measurement
+of the gates is in [`docs/measurements.md`](docs/measurements.md). The roadmap is [`backlog/`](backlog/config.yml).
 
 ## Install from source
 
@@ -143,6 +145,7 @@ caps:                      # the index's caps; these are the defaults
   search-tokens: 2000
   open-tokens: 2000
   neighbours-tokens: 2000
+  route-capabilities: 5     # the most capabilities route lists; unmeasured
 code:
   sources: [src/main/java]         # where a named symbol is looked up; the default
   governs: { check: ['check/**'] } # globs per capability, each must match a file

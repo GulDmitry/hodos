@@ -38,7 +38,7 @@ class ConfigurationReaderTest {
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 Optional.empty(),
-                new Caps(200, 8000, 2000, 2000, 2000, 2000),
+                new Caps(200, 8000, 2000, 2000, 2000, 2000, 5),
                 new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>())));
   }
 
@@ -60,7 +60,7 @@ class ConfigurationReaderTest {
         index: openspec/specs/README.md
         caps:
           {summary-chars: 120, flat-index-tokens: 4000, route-tokens: 1000, search-tokens: 900,
-           open-tokens: 800, neighbours-tokens: 700}
+           open-tokens: 800, neighbours-tokens: 700, route-capabilities: 3}
         code:
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
@@ -78,7 +78,7 @@ class ConfigurationReaderTest {
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
                 Optional.of("openspec/specs/README.md"),
-                new Caps(120, 4000, 1000, 900, 800, 700),
+                new Caps(120, 4000, 1000, 900, 800, 700, 3),
                 new SourceCode(
                     List.of("core/src/main/java"),
                     new TreeMap<>(Map.of("check", List.of("check/src/**"))),
@@ -165,7 +165,8 @@ class ConfigurationReaderTest {
         "- profile | holds no mapping of keys to values",
         "page-lines: 0 | key `page-lines` holds no positive number",
         "'caps: {flat-index-tokens: -1}' | key `caps.flat-index-tokens` holds no positive number",
-        "'caps: {route-tokens: 0}' | key `caps.route-tokens` holds no positive number"
+        "'caps: {route-tokens: 0}' | key `caps.route-tokens` holds no positive number",
+        "'caps: {route-capabilities: 0}' | key `caps.route-capabilities` holds no positive number"
       })
   void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text, String problem)
       throws IOException {

@@ -63,7 +63,7 @@ class FileSelectorsTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"billing/archive/old.md", "archive/old.md"})
-  void pathAnIgnoreRuleMatchesGivesNoNodeAndNoMention(String path) {
+  void pathAnIgnoreRuleMatchesGetsNoRole(String path) {
     Profile profile =
         new Profile(
             "acme",

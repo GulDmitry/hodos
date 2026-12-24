@@ -10,6 +10,50 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the first check measurement: every gate over five OpenSpec corpora
+
+- `hodos check <corpus> --format json`, every gate, built from this section's commit; the corpora and their commits are the
+  table in [`sources.md`](sources.md#corpora), each read at the repository root.
+- hodos under its own `hodos.yml`: 0 findings. The four outside corpora under the default configuration, no `hodos.yml`:
+
+| corpus | findings | in archived changes | on an explicit anchor |
+|--------|----------|---------------------|-----------------------|
+| jagt | 5320 | 0.84 | 0.45 |
+| OpenSpec | 2258 | 0.43 | 0.21 |
+| nita-webapp | 751 | 0.58 | 0.32 |
+| undatum | 1479 | 0.34 | 0.29 |
+
+- Archived changes are `openspec/changes/archive/`, the paths hodos's own `hodos.yml` exempts. An explicit anchor is a link, a
+  mention or a backticked symbol: the findings of `links`, `references` and `symbols`.
+- `index`, `terms`, `supersession` and `leaks` gave no finding: no index page, glossary, decision or terms file is configured.
+- Judged: 30 findings per gate drawn at random (seed 30) from the four outside corpora, both of `duplicates`; 242 in all,
+  judged by Claude against the files, not by the owner. Right means true and worth fixing or exempting in that tree.
+
+| gate | right | wrong | precision | wrong: hodos misreads / default configuration / normal for the format |
+|------|-------|-------|-----------|------------------------------------------------------------------------|
+| duplicates | 1 | 1 | 0.50 | 0 / 0 / 1 |
+| size | 5 | 25 | 0.17 | 3 / 13 / 9 |
+| structure | 1 | 29 | 0.03 | 14 / 12 / 3 |
+| symbols | 1 | 29 | 0.03 | 6 / 23 / 0 |
+| lines | 0 | 30 | 0.00 | 1 / 29 / 0 |
+| links | 0 | 30 | 0.00 | 20 / 10 / 0 |
+| reachable | 0 | 30 | 0.00 | 1 / 29 / 0 |
+| references | 0 | 30 | 0.00 | 28 / 2 / 0 |
+| shape | 0 | 30 | 0.00 | 30 / 0 / 0 |
+
+- Every gate is under 0.9. The misreadings, each a repair of HODOS-82 with its regression test:
+  - a THEN on the WHEN's bullet is not read;
+  - an ADDED delta heading is taken for a reference;
+  - a MODIFIED heading is not resolved against its live spec by title;
+  - a site-root link (`/x`) is read from the repository root;
+  - no rule claims the spec's H1 title;
+  - symbols are looked up with no source root present;
+  - `Key: value` lines are merged into one sentence;
+  - a test input's `line 2` is read as a citation.
+- The default configuration: archived changes not exempt, roots naming `README.md` alone where OpenSpec finds specs by folder,
+  code sources other than `src/main/java`.
+- Led to: the repairs and the defaults above, listed in HODOS-82's notes; baselines are frozen after them.
+
 ## 2026-12-23 hodos's own index with postings
 
 - `hodos index .` over hodos's tree on the parent of this section's commit, the built-in profile: `.hodos/index.json` of

@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
@@ -40,6 +41,9 @@ final class ConfigurationAssembly {
   SortedMap<String, String> sources(Path root, Configuration read, DirectoryTree tree) {
     SortedMap<String, String> sources = new TreeMap<>(tree.sources());
     sources.putAll(new JavaSymbols(root, read.code().sources()).texts());
+    sources.putAll(
+        new TreeFiles(root)
+            .governed(read.code().governs().values().stream().flatMap(List::stream).toList()));
     return sources;
   }
 

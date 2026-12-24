@@ -5,18 +5,13 @@ import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.google.re2j.Pattern;
-import dev.hodos.adapter.filesystem.GitIgnore;
+import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
-import dev.hodos.core.tree.Glob;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,14 +26,13 @@ public final class JavaSymbols implements Symbols {
 
   private final Path root;
   private final List<String> sources;
-  private final GitIgnore ignore;
+  private final TreeFiles files;
   private @Nullable Map<String, Span> declared;
-  private @Nullable List<Path> files;
 
   public JavaSymbols(Path root, List<String> sources) {
     this.root = root;
     this.sources = List.copyOf(sources);
-    this.ignore = new GitIgnore(root);
+    this.files = new TreeFiles(root);
   }
 
   @Override
@@ -58,44 +52,7 @@ public final class JavaSymbols implements Symbols {
 
   @Override
   public boolean matches(String glob) {
-    Glob matcher = new Glob(glob);
-    List<Path> read = files;
-    if (read == null) {
-      read = files();
-      files = read;
-    }
-    return read.stream().anyMatch(matcher::matches);
-  }
-
-  private List<Path> files() {
-    List<Path> found = new ArrayList<>();
-    try {
-      Files.walkFileTree(
-          root,
-          new SimpleFileVisitor<>() {
-            @Override
-            public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
-              return folder.equals(root) || kept(folder, true)
-                  ? FileVisitResult.CONTINUE
-                  : FileVisitResult.SKIP_SUBTREE;
-            }
-
-            @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-              if (kept(file, false)) {
-                found.add(root.relativize(file));
-              }
-              return FileVisitResult.CONTINUE;
-            }
-          });
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the tree under " + root, e);
-    }
-    return List.copyOf(found);
-  }
-
-  private boolean kept(Path path, boolean directory) {
-    return !path.getFileName().toString().startsWith(".") && !ignore.ignores(path, directory);
+    return files.matches(glob);
   }
 
   public SortedMap<String, String> texts() {

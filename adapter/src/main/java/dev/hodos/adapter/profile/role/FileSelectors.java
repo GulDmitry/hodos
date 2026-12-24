@@ -5,20 +5,17 @@ import dev.hodos.core.profile.FileSelector;
 import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.Profile;
 import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.Glob;
 import dev.hodos.core.tree.Header;
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
-import java.nio.file.PathMatcher;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 final class FileSelectors {
 
-  private static final String ROOT_OR_BELOW = "**/";
-
   private final List<Selector> selectors;
-  private final List<PathMatcher> ignores;
+  private final List<Glob> ignores;
 
   FileSelectors(Profile profile) {
     selectors = profile.files().stream().map(Selector::new).toList();
@@ -26,7 +23,7 @@ final class FileSelectors {
         profile.ignores().stream()
             .map(IgnoreRule::glob)
             .flatMap(Optional::stream)
-            .map(FileSelectors::matcher)
+            .map(Glob::new)
             .toList();
   }
 
@@ -41,20 +38,10 @@ final class FileSelectors {
         .findFirst();
   }
 
-  private static PathMatcher matcher(String glob) {
-    PathMatcher anywhere = FileSystems.getDefault().getPathMatcher("glob:" + glob);
-    if (!glob.startsWith(ROOT_OR_BELOW)) {
-      return anywhere;
-    }
-    PathMatcher atRoot =
-        FileSystems.getDefault().getPathMatcher("glob:" + glob.substring(ROOT_OR_BELOW.length()));
-    return path -> anywhere.matches(path) || atRoot.matches(path);
-  }
-
-  private record Selector(String id, PathMatcher glob, Optional<String> header) {
+  private record Selector(String id, Glob glob, Optional<String> header) {
 
     Selector(FileSelector selector) {
-      this(selector.id(), matcher(selector.glob()), selector.header());
+      this(selector.id(), new Glob(selector.glob()), selector.header());
     }
 
     Optional<FileRole> role(Path path, Optional<Header> written) {

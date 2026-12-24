@@ -21,9 +21,11 @@ public final class Routes {
 
   private final Index index;
   private final Synonyms synonyms;
+  private final int top;
 
-  public Routes(Index index) {
+  public Routes(Index index, int top) {
     this.index = index;
+    this.top = top;
     synonyms = new Synonyms(index.terms());
   }
 
@@ -41,6 +43,7 @@ public final class Routes {
         .map(capability -> ranked(capability, paths, scores))
         .filter(ranked -> !ranked.glob().isEmpty() || ranked.score() > 0)
         .sorted(ORDER)
+        .limit(top)
         .map(Ranked::line)
         .collect(Collectors.joining());
   }

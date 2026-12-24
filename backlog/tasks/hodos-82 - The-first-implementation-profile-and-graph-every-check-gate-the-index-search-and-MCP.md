@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T00:40:00Z'
+updated_date: '2026-12-24T01:35:00Z'
 labels:
   - profile
 dependencies:
@@ -298,4 +298,26 @@ Commit f2e639a on worktree-agent-aa5bb87dcc1e43fa3, rebased on release 0c870a1; 
 Done: Stream 9 (HODOS-37, HODOS-40)
 
 Decided (chosen unasked, orchestrator, Stream 9 questions, built in Stream 10): check/Exemptions matches through core/tree/Glob, one glob matcher; the index meta hashes the file list each governs glob resolves to, so a moved file makes the index stale; route's cut-off is marked unmeasured, defaults to the top 5, and a nav experiment in HODOS-83 settles it.
+
+Stream 10 (HODOS-30) and the close, decisions chosen unasked:
+- Orchestrator's Stream 9 line built: check/Exemptions matches through core/tree/Glob; index meta hashes the sorted file list each governs glob resolves to (adapter/filesystem/TreeFiles, the tree walk moved out of JavaSymbols for PMD's method cap); caps.route-capabilities, 5 by default, unmeasured, cuts route's answer (a cap, so the nav experiment of HODOS-83 can vary it). Own change hodos-30.
+- Test stand plan, the step HODOS-83 assigns early to Stream 10: the corpora of step 1 pinned and recorded in docs/sources.md (Corpora): hodos, jagt 590c999, Fission-AI/OpenSpec cbd4edd, Juniper/nita-webapp 0951017, datenoio/undatum f2b0430, picked by a GitHub code search (the upstream's own tree and the two largest permissive ones). Whether jagt's commit is on a public remote: unknown.
+- The measurement (docs/measurements.md, 2026-12-24): default configuration, 242 findings judged by Claude, not the owner (HODOS-30 asks a hand-judged sample; the owner's labels are open). Every gate under 0.9; hodos's own tree 0 findings.
+- AC walk of HODOS-8..40 (101 criteria): 97 held. Fixed: HODOS-8 #3 now pinned through the reader (ReadingTest, no node and no mention from an ignored path), the role-only case renamed pathAnIgnoreRuleMatchesGetsNoRole; HODOS-28 #7 pinned by rule test LeakFixturesTest (every tracked leak-terms fixture holds only ACME); HODOS-40 #1 rewritten to discover-then-tools/list (Stream 9's finding) and its test now asserts exactly four tools; HODOS-14 #3 rewritten to "the span of the line its id stands on" (Stream 2's decision: a span is lines only).
+- Decision records 0014 (BM25 and token counting are hodos's own code in core, no Lucene) and 0015 (the MCP server is the protocol's Java SDK in adapter); README status and caps; ARCHITECTURE names TreeFiles; sources.md gains JavaParser.
+- Baselines per corpus (docs/measurements/2026-12-24-check/) are not committed: frozen now they hold the findings the repairs below remove (2.3 MB); they are frozen after the repairs.
+- The stash entry `s10-red-check` (used to see the tests red) is left in the shared stash list: dropping a stash is denied in this session; the owner drops it.
+Remaining, the exact next items (the close did not fit one session; HODOS-82 stays In Progress):
+1. Repair each misreading the measurement found, each with its regression test seen red, in the OpenSpec profile or the gate: (a) shape: a `**THEN**` on the WHEN's bullet (`- **WHEN** ...; **THEN** ...`) is read as the THEN clause (adapter/openspec/ScenarioClauses); (b) references: an ADDED delta heading is a declaration, not a reference; only MODIFIED, REMOVED and RENAMED-from resolve (adapter/openspec/ChangeDeltas); (c) references: a MODIFIED heading resolves against openspec/specs/<capability>/spec.md by title (12 of 30 sampled named a title present verbatim); (d) links: a link starting `/` is a site-root route; skip it unless a site root is configured (LinksGate), reachable follows; (e) structure: the OpenSpec profile claims the spec's H1 title; (f) symbols: silent when no configured source root exists; (g) size: a hard line break before `Key:` ends a sentence; (h) lines: only `line N` tied to a file name or path is a citation (CitedLinesGate).
+2. Defaults for an OpenSpec tree (spec and README first): exempt openspec/changes/archive/** by default or say why not; roots: every spec and active change is a root, as OpenSpec finds them by folder.
+3. Rerun the measurement on the same commits, judge 30 per gate again, record the second section; a gate still under 0.9 is said so.
+4. Freeze and commit docs/measurements/<date>-check/<corpus>.baseline.json per outside corpus, leak grep over them.
+5. ./gradlew pitest on the changed lines, the gate --rerun-tasks, one review, then backlog task edit HODOS-82 -s Done --check-ac 1 --check-ac 2 --check-dod 1..8 in the main tree.
+Review (fresh agent over the staged diff), fixed: LeakFixturesTest walks every module's src/ from CodeBase.sourceRoots, not a hard-coded list; FileSelectors matches through core/tree/Glob (the last second glob matcher); 0014 and 0015 say their pages are read for the plan and held by no research note yet; 0015's licence wording; the measurement section's configuration line, per-corpus shares as a table, and the four gates with no finding named; a README line over 120 columns.
+Review, rejected: ReadingTest kept apart from ProfileReaderTest (PMD's TooManyMethods on that class; Reading is the reader's result the case asserts on); TreeFiles walks the tree twice per index run (correct, unmeasured cost); the HODOS-14 AC rewrite and the change folder hodos-30 belong here (the close's AC walk; Stream 10 is part HODOS-30).
+Commit 7f3f7be on worktree-agent-a12f978b0e7fe5b59, on release 45da153; ./gradlew gate --rerun-tasks exit 0, run twice, no cli:test OutOfMemoryError in either run (none to register). pitestDiff: no survivor on the changed lines.
+Not Done: Stream 10 (HODOS-30) built in part; the close waits on the Remaining items above; HODOS-82 stays In Progress.
+OPEN QUESTIONS (stream 10): who labels the measurement's sample (Claude judged it); should an OpenSpec tree default its roots to every spec and active change and exempt archived changes; should symbols stay silent with no source root present.
+
+Decided (chosen unasked, orchestrator, Stream 10 questions, built in Stream 10b): the sample is labelled by a fresh Fable agent that neither built the gates nor ran the measurement (as HODOS-83's case labels), its agreement recorded; an OpenSpec tree defaults its roots to every spec and every active change, and archived changes are exempt; the symbols gate with no source root gives one notice, no finding; jagt's pinned commit is on no remote branch (checked 2026-12-24 against local remote refs), so the pin moves to the newest jagt commit contained in origin/release, publicly checkable. Stream 10b: the repair list in these notes, those four lines, the measurement rerun on the repaired build, per-corpus baselines frozen only after it, then the close. Owner: a stash entry s10-red-check is left in the shared stash list; dropping it is denied in the session.
 <!-- SECTION:NOTES:END -->

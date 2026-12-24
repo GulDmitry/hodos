@@ -6,4 +6,5 @@ public record Caps(
     int routeTokens,
     int searchTokens,
     int openTokens,
-    int neighboursTokens) {}
+    int neighboursTokens,
+    int routeCapabilities) {}
