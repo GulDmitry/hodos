@@ -5,6 +5,7 @@ import dev.hodos.core.index.Verb;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ParameterException;
@@ -18,11 +19,16 @@ final class VerbOptions {
   @Option(names = "--continue", paramLabel = "<id>", description = "The rest of an answer.")
   private Optional<String> continued = Optional.empty();
 
+  @Mixin private final CacheOptions cache = new CacheOptions();
+
   @Spec(Spec.Target.MIXEE)
   private CommandSpec spec;
 
   void answer(Verb verb, List<String> given) {
-    Answer answer = new Indexing(spec).index(root, false).verbs().answer(verb, given, continued);
+    CacheAssembly opened = CacheAssembly.of(root, cache);
+    Answer answer =
+        new Indexing(spec).index(root, false, opened).verbs().answer(verb, given, continued);
+    opened.finish();
     answer
         .refusal()
         .ifPresent(refused -> {

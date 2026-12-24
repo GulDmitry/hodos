@@ -16,7 +16,6 @@ import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.proto.ProtoLayer;
 import dev.hodos.adapter.sql.SqlLayer;
-import dev.hodos.core.cache.NoCache;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
@@ -24,7 +23,9 @@ import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.layer.LayerTree;
 import dev.hodos.core.port.Mutator;
 import dev.hodos.core.port.SpecTree;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -51,9 +52,8 @@ final class ConfigurationAssembly {
     return new DirectoryTree(root, reader);
   }
 
-  JavaSymbols symbols(Path root, Configuration read) {
-    return new JavaSymbols(
-        root, read.layers().code().sources(), new DeclaredTypes(new NoCache(), "development"));
+  JavaSymbols symbols(Path root, Configuration read, DeclaredTypes types) {
+    return new JavaSymbols(root, read.layers().code().sources(), types);
   }
 
   SpecTree coded(Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {
@@ -87,6 +87,13 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().asyncapi()));
     sources.putAll(files.texts(read.layers().copy().catalogs()));
     sources.putAll(files.texts(read.layers().copy().routes()));
+    sources.putAll(files.texts(read.layers().rules()));
+    files
+        .bytes(read.layers().proto())
+        .forEach((path, bytes) -> sources.put(path, Base64.getEncoder().encodeToString(bytes)));
+    code.sources().stream()
+        .filter(folder -> Files.isDirectory(root.resolve(folder)))
+        .forEach(folder -> sources.put(folder + "/", ""));
     return sources;
   }
 

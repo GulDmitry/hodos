@@ -1,13 +1,10 @@
 package dev.hodos.adapter.sarif;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import dev.hodos.core.cache.Sha256;
 import dev.hodos.core.model.Finding;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.SequencedMap;
@@ -18,7 +15,6 @@ public final class FindingsSarif {
 
   private static final String SCHEMA =
       "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json";
-  private static final String DIGEST = "SHA-256";
 
   private final JsonMapper mapper =
       JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
@@ -57,7 +53,7 @@ public final class FindingsSarif {
                     new Region(Math.max(1, finding.line()))))),
         Map.of(
             "findingHash/v1",
-            sha256(finding.gate() + "\n" + finding.path() + "\n" + finding.message())));
+            Sha256.of(finding.gate() + "\n" + finding.path() + "\n" + finding.message())));
   }
 
   private static String uri(String path) {
@@ -65,16 +61,6 @@ public final class FindingsSarif {
       return new URI(null, null, path, null).toASCIIString();
     } catch (URISyntaxException e) {
       throw new IllegalArgumentException("Path `" + path + "` is no URI reference", e);
-    }
-  }
-
-  private static String sha256(String text) {
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance(DIGEST).digest(text.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("No " + DIGEST + " on this Java platform", e);
     }
   }
 

@@ -38,4 +38,21 @@ class AdviceJsonTest {
             }
             """);
   }
+
+  @Test
+  void whatIsWrittenIsReadBackEqual() {
+    List<Recommendation> recommendations =
+        List.of(
+            new Recommendation(
+                "split-node",
+                List.of("a.md"),
+                "divide `a.md`",
+                List.of("a.md:1: page `a.md` holds 900 lines"),
+                new Evidence(true, true, "the split-node ablation")));
+    AdviceJson json = new AdviceJson();
+
+    List<Recommendation> read = json.read(json.write(recommendations)).orElseThrow();
+
+    assertThat(read).isEqualTo(recommendations);
+  }
 }

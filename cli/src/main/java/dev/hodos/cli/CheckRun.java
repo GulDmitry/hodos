@@ -19,7 +19,8 @@ final class CheckRun {
   }
 
   int run(Set<String> selected, boolean freeze) {
-    GateRun run = GateRun.of(spec, options.root(), selected);
+    CacheAssembly cache = options.cache();
+    GateRun run = GateRun.of(spec, options.root(), selected, cache);
     if (freeze) {
       new BaselineFile(options.root())
           .write(
@@ -27,10 +28,12 @@ final class CheckRun {
                   .filter(finding -> !finding.advisory())
                   .map(Finding::frozen)
                   .toList());
+      cache.finish();
       return 0;
     }
     List<Finding> reported = run.reported(spec);
     print(reported);
+    cache.finish();
     return exit(reported);
   }
 

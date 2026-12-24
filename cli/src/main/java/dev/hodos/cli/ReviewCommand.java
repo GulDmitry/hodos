@@ -26,7 +26,8 @@ final class ReviewCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     ReportFormat chosen = options.format().withoutFindings(spec.commandLine());
-    GateRun run = GateRun.of(spec, options.root(), Set.of());
+    CacheAssembly cache = options.cache();
+    GateRun run = GateRun.of(spec, options.root(), Set.of(), cache);
     List<Finding> reported = run.reported(spec);
     Review review = Reviews.of(reported, run.advice());
     spec.commandLine()
@@ -34,6 +35,7 @@ final class ReviewCommand implements Callable<Integer> {
         .printf(
             "%s",
             chosen == ReportFormat.JSON ? new ReviewJson().write(review) : Reviews.text(review));
+    cache.finish();
     return CheckRun.exit(reported);
   }
 }

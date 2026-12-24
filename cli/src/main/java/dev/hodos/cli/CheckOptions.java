@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import java.nio.file.Path;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
@@ -24,8 +25,14 @@ final class CheckOptions {
               + " a command reporting findings. Default: ${DEFAULT-VALUE}.")
   private ReportFormat format = ReportFormat.HUMAN;
 
+  @Mixin private final CacheOptions cache = new CacheOptions();
+
   Path root() {
     return root;
+  }
+
+  CacheAssembly cache() {
+    return CacheAssembly.of(root, cache);
   }
 
   ReportFormat format() {

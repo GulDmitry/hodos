@@ -38,6 +38,10 @@ final class Indexing {
   }
 
   Indexed index(Path root, boolean rebuild) {
+    return index(root, rebuild, CacheAssembly.off());
+  }
+
+  Indexed index(Path root, boolean rebuild, CacheAssembly cache) {
     if (!Files.isDirectory(root)) {
       throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
     }
@@ -50,7 +54,7 @@ final class Indexing {
               new IndexCompiler(new Summary(configuration.caps().summaryChars())),
               new ToolKey().value());
       DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
-      JavaSymbols symbols = assembly.symbols(root, configuration);
+      JavaSymbols symbols = assembly.symbols(root, configuration, cache.declaredTypes());
       SpecTree tree = assembly.coded(root, configuration, files, symbols);
       Index compiled =
           index.index(

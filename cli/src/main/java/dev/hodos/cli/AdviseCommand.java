@@ -25,7 +25,9 @@ final class AdviseCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     ReportFormat chosen = options.format().withoutFindings(spec.commandLine());
-    List<Recommendation> recommendations = GateRun.of(spec, options.root(), Set.of()).advice();
+    CacheAssembly cache = options.cache();
+    List<Recommendation> recommendations =
+        GateRun.of(spec, options.root(), Set.of(), cache).advice();
     spec.commandLine()
         .getOut()
         .printf(
@@ -33,6 +35,7 @@ final class AdviseCommand implements Callable<Integer> {
             chosen == ReportFormat.JSON
                 ? new AdviceJson().write(recommendations)
                 : Advice.text(recommendations));
+    cache.finish();
     return 0;
   }
 }

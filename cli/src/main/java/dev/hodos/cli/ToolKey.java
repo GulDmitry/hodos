@@ -7,12 +7,13 @@ import java.nio.charset.StandardCharsets;
 
 final class ToolKey {
 
+  static final String DEVELOPMENT = "development";
   private static final String RESOURCE = "tool-key";
 
   String value() {
     try (InputStream digest = ToolKey.class.getResourceAsStream(RESOURCE)) {
       if (digest == null) {
-        return "development";
+        return DEVELOPMENT;
       }
       return new String(digest.readAllBytes(), StandardCharsets.UTF_8).strip()
           + "-"

@@ -1,0 +1,29 @@
+package dev.hodos.core.cache;
+
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.DocumentTree;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+record FakeSpecTree(
+    Graph graph, Set<NodeKind> kinds, Map<String, DocumentTree> pages, Map<String, String> texts)
+    implements SpecTree {
+
+  @Override
+  public boolean holds(String path) {
+    return texts.containsKey(path);
+  }
+
+  @Override
+  public Optional<DocumentTree> document(String path) {
+    return Optional.ofNullable(pages.get(path));
+  }
+
+  @Override
+  public Optional<String> text(String path) {
+    return Optional.ofNullable(texts.get(path));
+  }
+}

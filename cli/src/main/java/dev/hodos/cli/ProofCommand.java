@@ -56,7 +56,7 @@ final class ProofCommand implements Callable<Integer> {
               root,
               configuration,
               assembly.tree(root, assembly.reader(root, configuration)),
-              assembly.symbols(root, configuration));
+              assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
       Navigation nav = configuration.nav();
       Proving proving = nav.advisory().proof();
       Model absent =

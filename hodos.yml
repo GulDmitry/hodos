@@ -25,7 +25,8 @@ code:
     graph: ['core/src/main/java/dev/hodos/core/graph/**']
     cache: ['core/src/main/java/dev/hodos/core/cache/**', 'core/src/main/java/dev/hodos/core/port/Cache.java',
             'adapter/src/main/java/dev/hodos/adapter/cache/**',
-            'adapter/src/main/java/dev/hodos/adapter/java/DeclaredType*.java']
+            'adapter/src/main/java/dev/hodos/adapter/java/DeclaredType*.java',
+            'cli/src/main/java/dev/hodos/cli/Cache*.java']
     profile: ['core/src/main/java/dev/hodos/core/profile/**', 'adapter/src/main/java/dev/hodos/adapter/profile/**',
               'adapter/src/main/resources/profiles/**']
     index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**']

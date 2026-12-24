@@ -42,7 +42,8 @@ final class CheckMeaningCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    GateRun run = GateRun.of(spec, options.root(), Set.of("duplicates", "outcomes"));
+    GateRun run =
+        GateRun.of(spec, options.root(), Set.of("duplicates", "outcomes"), options.cache());
     Navigation nav = run.configuration().nav();
     try {
       Model model =

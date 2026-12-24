@@ -6,7 +6,7 @@ Holds what hodos keeps between runs of one tree, where it keeps it and when it d
 ## Requirements
 
 ### Requirement: An entry is served whole
-An entry SHALL be served only whole and under its own key (`CacheFolder`).
+An entry SHALL be served only whole (`CacheFolder`).
 Each entry SHALL be one file in `.hodos/cache/` holding its key, its payload's SHA-256 and its payload, written to a
 temporary file and renamed. An entry whose key, hash or shape differs, or that cannot be read, SHALL be a miss, never
 an error. The folder SHALL carry a `.gitignore` holding `*` and a `CACHEDIR.TAG`; a read alone SHALL create nothing.
@@ -22,7 +22,7 @@ an error. The folder SHALL carry a `.gitignore` holding `*` and a `CACHEDIR.TAG`
 - **THEN** each reads the whole entry
 
 ### Requirement: An unused entry is dropped
-A run's end SHALL delete each entry neither it nor the run before used (`CacheFolder`).
+A run SHALL delete each entry neither it nor the last run used (`CacheFolder`).
 It SHALL record the keys it read or wrote and those of the run before, written by rename; a run naming the keys of the
 last one SHALL not shift them, and a missing or unreadable record SHALL delete nothing. No entry SHALL be dropped by
 its age.
@@ -34,7 +34,7 @@ its age.
 - **THEN** the entries of the run before that are kept
 
 ### Requirement: Declared types are kept per file
-A source file's declared types SHALL be kept by its path and text (`DeclaredTypes`).
+Declared types SHALL be kept per path and text (`DeclaredTypes`).
 Each type SHALL be a name with its first and last line, in declared order, kept under the tool key, the file's path and
 its text's hash. The file SHALL be parsed only on a miss or a payload that is no type list.
 #### Scenario: An unchanged file
@@ -43,3 +43,32 @@ its text's hash. The file SHALL be parsed only on a miss or a payload that is no
 #### Scenario: The same text under another path
 - **WHEN** a file of a kept text is moved
 - **THEN** its types are parsed again
+
+### Requirement: A run is keyed by its reads
+A run's cache key SHALL cover all it reads (`RunKey`).
+The key SHALL hash the tool key, `hodos.yml` and the index meta, whose sources SHALL hold each `layers.rules` and
+`layers.proto` file and each configured source root that exists. Every command reading a tree SHALL take `--no-cache`,
+which reads and writes no entry (`CacheAssembly`); a build with no tool key SHALL run uncached. A run SHALL end its
+cache once its command printed.
+#### Scenario: No cache
+- **WHEN** `hodos check --no-cache` runs over a tree with a source file
+- **THEN** no file is written under `.hodos/cache/`
+#### Scenario: A changed descriptor set
+- **WHEN** a configured descriptor set changes
+- **THEN** the index is stale
+
+### Requirement: Whole runs are kept
+Findings and advice SHALL be kept by run key (`CachedGates`).
+A run of every gate SHALL keep each gate's result with each path it asked the tree about and the answer (`AskedTree`),
+served only while each answers the same. `leaks` SHALL run on every run and never be kept; no entry SHALL be read for
+advice or written while it reports. A run of selected gates SHALL read the entry and never write it. Advice SHALL be
+keyed by the run key and the kept findings.
+#### Scenario: A file created where a broken link pointed
+- **WHEN** a warm run's broken link points outside the tree and that file is created
+- **THEN** the link's finding is gone
+#### Scenario: A leak term added
+- **WHEN** a leak term a page names is added after a warm run
+- **THEN** its leak is reported
+#### Scenario: A leak reported
+- **WHEN** `leaks` reports a page
+- **THEN** advice is computed again and not kept

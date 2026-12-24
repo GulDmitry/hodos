@@ -1,5 +1,6 @@
 package dev.hodos.core.index;
 
+import dev.hodos.core.cache.Sha256;
 import dev.hodos.core.port.Embedder;
 import java.util.Collections;
 import java.util.SortedMap;
@@ -18,7 +19,7 @@ public record Vectors(String model, SortedMap<String, Vector> vectors) {
   public Vectors refreshed(String named, SortedMap<String, String> texts, Embedder embedder) {
     SortedMap<String, Vector> kept = new TreeMap<>();
     texts.forEach((id, text) -> {
-      String hash = IndexMeta.sha256(text);
+      String hash = Sha256.of(text);
       Vector before = vectors.get(id);
       kept.put(
           id,

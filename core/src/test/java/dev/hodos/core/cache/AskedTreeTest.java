@@ -1,0 +1,31 @@
+package dev.hodos.core.cache;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.core.graph.Graph;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class AskedTreeTest {
+
+  @Test
+  void everyPathAskedIsRecordedWithItsAnswer() {
+    AskedTree tree =
+        new AskedTree(
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()),
+                Set.of(),
+                Map.of(),
+                Map.of("README.md", "# hodos\n")));
+
+    boolean page = tree.holds("README.md");
+    boolean outside = tree.holds("../outside.md");
+
+    assertThat(page).isTrue();
+    assertThat(outside).isFalse();
+    assertThat(tree.asked())
+        .containsExactly(Map.entry("../outside.md", false), Map.entry("README.md", true));
+  }
+}

@@ -274,4 +274,19 @@ Decided while building stream 1:
 - The two `IndexFileTest` cases pin the rename but pass against a direct write too: a JDK write takes no injected fault.
 - One SHA-256 helper later: `IndexMeta.sha256` (core) and stream 2's `core/cache/Sha256` become one when stream 2 lands;
   `ClassesDigest` keeps its own, as `build-tools` sees no ring.
+Decided while building stream 3:
+- The run cache's command cases sit in `CachedGatesTest`, not `CheckCommandTest`, `AdviseCommandTest` or
+  `GateCommandTest`: PMD's `TooManyMethods` refuses a twelfth.
+- `RunKeyTest` varies the key's three inputs; a profile, a page's text or path reach it through the meta hash
+  (`IndexMetaTest`): a `core/cache` test naming `IndexMeta` is a package cycle (`RingsTest`).
+- What a run keeps is decided in `cli/CachedGates`; `GateRun` stays a record holding it.
+- The advice key is the run key and the kept findings' hash, so a changed `holds` answer changes it; advice asks no `holds`.
+- A run of selected gates is served only by an entry holding each of them.
+- A descriptor set enters the sources as Base64; an existing source root as `<root>/` with no text.
+- `nav` and `proof` run uncached (`CacheAssembly.off()`), outside this task's What; `review` and `check meaning` take
+  the flag through `CheckOptions`. The MCP server ends its cache after each answer.
+- `adviseLeavesEveryFileOfTheTreeUnchangedAndExitsZero` compares the tree's files outside `.hodos/`: the cache is hodos's state.
+- `IndexMeta` and `FindingsSarif` hash through `core/cache/Sha256`: one SHA-256 code outside `build-tools`.
+- `cache` gains two requirements for steps 9-12, not four, and three `cache` summaries open shorter: the flat index
+  stood past its 8000-token cap.
 <!-- SECTION:NOTES:END -->

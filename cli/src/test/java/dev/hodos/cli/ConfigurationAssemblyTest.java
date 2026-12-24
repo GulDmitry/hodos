@@ -148,4 +148,38 @@ class ConfigurationAssemblyTest {
         .contains(
             "hodos.yml: key `code.governs.nav` names no capability; the capabilities are: demo");
   }
+
+  @Test
+  void aChangedDescriptorSetMakesTheIndexStale() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.createDirectories(root.resolve("api"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("hodos.yml"), "layers: {proto: ['api/*.binpb']}\n");
+    Files.write(root.resolve("api/orders.binpb"), new byte[0]);
+    Hodos.commandLine().execute("index", root.toString());
+    byte[] written = Files.readAllBytes(root.resolve(".hodos/index.json"));
+    Files.write(root.resolve("api/orders.binpb"), new byte[] {10, 0});
+
+    Hodos.commandLine().execute("route", "gates", "--tree", root.toString());
+
+    assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
+  }
+
+  @Test
+  void aSourceRootCreatedEmptyChangesTheSources() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src/main/java]}\n");
+    Hodos.commandLine().execute("index", root.toString());
+    byte[] written = Files.readAllBytes(root.resolve(".hodos/index.json"));
+    Files.createDirectories(root.resolve("src/main/java"));
+
+    Hodos.commandLine().execute("route", "gates", "--tree", root.toString());
+
+    assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
+  }
 }

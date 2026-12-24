@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
@@ -24,17 +25,21 @@ final class IndexCommand implements Callable<Integer> {
       description = "The tree to read; the working directory when left out.")
   private Path root = Path.of(".");
 
+  @Mixin private final CacheOptions options = new CacheOptions();
+
   @Spec private CommandSpec spec;
 
   @Override
   public Integer call() {
-    Indexing.Indexed indexed = new Indexing(spec).index(root, true);
+    CacheAssembly cache = CacheAssembly.of(root, options);
+    Indexing.Indexed indexed = new Indexing(spec).index(root, true, cache);
     FlatIndex flat = new FlatIndex(indexed.configuration().caps().flatIndexTokens());
     String rendered = flat.render(indexed.index());
     Optional<String> over = flat.over(rendered);
     over.ifPresentOrElse(
         message -> spec.commandLine().getErr().printf("%s\n", message),
         () -> spec.commandLine().getOut().printf("%s", rendered));
+    cache.finish();
     return over.isPresent() ? 1 : 0;
   }
 }

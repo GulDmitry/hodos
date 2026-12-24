@@ -39,7 +39,9 @@ class AdviseCommandTest {
     List<String> before;
     try (Stream<Path> walk = Files.walk(tree)) {
       before =
-          walk.map(path -> path + " " + path.toFile().length() + " " + path.toFile().lastModified())
+          walk.filter(Files::isRegularFile)
+              .filter(path -> !path.startsWith(tree.resolve(".hodos")))
+              .map(path -> path + " " + path.toFile().length() + " " + path.toFile().lastModified())
               .sorted()
               .toList();
     }
@@ -53,7 +55,9 @@ class AdviseCommandTest {
     List<String> after;
     try (Stream<Path> walk = Files.walk(tree)) {
       after =
-          walk.map(path -> path + " " + path.toFile().length() + " " + path.toFile().lastModified())
+          walk.filter(Files::isRegularFile)
+              .filter(path -> !path.startsWith(tree.resolve(".hodos")))
+              .map(path -> path + " " + path.toFile().length() + " " + path.toFile().lastModified())
               .sorted()
               .toList();
     }
