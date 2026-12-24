@@ -1,5 +1,6 @@
 package dev.hodos.adapter.model;
 
+import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
@@ -42,6 +43,7 @@ final class TestNavigationBuilder {
             OptionalDouble.empty(),
             OptionalDouble.empty(),
             OptionalDouble.empty(),
-            OptionalDouble.empty()));
+            OptionalDouble.empty()),
+        new Meaning(false, 0.9));
   }
 }

@@ -11,7 +11,8 @@ import picocli.CommandLine.Spec;
 @Command(
     name = "check",
     description = "Runs every deterministic gate over a tree of specifications, or the one named.",
-    mixinStandardHelpOptions = true)
+    mixinStandardHelpOptions = true,
+    subcommands = CheckMeaningCommand.class)
 final class CheckCommand implements Callable<Integer> {
 
   @Mixin private final CheckOptions options = new CheckOptions();

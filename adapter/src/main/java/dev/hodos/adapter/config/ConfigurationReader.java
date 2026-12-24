@@ -42,7 +42,7 @@ public final class ConfigurationReader {
           null,
           null,
           new LayerKeys(null, null, null),
-          new NavigationKeys(null, null, null, null));
+          new NavigationKeys(null, null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -105,7 +105,8 @@ public final class ConfigurationReader {
         Optional.ofNullable(keys.corpus()).map(CorpusKey::privateCorpus).orElse(false),
         nav.arms(file),
         nav.seeds(file),
-        nav.spending(file));
+        nav.spending(file),
+        Optional.ofNullable(keys.meaning()).orElseGet(() -> new MeaningKey(null, null)).read(file));
   }
 
   private static void known(String source, String path, List<String> named, List<String> known) {
@@ -197,7 +198,8 @@ public final class ConfigurationReader {
       @Nullable NavKeys nav,
       @Nullable ModelKey model,
       @Nullable ModelKey embedding,
-      @Nullable CorpusKey corpus) {}
+      @Nullable CorpusKey corpus,
+      @Nullable MeaningKey meaning) {}
 
   private record CorpusKey(@JsonProperty("private") boolean privateCorpus) {}
 

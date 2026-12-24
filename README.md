@@ -27,6 +27,7 @@ cli/build/install/hodos/bin/hodos --help
 | command | what it does | state |
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `rules` built, `navigability` advisory; the rest planned |
+| `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
@@ -70,6 +71,11 @@ docs/notes.md:1: document `docs/notes.md` is linked from no document a root reac
 `--format json` prints one JSON document of `findings`. `--freeze` writes every finding to `hodos-baseline.json`; later
 runs leave those out and report each entry no finding matches. A fact the profile does not give is said once on
 standard error.
+
+`hodos check meaning [<directory>] [--recall]` asks the model of the key `model` whether two requirements sharing two
+resolved nodes or more, left undecided by `duplicates` and `outcomes`, contradict or duplicate each other. Its findings
+are advisory. Set gating while its precision stored in `hodos-model-check.json` for that model and prompt version is under
+the floor, it exits 2; `--recall` prints how many seeded mutants the model finds.
 
 | exit | means |
 |------|-------|
@@ -215,6 +221,9 @@ layers:
   asyncapi: ['events/*.yaml']      # the AsyncAPI contracts whose channels `removed` reads; none by default
   proto: ['api/*.binpb']           # the protobuf descriptor sets whose rpcs `operations` reads; none by default
 rules: ['rules/*.ttl']             # the SHACL shape files `rules` runs; none by default
+meaning:                   # the model check; these are the defaults
+  gating: false            # true: its findings fail the run, once its stored precision holds the floor
+  floor: 0.9               # the least stored precision to gate; an estimate
 nav:                       # the limits of one nav run; these are the defaults, unmeasured
   hop-limit: 12
   token-limit: 40000

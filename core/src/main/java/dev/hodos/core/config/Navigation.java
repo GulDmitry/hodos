@@ -11,7 +11,8 @@ public record Navigation(
     boolean privateCorpus,
     List<Arm> arms,
     int seeds,
-    Spending spending) {
+    Spending spending,
+    Meaning meaning) {
 
   public static final int SEEDS = 3;
 

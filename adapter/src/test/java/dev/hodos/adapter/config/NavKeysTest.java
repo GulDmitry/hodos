@@ -3,6 +3,7 @@ package dev.hodos.adapter.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
@@ -40,7 +41,8 @@ class NavKeysTest {
                     OptionalDouble.empty(),
                     OptionalDouble.empty(),
                     OptionalDouble.empty(),
-                    OptionalDouble.empty())));
+                    OptionalDouble.empty()),
+                new Meaning(false, 0.9)));
   }
 
   @Test
@@ -58,6 +60,7 @@ class NavKeysTest {
           {driver: openai-compatible, endpoint: 'http://localhost:11434/v1',
            name: nomic-embed-text, local: true}
         corpus: {private: true}
+        meaning: {gating: true, floor: 0.95}
         """);
 
     assertThat(
@@ -88,6 +91,7 @@ class NavKeysTest {
                     OptionalDouble.of(0.25),
                     OptionalDouble.of(2),
                     OptionalDouble.of(0.01),
-                    OptionalDouble.of(3))));
+                    OptionalDouble.of(3)),
+                new Meaning(true, 0.95)));
   }
 }

@@ -232,8 +232,9 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " exempt, index, layers, leak-terms, model, nav, navigability, node-chars,"
-                + " page-lines, profile, roots, rules, sentence-words, site-root, site-urls");
+                + " exempt, index, layers, leak-terms, meaning, model, nav, navigability,"
+                + " node-chars, page-lines, profile, roots, rules, sentence-words, site-root,"
+                + " site-urls");
   }
 
   @ParameterizedTest
@@ -256,6 +257,8 @@ class ConfigurationReaderTest {
         "'nav: {arms: [flat, oracle, flat]}' | key `nav.arms` names an arm twice",
         "'nav: {price: {input: 0}}' | key `nav.price.input` holds no positive number",
         "'nav: {ceiling: {run: -1}}' | key `nav.ceiling.run` holds no positive number",
+        "'meaning: {floor: 0}' | key `meaning.floor` holds no number above 0 and at most 1",
+        "'meaning: {floor: 1.5}' | key `meaning.floor` holds no number above 0 and at most 1",
         "'model: {endpoint: ''http://a/v1'', name: m}' | key `model.driver` holds no value",
         "'model: {driver: d, name: m}' | key `model.endpoint` holds no value",
         "'model: {driver: d, endpoint: ''http://a/v1''}' | key `model.name` holds no value",
