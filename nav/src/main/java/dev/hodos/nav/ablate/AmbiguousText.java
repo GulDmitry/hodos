@@ -39,7 +39,7 @@ final class AmbiguousText implements Injector {
         link.span().firstLine(),
         line -> mutator.retext(line, link.reference(), text))) {
       rewrite.edge(
-          link,
+          List.of(link),
           List.of(
               new Edge(
                   link.from(),

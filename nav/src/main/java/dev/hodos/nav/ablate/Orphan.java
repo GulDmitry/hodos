@@ -46,7 +46,7 @@ final class Orphan implements Injector {
             link.span().file(),
             link.span().firstLine(),
             line -> mutator.unlink(line, link.reference()))) {
-          rewrite.edge(link, List.of());
+          rewrite.edge(List.of(link), List.of());
         }
       }
       rewrite.injected();

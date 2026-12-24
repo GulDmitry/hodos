@@ -1,10 +1,10 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.advise.MeasurementRecords;
 import dev.hodos.adapter.json.BaselineFile;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.advise.Advice;
-import dev.hodos.advise.FlattenIndexRecommender;
-import dev.hodos.advise.SplitNodeRecommender;
+import dev.hodos.advise.Recommenders;
 import dev.hodos.check.Baseline;
 import dev.hodos.check.Exemptions;
 import dev.hodos.core.advise.Recommendation;
@@ -73,9 +73,8 @@ record GateRun(
   List<Recommendation> advice() {
     Exemptions exemptions = new Exemptions(configuration.exempt());
     return new Advice(
-            List.of(
-                new SplitNodeRecommender(exemptions::exempt),
-                new FlattenIndexRecommender(configuration.reach().index(), exemptions::exempt)))
+            Recommenders.all(exemptions::exempt, configuration.reach().index()),
+            new MeasurementRecords(Thread.currentThread().getContextClassLoader())::of)
         .recommend(tree, kept);
   }
 }

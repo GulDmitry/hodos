@@ -1,12 +1,14 @@
 package dev.hodos.advise;
 
 import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 record FakeSpecTree(Graph graph, Map<String, DocumentTree> documents) implements SpecTree {
 
@@ -17,7 +19,7 @@ record FakeSpecTree(Graph graph, Map<String, DocumentTree> documents) implements
 
   @Override
   public Set<NodeKind> kinds() {
-    return Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT, NodeKind.DECISION);
+    return graph.nodes().stream().map(Node::kind).collect(Collectors.toSet());
   }
 
   @Override

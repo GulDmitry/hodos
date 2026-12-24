@@ -46,4 +46,28 @@ class ReviewsTest {
               evidence: docs/measurements.md#flatten-index
             """);
   }
+
+  @Test
+  void findingClearedByKindMeasuredHarmfulShowsItsAdviceMarkedHarmful() {
+    Finding size = new Finding("size", "a.md", 1, "page `a.md` holds 18 lines");
+
+    String text =
+        Reviews.text(
+            Reviews.of(
+                List.of(size),
+                List.of(
+                    new Recommendation(
+                        "split-node",
+                        List.of("a.md"),
+                        "divide `a.md`",
+                        List.of("a.md:1: page `a.md` holds 18 lines"),
+                        new Evidence(false, true, "the split-node ablation")))));
+
+    assertThat(text)
+        .isEqualTo(
+            """
+            a.md:1: page `a.md` holds 18 lines [size]
+              advice: split-node `a.md`: divide `a.md` [harmful]
+            """);
+  }
 }

@@ -45,6 +45,13 @@ public final class Reviews {
             recommendation.kind(),
             Advice.targets(recommendation),
             recommendation.change(),
-            recommendation.evidence().measured() ? "" : " [unmeasured]");
+            mark(recommendation));
+  }
+
+  private static String mark(Recommendation recommendation) {
+    if (recommendation.evidence().measured()) {
+      return "";
+    }
+    return recommendation.evidence().harmful() ? " [harmful]" : " [unmeasured]";
   }
 }

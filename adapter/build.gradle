@@ -18,6 +18,13 @@ dependencies {
     implementation libs.swagger.parser.v3
 }
 
+// A recorded ablation lives once, under docs/; the jar carries it at the same path (`MeasurementRecords`).
+tasks.named('processResources') {
+    from(rootProject.layout.projectDirectory.dir('docs/measurements/advise')) {
+        into 'docs/measurements/advise'
+    }
+}
+
 // A wall time, so a measurement outside `gate`: no test reads the clock (`TestTimingTest`).
 def mentionBudgetSeconds = 6
 tasks.register('mentionBudget', Test) {

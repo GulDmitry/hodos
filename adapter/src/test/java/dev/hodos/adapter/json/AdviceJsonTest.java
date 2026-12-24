@@ -31,6 +31,7 @@ class AdviceJsonTest {
                 "clears" : [ "a.md:1: page `a.md` holds 900 lines" ],
                 "evidence" : {
                   "measured" : false,
+                  "harmful" : false,
                   "source" : "the split-node ablation"
                 }
               } ]

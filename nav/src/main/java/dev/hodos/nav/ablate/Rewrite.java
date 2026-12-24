@@ -37,8 +37,13 @@ final class Rewrite {
 
   boolean line(String file, int line, Function<String, Optional<String>> change) {
     List<String> lines = lines(file);
-    if (line < 1 || line > lines.size()) {
+    if (line < 1 || line > lines.size() + 1) {
       return false;
+    }
+    if (line > lines.size()) {
+      Optional<String> appended = change.apply("");
+      appended.ifPresent(lines::add);
+      return appended.isPresent();
     }
     Optional<String> changed = change.apply(lines.get(line - 1));
     changed.ifPresent(text -> lines.set(line - 1, text));
@@ -76,8 +81,8 @@ final class Rewrite {
             .anyMatch(node -> node.id().equals(edge.from()) || node.id().equals(edge.to())));
   }
 
-  void edge(Edge old, List<Edge> now) {
-    edges.remove(old);
+  void edge(List<Edge> old, List<Edge> now) {
+    edges.removeAll(old);
     edges.addAll(now);
   }
 

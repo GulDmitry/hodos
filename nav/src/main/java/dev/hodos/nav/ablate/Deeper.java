@@ -59,7 +59,7 @@ final class Deeper implements Injector {
     rewrite.page(
         new Node(new CanonicalId(via), NodeKind.DOCUMENT, "", new Span(via, 1, last)), page);
     rewrite.edge(
-        link,
+        List.of(link),
         List.of(
             new Edge(
                 link.from(),

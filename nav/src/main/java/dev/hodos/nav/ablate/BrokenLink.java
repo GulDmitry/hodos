@@ -29,7 +29,7 @@ final class BrokenLink implements Injector {
     for (Edge link : sample.of(links)) {
       if (rewrite.line(link.span().file(), link.span().firstLine(), broken(link, mutator))) {
         rewrite.edge(
-            link,
+            List.of(link),
             List.of(
                 new Edge(
                     link.from(),

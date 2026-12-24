@@ -11,6 +11,8 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
 
 final class TestGraphBuilder {
@@ -26,6 +28,16 @@ final class TestGraphBuilder {
     return add(new Node(CanonicalId.declared(path, id), kind, "spec", new Span(path, first, last)));
   }
 
+  TestGraphBuilder fielded(String path, String id, NodeKind kind, Map<String, String> fields) {
+    return add(
+        new Node(
+            CanonicalId.declared(path, id),
+            kind,
+            "spec",
+            new Span(path, 2, 2),
+            new TreeMap<>(fields)));
+  }
+
   TestGraphBuilder numbered(String path, String prefix, NodeKind kind, int count, int lines) {
     IntStream.range(0, count)
         .forEach(each ->
@@ -37,22 +49,30 @@ final class TestGraphBuilder {
     return edge(from, EdgeKind.LINKS, to, true);
   }
 
+  TestGraphBuilder written(String from, int line, EdgeKind kind, String to, String reference) {
+    return add(
+        new Edge(
+            new CanonicalId(from),
+            kind,
+            new CanonicalId(to),
+            new Span(from, line, line),
+            reference,
+            reference,
+            true,
+            Collections.emptySortedMap()));
+  }
+
   TestGraphBuilder edge(String from, EdgeKind kind, String to, boolean resolved) {
-    graph.add(
-        new Fragment(
-            List.of(),
-            List.of(
-                new Edge(
-                    new CanonicalId(from),
-                    kind,
-                    new CanonicalId(to),
-                    new Span(from, 1, 1),
-                    to,
-                    to,
-                    resolved,
-                    Collections.emptySortedMap())),
-            List.of()));
-    return this;
+    return add(
+        new Edge(
+            new CanonicalId(from),
+            kind,
+            new CanonicalId(to),
+            new Span(from, 1, 1),
+            to,
+            to,
+            resolved,
+            Collections.emptySortedMap()));
   }
 
   Graph build() {
@@ -61,6 +81,11 @@ final class TestGraphBuilder {
 
   private TestGraphBuilder add(Node node) {
     graph.add(new Fragment(List.of(node), List.of(), List.of()));
+    return this;
+  }
+
+  private TestGraphBuilder add(Edge edge) {
+    graph.add(new Fragment(List.of(), List.of(edge), List.of()));
     return this;
   }
 }
