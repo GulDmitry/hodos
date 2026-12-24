@@ -52,7 +52,7 @@ class OpenApiLayerTest {
                 "api",
                 new Span("api/openapi.yaml", 4, 7)));
     assertThat(facts.diagnostics()).isEmpty();
-    assertThat(layer.kinds()).containsExactly(NodeKind.OPERATION);
+    assertThat(layer.kinds()).containsExactlyInAnyOrder(NodeKind.OPERATION, NodeKind.FIELD);
   }
 
   @Test
@@ -80,6 +80,55 @@ class OpenApiLayerTest {
                 NodeKind.OPERATION,
                 "api",
                 new Span("api/openapi.yaml", 4, 4)));
+  }
+
+  @Test
+  void schemaPropertyIsFieldAtItsLineHoldingItsEnumValues() {
+    OpenApiLayer layer =
+        new OpenApiLayer(
+            new TreeMap<>(
+                Map.of(
+                    "api/openapi.yaml",
+                    """
+                    openapi: 3.1.0
+                    components:
+                      schemas:
+                        Order:
+                          required: [status]
+                          properties:
+                            id:
+                              type: integer
+                            status:
+                              type: string
+                              enum: [open, paid]
+                            channel:
+                              type: string
+                              enum: [shop, phone]
+                    """)));
+
+    assertThat(layer.facts().nodes())
+        .containsExactly(
+            new Node(
+                new CanonicalId("#field:api:order.channel"),
+                NodeKind.FIELD,
+                "api",
+                new Span("api/openapi.yaml", 12, 12),
+                new TreeMap<>(Map.of("type", "text", "nullable", "true", "values", "shop\nphone"))),
+            new Node(
+                new CanonicalId("#field:api:order.id"),
+                NodeKind.FIELD,
+                "api",
+                new Span("api/openapi.yaml", 7, 7),
+                new TreeMap<>(Map.of("type", "integer", "nullable", "true"))),
+            new Node(
+                new CanonicalId("#field:api:order.status"),
+                NodeKind.FIELD,
+                "api",
+                new Span("api/openapi.yaml", 9, 9),
+                new TreeMap<>(
+                    Map.of("type", "text", "nullable", "false", "values", "open\npaid"))));
+    assertThat(layer.named("Order.status")).contains(new CanonicalId("#field:api:order.status"));
+    assertThat(layer.named("Refund.status")).isEmpty();
   }
 
   @Test

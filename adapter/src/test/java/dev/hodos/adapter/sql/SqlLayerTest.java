@@ -117,6 +117,40 @@ class SqlLayerTest {
   }
 
   @Test
+  void enumColumnIsTextHoldingItsValuesAndNumberIsDecimal() {
+    SqlLayer layer =
+        new SqlLayer(
+            new TreeMap<>(
+                Map.of(
+                    "db/V1__orders.sql",
+                    """
+                    CREATE TYPE refund_state AS ENUM ('asked', 'paid');
+                    CREATE TABLE orders (
+                      status ENUM('open', 'paid') NOT NULL,
+                      refund refund_state,
+                      kind VARCHAR(8) CHECK (kind IN ('shop', 'phone')),
+                      total NUMBER(10, 2)
+                    );
+                    """)));
+
+    assertThat(layer.facts().nodes())
+        .extracting(Node::id, Node::fields)
+        .containsExactly(
+            tuple(
+                new CanonicalId("#field:schema:orders.kind"),
+                Map.of("type", "text", "nullable", "true", "values", "shop\nphone")),
+            tuple(
+                new CanonicalId("#field:schema:orders.refund"),
+                Map.of("type", "text", "nullable", "true", "values", "asked\npaid")),
+            tuple(
+                new CanonicalId("#field:schema:orders.status"),
+                Map.of("type", "text", "nullable", "false", "values", "open\npaid")),
+            tuple(
+                new CanonicalId("#field:schema:orders.total"),
+                Map.of("type", "decimal", "nullable", "true")));
+  }
+
+  @Test
   void noMigrationGivesNoKind() {
     assertThat(new SqlLayer(new TreeMap<>()).kinds()).isEmpty();
   }

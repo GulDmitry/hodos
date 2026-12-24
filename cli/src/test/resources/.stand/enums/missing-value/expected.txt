@@ -1,0 +1,1 @@
+openspec/specs/orders/spec.md:9: values of `Order.status` in `api/openapi.yaml` differ from `openspec/specs/orders/spec.md`: `closed` missing [enums]

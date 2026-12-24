@@ -6,6 +6,7 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.port.LayerSource;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -21,8 +22,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public final class OpenApiLayer implements LayerSource {
 
@@ -31,32 +32,44 @@ public final class OpenApiLayer implements LayerSource {
   private static final Pattern OPERATION =
       Pattern.compile("(GET|PUT|POST|DELETE|OPTIONS|HEAD|PATCH|TRACE) /\\S*");
 
-  private final SortedMap<String, String> descriptions;
+  private final Set<NodeKind> kinds;
+  private final Graph facts;
+  private final Set<String> schemas;
 
   public OpenApiLayer(SortedMap<String, String> descriptions) {
-    this.descriptions = new TreeMap<>(descriptions);
+    List<Node> nodes = new ArrayList<>();
+    List<FieldFact> fields = new ArrayList<>();
+    List<Diagnostic> diagnostics = new ArrayList<>();
+    descriptions.forEach((file, text) -> read(file, text, nodes, fields, diagnostics));
+    fields.forEach(field -> nodes.add(field.node()));
+    kinds = descriptions.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION, NodeKind.FIELD);
+    facts = new Graph(nodes, List.of(), diagnostics);
+    schemas = fields.stream().map(FieldFact::table).collect(Collectors.toUnmodifiableSet());
   }
 
   @Override
   public Set<NodeKind> kinds() {
-    return descriptions.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION);
+    return kinds;
   }
 
   @Override
   public Graph facts() {
-    List<Node> nodes = new ArrayList<>();
-    List<Diagnostic> diagnostics = new ArrayList<>();
-    descriptions.forEach((file, text) -> read(file, text, nodes, diagnostics));
-    return new Graph(nodes, List.of(), diagnostics);
+    return facts;
   }
 
   @Override
   public Optional<CanonicalId> named(String word) {
-    return OPERATION.matcher(word).matches() ? Optional.of(id(word)) : Optional.empty();
+    return OPERATION.matcher(word).matches()
+        ? Optional.of(id(word))
+        : FieldFact.named(LAYER, schemas, word);
   }
 
   private static void read(
-      String file, String text, List<Node> nodes, List<Diagnostic> diagnostics) {
+      String file,
+      String text,
+      List<Node> nodes,
+      List<FieldFact> fields,
+      List<Diagnostic> diagnostics) {
     SwaggerParseResult result = new OpenAPIV3Parser().readContents(text, null, options());
     OpenAPI read = result.getOpenAPI();
     if (read == null) {
@@ -81,6 +94,7 @@ public final class OpenApiLayer implements LayerSource {
                       id(title), NodeKind.OPERATION, LAYER, spans.getOrDefault(title, reference)))
               .forEach(nodes::add);
         });
+    fields.addAll(new SchemaFields(LAYER).of(file, text, read));
   }
 
   private static PathItem resolved(PathItem item, Map<String, PathItem> named) {

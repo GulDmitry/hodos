@@ -14,12 +14,14 @@ import net.sf.jsqlparser.statement.alter.AlterExpression;
 import net.sf.jsqlparser.statement.create.table.ColumnDefinition;
 import net.sf.jsqlparser.statement.create.table.CreateTable;
 import net.sf.jsqlparser.statement.create.table.Index;
+import net.sf.jsqlparser.statement.create.type.CreateType;
 import net.sf.jsqlparser.statement.drop.Drop;
 
 final class Schema {
 
   private final String layer;
   private final Map<String, Map<String, FieldFact>> tables = new LinkedHashMap<>();
+  private final ValueSets valueSets = new ValueSets();
 
   Schema(String layer) {
     this.layer = layer;
@@ -29,6 +31,7 @@ final class Schema {
     switch (statement) {
       case CreateTable create -> create(create, lines);
       case Alter alter -> alter(alter, lines);
+      case CreateType type -> valueSets.declare(type);
       case Drop drop when "TABLE".equalsIgnoreCase(drop.getType()) ->
           tables.remove(name(drop.getName().getUnquotedName()));
       case null, default -> {}
@@ -82,7 +85,7 @@ final class Schema {
       case DROP ->
           Optional.ofNullable(change.getColumnName()).map(Schema::name).ifPresent(columns::remove);
       case RENAME -> rename(columns, change.getColumnOldName(), change.getColumnName());
-      case ALTER -> alterColumn(change, types, columns, table);
+      case ALTER -> alterColumn(change, types, columns);
       case null, default -> {}
     }
   }
@@ -90,19 +93,10 @@ final class Schema {
   private void alterColumn(
       AlterExpression change,
       List<AlterExpression.ColumnDataType> types,
-      Map<String, FieldFact> columns,
-      String table) {
+      Map<String, FieldFact> columns) {
     types.forEach(column ->
         columns.computeIfPresent(
-            name(column.getColumnName()),
-            (_, fact) ->
-                new FieldFact(
-                    layer,
-                    table,
-                    fact.column(),
-                    SqlTypes.family(column),
-                    fact.nullable(),
-                    fact.span())));
+            name(column.getColumnName()), (_, fact) -> valueSets.typed(fact, column)));
     Optional.ofNullable(change.getColumnSetNotNullList()).orElse(List.of()).stream()
         .map(AlterExpression.ColumnSetNotNull::getColumnName)
         .forEach(
@@ -121,7 +115,13 @@ final class Schema {
     if (fact != null) {
       FieldFact renamed =
           new FieldFact(
-              layer, fact.table(), name(now), fact.family(), fact.nullable(), fact.span());
+              layer,
+              fact.table(),
+              name(now),
+              fact.family(),
+              fact.nullable(),
+              fact.span(),
+              fact.values());
       columns.put(renamed.column(), renamed);
     }
   }
@@ -131,13 +131,15 @@ final class Schema {
         String.join(" ", Optional.ofNullable(column.getColumnSpecs()).orElse(List.of()))
             .toUpperCase(Locale.ROOT);
     String name = name(column.getColumnName());
-    return new FieldFact(
-        layer,
-        table,
-        name,
-        SqlTypes.family(column),
-        !specs.contains("NOT NULL") && !specs.contains("PRIMARY KEY"),
-        lines.of(name, from));
+    return valueSets.typed(
+        new FieldFact(
+            layer,
+            table,
+            name,
+            Optional.empty(),
+            !specs.contains("NOT NULL") && !specs.contains("PRIMARY KEY"),
+            lines.of(name, from)),
+        column);
   }
 
   private static String name(String quoted) {

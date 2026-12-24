@@ -37,6 +37,14 @@ final class JpaAnnotations {
         .anyMatch(annotation -> annotation.getName().getIdentifier().equals(name));
   }
 
+  static Optional<String> single(NodeWithAnnotations<?> node, String annotation) {
+    return node.getAnnotations().stream()
+        .filter(each -> each.getName().getIdentifier().equals(annotation))
+        .filter(AnnotationExpr::isSingleMemberAnnotationExpr)
+        .map(each -> each.asSingleMemberAnnotationExpr().getMemberValue().toString())
+        .findFirst();
+  }
+
   static Optional<String> value(NodeWithAnnotations<?> node, String annotation, String key) {
     return node.getAnnotations().stream()
         .filter(each -> each.getName().getIdentifier().equals(annotation))

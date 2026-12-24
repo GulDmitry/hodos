@@ -90,6 +90,57 @@ class EntityLayerTest {
   }
 
   @Test
+  void entityWithNoExplicitTableOrColumnNameMapsToSnakeCaseNames() {
+    EntityLayer layer =
+        new EntityLayer(
+            new TreeMap<>(
+                Map.of(
+                    "src/OrderLine.java",
+                    """
+                    @Entity
+                    class OrderLine {
+                      private String unitPrice;
+                      @Column(name = "skuCode") private String sku;
+                    }
+                    """)));
+
+    assertThat(layer.facts().nodes())
+        .extracting(Node::id)
+        .containsExactly(
+            new CanonicalId("#field:entity:order_line.skucode"),
+            new CanonicalId("#field:entity:order_line.unit_price"));
+  }
+
+  @Test
+  void enumFieldHoldsItsConstantsAndIsTextWhenStoredByName() {
+    EntityLayer layer =
+        new EntityLayer(
+            new TreeMap<>(
+                Map.of(
+                    "src/Order.java",
+                    """
+                    @Entity
+                    @Table(name = "orders")
+                    class Order {
+                      @Enumerated(EnumType.STRING) private Status status;
+                      private Status previous;
+                    }
+                    """,
+                    "src/Status.java",
+                    "enum Status { OPEN, PAID; String label() { return name(); } }")));
+
+    assertThat(layer.facts().nodes())
+        .extracting(Node::id, Node::fields)
+        .containsExactly(
+            tuple(
+                new CanonicalId("#field:entity:orders.previous"),
+                Map.of("type", "integer", "nullable", "true", "values", "OPEN\nPAID")),
+            tuple(
+                new CanonicalId("#field:entity:orders.status"),
+                Map.of("type", "text", "nullable", "true", "values", "OPEN\nPAID")));
+  }
+
+  @Test
   void sourceThatDoesNotParseGivesParseDiagnosticNamingTheFile() {
     EntityLayer layer =
         new EntityLayer(new TreeMap<>(Map.of("src/Order.java", "@Entity\nclass Order {\n  int")));

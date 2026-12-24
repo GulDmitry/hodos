@@ -1,0 +1,22 @@
+package dev.hodos.cli;
+
+import dev.hodos.check.EnumsGate;
+import dev.hodos.check.FieldsGate;
+import dev.hodos.check.OperationsGate;
+import dev.hodos.check.RemovedGate;
+import dev.hodos.core.gate.Gate;
+import java.util.Map;
+import java.util.function.Supplier;
+
+final class LayerGates {
+
+  private LayerGates() {}
+
+  static void put(Map<String, Supplier<Gate>> all, Supplier<Gate> rules) {
+    all.put("operations", OperationsGate::new);
+    all.put("rules", rules);
+    all.put("fields", FieldsGate::new);
+    all.put("removed", RemovedGate::new);
+    all.put("enums", EnumsGate::new);
+  }
+}

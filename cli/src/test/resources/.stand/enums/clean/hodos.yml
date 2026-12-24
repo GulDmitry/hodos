@@ -1,0 +1,4 @@
+layers:
+  openapi: [api/openapi.yaml]
+  migrations: [db/*.sql]
+  entities: [src/*.java]

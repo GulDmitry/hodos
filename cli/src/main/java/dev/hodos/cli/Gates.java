@@ -3,16 +3,13 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.DuplicatesGate;
-import dev.hodos.check.FieldsGate;
 import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
 import dev.hodos.check.NavigabilityGate;
-import dev.hodos.check.OperationsGate;
 import dev.hodos.check.OutcomesGate;
 import dev.hodos.check.ReachableGate;
 import dev.hodos.check.ReferencesGate;
-import dev.hodos.check.RemovedGate;
 import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SiteRoutes;
 import dev.hodos.check.SizeGate;
@@ -67,6 +64,7 @@ final class Gates {
     gates.put("fields", "Every field a requirement names agrees with the schema and the entity.");
     gates.put(
         "removed", "No operation, message or field outlives the requirement a change removes.");
+    gates.put("enums", "One concept has the same set of values in every layer holding it.");
     gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
@@ -97,10 +95,7 @@ final class Gates {
     all.put("symbols", SymbolsGate::new);
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);
-    all.put("operations", OperationsGate::new);
-    all.put("rules", () -> RulesAssembly.gate(root, configuration.layers().rules()));
-    all.put("fields", FieldsGate::new);
-    all.put("removed", RemovedGate::new);
+    LayerGates.put(all, () -> RulesAssembly.gate(root, configuration.layers().rules()));
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))

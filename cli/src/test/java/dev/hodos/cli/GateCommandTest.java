@@ -234,6 +234,8 @@ class GateCommandTest {
     "removed, outliving-operation, 1",
     "removed, outliving-message, 1",
     "removed, unparsable, 2",
+    "enums, clean, 0",
+    "enums, missing-value, 1",
     "navigability, clean, 0",
     "navigability, ambiguous-text, 0",
     "navigability, deep, 0",

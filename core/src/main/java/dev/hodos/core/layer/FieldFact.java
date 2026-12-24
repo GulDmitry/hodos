@@ -4,6 +4,7 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -18,10 +19,12 @@ public record FieldFact(
     String column,
     Optional<TypeFamily> family,
     boolean nullable,
-    Span span) {
+    Span span,
+    List<String> values) {
 
   public static final String TYPE = "type";
   public static final String NULLABLE = "nullable";
+  public static final String VALUES = "values";
   private static final String NAMESPACE = NodeKind.FIELD.label() + ":";
   private static final Pattern WORD =
       Pattern.compile("([A-Za-z_][A-Za-z0-9_]*)\\.([A-Za-z_][A-Za-z0-9_]*)");
@@ -29,17 +32,41 @@ public record FieldFact(
   public FieldFact {
     table = table.toLowerCase(Locale.ROOT);
     column = column.toLowerCase(Locale.ROOT);
+    values = List.copyOf(values);
+  }
+
+  public FieldFact(
+      String layer,
+      String table,
+      String column,
+      Optional<TypeFamily> family,
+      boolean nullable,
+      Span span) {
+    this(layer, table, column, family, nullable, span, List.of());
   }
 
   public FieldFact nullable(boolean now) {
-    return new FieldFact(layer, table, column, family, now, span);
+    return new FieldFact(layer, table, column, family, now, span, values);
+  }
+
+  public FieldFact holding(List<String> now) {
+    return new FieldFact(layer, table, column, family, nullable, span, now);
   }
 
   public Node node() {
     SortedMap<String, String> fields = new TreeMap<>();
     family.ifPresent(each -> fields.put(TYPE, each.label()));
     fields.put(NULLABLE, Boolean.toString(nullable));
+    if (!values.isEmpty()) {
+      fields.put(VALUES, String.join("\n", values));
+    }
     return new Node(id(layer, table + "." + column), NodeKind.FIELD, layer, span, fields);
+  }
+
+  public static List<String> valuesOf(Node node) {
+    return Optional.ofNullable(node.fields().get(VALUES))
+        .map(joined -> joined.lines().toList())
+        .orElseGet(List::of);
   }
 
   public static Optional<CanonicalId> named(String layer, Set<String> tables, String word) {

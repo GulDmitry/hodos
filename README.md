@@ -26,7 +26,7 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `rules` built, `navigability` advisory; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `rules` built, `navigability` advisory; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
@@ -57,6 +57,7 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `operations` | an operation of an OpenAPI description no requirement names, a method and path a requirement names that no description holds |
 | `fields` | a `table.column` a requirement names that the schema or an entity lacks, a nullability the requirement contradicts, two type families for one field |
 | `removed` | an operation, message or field a requirement still specifies while a pending change removes the requirement |
+| `enums` | one concept with other values in two layers: the `one of` list of a requirement, a column's `ENUM`, `CHECK ... IN` or enum type, an entity's enum, an API schema's `enum` |
 | `rules` | a node breaking a SHACL shape of the files `rules` names, over the graph as RDF in `urn:hodos:graph:` |
 | `navigability` | a requirement two links or more below the index, an index page past its fan-out, one link text leading to two files; advisory, the exit code left alone, until set gating |
 
@@ -208,9 +209,9 @@ code:
   symbols:                         # backticked words the symbols gate leaves out
     - { word: Class, reason: a commit trailer }
 layers:
-  openapi: ['api/*.yaml']          # the OpenAPI descriptions `operations` reads; none by default
-  migrations: ['db/*.sql']         # the SQL migrations `fields` applies in version order; none by default
-  entities: ['src/**/*.java']      # the Java sources whose `@Entity` classes `fields` reads; none by default
+  openapi: ['api/*.yaml']          # the OpenAPI descriptions `operations` and `enums` read; none by default
+  migrations: ['db/*.sql']         # the SQL migrations `fields` and `enums` apply in version order; none by default
+  entities: ['src/**/*.java']      # the Java sources whose `@Entity` classes `fields` and `enums` read; none by default
   asyncapi: ['events/*.yaml']      # the AsyncAPI contracts whose channels `removed` reads; none by default
   proto: ['api/*.binpb']           # the protobuf descriptor sets whose rpcs `operations` reads; none by default
 rules: ['rules/*.ttl']             # the SHACL shape files `rules` runs; none by default
