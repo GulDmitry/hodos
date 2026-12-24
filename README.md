@@ -28,6 +28,7 @@ cli/build/install/hodos/bin/hodos --help
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations` built, `navigability` advisory; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench` and `nav score` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
+| `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
 ### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
@@ -96,6 +97,11 @@ their own heading. It writes nothing and exits 0, or 2 when it could not run.
 |------|------------|
 | `split-node` | a page past its size budget divided at its parts, a node at its own sentences; requirements on shared lines given their own |
 | `flatten-index` | every requirement more than one link from the `index` page linked from it directly |
+
+### `hodos review [<directory>] [--format json]`
+
+Prints each finding `hodos check` reports, each followed by the recommendations of `hodos advise` that clear it, then the
+recommendations clearing none. It analyses nothing of its own and exits as `hodos check`.
 
 ### `hodos profile test <name> [<directory>] [--coverage]`
 

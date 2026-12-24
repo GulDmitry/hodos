@@ -47,13 +47,17 @@ public final class Advice {
                 "- %s: %s\n  change: %s\n  clears: %s\n  evidence: %s%s\n"
                     .formatted(
                         each.kind(),
-                        each.targets().stream()
-                            .map(target -> "`" + target + "`")
-                            .collect(Collectors.joining(", ")),
+                        targets(each),
                         each.change(),
                         String.join("; ", each.clears()),
                         mark,
                         each.evidence().source()))
             .collect(Collectors.joining("", heading, ""));
+  }
+
+  static String targets(Recommendation recommendation) {
+    return recommendation.targets().stream()
+        .map(target -> "`" + target + "`")
+        .collect(Collectors.joining(", "));
   }
 }

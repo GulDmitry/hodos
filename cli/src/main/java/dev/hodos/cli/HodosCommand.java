@@ -10,6 +10,7 @@ import picocli.CommandLine.Command;
     subcommands = {
       CheckCommand.class,
       AdviseCommand.class,
+      ReviewCommand.class,
       ProfileCommand.class,
       IndexCommand.class,
       RouteCommand.class,

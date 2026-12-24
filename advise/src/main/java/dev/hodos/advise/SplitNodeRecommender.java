@@ -60,7 +60,7 @@ public final class SplitNodeRecommender implements Recommender {
   // nodes' lines, so only its own sentences do.
   private static Optional<Recommendation> divided(
       SpecTree tree, List<Node> nodes, Node node, Finding finding) {
-    List<String> clears = List.of(finding.path() + ":" + finding.line() + ": " + finding.message());
+    List<String> clears = List.of(finding.reference());
     String subject = "`" + node.id().value() + "`";
     if (node.kind() == NodeKind.DOCUMENT) {
       List<Node> parts = Parts.of(nodes, node);
