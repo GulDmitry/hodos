@@ -7,8 +7,7 @@ created_date: '2026-12-23T13:50:00Z'
 updated_date: '2026-12-24T06:56:00Z'
 labels:
   - nav
-dependencies:
-  - HODOS-82
+dependencies: []
 priority: low
 ordinal: 300
 ---
