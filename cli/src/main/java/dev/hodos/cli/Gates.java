@@ -62,6 +62,7 @@ final class Gates {
     gates.put(
         "operations",
         "Every operation of an API description is specified, and every named one exists.");
+    gates.put("rules", "Every node holds to the SHACL shapes the configuration names.");
     gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
@@ -93,6 +94,7 @@ final class Gates {
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);
     all.put("operations", OperationsGate::new);
+    all.put("rules", () -> RulesAssembly.gate(root, configuration.layers().rules()));
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))

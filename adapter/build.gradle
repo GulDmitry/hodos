@@ -16,6 +16,7 @@ dependencies {
     implementation libs.javaparser.core
     implementation libs.mcp
     implementation libs.swagger.parser.v3
+    implementation libs.jena.shacl
 }
 
 // A recorded ablation lives once, under docs/; the jar carries it at the same path (`MeasurementRecords`).

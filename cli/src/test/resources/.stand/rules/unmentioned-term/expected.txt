@@ -1,0 +1,1 @@
+specs/pay.md:7: requirement `#requirement:R2` breaks shape `team:MentionsATerm` of `rules/terms.ttl`: mentions no term of the glossary [rules]

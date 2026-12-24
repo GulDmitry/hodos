@@ -82,6 +82,7 @@ class ConfigurationReaderTest {
                 new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10),
                 new Layers(
                     new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
+                    List.of(),
                     List.of()),
                 read.nav()));
   }
@@ -113,6 +114,7 @@ class ConfigurationReaderTest {
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
         layers: {openapi: ['api/*.yaml']}
+        rules: ['rules/*.ttl']
         navigability: {gating: true, fan-out: 12}
         """);
 
@@ -140,7 +142,8 @@ class ConfigurationReaderTest {
                         List.of("core/src/main/java"),
                         new TreeMap<>(Map.of("check", List.of("check/src/**"))),
                         new TreeMap<>(Map.of("Class", "a commit trailer"))),
-                    List.of("api/*.yaml")),
+                    List.of("api/*.yaml"),
+                    List.of("rules/*.ttl")),
                 read.nav()));
   }
 
@@ -217,7 +220,7 @@ class ConfigurationReaderTest {
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
                 + " exempt, index, layers, leak-terms, model, nav, navigability, node-chars,"
-                + " page-lines, profile, roots, sentence-words, site-root, site-urls");
+                + " page-lines, profile, roots, rules, sentence-words, site-root, site-urls");
   }
 
   @ParameterizedTest

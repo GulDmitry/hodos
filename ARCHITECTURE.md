@@ -12,7 +12,7 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 
 | kind | its one job | interface | implementations | state |
 |------|-------------|-----------|-----------------|-------|
-| gate | one deterministic check over a tree: findings and notices (`GateResult`), or none | `core/gate/Gate` | `check/` | built: `LinksGate`, `StructureGate`, `ReachableGate`, `SizeGate`, `CitedLinesGate`, `LeakGate`, `ReferencesGate`, `ShapeGate`, `DuplicatesGate`, `IndexGate`, `TermsGate`, `SupersessionGate`, `SymbolsGate`, `StatesGate`, `OutcomesGate`, `NavigabilityGate` (its findings advisory until set gating), `OperationsGate` |
+| gate | one deterministic check over a tree: findings and notices (`GateResult`), or none | `core/gate/Gate` | `check/` | built: `LinksGate`, `StructureGate`, `ReachableGate`, `SizeGate`, `CitedLinesGate`, `LeakGate`, `ReferencesGate`, `ShapeGate`, `DuplicatesGate`, `IndexGate`, `TermsGate`, `SupersessionGate`, `SymbolsGate`, `StatesGate`, `OutcomesGate`, `NavigabilityGate` (its findings advisory until set gating), `OperationsGate`, `RulesGate` (SHACL shapes through `core/port/Shapes`, run by `adapter/rdf/JenaShapes`) |
 | symbols | which backticked words are code symbols, where a source root declares one, which globs match a file | `core/port/Symbols` | `adapter/java/`, `core/code/` | built: `JavaSymbols`, JavaParser listing the declared types; `CodeTree` adds its code-symbol nodes and `governs` edges to a checked tree's graph (`CodeFacts`) |
 | tree | the graph a run reads and what else the tree holds: a page's text and neutral tree, the kinds its format gives | `core/port/SpecTree` | `adapter/filesystem/` | built: `DirectoryTree`, leaving out what `GitIgnore` matches and `GitAttributes` marks generated; `TreeFiles`, the files a glob resolves to; `KeptTree`, the one graph and page trees of a run |
 | mutator | a page's text rewritten in its format, so a defect injected in memory reads as written | `core/port/Mutator` | `adapter/markdown/`, `nav/ablate/` | built: `MarkdownMutator`; `Injection` applies one of eight `Injector`s through it into a `MutatedTree` |
@@ -54,7 +54,7 @@ cli ──► check ──► core
   resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
   ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
 - A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore and
-  attribute rules, the MCP Java SDK with its Reactor and swagger-parser with its Jackson 2 to `adapter`. Picocli and the SLF4J no-op binding, which
+  attribute rules, the MCP Java SDK with its Reactor, swagger-parser with its Jackson 2 and Jena SHACL to `adapter`. Picocli and the SLF4J no-op binding, which
   silences their logs, belong to `cli`.
 
 ## Where a new thing goes

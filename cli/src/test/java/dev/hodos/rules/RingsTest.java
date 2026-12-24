@@ -58,6 +58,7 @@ class RingsTest {
             "io.modelcontextprotocol..",
             "reactor.core..",
             "io.swagger.v3..",
+            "org.apache.jena..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",
