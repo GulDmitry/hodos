@@ -150,9 +150,9 @@ Stream 2
    `aReportWithNoDiagnosticHoldsItsVersionAlone`, `outputThatIsNoReportIsRefusedNamingTheLinter`.
    Check: `./gradlew :adapter:test --tests '*AgnixReportTest'`.
 10. The driver. Files: `adapter/agnix/AgnixLint` (implements `AgentLint`: runs `agnix --format json --locale en
-    --ignore-inline-suppressions <root>` through `Program`, exit 0 and 1 both read as a report; no program: an answer
-    with no version; or, built over a file, reads a report another step wrote), `adapter/agnix/AgnixReportFile` only
-    if `AgnixLint` would pass three collaborators. Tests first, `AgnixLintTest` over a `@TempDir`:
+    --ignore-inline-suppressions .` in the root through `Program`, exit 0 and 1 both read as a report; no program: an
+    answer with no version; or, built over a file, reads a report another step wrote). Tests first, `AgnixLintTest`
+    over a `@TempDir`:
     `aRecordedReportIsReadInPlaceOfARun`, `aMissingRecordedReportIsRefusedNamingItsPath`,
     `noProgramOnThePathAnswersNoVersion` (the driver built with a program name no PATH holds, through the constructor
     production uses). Check: `./gradlew :adapter:test --tests '*AgnixLintTest' :check:test :core:test`; no `gate` here:
@@ -242,7 +242,15 @@ Risks:
 - `TestDataBudgetTest`: the parameterized code-point rows stay at three; `TestCasesOnceTest`: criterion 3 is pinned once in `check`, once in `adapter`, not again in `cli`.
 - The JSON shape is agnix's, unversioned by a schema hodos checked: `AgnixReport` refuses what it cannot read and names the linter.
 
-OPEN QUESTIONS: does agnix honour `.gitignore`; is its `diagnostics[]` order stable; which agnix level a `MEDIUM` rule prints; the comment lint's precision.
+Measured: agnix 0.66.2, run 2026-12-24 from a temporary npm prefix over a synthetic tree: inside a git repository it leaves out what `.gitignore` matches, outside one it reads it; `diagnostics[]` is ordered by level (error, warning, info), then file, the same over three runs; a `MEDIUM` rule (`CC-MEM-014`) prints `warning`, `HIGH` `error`, `LOW` `info`; `file` is the argument as given joined to the path, `""` for the root under `.`; a run took under 0.1 s.
+Decided: agnix runs in the root with the argument `.`, not the root's path, so each `file` is a path from the root; step 10 changed from `<root>`; source: the run above.
+Decided: `Program` takes the PATH's folders and its time limit from its caller (`cli` reads the environment and fixes 60 s), so a test points it at the JVM's own `bin` or a temporary folder; its standard output goes to a temporary file, so no thread drains a pipe.
+Decided: a recorded report that is missing, output that is no report and an exit past 1 are each a `ConfigurationException`, so the run stops as on a bad configuration.
+Decided: `AgnixLint` takes the recorded report as an `Optional<Path>` beside the root and the program, three collaborators; no `AgnixReportFile`.
+Decided: the stream's change holds four requirements, how agnix runs split from what its diagnostics become: `openspec validate --strict` warns on a requirement past 500 characters.
+Decided: until stream 3 builds `AgentsGate`, `AgnixLint` and `Program` from `cli`, `ConstructorsTest` (every constructor called from production) stays red; stream 3 closes it.
 
 Next (2026-12-24 hand-off): stream 1 is on release (3fd9528). Stream 2 (steps 7-10) waits on local branch `hodos-86-stream2` (71750f0), unmerged until stream 3 wires it from cli (`ConstructorsTest`): stream 3 (steps 11-14) cherry-picks it first. Chosen unasked: an agnix run that times out gets its own message, not "no agnix on the PATH". The comment-lint precision (step 13) is measured on hodos's own tree and jagt's only; the lint stays advisory. The check spec was split (links is its own capability, 966ea7a): rebase stream 2 onto it.
+
+OPEN QUESTIONS: the comment lint's precision.
 <!-- SECTION:NOTES:END -->
