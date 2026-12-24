@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T15:34:00Z'
-updated_date: '2026-12-23T18:57:00Z'
+updated_date: '2026-12-24T22:21:00Z'
 labels:
   - loop
 dependencies: []
@@ -155,4 +155,6 @@ Chosen unasked: the two jagt-loop.bats no-jar cases copy jagt-loop-profile too, 
 Built: harness branch hodos-84-loop-profile a1db40b, hodos branch hodos-84-loop-profile f2d5cb4; step 8 waits until no loop runs: merge the hodos branch into release first (the wrapper reads loop/profile there), then the harness branch, then installLoop.
 
 Decided (chosen unasked, orchestrator): hodos-loop.bats reads a fixture profile of loop/profile's shape, never hodos's real one, so a hodos prompt edit cannot turn jagt's suite red; fixed in the harness branch at step 8. The hodos side is on release.
+
+Loop-script defects met 2026-12-24, for the rebuilt script: a red end gate files its task under the id of a task just closed and deleted (the id is reused); a red end gate leaves `.claude/worktrees/end-gate` behind, so the next `--gate` fails on it; `close_session` resets In Progress to To Do.
 <!-- SECTION:NOTES:END -->
