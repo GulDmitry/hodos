@@ -9,11 +9,14 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigability;
+import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -81,7 +84,7 @@ class ConfigurationReaderTest {
                 "leak-terms.local.txt",
                 new Caps(200, 8000, 2000, 2000, 2000, 2000, 5),
                 new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
-                new NavLimits(12, 40_000, 600)));
+                new Navigation(new NavLimits(12, 40_000, 600), Optional.empty(), false)));
   }
 
   @Test
@@ -111,6 +114,10 @@ class ConfigurationReaderTest {
           symbols: [{word: Class, reason: a commit trailer}]
         nav: {hop-limit: 6, token-limit: 9000, time-limit: 120}
         navigability: {gating: true, fan-out: 12}
+        model:
+          {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: qwen3:8b,
+           local: true, key-variable: ABC_KEY}
+        corpus: {private: true}
         """);
 
     assertThat(
@@ -135,7 +142,16 @@ class ConfigurationReaderTest {
                     List.of("core/src/main/java"),
                     new TreeMap<>(Map.of("check", List.of("check/src/**"))),
                     new TreeMap<>(Map.of("Class", "a commit trailer"))),
-                new NavLimits(6, 9000, 120)));
+                new Navigation(
+                    new NavLimits(6, 9000, 120),
+                    Optional.of(
+                        new ModelSettings(
+                            "openai-compatible",
+                            URI.create("http://localhost:11434/v1"),
+                            "qwen3:8b",
+                            true,
+                            Optional.of("ABC_KEY"))),
+                    true)));
   }
 
   @ParameterizedTest
@@ -208,8 +224,9 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: caps, code, exempt, index,"
-                + " leak-terms, nav, navigability, node-chars, page-lines, profile, roots,"
+                + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, exempt,"
+                + " index, leak-terms, model, nav, navigability, node-chars, page-lines, profile,"
+                + " roots,"
                 + " sentence-words, site-root, site-urls");
   }
 
@@ -226,7 +243,14 @@ class ConfigurationReaderTest {
         "'caps: {route-tokens: 0}' | key `caps.route-tokens` holds no positive number",
         "'caps: {route-capabilities: 0}' | key `caps.route-capabilities` holds no positive number",
         "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number",
-        "'navigability: {fan-out: 0}' | key `navigability.fan-out` holds no positive number"
+        "'navigability: {fan-out: 0}' | key `navigability.fan-out` holds no positive number",
+        "'model: {endpoint: ''http://a/v1'', name: m}' | key `model.driver` holds no value",
+        "'model: {driver: d, name: m}' | key `model.endpoint` holds no value",
+        "'model: {driver: d, endpoint: ''http://a/v1''}' | key `model.name` holds no value",
+        "'model: {driver: d, endpoint: ''a b'', name: m}' | key `model.endpoint` holds `a b`, no"
+            + " http or https address",
+        "'model: {driver: d, endpoint: ''ftp://a/v1'', name: m}' | key `model.endpoint` holds"
+            + " `ftp://a/v1`, no http or https address"
       })
   void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text, String problem)
       throws IOException {

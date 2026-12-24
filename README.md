@@ -26,7 +26,7 @@ cli/build/install/hodos/bin/hodos --help
 | command | what it does | state |
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes` built, `navigability` advisory; the rest planned |
-| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run` built over the oracle arm; a model's driver planned |
+| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
 ### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
@@ -176,7 +176,15 @@ code:
 nav:                       # the limits of one nav run; these are the defaults, unmeasured
   hop-limit: 12
   token-limit: 40000
-  time-limit: 600          # seconds
+  time-limit: 600          # seconds; a model call still open when it runs out is cut off
+model:                     # the model every arm but the oracle calls; none by default
+  driver: openai-compatible        # or anthropic-messages, which is never local
+  endpoint: http://localhost:11434/v1
+  name: qwen3:8b
+  local: true                      # default false
+  key-variable: ABC_API_KEY        # the environment variable holding the key; needed when not local
+corpus:
+  private: false           # true: only a model marked local is called
 ```
 
 The profile `openspec` roots `README.md`, every spec and every active change, and exempts archived changes; a key

@@ -27,6 +27,13 @@ public final class ArmTools {
       throw new CaseException(
           "the arm `own` reads the tree's own index, and the key `index` names none");
     }
+    corpus
+        .indexPage()
+        .filter(page -> arm == Arm.OWN && corpus.tree().text(page).isEmpty())
+        .ifPresent(page -> {
+          throw new CaseException(
+              "the arm `own` reads the index page `" + page + "`, which the tree does not hold");
+        });
     this.arm = arm;
     this.corpus = corpus;
     this.pages = new Pages(corpus);

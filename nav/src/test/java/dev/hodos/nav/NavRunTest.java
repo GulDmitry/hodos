@@ -14,6 +14,7 @@ import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolResult;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.Model;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.Collections;
@@ -193,23 +194,27 @@ class NavRunTest {
         .isEqualTo(new ToolResult("c2", "# Glossary\n"));
   }
 
-  @Test
-  void failingModelPortEndsTheRunAsModelFailureNamingTheCause() {
+  @ParameterizedTest
+  @CsvSource({"599, MODEL_FAILURE", "600, STALLED", "601, STALLED"})
+  void failingModelPortEndsAsModelFailureOrAtTheTimeLimitAsStalledNamingTheCause(
+      long seconds, Ending ending) {
     Model failing =
-        _ -> {
+        (_, _) -> {
           throw new ModelException("the endpoint answered 503");
         };
+    InstantSource clock =
+        List.of(Instant.EPOCH, Instant.EPOCH, Instant.EPOCH.plusSeconds(seconds)).iterator()::next;
 
-    List<Transcript> runs = new TestRunBuilder().run(failing, new TestCaseBuilder().build());
+    List<Transcript> runs =
+        new TestRunBuilder().clock(clock).run(failing, new TestCaseBuilder().build());
 
     assertThat(runs.getFirst())
         .extracting(Transcript::outcome)
-        .isEqualTo(
-            new Outcome(Ending.MODEL_FAILURE, List.of(), Optional.of("the endpoint answered 503")));
+        .isEqualTo(new Outcome(ending, List.of(), Optional.of("the endpoint answered 503")));
   }
 
   @ParameterizedTest
-  @CsvSource({"601, STALLED, 1", "600, ANSWERED, 2"})
+  @CsvSource({"601, STALLED, 1", "600, STALLED, 1", "599, ANSWERED, 2"})
   void runPastItsTimeLimitEndsAsStalledAndIsNotRetried(long seconds, Ending ending, int asked) {
     FakeModel model =
         new FakeModel(
@@ -223,7 +228,8 @@ class NavRunTest {
                     8),
                 new Turn("", List.of(new ToolCall("c2", "answer", Map.of("ids", ""))), 0, 0)));
     Instant late = Instant.EPOCH.plusSeconds(seconds);
-    InstantSource clock = List.of(Instant.EPOCH, late, late).iterator()::next;
+    InstantSource clock =
+        List.of(Instant.EPOCH, Instant.EPOCH.plusSeconds(100), late, late, late).iterator()::next;
 
     List<Transcript> runs =
         new TestRunBuilder().clock(clock).run(model, new TestCaseBuilder().build());
@@ -231,7 +237,8 @@ class NavRunTest {
     assertThat(runs.getFirst())
         .extracting(Transcript::outcome, Transcript::usage)
         .containsExactly(new Outcome(ending, List.of(), Optional.empty()), new Usage(120, 8));
-    assertThat(model.asked()).hasSize(asked);
+    assertThat(List.of(model.asked().size(), model.given().getFirst()))
+        .containsExactly(asked, Duration.ofSeconds(500));
   }
 
   @Test

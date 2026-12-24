@@ -110,20 +110,23 @@ public final class NavRun {
     }
 
     private Optional<Transcript> turn(Instant start) {
+      Duration within = left(start);
+      if (!within.isPositive()) {
+        return Optional.of(end(Ending.STALLED, List.of(), Optional.empty()));
+      }
       Turn turn;
       try {
-        turn = model.next(new Conversation(SYSTEM, messages, definitions));
+        turn = model.next(new Conversation(SYSTEM, messages, definitions), within);
       } catch (ModelException e) {
         return Optional.of(
             end(
-                Ending.MODEL_FAILURE,
+                left(start).isPositive() ? Ending.MODEL_FAILURE : Ending.STALLED,
                 List.of(),
                 Optional.of(Objects.requireNonNullElse(e.getMessage(), "no cause given"))));
       }
       input += turn.inputTokens();
       output += turn.outputTokens();
-      if (Duration.between(start, clock.instant()).compareTo(Duration.ofSeconds(limits.seconds()))
-          > 0) {
+      if (left(start).isNegative()) {
         return Optional.of(end(Ending.STALLED, List.of(), Optional.empty()));
       }
       messages.add(turn);
@@ -133,6 +136,10 @@ public final class NavRun {
         return Optional.of(end(Ending.ANSWERED, named(answer.get()), Optional.empty()));
       }
       return calls(turn).map(ending -> end(ending, List.of(), Optional.empty()));
+    }
+
+    private Duration left(Instant start) {
+      return Duration.ofSeconds(limits.seconds()).minus(Duration.between(start, clock.instant()));
     }
 
     private Optional<Ending> calls(Turn turn) {

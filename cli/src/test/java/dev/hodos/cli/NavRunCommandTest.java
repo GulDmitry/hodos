@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class NavRunCommandTest {
 
@@ -121,8 +123,23 @@ class NavRunCommandTest {
                 + " hold");
   }
 
-  @Test
-  void armCallingModelWithNoModelConfiguredExitsTwoNamingTheKey() throws IOException {
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      value = {
+        "\"\" | the arm `flat` needs a model, and hodos.yml names none under the key `model`",
+        "model: {driver: anthropic-messages, endpoint: 'https://abc.invalid/v1', name: abc,"
+            + " key-variable: HODOS_ABC_42_UNSET} | the key `model.key-variable` names"
+            + " `HODOS_ABC_42_UNSET`, which the environment does not set",
+        "{model: {driver: anthropic-messages, endpoint: 'https://abc.invalid/v1', name: abc,"
+            + " key-variable: HODOS_ABC_42_UNSET}, corpus: {private: true}} | the key"
+            + " `corpus.private` marks the corpus private, and the key `model.local` does not mark"
+            + " the model local"
+      })
+  void armNeedingModelWithNoneUnsetKeyOrPrivateCorpusExitsTwoNamingTheKeysAndCallsNoModel(
+      String configuration, String reason) throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), configuration + "\n");
     Files.createDirectories(root.resolve("cases"));
     StringWriter err = new StringWriter();
 
@@ -132,8 +149,7 @@ class NavRunCommandTest {
             .execute("nav", "run", root.resolve("cases").toString(), "--tree", root.toString());
 
     assertThat(List.of(exit, err.toString().lines().findFirst().orElse("")))
-        .containsExactly(
-            2, "the arm `flat` needs a model, and hodos.yml names none under the key `model`");
+        .containsExactly(2, reason);
   }
 
   @Test

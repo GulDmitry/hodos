@@ -143,4 +143,14 @@ class ArmToolsTest {
         .isInstanceOf(CaseException.class)
         .hasMessage("the arm `own` reads the tree's own index, and the key `index` names none");
   }
+
+  @Test
+  void ownArmWhoseIndexPageTheTreeLacksFailsNamingThePage() {
+    Corpus corpus = new TestCorpusBuilder().corpus(Optional.of("specs/README.md"), 8000);
+
+    assertThatThrownBy(() -> new ArmTools(Arm.OWN, corpus))
+        .isInstanceOf(CaseException.class)
+        .hasMessage(
+            "the arm `own` reads the index page `specs/README.md`, which the tree does not hold");
+  }
 }

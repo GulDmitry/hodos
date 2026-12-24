@@ -3,13 +3,13 @@ package dev.hodos.cli;
 import dev.hodos.adapter.json.NavReportJson;
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.core.config.Configuration;
+import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.nav.Arm;
 import dev.hodos.nav.ArmTools;
 import dev.hodos.nav.Corpus;
 import dev.hodos.nav.NavRun;
-import dev.hodos.nav.Oracle;
 import dev.hodos.nav.Report;
 import dev.hodos.nav.Scorer;
 import dev.hodos.nav.Transcript;
@@ -17,7 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.stream.IntStream;
 import picocli.CommandLine.Command;
@@ -82,15 +81,11 @@ final class NavRunCommand implements Callable<Integer> {
                   indexed.tree(),
                   configuration.caps(),
                   configuration.reach().index()));
-      if (arm != Arm.ORACLE) {
-        throw new ParameterException(
-            spec.commandLine(),
-            "the arm `"
-                + arm.name().toLowerCase(Locale.ROOT)
-                + "` needs a model, and hodos.yml names none under the key `model`");
-      }
       List<Transcript> runs =
-          new NavRun(new Oracle(cases), configuration.nav(), InstantSource.system())
+          new NavRun(
+                  new NavModels(spec).model(arm, configuration, cases),
+                  configuration.nav().limits(),
+                  InstantSource.system())
               .run(tools, cases);
       Scorer scorer = new Scorer();
       Report report =
@@ -105,7 +100,7 @@ final class NavRunCommand implements Callable<Integer> {
               format == ReportFormat.JSON
                   ? new NavReportJson().write(report.rows(), report.totals())
                   : report.text());
-    } catch (CaseException e) {
+    } catch (CaseException | ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;

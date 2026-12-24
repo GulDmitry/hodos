@@ -1,5 +1,6 @@
 package dev.hodos.adapter.config;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.profile.load.ProfileLoader;
@@ -10,6 +11,7 @@ import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.NavLimits;
+import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.profile.ProfileDefaults;
 import java.io.IOException;
@@ -42,7 +44,7 @@ public final class ConfigurationReader {
           null,
           null,
           null,
-          null);
+          new NavigationKeys(null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -91,7 +93,14 @@ public final class ConfigurationReader {
             .orElse(new CapsKey(null, null, null, null, null, null, null))
             .read(file),
         Optional.ofNullable(keys.code()).orElseGet(() -> new CodeKey(null, null, null)).read(file),
-        Optional.ofNullable(keys.nav()).orElseGet(() -> new NavKey(null, null, null)).read(file));
+        new Navigation(
+            Optional.ofNullable(keys.navigation().nav())
+                .orElseGet(() -> new NavKey(null, null, null))
+                .read(file),
+            Optional.ofNullable(keys.navigation().model()).map(model -> model.read(file)),
+            Optional.ofNullable(keys.navigation().corpus())
+                .map(CorpusKey::privateCorpus)
+                .orElse(false)));
   }
 
   private static void known(String source, String path, List<String> named, List<String> known) {
@@ -174,7 +183,12 @@ public final class ConfigurationReader {
       @Nullable String leakTerms,
       @Nullable CapsKey caps,
       @Nullable CodeKey code,
-      @Nullable NavKey nav) {}
+      @JsonUnwrapped NavigationKeys navigation) {}
+
+  private record NavigationKeys(
+      @Nullable NavKey nav, @Nullable ModelKey model, @Nullable CorpusKey corpus) {}
+
+  private record CorpusKey(@JsonProperty("private") boolean privateCorpus) {}
 
   private record ReachKeys(
       @Nullable List<String> roots,

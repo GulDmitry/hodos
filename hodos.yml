@@ -23,7 +23,10 @@ code:
               'adapter/src/main/resources/profiles/**']
     index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**',
             'adapter/src/main/java/dev/hodos/adapter/mcp/**']
-    nav: ['nav/**']
+    nav: ['nav/**', 'adapter/src/main/java/dev/hodos/adapter/http/**',
+          'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
+          'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',
+          'adapter/src/main/java/dev/hodos/adapter/model/**']
     spec-changes: ['openspec/changes/**', 'build-tools/src/**']
   symbols:
     - { word: Class, reason: a commit trailer named by the spec-changes spec }

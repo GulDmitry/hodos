@@ -10,6 +10,7 @@ import dev.hodos.core.nav.Conversation;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.ModelException;
 import dev.hodos.core.nav.Prompt;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -83,7 +84,9 @@ class OracleTest {
     Oracle oracle = new Oracle(List.of());
 
     assertThatThrownBy(() ->
-            oracle.next(new Conversation("", List.of(new Prompt("Which rule holds?")), List.of())))
+            oracle.next(
+                new Conversation("", List.of(new Prompt("Which rule holds?")), List.of()),
+                Duration.ofMinutes(10)))
         .isInstanceOf(ModelException.class)
         .hasMessage("the oracle holds no case with the task `Which rule holds?`");
   }

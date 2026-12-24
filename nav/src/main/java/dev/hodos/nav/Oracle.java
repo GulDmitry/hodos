@@ -10,6 +10,7 @@ import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolResult;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.Model;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -34,7 +35,7 @@ public final class Oracle implements Model {
   }
 
   @Override
-  public Turn next(Conversation conversation) {
+  public Turn next(Conversation conversation, Duration within) {
     String task =
         conversation.messages().stream()
             .filter(Prompt.class::isInstance)

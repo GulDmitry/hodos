@@ -164,6 +164,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | Java | <https://openjdk.org/projects/jdk/25/> | 25, `.tool-versions` | 2026-12-23 |
 | Gradle | <https://docs.gradle.org/current/release-notes.html> | 9.9.0, `gradle/wrapper/gradle-wrapper.properties` | 2026-12-23 |
 | OpenSpec CLI | <https://github.com/Fission-AI/OpenSpec> | 2.4.2, `.github/workflows/ci.yml` | 2026-12-23 |
+| Anthropic Messages API | <https://docs.anthropic.com/en/api/messages> | header `anthropic-version: 2023-06-01`, `MessagesJson`; tool use and usage as read for the plan, the wire shape unverified against a live endpoint until the pilot | 2026-12-24 |
 | ArchUnit | <https://github.com/TNG/ArchUnit> | 1.5.1, `libs.versions.toml` | 2026-12-23 |
 | AssertJ | <https://github.com/assertj/assertj> | 3.27.7, `libs.versions.toml` | 2026-12-23 |
 | Checkstyle | <https://github.com/checkstyle/checkstyle> | 14.4.0, `libs.versions.toml` | 2026-12-23 |
@@ -182,6 +183,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | JavaParser | <https://github.com/javaparser/javaparser> | 3.29.0, `libs.versions.toml`; Apache-2.0 of its dual licence; language level `JAVA_25` | 2026-12-24 |
 | MCP Java SDK | <https://github.com/modelcontextprotocol/java-sdk> | 2.2.1 (`mcp`: `mcp-core`, `mcp-json-jackson3`, Reactor 3.9.0), `libs.versions.toml`; its modern server answers `server/discover` with versions and capabilities, `tools/list` the tools | 2026-12-24 |
 | NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
+| OpenAI-compatible chat API | <https://github.com/ollama/ollama/blob/main/docs/openai.md> | `/v1/chat/completions` with `tools`, `ChatJson`; usage on an answer and the wire shape unverified against a live endpoint until the pilot | 2026-12-24 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
 | PIT | <https://github.com/hcoles/pitest> | 1.30.2, `libs.versions.toml` | 2026-12-23 |
 | PIT Gradle plugin | <https://github.com/szpak/gradle-pitest-plugin> | 1.19.0, `libs.versions.toml` | 2026-12-23 |

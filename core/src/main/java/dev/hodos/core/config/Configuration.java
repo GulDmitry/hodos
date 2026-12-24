@@ -10,7 +10,7 @@ public record Configuration(
     String leakTerms,
     Caps caps,
     SourceCode code,
-    NavLimits nav) {
+    Navigation nav) {
 
   public Configuration {
     exempt = List.copyOf(exempt);
