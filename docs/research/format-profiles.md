@@ -63,8 +63,8 @@ mention scan → resolve → typed graph.
 
 Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges.
 Its parts open with a first-line comment header, and its numbered sections are referenced as `§N.M`, unique per folder.
-Requirements are table rows, decisions field tables, and ids are local to a delta file: [`profile.yml`](../../adapter/src/test/resources/examples/example-custom/profile.yml),
-loaded by `ProfileLoaderTest` (2026-12-23). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
+Requirements are table rows, decisions field tables, and ids are local to a delta file: [`profile.yml`](../../examples/profiles/custom/profile.yml),
+run over its fixture by `ProfileTestCommandTest` (2026-12-24). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
 
 Libraries:
 

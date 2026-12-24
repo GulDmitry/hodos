@@ -51,4 +51,17 @@ class DeclareLocalScopeRecommenderTest {
                 .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
         .isEmpty();
   }
+
+  @Test
+  void idsTheProfileAlreadyDeclaresPrivateToTheirFileAreNotAdvisedPrivatePrefix() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .node("billing/deltas/refund.md", "local:T1", NodeKind.TEST, 4, 4)
+            .node("shipping/deltas/parcel.md", "local:T1", NodeKind.TEST, 4, 4);
+
+    assertThat(
+            new DeclareLocalScopeRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .isEmpty();
+  }
 }

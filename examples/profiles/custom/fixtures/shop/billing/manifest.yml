@@ -1,0 +1,3 @@
+alias: Ledger
+prefixes: [{prefix: R, from: 1, to: 9, file: 02-rules.md}]
+decisions: [D]

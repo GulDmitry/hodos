@@ -126,6 +126,10 @@ profile, each rule ending with its count; kinds and roles are guesses to edit. I
 The built-in profile `openspec`, the default, reads each spec's capability with its Purpose, its requirements and their
 scenarios with the WHEN and THEN clauses, and each change with the requirements its deltas name.
 
+A custom format, worked: [`examples/profiles/custom/`](examples/profiles/custom/profile.yml) reads numbered parts,
+requirement rows, decision field tables, change files with local ids and a glossary, and plants four defects in its
+fixture; `hodos profile test custom examples --coverage` runs it.
+
 ### `hodos index [<directory>]` and `hodos export llms-txt [<directory>]`
 
 `hodos index` compiles the tree into `.hodos/index.json`, the same bytes on every rebuild, and prints the flat index:

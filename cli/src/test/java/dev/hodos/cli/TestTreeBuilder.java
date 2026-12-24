@@ -49,6 +49,15 @@ final class TestTreeBuilder {
     return root;
   }
 
+  Path profiled(String profile, String fixture) throws IOException {
+    Path folder = Path.of(System.getProperty("hodos.root")).resolve(profile);
+    copy(folder.resolve("fixtures").resolve(fixture), root);
+    Path named = root.resolve("profiles").resolve(folder.getFileName().toString());
+    Files.createDirectories(named);
+    Files.copy(folder.resolve("profile.yml"), named.resolve("profile.yml"));
+    return root;
+  }
+
   private static boolean empty(Path folder) throws IOException {
     try (Stream<Path> entries = Files.list(folder)) {
       return entries.findAny().isEmpty();

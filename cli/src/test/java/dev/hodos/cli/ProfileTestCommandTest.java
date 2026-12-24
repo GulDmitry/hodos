@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.adapter.profile.load.ProfileLoader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -110,5 +111,62 @@ class ProfileTestCommandTest {
 
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains(root.resolve(missing).toString());
+  }
+
+  @Test
+  void customFixturesGraphEqualsItsExpectedGraphAndNoRuleIsUnfired() {
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "profile",
+                "test",
+                "custom",
+                Path.of(System.getProperty("hodos.root")).resolve("examples").toString(),
+                "--coverage");
+
+    assertThat(out.toString()).isEmpty();
+    assertThat(exit).isZero();
+  }
+
+  @Test
+  void eachSeededDefectGivesExactlyItsFindingAndNoUnmatchedStructure() throws IOException {
+    Path tree = new TestTreeBuilder(root).profiled("examples/profiles/custom", "shop");
+    StringWriter out = new StringWriter();
+
+    int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("check", tree.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .containsExactly(
+            "billing/01-overview.md:13: reference `T1` resolves to no node [references]",
+            "billing/04-notes.md:8: id `R7 is owned by billing/02-rules.md` is declared outside the"
+                + " file owning its range [structure]",
+            "glossary.md:5: reference `2` resolves to 2 declarations: billing/01-overview.md,"
+                + " shipping/01-overview.md [references]");
+  }
+
+  @Test
+  void customProfileListsThreeHooksAtMost() {
+    Path profile =
+        Path.of(System.getProperty("hodos.root")).resolve("examples/profiles/custom/profile.yml");
+
+    assertThat(new ProfileLoader().load(profile).hooks()).hasSizeLessThanOrEqualTo(3);
+  }
+
+  @Test
+  void adviseOnTheFixtureRecommendsMoveToOwnerQualifyReferenceAndRenameCollision()
+      throws IOException {
+    Path tree = new TestTreeBuilder(root).profiled("examples/profiles/custom", "shop");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine().setOut(new PrintWriter(out)).execute("advise", tree.toString());
+
+    assertThat(out.toString().lines())
+        .filteredOn(line -> line.startsWith("- "))
+        .extracting(line -> line.substring(2, line.indexOf(':')))
+        .containsOnlyOnce("move-to-owner", "qualify-reference", "rename-collision");
   }
 }

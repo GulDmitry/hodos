@@ -10,6 +10,16 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the share of the custom profile a suggest draft holds
+
+- `hodos profile suggest examples/profiles/custom/fixtures/shop` against
+  [`examples/profiles/custom/profile.yml`](../examples/profiles/custom/profile.yml), on the commit adding both.
+- 4 of the 14 file, node and mention rules: the part header, the numbered sections, the requirement rows and the
+  acceptance rows, these as requirements; the D rows were split from the R rows by prefix.
+- Missed: the registry, glossary, manifest and delta files, the capability, decision and term nodes, all 3 mention
+  rules, every scope and namespace.
+- Led to: nothing; the draft is a start a writer edits, as `hodos profile suggest` says.
+
 ## 2026-12-24 the stand's pilot on a local model, blocked
 
 - `./gradlew stand -Pcases=<ten case ids> -Pmodels=<one local model folder>`: 10 cases, 2 arms, 1 seed, 20 runs, on a

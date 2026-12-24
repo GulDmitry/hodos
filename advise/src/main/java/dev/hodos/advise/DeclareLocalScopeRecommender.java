@@ -34,7 +34,10 @@ public final class DeclareLocalScopeRecommender implements Recommender {
             .flatMap(edge -> IdPrefix.of(edge.getValue()).stream())
             .collect(Collectors.toSet());
     return IdPrefix.grouped(tree.graph().nodes()).entrySet().stream()
-        .filter(group -> repeated(group.getValue()) && !crossed.contains(group.getKey()))
+        .filter(group ->
+            repeated(group.getValue())
+                && !crossed.contains(group.getKey())
+                && !group.getValue().stream().allMatch(DeclareLocalScopeRecommender::filePrivate))
         .map(group -> local(group.getKey(), group.getValue()))
         .toList();
   }
@@ -56,6 +59,12 @@ public final class DeclareLocalScopeRecommender implements Recommender {
             + "` ids and none mentions another's",
         List.of(),
         EVIDENCE);
+  }
+
+  // A namespaced id whose declaring scope is its own file is already private to it.
+  private static boolean filePrivate(Node node) {
+    return node.id().local().filter(local -> local.contains(":")).isPresent()
+        && node.id().scope().equals(node.span().file());
   }
 
   private static boolean repeated(List<Node> nodes) {

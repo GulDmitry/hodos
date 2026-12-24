@@ -134,7 +134,7 @@ class ManifestTest {
             """);
 
     assertThat(facts.aliases()).isEqualTo(Map.of("billing", "Billing"));
-    assertThat(facts.namespaces()).isEqualTo(Map.of("R", "requirement"));
+    assertThat(facts.namespaces("billing/03-rules.md")).isEqualTo(Map.of("R", "requirement"));
   }
 
   @Test

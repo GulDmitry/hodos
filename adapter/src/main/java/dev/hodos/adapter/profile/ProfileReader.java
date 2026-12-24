@@ -72,7 +72,9 @@ public final class ProfileReader {
                 declared.declarations()));
     List<Linked> linked =
         declared.files().stream()
-            .map(file -> links.link(file, resolver, declared.manifests().namespaces()))
+            .map(file ->
+                links.link(
+                    file, resolver, declared.manifests().namespaces(file.file().tree().file())))
             .toList();
     Fragment facts =
         joined(Stream.concat(Stream.of(declared.facts()), linked.stream().map(Linked::facts)));

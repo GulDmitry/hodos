@@ -151,5 +151,5 @@ tasks.register('gate') {
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'
     dependsOn subprojects.collect { "${it.path}:build" }
     dependsOn 'check' // the root's own checks, cpdCheck among them (hodos.duplication)
-    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:indexOwn', ':cli:adviseOwn', ':build-tools:pitestDiff', ':build-tools:checkFixTrailers'
+    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':build-tools:pitestDiff', ':build-tools:checkFixTrailers'
 }

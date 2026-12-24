@@ -19,11 +19,9 @@ import dev.hodos.core.profile.ScopeRule;
 import dev.hodos.core.profile.Selection;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -267,23 +265,6 @@ class ProfileLoaderTest {
         .hasMessageContaining("`owner`")
         .hasMessageContaining("`(?P<owner>[A-Z]+)-(?P<id>\\d+)`")
         .hasMessageNotContaining("`id`");
-  }
-
-  @Test
-  void theExampleProfileOfTheDesignLoads() throws URISyntaxException {
-    Path file =
-        Path.of(
-            Objects.requireNonNull(getClass().getResource("/examples/example-custom/profile.yml"))
-                .toURI());
-
-    Profile profile = new ProfileLoader().load(file);
-
-    assertThat(profile.files()).hasSize(4);
-    assertThat(profile.namespaces())
-        .extracting(Namespace::name)
-        .containsExactly("section", "requirement", "local");
-    assertThat(profile.nodes()).hasSize(5);
-    assertThat(profile.mentions()).hasSize(2);
   }
 
   @Test

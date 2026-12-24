@@ -3,6 +3,7 @@ package dev.hodos.advise;
 import dev.hodos.core.advise.Evidence;
 import dev.hodos.core.advise.Recommendation;
 import dev.hodos.core.advise.Recommender;
+import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
@@ -27,44 +28,63 @@ public final class QualifyReferenceRecommender implements Recommender {
   @Override
   public List<Recommendation> recommend(SpecTree tree, List<Finding> findings) {
     Map<String, SortedSet<String>> declaring = new TreeMap<>();
+    Map<CanonicalId, String> files = new TreeMap<>();
     tree.graph()
         .nodes()
-        .forEach(node ->
-            node.id()
-                .local()
-                .ifPresent(local ->
-                    declaring
-                        .computeIfAbsent(local, _ -> new TreeSet<>())
-                        .add(node.span().file())));
+        .forEach(node -> {
+          files.put(node.id(), node.span().file());
+          node.id()
+              .local()
+              .ifPresent(local ->
+                  declaring.computeIfAbsent(local, _ -> new TreeSet<>()).add(node.span().file()));
+        });
     Map<String, List<Edge>> shared =
         tree.graph().edges().stream()
             .filter(edge ->
                 edge.resolved()
-                    && edge.to().local().filter(edge.reference()::equals).isPresent()
-                    && declaring.getOrDefault(edge.reference(), new TreeSet<>()).size() > 1)
+                    && bare(edge)
+                    && edge.to()
+                        .local()
+                        .filter(local -> declaring.getOrDefault(local, new TreeSet<>()).size() > 1)
+                        .isPresent())
             .collect(
                 Collectors.groupingBy(
                     edge -> edge.span().file() + "\n" + edge.to().value(),
                     TreeMap::new,
                     Collectors.toList()));
     return shared.values().stream()
-        .map(edges ->
-            qualified(edges, declaring.getOrDefault(edges.getFirst().reference(), new TreeSet<>())))
+        .map(edges -> {
+          CanonicalId to = edges.getFirst().to();
+          return qualified(
+              edges,
+              files.getOrDefault(to, to.scope()),
+              declaring.getOrDefault(to.local().orElse(""), new TreeSet<>()));
+        })
         .toList();
   }
 
-  private static Recommendation qualified(List<Edge> edges, Set<String> declaring) {
+  private static boolean bare(Edge edge) {
+    String local = edge.to().local().orElse("");
+    String reference = edge.reference();
+    return (local.equals(reference) || local.endsWith(":" + reference))
+        && edge.text().endsWith(reference)
+        && edge.text()
+            .substring(0, edge.text().length() - reference.length())
+            .chars()
+            .noneMatch(Character::isLetterOrDigit);
+  }
+
+  private static Recommendation qualified(List<Edge> edges, String owner, Set<String> declaring) {
     Edge first = edges.getFirst();
     String record = first.span().file();
-    String owner = first.to().scope();
-    String form = qualifier(owner, declaring) + " " + first.reference();
+    String form = qualifier(owner, declaring) + " " + first.text();
     return new Recommendation(
         "qualify-reference",
         List.of(record, first.to().value()),
         "write the "
             + edges.size()
             + " mentions of `"
-            + first.reference()
+            + first.text()
             + "` in `"
             + record
             + "` as `"
@@ -75,7 +95,7 @@ public final class QualifyReferenceRecommender implements Recommender {
                 .map(file -> "`" + file + "`")
                 .collect(Collectors.joining(", "))
             + " declares `"
-            + first.reference()
+            + first.text()
             + "` too",
         List.of(),
         EVIDENCE);
