@@ -2,7 +2,6 @@ package dev.hodos.adapter.java;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
-import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.google.re2j.Pattern;
 import dev.hodos.adapter.filesystem.TreeFiles;
@@ -12,6 +11,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +29,7 @@ public final class JavaSymbols implements Symbols {
   private final List<String> sources;
   private final TreeFiles files;
   private @Nullable Map<String, Span> declared;
+  private @Nullable SortedMap<String, String> texts;
 
   public JavaSymbols(Path root, List<String> sources) {
     this.root = root;
@@ -61,14 +63,19 @@ public final class JavaSymbols implements Symbols {
   }
 
   public SortedMap<String, String> texts() {
-    SortedMap<String, String> texts = new TreeMap<>();
-    sources.stream()
-        .map(root::resolve)
-        .filter(Files::isDirectory)
-        .flatMap(JavaSymbols::javaFiles)
-        .forEach(
-            file -> texts.put(root.relativize(file).toString().replace('\\', '/'), text(file)));
-    return texts;
+    SortedMap<String, String> read = texts;
+    if (read == null) {
+      SortedMap<String, String> files = new TreeMap<>();
+      sources.stream()
+          .map(root::resolve)
+          .filter(Files::isDirectory)
+          .flatMap(JavaSymbols::javaFiles)
+          .forEach(
+              file -> files.put(root.relativize(file).toString().replace('\\', '/'), text(file)));
+      read = Collections.unmodifiableSortedMap(files);
+      texts = read;
+    }
+    return read;
   }
 
   private static String text(Path file) {
@@ -84,20 +91,17 @@ public final class JavaSymbols implements Symbols {
         new JavaParser(
             new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
     Map<String, Span> types = new TreeMap<>();
-    sources.stream()
-        .map(root::resolve)
-        .filter(Files::isDirectory)
-        .flatMap(JavaSymbols::javaFiles)
-        .sorted()
+    texts().entrySet().stream()
+        .sorted(Comparator.comparing(file -> root.resolve(file.getKey())))
         .forEach(file ->
-            parse(parser, file).stream()
+            parser.parse(file.getValue()).getResult().stream()
                 .flatMap(unit -> unit.findAll(TypeDeclaration.class).stream())
-                .forEach(type -> types.putIfAbsent(type.getNameAsString(), span(file, type))));
+                .forEach(
+                    type -> types.putIfAbsent(type.getNameAsString(), span(file.getKey(), type))));
     return types;
   }
 
-  private Span span(Path file, TypeDeclaration<?> type) {
-    String path = root.relativize(file).toString().replace('\\', '/');
+  private static Span span(String path, TypeDeclaration<?> type) {
     return type.getRange()
         .map(range -> new Span(path, range.begin.line, range.end.line))
         .orElse(new Span(path, 1, 1));
@@ -108,14 +112,6 @@ public final class JavaSymbols implements Symbols {
       return files.filter(file -> file.toString().endsWith(".java")).sorted().toList().stream();
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + folder, e);
-    }
-  }
-
-  private static Optional<CompilationUnit> parse(JavaParser parser, Path file) {
-    try {
-      return parser.parse(file).getResult();
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read " + file, e);
     }
   }
 }

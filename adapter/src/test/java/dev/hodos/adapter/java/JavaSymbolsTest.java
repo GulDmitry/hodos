@@ -97,4 +97,19 @@ class JavaSymbolsTest {
     assertThat(new JavaSymbols(root, List.of("src/main/java", "nav/src")).texts())
         .containsExactly(Map.entry("src/main/java/demo/Gate.java", "interface Gate {}\n"));
   }
+
+  @Test
+  void sourceFileEditedAfterTheRunReadItIsDeclaredAndHeldAsItWasThen() throws IOException {
+    Path file = root.resolve("src/main/java/Orders.java");
+    Files.createDirectories(file.getParent());
+    Files.writeString(file, "class Orders {}\n");
+    JavaSymbols symbols = new JavaSymbols(root, List.of("src/main/java"));
+    symbols.texts();
+
+    Files.writeString(file, "class Billing {}\n");
+
+    assertThat(symbols.texts())
+        .containsExactly(Map.entry("src/main/java/Orders.java", "class Orders {}\n"));
+    assertThat(symbols.declaration("Billing")).isEmpty();
+  }
 }

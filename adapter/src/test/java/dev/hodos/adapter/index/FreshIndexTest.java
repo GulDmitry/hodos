@@ -37,8 +37,10 @@ class FreshIndexTest {
         spec,
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL stop.\n");
 
+    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+
     Index answered =
-        index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
+        index.index(next, next.sources(), "openspec@development", "profile: openspec\n", false);
 
     assertThat(answered.nodes())
         .extracting(IndexNode::summary)

@@ -10,6 +10,28 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 one graph per run, and hodos's own runs taken from the build cache
+
+- `cli/build/install/hodos/bin/hodos <command> .` over hodos, built from `release` before and from this section's commit
+  after, run alternately twice; the machine under a load average of 140 to 185 from parallel builds, so only the ratio
+  holds. Seconds of wall time.
+
+| command | before, run 1 | after, run 1 | before, run 2 | after, run 2 |
+|---------|---------------|--------------|---------------|--------------|
+| `check` | 78.2 | 23.4 | 115.9 | 58.2 |
+| `index` | 24.8 | 24.7 | 46.7 | 20.9 |
+| `advise` | 72.7 | 34.3 | 252.0 | 28.6 |
+
+- `index` built its graph once already; `check` and `advise` built it once per call, 18 times per `check`
+  ([caching](research/caching.md)).
+- `hodos check --format json` gives byte-equal output, standard error and exit code before and after over hodos,
+  jagt's `openspec/` and the 17 trees of `cli/src/test/resources/.stand/`.
+- `:cli:checkOwn`, `:cli:indexOwn`, `:cli:adviseOwn` before: 204, 80 and 225 s in a batch gate, as the orchestrator
+  profiled it, not rerun here.
+- After, under the same load: a cache miss 172 s for `checkOwn` with the build before it, 34 s and 33 s for the others.
+- All three `FROM-CACHE` over an unchanged tree in 9 s of build; a planted broken link reruns `checkOwn` and fails it.
+- Led to: nothing yet; HODOS-89 caches across runs what the build cache cannot, per file.
+
 ## 2026-12-24 hodos advise over hodos and jagt
 
 - `hodos advise <tree>` from this section's commit; jagt's repository at `57d57d90e` on `release`, no `hodos.yml`.

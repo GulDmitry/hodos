@@ -18,10 +18,12 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class DirectoryTree implements SpecTree {
 
@@ -31,6 +33,7 @@ public final class DirectoryTree implements SpecTree {
   private final ProfileReader reader;
   private final GitPaths git;
   private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
+  private final Map<String, Optional<String>> texts = new ConcurrentHashMap<>();
 
   public DirectoryTree(Path root, ProfileReader reader) {
     this.root = root;
@@ -48,7 +51,8 @@ public final class DirectoryTree implements SpecTree {
     SortedMap<String, String> files = new TreeMap<>();
     pages().stream()
         .map(root::relativize)
-        .forEach(file -> files.put(file.toString().replace('\\', '/'), read(file)));
+        .map(file -> file.toString().replace('\\', '/'))
+        .forEach(file -> files.put(file, text(file).orElseThrow()));
     return files;
   }
 
@@ -75,6 +79,10 @@ public final class DirectoryTree implements SpecTree {
 
   @Override
   public Optional<String> text(String path) {
+    return texts.computeIfAbsent(path, this::read);
+  }
+
+  private Optional<String> read(String path) {
     Path file = root.resolve(path);
     if (!Files.isRegularFile(file)) {
       return Optional.empty();
@@ -126,13 +134,5 @@ public final class DirectoryTree implements SpecTree {
 
   private boolean isRead(Path path, boolean directory) {
     return !path.getFileName().toString().startsWith(".") && !git.leavesOut(path, directory);
-  }
-
-  private String read(Path relative) {
-    try {
-      return Files.readString(root.resolve(relative));
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read " + relative, e);
-    }
   }
 }

@@ -55,7 +55,12 @@ final class AdviseCommand implements Callable<Integer> {
     ConfigurationAssembly assembly = new ConfigurationAssembly();
     Configuration configuration = assembly.configuration(root);
     ProfileReader reader = assembly.reader(root, configuration);
-    SpecTree tree = assembly.coded(root, configuration, assembly.tree(root, reader));
+    SpecTree tree =
+        assembly.coded(
+            root,
+            configuration,
+            assembly.tree(root, reader),
+            assembly.symbols(root, configuration));
     List<GateResult> results =
         assembly.gates(root, configuration, reader).select(Set.of()).stream()
             .map((Gate gate) -> gate.run(tree))

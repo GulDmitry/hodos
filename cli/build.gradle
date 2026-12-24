@@ -117,14 +117,53 @@ afterEvaluate {
     }
 }
 
+// hodos over its own tree, each run a cacheable task: its inputs are the tree it reads and its classpath, its output the
+// report it prints, so an unchanged tree is taken from the build cache and a changed file runs it again.
+// Every `.gitignore` and `.gitattributes` steers which files hodos reads (settings.gradle lifts Gradle's default excludes
+// of them). Every environment variable hodos reads is one hodos.yml names as a key-variable.
+def ownTree = fileTree(rootDir) {
+    exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**', '**/.jqwik-database'
+    exclude '.hodos/index.json'
+}
+def gitFiles = fileTree(rootDir) {
+    include '**/.gitignore', '**/.gitattributes'
+    exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**'
+}
+def keyVariables = (rootProject.file('hodos.yml').exists() ? rootProject.file('hodos.yml').text : '')
+        .findAll(/key-variable:\s*['"]?([A-Za-z0-9_]+)/) { all, name -> name }
+def ownRun = { JavaExec task, String command, String failure, boolean silent, boolean quoted ->
+    task.group = 'verification'
+    task.classpath = sourceSets.main.runtimeClasspath
+    task.mainClass = application.mainClass
+    task.workingDir = rootDir
+    task.args command, '.'
+    task.inputs.files(ownTree).withPropertyName('tree').withPathSensitivity(PathSensitivity.RELATIVE)
+    task.inputs.files(gitFiles).withPropertyName('gitFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+    keyVariables.each { String name ->
+        task.inputs.property("environment.${name}", providers.environmentVariable(name).orElse(''))
+    }
+    def report = layout.buildDirectory.file("reports/hodos/${command}.txt")
+    task.outputs.file(report).withPropertyName('report')
+    task.outputs.cacheIf { true }
+    task.ignoreExitValue = true
+    // A file, not a stream held from configuration, which the configuration cache cannot store.
+    task.doFirst { JavaExec run ->
+        def file = report.get().asFile
+        file.parentFile.mkdirs()
+        run.standardOutput = new FileOutputStream(file)
+    }
+    task.doLast { JavaExec run ->
+        run.standardOutput.close()
+        def printed = report.get().asFile.text
+        if (run.executionResult.get().exitValue != 0 || (silent && printed)) {
+            throw new GradleException(quoted ? "${failure}:\n${printed}" : "${failure}: see standard error")
+        }
+    }
+}
+
 tasks.register('checkOwn', JavaExec) {
-    group = 'verification'
     description = 'Runs every gate of hodos check over hodos itself.'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = application.mainClass
-    args 'check', rootDir.absolutePath
-    // No declared inputs, so it runs every time: any file a link names decides,
-    // and Gradle's default excludes drop every `.gitignore`.
+    ownRun(it, 'check', "hodos check finds over hodos's own tree", false, true)
 }
 
 tasks.register('profileTestOwn', JavaExec) {
@@ -136,35 +175,13 @@ tasks.register('profileTestOwn', JavaExec) {
 }
 
 tasks.register('indexOwn', JavaExec) {
-    group = 'verification'
     description = 'Runs hodos index over hodos\'s own tree: the flat index stays under its cap.'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = application.mainClass
-    args 'index', rootDir.absolutePath
-    // The flat index itself is dropped; a cap passed is said on standard error and fails the task.
-    doFirst { standardOutput = OutputStream.nullOutputStream() }
+    // A cap passed is said on standard error and fails the task; the flat index is the report.
+    ownRun(it, 'index', "hodos index fails over hodos's own tree", false, false)
 }
 
 tasks.register('adviseOwn', JavaExec) {
-    group = 'verification'
     description = 'Runs hodos advise over hodos\'s own tree: every recommendation is applied, none printed.'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = application.mainClass
-    args 'advise', rootDir.absolutePath
-    // A file, not a stream held from configuration, which the configuration cache cannot store. It is no declared output:
-    // with the classpath as its inputs, the task would be up to date over a changed tree, as checkOwn explains.
-    def report = layout.buildDirectory.file('reports/hodos/advise.txt')
-    doFirst {
-        def file = report.get().asFile
-        file.parentFile.mkdirs()
-        standardOutput = new FileOutputStream(file)
-    }
     // advise exits 0 whatever it prints, so a recommendation left standing fails here.
-    doLast {
-        standardOutput.close()
-        def printed = report.get().asFile.text
-        if (printed) {
-            throw new GradleException("hodos advise recommends over hodos's own tree:\n${printed}")
-        }
-    }
+    ownRun(it, 'advise', "hodos advise recommends over hodos's own tree", true, true)
 }

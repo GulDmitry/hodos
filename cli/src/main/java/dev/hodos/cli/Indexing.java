@@ -6,6 +6,7 @@ import dev.hodos.adapter.index.FreshIndex;
 import dev.hodos.adapter.index.IndexFile;
 import dev.hodos.adapter.index.SummariesFile;
 import dev.hodos.adapter.index.VectorsFile;
+import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Configuration;
@@ -48,11 +49,12 @@ final class Indexing {
               new IndexFile(root),
               new IndexCompiler(new Summary(configuration.caps().summaryChars())));
       DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
-      SpecTree tree = assembly.coded(root, configuration, files);
+      JavaSymbols symbols = assembly.symbols(root, configuration);
+      SpecTree tree = assembly.coded(root, configuration, files, symbols);
       Index compiled =
           index.index(
               tree,
-              assembly.sources(root, configuration, files),
+              assembly.sources(root, configuration, files, symbols),
               configuration.profile() + "@" + new ManifestVersion().getVersion()[0],
               new Profiles().text(configuration.profile(), root),
               rebuild);

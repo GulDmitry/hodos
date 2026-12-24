@@ -12,6 +12,10 @@ pluginManagement {
 
 rootProject.name = 'hodos'
 
+// Every `.gitignore` and `.gitattributes` is an input of hodos's own cached runs, which Gradle's default excludes would drop.
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitignore')
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitattributes')
+
 // One module per ring, so the dependency rule is the compiler's (docs/decisions/0001).
 include 'core'
 include 'check'
