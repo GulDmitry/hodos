@@ -17,7 +17,7 @@ public final class Exemptions {
     return findings.stream().filter(finding -> !exempt(finding)).toList();
   }
 
-  private boolean exempt(Finding finding) {
+  public boolean exempt(Finding finding) {
     return rules.stream()
         .filter(
             exemption -> exemption.gates().isEmpty() || exemption.gates().contains(finding.gate()))

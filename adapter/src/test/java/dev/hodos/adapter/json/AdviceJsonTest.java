@@ -1,0 +1,40 @@
+package dev.hodos.adapter.json;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.core.advise.Evidence;
+import dev.hodos.core.advise.Recommendation;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class AdviceJsonTest {
+
+  @Test
+  void jsonEntryHoldsKindTargetsChangeClearsAndEvidence() {
+    assertThat(
+            new AdviceJson()
+                .write(
+                    List.of(
+                        new Recommendation(
+                            "split-node",
+                            List.of("a.md"),
+                            "divide `a.md`",
+                            List.of("a.md:1: page `a.md` holds 900 lines"),
+                            new Evidence(false, "the split-node ablation")))))
+        .isEqualTo(
+            """
+            {
+              "recommendations" : [ {
+                "kind" : "split-node",
+                "targets" : [ "a.md" ],
+                "change" : "divide `a.md`",
+                "clears" : [ "a.md:1: page `a.md` holds 900 lines" ],
+                "evidence" : {
+                  "measured" : false,
+                  "source" : "the split-node ablation"
+                }
+              } ]
+            }
+            """);
+  }
+}

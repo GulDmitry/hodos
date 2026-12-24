@@ -10,6 +10,21 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 hodos advise over hodos and jagt
+
+- `hodos advise <tree>` from this section's commit; jagt's repository at `57d57d90e` on `release`, no `hodos.yml`.
+
+| tree | split-node | flatten-index |
+|------|------------|---------------|
+| hodos, under its own `hodos.yml` | 0 | 0 |
+| jagt's `openspec/` | 4 | 0 |
+| jagt's whole repository | 6 | 0 |
+
+- jagt's `split-node`: four requirements past `node-chars` divided at their own sentences, two pages past `page-lines`
+  whose parts move to pages of their own; the same counts before and after a page needed two parts apart.
+- `flatten-index` gives nothing without an `index` key, so jagt, read with no `hodos.yml`, has no entry page.
+- Led to: nothing yet; both kinds stay unmeasured until their `nav` ablation is recorded.
+
 ## 2026-12-24 the data hodos's tests arrange inline
 
 - `TestData`, the JavaParser scanner of `TestDataBudgetTest`, its literals counted once by size, at this section's commit:

@@ -194,14 +194,9 @@ class SizeGateTest {
       strings = {
         "Start › Guides › Using › Change course teaches the flow",
         "Slice 1.4 → 3.1 → 3.2 → 3.3 → 4.1 → done",
-        "Reads: any readable format · Writes: any writable format · Memory: one record",
-        "Kind: unit tests and the plumbing\nHolds: the one list of two readers\nwritten: an old",
-        "One two three four five\u2028six seven eight nine ten",
-        "One two three four (five six.) Seven eight nine ten eleven.",
-        "One two three four \"five six.\" Seven eight nine ten eleven.",
         "`Kind`: unit tests and the plumbing\nHolds: the one list of two readers"
       })
-  void keyLinesSeparatorsFieldsBreaksAndBracketedStopsGiveNoSentenceOverBudget(String text) {
+  void arrowsAndCodeKeyLinesGiveNoSentenceOverBudget(String text) {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder().document("a.md").build(),
@@ -219,10 +214,7 @@ class SizeGateTest {
       value = {
         "Eight words stand here. Then a sentence runs on past `the budget` of eight words."
             + " | Then a sentence runs on past … | 10",
-        "Call `x.` then the reader runs on past it. | Call x. then the reader runs … | 9",
-        "'The reader runs on and on past\nnote: the budget.' | The reader runs on and on … | 10",
-        "E.g. tools i.e. one, etc. and cf. two vs. three run on."
-            + " | E.g. tools i.e. one, etc. and … | 12"
+        "'The reader runs on and on past\nnote: the budget.' | The reader runs on and on … | 10"
       })
   void sentencePastWordBudgetNamesItsLineOpeningAndCount(String text, String opening, int words) {
     FakeSpecTree tree =

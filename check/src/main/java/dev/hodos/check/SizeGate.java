@@ -10,6 +10,7 @@ import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Prose;
+import dev.hodos.core.tree.Sentences;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;

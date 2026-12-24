@@ -16,6 +16,7 @@ rootProject.name = 'hodos'
 include 'core'
 include 'check'
 include 'nav'
+include 'advise'
 include 'adapter'
 include 'cli'
 

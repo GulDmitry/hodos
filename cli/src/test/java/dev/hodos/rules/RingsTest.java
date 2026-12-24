@@ -14,7 +14,8 @@ class RingsTest {
   private final JavaClasses classes = new CodeBase().classes();
 
   @ParameterizedTest
-  @ValueSource(strings = {"dev.hodos.core..", "dev.hodos.check..", "dev.hodos.nav.."})
+  @ValueSource(
+      strings = {"dev.hodos.core..", "dev.hodos.check..", "dev.hodos.nav..", "dev.hodos.advise.."})
   void aRingBelowTheAdaptersSeesOnlyTheCentreAndTheJdk(String ring) {
     classes()
         .that()

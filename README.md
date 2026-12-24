@@ -6,7 +6,7 @@ An agent is only as good as the part of the specification it finds, so hodos che
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
 It reads OpenSpec first; another format is an adapter.
 
-**Status: pre-alpha.** `hodos check` with thirteen gates and its baseline, `hodos profile test`, the compiled index with
+**Status: pre-alpha.** `hodos check` with thirteen gates and its baseline, `hodos advise`, `hodos profile test`, the compiled index with
 `route`, `search`, `open`, `neighbours`, `export llms-txt` and `hodos mcp`, and `hodos.yml` are built; the first measurement
 of the gates is in [`docs/measurements.md`](docs/measurements.md). The roadmap is [`backlog/`](backlog/config.yml).
 
@@ -21,12 +21,13 @@ cd hodos
 cli/build/install/hodos/bin/hodos --help
 ```
 
-## The three commands
+## The commands
 
 | command | what it does | state |
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes` built, `navigability` advisory; the rest planned |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
+| `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
 ### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
@@ -82,6 +83,18 @@ dependencies { hodos fileTree('../hodos/cli/build/install/hodos/lib') }
 
 Its inputs are every file of the project but what builds write, so an unchanged tree is up to date. Its report is
 `build/reports/hodos/check.txt`.
+
+### `hodos advise [<directory>] [--format json]`
+
+Runs every gate, keeps the findings `hodos.yml` does not exempt, frozen ones included, and prints what would clear them;
+a gate's notice goes to standard error.
+Each recommendation names its kind, targets, change, what it clears and its evidence; unmeasured kinds come last, under
+their own heading. It writes nothing and exits 0, or 2 when it could not run.
+
+| kind | recommends |
+|------|------------|
+| `split-node` | a page past its size budget divided at its parts, a node at its own sentences; requirements on shared lines given their own |
+| `flatten-index` | every requirement more than one link from the `index` page linked from it directly |
 
 ### `hodos profile test <name> [<directory>] [--coverage]`
 

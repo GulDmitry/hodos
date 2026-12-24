@@ -1,9 +1,5 @@
-package dev.hodos.check;
+package dev.hodos.core.tree;
 
-import dev.hodos.core.tree.Code;
-import dev.hodos.core.tree.Inline;
-import dev.hodos.core.tree.Link;
-import dev.hodos.core.tree.Text;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NavigableMap;
@@ -11,7 +7,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-final class Sentences {
+public final class Sentences {
 
   private static final String JOINER = "\u2060";
   private static final String KEY = "\\p{L}[\\w-]*" + JOINER + "?:\\s";
@@ -33,7 +29,7 @@ final class Sentences {
 
   private Sentences() {}
 
-  static List<Sentence> of(List<Inline> prose) {
+  public static List<Sentence> of(List<Inline> prose) {
     StringBuilder text = new StringBuilder();
     NavigableMap<Integer, Integer> lines = new TreeMap<>();
     for (Inline inline : prose) {
@@ -57,9 +53,9 @@ final class Sentences {
     return sentences;
   }
 
-  record Sentence(String text, int line) {
+  public record Sentence(String text, int line) {
 
-    List<String> words() {
+    public List<String> words() {
       return SPACE.splitAsStream(text).filter(token -> WORD.matcher(token).find()).toList();
     }
   }

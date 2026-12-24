@@ -12,9 +12,10 @@ exempt:
     gates: [reachable, structure, references, shape, duplicates, index]
     reason: a fixture is a tree a profile test reads, linked from no root, planting the defects its graph expects
 code:
-  sources: [core/src/main/java, check/src/main/java, nav/src/main/java, adapter/src/main/java, cli/src/main/java,
-            build-tools/src/main/java, gradle-plugin/src/main/java, core/src/test/java, check/src/test/java,
-            nav/src/test/java, adapter/src/test/java, cli/src/test/java, gradle-plugin/src/test/java]
+  sources: [core/src/main/java, check/src/main/java, nav/src/main/java, advise/src/main/java, adapter/src/main/java,
+            cli/src/main/java, build-tools/src/main/java, gradle-plugin/src/main/java, core/src/test/java,
+            check/src/test/java, nav/src/test/java, advise/src/test/java, adapter/src/test/java, cli/src/test/java,
+            gradle-plugin/src/test/java]
   governs:
     check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java',
             'gradle-plugin/src/**']
@@ -27,6 +28,8 @@ code:
           'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
           'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',
           'adapter/src/main/java/dev/hodos/adapter/model/**']
+    advise: ['advise/**', 'core/src/main/java/dev/hodos/core/advise/**', 'cli/src/main/java/dev/hodos/cli/Advise*.java',
+             'adapter/src/main/java/dev/hodos/adapter/json/AdviceJson.java']
     spec-changes: ['openspec/changes/**', 'build-tools/src/**']
   symbols:
     - { word: Class, reason: a commit trailer named by the spec-changes spec }

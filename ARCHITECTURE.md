@@ -21,10 +21,10 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | configuration | the values a user sets for a tree, read from its `hodos.yml` ([0012](docs/decisions/0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)) | `core/config/Configuration` | `adapter/config/` | built: `ConfigurationReader`, a key it lacks taken from the profile's `ProfileDefaults` |
 | layer adapter | facts from an artefact beyond specs: OpenAPI, SQL, entities, i18n | planned in `core/port/` | planned in `adapter/<layer>/` | planned |
 | index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)), kept by `core/index/IndexStore` | `core/index/Index` | `core/index/`, `adapter/index/`, `adapter/mcp/` | built: `IndexCompiler`, `Summary`, `FlatIndex`, `LlmsTxt`, `IndexFile`, `FreshIndex`, `Search`, `Synonyms`, `Open`, `Neighbours`, `Capped`, `Continuation`, `Routes`, `Verbs` (the four verbs once), `ToolServer` (the MCP server over them) |
-| advice | one recommendation derived from findings and graph metrics | planned in `core/` | planned | planned |
+| advice | recommendations derived from a tree and its gates' findings, each naming its evidence or `unmeasured` | `core/advise/Recommender` | `advise/`, `adapter/json/` | built: `Advice` (the order and the text), `SplitNodeRecommender`, `FlattenIndexRecommender`, `AdviceJson` |
 | model | one turn of a language model: a conversation, its tools and the time left in, the next turn and its token counts out | `core/port/Model` | `nav/`, `adapter/openaicompatible/`, `adapter/anthropic/`, `adapter/http/`, `adapter/model/` | built: `Oracle`, the gold as a model; `OpenAiCompatibleModel` and `MessagesModel` over the JDK's HTTP client (`Http`, `JdkHttp`, `ModelEndpoint`), the one `adapter/model/ModelDrivers` builds from the key `model` |
 | scorer | a navigation run scored against its case | `nav/Scorer` | `nav/`, `adapter/nav/`, `adapter/json/` | built: `NavRun` over one arm's `ArmTools`, `Scorer`, `Report`, `CaseReader`, `NavReportJson` |
-| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp`, `nav run` |
+| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `advise`, `profile test`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp`, `nav run` |
 
 ## The rings
 
@@ -34,14 +34,16 @@ Each ring is a Gradle module, so the dependency rule is the compiler's ([0001](d
 cli ──► check ──► core
  │                 ▲
  ├────► nav ───────┤
+ ├────► advise ────┤
  └────► adapter ───┘
 ```
 
 | module | holds | may see |
 |--------|-------|---------|
-| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), the neutral document tree (`tree/`), the profile (`profile/`), the navigation case, turn and score (`nav/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
+| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), the neutral document tree (`tree/`), the profile (`profile/`), the navigation case, turn and score (`nav/`), the advice kind (`advise/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
 | `check` | the gates | `core` |
 | `nav` | the navigation run and its scorer | `core` |
+| `advise` | the recommenders ([0017](docs/decisions/0017-advise-is-a-ring-that-sees-core-alone.md)) | `core` |
 | `adapter` | the filesystem, the configuration file, each format, each model vendor | `core`, its own libraries |
 | `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
 
@@ -78,6 +80,7 @@ cli ──► check ──► core
   It also runs `:cli:checkOwn`: every gate of `hodos check` over hodos itself, configured by its `hodos.yml`, and
   `:cli:profileTestOwn`: `hodos profile test openspec` over the built-in profile's fixtures, and `:cli:indexOwn`: `hodos index`
   over hodos's tree, failing when the flat index passes its cap.
+  `:cli:adviseOwn` runs `hodos advise` over hodos's tree and fails on any recommendation it prints.
   `GateReachTest` fails on a verification task of any project the gate does not reach.
 - `build-logic/` is an included build with three plugins: `hodos.conventions` for every module, `hodos.root` and
   `hodos.duplication` for the root alone.

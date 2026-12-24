@@ -1,0 +1,119 @@
+package dev.hodos.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AdviseCommandTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void adviseTwiceOverUnchangedTreePrintsTheSameRecommendationsInTheSameOrder()
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("advise");
+    StringWriter first = new StringWriter();
+    StringWriter second = new StringWriter();
+
+    Hodos.commandLine().setOut(new PrintWriter(first)).execute("advise", tree.toString());
+    Hodos.commandLine().setOut(new PrintWriter(second)).execute("advise", tree.toString());
+
+    assertThat(first.toString())
+        .startsWith("unmeasured:\n- flatten-index: `openspec/specs/README.md`, `orders#")
+        .isEqualTo(second.toString());
+  }
+
+  @Test
+  void adviseLeavesEveryFileOfTheTreeUnchangedAndExitsZero()
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("advise");
+    List<String> before;
+    try (Stream<Path> walk = Files.walk(tree)) {
+      before =
+          walk.map(path -> path + " " + path.toFile().length() + " " + path.toFile().lastModified())
+              .sorted()
+              .toList();
+    }
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .execute("advise", tree.toString());
+
+    assertThat(exit).isZero();
+    List<String> after;
+    try (Stream<Path> walk = Files.walk(tree)) {
+      after =
+          walk.map(path -> path + " " + path.toFile().length() + " " + path.toFile().lastModified())
+              .sorted()
+              .toList();
+    }
+    assertThat(after).isEqualTo(before);
+  }
+
+  @Test
+  void formatJsonPrintsTheRecommendationsAsOneJsonDocument()
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("advise");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(out))
+        .execute("advise", tree.toString(), "--format", "json");
+
+    assertThat(out.toString())
+        .startsWith("{\n  \"recommendations\" : [ {\n    \"kind\" : \"flatten-index\",");
+  }
+
+  @Test
+  void findingsFrozenInTheBaselineAreStillAdvisedForThePageAndTheRequirement()
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("advise");
+    StringWriter out = new StringWriter();
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", tree.toString(), "--freeze");
+
+    Hodos.commandLine().setOut(new PrintWriter(out)).execute("advise", tree.toString());
+
+    assertThat(out.toString())
+        .contains("\n- split-node: `openspec/specs/orders/spec.md`\n")
+        .contains(
+            "\n- split-node: `orders#requirement:an-order-is-placed`\n"
+                + "  change: divide `orders#requirement:an-order-is-placed` at its sentences"
+                + " opening `Its total is fixed …`\n");
+  }
+
+  @Test
+  void gateNoticeIsSaidOnStandardError() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "roots: [missing.md]\n");
+    Files.writeString(root.resolve("README.md"), "# Readme\n");
+    StringWriter err = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .setErr(new PrintWriter(err))
+        .execute("advise", root.toString());
+
+    assertThat(err.toString()).contains("root `missing.md` matches no document of the tree\n");
+  }
+
+  @Test
+  void directoryThatDoesNotExistExitsTwo() {
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(new StringWriter()))
+            .execute("advise", root.resolve("missing").toString());
+
+    assertThat(exit).isEqualTo(2);
+  }
+}

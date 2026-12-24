@@ -8,6 +8,7 @@ dependencies {
     implementation project(':core')
     implementation project(':check')
     implementation project(':nav')
+    implementation project(':advise')
     implementation project(':adapter')
     implementation libs.picocli
     // JGit and json-schema-validator log through SLF4J, which prints a notice on standard error
@@ -142,4 +143,28 @@ tasks.register('indexOwn', JavaExec) {
     args 'index', rootDir.absolutePath
     // The flat index itself is dropped; a cap passed is said on standard error and fails the task.
     doFirst { standardOutput = OutputStream.nullOutputStream() }
+}
+
+tasks.register('adviseOwn', JavaExec) {
+    group = 'verification'
+    description = 'Runs hodos advise over hodos\'s own tree: every recommendation is applied, none printed.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    args 'advise', rootDir.absolutePath
+    // A file, not a stream held from configuration, which the configuration cache cannot store. It is no declared output:
+    // with the classpath as its inputs, the task would be up to date over a changed tree, as checkOwn explains.
+    def report = layout.buildDirectory.file('reports/hodos/advise.txt')
+    doFirst {
+        def file = report.get().asFile
+        file.parentFile.mkdirs()
+        standardOutput = new FileOutputStream(file)
+    }
+    // advise exits 0 whatever it prints, so a recommendation left standing fails here.
+    doLast {
+        standardOutput.close()
+        def printed = report.get().asFile.text
+        if (printed) {
+            throw new GradleException("hodos advise recommends over hodos's own tree:\n${printed}")
+        }
+    }
 }
