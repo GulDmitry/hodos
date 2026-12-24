@@ -14,6 +14,7 @@ dependencies {
     // when no provider is on the class path.
     runtimeOnly libs.slf4j.nop
     testImplementation libs.archunit
+    testImplementation libs.javaparser.core
     testImplementation libs.snakeyaml.engine
 }
 

@@ -10,9 +10,14 @@
 - A test is a straight line: arrange, act, assert. No branch, loop or computed expectation.
 - A test's data is necessary and sufficient: each item it arranges changes the outcome if removed, and a wrong
   implementation fails on it; two codes that pin the case, never fifty. The same holds for a fixture tree, a planted
-  defect and a `nav` case.
+  defect and a `nav` case. Necessary, its measurable part: a collection or array literal, a parameter source and a text
+  block stay within the budgets of `TestDataBudgetTest`, set from [their measurement](../measurements.md); one over
+  them is a row of `gradle/test-data.tsv` with its reason. Sufficient: the mutants of the changed main lines
+  ([the build](../../ARCHITECTURE.md#the-build)); a change touching tests alone runs none.
 - No case is pinned twice: two tests, fixtures or `nav` cases asserting one case are one; a case a lower ring pins is not
-  repeated above it, the one command test through the real rings aside.
+  repeated above it, the one command test through the real rings aside. `TestCasesOnceTest` fails on two test methods
+  of one file equal but for layout, comments and local names, and on one row twice in a `@CsvSource`, `@ValueSource` or
+  `@MethodSource`. CPD fails on a copied block of 74 tokens inside tests that differ elsewhere.
 - Three cases differing only in data are one parameterized test.
 - A test's data stays inline in the test.
 - A test asserts: PMD's `UnitTestShouldIncludeAssert`, kept on by `LintersTest`; a jqwik property asserts or returns

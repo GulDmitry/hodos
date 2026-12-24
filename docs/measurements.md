@@ -10,6 +10,26 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-24 the data hodos's tests arrange inline
+
+- `TestData`, the JavaParser scanner of `TestDataBudgetTest`, its literals counted once by size, at this section's commit:
+  593 test methods over every test source set.
+- Duplicates: no two test bodies equal but for layout, comments and local names; one parameter row twice, a false
+  positive of a multi-line row that the scanner then read as one.
+
+| measure | literals | over 5 | max |
+|---------|----------|--------|-----|
+| elements of one `List.of`, `Set.of`, `Map.of`, `Map.ofEntries`, `Stream.of`, `Arrays.asList` or array | 1117 | 5 | 11 |
+| rows of one `@CsvSource`, `@ValueSource` or `@MethodSource` | 73 | 18 | 80 |
+| lines of one text block | 170 | 97 | 45 |
+
+- Read: every literal over 5 elements, every source over 11 rows, every text block over 16 lines; each holds an expected
+  value, a schema's every key, or one item per distinct case, so none was shrunk.
+- Budgets set from it: 5 elements, the rule's small bound, 5 read rows over it registered; 11 rows, the largest table but
+  the one of planted defects; 16 lines, the largest text block but 7 read ones. Sources of 6 to 11 rows and text
+  blocks of 6 to 16 lines were sampled, not each read: unverified that every row and line is needed.
+- Led to: `TestDataBudgetTest` and its 13 rows of `gradle/test-data.tsv`.
+
 ## 2026-12-24 the navigability lint over hodos and jagt
 
 - `hodos check navigability <corpus>`, built from this section's commit; jagt at the commit of
