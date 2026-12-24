@@ -7,6 +7,7 @@ import dev.hodos.adapter.filesystem.KeptTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.adapter.i18n.CatalogLayer;
 import dev.hodos.adapter.i18n.RouteInventory;
+import dev.hodos.adapter.java.DeclaredTypes;
 import dev.hodos.adapter.java.EntityLayer;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.markdown.MarkdownMutator;
@@ -15,6 +16,7 @@ import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.proto.ProtoLayer;
 import dev.hodos.adapter.sql.SqlLayer;
+import dev.hodos.core.cache.NoCache;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
@@ -50,7 +52,8 @@ final class ConfigurationAssembly {
   }
 
   JavaSymbols symbols(Path root, Configuration read) {
-    return new JavaSymbols(root, read.layers().code().sources());
+    return new JavaSymbols(
+        root, read.layers().code().sources(), new DeclaredTypes(new NoCache(), "development"));
   }
 
   SpecTree coded(Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {

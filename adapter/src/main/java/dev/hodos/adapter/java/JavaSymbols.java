@@ -1,8 +1,5 @@
 package dev.hodos.adapter.java;
 
-import com.github.javaparser.JavaParser;
-import com.github.javaparser.ParserConfiguration;
-import com.github.javaparser.ast.body.TypeDeclaration;
 import com.google.re2j.Pattern;
 import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.core.graph.Span;
@@ -28,13 +25,15 @@ public final class JavaSymbols implements Symbols {
   private final Path root;
   private final List<String> sources;
   private final TreeFiles files;
+  private final DeclaredTypes declaredTypes;
   private @Nullable Map<String, Span> declared;
   private @Nullable SortedMap<String, String> texts;
 
-  public JavaSymbols(Path root, List<String> sources) {
+  public JavaSymbols(Path root, List<String> sources, DeclaredTypes declaredTypes) {
     this.root = root;
     this.sources = List.copyOf(sources);
     this.files = new TreeFiles(root);
+    this.declaredTypes = declaredTypes;
   }
 
   @Override
@@ -87,24 +86,16 @@ public final class JavaSymbols implements Symbols {
   }
 
   private Map<String, Span> types() {
-    JavaParser parser =
-        new JavaParser(
-            new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
     Map<String, Span> types = new TreeMap<>();
     texts().entrySet().stream()
         .sorted(Comparator.comparing(file -> root.resolve(file.getKey())))
         .forEach(file ->
-            parser.parse(file.getValue()).getResult().stream()
-                .flatMap(unit -> unit.findAll(TypeDeclaration.class).stream())
-                .forEach(
-                    type -> types.putIfAbsent(type.getNameAsString(), span(file.getKey(), type))));
+            declaredTypes
+                .of(file.getKey(), file.getValue())
+                .forEach(type ->
+                    types.putIfAbsent(
+                        type.name(), new Span(file.getKey(), type.first(), type.last()))));
     return types;
-  }
-
-  private static Span span(String path, TypeDeclaration<?> type) {
-    return type.getRange()
-        .map(range -> new Span(path, range.begin.line, range.end.line))
-        .orElse(new Span(path, 1, 1));
   }
 
   private static Stream<Path> javaFiles(Path folder) {

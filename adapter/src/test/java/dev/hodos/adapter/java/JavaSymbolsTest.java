@@ -2,6 +2,7 @@ package dev.hodos.adapter.java;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.cache.NoCache;
 import dev.hodos.core.graph.Span;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,7 +36,11 @@ class JavaSymbolsTest {
         """);
     Files.writeString(root.resolve("docs/Old.java"), "final class OldGate {}\n");
     Files.writeString(root.resolve("core/src/main/java/demo/notes.md"), "final class Ghost {}\n");
-    JavaSymbols symbols = new JavaSymbols(root, List.of("core/src/main/java", "nav/src/main/java"));
+    JavaSymbols symbols =
+        new JavaSymbols(
+            root,
+            List.of("core/src/main/java", "nav/src/main/java"),
+            new DeclaredTypes(new NoCache(), "development"));
 
     assertThat(List.of("Gate", "Result", "Kind", "OldGate", "Ghost"))
         .map(symbols::declaration)
@@ -58,7 +63,10 @@ class JavaSymbolsTest {
     "README, false"
   })
   void wordIsSymbolOnlyWhenItStartsUpperCaseAndHoldsLowerCaseLetter(String word, boolean symbol) {
-    assertThat(new JavaSymbols(root, List.of()).isSymbol(word)).isEqualTo(symbol);
+    assertThat(
+            new JavaSymbols(root, List.of(), new DeclaredTypes(new NoCache(), "development"))
+                .isSymbol(word))
+        .isEqualTo(symbol);
   }
 
   @Test
@@ -70,7 +78,8 @@ class JavaSymbolsTest {
     Files.createDirectories(root.resolve("nav/build"));
     Files.writeString(root.resolve(".gitignore"), "build/\n");
     Files.writeString(root.resolve("nav/build/Old.class"), "");
-    JavaSymbols symbols = new JavaSymbols(root, List.of());
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of(), new DeclaredTypes(new NoCache(), "development"));
 
     assertThat(List.of("check/src/**", "**/notes.md", "gone/**", "nav/**"))
         .map(symbols::matches)
@@ -82,8 +91,18 @@ class JavaSymbolsTest {
     Files.createDirectories(root.resolve("src/main/java"));
     Files.writeString(root.resolve("lib"), "a file, not a folder");
 
-    assertThat(new JavaSymbols(root, List.of("lib", "gone")).hasSourceRoot()).isFalse();
-    assertThat(new JavaSymbols(root, List.of("gone", "src/main/java")).hasSourceRoot()).isTrue();
+    assertThat(
+            new JavaSymbols(
+                    root, List.of("lib", "gone"), new DeclaredTypes(new NoCache(), "development"))
+                .hasSourceRoot())
+        .isFalse();
+    assertThat(
+            new JavaSymbols(
+                    root,
+                    List.of("gone", "src/main/java"),
+                    new DeclaredTypes(new NoCache(), "development"))
+                .hasSourceRoot())
+        .isTrue();
   }
 
   @Test
@@ -94,7 +113,12 @@ class JavaSymbolsTest {
     Files.writeString(root.resolve("src/main/java/demo/notes.md"), "notes\n");
     Files.writeString(root.resolve("docs/Old.java"), "class Old {}\n");
 
-    assertThat(new JavaSymbols(root, List.of("src/main/java", "nav/src")).texts())
+    assertThat(
+            new JavaSymbols(
+                    root,
+                    List.of("src/main/java", "nav/src"),
+                    new DeclaredTypes(new NoCache(), "development"))
+                .texts())
         .containsExactly(Map.entry("src/main/java/demo/Gate.java", "interface Gate {}\n"));
   }
 
@@ -103,7 +127,9 @@ class JavaSymbolsTest {
     Path file = root.resolve("src/main/java/Orders.java");
     Files.createDirectories(file.getParent());
     Files.writeString(file, "class Orders {}\n");
-    JavaSymbols symbols = new JavaSymbols(root, List.of("src/main/java"));
+    JavaSymbols symbols =
+        new JavaSymbols(
+            root, List.of("src/main/java"), new DeclaredTypes(new NoCache(), "development"));
     symbols.texts();
 
     Files.writeString(file, "class Billing {}\n");

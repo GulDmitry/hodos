@@ -2,6 +2,7 @@
   "reflection": [
     { "type": "dev.hodos.adapter.advise.MeasurementRecords$Corpus", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.advise.MeasurementRecords$Keys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.cache.Runs", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.CapsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.CapsKey$TokenKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.CodeKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
@@ -25,6 +26,7 @@
     { "type": "dev.hodos.adapter.config.NavigabilityKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ProofKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.http.HttpAnswer", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.java.DeclaredType", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.java.JavaTypes", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.json.AdviceJson$Report", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.json.BaselineFile$Stored", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

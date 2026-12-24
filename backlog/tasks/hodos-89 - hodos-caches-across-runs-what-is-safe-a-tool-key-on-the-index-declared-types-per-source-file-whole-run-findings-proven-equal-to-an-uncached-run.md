@@ -84,8 +84,8 @@ Stream 2
 
 5. The change and the new capability. Files: `openspec/changes/hodos-89-store/` (proposal; new capability `cache`, one
    requirement per step 6-8, each naming its class), `openspec/specs/README.md` (its row), `hodos.yml`
-   (`code.governs.cache`: `core/src/main/java/dev/hodos/core/cache/**`, `adapter/src/main/java/dev/hodos/adapter/cache/**`,
-   `cli/src/main/java/dev/hodos/cli/Cache*.java`). No test. Check: `openspec validate hodos-89-store --strict`.
+   (`code.governs.cache`: `core/cache/**`, `core/port/Cache.java`, `adapter/cache/**`, `adapter/java/DeclaredType*.java`).
+   No test. Check: `openspec validate hodos-89-store --strict`.
 6. The port and the folder. Files (new): `core/port/Cache` (`read(key)`, `write(key, payload)`, `finish()`),
    `core/cache/NoCache` (reads nothing, writes nothing), `adapter/cache/CacheFolder` (`.hodos/cache/<key>`: the key, the
    payload's SHA-256, the payload; written to a temporary file in the folder and renamed; a wrong key, hash or shape and
@@ -103,7 +103,7 @@ Stream 2
    Check: `./gradlew :adapter:test --tests '*CacheFolderTest'`.
 8. Declared types per file. File (new): `adapter/java/DeclaredTypes` (the types of one path and text, each a name and
    its first and last line, in declared order; key: the tool key, `types`, the path, the text's hash; JavaParser only on
-   a miss). `JavaSymbols` is not touched here. Tests first, `DeclaredTypesTest` over a `FakeCache` of the port:
+   a miss). `JavaSymbols` reads its types through it, built in `ConfigurationAssembly` over `NoCache` and `development`. Tests first, `DeclaredTypesTest` over a `FakeCache` of the port:
    `theStoredTypesOfAnUnchangedFileAreServed`, `aChangedTextIsParsedAgain`, `theSameTextUnderAnotherPathIsParsedAgain`,
    `aStoredPayloadThatIsNoTypeListIsParsedAgain`, `anotherToolKeyIsParsedAgain`.
    Check: `./gradlew :adapter:test --tests '*DeclaredTypesTest'`, then the change archived and `./gradlew gate`.
@@ -114,7 +114,8 @@ Stream 3
    9-12), `cli/CacheOptions` (new mixin, `--no-cache`) in `CheckOptions`, `VerbOptions`, `IndexCommand`,
    `ExportLlmsTxtCommand`, `McpCommand`; `cli/CacheAssembly` (new: `NoCache` under the flag or a `development` tool key,
    else `CacheFolder`; calls `finish()` once the command printed), `adapter/java/JavaSymbols` (its types from
-   `DeclaredTypes`, the first declaration by path as today), `cli/ConfigurationAssembly`. Tests first,
+   `DeclaredTypes` since step 8: here it gets the run's `Cache` and tool key), `cli/ConfigurationAssembly`,
+   `hodos.yml` (`code.governs.cache` gains `cli/src/main/java/dev/hodos/cli/Cache*.java`). Tests first,
    `CheckCommandTest`: `aCheckKeepsItsEntriesUnderTheTreesCacheFolder`, `noCacheReadsAndWritesNothingUnderTheCacheFolder`;
    `IndexCommandTest`: `noCacheStillWritesTheIndex`. Check: `openspec validate hodos-89-run --strict`, then
    `./gradlew :adapter:test --tests '*JavaSymbolsTest' :cli:test --tests '*CheckCommandTest' --tests '*IndexCommandTest'`.
@@ -212,6 +213,20 @@ Decided:
   plugin's one task declares `@LocalState` (source: Gradle 9.9.4 Incremental build).
 - The MCP server's index held in memory is not in this task's What; it stays with the serving task.
 - Steps 5 of the research note's build table (fragments on disk, early cutoff) are not built: unmeasured, high risk.
+- The `cli` glob of `code.governs.cache` lands with `CacheAssembly` in step 9: a glob matching no file is an unresolved
+  `governs` edge (`CodeFacts`).
+- An entry's file is named by the SHA-256 of its key; the key line escapes a backslash and a line break, so any key is
+  one line. `runs` names entry files, never keys, so it holds no path.
+- No `runs` record and an unreadable one both delete nothing: the first run of a folder records itself only.
+- `Sha256` in `core/cache` is the one hash of the cache; `IndexMeta` keeps its own until stream 1 settles `IndexMeta`.
+- The three DeclaredTypes cases differing only in data (tool key, path, text) are one parameterized test
+  (`docs/rules/testing.md`); `aFileIsReadAsItsTypesInDeclaredOrderEachWithItsLines` pins the parse itself.
+- A failed cache write is an `UncheckedIOException` (`docs/rules/style.md`, Errors); a failed read is a miss.
+- `JavaSymbols` reads its types through `DeclaredTypes` from step 8, over `NoCache`: `ConstructorsTest` wants every
+  constructor called from production, and one parse in one class. `CacheFolder` gets its caller in step 9
+  (`CacheAssembly`, which needs stream 1's `ToolKey`); until then `ConstructorsTest` names it alone.
+- The flat index stood at 7998 of its 8000 tokens before this stream: five `profile` requirements open with a shorter
+  first normative sentence, and the `cache` ones carry short titles and first sentences; it stands at 7999.
 
 Evidence (all read 2026-12-24):
 - `docs/research/caching.md`, the `index`, `check`, `advise` and `spec-changes` specs, `ARCHITECTURE.md`,
