@@ -43,4 +43,22 @@ class NeighboursTest {
     assertThat(answer)
         .isEqualTo("governs out check#requirement:a\nmentions in check#requirement:a\n");
   }
+
+  @Test
+  void edgeKindGivenListsBothDirectionsEachMarked() {
+    Index index =
+        new TestIndexBuilder()
+            .node("adr#d7", NodeKind.DECISION, "D7", "")
+            .node("check#requirement:r1", NodeKind.REQUIREMENT, "R1", "")
+            .node("check#requirement:r2", NodeKind.REQUIREMENT, "R2", "")
+            .edge("adr#d7", EdgeKind.MENTIONS, "check#requirement:r1")
+            .edge("check#requirement:r2", EdgeKind.MENTIONS, "adr#d7")
+            .edge("adr#d7", EdgeKind.GOVERNS, "check#requirement:r2")
+            .build();
+
+    String answer = new Neighbours(index).answer("adr#d7", Optional.of(EdgeKind.MENTIONS));
+
+    assertThat(answer)
+        .isEqualTo("mentions out check#requirement:r1\nmentions in check#requirement:r2\n");
+  }
 }

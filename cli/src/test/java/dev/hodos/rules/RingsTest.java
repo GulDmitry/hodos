@@ -48,6 +48,8 @@ class RingsTest {
             "org.jsoup..",
             "org.eclipse.jgit.ignore..",
             "com.github.javaparser..",
+            "io.modelcontextprotocol..",
+            "reactor.core..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",

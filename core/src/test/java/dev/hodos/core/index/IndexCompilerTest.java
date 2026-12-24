@@ -382,4 +382,53 @@ class IndexCompilerTest {
     assertThat(index.postings().words().get("spectree"))
         .containsExactlyInAnyOrderEntriesOf(Map.of("check#requirement:gates", 3));
   }
+
+  @Test
+  void governsGlobOfCapabilityGivesOneRouteAndNoOtherGovernsEdgeDoes() {
+    String file = "specs/check/spec.md";
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(
+                    new CanonicalId("check#capability:check"),
+                    NodeKind.CAPABILITY,
+                    "spec",
+                    new Span(file, 1, 1)),
+                new Node(
+                    new CanonicalId("check#requirement:gates"),
+                    NodeKind.REQUIREMENT,
+                    "spec",
+                    new Span(file, 2, 2))),
+            List.of(
+                new Edge(
+                    new CanonicalId("check#capability:check"),
+                    EdgeKind.GOVERNS,
+                    CanonicalId.namespaced("", "glob", "check/**"),
+                    new Span(file, 1, 1),
+                    "check/**",
+                    "check/**"),
+                new Edge(
+                    new CanonicalId("check#capability:check"),
+                    EdgeKind.GOVERNS,
+                    new CanonicalId("check#requirement:gates"),
+                    new Span(file, 1, 1),
+                    "gates",
+                    "gates"),
+                new Edge(
+                    new CanonicalId("check#requirement:gates"),
+                    EdgeKind.GOVERNS,
+                    CanonicalId.namespaced("", "glob", "core/**"),
+                    new Span(file, 2, 2),
+                    "core/**",
+                    "core/**")),
+            List.of());
+
+    Index index =
+        new IndexCompiler(new Summary(200))
+            .compile(
+                new FakeSpecTree(graph, Map.of(), Map.of()),
+                IndexMeta.of("openspec@1", "", new TreeMap<>()));
+
+    assertThat(index.routes()).containsExactly(new Route("check/**", "check#capability:check"));
+  }
 }

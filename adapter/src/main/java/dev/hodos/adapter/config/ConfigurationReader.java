@@ -31,7 +31,7 @@ public final class ConfigurationReader {
 
   private static final String FILE = "hodos.yml";
   private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
-  private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000);
+  private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000, 2000);
   private static final Keys NONE =
       new Keys(null, null, null, new BudgetKeys(null, null, null), null, null, null, null);
 
@@ -61,7 +61,7 @@ public final class ConfigurationReader {
         Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"),
         Optional.ofNullable(keys.index()),
         Optional.ofNullable(keys.caps())
-            .orElse(new CapsKey(null, null, null, null, null))
+            .orElse(new CapsKey(null, null, null, null, null, null))
             .read(file),
         Optional.ofNullable(keys.code()).orElseGet(() -> new CodeKey(null, null, null)).read(file));
   }
@@ -138,6 +138,7 @@ public final class ConfigurationReader {
   private record CapsKey(
       @Nullable Integer summaryChars,
       @Nullable Integer flatIndexTokens,
+      @Nullable Integer routeTokens,
       @Nullable Integer searchTokens,
       @Nullable Integer openTokens,
       @Nullable Integer neighboursTokens) {
@@ -146,6 +147,7 @@ public final class ConfigurationReader {
       return new Caps(
           budget(summaryChars, CAPS.summaryChars(), "caps.summary-chars", file),
           budget(flatIndexTokens, CAPS.flatIndexTokens(), "caps.flat-index-tokens", file),
+          budget(routeTokens, CAPS.routeTokens(), "caps.route-tokens", file),
           budget(searchTokens, CAPS.searchTokens(), "caps.search-tokens", file),
           budget(openTokens, CAPS.openTokens(), "caps.open-tokens", file),
           budget(neighboursTokens, CAPS.neighboursTokens(), "caps.neighbours-tokens", file));

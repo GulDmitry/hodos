@@ -30,6 +30,10 @@ Research checked 2026-12-23. "snippet" = seen only in search excerpts; "unverifi
 ## Protocol surface
 
 - MCP 2026-07-28 (stateless, `server/discover`, list results carry `ttlMs`, deterministic tool order; Roots/Sampling/Logging deprecated). Resources have no search and are application-driven, so tools are primary, resources a mirror.
+- `server/discover` answers versions and capabilities, never the tools: `tools/list` lists them (the spec's Versioning page and
+  the Java SDK 2.2.1 sources, `DiscoverResult` and `DiscoverFeature`, read 2026-12-24). The SDK's modern server answers both, and
+  an unknown tool with invalid-params `Unknown tool: <name>`. Its stdio transport cancels requests still in flight at end of
+  input, so hodos reads lines itself and hands each to the server in order (confirmed in `StdioMcpTransport`, 2026-12-24).
 - Four read-only tools, each under a hard token cap with a continuation id: `route(task)`, `search(query, kind?)` (compatible with the `search`/`fetch` convention), `open(id)` (requirement + scenarios verbatim), `neighbours(id, edge?)`. The CLI mirrors the four verbs.
 - `hodos export llms-txt` (llms.txt v2.1 shape = the flat index).
 - OpenSpec has only positional `show -r` indexes: no stable ID, link check, search or MCP.
@@ -72,7 +76,7 @@ broken link/anchor; orphan (unreachable from the index); depth >1 from the index
 11. Distractor lints (ambiguous link text, duplicate titles, node size).
 12. Code anchors + `governs` — WHEN a symbol or glob matches nothing THEN the lint fails.
 13. Routing table + `route` — WHEN a task names a path under a `governs` glob THEN that capability first.
-14. MCP server — WHEN `server/discover` THEN four tools in fixed order; WHEN a result passes the cap THEN truncated with a continuation id.
+14. MCP server — WHEN `tools/list` THEN four tools in fixed order; WHEN a result passes the cap THEN truncated with a continuation id.
 15. Gold-case extractor from archived changes.
 16. `hodos nav` harness — recall, precision, tokens, hops with clustered SE per arm.
 17. Baseline arms + no-gold controls.

@@ -8,6 +8,7 @@ public record Index(
     List<IndexEdge> edges,
     List<IndexTerm> terms,
     Postings postings,
+    List<Route> routes,
     IndexMeta meta) {
 
   private static final Comparator<IndexEdge> EDGE_ORDER =
@@ -24,6 +25,11 @@ public record Index(
     terms =
         terms.stream()
             .sorted(Comparator.comparing(IndexTerm::name).thenComparing(IndexTerm::node))
+            .toList();
+    routes =
+        routes.stream()
+            .sorted(Comparator.comparing(Route::glob).thenComparing(Route::capability))
+            .distinct()
             .toList();
   }
 }

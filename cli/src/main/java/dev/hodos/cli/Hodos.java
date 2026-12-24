@@ -1,5 +1,7 @@
 package dev.hodos.cli;
 
+import dev.hodos.core.index.Verb;
+import java.util.Arrays;
 import java.util.Objects;
 import picocli.CommandLine;
 
@@ -20,6 +22,12 @@ public final class Hodos {
           gate.getCommandSpec().usageMessage().description(description);
           check.addSubcommand(id, gate);
         });
+    Arrays.stream(Verb.values())
+        .forEach(verb ->
+            Objects.requireNonNull(hodos.getSubcommands().get(verb.label()))
+                .getCommandSpec()
+                .usageMessage()
+                .description(verb.description()));
     return hodos.setCaseInsensitiveEnumValuesAllowed(true);
   }
 }

@@ -11,9 +11,11 @@ import picocli.CommandLine.Command;
       CheckCommand.class,
       ProfileCommand.class,
       IndexCommand.class,
+      RouteCommand.class,
       SearchCommand.class,
       OpenCommand.class,
       NeighboursCommand.class,
-      ExportCommand.class
+      ExportCommand.class,
+      McpCommand.class
     })
 final class HodosCommand {}

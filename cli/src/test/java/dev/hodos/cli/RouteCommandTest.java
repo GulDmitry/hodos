@@ -1,0 +1,120 @@
+package dev.hodos.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class RouteCommandTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void taskNamingPathUnderGovernsGlobPutsThatCapabilityFirst() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.createDirectories(root.resolve("openspec/specs/index"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(
+        root.resolve("openspec/specs/index/spec.md"),
+        """
+        # index Specification
+
+        ## Requirements
+
+        ### Requirement: Links
+        The index SHALL rank links and links.
+        """);
+    Files.writeString(root.resolve("hodos.yml"), "code: {governs: {check: ['check/**']}}\n");
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "route", "fix the links of check/src/LinksGate.java", "--tree", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .isEqualTo("check#capability:check governs check/**\nindex#capability:index search\n");
+  }
+
+  @Test
+  void taskNamingNoPathRanksCapabilitiesBySearchOverItsWords() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.createDirectories(root.resolve("openspec/specs/index"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(
+        root.resolve("openspec/specs/index/spec.md"),
+        """
+        # index Specification
+
+        ## Requirements
+
+        ### Requirement: Ranks
+        Search SHALL rank nodes.
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("route", "rank the nodes", "--tree", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEqualTo("index#capability:index search\n");
+  }
+
+  @Test
+  void taskMatchingNothingGivesEmptyAnswerAndExitZero() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("route", "nav/src/Case.java", "--tree", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEmpty();
+  }
+
+  @Test
+  void capOfZeroExitsTwoNamingTheKey() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("hodos.yml"), "caps: {route-tokens: 0}\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("route", "gates", "--tree", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("`caps.route-tokens` holds no positive number");
+  }
+
+  @Test
+  void helpOfRouteSaysWhatItRanks() {
+    StringWriter out = new StringWriter();
+
+    int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("route", "--help");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).contains("Ranks the capabilities a task touches");
+  }
+}

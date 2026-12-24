@@ -1,11 +1,14 @@
 package dev.hodos.core.index;
 
+import dev.hodos.core.config.Caps;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -15,6 +18,7 @@ final class TestIndexBuilder {
   private final List<Postings.Searched> searched = new ArrayList<>();
   private final List<IndexTerm> terms = new ArrayList<>();
   private final List<IndexEdge> edges = new ArrayList<>();
+  private final List<Route> routes = new ArrayList<>();
 
   TestIndexBuilder requirement(String title, int line, String summary) {
     String slug = title.toLowerCase(Locale.ROOT).replace(' ', '-');
@@ -63,12 +67,34 @@ final class TestIndexBuilder {
     return this;
   }
 
+  TestIndexBuilder capability(String name, String file, String body) {
+    String id = name + "#capability:" + name;
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("title", name);
+    nodes.add(new IndexNode(id, NodeKind.CAPABILITY, new Span(file, 1, 9), "", 1, "", fields));
+    searched.add(new Postings.Searched(id, name, "", "", body));
+    return this;
+  }
+
+  TestIndexBuilder route(String glob, String capability) {
+    routes.add(new Route(glob, capability + "#capability:" + capability));
+    return this;
+  }
+
   Index build() {
     return new Index(
         nodes,
         edges,
         terms,
         Postings.of(searched),
+        routes,
         IndexMeta.of("openspec@1", "", new TreeMap<>()));
+  }
+
+  Verbs verbs(Caps caps) {
+    return new Verbs(
+        build(),
+        new FakeSpecTree(new Graph(List.of(), List.of(), List.of()), Map.of(), Map.of()),
+        caps);
   }
 }

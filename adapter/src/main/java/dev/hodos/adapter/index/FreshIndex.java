@@ -1,10 +1,11 @@
 package dev.hodos.adapter.index;
 
-import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.IndexStore;
+import dev.hodos.core.port.SpecTree;
+import java.util.SortedMap;
 
 public final class FreshIndex {
 
@@ -16,8 +17,13 @@ public final class FreshIndex {
     this.compiler = compiler;
   }
 
-  public Index index(DirectoryTree tree, String profile, String profileText, boolean rebuild) {
-    IndexMeta now = IndexMeta.of(profile, profileText, tree.sources());
+  public Index index(
+      SpecTree tree,
+      SortedMap<String, String> sources,
+      String profile,
+      String profileText,
+      boolean rebuild) {
+    IndexMeta now = IndexMeta.of(profile, profileText, sources);
     return store
         .read()
         .filter(stored -> !rebuild && stored.meta().equals(now))

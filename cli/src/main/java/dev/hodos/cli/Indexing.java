@@ -9,6 +9,8 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.Summary;
+import dev.hodos.core.index.Verbs;
+import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.profile.ProfileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,12 +36,14 @@ final class Indexing {
           new FreshIndex(
               new IndexFile(root),
               new IndexCompiler(new Summary(configuration.caps().summaryChars())));
-      DirectoryTree tree = assembly.tree(root, assembly.reader(root, configuration));
+      DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
+      SpecTree tree = assembly.coded(root, configuration, files);
       return new Indexed(
           configuration,
           tree,
           index.index(
               tree,
+              assembly.sources(root, configuration, files),
               configuration.profile() + "@" + new ManifestVersion().getVersion()[0],
               new Profiles().text(configuration.profile(), root),
               rebuild));
@@ -48,5 +52,10 @@ final class Indexing {
     }
   }
 
-  record Indexed(Configuration configuration, DirectoryTree tree, Index index) {}
+  record Indexed(Configuration configuration, SpecTree tree, Index index) {
+
+    Verbs verbs() {
+      return new Verbs(index, tree, configuration.caps());
+    }
+  }
 }

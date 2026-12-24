@@ -1,5 +1,7 @@
 package dev.hodos.core.index;
 
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
@@ -9,6 +11,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BinaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -17,6 +20,7 @@ import java.util.stream.IntStream;
 public final class IndexCompiler {
 
   private static final String SUMMARY = "summary";
+  private static final String GLOB = "glob:";
   private static final Pattern CODE = Pattern.compile("`([^`\\n]+)`");
 
   private final Summary summary;
@@ -61,7 +65,26 @@ public final class IndexCompiler {
             .map(IndexCompiler::term)
             .toList(),
         Postings.of(nodes.stream().map(node -> searched(tree, node, nodes)).toList()),
+        routes(graph, kept),
         meta);
+  }
+
+  private static List<Route> routes(Graph graph, List<Node> kept) {
+    Set<CanonicalId> capabilities =
+        kept.stream()
+            .filter(node -> node.kind() == NodeKind.CAPABILITY)
+            .map(Node::id)
+            .collect(Collectors.toSet());
+    return graph.edges().stream()
+        .filter(edge -> edge.kind() == EdgeKind.GOVERNS && capabilities.contains(edge.from()))
+        .filter(edge -> edge.to().local().orElse("").startsWith(GLOB))
+        .map(edge -> new Route(edge.reference(), edge.from().value()))
+        .toList();
+  }
+
+  private static String name(Node capability) {
+    String local = capability.id().local().orElse("");
+    return local.substring(local.indexOf(':') + 1);
   }
 
   private IndexNode indexed(
@@ -84,8 +107,7 @@ public final class IndexCompiler {
     String capability =
         inFile.stream()
             .filter(other -> other.kind() == NodeKind.CAPABILITY)
-            .map(other -> other.id().local().orElse(""))
-            .map(local -> local.substring(local.indexOf(':') + 1))
+            .map(IndexCompiler::name)
             .findFirst()
             .orElseGet(() -> node.id().scope());
     String title = node.fields().getOrDefault("title", node.id().value());

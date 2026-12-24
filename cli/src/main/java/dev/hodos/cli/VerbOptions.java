@@ -1,0 +1,33 @@
+package dev.hodos.cli;
+
+import dev.hodos.core.index.Answer;
+import dev.hodos.core.index.Verb;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.Spec;
+
+final class VerbOptions {
+
+  @Option(names = "--tree", paramLabel = "<directory>", description = "The tree; default `.`.")
+  private Path root = Path.of(".");
+
+  @Option(names = "--continue", paramLabel = "<id>", description = "The rest of an answer.")
+  private Optional<String> continued = Optional.empty();
+
+  @Spec(Spec.Target.MIXEE)
+  private CommandSpec spec;
+
+  void answer(Verb verb, List<String> given) {
+    Answer answer = new Indexing(spec).index(root, false).verbs().answer(verb, given, continued);
+    answer
+        .refusal()
+        .ifPresent(refused -> {
+          throw new ParameterException(spec.commandLine(), refused);
+        });
+    spec.commandLine().getOut().printf("%s", answer.text());
+  }
+}

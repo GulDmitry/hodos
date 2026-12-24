@@ -8,19 +8,19 @@ import com.google.re2j.Pattern;
 import dev.hodos.adapter.filesystem.GitIgnore;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
+import dev.hodos.core.tree.Glob;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.PathMatcher;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +28,6 @@ import org.jspecify.annotations.Nullable;
 public final class JavaSymbols implements Symbols {
 
   private static final Pattern SYMBOL = Pattern.compile("[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*");
-  private static final String ANY_FOLDER = "**/";
 
   private final Path root;
   private final List<String> sources;
@@ -59,18 +58,13 @@ public final class JavaSymbols implements Symbols {
 
   @Override
   public boolean matches(String glob) {
-    PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + glob);
-    PathMatcher atRoot =
-        FileSystems.getDefault()
-            .getPathMatcher(
-                "glob:"
-                    + (glob.startsWith(ANY_FOLDER) ? glob.substring(ANY_FOLDER.length()) : glob));
+    Glob matcher = new Glob(glob);
     List<Path> read = files;
     if (read == null) {
       read = files();
       files = read;
     }
-    return read.stream().anyMatch(file -> matcher.matches(file) || atRoot.matches(file));
+    return read.stream().anyMatch(matcher::matches);
   }
 
   private List<Path> files() {
@@ -102,6 +96,25 @@ public final class JavaSymbols implements Symbols {
 
   private boolean kept(Path path, boolean directory) {
     return !path.getFileName().toString().startsWith(".") && !ignore.ignores(path, directory);
+  }
+
+  public SortedMap<String, String> texts() {
+    SortedMap<String, String> texts = new TreeMap<>();
+    sources.stream()
+        .map(root::resolve)
+        .filter(Files::isDirectory)
+        .flatMap(JavaSymbols::javaFiles)
+        .forEach(
+            file -> texts.put(root.relativize(file).toString().replace('\\', '/'), text(file)));
+    return texts;
+  }
+
+  private static String text(Path file) {
+    try {
+      return Files.readString(file);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + file, e);
+    }
   }
 
   private Map<String, Span> types() {

@@ -32,12 +32,13 @@ class FreshIndexTest {
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
     FreshIndex index = new FreshIndex(new IndexFile(root), new IndexCompiler(new Summary(200)));
-    index.index(tree, "openspec@development", "profile: openspec\n", false);
+    index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
     Files.writeString(
         spec,
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL stop.\n");
 
-    Index answered = index.index(tree, "openspec@development", "profile: openspec\n", false);
+    Index answered =
+        index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
 
     assertThat(answered.nodes())
         .extracting(IndexNode::summary)
@@ -66,9 +67,10 @@ class FreshIndexTest {
             List.of(),
             List.of(),
             new Postings(new TreeMap<>(), new TreeMap<>()),
-            index.index(tree, "openspec@1", "files: []", false).meta()));
+            List.of(),
+            index.index(tree, tree.sources(), "openspec@1", "files: []", false).meta()));
 
-    Index answered = index.index(tree, profile, text, rebuild);
+    Index answered = index.index(tree, tree.sources(), profile, text, rebuild);
 
     assertThat(answered.nodes().isEmpty()).isEqualTo(fromStore);
   }

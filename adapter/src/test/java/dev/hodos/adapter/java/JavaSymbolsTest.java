@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -74,5 +75,17 @@ class JavaSymbolsTest {
     assertThat(List.of("check/src/**", "**/notes.md", "gone/**", "nav/**"))
         .map(symbols::matches)
         .containsExactly(true, true, false, false);
+  }
+
+  @Test
+  void textsHoldEachJavaFileOfTheSourceRootsByItsPath() throws IOException {
+    Files.createDirectories(root.resolve("src/main/java/demo"));
+    Files.createDirectories(root.resolve("docs"));
+    Files.writeString(root.resolve("src/main/java/demo/Gate.java"), "interface Gate {}\n");
+    Files.writeString(root.resolve("src/main/java/demo/notes.md"), "notes\n");
+    Files.writeString(root.resolve("docs/Old.java"), "class Old {}\n");
+
+    assertThat(new JavaSymbols(root, List.of("src/main/java", "nav/src")).texts())
+        .containsExactly(Map.entry("src/main/java/demo/Gate.java", "interface Gate {}\n"));
   }
 }

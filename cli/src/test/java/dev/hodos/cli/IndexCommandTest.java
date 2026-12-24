@@ -149,4 +149,19 @@ class IndexCommandTest {
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains("profile.yml: required property 'version' not found");
   }
+
+  @Test
+  void governsKeyNamingNoCapabilityExitsTwoNamingTheKey() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {governs: {nav: ['nav/**']}}\n");
+    StringWriter err = new StringWriter();
+
+    int exit = Hodos.commandLine().setErr(new PrintWriter(err)).execute("index", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("key `code.governs.nav` names no capability");
+  }
 }

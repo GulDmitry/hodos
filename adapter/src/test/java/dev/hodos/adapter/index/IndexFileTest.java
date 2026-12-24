@@ -11,6 +11,7 @@ import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.IndexTerm;
 import dev.hodos.core.index.Postings;
+import dev.hodos.core.index.Route;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,6 +57,7 @@ class IndexFileTest {
             new Postings(
                 new TreeMap<>(Map.of("gates", new TreeMap<>(Map.of("check#requirement:gates", 4)))),
                 new TreeMap<>(Map.of("check#requirement:gates", 7))),
+            List.of(new Route("check/**", "check#capability:check")),
             IndexMeta.of("openspec@1", "profile: openspec\n", sources));
     IndexFile file = new IndexFile(root);
 

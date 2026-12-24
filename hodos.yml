@@ -16,6 +16,15 @@ exempt:
 code:
   sources: [core/src/main/java, check/src/main/java, nav/src/main/java, adapter/src/main/java, cli/src/main/java,
             build-tools/src/main/java, core/src/test/java, check/src/test/java, adapter/src/test/java, cli/src/test/java]
+  governs:
+    check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java']
+    graph: ['core/src/main/java/dev/hodos/core/graph/**']
+    profile: ['core/src/main/java/dev/hodos/core/profile/**', 'adapter/src/main/java/dev/hodos/adapter/profile/**',
+              'adapter/src/main/resources/profiles/**']
+    index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**',
+            'adapter/src/main/java/dev/hodos/adapter/mcp/**']
+    nav: ['nav/**']
+    spec-changes: ['openspec/changes/**', 'build-tools/src/**']
   symbols:
     - { word: Class, reason: a commit trailer named by the spec-changes spec }
     - { word: Uncaught, reason: a commit trailer named by the spec-changes spec }

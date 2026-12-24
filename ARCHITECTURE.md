@@ -20,11 +20,11 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | format | one specification format read into the graph: a profile, data, plus named hooks (`adapter/profile/hook/Hook`) | `core/profile/Profile` | `adapter/markdown/`, `adapter/profile/` (subpackages by stage: `role`, `select`, `node`, `declare`, `mention`, `manifest`, `load`, `lint`, `hook`, `coverage`, `text`), `adapter/src/main/resources/profiles/`, `adapter/openspec/` | built: `MarkdownReader`, `DocumentTreeBuilder`, `Profiles`, `ProfileLoader`, `ProfileReader` (stages `TreeNodes`, `FileNodes`, `Links`), `Fixtures`, `GraphYaml`, `RuleCoverage`, `Unmatched`; the built-in profile `openspec` with its fixtures and its three hooks `CapabilityPurpose`, `ScenarioClauses`, `ChangeDeltas` |
 | configuration | the values a user sets for a tree, read from its `hodos.yml` ([0012](docs/decisions/0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)) | `core/config/Configuration` | `adapter/config/` | built: `ConfigurationReader` |
 | layer adapter | facts from an artefact beyond specs: OpenAPI, SQL, entities, i18n | planned in `core/port/` | planned in `adapter/<layer>/` | planned |
-| index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)), kept by `core/index/IndexStore` | `core/index/Index` | `core/index/`, `adapter/index/` | built: `IndexCompiler`, `Summary`, `FlatIndex`, `LlmsTxt`, `IndexFile`, `FreshIndex`, `Search`, `Synonyms`, `Open`, `Neighbours`, `Capped`, `Continuation`; planned: route |
+| index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)), kept by `core/index/IndexStore` | `core/index/Index` | `core/index/`, `adapter/index/`, `adapter/mcp/` | built: `IndexCompiler`, `Summary`, `FlatIndex`, `LlmsTxt`, `IndexFile`, `FreshIndex`, `Search`, `Synonyms`, `Open`, `Neighbours`, `Capped`, `Continuation`, `Routes`, `Verbs` (the four verbs once), `ToolServer` (the MCP server over them) |
 | advice | one recommendation derived from findings and graph metrics | planned in `core/` | planned | planned |
 | model | one call to a language model | planned in `core/port/` | planned in `adapter/<vendor>/` | planned |
 | scorer | a navigation run scored against its case | planned in `nav/` | planned | planned |
-| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `search`, `open`, `neighbours`, `export llms-txt` |
+| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp` |
 
 ## The rings
 
@@ -47,8 +47,8 @@ cli ──► check ──► core
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
 - `build-tools` sits beside the rings: the build's checks with logic ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)).
-- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser and JGit's ignore rules to
-  `adapter`; picocli and the SLF4J no-op binding, which silences the logging of the last two, to `cli`.
+- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore rules and the MCP
+  Java SDK with its Reactor to `adapter`. Picocli and the SLF4J no-op binding, which silences their logs, belong to `cli`.
 
 ## Where a new thing goes
 

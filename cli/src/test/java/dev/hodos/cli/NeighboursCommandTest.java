@@ -80,4 +80,67 @@ class NeighboursCommandTest {
     assertThat(out.toString())
         .isEqualTo("governs out #requirement:R1\ngoverns out #requirement:R2\n");
   }
+
+  @Test
+  void requirementNamingDeclaredClassListsItsCodeSymbol() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.createDirectories(root.resolve("src/main/java/demo"));
+    Files.writeString(root.resolve("src/main/java/demo/LinksGate.java"), "class LinksGate {}\n");
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL read (`LinksGate`).
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "neighbours",
+                "check#requirement:gates",
+                "--edge",
+                "mentions",
+                "--tree",
+                root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEqualTo("mentions out #code:LinksGate\n");
+  }
+
+  @Test
+  void classAddedAfterTheIndexWasWrittenIsListedByTheNextVerb() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.createDirectories(root.resolve("src/main/java/demo"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL read (`LinksGate`).
+        """);
+    Hodos.commandLine().execute("index", root.toString());
+    Files.writeString(root.resolve("src/main/java/demo/LinksGate.java"), "class LinksGate {}\n");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(out))
+        .execute(
+            "neighbours",
+            "check#requirement:gates",
+            "--edge",
+            "mentions",
+            "--tree",
+            root.toString());
+
+    assertThat(out.toString()).isEqualTo("mentions out #code:LinksGate\n");
+  }
 }

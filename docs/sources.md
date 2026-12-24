@@ -131,6 +131,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | jqwik | <https://github.com/jqwik-team/jqwik> | 1.10.2, `libs.versions.toml` | 2026-12-23 |
 | json-schema-validator | <https://github.com/networknt/json-schema-validator> | 3.0.9, `libs.versions.toml` | 2026-12-23 |
 | jsoup | <https://github.com/jhy/jsoup> | 1.24.1, `libs.versions.toml` | 2026-12-23 |
+| MCP Java SDK | <https://github.com/modelcontextprotocol/java-sdk> | 2.2.1 (`mcp`: `mcp-core`, `mcp-json-jackson3`, Reactor 3.9.0), `libs.versions.toml`; its modern server answers `server/discover` with versions and capabilities, `tools/list` the tools | 2026-12-24 |
 | NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
 | PIT | <https://github.com/hcoles/pitest> | 1.30.2, `libs.versions.toml` | 2026-12-23 |

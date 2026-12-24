@@ -6,7 +6,7 @@ Holds the compiled flat index and the four read-only verbs over it, on the comma
 ## Requirements
 
 ### Requirement: The index is compiled from the graph and is byte-identical on rebuild
-`hodos index` SHALL write `.hodos/index.json`: nodes, edges, terms, postings and meta, sorted (`IndexCompiler`, `IndexFile`)
+`hodos index` SHALL write `.hodos/index.json`: nodes, edges, terms, postings, routes and meta, sorted (`IndexCompiler`, `IndexFile`)
 ([0009](../../../docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)).
 Meta SHALL hold the schema version, the profile and hodos's version and each source's hash, and no time, host or outer path.
 A verb SHALL answer from the stored index while meta matches, else rebuild it; `hodos index` always compiles (`FreshIndex`).
@@ -126,44 +126,66 @@ trailing blank lines dropped, and nothing else (`Open`, `OpenCommand`). An id no
 ### Requirement: Neighbours follow typed edges
 `hodos neighbours <id>` SHALL list the nodes one edge away, sorted by kind then id, a line each of the edge kind, the direction,
 `out` or `in`, and the node's id (`Neighbours`, `NeighboursCommand`). An edge whose other end is no node SHALL be left out. `--edge`
-SHALL limit the list to one edge kind. An id no node carries SHALL exit 2 naming it.
+SHALL limit the list to one edge kind, in both directions. An id no node carries SHALL exit 2 naming it.
 #### Scenario: What a decision governs
 - **WHEN** `neighbours D7 --edge governs` runs and `D7` governs two requirements
 - **THEN** the answer lists those two requirements and nothing else
+#### Scenario: Both directions
+- **WHEN** `neighbours D7 --edge mentions` runs, `D7` mentions `R1` and `R2` mentions `D7`
+- **THEN** the answer is `mentions out R1` and `mentions in R2`
 
 ### Requirement: Route names the capabilities a task touches
-`hodos route <task>` SHALL rank capabilities by the `governs` globs matching a path the task names, then by search over its words.
+`hodos route <task>` SHALL rank capabilities by the `governs` globs matching a path the task names, then by search over its words
+(`Routes`, `RouteCommand`): a capability scores the best BM25 score of a node in its file. A line SHALL hold the id and `governs`
+with the glob, or `search`. A route SHALL be a `governs` edge from a capability to a glob (`IndexCompiler`).
 #### Scenario: A task naming a path
 - **WHEN** the task names `check/src/main/java/dev/hodos/check/LinksGate.java` and `check` governs `check/**`
 - **THEN** `check` is the first capability of the answer
+#### Scenario: A task naming no path
+- **WHEN** the task names no path
+- **THEN** the capabilities are ranked by search over its words
+#### Scenario: Nothing matches
+- **WHEN** no glob matches and no node holds a word of the task
+- **THEN** the answer is empty and the exit code is 0
 
 ### Requirement: Every answer stays under its token cap
 Each verb SHALL cut its answer at its token cap, `caps.<verb>-tokens`, 2000 by default (unmeasured), on a line border, inside a
 line only when that line alone passes the cap (`Capped`). A cut answer SHALL end with a blank line and `continuation: <id>`.
 Asking with `--continue <id>` SHALL return the rest, and the parts together SHALL equal the uncut answer.
+A cap SHALL be a positive integer; zero or less SHALL exit 2 naming its key (`ConfigurationReader`).
 #### Scenario: A long result
 - **WHEN** a search result measures 5200 tokens and the cap is 2000
 - **THEN** the answer holds at most 2000 tokens and one continuation id
 #### Scenario: The rest
 - **WHEN** the continuation id is asked until none is returned
 - **THEN** the parts joined equal the uncut result
+#### Scenario: A cap of zero
+- **WHEN** `caps.route-tokens` is 0
+- **THEN** a verb exits 2 naming `caps.route-tokens`
 
 ### Requirement: A continuation id holds its whole question
 A continuation id SHALL encode the verb, its arguments, the offset and the index's hash, so no state is kept between calls
-(`Continuation`). An id asked after the index changed, or of another verb, SHALL exit 2 saying so and print no part (`Answering`).
+(`Continuation`). An id asked after the index changed, or of another verb, SHALL exit 2 saying so and print no part (`Verbs`).
 #### Scenario: The index changed
 - **WHEN** a continuation id is asked after the index changed
 - **THEN** the answer says the index changed and names no partial result
 
 ### Requirement: The MCP server serves the same four verbs
-`hodos mcp` SHALL serve `route`, `search`, `open` and `neighbours` as read-only tools of the MCP revision 2026-07-28, stateless and
-listed in that fixed order. A tool's result SHALL equal the command's for the same arguments.
+`hodos mcp` SHALL serve `route`, `search`, `open` and `neighbours` as read-only tools of the MCP revision 2026-07-28, stateless,
+one JSON-RPC message per line, listed in that order (`Verb`, `ToolServer`, `Tools`, `McpCommand`). A tool's result SHALL equal the
+command's for the same arguments (`Verbs`); a refusal SHALL be a tool error naming it, an unlisted tool the protocol's error.
 #### Scenario: Discovery
-- **WHEN** a client sends `server/discover`
-- **THEN** the answer lists four tools in the order `route`, `search`, `open`, `neighbours`
+- **WHEN** a client sends `server/discover`, then `tools/list`
+- **THEN** discovery names the tools capability and the list holds four tools in the order `route`, `search`, `open`, `neighbours`
 #### Scenario: A tool and its command
 - **WHEN** the tool `open` and the command `hodos open` get the same id
 - **THEN** both return the same text
+#### Scenario: A result past the cap
+- **WHEN** a tool's result passes its verb's cap
+- **THEN** it is cut and carries a continuation id
+#### Scenario: A tool the server does not list
+- **WHEN** a client calls the tool `export`
+- **THEN** the answer is the protocol's invalid-params error naming `export`
 
 ### Requirement: The flat index is exported as llms.txt
 `hodos export llms-txt` SHALL print the flat index in the llms.txt shape: a title, a summary line and one section holding a
@@ -188,3 +210,17 @@ extracted one SHALL be served.
 #### Scenario: The requirement changed
 - **WHEN** a requirement's text changes after its summary was generated
 - **THEN** the flat index holds its extracted summary
+
+### Requirement: The index reads the code facts hodos check reads
+The index SHALL be compiled from the graph a check run reads, code-symbol nodes and `governs` edges included (`CodeTree`,
+`Indexing`), so a verb reaches the code a requirement names. A `governs` key naming no capability SHALL exit 2, as in `hodos check`.
+Meta SHALL hash each Java file of the source roots too (`ConfigurationAssembly`, `JavaSymbols`).
+#### Scenario: An unknown governs key
+- **WHEN** `code.governs` names `nav` and the specs hold no capability `nav`
+- **THEN** `hodos index` exits 2 naming `code.governs.nav`
+#### Scenario: A named class
+- **WHEN** a requirement names `LinksGate` and a source root declares it
+- **THEN** `neighbours` of the requirement lists `mentions out #code:LinksGate`
+#### Scenario: A class added
+- **WHEN** a class the requirement names is added after the index was written and a verb runs
+- **THEN** the verb answers from a rebuilt index, the class's node included

@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-23T23:33:00Z'
+updated_date: '2026-12-24T00:40:00Z'
 labels:
   - profile
 dependencies:
@@ -277,4 +277,25 @@ Done: Stream 6b (gaps of HODOS-25..29), commit ea68d11 on worktree-agent-a0d5e79
 OPEN QUESTIONS: the index (FreshIndex takes DirectoryTree) does not read CodeTree, so route and neighbours see no code facts and an unknown governs key fails only hodos check; one cli test run hit OutOfMemoryError while adapter tests ran beside it, not reproduced alone or in the gate.
 
 Decided (chosen unasked, orchestrator, Stream 6b questions): the index reads the same code facts as hodos check (FreshIndex takes the tree with CodeTree), so route and neighbours see code nodes and governs edges and an unknown governs key fails hodos index too; built in Stream 9. The one cli:test OutOfMemoryError beside adapter tests is watched in Stream 10's gate runs: a repeat is reproduced within a bound and registered in gradle/flaky-tests.tsv (docs/rules/flaky-tests.md).
+
+Stream 9 (HODOS-37, 40), decisions chosen unasked:
+- Verified 2026-12-24 against the MCP Java SDK 2.2.1 sources (mcp-core: McpServer, DiscoverFeature, DiscoverResult, ToolsFeature, StdioMcpTransport) and the 2026-07-28 Versioning page: the modern server answers `server/discover`, but its result holds versions and capabilities, never tools; `tools/list` lists them. The HODOS-40 AC #1 and the index spec's Discovery scenario were wrong; the scenario now sends discover, then tools/list. An unknown tool is invalid-params (-32602) `Unknown tool: <name>`. The fallback (own JSON-RPC) was not needed.
+- The SDK's StdioMcpTransport cancels requests in flight at end of input; `ToolServer` reads lines itself with the SDK's `McpStdio` framing and hands each request to the SDK's `McpServer.handleBlocking` in order, so a test feeds lines and reads answers deterministically.
+- Plan corrected: the server class is `adapter/mcp/ToolServer` (the SDK's own is `McpServer`), with `Tools` and an `Asking` interface the cli fills; `Verb` (enum, the four verbs in order, their parameters and descriptions) and `Verbs` (answers, cuts and refuses once) in core/index; commands and tools both call `Verbs`, command descriptions come from `Verb` (`Hodos.commandLine`). A refusal is a tool result with isError true and the reason as its text.
+- Routes are compiled from the graph's governs edges (capability to `#glob:<glob>`), not from configuration: the index now reads `ConfigurationAssembly.coded`, the tree `hodos check` reads, so route and neighbours see code-symbol nodes and governs edges and an unknown governs key fails `hodos index` (orchestrator's gap). `FreshIndex.index` takes the tree and the source hashes apart. Index schema 3 (routes).
+- A route line is `<capability id> governs <glob>` or `<capability id> search`; a capability's search score is the best BM25 score of a node in its file (unmeasured); path-matched capabilities first, then by score, then id. A task word is a path when, stripped of quotes, brackets and trailing punctuation and a leading `./`, a governs glob (JDK glob, as `Exemptions`) matches it.
+- `caps.route-tokens`, 2000 by default; `Caps` gained it. Orchestrator lines (Stream 8): `neighbours --edge` already listed both directions; the spec now says so, with a scenario and a test (green at once, the behaviour being built); a cap of zero or less already exited 2 naming the key, now said in the spec and tested for `caps.route-tokens` (reader and `route`). Own change hodos-82-verb-caps.
+- hodos.yml gives hodos's own capabilities their governs globs (check, graph, profile, index, nav, spec-changes), so route is used on hodos's own tree.
+- One glob matcher, `core/tree/Glob` (a leading `**/` also matches at the root), used by `Routes` and `JavaSymbols`; `check/Exemptions` keeps its own copy because `check/` is Stream 6b's path: open.
+- The index meta hashes each Java file of the code source roots (`JavaSymbols.texts`, `ConfigurationAssembly.sources`), so a class added or removed rebuilds the index (review finding, test seen red).
+- The cli test JVM gets 1 GB (`cli/build.gradle`): with the MCP SDK and Reactor on the class path, the rule tests' concurrent ArchUnit imports passed Gradle's default 512 MB (OutOfMemoryError; release alone passed). Turning off ArchUnit's class-path resolution also fixed it but blinds `StaticStateTest` to `List` fields, so rejected.
+- `build-logic/allowed-licences.txt` gains MIT-0: Reactive Streams 1.0.4, which Reactor needs, is licensed so; MIT without its attribution clause.
+Review (fresh agent over the staged diff), fixed: code sources unhashed in meta; three glob matchers; `McpCommand` listed the verbs by hand; Javadoc on `ToolServer` and `Verb`; a static `McpTransportContext` holding a map; a test file write with no effect.
+Review, rejected: the cast to `McpTransportResponse.Error` (only `subscriptions/listen` streams, and no change publisher is registered, so a `Streaming` response cannot occur; a default branch would be an untested line); catching every `RuntimeException` in `McpCommand` (the SDK's `McpServer` answers any exception a handler throws with an internal error, its Javadoc and `handle`'s `onErrorResume`; PMD refuses a generic catch); refusals say `kind`/`edge`/`a continuation id` where the CLI said `--kind`/`--edge`/`--continue` (core names the parameter as both surfaces call it); `McpCommandTest` calls `McpCommand.server()` (picocli gives no standard input to a test; `call()` uses the same method; the protocol cases run in `ToolServerTest`); no open-only cap case in `VerbsTest` (`McpCommandTest` pins `caps.open-tokens`); `TestIndexBuilder.node`'s fixed file (a builder default, named in the builder).
+Review, open: `McpStdio.readLine` drops a line past 16 MB as blank, so such a request gets no answer.
+OPEN QUESTIONS (stream 9): should `check/Exemptions` move onto `core/tree/Glob`; should governs-glob resolution (any file of the tree) also be hashed into meta; route lists every capability any task word scores, a cut-off is unmeasured (HODOS-50).
+Commit f2e639a on worktree-agent-aa5bb87dcc1e43fa3, rebased on release 0c870a1; ./gradlew gate --rerun-tasks exit 0. pitestDiff: two mutants registered in gradle/mutants.tsv (ToolServer.serve flush, McpCommand.call serve), each with its reason.
+Done: Stream 9 (HODOS-37, HODOS-40)
+
+Decided (chosen unasked, orchestrator, Stream 9 questions, built in Stream 10): check/Exemptions matches through core/tree/Glob, one glob matcher; the index meta hashes the file list each governs glob resolves to, so a moved file makes the index stale; route's cut-off is marked unmeasured, defaults to the top 5, and a nav experiment in HODOS-83 settles it.
 <!-- SECTION:NOTES:END -->

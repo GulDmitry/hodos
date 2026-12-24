@@ -94,20 +94,31 @@ check#requirement:a-gate-is-deterministic check: A gate SHALL read only the tree
 Exit 0, or 1 when the flat index passes its token cap. `hodos export llms-txt` prints the same index as llms.txt: a
 title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
 
-### `hodos search`, `hodos open` and `hodos neighbours`
+### `hodos route`, `hodos search`, `hodos open` and `hodos neighbours`
 
 Each reads the index of `--tree <directory>`, the working directory by default, and answers under its token cap.
 
 ```text
+$ hodos route "fix the anchor check in check/src/main/java/dev/hodos/check/LinksGate.java"
 $ hodos search "continuation id" --kind requirement
 $ hodos open 'index#requirement:open-returns-one-node-verbatim'
 $ hodos neighbours 'index#requirement:open-returns-one-node-verbatim' --edge links
 ```
 
-`search` ranks nodes by BM25 and lists one line each: id, kind and summary; a glossary alias is searched as its term.
+`route` lists the capabilities whose `code.governs` glob matches a path the task names, then the rest by search over its
+words. `search` ranks nodes by BM25 and lists one line each: id, kind and summary; a glossary alias is searched as its term.
 `open` prints one node as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
 kind and its direction. An unknown id exits 2. An answer past its cap ends with `continuation: <id>`; `--continue <id>` prints
 the rest, and exits 2 when the index changed since.
+
+### `hodos mcp`
+
+Serves the same four verbs as read-only tools of an MCP server, revision 2026-07-28, stateless, over standard input and output.
+A tool's text is the command's for the same arguments; `continue` takes a continuation id.
+
+```json
+{"mcpServers": {"hodos": {"command": "hodos", "args": ["mcp", "--tree", "."]}}}
+```
 
 ## Configuration
 
@@ -128,6 +139,7 @@ index: openspec/specs/README.md    # the page listing every capability; none by 
 caps:                      # the index's caps; these are the defaults
   summary-chars: 200
   flat-index-tokens: 8000
+  route-tokens: 2000
   search-tokens: 2000
   open-tokens: 2000
   neighbours-tokens: 2000
@@ -139,7 +151,7 @@ code:
 ```
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos
-does not have exits 2 and says what is wrong.
+does not have exits 2 and says what is wrong. So does a cap of zero or less.
 
 ## Read more
 

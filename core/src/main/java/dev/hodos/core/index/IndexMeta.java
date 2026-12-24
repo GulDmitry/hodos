@@ -11,7 +11,7 @@ import java.util.TreeMap;
 public record IndexMeta(
     int schema, String profile, String profileHash, SortedMap<String, String> sources) {
 
-  private static final int SCHEMA = 2;
+  private static final int SCHEMA = 3;
   private static final String DIGEST = "SHA-256";
 
   public IndexMeta {

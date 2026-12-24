@@ -11,6 +11,8 @@ import dev.hodos.core.config.Configuration;
 import dev.hodos.core.port.SpecTree;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 final class ConfigurationAssembly {
 
@@ -33,6 +35,12 @@ final class ConfigurationAssembly {
   SpecTree coded(Path root, Configuration read, DirectoryTree tree) {
     return new CodeTree(
         tree, new CodeFacts(new JavaSymbols(root, read.code().sources()), read.code()));
+  }
+
+  SortedMap<String, String> sources(Path root, Configuration read, DirectoryTree tree) {
+    SortedMap<String, String> sources = new TreeMap<>(tree.sources());
+    sources.putAll(new JavaSymbols(root, read.code().sources()).texts());
+    return sources;
   }
 
   Gates gates(Path root, Configuration read, ProfileReader reader) {

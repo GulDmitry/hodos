@@ -16,7 +16,7 @@ class IndexMetaTest {
 
     IndexMeta meta = IndexMeta.of("openspec@1", "a\n", texts);
 
-    assertThat(meta.schema()).isEqualTo(2);
+    assertThat(meta.schema()).isEqualTo(3);
     assertThat(meta.profile()).isEqualTo("openspec@1");
     assertThat(meta.profileHash())
         .isEqualTo("87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7");

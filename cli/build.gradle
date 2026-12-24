@@ -32,6 +32,10 @@ tasks.withType(JavaCompile).configureEach {
             'picocli.CommandLine.Parameters,picocli.CommandLine.Spec')
 }
 
+// Each rule test imports every module's classes with ArchUnit, resolving what they reference from the class path;
+// with the MCP SDK and Reactor referenced, concurrent imports pass Gradle's default test heap of 512 MB.
+tasks.named('test') { maxHeapSize = '1g' }
+
 // The rule tests read every source set of every module, and which checks the build gave each.
 // The rule tests judge the tree, not a mutant of it.
 pitest {
