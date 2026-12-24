@@ -57,6 +57,13 @@ Cadence: every refresh. Releases: `gh api repos/<repo>/releases/latest --jq .tag
 | SpecGov | an artefact graph over several spec workflows, with code-to-artefact domains | [`paladini/specgov`](https://github.com/paladini/specgov) | chain completeness and staleness policies | v0.1.0, 4 stars | 2026-12-24 |
 | Vale | a prose linter with rules as YAML | [`vale-cli/vale`](https://github.com/vale-cli/vale), <https://docs.vale.sh/> | a check kind a requirement-smell lint could run on; result format | v3.33.1 | 2026-12-24 |
 | lychee | a link checker for remote URLs | [`lycheeverse/lychee`](https://github.com/lycheeverse/lychee) | what it checks that the links gate leaves to it | lychee-v0.24.2 | 2026-12-24 |
+| ESLint | a JavaScript linter with a per-file result cache | [`eslint/eslint`](https://github.com/eslint/eslint), <https://eslint.org/docs/latest/use/command-line-interface> | a cache key that learns a rule's code or another file; issue 21188 and pull request 21234 landing | v10.17.0 | 2026-12-24 |
+| Ruff | a Python linter with a cache per package | [`astral-sh/ruff`](https://github.com/astral-sh/ruff) | its cache key, expiry and write in `crates/ruff/src/cache.rs` | 0.17.8 | 2026-12-24 |
+| Prettier | a formatter with a content-keyed cache | [`prettier/prettier`](https://github.com/prettier/prettier), <https://prettier.io/docs/cli> | plugins entering the cache key | 3.10.3 | 2026-12-24 |
+| markdownlint-cli2 | a Markdown linter, no cache | [`DavidAnson/markdownlint-cli2`](https://github.com/DavidAnson/markdownlint-cli2) | a cache arriving, and its key | v0.25.0 per its README; no GitHub release | 2026-12-24 |
+| Salsa | incremental computation by memoized queries, under rust-analyzer | [`salsa-rs/salsa`](https://github.com/salsa-rs/salsa), <https://salsa-rs.github.io/salsa/> | a memo kept on disk between processes; durability | salsa-v0.29.0 | 2026-12-24 |
+| Bazel | a build tool with an action cache and a content-addressed store | [`bazelbuild/bazel`](https://github.com/bazelbuild/bazel), <https://bazel.build/remote/caching> | what its action key holds; its known stale cases | 9.4.0 | 2026-12-24 |
+| TypeScript | a compiler keeping its project graph between builds | [`microsoft/TypeScript`](https://github.com/microsoft/TypeScript), <https://www.typescriptlang.org/tsconfig/> | what `.tsbuildinfo` holds and when it is refused | v7.1.2 | 2026-12-24 |
 
 ## Research
 

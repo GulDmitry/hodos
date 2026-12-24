@@ -12,3 +12,4 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`reachability.md`](reachability.md) | which documents a reader or an agent finds with no link: entry files by name, site routes, paths in code, files a program opens |
 | [`peer-features.md`](peer-features.md) | which features tools in this space offer that hodos neither has nor plans, each with its fit |
 | [`mcp-surface.md`](mcp-surface.md) | what the MCP server should offer an agent: tools, names, caps, instructions; one spec source for many sessions; a change proposed through the server |
+| [`caching.md`](caching.md) | what hodos may keep between runs: each pure stage and its key, what is never kept, and the proof that a cached run equals an uncached one |
