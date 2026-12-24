@@ -87,6 +87,17 @@ Cadence: once a year, when the proceedings appear. Read the accepted-paper list 
 | ACL, EMNLP | language processing | <https://aclanthology.org/venues/acl/>, <https://aclanthology.org/venues/emnlp/> | 2026-12-23 reachable |
 | NeurIPS, Datasets and Benchmarks track | benchmarks | <https://proceedings.neurips.cc/> | 2026-12-23 reachable |
 
+## Quality standards
+
+Cadence: every refresh, read by refresh gate 0 for what changed since **checked**.
+
+| standard | where | look for | checked |
+|---|---|---|---|
+| ISO/IEC 25010 product quality model | <https://iso25000.com/en/iso-25000-standards/iso-25010> | a characteristic no gate or spec covers | 2026-12-24 |
+| OpenSSF Scorecard checks | <https://github.com/ossf/scorecard/blob/main/docs/checks.md>, <https://scorecard.dev/> | a new check, or one under its maximum | 2026-12-24 |
+| SLSA build track, v1.2 | <https://slsa.dev/spec/v1.2/build-track-basics> | the level the release build meets, and the next one's requirements | 2026-12-24 |
+| Command Line Interface Guidelines | <https://clig.dev/> | a guideline `cli` breaks: help, output, errors, exit codes, flags | 2026-12-24 |
+
 ## Papers the design cites
 
 Cadence: every refresh. A new version, an erratum, a published venue or a follow-up changes the note that cites it.
