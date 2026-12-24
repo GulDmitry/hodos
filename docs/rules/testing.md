@@ -8,6 +8,11 @@
 - A test changes only for a reason its commit names: its scenario changed, or it asserted what nothing promised.
 - Code that only forwards or holds gets no test; the business case through it covers it.
 - A test is a straight line: arrange, act, assert. No branch, loop or computed expectation.
+- A test's data is necessary and sufficient: each item it arranges changes the outcome if removed, and a wrong
+  implementation fails on it; two codes that pin the case, never fifty. The same holds for a fixture tree, a planted
+  defect and a `nav` case.
+- No case is pinned twice: two tests, fixtures or `nav` cases asserting one case are one; a case a lower ring pins is not
+  repeated above it, the one command test through the real rings aside.
 - Three cases differing only in data are one parameterized test.
 - A test's data stays inline in the test.
 - A test asserts: PMD's `UnitTestShouldIncludeAssert`, kept on by `LintersTest`; a jqwik property asserts or returns
