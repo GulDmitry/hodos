@@ -1,0 +1,2 @@
+layers:
+  migrations: [db/*.sql]

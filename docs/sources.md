@@ -194,6 +194,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | OpenAI-compatible chat API | <https://github.com/ollama/ollama/blob/main/docs/openai.md> | `/v1/chat/completions` with `tools`, `ChatJson`; usage on an answer and the wire shape unverified against a live endpoint until the pilot | 2026-12-24 |
 | swagger-parser | <https://github.com/swagger-api/swagger-parser> | 2.1.49 (`swagger-parser-v3`, OpenAPI 3.0 and 3.1, Apache-2.0), `libs.versions.toml`; brings Jackson 2 and swagger-core 2.2.55; source locations of its model unverified | 2026-12-24 |
 | Jena SHACL | <https://jena.apache.org/documentation/shacl/> | 6.4.0 (`jena-shacl`, Apache-2.0, Java 21 floor), `libs.versions.toml`; brings jena-arq with Thrift, protobuf and Titanium JSON-LD | 2026-12-24 |
+| JSqlParser | <https://github.com/JSQLParser/JSqlParser> | 5.4 (dual LGPL-2.1 or Apache-2.0, taken under Apache-2.0), `libs.versions.toml`; no dependency of its own; a statement it reads as unsupported is skipped | 2026-12-24 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
 | PIT | <https://github.com/hcoles/pitest> | 1.30.2, `libs.versions.toml` | 2026-12-23 |
 | PIT Gradle plugin | <https://github.com/szpak/gradle-pitest-plugin> | 1.19.0, `libs.versions.toml` | 2026-12-23 |

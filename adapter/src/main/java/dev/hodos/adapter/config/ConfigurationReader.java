@@ -10,7 +10,6 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
-import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.profile.ProfileDefaults;
@@ -91,16 +90,7 @@ public final class ConfigurationReader {
         Optional.ofNullable(keys.caps())
             .orElse(new CapsKey(null, null, null, null, null, null, null, null))
             .read(file),
-        new Layers(
-            Optional.ofNullable(keys.layers().code())
-                .orElseGet(() -> new CodeKey(null, null, null))
-                .read(file),
-            Optional.ofNullable(keys.layers().layers())
-                .orElseGet(() -> new LayersKey(null))
-                .openapi(file),
-            Optional.ofNullable(keys.layers().rules())
-                .map(rules -> CodeKey.globs("rules", rules, file))
-                .orElse(List.of())),
+        LayersKey.read(keys.layers().code(), keys.layers().layers(), keys.layers().rules(), file),
         navigation(keys.navigation(), file));
   }
 

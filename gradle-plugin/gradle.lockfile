@@ -17,6 +17,7 @@ com.fasterxml.jackson:jackson-bom:2.23.0=hodosUnderTest
 com.github.andrewoma.dexx:collection:0.7=hodosUnderTest
 com.github.ben-manes.caffeine:caffeine:3.3.1=annotationProcessor,hodosUnderTest,testAnnotationProcessor
 com.github.javaparser:javaparser-core:3.29.0=hodosUnderTest
+com.github.jsqlparser:jsqlparser:5.4=hodosUnderTest
 com.github.kevinstern:software-and-algorithms:1.0=annotationProcessor,testAnnotationProcessor
 com.github.oowekyala.ooxml:nice-xml-messages:3.1=pmd
 com.google.auto.service:auto-service-annotations:1.1.1=annotationProcessor,testAnnotationProcessor

@@ -9,6 +9,7 @@ dependencies {
     implementation libs.commonmark.ext.gfm.tables
     implementation libs.commonmark.ext.yaml.front.matter
     implementation libs.jsoup
+    implementation libs.jsqlparser
     implementation libs.jackson.dataformat.yaml
     implementation libs.json.schema.validator
     implementation libs.re2j

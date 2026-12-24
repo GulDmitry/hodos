@@ -83,6 +83,8 @@ class ConfigurationReaderTest {
                 new Layers(
                     new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
                     List.of(),
+                    List.of(),
+                    List.of(),
                     List.of()),
                 read.nav()));
   }
@@ -113,7 +115,7 @@ class ConfigurationReaderTest {
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
-        layers: {openapi: ['api/*.yaml']}
+        layers: {openapi: ['api/*.yaml'], migrations: ['db/*.sql'], entities: ['src/**/*.java']}
         rules: ['rules/*.ttl']
         navigability: {gating: true, fan-out: 12}
         """);
@@ -143,6 +145,8 @@ class ConfigurationReaderTest {
                         new TreeMap<>(Map.of("check", List.of("check/src/**"))),
                         new TreeMap<>(Map.of("Class", "a commit trailer"))),
                     List.of("api/*.yaml"),
+                    List.of("db/*.sql"),
+                    List.of("src/**/*.java"),
                     List.of("rules/*.ttl")),
                 read.nav()));
   }

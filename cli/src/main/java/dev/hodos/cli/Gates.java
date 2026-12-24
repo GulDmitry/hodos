@@ -3,6 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.DuplicatesGate;
+import dev.hodos.check.FieldsGate;
 import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
@@ -63,6 +64,7 @@ final class Gates {
         "operations",
         "Every operation of an API description is specified, and every named one exists.");
     gates.put("rules", "Every node holds to the SHACL shapes the configuration names.");
+    gates.put("fields", "Every field a requirement names agrees with the schema and the entity.");
     gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
@@ -95,6 +97,7 @@ final class Gates {
     all.put("outcomes", OutcomesGate::new);
     all.put("operations", OperationsGate::new);
     all.put("rules", () -> RulesAssembly.gate(root, configuration.layers().rules()));
+    all.put("fields", FieldsGate::new);
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))

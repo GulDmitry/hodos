@@ -18,6 +18,7 @@ junit = "6.1.3"
 jqwik = "1.10.2"
 json-schema-validator = "3.0.9"
 jsoup = "1.24.1"
+jsqlparser = "5.4"
 mcp = "2.2.1"
 nullaway = "0.14.3"
 picocli = "4.7.7"
@@ -48,6 +49,7 @@ jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "json-schema-validator" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+jsqlparser = { module = "com.github.jsqlparser:jsqlparser", version.ref = "jsqlparser" }
 mcp = { module = "io.modelcontextprotocol.sdk:mcp", version.ref = "mcp" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }

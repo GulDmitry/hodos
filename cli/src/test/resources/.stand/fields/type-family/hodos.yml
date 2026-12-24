@@ -1,0 +1,3 @@
+layers:
+  migrations: [db/*.sql]
+  entities: [src/*.java]

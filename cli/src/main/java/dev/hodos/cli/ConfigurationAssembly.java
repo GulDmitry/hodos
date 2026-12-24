@@ -4,11 +4,13 @@ import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.KeptTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.adapter.java.EntityLayer;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.markdown.MarkdownMutator;
 import dev.hodos.adapter.openapi.OpenApiLayer;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.adapter.sql.SqlLayer;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
@@ -51,8 +53,13 @@ final class ConfigurationAssembly {
     SpecTree code =
         new KeptTree(
             new CodeTree(new KeptTree(tree), new CodeFacts(symbols, read.layers().code())));
+    TreeFiles files = new TreeFiles(root);
     return new LayerTree(
-        code, List.of(new OpenApiLayer(new TreeFiles(root).texts(read.layers().openapi()))));
+        code,
+        List.of(
+            new OpenApiLayer(files.texts(read.layers().openapi())),
+            new SqlLayer(files.texts(read.layers().migrations())),
+            new EntityLayer(files.texts(read.layers().entities()))));
   }
 
   SortedMap<String, String> sources(
@@ -63,6 +70,8 @@ final class ConfigurationAssembly {
     sources.putAll(symbols.texts());
     sources.putAll(files.governed(code.governs().values().stream().flatMap(List::stream).toList()));
     sources.putAll(files.texts(read.layers().openapi()));
+    sources.putAll(files.texts(read.layers().migrations()));
+    sources.putAll(files.texts(read.layers().entities()));
     return sources;
   }
 

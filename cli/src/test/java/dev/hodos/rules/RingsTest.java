@@ -59,6 +59,7 @@ class RingsTest {
             "reactor.core..",
             "io.swagger.v3..",
             "org.apache.jena..",
+            "net.sf.jsqlparser..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",

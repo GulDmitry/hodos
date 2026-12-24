@@ -1,0 +1,1 @@
+openspec/specs/orders/spec.md:9: field `orders.note` may be empty in `orders#requirement:orders-keep-a-note` and is NOT NULL in `db/V1__orders.sql` [fields]

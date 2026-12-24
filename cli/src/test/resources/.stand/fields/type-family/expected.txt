@@ -1,0 +1,1 @@
+openspec/specs/orders/spec.md:9: field `orders.total` is decimal in `db/V1__orders.sql` and text in `src/Order.java` [fields]

@@ -78,9 +78,9 @@ its capability (`IndexCompiler`).
 - **THEN** its summary is `check: Gates read one tree.`
 
 ### Requirement: Search ranks by BM25 over the node's fields
-`hodos search <query>` SHALL rank nodes by BM25 over title, summary, own text and code anchors, the postings of the compiled index
-(`Postings`, `Bm25`, `Search`, `SearchCommand`). It SHALL use Lucene's defaults k1 1.2 and b 0.75 and the field weights title 3,
-summary 2, code anchors 2, own text 1 (unmeasured). A tie SHALL break by canonical id. `--kind` SHALL limit the result to one node kind.
+`hodos search <query>` SHALL rank nodes by BM25 over title, summary, own text and code anchors
+(`Postings`, `Bm25`, `Search`, `SearchCommand`). It SHALL read the postings of the compiled index and use Lucene's
+defaults k1 1.2 and b 0.75 and the field weights title 3, summary 2, code anchors 2, own text 1 (unmeasured). A tie SHALL break by canonical id. `--kind` SHALL limit the result to one node kind.
 #### Scenario: A word of one title
 - **WHEN** the query is `anchor` and one requirement's title holds it while others hold it only in their body
 - **THEN** that requirement ranks first
