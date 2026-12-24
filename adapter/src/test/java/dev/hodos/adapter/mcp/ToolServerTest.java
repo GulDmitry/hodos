@@ -36,7 +36,7 @@ class ToolServerTest {
   }
 
   @Test
-  void theToolListHoldsTheFiveReadToolsInFixedOrderEachDescribed() {
+  void toolListHoldsFiveReadToolsInOrderWithEveryParameterDescribed() {
     StringWriter out = new StringWriter();
 
     new ToolServer(
@@ -65,27 +65,7 @@ class ToolServerTest {
             "\"name\":\"neighbours\"",
             "\"description\":\"Lists the nodes one edge away")
         .contains("\"readOnlyHint\":true")
-        .doesNotContain("\"name\":\"check\"");
-  }
-
-  @Test
-  void everyParameterIsDescribedAndTheRequiredOnesAreMarked() {
-    StringWriter out = new StringWriter();
-
-    new ToolServer(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            Optional.empty())
-        .serve(
-            new StringReader(
-                """
-                {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{\
-                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
-                "io.modelcontextprotocol/clientCapabilities":{}}}}
-                """),
-            out);
-
-    assertThat(out.toString())
+        .doesNotContain("\"name\":\"check\"")
         .contains(
             "\"query\":{\"type\":\"string\",\"description\":\"Words of what you look for.\"}",
             "\"id\":{\"type\":\"array\",\"description\":\"One to five node ids, as index,"
