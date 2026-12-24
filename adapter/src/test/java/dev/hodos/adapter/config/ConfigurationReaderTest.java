@@ -82,9 +82,10 @@ class ConfigurationReaderTest {
                         "a template is copied into a change, not read in place")),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
-                new Caps(200, 8000, 2000, 2000, 2000, 2000, 5),
+                new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10),
                 new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
-                new Navigation(new NavLimits(12, 40_000, 600), Optional.empty(), false)));
+                new Navigation(
+                    new NavLimits(12, 40_000, 600), Optional.empty(), Optional.empty(), false)));
   }
 
   @Test
@@ -107,7 +108,8 @@ class ConfigurationReaderTest {
         site-urls: ['https://example.com/acme/blob/main/']
         caps:
           {summary-chars: 120, flat-index-tokens: 4000, route-tokens: 1000, search-tokens: 900,
-           open-tokens: 800, neighbours-tokens: 700, route-capabilities: 3}
+           open-tokens: 800, neighbours-tokens: 700, route-capabilities: 3,
+           dense-nodes: 4}
         code:
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
@@ -117,6 +119,9 @@ class ConfigurationReaderTest {
         model:
           {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: qwen3:8b,
            local: true, key-variable: ABC_KEY}
+        embedding:
+          {driver: openai-compatible, endpoint: 'http://localhost:11434/v1',
+           name: nomic-embed-text, local: true}
         corpus: {private: true}
         """);
 
@@ -137,7 +142,7 @@ class ConfigurationReaderTest {
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
-                new Caps(120, 4000, 1000, 900, 800, 700, 3),
+                new Caps(120, 4000, 1000, 900, 800, 700, 3, 4),
                 new SourceCode(
                     List.of("core/src/main/java"),
                     new TreeMap<>(Map.of("check", List.of("check/src/**"))),
@@ -151,6 +156,13 @@ class ConfigurationReaderTest {
                             "qwen3:8b",
                             true,
                             Optional.of("ABC_KEY"))),
+                    Optional.of(
+                        new ModelSettings(
+                            "openai-compatible",
+                            URI.create("http://localhost:11434/v1"),
+                            "nomic-embed-text",
+                            true,
+                            Optional.empty())),
                     true)));
   }
 
@@ -224,10 +236,9 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, exempt,"
-                + " index, leak-terms, model, nav, navigability, node-chars, page-lines, profile,"
-                + " roots,"
-                + " sentence-words, site-root, site-urls");
+                + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
+                + " exempt, index, leak-terms, model, nav, navigability, node-chars, page-lines,"
+                + " profile, roots, sentence-words, site-root, site-urls");
   }
 
   @ParameterizedTest

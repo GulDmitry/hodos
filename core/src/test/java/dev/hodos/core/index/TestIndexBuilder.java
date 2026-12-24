@@ -94,7 +94,9 @@ final class TestIndexBuilder {
   Verbs verbs(Caps caps) {
     return new Verbs(
         build(),
-        new FakeSpecTree(new Graph(List.of(), List.of(), List.of()), Map.of(), Map.of()),
+        new Reading(
+            new FakeSpecTree(new Graph(List.of(), List.of(), List.of()), Map.of(), Map.of()),
+            Dense::off),
         caps);
   }
 }

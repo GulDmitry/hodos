@@ -3,6 +3,7 @@ package dev.hodos.adapter.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.adapter.http.FakeHttp;
 import dev.hodos.adapter.http.Http;
 import dev.hodos.adapter.http.HttpAnswer;
 import dev.hodos.core.config.ConfigurationException;
@@ -53,6 +54,7 @@ class ModelDriversTest {
                         "abc-small",
                         false,
                         Optional.of("ABC_KEY"))),
+                Optional.empty(),
                 false))
         .orElseThrow()
         .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(500));
@@ -104,6 +106,7 @@ class ModelDriversTest {
                     "abc-small",
                     local,
                     Optional.of(variable).filter(name -> !name.isEmpty()))),
+            Optional.empty(),
             privateCorpus);
 
     assertThatThrownBy(() -> drivers.model(navigation))
@@ -132,10 +135,59 @@ class ModelDriversTest {
                         "qwen3:8b",
                         true,
                         Optional.empty())),
+                Optional.empty(),
                 true))
         .orElseThrow()
         .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(500));
 
     assertThat(sent).containsExactly(Map.of("Content-Type", "application/json"));
+  }
+
+  @Test
+  void embeddingNamingDriverWithNoEmbeddingsIsRefusedNamingItsKey() {
+    ModelDrivers drivers =
+        new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
+    Navigation navigation =
+        new Navigation(
+            new NavLimits(12, 40_000, 600),
+            Optional.empty(),
+            Optional.of(
+                new ModelSettings(
+                    "anthropic-messages",
+                    URI.create("https://abc.invalid/v1"),
+                    "abc-embed",
+                    false,
+                    Optional.of("ABC_KEY"))),
+            false);
+
+    assertThatThrownBy(() -> drivers.embedder(navigation))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(
+            "key `embedding.driver` names `anthropic-messages`, not one hodos has; it has:"
+                + " openai-compatible");
+  }
+
+  @Test
+  void embeddingOfPrivateCorpusOnHostedModelIsRefusedNamingItsKey() {
+    ModelDrivers drivers =
+        new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
+    Navigation navigation =
+        new Navigation(
+            new NavLimits(12, 40_000, 600),
+            Optional.empty(),
+            Optional.of(
+                new ModelSettings(
+                    "openai-compatible",
+                    URI.create("https://abc.invalid/v1"),
+                    "abc-embed",
+                    false,
+                    Optional.of("ABC_KEY"))),
+            true);
+
+    assertThatThrownBy(() -> drivers.embedder(navigation))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(
+            "the key `corpus.private` marks the corpus private, and the key `embedding.local` does"
+                + " not mark the model local");
   }
 }

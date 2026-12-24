@@ -18,7 +18,7 @@ class SynonymsTest {
             .node("shop#requirement:pay", NodeKind.REQUIREMENT, "Pay", "The cart is paid.")
             .node("shop#requirement:fill", NodeKind.REQUIREMENT, "Fill", "A basket fills.")
             .build();
-    Search search = new Search(index);
+    Search search = new Search(index, Dense.off());
 
     String byAlias = search.answer("basket", Optional.empty());
 

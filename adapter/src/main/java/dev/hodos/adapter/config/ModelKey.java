@@ -16,19 +16,19 @@ record ModelKey(
     @Nullable Boolean local,
     @Nullable String keyVariable) {
 
-  ModelSettings read(Path file) {
-    String address = value(endpoint, "endpoint", file);
+  ModelSettings read(Path file, String under) {
+    String address = value(endpoint, under + ".endpoint", file);
     return new ModelSettings(
-        value(driver, "driver", file),
-        address(address, file),
-        value(name, "name", file),
+        value(driver, under + ".driver", file),
+        address(address, under, file),
+        value(name, under + ".name", file),
         Boolean.TRUE.equals(local),
         Optional.ofNullable(keyVariable));
   }
 
-  private static URI address(String address, Path file) {
+  private static URI address(String address, String under, Path file) {
     String refusal =
-        file + ": key `model.endpoint` holds `" + address + "`, no http or https address";
+        file + ": key `" + under + ".endpoint` holds `" + address + "`, no http or https address";
     URI uri;
     try {
       uri = new URI(address);
@@ -44,7 +44,7 @@ record ModelKey(
 
   private static String value(@Nullable String value, String key, Path file) {
     if (value == null || value.isBlank()) {
-      throw new ConfigurationException(file + ": key `model." + key + "` holds no value");
+      throw new ConfigurationException(file + ": key `" + key + "` holds no value");
     }
     return value;
   }

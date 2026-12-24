@@ -47,6 +47,20 @@ class IndexCommandTest {
   }
 
   @Test
+  void noEmbeddingModelConfiguredWritesNoVectors() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("search", "gate", "--tree", root.toString());
+
+    assertThat(root.resolve(".hodos/vectors.json")).doesNotExist();
+  }
+
+  @Test
   void sameTreeUnderAnotherWorkingDirectoryGivesTheSameFile() throws IOException {
     String spec =
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n";

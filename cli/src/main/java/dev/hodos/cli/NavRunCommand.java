@@ -80,7 +80,8 @@ final class NavRunCommand implements Callable<Integer> {
                   indexed.index(),
                   indexed.tree(),
                   configuration.caps(),
-                  configuration.reach().index()));
+                  configuration.reach().index(),
+                  indexed.reading()::dense));
       List<Transcript> runs =
           new NavRun(
                   new NavModels(spec).model(arm, configuration, cases),

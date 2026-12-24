@@ -4,7 +4,7 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.UnknownKindException;
-import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.nav.ModelException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -13,12 +13,12 @@ import java.util.function.Function;
 public final class Verbs {
 
   private final Index index;
-  private final SpecTree tree;
+  private final Reading reading;
   private final Caps caps;
 
-  public Verbs(Index index, SpecTree tree, Caps caps) {
+  public Verbs(Index index, Reading reading, Caps caps) {
     this.index = index;
-    this.tree = tree;
+    this.reading = reading;
     this.caps = caps;
   }
 
@@ -44,21 +44,25 @@ public final class Verbs {
         : Answer.of(new Capped(cap(verb)).part(whole.text(), asked));
   }
 
+  private Answer searched(String query, Optional<NodeKind> kind) {
+    try {
+      return Answer.of(new Search(index, reading.dense()).answer(query, kind));
+    } catch (ModelException e) {
+      return Answer.refused(
+          Objects.requireNonNullElse(e.getMessage(), "the embedding model failed"));
+    }
+  }
+
   private Answer whole(Verb verb, List<String> arguments) {
     String first = arguments.getFirst();
     Lookup lookup = new Lookup(index);
     return switch (verb) {
       case ROUTE -> Answer.of(new Routes(index, caps.routeCapabilities()).answer(first));
-      case SEARCH ->
-          kind(
-              arguments.get(1),
-              "kind",
-              NodeKind::named,
-              kind -> Answer.of(new Search(index).answer(first, kind)));
+      case SEARCH -> kind(arguments.get(1), "kind", NodeKind::named, kind -> searched(first, kind));
       case OPEN ->
           lookup
               .node(first)
-              .map(node -> Answer.of(new Open(tree).answer(node)))
+              .map(node -> Answer.of(new Open(reading.tree()).answer(node)))
               .orElseGet(() -> Answer.refused(lookup.unknown(first)));
       case NEIGHBOURS ->
           lookup.node(first).isEmpty()

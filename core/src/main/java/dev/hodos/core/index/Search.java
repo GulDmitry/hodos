@@ -2,6 +2,7 @@ package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SortedMap;
@@ -12,10 +13,12 @@ public final class Search {
 
   private final Index index;
   private final Synonyms synonyms;
+  private final Dense dense;
 
-  public Search(Index index) {
+  public Search(Index index, Dense dense) {
     this.index = index;
     synonyms = new Synonyms(index.terms());
+    this.dense = dense;
   }
 
   public String answer(String query, Optional<NodeKind> kind) {
@@ -23,11 +26,15 @@ public final class Search {
         index.nodes().stream().collect(Collectors.toMap(IndexNode::id, Function.identity()));
     SortedMap<String, Double> scores =
         Bm25.scores(index.postings(), synonyms.expanded(Words.of(query)));
-    return scores.entrySet().stream()
-        .sorted(
-            Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
-                .thenComparing(Map.Entry.comparingByKey()))
-        .map(scored -> nodes.get(scored.getKey()))
+    List<String> lexical =
+        scores.entrySet().stream()
+            .sorted(
+                Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
+                    .thenComparing(Map.Entry.comparingByKey()))
+            .map(Map.Entry::getKey)
+            .toList();
+    return Hybrid.fused(lexical, dense.ranked(query)).stream()
+        .map(nodes::get)
         .filter(node -> node != null && kind.map(node.kind()::equals).orElse(true))
         .map(Search::line)
         .collect(Collectors.joining());

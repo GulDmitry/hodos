@@ -1,8 +1,10 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.index.Answer;
+import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexNode;
+import dev.hodos.core.index.Reading;
 import dev.hodos.core.index.Verb;
 import dev.hodos.core.index.Verbs;
 import dev.hodos.core.nav.CaseException;
@@ -34,6 +36,10 @@ public final class ArmTools {
           throw new CaseException(
               "the arm `own` reads the index page `" + page + "`, which the tree does not hold");
         });
+    if (arm == Arm.HYBRID && !corpus.dense().get().on()) {
+      throw new CaseException(
+          "the arm `hybrid` ranks by an embedding model too, and the configuration names none");
+    }
     this.arm = arm;
     this.corpus = corpus;
     this.pages = new Pages(corpus);
@@ -92,7 +98,7 @@ public final class ArmTools {
 
   private List<Verb> verbs() {
     return switch (arm) {
-      case SEARCH -> List.of(Verb.OPEN, Verb.SEARCH);
+      case SEARCH, HYBRID -> List.of(Verb.OPEN, Verb.SEARCH);
       case NEIGHBOURS -> List.of(Verb.OPEN, Verb.SEARCH, Verb.NEIGHBOURS);
       default -> List.of(Verb.OPEN);
     };
@@ -105,9 +111,13 @@ public final class ArmTools {
         .map(verb -> asked(verb, call));
   }
 
+  private Dense dense() {
+    return arm == Arm.HYBRID ? corpus.dense().get() : Dense.off();
+  }
+
   private ToolAnswer asked(Verb verb, ToolCall call) {
     Answer answer =
-        new Verbs(corpus.index(), corpus.tree(), corpus.caps())
+        new Verbs(corpus.index(), new Reading(corpus.tree(), this::dense), corpus.caps())
             .answer(
                 verb,
                 verb.parameters().stream().map(name -> Pages.argument(call, name)).toList(),

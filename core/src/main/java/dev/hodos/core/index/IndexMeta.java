@@ -28,7 +28,7 @@ public record IndexMeta(
     return sha256(schema + "\n" + profile + "\n" + profileHash + "\n" + sources);
   }
 
-  private static String sha256(String text) {
+  static String sha256(String text) {
     try {
       return HexFormat.of()
           .formatHex(

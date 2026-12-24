@@ -5,6 +5,7 @@ public enum Arm {
   OWN,
   FLAT,
   SEARCH,
+  HYBRID,
   NEIGHBOURS,
   ORACLE
 }

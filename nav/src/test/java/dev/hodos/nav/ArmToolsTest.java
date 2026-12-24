@@ -3,6 +3,9 @@ package dev.hodos.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.core.index.Dense;
+import dev.hodos.core.index.Vector;
+import dev.hodos.core.index.Vectors;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
@@ -10,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -135,22 +140,52 @@ class ArmToolsTest {
         .containsExactly(Set.of("specs/check/spec.md"), Set.of());
   }
 
-  @Test
-  void ownArmOverTreeWhoseIndexKeyNamesNoPageFailsNamingTheKey() {
-    Corpus corpus = new TestCorpusBuilder().corpus(Optional.empty(), 8000);
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "OWN | | the arm `own` reads the tree's own index, and the key `index` names none",
+        "OWN | specs/README.md | the arm `own` reads the index page `specs/README.md`, which the"
+            + " tree does not hold",
+        "HYBRID | | the arm `hybrid` ranks by an embedding model too, and the configuration names"
+            + " none"
+      })
+  void armWhoseTreeOrConfigurationLacksWhatItReadsFailsNamingIt(
+      Arm arm, @Nullable String indexPage, String message) {
+    Corpus corpus = new TestCorpusBuilder().corpus(Optional.ofNullable(indexPage), 8000);
 
-    assertThatThrownBy(() -> new ArmTools(Arm.OWN, corpus))
+    assertThatThrownBy(() -> new ArmTools(arm, corpus))
         .isInstanceOf(CaseException.class)
-        .hasMessage("the arm `own` reads the tree's own index, and the key `index` names none");
+        .hasMessage(message);
   }
 
-  @Test
-  void ownArmWhoseIndexPageTheTreeLacksFailsNamingThePage() {
-    Corpus corpus = new TestCorpusBuilder().corpus(Optional.of("specs/README.md"), 8000);
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "HYBRID | 'check#requirement:anchors-resolve requirement check:"
+            + " check#requirement:anchors-resolve\n'",
+        "SEARCH | ''"
+      })
+  void onlyTheHybridArmSearchListsNodeMatchedOnlyByItsVector(Arm arm, String listed) {
+    Corpus corpus =
+        new TestCorpusBuilder()
+            .dense(
+                new Dense(
+                    new Vectors(
+                        "m1",
+                        new TreeMap<>(
+                            Map.of(
+                                "check#requirement:anchors-resolve",
+                                new Vector("h", List.of(1.0))))),
+                    _ -> List.of(1.0),
+                    10))
+            .corpus(Optional.empty(), 8000);
 
-    assertThatThrownBy(() -> new ArmTools(Arm.OWN, corpus))
-        .isInstanceOf(CaseException.class)
-        .hasMessage(
-            "the arm `own` reads the index page `specs/README.md`, which the tree does not hold");
+    ToolAnswer answer =
+        new ArmTools(arm, corpus)
+            .answer(new ToolCall("c1", "search", Map.of("query", "quasar")), Set.of());
+
+    assertThat(answer.text()).isEqualTo(listed);
   }
 }

@@ -33,7 +33,7 @@ public final class ConfigurationReader {
 
   private static final String FILE = "hodos.yml";
   private static final Budgets BUDGETS = new Budgets(500, 1200, 40);
-  private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000, 2000, 5);
+  private static final Caps CAPS = new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10);
   private static final NavLimits NAV = new NavLimits(12, 40_000, 600);
   private static final Keys NONE =
       new Keys(
@@ -44,7 +44,7 @@ public final class ConfigurationReader {
           null,
           null,
           null,
-          new NavigationKeys(null, null, null));
+          new NavigationKeys(null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -90,14 +90,16 @@ public final class ConfigurationReader {
                 keys.budgets().sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
         Optional.ofNullable(keys.leakTerms()).orElse("leak-terms.local.txt"),
         Optional.ofNullable(keys.caps())
-            .orElse(new CapsKey(null, null, null, null, null, null, null))
+            .orElse(new CapsKey(null, null, null, null, null, null, null, null))
             .read(file),
         Optional.ofNullable(keys.code()).orElseGet(() -> new CodeKey(null, null, null)).read(file),
         new Navigation(
             Optional.ofNullable(keys.navigation().nav())
                 .orElseGet(() -> new NavKey(null, null, null))
                 .read(file),
-            Optional.ofNullable(keys.navigation().model()).map(model -> model.read(file)),
+            Optional.ofNullable(keys.navigation().model()).map(model -> model.read(file, "model")),
+            Optional.ofNullable(keys.navigation().embedding())
+                .map(embedding -> embedding.read(file, "embedding")),
             Optional.ofNullable(keys.navigation().corpus())
                 .map(CorpusKey::privateCorpus)
                 .orElse(false)));
@@ -186,7 +188,10 @@ public final class ConfigurationReader {
       @JsonUnwrapped NavigationKeys navigation) {}
 
   private record NavigationKeys(
-      @Nullable NavKey nav, @Nullable ModelKey model, @Nullable CorpusKey corpus) {}
+      @Nullable NavKey nav,
+      @Nullable ModelKey model,
+      @Nullable ModelKey embedding,
+      @Nullable CorpusKey corpus) {}
 
   private record CorpusKey(@JsonProperty("private") boolean privateCorpus) {}
 
@@ -218,7 +223,8 @@ public final class ConfigurationReader {
       @Nullable Integer searchTokens,
       @Nullable Integer openTokens,
       @Nullable Integer neighboursTokens,
-      @Nullable Integer routeCapabilities) {
+      @Nullable Integer routeCapabilities,
+      @Nullable Integer denseNodes) {
 
     Caps read(Path file) {
       return new Caps(
@@ -228,7 +234,8 @@ public final class ConfigurationReader {
           budget(searchTokens, CAPS.searchTokens(), "caps.search-tokens", file),
           budget(openTokens, CAPS.openTokens(), "caps.open-tokens", file),
           budget(neighboursTokens, CAPS.neighboursTokens(), "caps.neighbours-tokens", file),
-          budget(routeCapabilities, CAPS.routeCapabilities(), "caps.route-capabilities", file));
+          budget(routeCapabilities, CAPS.routeCapabilities(), "caps.route-capabilities", file),
+          budget(denseNodes, CAPS.denseNodes(), "caps.dense-nodes", file));
     }
   }
 

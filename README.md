@@ -178,6 +178,7 @@ caps:                      # the index's caps; these are the defaults
   open-tokens: 2000
   neighbours-tokens: 2000
   route-capabilities: 5     # the most capabilities route lists; unmeasured
+  dense-nodes: 10           # the nearest nodes an embedding ranks into search; unmeasured
 navigability:              # the navigability lint; these are the defaults
   gating: false            # true: its findings fail the run
   fan-out: 50              # the most files and folders an index page links; unmeasured
@@ -196,6 +197,11 @@ model:                     # the model every arm but the oracle calls; none by d
   name: qwen3:8b
   local: true                      # default false
   key-variable: ABC_API_KEY        # the environment variable holding the key; needed when not local
+embedding:                 # the model search ranks by vector too, its keys those of `model`; none by default
+  driver: openai-compatible        # the only driver with embeddings
+  endpoint: http://localhost:11434/v1
+  name: nomic-embed-text
+  local: true
 corpus:
   private: false           # true: only a model marked local is called
 ```

@@ -202,18 +202,30 @@ link line per requirement (`LlmsTxt`), from an index as fresh as a verb's.
 - **THEN** both outputs are equal
 
 ### Requirement: Dense search is a seam that is off by default
-Search SHALL call an embedding model only when the configuration names one, through the model port, and the index SHALL then
-hold the vectors beside the model's name and each source hash.
+Search SHALL call an embedding model only when the key `embedding` names one (`Embedder`, `EmbeddingModel`). It
+SHALL keep each node's vector beside the model's name and its text's hash (`Vectors`, `VectorsFile`), and fuse BM25
+with the cosine ranking of the `caps.dense-nodes` nearest nodes by reciprocal rank, constant 60 (`Dense`, `Hybrid`,
+both unmeasured). The bench's arm `hybrid` alone SHALL search so (`ArmTools`).
 #### Scenario: No model configured
 - **WHEN** the configuration names no embedding model
 - **THEN** `hodos index` and `hodos search` call no model and no host
+#### Scenario: A source changed
+- **WHEN** one node's text changes and the vectors are refreshed
+- **THEN** only its vector is recomputed
+#### Scenario: Vectors of different lengths
+- **WHEN** the query's vector and a node's differ in length
+- **THEN** search is refused naming both lengths
 
 ### Requirement: A generated summary is served only while it is fresh
-A summary a model wrote SHALL be stored with its source's hash and served only while that hash is the source's; otherwise the
-extracted one SHALL be served.
+A summary a model wrote SHALL be stored with its source's hash and served only while that hash is the source's
+(`GeneratedSummary`, `Summaries`, read from `.hodos/summaries.json` by `SummariesFile`); otherwise the extracted one
+SHALL be served.
 #### Scenario: The requirement changed
 - **WHEN** a requirement's text changes after its summary was generated
 - **THEN** the flat index holds its extracted summary
+#### Scenario: No generated summary
+- **WHEN** no summary was generated
+- **THEN** the flat index holds the extracted summaries alone
 
 ### Requirement: The index reads the code facts hodos check reads
 The index SHALL be compiled from the graph a check run reads, code-symbol nodes and `governs` edges included (`CodeTree`,
