@@ -185,7 +185,8 @@ One server process serves one or more trees, each on its own endpoint, each with
 | Context7 on-premise keeps repositories and index inside, serves MCP at `/mcp`, and sends content to the configured AI providers for parsing and embedding | [on-premise](https://context7.com/docs/enterprise/on-premise.md) | V |
 | The MCP Registry is in preview, holds metadata of public servers and "does not support private servers" | [registry](https://modelcontextprotocol.io/registry/about) | V |
 | An OpenSpec store is a registered local repository; OpenSpec "never clones, pulls, or pushes a store on its own" | [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) | V |
-| The protocol's authorization rules for a remote server | not read | U |
+| Authorization is OPTIONAL; a stdio server takes credentials from the environment; a protected HTTP server is an OAuth 2.1 resource server, MUST implement RFC 9728 metadata, and answers a missing or invalid token with 401 | [authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | V |
+| The SDK 2.2.1 serves HTTP as servlets: `HttpServletMcpTransport` (modern, POST only, GET and DELETE 405, every `Origin` refused by default) and `HttpServletStatelessServerTransport` (legacy, stateless); authentication "belongs in servlet filters" | mcp-core 2.2.1 sources | V |
 
 Design:
 
@@ -201,7 +202,7 @@ Design:
 - **Residency**: the index is built with no model and no host, so a private spec leaves its machine only to the clients
   that connect. hodos operates no hosted server. Dense search, if switched on, is the one path to a model.
 - **HTTP guards**: bind to localhost by default, validate `Origin`, a bearer token from the environment for any other
-  bind. OAuth is left to a gateway in front until the authorization pages are read.
+  bind. A static token is no OAuth resource server, so no RFC 9728 metadata: OAuth is a gateway's in front.
 - **Registry**: publish the hodos package's metadata only; a tree is configuration, never registry data.
 - A reference to a requirement of another tree is the profile's work, after OpenSpec's stores.
 
@@ -275,5 +276,5 @@ need `nav` to count a call of a tool that could not answer the step, a wrong-too
 
 ## Unread
 
-The protocol's authorization pages; the bodies of every paper marked A; Cursor's own MCP page; the Java SDK's
-legacy server and its HTTP transport; what each client does with `_meta`, a resource link and structured content.
+The bodies of every paper marked A; Cursor's own MCP page; what each client does with `_meta`, a resource link and
+structured content.

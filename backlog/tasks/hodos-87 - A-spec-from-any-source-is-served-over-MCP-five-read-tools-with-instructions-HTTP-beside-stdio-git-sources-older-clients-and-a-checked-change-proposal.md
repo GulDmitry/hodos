@@ -114,16 +114,19 @@ Stream 2
    gets 401 with `WWW-Authenticate: Bearer`, compared in constant time), `adapter/mcp/OriginFilter` (a present Origin
    that is not the bound host gets 403). They take servlets, so stream 1's classes are not touched. Tests first,
    `HttpEndpointsTest`: `aRequestWithoutTheBearerTokenIsRefusedWith401`, `aRequestFromAnotherOriginIsRefusedWith403`,
-   `twoTreesAnswerOnTwoPaths`, `aGetOnTheEndpointIsRefusedWith405`. Check: `./gradlew :adapter:test --tests '*HttpEndpointsTest'`.
-10. The era of an HTTP request. File (new): `adapter/mcp/EraFilter`: a request whose `MCP-Protocol-Version` is
-    2026-07-28 goes to the modern servlet, any other or none to the SDK's legacy stateless servlet, both on one path.
-    Tests first, `EraFilterTest`: `aRequestNamingTheModernVersionReachesTheModernServlet`,
-    `aRequestNamingNoVersionReachesTheLegacyServlet`. Check: `./gradlew :adapter:test --tests '*EraFilterTest'`.
-11. A git source. Files (new): `adapter/source/GitSource` (JGit: clone a URL into `<cache>/<hash of the URL>/<commit>`,
-    resolve a ref to a commit, switch a `HEAD` pointer file by an atomic move), `adapter/source/Source` (a folder, or a
-    URL with a ref, resolved to the folder to serve), `adapter/source/package-info.java`. Tests first, `GitSourceTest`
-    over a repository built in `@TempDir`: `aBranchIsServedAtItsResolvedCommit`,
-    `aRefreshAfterANewCommitMovesThePointerToIt`, `aPinnedCommitNeverMovesOnRefresh`, `aRefNoCommitCarriesIsRefusedNamingIt`.
+   `twoTreesAnswerOnTwoPaths`; the 405 is the SDK servlets', pinned by step 15's test over the real servlets.
+   Check: `./gradlew :adapter:test --tests '*HttpEndpointsTest'`.
+10. The era of an HTTP request. File (new): `adapter/mcp/EraSwitch`, a servlet over two: a request whose
+    `MCP-Protocol-Version` is 2026-07-28 goes to the modern servlet, any other or none to the SDK's legacy stateless
+    servlet, both on one path. Test first, `EraSwitchTest`: `aRequestReachesTheServletOfTheEraItsVersionNames`
+    (2026-07-28 and 2025-06-18). Check: `./gradlew :adapter:test --tests '*EraSwitchTest'`.
+11. A git source. Files (new): `adapter/source/GitSource` (JGit: a bare mirror and one checkout per commit under
+    `<cache>/<hash of the URL and ref>/`, resolve a ref to a commit, switch a `HEAD` pointer file by an atomic move;
+    `served` reads the pointer, `refresh` fetches), `adapter/source/Source` (a location with `://` is a git URL at a ref,
+    any other a folder), `adapter/source/package-info.java`. Tests first, `GitSourceTest` over a repository built in
+    `@TempDir`: `aBranchIsServedAtItsResolvedCommit`, `aRefreshAfterNewCommitMovesThePointerToIt`,
+    `aPinnedCommitNeverMovesOnRefresh`, `aRefNoCommitCarriesIsRefusedNamingIt`; `SourceTest`:
+    `aLocationWithoutSchemeIsServedAsTheFolderItNames`, `aGitUrlIsServedFromItsCheckoutAtTheRef`.
     Check: `./gradlew :adapter:test --tests '*GitSourceTest'`, then `./gradlew gate`.
 
 Stream 3
@@ -203,6 +206,16 @@ Decided:
 - Not built, absent from the task's What: the resource mirror, `_meta` index hash, long `ttlMs`, the gating-finding line on `open`, stage B, any registry entry.
 - Experiments run on 20 of the stand's cases by class, three seeds, public corpora (estimate: about 1,000 runs); the private corpus runs none of them.
 - An HTTP test speaks to 127.0.0.1 on port 0 through the JDK's client.
+- Stream 2: the era choice is a servlet over two, `EraSwitch`, not a filter forwarding between registered servlets:
+  `HttpEndpoints` takes one servlet per tree, and no async forward is needed. Source: the risk line on forwarding.
+- Stream 2: the pointer folder hashes the URL and the ref together, so two refs of one URL never share a `HEAD`.
+- Stream 2: a git URL is a location with a scheme (`://`); an scp-like `git@` address needs a credential, out of v1.
+- Stream 2: the bearer token is compared as SHA-256 digests with `MessageDigest.isEqual`, so its length leaks no time.
+- Stream 2: an `Origin` passes when its host is the bound host; its port is not compared.
+- Stream 2 adds no change folder: stream 1's `serve-a-spec-over-mcp` holds steps 8-11's requirements, their anchors
+  (`HttpEndpoints`, `BearerFilter`, `OriginFilter`, `EraSwitch`, `GitSource`, `Source`) named at step 20.
+- Stream 2: `ConstructorsTest` stays red until step 15 calls `HttpEndpoints`, `EraSwitch`, `GitSource` and `Source`
+  from `ServeCommand` and `SourceRefreshCommand`.
 
 Evidence (all read 2026-12-24):
 - docs/research/mcp-surface.md, decisions 0009 and 0015, the index and nav specs, ARCHITECTURE.md, docs/rules/testing.md.

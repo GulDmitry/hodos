@@ -42,6 +42,7 @@
     { "type": "dev.hodos.adapter.json.ReviewJson$Entry", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.json.ReviewJson$Report", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.markdown.MarkdownMutator$Found", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.mcp.Binding", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.mcp.Definition", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.mcp.Surface", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.nav.CaseReader$Keys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

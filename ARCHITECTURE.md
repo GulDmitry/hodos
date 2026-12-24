@@ -59,7 +59,7 @@ cli ──► check ──► core
   resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
   ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
 - A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore and
-  attribute rules, the MCP Java SDK with its Reactor, swagger-parser with its Jackson 2, JSqlParser and Jena SHACL to `adapter`.
+  attribute rules, the MCP Java SDK with its Reactor, Jetty serving its servlets, swagger-parser with its Jackson 2, JSqlParser and Jena SHACL to `adapter`.
   So does the JDK's XML parser, reading JUnit reports. Picocli and the SLF4J no-op binding, which
   silences their logs, belong to `cli`.
 

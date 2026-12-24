@@ -13,6 +13,7 @@ jackson = "3.3.1"
 jacoco = "0.8.16"
 javaparser = "3.29.0"
 jena = "6.4.0"
+jetty = "12.1.16"
 jgit = "8.0.0.202612020050-r"
 jspecify = "1.0.1"
 junit = "6.1.3"
@@ -48,6 +49,8 @@ native-gradle-plugin = { module = "org.graalvm.buildtools:native-gradle-plugin",
 javaparser-core = { module = "com.github.javaparser:javaparser-core", version.ref = "javaparser" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+jetty-ee11-servlet = { module = "org.eclipse.jetty.ee11:jetty-ee11-servlet", version.ref = "jetty" }
+jetty-server = { module = "org.eclipse.jetty:jetty-server", version.ref = "jetty" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "json-schema-validator" }

@@ -4,7 +4,8 @@
 
 ## Status
 
-Accepted 2026-12-24.
+Accepted 2026-12-24. The standard-input-only and modern-only parts are superseded by
+[0023](0023-the-mcp-server-speaks-http-and-both-eras.md).
 
 ## Context
 

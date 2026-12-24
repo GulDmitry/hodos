@@ -16,6 +16,8 @@ dependencies {
     implementation libs.jgit
     implementation libs.javaparser.core
     implementation libs.mcp
+    implementation libs.jetty.server
+    implementation libs.jetty.ee11.servlet
     implementation libs.swagger.parser.v3
     implementation libs.jena.shacl
     implementation libs.protobuf.java
