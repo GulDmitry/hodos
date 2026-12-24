@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T06:56:00Z'
+updated_date: '2026-12-24T14:32:00Z'
 labels:
   - nav
 dependencies: []
@@ -232,4 +232,7 @@ Batch gate on 5e5af77 (cache on): exit 0.
 Next: streams 6, 7, 9, 11, 14, 15, 16, 17, 18, 20, 21 in plan order, one or two parts per agent, at most 3 at once, briefs from loop-build.local.md.
 Done: Stream 10 (HODOS-57, 59) 3744794; batch gate on it exit 0. Defect fixed: `ScopeGraph` scanned every declaration per lookup, now one hash lookup (10k mentions 8.0 s to 2.6-5.0 s under load). The plan's count of scans cannot be seen without test-only code: the test checks that all 10,000 mentions resolve and `:adapter:mentionBudget` (measurement group, outside gate) fails above 6 s. The draft guesses `requirement` and `section` kinds, roles from headers, a catch-all role `page`. Chosen unasked: the gate keeps a resolution test with necessary data only (a few mentions, testing.md), the 10,000-mention run lives only in `mentionBudget`; its 6 s bound is re-measured on an idle machine at the refresh (HODOS-88) — built by the next stream touching profile.
 Stream 6 review fixes, each test seen red with its fix reverted: a lint gates only when the paired change's upper bound is below 0 and at or below the threshold; `duplicate-title` and `two-meaning-term` keep one candidate out of the sample as the donor; `orphan` counts no self-link as inbound; `oversized-node` samples only requirements with an unfenced line after the heading, writes there and counts only a write that took; `depth` names its page `via-N` with the linking page's extension, N the first the tree lacks; edges to or from a retitled term follow its new id (they pointed to no node); the missing-threshold case is pinned once, in the parameterized refusal test. Chosen unasked: a threshold `change: 0` is refused like a positive one, exit 2 naming the key, since a zero threshold gates on noise; one `--tree` is one cluster, so every result prints "advises": intended, the same few-clusters rule as the bench.
+
+Done: Stream 6 (HODOS-49) 724e554; batch gate on it exit 0. Decided unasked (earlier stream 6 agents, their lines lost with their context): thresholds themselves are written by stream 21; `nav ablate` refuses the hybrid arm, its vectors come from the clean tree alone; injection rewrites text through the `core` port `Mutator`, its driver `adapter/markdown/MarkdownMutator`; a requirement keeps its id when retitled, since case gold names it; a page whose text changes is re-read through the port; a corpus with nothing of the class exits 2 naming the class and the corpus; a case's gold names requirement ids only, never a scenario id. Merge fixes: a CPD duplicate in `AblationTest` (the zero-bound test got its own data, seen red with the fix reverted); the flat index stood at 8011 of 8000 tokens, brought under by shortening four nav summaries (ablate, injection, bench keys, private corpus), cap not raised.
+Next: stream 7 (the test stand: corpora, generated cases, model-free tests, the runner, the pilot), then 9, 11, 14, 15, 16, 17, 18, 20, 21 in plan order.
 <!-- SECTION:NOTES:END -->
