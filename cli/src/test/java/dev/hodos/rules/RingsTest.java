@@ -52,6 +52,7 @@ class RingsTest {
             "com.github.javaparser..",
             "io.modelcontextprotocol..",
             "reactor.core..",
+            "io.swagger.v3..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",

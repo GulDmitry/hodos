@@ -28,6 +28,7 @@ re2j = "1.9"
 slf4j = "2.0.20"
 snakeyaml-engine = "3.0.1"
 spotless = "8.11.0"
+swagger-parser = "2.1.49"
 
 [libraries]
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
@@ -54,4 +55,5 @@ pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-pl
 re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version.ref = "snakeyaml-engine" }
+swagger-parser-v3 = { module = "io.swagger.parser.v3:swagger-parser-v3", version.ref = "swagger-parser" }
 spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }

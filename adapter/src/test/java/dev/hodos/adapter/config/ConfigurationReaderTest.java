@@ -9,6 +9,7 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigability;
@@ -83,7 +84,9 @@ class ConfigurationReaderTest {
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
                 new Caps(200, 8000, 2000, 2000, 2000, 2000, 5, 10),
-                new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
+                new Layers(
+                    new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
+                    List.of()),
                 new Navigation(
                     new NavLimits(12, 40_000, 600), Optional.empty(), Optional.empty(), false)));
   }
@@ -114,6 +117,7 @@ class ConfigurationReaderTest {
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
+        layers: {openapi: ['api/*.yaml']}
         nav: {hop-limit: 6, token-limit: 9000, time-limit: 120}
         navigability: {gating: true, fan-out: 12}
         model:
@@ -143,10 +147,12 @@ class ConfigurationReaderTest {
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
                 new Caps(120, 4000, 1000, 900, 800, 700, 3, 4),
-                new SourceCode(
-                    List.of("core/src/main/java"),
-                    new TreeMap<>(Map.of("check", List.of("check/src/**"))),
-                    new TreeMap<>(Map.of("Class", "a commit trailer"))),
+                new Layers(
+                    new SourceCode(
+                        List.of("core/src/main/java"),
+                        new TreeMap<>(Map.of("check", List.of("check/src/**"))),
+                        new TreeMap<>(Map.of("Class", "a commit trailer"))),
+                    List.of("api/*.yaml")),
                 new Navigation(
                     new NavLimits(6, 9000, 120),
                     Optional.of(
@@ -177,7 +183,8 @@ class ConfigurationReaderTest {
         "code: {symbols: [{reason: old}]} | a symbol exemption names no word",
         "[profile, roots] | holds no mapping of keys to values",
         "'code: {governs: {check: }}' | key `code.governs.check` holds no value",
-        "'code: {governs: {check: [''a[b'']}}' | governs glob `a[b` is no glob: Missing ']",
+        "'code: {governs: {check: [''a[b'']}}' | glob `a[b` of `code.governs.check` is no glob:"
+            + " Missing ']",
         "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']",
         "exempt: [{path: notes.md, gates: [reachble], reason: old}] | exemption `notes.md` names"
             + " the gate `reachble`, not one hodos has; it has: links, reachable, size"
@@ -237,8 +244,8 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " exempt, index, leak-terms, model, nav, navigability, node-chars, page-lines,"
-                + " profile, roots, sentence-words, site-root, site-urls");
+                + " exempt, index, layers, leak-terms, model, nav, navigability, node-chars,"
+                + " page-lines, profile, roots, sentence-words, site-root, site-urls");
   }
 
   @ParameterizedTest

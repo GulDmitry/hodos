@@ -4,11 +4,14 @@ import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.adapter.java.JavaSymbols;
+import dev.hodos.adapter.openapi.OpenApiLayer;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
+import dev.hodos.core.config.SourceCode;
+import dev.hodos.core.layer.LayerTree;
 import dev.hodos.core.port.SpecTree;
 import java.nio.file.Path;
 import java.util.List;
@@ -34,16 +37,19 @@ final class ConfigurationAssembly {
   }
 
   SpecTree coded(Path root, Configuration read, DirectoryTree tree) {
-    return new CodeTree(
-        tree, new CodeFacts(new JavaSymbols(root, read.code().sources()), read.code()));
+    SourceCode code = read.layers().code();
+    return new LayerTree(
+        new CodeTree(tree, new CodeFacts(new JavaSymbols(root, code.sources()), code)),
+        List.of(new OpenApiLayer(new TreeFiles(root).texts(read.layers().openapi()))));
   }
 
   SortedMap<String, String> sources(Path root, Configuration read, DirectoryTree tree) {
     SortedMap<String, String> sources = new TreeMap<>(tree.sources());
-    sources.putAll(new JavaSymbols(root, read.code().sources()).texts());
-    sources.putAll(
-        new TreeFiles(root)
-            .governed(read.code().governs().values().stream().flatMap(List::stream).toList()));
+    SourceCode code = read.layers().code();
+    TreeFiles files = new TreeFiles(root);
+    sources.putAll(new JavaSymbols(root, code.sources()).texts());
+    sources.putAll(files.governed(code.governs().values().stream().flatMap(List::stream).toList()));
+    sources.putAll(files.texts(read.layers().openapi()));
     return sources;
   }
 

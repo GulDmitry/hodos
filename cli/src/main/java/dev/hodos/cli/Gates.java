@@ -7,6 +7,7 @@ import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
 import dev.hodos.check.NavigabilityGate;
+import dev.hodos.check.OperationsGate;
 import dev.hodos.check.OutcomesGate;
 import dev.hodos.check.ReachableGate;
 import dev.hodos.check.ReferencesGate;
@@ -59,6 +60,9 @@ final class Gates {
     gates.put("states", "Every state a scenario names is declared and reachable.");
     gates.put("outcomes", "The same situation has one outcome.");
     gates.put(
+        "operations",
+        "Every operation of an API description is specified, and every named one exists.");
+    gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
             + " one file; advisory unless set gating.");
@@ -88,6 +92,7 @@ final class Gates {
     all.put("symbols", SymbolsGate::new);
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);
+    all.put("operations", OperationsGate::new);
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))

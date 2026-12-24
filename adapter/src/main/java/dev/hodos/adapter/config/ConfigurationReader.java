@@ -10,6 +10,7 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
@@ -43,7 +44,7 @@ public final class ConfigurationReader {
           new BudgetKeys(null, null, null),
           null,
           null,
-          null,
+          new LayerKeys(null, null),
           new NavigationKeys(null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
@@ -92,7 +93,13 @@ public final class ConfigurationReader {
         Optional.ofNullable(keys.caps())
             .orElse(new CapsKey(null, null, null, null, null, null, null, null))
             .read(file),
-        Optional.ofNullable(keys.code()).orElseGet(() -> new CodeKey(null, null, null)).read(file),
+        new Layers(
+            Optional.ofNullable(keys.layers().code())
+                .orElseGet(() -> new CodeKey(null, null, null))
+                .read(file),
+            Optional.ofNullable(keys.layers().layers())
+                .orElseGet(() -> new LayersKey(null))
+                .openapi(file)),
         new Navigation(
             Optional.ofNullable(keys.navigation().nav())
                 .orElseGet(() -> new NavKey(null, null, null))
@@ -184,8 +191,10 @@ public final class ConfigurationReader {
       @JsonUnwrapped BudgetKeys budgets,
       @Nullable String leakTerms,
       @Nullable CapsKey caps,
-      @Nullable CodeKey code,
+      @JsonUnwrapped LayerKeys layers,
       @JsonUnwrapped NavigationKeys navigation) {}
+
+  private record LayerKeys(@Nullable CodeKey code, @Nullable LayersKey layers) {}
 
   private record NavigationKeys(
       @Nullable NavKey nav,

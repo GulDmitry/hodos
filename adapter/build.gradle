@@ -15,4 +15,5 @@ dependencies {
     implementation libs.jgit
     implementation libs.javaparser.core
     implementation libs.mcp
+    implementation libs.swagger.parser.v3
 }

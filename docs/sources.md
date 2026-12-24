@@ -191,6 +191,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | MCP Java SDK | <https://github.com/modelcontextprotocol/java-sdk> | 2.2.1 (`mcp`: `mcp-core`, `mcp-json-jackson3`, Reactor 3.9.0), `libs.versions.toml`; its modern server answers `server/discover` with versions and capabilities, `tools/list` the tools | 2026-12-24 |
 | NullAway | <https://github.com/apache/nullaway> | 0.14.3, `libs.versions.toml` | 2026-12-23 |
 | OpenAI-compatible chat API | <https://github.com/ollama/ollama/blob/main/docs/openai.md> | `/v1/chat/completions` with `tools`, `ChatJson`; usage on an answer and the wire shape unverified against a live endpoint until the pilot | 2026-12-24 |
+| swagger-parser | <https://github.com/swagger-api/swagger-parser> | 2.1.49 (`swagger-parser-v3`, OpenAPI 3.0 and 3.1, Apache-2.0), `libs.versions.toml`; brings Jackson 2 and swagger-core 2.2.55; source locations of its model unverified | 2026-12-24 |
 | picocli | <https://github.com/remkop/picocli> | 4.7.7, `libs.versions.toml` | 2026-12-23 |
 | PIT | <https://github.com/hcoles/pitest> | 1.30.2, `libs.versions.toml` | 2026-12-23 |
 | PIT Gradle plugin | <https://github.com/szpak/gradle-pitest-plugin> | 1.19.0, `libs.versions.toml` | 2026-12-23 |

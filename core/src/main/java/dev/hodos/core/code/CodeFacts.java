@@ -8,11 +8,10 @@ import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
-import dev.hodos.core.tree.Prose;
+import dev.hodos.core.tree.OwnCode;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -47,8 +46,7 @@ public final class CodeFacts {
             .filter(_ -> coded)
             .filter(node -> node.kind() == NodeKind.REQUIREMENT)
             .flatMap(requirement ->
-                named(requirement, nested(nodes, requirement), documents)
-                    .map(each -> mention(requirement, each)))
+                named(requirement, nodes, documents).map(each -> mention(requirement, each)))
             .distinct()
             .toList();
     Stream<Node> declared =
@@ -65,14 +63,8 @@ public final class CodeFacts {
   }
 
   private Stream<Code> named(
-      Node requirement, List<Span> nested, Function<String, Optional<DocumentTree>> documents) {
-    Span span = requirement.span();
-    return documents.apply(span.file()).stream()
-        .flatMap(Prose::of)
-        .flatMap(List::stream)
-        .flatMap(inline -> inline instanceof Code each ? Stream.of(each) : Stream.empty())
-        .filter(each -> contains(span, each.span()))
-        .filter(each -> nested.stream().noneMatch(inner -> contains(inner, each.span())))
+      Node requirement, List<Node> nodes, Function<String, Optional<DocumentTree>> documents) {
+    return OwnCode.of(requirement, nodes, documents)
         .filter(each -> symbols.isSymbol(each.text()))
         .filter(each -> !code.exempt().containsKey(each.text()));
   }
@@ -133,19 +125,6 @@ public final class CodeFacts {
             + key
             + "` names no capability; the capabilities are: "
             + (capabilities.isEmpty() ? "none" : String.join(", ", capabilities)));
-  }
-
-  private static List<Span> nested(List<Node> nodes, Node requirement) {
-    Span outer = requirement.span();
-    return nodes.stream()
-        .filter(node -> !node.equals(requirement))
-        .map(Node::span)
-        .filter(span -> span.file().equals(outer.file()) && contains(outer, span))
-        .toList();
-  }
-
-  private static boolean contains(Span outer, Span inner) {
-    return outer.firstLine() <= inner.firstLine() && inner.lastLine() <= outer.lastLine();
   }
 
   private static CanonicalId id(String namespace, String name) {

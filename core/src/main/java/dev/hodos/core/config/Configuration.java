@@ -9,7 +9,7 @@ public record Configuration(
     Budgets budgets,
     String leakTerms,
     Caps caps,
-    SourceCode code,
+    Layers layers,
     Navigation nav) {
 
   public Configuration {

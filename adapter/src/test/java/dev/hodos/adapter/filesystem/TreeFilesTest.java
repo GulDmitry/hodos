@@ -24,4 +24,14 @@ class TreeFilesTest {
     assertThat(new TreeFiles(root).governed(List.of("tools/**", "nav/**")))
         .isEqualTo(Map.of("glob:nav/**", "", "glob:tools/**", "tools/a.sh\ntools/b.sh"));
   }
+
+  @Test
+  void textsOfTheGlobsAreTheMatchedFilesByTheirPath() throws IOException {
+    Files.createDirectories(root.resolve("api"));
+    Files.writeString(root.resolve("api/orders.yaml"), "openapi: 3.1.0\n");
+    Files.writeString(root.resolve("api/notes.md"), "notes\n");
+
+    assertThat(new TreeFiles(root).texts(List.of("api/*.yaml")))
+        .isEqualTo(Map.of("api/orders.yaml", "openapi: 3.1.0\n"));
+  }
 }

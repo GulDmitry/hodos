@@ -46,6 +46,23 @@ public final class TreeFiles {
     return lists;
   }
 
+  public SortedMap<String, String> texts(Collection<String> globs) {
+    List<Glob> matchers = globs.stream().map(Glob::new).toList();
+    SortedMap<String, String> texts = new TreeMap<>();
+    walked().stream()
+        .filter(path -> matchers.stream().anyMatch(matcher -> matcher.matches(path)))
+        .forEach(path -> texts.put(path.toString().replace('\\', '/'), text(root.resolve(path))));
+    return texts;
+  }
+
+  private static String text(Path file) {
+    try {
+      return Files.readString(file);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + file, e);
+    }
+  }
+
   private List<Path> walked() {
     List<Path> read = files;
     if (read == null) {

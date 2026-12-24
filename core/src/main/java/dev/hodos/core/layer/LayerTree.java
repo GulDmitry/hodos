@@ -1,0 +1,109 @@
+package dev.hodos.core.layer;
+
+import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Diagnostic;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import dev.hodos.core.port.LayerSource;
+import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.tree.Code;
+import dev.hodos.core.tree.DocumentTree;
+import dev.hodos.core.tree.OwnCode;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public final class LayerTree implements SpecTree {
+
+  private final SpecTree tree;
+  private final List<LayerSource> layers;
+
+  public LayerTree(SpecTree tree, List<LayerSource> layers) {
+    this.tree = tree;
+    this.layers = List.copyOf(layers);
+  }
+
+  @Override
+  public Graph graph() {
+    Graph graph = tree.graph();
+    List<LayerSource> configured =
+        layers.stream().filter(layer -> !layer.kinds().isEmpty()).toList();
+    List<Graph> facts = configured.stream().map(LayerSource::facts).toList();
+    facts.stream()
+        .flatMap(each -> each.diagnostics().stream())
+        .findFirst()
+        .ifPresent(LayerTree::stop);
+    Set<CanonicalId> held =
+        facts.stream()
+            .flatMap(each -> each.nodes().stream())
+            .map(Node::id)
+            .collect(Collectors.toSet());
+    List<Node> nodes = graph.nodes();
+    List<Edge> specifies =
+        nodes.stream()
+            .filter(node -> node.kind() == NodeKind.REQUIREMENT)
+            .flatMap(requirement ->
+                OwnCode.of(requirement, nodes, tree::document)
+                    .flatMap(code ->
+                        configured.stream()
+                            .flatMap(layer -> layer.named(code.text()).stream())
+                            .map(id -> specifies(requirement, code, id, held.contains(id)))))
+            .distinct()
+            .toList();
+    return new Graph(
+        Stream.concat(nodes.stream(), facts.stream().flatMap(each -> each.nodes().stream()))
+            .toList(),
+        Stream.concat(graph.edges().stream(), specifies.stream()).toList(),
+        graph.diagnostics());
+  }
+
+  @Override
+  public boolean holds(String path) {
+    return tree.holds(path);
+  }
+
+  @Override
+  public Set<NodeKind> kinds() {
+    Set<NodeKind> kinds = EnumSet.noneOf(NodeKind.class);
+    kinds.addAll(tree.kinds());
+    layers.forEach(layer -> kinds.addAll(layer.kinds()));
+    return Set.copyOf(kinds);
+  }
+
+  @Override
+  public Optional<DocumentTree> document(String path) {
+    return tree.document(path);
+  }
+
+  @Override
+  public Optional<String> text(String path) {
+    return tree.text(path);
+  }
+
+  private static Edge specifies(Node requirement, Code code, CanonicalId id, boolean resolved) {
+    return new Edge(
+        requirement.id(),
+        EdgeKind.SPECIFIES,
+        id,
+        code.span(),
+        code.text(),
+        code.text(),
+        resolved,
+        Collections.emptySortedMap());
+  }
+
+  private static void stop(Diagnostic diagnostic) {
+    Span span = diagnostic.spans().getFirst();
+    throw new ConfigurationException(
+        span.file() + ":" + span.firstLine() + ": does not parse: " + diagnostic.subject());
+  }
+}

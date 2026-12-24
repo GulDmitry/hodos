@@ -5,3 +5,4 @@ dev.hodos.cli.McpCommand	call	VoidMethodCallMutator	call reads standard input, w
 dev.hodos.gradle.HodosPlugin	lambda$configure$0	VoidMethodCallMutator	without a language version the toolchain is the JVM running the build, Java 25 in every test, so the mutant is equivalent here
 dev.hodos.adapter.http.JdkHttp	post	VoidMethodCallMutator	JdkHttp forwards to the JDK HTTP client, which no test reaches: a test never calls the network
 dev.hodos.adapter.http.JdkHttp	reason	EmptyObjectReturnValsMutator	JdkHttp forwards to the JDK HTTP client, which no test reaches: a test never calls the network
+dev.hodos.adapter.openapi.OpenApiLayer	options	VoidMethodCallMutator	resolving reads the files and URLs a $ref names, which no test may reach; a $ref inside its own file gives the same operations either way, as OpenApiLayer looks it up itself
