@@ -17,9 +17,12 @@ class GateReachTest {
             "left out on purpose: pitest mutates whole modules nightly (nightly.yml);"
                 + " spotlessApply rewrites the layout and checks nothing, spotlessCheck checks it;"
                 + " spotlessDiagnose prints what spotlessCheck refuses;"
-                + " mentionBudget measures a wall time, and a gate is deterministic")
-        .allMatch(
-            task -> task.matches(".*:(pitest|mentionBudget|spotless(Java)?(Apply|Diagnose))"));
+                + " mentionBudget measures a wall time, and a gate is deterministic;"
+                + " the native tasks need GraalVM's native-image, which the gate does not")
+        .allMatch(task ->
+            task.matches(
+                ".*:(pitest|mentionBudget|native(SmokeTest|Test|TestBuild)"
+                    + "|spotless(Java)?(Apply|Diagnose))"));
   }
 
   @Test

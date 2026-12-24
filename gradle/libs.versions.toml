@@ -8,6 +8,7 @@ cyclonedx = "3.6.1"
 errorprone = "2.52.0"
 errorprone-plugin = "5.2.0"
 google-java-format = "2.0.0"
+graalvm-buildtools = "1.1.21"
 jackson = "3.3.1"
 jacoco = "0.8.16"
 javaparser = "3.29.0"
@@ -43,6 +44,7 @@ cpd-gradle-plugin = { module = "de.aaschmid:gradle-cpd-plugin", version.ref = "c
 cyclonedx-gradle-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version.ref = "cyclonedx" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
+native-gradle-plugin = { module = "org.graalvm.buildtools:native-gradle-plugin", version.ref = "graalvm-buildtools" }
 javaparser-core = { module = "com.github.javaparser:javaparser-core", version.ref = "javaparser" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
@@ -55,6 +57,7 @@ mcp = { module = "io.modelcontextprotocol.sdk:mcp", version.ref = "mcp" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
 pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-plugin", version.ref = "gradle-pitest-plugin" }
 protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "protobuf" }
 re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }

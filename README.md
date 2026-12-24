@@ -22,6 +22,10 @@ cd hodos
 cli/build/install/hodos/bin/hodos --help
 ```
 
+With a GraalVM JDK 25 as `GRAALVM_HOME`, `./gradlew :cli:nativeCompile` builds `cli/build/native/nativeCompile/hodos`, a
+binary that needs no Java; `./gradlew :cli:nativeSmokeTest` compares it with the JVM build. Not yet verified locally: CI's
+`native` job builds it.
+
 ## The commands
 
 | command | what it does | state |

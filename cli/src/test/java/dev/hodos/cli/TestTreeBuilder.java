@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.junit.jupiter.params.provider.Arguments;
 
 final class TestTreeBuilder {
 
@@ -24,6 +25,23 @@ final class TestTreeBuilder {
     Files.createDirectories(root.resolve(".git"));
     Files.writeString(root.resolve(".gitignore"), "*.local.txt\n");
     return root;
+  }
+
+  static Stream<Arguments> standFixtures() throws IOException, URISyntaxException {
+    Path stand =
+        Path.of(Objects.requireNonNull(TestTreeBuilder.class.getResource("/.stand")).toURI());
+    List<Arguments> fixtures;
+    try (Stream<Path> walk = Files.walk(stand)) {
+      fixtures =
+          walk.filter(file -> file.endsWith("expected.txt"))
+              .map(file -> stand.relativize(Objects.requireNonNull(file.getParent())))
+              .filter(plant -> plant.getNameCount() == 2)
+              .filter(plant -> Gates.descriptions().containsKey(plant.getName(0).toString()))
+              .sorted()
+              .map(plant -> Arguments.of(plant.getName(0).toString(), plant.toString()))
+              .toList();
+    }
+    return fixtures.stream();
   }
 
   Path standWithout(String fixture, String file) {

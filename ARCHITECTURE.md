@@ -114,13 +114,17 @@ cli ──► check ──► core
   `./gradlew --write-verification-metadata sha256 gate pitest`.
 - `cyclonedxBom` writes the SBOM of what ships; `checkLicences` fails on a licence outside `build-logic/allowed-licences.txt`.
 - `.tool-versions` names the Java version the toolchain uses.
-- The distribution is a JVM application today ([0007](docs/decisions/0007-the-cli-ships-on-the-jvm-first.md)).
+- The distribution is a JVM application ([0007](docs/decisions/0007-the-cli-ships-on-the-jvm-first.md)); `:cli:nativeCompile`
+  (`org.graalvm.buildtools.native`, GraalVM from `GRAALVM_HOME`) builds it as a binary too, its reflection from picocli's
+  annotation processor, the reachability metadata repository and `cli/src/main/resources/META-INF/native-image/`
+  (`NativeMetadataTest`). `:cli:nativeSmokeTest` (group `build`, outside `gate`) runs the `native`-tagged tests: the
+  binary against the JVM distribution over every gate fixture.
 - Every workflow under `.github/workflows/` pins each action to a commit, grants no permission above its jobs' own, and has a timeout
   (`WorkflowsTest` pins the commits and the timeouts):
 
 | workflow | runs on | does |
 |----------|---------|------|
-| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs; `dependency review` refuses a request adding a vulnerable dependency |
+| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs; `native` builds the binary on Linux and runs `nativeSmokeTest`; `dependency review` refuses a request adding a vulnerable dependency |
 | `codeql.yml` | a pull request, a push to `main` or `release`, weekly | CodeQL over the Java sources, compiled by Gradle, and over the workflows |
 | `scorecard.yml` | a push to `main`, a branch-protection change, weekly | OpenSSF Scorecard, published, its SARIF in the Security tab |
 | `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD` with its reports kept; `gate --rerun-tasks` with no cache, both on the head of `release` |

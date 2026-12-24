@@ -34,4 +34,12 @@ class WorkflowsTest {
         .isNotEmpty()
         .allSatisfy(job -> assertThat(job.fetchDepth()).as(job.where()).isEqualTo("0"));
   }
+
+  @Test
+  void aJobBuildsTheNativeBinaryAndRunsItAgainstTheJvmDistribution() {
+    assertThat(workflows.jobs())
+        .flatExtracting(Workflows.Job::runs)
+        .anyMatch(
+            run -> run.contains(":cli:nativeCompile") && run.contains(":cli:nativeSmokeTest"));
+  }
 }
