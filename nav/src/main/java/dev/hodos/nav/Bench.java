@@ -88,7 +88,8 @@ public final class Bench {
   }
 
   private Walker walker(String corpus, ArmTools tools, List<Case> own) {
-    NavRun run = new NavRun(tools.arm() == Arm.ORACLE ? new Oracle(own) : spend, limits, clock);
+    NavRun run =
+        new NavRun(tools.arm().arm() == Arm.ORACLE ? new Oracle(own) : spend, limits, clock);
     run.verify(tools, own);
     return new Walker(corpus, tools, run);
   }

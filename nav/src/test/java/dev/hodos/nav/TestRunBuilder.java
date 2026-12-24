@@ -2,6 +2,7 @@ package dev.hodos.nav;
 
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.Transcript;
 import dev.hodos.core.port.Model;
@@ -34,6 +35,7 @@ final class TestRunBuilder {
   }
 
   List<Transcript> run(Model model, Case... cases) {
-    return new NavRun(model, limits, clock).run(new ArmTools(arm, corpus), List.of(cases));
+    return new NavRun(model, limits, clock)
+        .run(new ArmTools(ArmSpec.of(arm), List.of(corpus)), List.of(cases));
   }
 }

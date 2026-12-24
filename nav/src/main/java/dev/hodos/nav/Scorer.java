@@ -1,6 +1,7 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.nav.Accuracy;
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseClass;
 import dev.hodos.core.nav.Effort;
@@ -38,7 +39,11 @@ public final class Scorer {
             run.hops(),
             opened.isEmpty()
                 ? 0
-                : (double) opened.stream().filter(gold::contains).count() / opened.size()));
+                : (double) opened.stream().filter(gold::contains).count() / opened.size(),
+            (int) run.steps().stream().filter(Step::wrongTool).count(),
+            run.arm() != Arm.OWN
+                && run.steps().stream()
+                    .anyMatch(step -> VerbTools.named(step.call().tool()).isPresent())));
   }
 
   private static OptionalInt firstGold(Transcript run, Set<String> gold) {

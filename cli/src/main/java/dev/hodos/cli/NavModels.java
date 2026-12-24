@@ -5,11 +5,11 @@ import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.port.Model;
 import dev.hodos.nav.Oracle;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParameterException;
@@ -20,6 +20,17 @@ final class NavModels {
 
   NavModels(CommandSpec spec) {
     this.spec = spec;
+  }
+
+  Model benched(Navigation nav) {
+    return model(
+        nav.arms().stream()
+            .map(ArmSpec::arm)
+            .filter(arm -> arm != Arm.ORACLE)
+            .findFirst()
+            .orElse(Arm.ORACLE),
+        nav,
+        List.of());
   }
 
   Model model(Arm arm, Navigation nav, List<Case> cases) {
@@ -36,7 +47,7 @@ final class NavModels {
         new ParameterException(
             spec.commandLine(),
             "the arm `"
-                + arm.name().toLowerCase(Locale.ROOT)
+                + arm.label()
                 + "` needs a model, and hodos.yml names none under the key `model`"));
   }
 }

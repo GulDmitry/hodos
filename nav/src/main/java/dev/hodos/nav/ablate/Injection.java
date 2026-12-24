@@ -9,13 +9,14 @@ import dev.hodos.nav.Corpus;
 
 public record Injection(Injector injector, Mutator mutator, long seed) {
 
-  public Corpus into(Corpus clean, Summaries summaries, String name, double rate) {
+  public Corpus into(Corpus clean, Summaries summaries, double rate) {
     MutatedTree tree = injector.inject(clean.tree(), new Sample(rate, seed), mutator);
     if (tree.injected() == 0) {
       throw new CaseException(
-          "no `" + injector.defect() + "` to inject into the corpus `" + name + "`");
+          "no `" + injector.defect() + "` to inject into the corpus `" + clean.name() + "`");
     }
     return new Corpus(
+        clean.name(),
         summaries.served(
             new IndexCompiler(new Summary(clean.caps().summaryChars()))
                 .compile(tree, clean.index().meta()),

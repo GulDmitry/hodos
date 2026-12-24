@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.nav.Accuracy;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ class BenchReportTest {
   void reportCountsEachArmsAbstentionsOnControlsAndTheTokensItRead() {
     BenchReport report =
         new BenchReport(
-            List.of(Arm.FLAT, Arm.ORACLE),
+            List.of(ArmSpec.of(Arm.FLAT), ArmSpec.of(Arm.ORACLE)),
             List.of(
                 new TestRanBuilder()
                     .gold("abc-1", new Accuracy(1, 0.5, 0.5, false))

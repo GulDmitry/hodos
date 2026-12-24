@@ -1,7 +1,7 @@
 package dev.hodos.nav.ablate;
 
 import dev.hodos.core.nav.Accuracy;
-import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Threshold;
 import dev.hodos.nav.ClusteredError;
@@ -16,7 +16,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public record Ablation(
-    Threshold threshold, List<Arm> arms, List<Ran> clean, List<Ran> injected, OptionalDouble cost) {
+    Threshold threshold,
+    List<ArmSpec> arms,
+    List<Ran> clean,
+    List<Ran> injected,
+    OptionalDouble cost) {
 
   public Ablation {
     arms = List.copyOf(arms);
@@ -37,7 +41,7 @@ public record Ablation(
     return text.toString();
   }
 
-  private String line(Arm arm) {
+  private String line(ArmSpec arm) {
     Map<String, Double> before = perCase(clean, arm);
     Map<String, Double> after = perCase(injected, arm);
     ClusteredError error =
@@ -53,7 +57,7 @@ public record Ablation(
         Locale.ROOT,
         "%s, %s injected at rate %.2f: %s %.2f clean, %.2f injected; paired change %.2f, %s;"
             + " threshold %.2f: %s\n",
-        arm.name().toLowerCase(Locale.ROOT),
+        arm.label(),
         threshold.defect(),
         threshold.rate(),
         threshold.metric().name().toLowerCase(Locale.ROOT),
@@ -67,9 +71,9 @@ public record Ablation(
             : "advises");
   }
 
-  private Map<String, Double> perCase(List<Ran> runs, Arm arm) {
+  private Map<String, Double> perCase(List<Ran> runs, ArmSpec arm) {
     return runs.stream()
-        .filter(ran -> ran.transcript().arm() == arm && !ran.score().control())
+        .filter(ran -> ran.transcript().spec().equals(arm) && !ran.score().control())
         .collect(
             Collectors.groupingBy(
                 ran -> ran.corpus() + "\n" + ran.asked().id(),

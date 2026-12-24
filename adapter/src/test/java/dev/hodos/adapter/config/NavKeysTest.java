@@ -1,9 +1,11 @@
 package dev.hodos.adapter.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Advisory;
+import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
@@ -11,6 +13,8 @@ import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Proving;
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
+import dev.hodos.core.nav.Variant;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -37,7 +41,7 @@ class NavKeysTest {
                 Optional.empty(),
                 Optional.empty(),
                 false,
-                List.of(Arm.ORACLE),
+                List.of(ArmSpec.of(Arm.ORACLE)),
                 3,
                 new Spending(
                     OptionalDouble.empty(),
@@ -88,7 +92,7 @@ class NavKeysTest {
                         true,
                         Optional.empty())),
                 true,
-                List.of(Arm.FLAT, Arm.ORACLE),
+                List.of(ArmSpec.of(Arm.FLAT), ArmSpec.of(Arm.ORACLE)),
                 5,
                 new Spending(
                     OptionalDouble.of(0.25),
@@ -97,5 +101,31 @@ class NavKeysTest {
                     OptionalDouble.of(3)),
                 new Advisory(
                     new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900))));
+  }
+
+  @Test
+  void anArmWithVariantIsReadAsTheArmAndThatVariant() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [tools, tools+prefixed]}\n");
+
+    assertThat(
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root)
+                .nav()
+                .arms())
+        .containsExactly(
+            ArmSpec.of(Arm.TOOLS), new ArmSpec(Arm.TOOLS, Optional.of(Variant.PREFIXED)));
+  }
+
+  @Test
+  void anUnknownVariantFailsNamingTheKeyNavArms() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [tools+shiny]}\n");
+
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessageEndingWith(
+            "key `nav.arms` names `shiny`, not one of: prefixed, described-today,"
+                + " described-example, cap-1000, cap-4000, tree-argument");
   }
 }

@@ -6,7 +6,6 @@ import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Ran;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 
 final class Stand {
 
@@ -35,7 +34,7 @@ final class Stand {
                 + "/"
                 + ran.asked().id()
                 + "."
-                + ran.transcript().arm().name().toLowerCase(Locale.ROOT)
+                + ran.transcript().spec().label()
                 + "."
                 + ran.seed()
                 + ".json"),

@@ -7,5 +7,4 @@ public record Totals(
     double f1,
     long controls,
     double abstention,
-    int tokensRead,
-    int hops) {}
+    Walking walking) {}

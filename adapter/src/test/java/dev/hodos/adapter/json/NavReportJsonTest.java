@@ -7,6 +7,7 @@ import dev.hodos.core.nav.Effort;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.Score;
 import dev.hodos.core.nav.Totals;
+import dev.hodos.core.nav.Walking;
 import java.util.List;
 import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
@@ -24,14 +25,14 @@ class NavReportJsonTest {
                         false,
                         Ending.HOP_LIMIT,
                         new Accuracy(0, 0, 0, true),
-                        new Effort(300, OptionalInt.empty(), 12, 0)),
+                        new Effort(300, OptionalInt.empty(), 12, 0, 0, false)),
                     new Score(
                         "abc-2",
                         false,
                         Ending.ANSWERED,
                         new Accuracy(1, 1, 1, false),
-                        new Effort(120, OptionalInt.of(60), 2, 1))),
-                new Totals(2, 0.5, 0.5, 0.5, 0, 0, 420, 14));
+                        new Effort(120, OptionalInt.of(60), 2, 1, 0, false))),
+                new Totals(2, 0.5, 0.5, 0.5, 0, 0, new Walking(420, 14, 0, 0)));
 
     assertThat(json)
         .isEqualTo(
@@ -51,7 +52,9 @@ class NavReportJsonTest {
                   "tokensRead" : 300,
                   "tokensToFirstGold" : null,
                   "hops" : 12,
-                  "goldShare" : 0.0
+                  "goldShare" : 0.0,
+                  "wrongToolCalls" : 0,
+                  "calledVerb" : false
                 }
               }, {
                 "id" : "abc-2",
@@ -67,7 +70,9 @@ class NavReportJsonTest {
                   "tokensRead" : 120,
                   "tokensToFirstGold" : 60,
                   "hops" : 2,
-                  "goldShare" : 1.0
+                  "goldShare" : 1.0,
+                  "wrongToolCalls" : 0,
+                  "calledVerb" : false
                 }
               } ],
               "totals" : {
@@ -77,8 +82,12 @@ class NavReportJsonTest {
                 "f1" : 0.5,
                 "controls" : 0,
                 "abstention" : 0.0,
-                "tokensRead" : 420,
-                "hops" : 14
+                "walking" : {
+                  "tokensRead" : 420,
+                  "hops" : 14,
+                  "wrongToolCalls" : 0,
+                  "verbShare" : 0.0
+                }
               }
             }
             """);

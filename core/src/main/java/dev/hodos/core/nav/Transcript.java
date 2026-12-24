@@ -1,10 +1,12 @@
 package dev.hodos.core.nav;
 
 import java.util.List;
+import java.util.Optional;
 
 public record Transcript(
     String caseId,
     Arm arm,
+    Optional<Variant> variant,
     int contextTokens,
     List<Step> steps,
     int hops,
@@ -13,5 +15,9 @@ public record Transcript(
 
   public Transcript {
     steps = List.copyOf(steps);
+  }
+
+  public ArmSpec spec() {
+    return new ArmSpec(arm, variant);
   }
 }

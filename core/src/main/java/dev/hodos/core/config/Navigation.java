@@ -1,6 +1,6 @@
 package dev.hodos.core.config;
 
-import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import java.util.List;
 import java.util.Optional;
 
@@ -9,7 +9,7 @@ public record Navigation(
     Optional<ModelSettings> model,
     Optional<ModelSettings> embedding,
     boolean privateCorpus,
-    List<Arm> arms,
+    List<ArmSpec> arms,
     int seeds,
     Spending spending,
     Advisory advisory) {

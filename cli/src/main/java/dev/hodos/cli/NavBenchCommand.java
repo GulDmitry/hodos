@@ -141,14 +141,8 @@ final class NavBenchCommand implements Callable<Integer> {
   }
 
   private void bench(List<Indexing.Indexed> trees, List<Case> cases, Navigation nav, Path into) {
-    Model model =
-        new NavModels(spec)
-            .model(
-                nav.arms().stream().filter(arm -> arm != Arm.ORACLE).findFirst().orElse(Arm.ORACLE),
-                nav,
-                List.of());
-    List<Benched> benched =
-        benched(roots, trees.stream().map(tree -> corpus(tree, nav)).toList(), nav);
+    Model model = new NavModels(spec).benched(nav);
+    List<Benched> benched = benched(roots, corpora(roots, trees, nav), nav);
     Stand stand = new Stand(into, nav.spending(), benched.stream().map(Benched::corpus).toList());
     stand.clear();
     String report =
@@ -171,9 +165,21 @@ final class NavBenchCommand implements Callable<Integer> {
     }
   }
 
-  static Corpus corpus(Indexing.Indexed tree, Navigation nav) {
-    Dense dense = nav.arms().contains(Arm.HYBRID) ? tree.reading().dense() : Dense.off();
+  static List<Corpus> corpora(List<Path> roots, List<Indexing.Indexed> trees, Navigation nav) {
+    List<String> names = names(roots);
+    return IntStream.range(0, trees.size())
+        .mapToObj(at ->
+            corpus(
+                names.get(at),
+                trees.get(at),
+                nav.arms().stream().anyMatch(spec -> spec.arm() == Arm.HYBRID)))
+        .toList();
+  }
+
+  private static Corpus corpus(String name, Indexing.Indexed tree, boolean hybrid) {
+    Dense dense = hybrid ? tree.reading().dense() : Dense.off();
     return new Corpus(
+        name,
         tree.index(),
         tree.tree(),
         tree.configuration().caps(),
@@ -187,7 +193,14 @@ final class NavBenchCommand implements Callable<Integer> {
         .mapToObj(at ->
             new Benched(
                 names.get(at),
-                nav.arms().stream().map(arm -> new ArmTools(arm, corpora.get(at))).toList()))
+                nav.arms().stream().map(arm -> new ArmTools(arm, served(corpora, at))).toList()))
+        .toList();
+  }
+
+  private static List<Corpus> served(List<Corpus> corpora, int home) {
+    return IntStream.concat(
+            IntStream.of(home), IntStream.range(0, corpora.size()).filter(at -> at != home))
+        .mapToObj(corpora::get)
         .toList();
   }
 

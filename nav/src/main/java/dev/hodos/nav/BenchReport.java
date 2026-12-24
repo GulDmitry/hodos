@@ -1,6 +1,6 @@
 package dev.hodos.nav;
 
-import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Score;
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.TreeMap;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
-public record BenchReport(List<Arm> arms, List<Ran> runs) {
+public record BenchReport(List<ArmSpec> arms, List<Ran> runs) {
 
   public BenchReport {
     arms = List.copyOf(arms);
@@ -19,20 +19,20 @@ public record BenchReport(List<Arm> arms, List<Ran> runs) {
 
   public String text() {
     StringBuilder text = new StringBuilder();
-    for (Arm arm : arms) {
+    for (ArmSpec arm : arms) {
       text.append(
           String.format(
               Locale.ROOT,
               "%s: recall %.2f, precision %.2f, f1 %.2f; abstained %.2f on %d controls; %d tokens"
                   + " read\n",
-              label(arm),
+              arm.label(),
               mean(perCase(arm, false, score -> score.accuracy().recall())),
               mean(perCase(arm, false, score -> score.accuracy().precision())),
               mean(perCase(arm, false, score -> score.accuracy().f1())),
               mean(perCase(arm, true, score -> score.accuracy().abstained() ? 1 : 0)),
               perCase(arm, true, _ -> 0).size(),
               runs.stream()
-                  .filter(ran -> ran.transcript().arm() == arm)
+                  .filter(ran -> ran.transcript().spec().equals(arm))
                   .mapToInt(ran -> ran.score().effort().tokensRead())
                   .sum()));
     }
@@ -40,7 +40,7 @@ public record BenchReport(List<Arm> arms, List<Ran> runs) {
     return text.toString();
   }
 
-  private String difference(Arm arm) {
+  private String difference(ArmSpec arm) {
     Map<String, Double> baseline = perCase(arms.getFirst(), false, score -> score.accuracy().f1());
     Map<String, Double> other = perCase(arm, false, score -> score.accuracy().f1());
     ClusteredError error =
@@ -54,15 +54,15 @@ public record BenchReport(List<Arm> arms, List<Ran> runs) {
     return String.format(
         Locale.ROOT,
         "%s - %s: f1 %.2f, %s\n",
-        label(arm),
-        label(arms.getFirst()),
+        arm.label(),
+        arms.getFirst().label(),
         error.mean(),
         error.text());
   }
 
-  private Map<String, Double> perCase(Arm arm, boolean control, ToDoubleFunction<Score> value) {
+  private Map<String, Double> perCase(ArmSpec arm, boolean control, ToDoubleFunction<Score> value) {
     return runs.stream()
-        .filter(ran -> ran.transcript().arm() == arm && ran.score().control() == control)
+        .filter(ran -> ran.transcript().spec().equals(arm) && ran.score().control() == control)
         .collect(
             Collectors.groupingBy(
                 ran -> ran.corpus() + "\n" + ran.asked().id(),
@@ -72,9 +72,5 @@ public record BenchReport(List<Arm> arms, List<Ran> runs) {
 
   private static double mean(Map<String, Double> perCase) {
     return perCase.values().stream().mapToDouble(Double::doubleValue).average().orElse(0);
-  }
-
-  private static String label(Arm arm) {
-    return arm.name().toLowerCase(Locale.ROOT);
   }
 }

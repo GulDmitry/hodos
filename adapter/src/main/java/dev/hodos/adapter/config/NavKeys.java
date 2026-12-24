@@ -5,11 +5,14 @@ import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
+import dev.hodos.core.nav.Variant;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -32,14 +35,14 @@ record NavKeys(
         ConfigurationReader.budget(timeLimit, NAV.seconds(), "nav.time-limit", file));
   }
 
-  List<Arm> arms(Path file) {
+  List<ArmSpec> arms(Path file) {
     if (arms == null) {
-      return List.of(Arm.ORACLE);
+      return List.of(ArmSpec.of(Arm.ORACLE));
     }
     if (arms.isEmpty()) {
       throw new ConfigurationException(file + ": key `" + ARMS + "` names no arm");
     }
-    List<Arm> named = arms.stream().map(arm -> arm(arm, file)).toList();
+    List<ArmSpec> named = arms.stream().map(arm -> spec(arm, file)).toList();
     if (named.stream().distinct().count() < named.size()) {
       throw new ConfigurationException(file + ": key `" + ARMS + "` names an arm twice");
     }
@@ -60,9 +63,19 @@ record NavKeys(
         positive(ceilings.run(), "nav.ceiling.run", file));
   }
 
-  private static Arm arm(String name, Path file) {
-    return Arrays.stream(Arm.values())
-        .filter(arm -> arm.name().equalsIgnoreCase(name))
+  private static ArmSpec spec(String written, Path file) {
+    int join = written.indexOf(ArmSpec.JOIN);
+    if (join < 0) {
+      return ArmSpec.of(named(written, Arm.values(), Arm::label, file));
+    }
+    return new ArmSpec(
+        named(written.substring(0, join), Arm.values(), Arm::label, file),
+        Optional.of(named(written.substring(join + 1), Variant.values(), Variant::label, file)));
+  }
+
+  private static <T> T named(String name, T[] values, Function<T, String> label, Path file) {
+    return Arrays.stream(values)
+        .filter(value -> label.apply(value).equalsIgnoreCase(name))
         .findFirst()
         .orElseThrow(() ->
             new ConfigurationException(
@@ -72,9 +85,7 @@ record NavKeys(
                     + "` names `"
                     + name
                     + "`, not one of: "
-                    + Arrays.stream(Arm.values())
-                        .map(arm -> arm.name().toLowerCase(Locale.ROOT))
-                        .collect(Collectors.joining(", "))));
+                    + Arrays.stream(values).map(label).collect(Collectors.joining(", "))));
   }
 
   private static OptionalDouble positive(@Nullable Double value, String key, Path file) {

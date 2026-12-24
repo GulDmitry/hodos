@@ -58,8 +58,9 @@ class NavRunCommandTest {
     assertThat(exit).isZero();
     assertThat(out.toString())
         .startsWith(
-            "case recall precision f1 tokens first-gold hops gold-share ending\na 1.00 1.00")
-        .contains("\nb 0.00 0.00 0.00 0 - 0 0.00 answered\n")
+            "case recall precision f1 tokens first-gold hops gold-share wrong-tool ending\n"
+                + "a 1.00 1.00")
+        .contains("\nb 0.00 0.00 0.00 0 - 0 0.00 0 answered\n")
         .contains(
             "totals: 1 with gold, recall 1.00, precision 1.00, f1 1.00; 1 controls,"
                 + " abstained 1.00;")

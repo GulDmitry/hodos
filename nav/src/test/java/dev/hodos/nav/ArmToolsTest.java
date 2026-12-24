@@ -7,6 +7,7 @@ import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.Vector;
 import dev.hodos.core.index.Vectors;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
@@ -35,7 +36,9 @@ class ArmToolsTest {
   void callTheArmCannotAnswerIsRefusedNamingWhy(
       Arm arm, String tool, String parameter, String value, String reason) {
     ArmTools tools =
-        new ArmTools(arm, new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000));
+        new ArmTools(
+            ArmSpec.of(arm),
+            List.of(new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000)));
 
     ToolAnswer answer = tools.answer(new ToolCall("c1", tool, Map.of(parameter, value)), Set.of());
 
@@ -45,7 +48,9 @@ class ArmToolsTest {
   @Test
   void openOfNodeOpensItAndSearchOpensNothing() {
     ArmTools tools =
-        new ArmTools(Arm.SEARCH, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+        new ArmTools(
+            ArmSpec.of(Arm.SEARCH),
+            List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)));
 
     List<List<String>> opened =
         List.of(
@@ -63,7 +68,9 @@ class ArmToolsTest {
 
   @Test
   void cutAnswerIsContinuedByItsContinuationId() {
-    ArmTools tools = new ArmTools(Arm.FLAT, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+    ArmTools tools =
+        new ArmTools(
+            ArmSpec.of(Arm.FLAT), List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)));
 
     ToolAnswer answer =
         tools.answer(
@@ -87,7 +94,9 @@ class ArmToolsTest {
       })
   void eachArmOffersItsToolsAndNoOther(Arm arm, String names) {
     ArmTools tools =
-        new ArmTools(arm, new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000));
+        new ArmTools(
+            ArmSpec.of(arm),
+            List.of(new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000)));
 
     List<String> offered = tools.tools().stream().map(ToolDefinition::name).toList();
 
@@ -97,7 +106,9 @@ class ArmToolsTest {
   @Test
   void verbToolTakesTheVerbsParametersAndContinuation() {
     ArmTools tools =
-        new ArmTools(Arm.NEIGHBOURS, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+        new ArmTools(
+            ArmSpec.of(Arm.NEIGHBOURS),
+            List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)));
 
     assertThat(tools.tools().getLast().parameters()).containsExactly("id", "edge", "continue");
   }
@@ -113,17 +124,20 @@ class ArmToolsTest {
   void armGivesItsContextBesideTheTask(Arm arm, String context) {
     ArmTools tools =
         new ArmTools(
-            arm,
-            new TestCorpusBuilder()
-                .page("specs/README.md", "# Specs\n")
-                .corpus(Optional.of("specs/README.md"), 8000));
+            ArmSpec.of(arm),
+            List.of(
+                new TestCorpusBuilder()
+                    .page("specs/README.md", "# Specs\n")
+                    .corpus(Optional.of("specs/README.md"), 8000)));
 
     assertThat(tools.context()).isEqualTo(context.translateEscapes());
   }
 
   @Test
   void flatArmGivesTheFlatIndexAsItsContext() {
-    ArmTools tools = new ArmTools(Arm.FLAT, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+    ArmTools tools =
+        new ArmTools(
+            ArmSpec.of(Arm.FLAT), List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)));
 
     assertThat(tools.context())
         .startsWith("check#requirement:anchors-resolve ")
@@ -136,8 +150,8 @@ class ArmToolsTest {
 
     assertThat(
             List.of(
-                new ArmTools(Arm.OWN, corpus).firstPages(),
-                new ArmTools(Arm.FLAT, corpus).firstPages()))
+                new ArmTools(ArmSpec.of(Arm.OWN), List.of(corpus)).firstPages(),
+                new ArmTools(ArmSpec.of(Arm.FLAT), List.of(corpus)).firstPages()))
         .containsExactly(Set.of("specs/check/spec.md"), Set.of());
   }
 
@@ -155,7 +169,7 @@ class ArmToolsTest {
       Arm arm, @Nullable String indexPage, String message) {
     Corpus corpus = new TestCorpusBuilder().corpus(Optional.ofNullable(indexPage), 8000);
 
-    assertThatThrownBy(() -> new ArmTools(arm, corpus))
+    assertThatThrownBy(() -> new ArmTools(ArmSpec.of(arm), List.of(corpus)))
         .isInstanceOf(CaseException.class)
         .hasMessage(message);
   }
@@ -184,7 +198,7 @@ class ArmToolsTest {
             .corpus(Optional.empty(), 8000);
 
     ToolAnswer answer =
-        new ArmTools(arm, corpus)
+        new ArmTools(ArmSpec.of(arm), List.of(corpus))
             .answer(new ToolCall("c1", "search", Map.of("query", "quasar")), Set.of());
 
     assertThat(answer.text()).isEqualTo(listed);

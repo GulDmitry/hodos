@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseClass;
 import dev.hodos.core.nav.CaseException;
@@ -37,9 +38,15 @@ class BenchTest {
     List<Benched> trees =
         List.of(
             new Benched(
-                "one", List.of(new ArmTools(Arm.FLAT, corpus), new ArmTools(Arm.ORACLE, corpus))),
+                "one",
+                List.of(
+                    new ArmTools(ArmSpec.of(Arm.FLAT), List.of(corpus)),
+                    new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(corpus)))),
             new Benched(
-                "two", List.of(new ArmTools(Arm.FLAT, corpus), new ArmTools(Arm.ORACLE, corpus))));
+                "two",
+                List.of(
+                    new ArmTools(ArmSpec.of(Arm.FLAT), List.of(corpus)),
+                    new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(corpus)))));
 
     BenchReport report =
         new TestBenchBuilder()
@@ -64,7 +71,9 @@ class BenchTest {
         new TestBenchBuilder()
             .build()
             .run(
-                List.of(new Benched("one", List.of(new ArmTools(Arm.ORACLE, corpus)))),
+                List.of(
+                    new Benched(
+                        "one", List.of(new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(corpus))))),
                 List.of(other),
                 3,
                 new FakeRuns(),
@@ -89,7 +98,9 @@ class BenchTest {
             List.of(
                 new Benched(
                     "one",
-                    List.of(new ArmTools(Arm.FLAT, corpus), new ArmTools(Arm.ORACLE, corpus)))),
+                    List.of(
+                        new ArmTools(ArmSpec.of(Arm.FLAT), List.of(corpus)),
+                        new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(corpus))))),
             List.of(
                 new TestCaseBuilder().id("abc-1").build(),
                 new TestCaseBuilder().id("abc-2").build()),
@@ -132,7 +143,9 @@ class BenchTest {
 
     assertThatThrownBy(() ->
             bench.run(
-                List.of(new Benched("one", List.of(new ArmTools(Arm.FLAT, corpus)))),
+                List.of(
+                    new Benched(
+                        "one", List.of(new ArmTools(ArmSpec.of(Arm.FLAT), List.of(corpus))))),
                 List.of(new TestCaseBuilder().build()),
                 3,
                 new FakeRuns(),
@@ -161,7 +174,9 @@ class BenchTest {
 
     assertThatThrownBy(() ->
             bench.run(
-                List.of(new Benched("one", List.of(new ArmTools(Arm.ORACLE, corpus)))),
+                List.of(
+                    new Benched(
+                        "one", List.of(new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(corpus))))),
                 cases,
                 3,
                 new FakeRuns(),
@@ -186,8 +201,9 @@ class BenchTest {
             .build()
             .run(
                 List.of(
-                    new Benched("one", List.of(new ArmTools(Arm.ORACLE, one))),
-                    new Benched("two", List.of(new ArmTools(Arm.ORACLE, two)))),
+                    new Benched("one", List.of(new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(one)))),
+                    new Benched(
+                        "two", List.of(new ArmTools(ArmSpec.of(Arm.ORACLE), List.of(two))))),
                 List.of(
                     new TestCaseBuilder()
                         .gold(CaseClass.SINGLE, "specs/links/spec.md")

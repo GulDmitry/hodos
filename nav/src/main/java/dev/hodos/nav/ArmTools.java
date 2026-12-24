@@ -1,13 +1,9 @@
 package dev.hodos.nav;
 
-import dev.hodos.core.index.Answer;
-import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexNode;
-import dev.hodos.core.index.Reading;
-import dev.hodos.core.index.Verb;
-import dev.hodos.core.index.Verbs;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
@@ -19,13 +15,14 @@ import java.util.stream.Stream;
 
 public final class ArmTools {
 
-  private static final String CONTINUE = "continue";
-
-  private final Arm arm;
-  private final Corpus corpus;
+  private final ArmSpec spec;
+  private final List<Corpus> trees;
   private final Pages pages;
+  private final VerbTools verbs;
 
-  public ArmTools(Arm arm, Corpus corpus) {
+  public ArmTools(ArmSpec spec, List<Corpus> trees) {
+    Arm arm = spec.arm();
+    Corpus corpus = trees.getFirst();
     if (arm == Arm.OWN && corpus.indexPage().isEmpty()) {
       throw new CaseException(
           "the arm `own` reads the tree's own index, and the key `index` names none");
@@ -37,57 +34,67 @@ public final class ArmTools {
           throw new CaseException(
               "the arm `own` reads the index page `" + page + "`, which the tree does not hold");
         });
+    spec.variant()
+        .filter(_ -> arm == Arm.RAW || arm == Arm.OWN || arm == Arm.ORACLE)
+        .ifPresent(variant -> {
+          throw new CaseException(
+              "the arm `"
+                  + arm.label()
+                  + "` takes no variant, and the key `nav.arms` names `"
+                  + variant.label()
+                  + "`");
+        });
     if (arm == Arm.HYBRID && !corpus.dense().get().on()) {
       throw new CaseException(
           "the arm `hybrid` ranks by an embedding model too, and the configuration names none");
     }
-    this.arm = arm;
-    this.corpus = corpus;
+    this.spec = spec;
+    this.trees = List.copyOf(trees);
     this.pages = new Pages(corpus);
+    verbs = new VerbTools(spec, trees);
   }
 
-  public Arm arm() {
-    return arm;
+  public ArmSpec arm() {
+    return spec;
+  }
+
+  boolean lists(String tool) {
+    return tools().stream().anyMatch(definition -> definition.name().equals(tool));
   }
 
   public Set<String> ids() {
-    return corpus.index().nodes().stream().map(IndexNode::id).collect(Collectors.toSet());
+    return home().index().nodes().stream().map(IndexNode::id).collect(Collectors.toSet());
   }
 
   public List<ToolDefinition> tools() {
-    return switch (arm) {
+    return switch (spec.arm()) {
       case RAW -> Pages.rawTools();
       case OWN -> Pages.linkTools();
-      default ->
-          verbs().stream()
-              .map(verb ->
-                  new ToolDefinition(
-                      verb.label(),
-                      verb.description(),
-                      Stream.concat(verb.parameters().stream(), Stream.of(CONTINUE)).toList()))
-              .toList();
+      case MIXED -> Stream.concat(Pages.rawTools().stream(), verbs.definitions().stream()).toList();
+      default -> verbs.definitions();
     };
   }
 
   public String context() {
-    return switch (arm) {
+    return switch (spec.arm()) {
       case RAW -> String.join("\n", pages.documents()) + "\n";
-      case OWN -> pages.page(corpus.indexPage().orElseThrow());
-      case ORACLE -> "";
-      default -> new FlatIndex(corpus.caps().flatIndexTokens()).render(corpus.index());
+      case OWN -> pages.page(home().indexPage().orElseThrow());
+      case ORACLE, TOOLS, MIXED -> "";
+      default -> new FlatIndex(home().caps().flatIndexTokens()).render(home().index());
     };
   }
 
   public Set<String> firstPages() {
-    return corpus.indexPage().filter(_ -> arm == Arm.OWN).map(Set::of).orElse(Set.of());
+    return home().indexPage().filter(_ -> spec.arm() == Arm.OWN).map(Set::of).orElse(Set.of());
   }
 
   ToolAnswer answer(ToolCall call, Set<String> opened) {
     Optional<ToolAnswer> answer =
-        switch (arm) {
+        switch (spec.arm()) {
           case RAW -> pages.raw(call);
           case OWN -> pages.linked(call, opened);
-          default -> verb(call);
+          case MIXED -> pages.raw(call).or(() -> verbs.answer(call));
+          default -> verbs.answer(call);
         };
     return answer.orElseGet(() ->
         ToolAnswer.refused(
@@ -97,36 +104,7 @@ public final class ArmTools {
                 + tools().stream().map(ToolDefinition::name).collect(Collectors.joining(", "))));
   }
 
-  private List<Verb> verbs() {
-    return switch (arm) {
-      case SEARCH, HYBRID -> List.of(Verb.OPEN, Verb.SEARCH);
-      case NEIGHBOURS -> List.of(Verb.OPEN, Verb.SEARCH, Verb.NEIGHBOURS);
-      default -> List.of(Verb.OPEN);
-    };
-  }
-
-  private Optional<ToolAnswer> verb(ToolCall call) {
-    return verbs().stream()
-        .filter(each -> each.label().equals(call.tool()))
-        .findFirst()
-        .map(verb -> asked(verb, call));
-  }
-
-  private Dense dense() {
-    return arm == Arm.HYBRID ? corpus.dense().get() : Dense.off();
-  }
-
-  private ToolAnswer asked(Verb verb, ToolCall call) {
-    Answer answer =
-        new Verbs(corpus.index(), new Reading(corpus.tree(), this::dense), corpus.caps())
-            .answer(
-                verb,
-                verb.parameters().stream().map(name -> Pages.argument(call, name)).toList(),
-                Optional.of(Pages.argument(call, CONTINUE)).filter(id -> !id.isEmpty()));
-    List<String> opened =
-        verb == Verb.OPEN && answer.refusal().isEmpty()
-            ? List.of(Pages.argument(call, "id"))
-            : List.of();
-    return new ToolAnswer(answer.text(), answer.refusal(), opened, Optional.empty());
+  private Corpus home() {
+    return trees.getFirst();
   }
 }

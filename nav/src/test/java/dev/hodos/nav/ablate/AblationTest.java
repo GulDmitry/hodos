@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.nav.Accuracy;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Metric;
 import dev.hodos.core.nav.Threshold;
 import dev.hodos.nav.TestRanBuilder;
@@ -18,7 +19,7 @@ class AblationTest {
     Ablation ablation =
         new Ablation(
             new Threshold("duplicate-title", Metric.PRECISION, 0.1, -0.05),
-            List.of(Arm.FLAT),
+            List.of(ArmSpec.of(Arm.FLAT)),
             List.of(
                 new TestRanBuilder()
                     .corpus("one")
@@ -51,7 +52,7 @@ class AblationTest {
     Ablation ablation =
         new Ablation(
             new Threshold("orphan", Metric.RECALL, 0.1, 0),
-            List.of(Arm.FLAT),
+            List.of(ArmSpec.of(Arm.FLAT)),
             List.of(
                 new TestRanBuilder()
                     .corpus("x")
@@ -80,7 +81,7 @@ class AblationTest {
     Ablation ablation =
         new Ablation(
             new Threshold("orphan", Metric.RECALL, 0.1, -0.05),
-            List.of(Arm.FLAT),
+            List.of(ArmSpec.of(Arm.FLAT)),
             List.of(
                 new TestRanBuilder()
                     .gold("abc-1", new Accuracy(1, 1, 1, false))

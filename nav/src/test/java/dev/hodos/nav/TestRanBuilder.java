@@ -65,6 +65,7 @@ public final class TestRanBuilder {
         new Transcript(
             id,
             arm,
+            Optional.empty(),
             0,
             List.of(),
             0,
@@ -75,7 +76,7 @@ public final class TestRanBuilder {
             control,
             Ending.ANSWERED,
             accuracy,
-            new Effort(tokensRead, OptionalInt.empty(), 0, 0)),
+            new Effort(tokensRead, OptionalInt.empty(), 0, 0, 0, false)),
         0);
   }
 }

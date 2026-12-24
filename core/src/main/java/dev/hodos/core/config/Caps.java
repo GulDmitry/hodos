@@ -6,4 +6,15 @@ public record Caps(
     TokenCaps tokens,
     int routeCapabilities,
     int routeRequirements,
-    int denseNodes) {}
+    int denseNodes) {
+
+  public Caps everyVerbAt(int cap) {
+    return new Caps(
+        summaryChars,
+        flatIndexTokens,
+        new TokenCaps(cap, cap, cap, cap, cap),
+        routeCapabilities,
+        routeRequirements,
+        denseNodes);
+  }
+}

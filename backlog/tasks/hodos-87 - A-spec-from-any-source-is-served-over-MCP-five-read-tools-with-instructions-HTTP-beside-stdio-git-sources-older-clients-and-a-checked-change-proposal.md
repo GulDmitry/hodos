@@ -245,5 +245,24 @@ Stream 1 steps 1-4 decided unasked:
   requirements and of thirteen `index` ones were split, leaving 7950 of 8000; the next part adding requirements has
   almost no room.
 
+Stream 3 steps 12-14 decided unasked:
+- The nav delta is its own change, `hodos-87-nav-variants`, archived in its commit: step 1's change was already archived.
+  It modifies three `nav` requirements, their first sentences kept, so the flat index gains no line.
+- A wrong-tool call is a refused call of a tool the arm lists, judged by `NavRun` and stored on `Step` as `wrongTool`; a
+  tool outside the arm stays a refused hop only. A run "calls a verb" when a step's tool is a verb's label or
+  `spec_<label>`, the own-index arm's `open(link)` aside (`Scorer`).
+- `Transcript` keeps `arm` and gains `variant`; a stored transcript without either field still reads (`hodos nav score`
+  over `stand/transcripts`). Stand files and the run log name an arm by `ArmSpec.label()`, `tools+prefixed`.
+- `tools` and `mixed` give no context beside the task, as an MCP client sees none; step 17's `with-index` and
+  `instructed` add it.
+- `described-today` gives `Verb.description()` as written; until step 5 gives the server's schema the baseline equals it.
+  `described-example` ends each description with a call on the tree's first requirement id, sorted.
+- `tree-argument` serves every bench tree, the case's home first: `Corpus` gains its `name`, and `ArmTools` takes the
+  list. A variant on `raw`, `own` or `oracle` stops the bench naming the arm.
+- `hodos nav run --arm` still takes an arm without a variant: only `nav bench` runs the experiments.
+- The verb tools of an arm, their names, descriptions, tree and caps, are `VerbTools`; `ArmTools` keeps the arm's
+  dispatch (PMD's method count). `Totals` holds the walk as `Walking`, so the JSON report nests it (record size).
+- No experiment ran: they need step 17's variants and a model; a hosted run waits for the owner's spend ceiling.
+
 OPEN QUESTIONS: which model runs the six experiments and under what spend ceiling; whether a private git source needs a credential in v1.
 <!-- SECTION:NOTES:END -->

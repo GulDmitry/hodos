@@ -14,6 +14,7 @@ import dev.hodos.core.nav.Score;
 import dev.hodos.core.nav.Step;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.Transcript;
+import dev.hodos.core.nav.Turn;
 import dev.hodos.core.nav.Usage;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,8 @@ import java.util.OptionalInt;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ScorerTest {
 
@@ -37,6 +40,7 @@ class ScorerTest {
                 new Transcript(
                     "abc-1",
                     Arm.FLAT,
+                    Optional.empty(),
                     10,
                     List.of(),
                     0,
@@ -55,6 +59,7 @@ class ScorerTest {
                 new Transcript(
                     "abc-1",
                     Arm.FLAT,
+                    Optional.empty(),
                     10,
                     List.of(),
                     1,
@@ -80,6 +85,7 @@ class ScorerTest {
                 new Transcript(
                     "abc-1",
                     Arm.FLAT,
+                    Optional.empty(),
                     10,
                     List.of(),
                     1,
@@ -100,6 +106,7 @@ class ScorerTest {
                 new Transcript(
                     "abc-1",
                     Arm.FLAT,
+                    Optional.empty(),
                     10,
                     List.of(),
                     0,
@@ -118,27 +125,32 @@ class ScorerTest {
                 new Transcript(
                     "abc-1",
                     Arm.FLAT,
+                    Optional.empty(),
                     10,
                     List.of(
                         new Step(
                             new ToolCall("c1", "open", Map.of("id", "check#b")),
                             20,
                             List.of("check#b"),
+                            false,
                             false),
                         new Step(
                             new ToolCall("c2", "open", Map.of("id", "check#a")),
                             30,
                             List.of("check#a"),
+                            false,
                             false),
                         new Step(
                             new ToolCall("c3", "open", Map.of("id", "check#c")),
                             40,
                             List.of("check#c"),
+                            false,
                             false),
                         new Step(
                             new ToolCall("c4", "open", Map.of("id", "check#a")),
                             30,
                             List.of("check#a"),
+                            false,
                             false)),
                     4,
                     new Outcome(Ending.ANSWERED, List.of("check#a"), Optional.empty()),
@@ -146,7 +158,7 @@ class ScorerTest {
 
     assertThat(score)
         .extracting(Score::effort)
-        .isEqualTo(new Effort(130, OptionalInt.of(60), 4, 1.0 / 3));
+        .isEqualTo(new Effort(130, OptionalInt.of(60), 4, 1.0 / 3, 0, true));
   }
 
   @Test
@@ -158,6 +170,7 @@ class ScorerTest {
                 new Transcript(
                     "abc-1",
                     Arm.FLAT,
+                    Optional.empty(),
                     10,
                     List.of(),
                     0,
@@ -166,7 +179,8 @@ class ScorerTest {
 
     assertThat(score)
         .extracting(Score::effort, Score::accuracy)
-        .containsExactly(new Effort(10, OptionalInt.empty(), 0, 0), new Accuracy(1, 1, 1, false));
+        .containsExactly(
+            new Effort(10, OptionalInt.empty(), 0, 0, 0, false), new Accuracy(1, 1, 1, false));
   }
 
   @Property
@@ -185,12 +199,68 @@ class ScorerTest {
         new Transcript(
             "abc-1",
             Arm.FLAT,
+            Optional.empty(),
             context,
-            List.of(new Step(new ToolCall("c1", "open", Map.of()), 5, named, false)),
+            List.of(new Step(new ToolCall("c1", "open", Map.of()), 5, named, false, false)),
             1,
             new Outcome(Ending.ANSWERED, named, Optional.empty()),
             new Usage(0, 0));
 
     return new Scorer().score(asked, run).equals(new Scorer().score(asked, run));
+  }
+
+  @Test
+  void callOfListedToolThatCannotAnswerIsCountedAsWrongToolCall() {
+    Case asked =
+        new TestCaseBuilder().gold(CaseClass.SINGLE, "check#requirement:links-resolve").build();
+    FakeModel model =
+        new FakeModel(
+            List.of(
+                new Turn(
+                    "",
+                    List.of(
+                        new ToolCall("c1", "open", Map.of("id", "check#nothing")),
+                        new ToolCall("c2", "search", Map.of("query", "links")),
+                        new ToolCall(
+                            "c3", "open", Map.of("id", "check#requirement:links-resolve"))),
+                    0,
+                    0),
+                new Turn(
+                    "",
+                    List.of(
+                        new ToolCall(
+                            "c4", "answer", Map.of("ids", "check#requirement:links-resolve"))),
+                    0,
+                    0)));
+
+    Score score = new Scorer().score(asked, new TestRunBuilder().run(model, asked).getFirst());
+
+    assertThat(score.effort().wrongToolCalls()).isEqualTo(1);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"grep, false", "open, true", "spec_open, true"})
+  void runCallsVerbWhenOneOfItsToolsIsVerbUnderAnyName(String tool, boolean called) {
+    Score score =
+        new Scorer()
+            .score(
+                new TestCaseBuilder().gold(CaseClass.SINGLE, "check#a").build(),
+                new Transcript(
+                    "abc-1",
+                    Arm.MIXED,
+                    Optional.empty(),
+                    0,
+                    List.of(
+                        new Step(
+                            new ToolCall("c1", tool, Map.of("id", "check#a")),
+                            20,
+                            List.of(),
+                            false,
+                            false)),
+                    1,
+                    new Outcome(Ending.ANSWERED, List.of(), Optional.empty()),
+                    new Usage(0, 0)));
+
+    assertThat(score.effort().calledVerb()).isEqualTo(called);
   }
 }

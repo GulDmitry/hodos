@@ -169,7 +169,9 @@ public final class NavRun {
           return Optional.of(Ending.TOKEN_LIMIT);
         }
         read += tokens;
-        steps.add(new Step(call, tokens, answer.opened(), answer.refusal().isPresent()));
+        boolean refused = answer.refusal().isPresent();
+        steps.add(
+            new Step(call, tokens, answer.opened(), refused, refused && tools.lists(call.tool())));
         answer.page().ifPresent(pages::add);
         messages.add(new ToolResult(call.id(), answer.shown()));
       }
@@ -179,7 +181,8 @@ public final class NavRun {
     private Transcript end(Ending ending, List<String> named, Optional<String> cause) {
       return new Transcript(
           caseId,
-          tools.arm(),
+          tools.arm().arm(),
+          tools.arm().variant(),
           context,
           steps,
           hops,

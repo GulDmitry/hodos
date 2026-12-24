@@ -104,13 +104,11 @@ final class NavAblateCommand implements Callable<Integer> {
       Spend spend = spend(nav);
       List<Case> cases = new CaseReader().read(directory);
       Path stand = out == null ? roots.getFirst().resolve(".hodos/stand") : out;
-      List<Corpus> clean = trees.stream().map(tree -> NavBenchCommand.corpus(tree, nav)).toList();
-      List<String> names = NavBenchCommand.names(roots);
+      List<Corpus> clean = NavBenchCommand.corpora(roots, trees, nav);
       List<Corpus> injected =
           IntStream.range(0, trees.size())
-              .mapToObj(at ->
-                  injection.into(
-                      clean.get(at), trees.get(at).summaries(), names.get(at), threshold.rate()))
+              .mapToObj(
+                  at -> injection.into(clean.get(at), trees.get(at).summaries(), threshold.rate()))
               .toList();
       List<Ran> cleanRuns = bench(spend, nav, cases, stand.resolve("clean"), clean);
       List<Ran> injectedRuns = bench(spend, nav, cases, stand.resolve(defect), injected);
@@ -129,18 +127,12 @@ final class NavAblateCommand implements Callable<Integer> {
   }
 
   private Spend spend(Navigation nav) {
-    if (nav.arms().contains(Arm.HYBRID)) {
+    if (nav.arms().stream().anyMatch(spec -> spec.arm() == Arm.HYBRID)) {
       throw new ParameterException(
           spec.commandLine(),
           "`nav ablate` refuses the arm `hybrid`: its vectors come from the clean tree alone");
     }
-    return new Spend(
-        new NavModels(spec)
-            .model(
-                nav.arms().stream().filter(arm -> arm != Arm.ORACLE).findFirst().orElse(Arm.ORACLE),
-                nav,
-                List.of()),
-        nav.spending());
+    return new Spend(new NavModels(spec).benched(nav), nav.spending());
   }
 
   private List<Ran> bench(

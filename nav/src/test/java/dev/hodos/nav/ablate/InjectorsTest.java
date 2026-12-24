@@ -124,6 +124,7 @@ class InjectorsTest {
     SpecTree clean = new TestTreeBuilder().tree();
     Corpus corpus =
         new Corpus(
+            "a",
             new IndexCompiler(new Summary(200))
                 .compile(clean, IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>())),
             clean,
@@ -148,7 +149,7 @@ class InjectorsTest {
                     "Signing out, generated.")));
     Injection injection = new Injection(Injectors.named("oversized-node"), new FakeMutator(), 1);
 
-    Corpus injected = injection.into(corpus, summaries, "a", 0.5);
+    Corpus injected = injection.into(corpus, summaries, 0.5);
 
     assertThat(injected.index().nodes())
         .extracting(IndexNode::summary)

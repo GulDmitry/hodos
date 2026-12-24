@@ -8,6 +8,7 @@ import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Proving;
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -39,7 +40,7 @@ final class TestNavigationBuilder {
         model,
         embedding,
         privateCorpus,
-        List.of(Arm.ORACLE),
+        List.of(ArmSpec.of(Arm.ORACLE)),
         3,
         new Spending(
             OptionalDouble.empty(),

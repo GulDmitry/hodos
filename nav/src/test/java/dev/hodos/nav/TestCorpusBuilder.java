@@ -133,6 +133,7 @@ final class TestCorpusBuilder {
   Corpus corpus(Optional<String> indexPage, int flatIndexTokens) {
     SpecTree tree = tree();
     return new Corpus(
+        "abc",
         new IndexCompiler(new Summary(200))
             .compile(tree, IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>())),
         tree,

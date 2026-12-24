@@ -8,4 +8,9 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public record Corpus(
-    Index index, SpecTree tree, Caps caps, Optional<String> indexPage, Supplier<Dense> dense) {}
+    String name,
+    Index index,
+    SpecTree tree,
+    Caps caps,
+    Optional<String> indexPage,
+    Supplier<Dense> dense) {}

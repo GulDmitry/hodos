@@ -40,7 +40,7 @@ public final class RunLog {
                 "\t",
                 ran.corpus(),
                 ran.asked().id(),
-                ran.transcript().arm().name().toLowerCase(Locale.ROOT),
+                ran.transcript().spec().label(),
                 "seed " + ran.seed(),
                 ran.transcript().outcome().ending().label(),
                 ran.seconds() + " s",

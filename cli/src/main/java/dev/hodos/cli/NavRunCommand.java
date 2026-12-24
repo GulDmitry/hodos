@@ -5,6 +5,7 @@ import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
@@ -76,13 +77,15 @@ final class NavRunCommand implements Callable<Integer> {
       List<Case> cases = chosen(new CaseReader().read(directory), only, spec);
       ArmTools tools =
           new ArmTools(
-              arm,
-              new Corpus(
-                  indexed.index(),
-                  indexed.tree(),
-                  configuration.caps(),
-                  configuration.reach().index(),
-                  indexed.reading()::dense));
+              ArmSpec.of(arm),
+              List.of(
+                  new Corpus(
+                      NavBenchCommand.names(List.of(root)).getFirst(),
+                      indexed.index(),
+                      indexed.tree(),
+                      configuration.caps(),
+                      configuration.reach().index(),
+                      indexed.reading()::dense)));
       List<Transcript> runs =
           new NavRun(
                   new NavModels(spec).model(arm, configuration.nav(), cases),

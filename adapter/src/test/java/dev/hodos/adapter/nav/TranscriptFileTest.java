@@ -28,6 +28,7 @@ class TranscriptFileTest {
         new Transcript(
             "abc-1",
             Arm.FLAT,
+            Optional.empty(),
             0,
             List.of(),
             0,
@@ -46,6 +47,7 @@ class TranscriptFileTest {
         new Transcript(
             "abc-1",
             Arm.ORACLE,
+            Optional.empty(),
             120,
             List.of(),
             2,

@@ -55,6 +55,7 @@ class RunLogTest {
             new Transcript(
                 "abc-1",
                 Arm.FLAT,
+                Optional.empty(),
                 0,
                 List.of(),
                 0,
@@ -65,7 +66,7 @@ class RunLogTest {
                 true,
                 Ending.HOP_LIMIT,
                 new Accuracy(0, 0, 0, false),
-                new Effort(0, OptionalInt.empty(), 0, 0)),
+                new Effort(0, OptionalInt.empty(), 0, 0, 0, false)),
             7));
 
     assertThat(Files.readAllLines(root.resolve("stand/runs.log")))
