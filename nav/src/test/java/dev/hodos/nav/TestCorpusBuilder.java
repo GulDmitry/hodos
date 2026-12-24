@@ -1,0 +1,95 @@
+package dev.hodos.nav;
+
+import dev.hodos.core.config.Caps;
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import dev.hodos.core.index.IndexCompiler;
+import dev.hodos.core.index.IndexMeta;
+import dev.hodos.core.index.Summary;
+import dev.hodos.core.port.SpecTree;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+final class TestCorpusBuilder {
+
+  private static final String SPEC = "specs/check/spec.md";
+  private static final String TEXT =
+      """
+      # check Specification
+
+      ## Requirements
+
+      ### Requirement: Links resolve
+      A link SHALL name a file the tree holds.
+
+      ### Requirement: Anchors resolve
+      An anchor SHALL name a heading of its file.
+      """;
+
+  private final List<Node> nodes = new ArrayList<>();
+  private final List<Edge> edges = new ArrayList<>();
+  private final Map<String, String> texts = new HashMap<>();
+
+  TestCorpusBuilder() {
+    page(SPEC, TEXT);
+    requirement("check#requirement:links-resolve", 5, 6);
+    requirement("check#requirement:anchors-resolve", 8, 9);
+  }
+
+  TestCorpusBuilder page(String path, String text) {
+    nodes.add(
+        new Node(
+            new CanonicalId(path),
+            NodeKind.DOCUMENT,
+            "spec",
+            new Span(path, 1, (int) text.lines().count())));
+    texts.put(path, text);
+    return this;
+  }
+
+  TestCorpusBuilder symbol(String id, String file) {
+    nodes.add(new Node(new CanonicalId(id), NodeKind.CODE_SYMBOL, "code", new Span(file, 1, 1)));
+    return this;
+  }
+
+  TestCorpusBuilder link(String from, String reference, String to) {
+    edges.add(
+        new Edge(
+            new CanonicalId(from),
+            EdgeKind.LINKS,
+            new CanonicalId(to),
+            new Span(from, 1, 1),
+            reference,
+            reference));
+    return this;
+  }
+
+  Corpus corpus(Optional<String> indexPage, int flatIndexTokens) {
+    SpecTree tree = new FakeSpecTree(new Graph(nodes, edges, List.of()), texts);
+    return new Corpus(
+        new IndexCompiler(new Summary(200))
+            .compile(tree, IndexMeta.of("openspec@1", "", new TreeMap<>())),
+        tree,
+        new Caps(200, flatIndexTokens, 2000, 2000, 2000, 2000, 5),
+        indexPage);
+  }
+
+  private void requirement(String id, int first, int last) {
+    nodes.add(
+        new Node(
+            new CanonicalId(id),
+            NodeKind.REQUIREMENT,
+            "spec",
+            new Span(SPEC, first, last),
+            new TreeMap<>(Map.of("title", id))));
+  }
+}

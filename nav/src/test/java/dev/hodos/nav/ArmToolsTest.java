@@ -1,0 +1,146 @@
+package dev.hodos.nav;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import dev.hodos.core.nav.CaseException;
+import dev.hodos.core.nav.ToolCall;
+import dev.hodos.core.nav.ToolDefinition;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class ArmToolsTest {
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "RAW | read | path | specs/secrets.md | no file of the tree is `specs/secrets.md`",
+        "RAW | open | id | specs/a.md | the tool `open` is not one of this arm's: grep, read",
+        "OWN | grep | text | links | the tool `grep` is not one of this arm's: open",
+        "OWN | open | link | specs/a.md | no page you have read links `specs/a.md`",
+        "FLAT | open | id | check#nothing | no node has the id `check#nothing`"
+      })
+  void callTheArmCannotAnswerIsRefusedNamingWhy(
+      Arm arm, String tool, String parameter, String value, String reason) {
+    ArmTools tools =
+        new ArmTools(arm, new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000));
+
+    ToolAnswer answer = tools.answer(new ToolCall("c1", tool, Map.of(parameter, value)), Set.of());
+
+    assertThat(answer).isEqualTo(ToolAnswer.refused(reason));
+  }
+
+  @Test
+  void openOfNodeOpensItAndSearchOpensNothing() {
+    ArmTools tools =
+        new ArmTools(Arm.SEARCH, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+
+    List<List<String>> opened =
+        List.of(
+            tools
+                .answer(
+                    new ToolCall("c1", "open", Map.of("id", "check#requirement:links-resolve")),
+                    Set.of())
+                .opened(),
+            tools
+                .answer(new ToolCall("c2", "search", Map.of("query", "links")), Set.of())
+                .opened());
+
+    assertThat(opened).containsExactly(List.of("check#requirement:links-resolve"), List.of());
+  }
+
+  @Test
+  void cutAnswerIsContinuedByItsContinuationId() {
+    ArmTools tools = new ArmTools(Arm.FLAT, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+
+    ToolAnswer answer =
+        tools.answer(
+            new ToolCall(
+                "c1", "open", Map.of("id", "check#requirement:links-resolve", "continue", "x")),
+            Set.of());
+
+    assertThat(answer.refusal()).contains("`x` is no continuation id");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "RAW | grep read",
+        "OWN | open",
+        "FLAT | open",
+        "SEARCH | open search",
+        "NEIGHBOURS | open search neighbours",
+        "ORACLE | open"
+      })
+  void eachArmOffersItsToolsAndNoOther(Arm arm, String names) {
+    ArmTools tools =
+        new ArmTools(arm, new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000));
+
+    List<String> offered = tools.tools().stream().map(ToolDefinition::name).toList();
+
+    assertThat(String.join(" ", offered)).isEqualTo(names);
+  }
+
+  @Test
+  void verbToolTakesTheVerbsParametersAndContinuation() {
+    ArmTools tools =
+        new ArmTools(Arm.NEIGHBOURS, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+
+    assertThat(tools.tools().getLast().parameters()).containsExactly("id", "edge", "continue");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "RAW | 'specs/README.md\nspecs/check/spec.md\n'",
+        "OWN | '# Specs\n'",
+        "ORACLE | ''"
+      })
+  void armGivesItsContextBesideTheTask(Arm arm, String context) {
+    ArmTools tools =
+        new ArmTools(
+            arm,
+            new TestCorpusBuilder()
+                .page("specs/README.md", "# Specs\n")
+                .corpus(Optional.of("specs/README.md"), 8000));
+
+    assertThat(tools.context()).isEqualTo(context.translateEscapes());
+  }
+
+  @Test
+  void flatArmGivesTheFlatIndexAsItsContext() {
+    ArmTools tools = new ArmTools(Arm.FLAT, new TestCorpusBuilder().corpus(Optional.empty(), 8000));
+
+    assertThat(tools.context())
+        .startsWith("check#requirement:anchors-resolve ")
+        .contains("\ncheck#requirement:links-resolve ");
+  }
+
+  @Test
+  void firstPageIsTheIndexOnTheOwnArmAlone() {
+    Corpus corpus = new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000);
+
+    assertThat(
+            List.of(
+                new ArmTools(Arm.OWN, corpus).firstPages(),
+                new ArmTools(Arm.FLAT, corpus).firstPages()))
+        .containsExactly(Set.of("specs/check/spec.md"), Set.of());
+  }
+
+  @Test
+  void ownArmOverTreeWhoseIndexKeyNamesNoPageFailsNamingTheKey() {
+    Corpus corpus = new TestCorpusBuilder().corpus(Optional.empty(), 8000);
+
+    assertThatThrownBy(() -> new ArmTools(Arm.OWN, corpus))
+        .isInstanceOf(CaseException.class)
+        .hasMessage("the arm `own` reads the tree's own index, and the key `index` names none");
+  }
+}

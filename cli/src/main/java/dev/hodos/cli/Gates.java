@@ -73,7 +73,7 @@ final class Gates {
     all.put("references", () -> new ReferencesGate(allowed));
     all.put("shape", ShapeGate::new);
     all.put("duplicates", DuplicatesGate::new);
-    all.put("index", () -> new IndexGate(configuration.index()));
+    all.put("index", () -> new IndexGate(configuration.reach().index()));
     all.put("terms", TermsGate::new);
     all.put("supersession", SupersessionGate::new);
     all.put("symbols", SymbolsGate::new);

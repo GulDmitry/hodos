@@ -1,0 +1,10 @@
+package dev.hodos.cli;
+
+import picocli.CommandLine.Command;
+
+@Command(
+    name = "nav",
+    description = "Measures how a model finds the requirements a task needs.",
+    mixinStandardHelpOptions = true,
+    subcommands = NavRunCommand.class)
+final class NavCommand {}

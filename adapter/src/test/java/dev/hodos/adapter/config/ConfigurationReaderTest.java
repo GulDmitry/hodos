@@ -9,6 +9,7 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import java.io.IOException;
@@ -50,7 +51,8 @@ class ConfigurationReaderTest {
                         "**/specs/*/spec.md",
                         "**/changes/*/*.md"),
                     Optional.empty(),
-                    List.of()),
+                    List.of(),
+                    Optional.empty()),
                 List.of(
                     new Exemption(
                         "**/changes/archive/**",
@@ -75,9 +77,9 @@ class ConfigurationReaderTest {
                         "a template is copied into a change, not read in place")),
                 new Budgets(500, 1200, 40),
                 "leak-terms.local.txt",
-                Optional.empty(),
                 new Caps(200, 8000, 2000, 2000, 2000, 2000, 5),
-                new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>())));
+                new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
+                new NavLimits(12, 40_000, 600)));
   }
 
   @Test
@@ -105,6 +107,7 @@ class ConfigurationReaderTest {
           sources: [core/src/main/java]
           governs: {check: ['check/src/**']}
           symbols: [{word: Class, reason: a commit trailer}]
+        nav: {hop-limit: 6, token-limit: 9000, time-limit: 120}
         """);
 
     assertThat(
@@ -116,18 +119,19 @@ class ConfigurationReaderTest {
                 new Reach(
                     List.of("AGENTS.md", "README.md"),
                     Optional.of("docs/site"),
-                    List.of("https://example.com/acme/blob/main/")),
+                    List.of("https://example.com/acme/blob/main/"),
+                    Optional.of("openspec/specs/README.md")),
                 List.of(
                     new Exemption(
                         "backlog/**", List.of("reachable"), "a task is read from the board")),
                 new Budgets(200, 900, 30),
                 "terms.local.txt",
-                Optional.of("openspec/specs/README.md"),
                 new Caps(120, 4000, 1000, 900, 800, 700, 3),
                 new SourceCode(
                     List.of("core/src/main/java"),
                     new TreeMap<>(Map.of("check", List.of("check/src/**"))),
-                    new TreeMap<>(Map.of("Class", "a commit trailer")))));
+                    new TreeMap<>(Map.of("Class", "a commit trailer"))),
+                new NavLimits(6, 9000, 120)));
   }
 
   @ParameterizedTest
@@ -201,8 +205,8 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, exempt, index,"
-                + " leak-terms, node-chars, page-lines, profile, roots, sentence-words, site-root,"
-                + " site-urls");
+                + " leak-terms, nav, node-chars, page-lines, profile, roots, sentence-words,"
+                + " site-root, site-urls");
   }
 
   @ParameterizedTest
@@ -216,7 +220,8 @@ class ConfigurationReaderTest {
         "page-lines: 0 | key `page-lines` holds no positive number",
         "'caps: {flat-index-tokens: -1}' | key `caps.flat-index-tokens` holds no positive number",
         "'caps: {route-tokens: 0}' | key `caps.route-tokens` holds no positive number",
-        "'caps: {route-capabilities: 0}' | key `caps.route-capabilities` holds no positive number"
+        "'caps: {route-capabilities: 0}' | key `caps.route-capabilities` holds no positive number",
+        "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number"
       })
   void aValueOfTheWrongShapeFailsNamingTheKeyAndTheFile(String text, String problem)
       throws IOException {

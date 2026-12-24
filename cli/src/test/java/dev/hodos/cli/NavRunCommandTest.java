@@ -1,0 +1,179 @@
+package dev.hodos.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class NavRunCommandTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void oracleArmPrintsEachChosenCaseScoredRecallOneAndTheTotals() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: What does a gate do?
+        gold: ['check#requirement:gates']
+        class: single
+        owes: nav#cases
+        """);
+    Files.writeString(
+        root.resolve("cases/b.yml"),
+        "id: b\ntask: Which rule holds for secrets?\nclass: control\ngap: secrets\n");
+    Files.writeString(
+        root.resolve("cases/c.yml"),
+        "id: c\ntask: Which rule holds for tokens?\nclass: control\ngap: tokens\n");
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "nav",
+                "run",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--arm",
+                "oracle",
+                "--cases",
+                "a,b");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .startsWith(
+            "case recall precision f1 tokens first-gold hops gold-share ending\na 1.00 1.00")
+        .contains("\nb 0.00 0.00 0.00 0 - 0 0.00 answered\n")
+        .contains(
+            "totals: 1 with gold, recall 1.00, precision 1.00, f1 1.00; 1 controls,"
+                + " abstained 1.00;")
+        .doesNotContain("\nc ");
+  }
+
+  @Test
+  void formatJsonPrintsTheReportAsOneJsonDocument() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/b.yml"),
+        "id: b\ntask: Which rule holds for secrets?\nclass: control\ngap: secrets\n");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(out))
+        .execute(
+            "nav",
+            "run",
+            root.resolve("cases").toString(),
+            "--tree",
+            root.toString(),
+            "--arm",
+            "oracle",
+            "--format",
+            "json");
+
+    assertThat(out.toString()).startsWith("{\n  \"cases\" : [ {\n    \"id\" : \"b\",");
+  }
+
+  @Test
+  void caseNamingRequirementTheTreeLacksExitsTwoNamingBoth() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: What does a gate do?
+        gold: ['check#requirement:gates']
+        class: single
+        owes: nav#cases
+        """);
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute(
+                "nav",
+                "run",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--arm",
+                "oracle");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString())
+        .contains(
+            "case `a` names the requirement `check#requirement:gates`, which the tree does not"
+                + " hold");
+  }
+
+  @Test
+  void armCallingModelWithNoModelConfiguredExitsTwoNamingTheKey() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("nav", "run", root.resolve("cases").toString(), "--tree", root.toString());
+
+    assertThat(List.of(exit, err.toString().lines().findFirst().orElse("")))
+        .containsExactly(
+            2, "the arm `flat` needs a model, and hodos.yml names none under the key `model`");
+  }
+
+  @Test
+  void idNoCaseHoldsExitsTwoNamingIt() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute(
+                "nav",
+                "run",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--cases",
+                "abc-9");
+
+    assertThat(List.of(exit, err.toString().lines().findFirst().orElse("")))
+        .containsExactly(2, "no case has the id `abc-9`");
+  }
+
+  @Test
+  void directoryOfCasesThatIsNoneExitsTwoNamingIt() {
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute(
+                "nav",
+                "run",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--arm",
+                "oracle");
+
+    assertThat(List.of(exit, err.toString().lines().findFirst().orElse("")))
+        .containsExactly(2, "No directory of cases: " + root.resolve("cases"));
+  }
+}

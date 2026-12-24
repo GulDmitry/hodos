@@ -26,7 +26,7 @@ cli/build/install/hodos/bin/hodos --help
 | command | what it does | state |
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols` built; the rest planned |
-| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | planned |
+| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run` built over the oracle arm; a model's driver planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | later |
 
 ### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
@@ -153,13 +153,17 @@ code:
   governs: { check: ['check/**'] } # globs per capability, each must match a file
   symbols:                         # backticked words the symbols gate leaves out
     - { word: Class, reason: a commit trailer }
+nav:                       # the limits of one nav run; these are the defaults, unmeasured
+  hop-limit: 12
+  token-limit: 40000
+  time-limit: 600          # seconds
 ```
 
 The profile `openspec` roots `README.md`, every spec and every active change, and exempts archived changes; a key
 written replaces that default.
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos
-does not have exits 2 and says what is wrong. So does a cap of zero or less.
+does not have exits 2 and says what is wrong. So does a cap or a nav limit of zero or less.
 
 ## Read more
 

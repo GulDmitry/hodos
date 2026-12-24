@@ -22,9 +22,9 @@ Anything hodos does is one of the kinds: one interface in `core`, one folder of 
 | layer adapter | facts from an artefact beyond specs: OpenAPI, SQL, entities, i18n | planned in `core/port/` | planned in `adapter/<layer>/` | planned |
 | index | the compiled retrieval structure and its four verbs ([0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)), kept by `core/index/IndexStore` | `core/index/Index` | `core/index/`, `adapter/index/`, `adapter/mcp/` | built: `IndexCompiler`, `Summary`, `FlatIndex`, `LlmsTxt`, `IndexFile`, `FreshIndex`, `Search`, `Synonyms`, `Open`, `Neighbours`, `Capped`, `Continuation`, `Routes`, `Verbs` (the four verbs once), `ToolServer` (the MCP server over them) |
 | advice | one recommendation derived from findings and graph metrics | planned in `core/` | planned | planned |
-| model | one call to a language model | planned in `core/port/` | planned in `adapter/<vendor>/` | planned |
-| scorer | a navigation run scored against its case | planned in `nav/` | planned | planned |
-| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp` |
+| model | one turn of a language model: a conversation and its tools in, the next turn and its token counts out | `core/port/Model` | `nav/`, planned in `adapter/<vendor>/` | built: `Oracle`, the gold as a model; a vendor's driver planned |
+| scorer | a navigation run scored against its case | `nav/Scorer` | `nav/`, `adapter/nav/`, `adapter/json/` | built: `NavRun` over one arm's `ArmTools`, `Scorer`, `Report`, `CaseReader`, `NavReportJson` |
+| command | one verb of the command line | picocli's | `cli/` | built: `check`, `check <gate>`, `profile test`, `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`, `mcp`, `nav run` |
 
 ## The rings
 
@@ -39,7 +39,7 @@ cli ──► check ──► core
 
 | module | holds | may see |
 |--------|-------|---------|
-| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), the neutral document tree (`tree/`), the profile (`profile/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
+| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), the neutral document tree (`tree/`), the profile (`profile/`), the navigation case, turn and score (`nav/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
 | `check` | the gates | `core` |
 | `nav` | the navigation run and its scorer | `core` |
 | `adapter` | the filesystem, the configuration file, each format, each model vendor | `core`, its own libraries |

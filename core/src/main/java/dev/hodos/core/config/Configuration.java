@@ -1,7 +1,6 @@
 package dev.hodos.core.config;
 
 import java.util.List;
-import java.util.Optional;
 
 public record Configuration(
     String profile,
@@ -9,9 +8,9 @@ public record Configuration(
     List<Exemption> exempt,
     Budgets budgets,
     String leakTerms,
-    Optional<String> index,
     Caps caps,
-    SourceCode code) {
+    SourceCode code,
+    NavLimits nav) {
 
   public Configuration {
     exempt = List.copyOf(exempt);

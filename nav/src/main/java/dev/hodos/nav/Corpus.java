@@ -1,0 +1,8 @@
+package dev.hodos.nav;
+
+import dev.hodos.core.config.Caps;
+import dev.hodos.core.index.Index;
+import dev.hodos.core.port.SpecTree;
+import java.util.Optional;
+
+public record Corpus(Index index, SpecTree tree, Caps caps, Optional<String> indexPage) {}

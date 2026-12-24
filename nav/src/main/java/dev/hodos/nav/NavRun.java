@@ -1,0 +1,183 @@
+package dev.hodos.nav;
+
+import dev.hodos.core.config.NavLimits;
+import dev.hodos.core.index.Tokens;
+import dev.hodos.core.nav.Case;
+import dev.hodos.core.nav.CaseException;
+import dev.hodos.core.nav.Conversation;
+import dev.hodos.core.nav.Ending;
+import dev.hodos.core.nav.Message;
+import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.nav.ToolCall;
+import dev.hodos.core.nav.ToolDefinition;
+import dev.hodos.core.nav.ToolResult;
+import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Model;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public final class NavRun {
+
+  public static final String ANSWER = "answer";
+
+  private static final String SYSTEM =
+      "You find the requirements of a specification that a task needs. Read it with the tools you"
+          + " are given; every call counts. End by calling `answer` with the ids of those"
+          + " requirements, separated by spaces, or with none when the specification holds none.";
+  private static final ToolDefinition ANSWERING =
+      new ToolDefinition(
+          ANSWER,
+          "Ends the run naming the ids of the requirements the task needs, separated by spaces.",
+          List.of("ids"));
+  private static final String NO_CALL = "call a tool, or end the run with `answer`";
+
+  private final Model model;
+  private final NavLimits limits;
+  private final InstantSource clock;
+
+  public NavRun(Model model, NavLimits limits, InstantSource clock) {
+    this.model = model;
+    this.limits = limits;
+    this.clock = clock;
+  }
+
+  public List<Transcript> run(ArmTools tools, List<Case> cases) {
+    Set<String> ids = tools.ids();
+    String stale =
+        cases.stream()
+            .flatMap(asked ->
+                asked.gold().stream()
+                    .filter(gold -> !ids.contains(gold))
+                    .map(gold ->
+                        "case `"
+                            + asked.id()
+                            + "` names the requirement `"
+                            + gold
+                            + "`, which the tree does not hold"))
+            .collect(Collectors.joining("; "));
+    if (!stale.isEmpty()) {
+      throw new CaseException(stale);
+    }
+    return cases.stream().map(asked -> new Walk(tools, asked).run()).toList();
+  }
+
+  private final class Walk {
+
+    private final ArmTools tools;
+    private final String caseId;
+    private final List<ToolDefinition> definitions;
+    private final List<Message> messages = new ArrayList<>();
+    private final List<Step> steps = new ArrayList<>();
+    private final Set<String> pages;
+    private final int context;
+    private int read;
+    private int hops;
+    private int input;
+    private int output;
+
+    Walk(ArmTools tools, Case asked) {
+      this.tools = tools;
+      this.caseId = asked.id();
+      String given = tools.context();
+      messages.add(new Prompt(given.isEmpty() ? asked.task() : asked.task() + "\n\n" + given));
+      definitions = Stream.concat(tools.tools().stream(), Stream.of(ANSWERING)).toList();
+      pages = new HashSet<>(tools.firstPages());
+      context = Tokens.of(given);
+      read = context;
+    }
+
+    Transcript run() {
+      Instant start = clock.instant();
+      Optional<Transcript> ended =
+          context > limits.tokens()
+              ? Optional.of(end(Ending.TOKEN_LIMIT, List.of(), Optional.empty()))
+              : Optional.empty();
+      while (ended.isEmpty()) {
+        ended = turn(start);
+      }
+      return ended.get();
+    }
+
+    private Optional<Transcript> turn(Instant start) {
+      Turn turn;
+      try {
+        turn = model.next(new Conversation(SYSTEM, messages, definitions));
+      } catch (ModelException e) {
+        return Optional.of(
+            end(
+                Ending.MODEL_FAILURE,
+                List.of(),
+                Optional.of(Objects.requireNonNullElse(e.getMessage(), "no cause given"))));
+      }
+      input += turn.inputTokens();
+      output += turn.outputTokens();
+      if (Duration.between(start, clock.instant()).compareTo(Duration.ofSeconds(limits.seconds()))
+          > 0) {
+        return Optional.of(end(Ending.STALLED, List.of(), Optional.empty()));
+      }
+      messages.add(turn);
+      Optional<ToolCall> answer =
+          turn.calls().stream().filter(call -> ANSWER.equals(call.tool())).findFirst();
+      if (answer.isPresent()) {
+        return Optional.of(end(Ending.ANSWERED, named(answer.get()), Optional.empty()));
+      }
+      return calls(turn).map(ending -> end(ending, List.of(), Optional.empty()));
+    }
+
+    private Optional<Ending> calls(Turn turn) {
+      if (turn.calls().isEmpty()) {
+        if (hops == limits.hops()) {
+          return Optional.of(Ending.HOP_LIMIT);
+        }
+        hops++;
+        messages.add(new Prompt(NO_CALL));
+        return Optional.empty();
+      }
+      for (ToolCall call : turn.calls()) {
+        if (hops == limits.hops()) {
+          return Optional.of(Ending.HOP_LIMIT);
+        }
+        hops++;
+        ToolAnswer answer = tools.answer(call, pages);
+        int tokens = Tokens.of(answer.shown());
+        if (read + tokens > limits.tokens()) {
+          return Optional.of(Ending.TOKEN_LIMIT);
+        }
+        read += tokens;
+        steps.add(new Step(call, tokens, answer.opened(), answer.refusal().isPresent()));
+        answer.page().ifPresent(pages::add);
+        messages.add(new ToolResult(call.id(), answer.shown()));
+      }
+      return Optional.empty();
+    }
+
+    private Transcript end(Ending ending, List<String> named, Optional<String> cause) {
+      return new Transcript(
+          caseId,
+          tools.arm(),
+          context,
+          steps,
+          hops,
+          new Outcome(ending, named, cause),
+          new Usage(input, output));
+    }
+
+    private static List<String> named(ToolCall answer) {
+      return Arrays.stream(Pages.argument(answer, "ids").split("[\\s,]+"))
+          .filter(id -> !id.isEmpty())
+          .distinct()
+          .toList();
+    }
+  }
+}

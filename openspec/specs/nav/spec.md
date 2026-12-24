@@ -6,10 +6,10 @@ Holds how a model's walk through a specification is run, scored and compared acr
 ## Requirements
 
 ### Requirement: A run gives the model a task and the tools of its arm
-`hodos nav` SHALL give the model a case's task and the tools of one arm. The arms are raw files with a text search, the spec's
-own index with `open(link)`, the flat index with `open`, that plus `search`, that plus `neighbours`, or the gold as the oracle.
-A tool SHALL return only what the [index](../index/spec.md) verb of that name returns; a link no opened page holds SHALL be refused.
-The model SHALL end the run by naming the requirements the task needs.
+`hodos nav` SHALL give the model a case's task and one arm's tools (`NavRun`, `ArmTools`). The arms are raw files with a
+text search, the spec's own index with `open(link)`, the flat index with `open`, that plus `search`, that plus `neighbours`, or the
+gold as the oracle. A tool SHALL return only what the [index](../index/spec.md) verb of that name returns; a link no opened page
+holds SHALL be refused. The model SHALL end the run by calling `answer` with the requirements the task needs.
 #### Scenario: A link of an opened page
 - **WHEN** the arm is the spec's own index and the model opens `check/spec.md`, a link the index holds
 - **THEN** it receives that document
@@ -21,18 +21,25 @@ The model SHALL end the run by naming the requirements the task needs.
 - **THEN** it receives a refusal naming the tool, and the hop is counted
 
 ### Requirement: A case names a task and its gold requirements
-A case SHALL be a YAML file holding an id, a task in one sentence and the identifiers of the requirements the task needs.
-A control case SHALL hold no gold: the right answer names nothing.
-A case naming a requirement the tree does not hold SHALL fail the run before any model is called.
+A case SHALL be a YAML file naming a task and its gold (`CaseReader`). It SHALL hold an id, a task of one
+sentence and the identifiers of the requirements the task needs. A control case SHALL hold no gold, and a case with no gold
+SHALL be a control: the right answer names nothing.
+A case naming a requirement the tree does not hold SHALL fail the run before any model is called (`NavRun`).
 #### Scenario: A case with a stale requirement
 - **WHEN** a case names the requirement `check#Every anchor reaches a heading` and the spec no longer holds it
 - **THEN** the run stops naming the case and the requirement, and no model is called
+#### Scenario: A control case
+- **WHEN** a case holds an empty gold list and `class: control`
+- **THEN** it is read as a control case
+#### Scenario: No gold and no control mark
+- **WHEN** a case holds an empty gold list and another class
+- **THEN** reading fails naming the case
 
 ### Requirement: A run is scored per case
-Each case SHALL be scored on requirement-level recall, precision and F1 against its gold, and on the tokens read. It SHALL also be
-scored on the tokens read before the first gold, the hops and the share of opened nodes that are gold; a control case on whether
-nothing was named.
-No model SHALL judge a run. The report SHALL hold one row per case and the totals; the same transcript SHALL give the same score.
+Each case SHALL be scored on recall, precision and F1 against its gold (`Scorer`). It SHALL also be
+scored on the tokens read, those read up to the first gold, the hops and the share of opened nodes that are gold; a control case
+on whether it answered naming nothing. No model SHALL judge a run; one transcript SHALL give one score. `hodos nav run` SHALL
+print a row per case and the totals, controls apart (`NavRunCommand`, `Report`).
 #### Scenario: Half of the gold found with one extra
 - **WHEN** the gold holds two requirements and the model names one of them and one other
 - **THEN** recall is 0.5 and precision is 0.5
@@ -42,13 +49,24 @@ No model SHALL judge a run. The report SHALL hold one row per case and the total
 #### Scenario: A control case answered
 - **WHEN** a control case's run names one requirement
 - **THEN** the case is scored as not abstained
+#### Scenario: One transcript scored twice
+- **WHEN** one transcript is scored twice
+- **THEN** both scores are equal
 
 ### Requirement: A run ends within its limits and says which ending
-A run SHALL stop at the hop limit or the token limit its configuration names, each with a default.
-Its ending SHALL be one of: answered, hop limit, token limit, model failure with its cause.
+A run SHALL stop at its hop, token or time limit (`NavRun`). The limits are keys under `nav` in the configuration, by default
+12 hops, 40000 tokens read and 600 seconds, all unmeasured. Context or an answer passing the token limit SHALL not be read.
+Its ending SHALL be one of: answered, hop limit, token limit, model failure with its cause, or stalled past the time limit.
+A stalled run SHALL count as a miss and SHALL NOT be retried.
 #### Scenario: A model that keeps opening pages
 - **WHEN** the hop limit is 12 and the model opens a thirteenth page
 - **THEN** the run ends as `hop limit` and is scored on what it named, which is nothing
+#### Scenario: A failing model
+- **WHEN** the model port fails
+- **THEN** the run ends as `model failure` naming the cause
+#### Scenario: A model past the time limit
+- **WHEN** a turn returns 601 seconds after the run began and the time limit is 600
+- **THEN** the run ends as `stalled` and the model is not asked again
 
 ### Requirement: A model is called through a port
 Every model call SHALL go through one port of `core`; a vendor's driver SHALL live in `adapter` and be chosen by configuration
@@ -99,3 +117,11 @@ A published measurement SHALL name each corpus at a commit or as private, the ho
 #### Scenario: A report without a commit
 - **WHEN** a measurement names a public repository without its commit
 - **THEN** it is not published until it names it
+
+### Requirement: A case says what it tests
+A case SHALL say what it tests (`CaseReader`). Its class SHALL be `single`, `several`, `distractor` or `control`, and it SHALL
+name either `owes`, the hodos requirement it tests, or `gap`, what the specification lacks. It MAY name its corpus and commit;
+it SHALL be a draft unless it says `draft: false`.
+#### Scenario: Neither owes nor gap
+- **WHEN** a case names neither `owes` nor `gap`
+- **THEN** reading fails naming the case
