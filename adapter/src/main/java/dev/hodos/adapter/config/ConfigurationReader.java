@@ -41,7 +41,7 @@ public final class ConfigurationReader {
           new BudgetKeys(null, null, null),
           null,
           null,
-          new LayerKeys(null, null, null),
+          new LayerKeys(null, null, null, null),
           new NavigationKeys(null, null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
@@ -90,7 +90,12 @@ public final class ConfigurationReader {
         Optional.ofNullable(keys.caps())
             .orElse(new CapsKey(null, null, null, null, null, null, null, null))
             .read(file),
-        LayersKey.read(keys.layers().code(), keys.layers().layers(), keys.layers().rules(), file),
+        LayersKey.read(
+            keys.layers().code(),
+            keys.layers().layers(),
+            keys.layers().rules(),
+            keys.layers().locales(),
+            file),
         navigation(keys.navigation(), file));
   }
 
@@ -192,7 +197,10 @@ public final class ConfigurationReader {
       @JsonUnwrapped NavigationKeys navigation) {}
 
   private record LayerKeys(
-      @Nullable CodeKey code, @Nullable LayersKey layers, @Nullable List<String> rules) {}
+      @Nullable CodeKey code,
+      @Nullable LayersKey layers,
+      @Nullable List<String> rules,
+      @Nullable List<String> locales) {}
 
   private record NavigationKeys(
       @Nullable NavKeys nav,

@@ -11,7 +11,6 @@ import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -19,7 +18,6 @@ import java.util.stream.Stream;
 public final class RemovedGate implements Gate {
 
   private static final String ID = "removed";
-  private static final String TRUE = "true";
 
   @Override
   public String id() {
@@ -33,9 +31,7 @@ public final class RemovedGate implements Gate {
         graph.nodes().stream()
             .collect(Collectors.toMap(Node::id, Function.identity(), (first, _) -> first));
     return GateResult.of(
-        graph.edges().stream()
-            .filter(edge -> TRUE.equals(edge.attributes().get(Edge.REMOVES)))
-            .filter(edge -> !archived(Optional.ofNullable(nodes.get(edge.from()))))
+        PendingRemovals.of(graph)
             .flatMap(removal ->
                 graph.edges().stream()
                     .filter(edge -> edge.kind() == EdgeKind.SPECIFIES && edge.resolved())
@@ -45,10 +41,6 @@ public final class RemovedGate implements Gate {
             .distinct()
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
-  }
-
-  private static boolean archived(Optional<Node> change) {
-    return change.map(node -> TRUE.equals(node.fields().get(Node.ARCHIVED))).orElse(false);
   }
 
   private static Finding finding(Edge removal, Node alive) {

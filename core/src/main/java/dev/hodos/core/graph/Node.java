@@ -8,6 +8,8 @@ public record Node(
     CanonicalId id, NodeKind kind, String layer, Span span, SortedMap<String, String> fields) {
 
   public static final String ARCHIVED = "archived";
+  public static final String KEY = "key";
+  public static final String LOCALE = "locale";
 
   public Node {
     fields = Collections.unmodifiableSortedMap(new TreeMap<>(fields));

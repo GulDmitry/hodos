@@ -1,0 +1,6 @@
+{
+  "checkout": {
+    "failed": "Payment failed",
+    "unused": "Never shown"
+  }
+}

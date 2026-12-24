@@ -107,6 +107,42 @@ class OperationsGateTest {
   }
 
   @Test
+  void operationNamedOnlyByRequirementPendingChangeRemovesIsLeftToCheckRemoved() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node("openspec/changes#change:drop-export", NodeKind.CHANGE)
+                .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
+                .edge(
+                    new Edge(
+                        new CanonicalId("openspec/changes#change:drop-export"),
+                        EdgeKind.SPECIFIES,
+                        new CanonicalId("orders#requirement:orders-are-exported"),
+                        new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
+                        "Requirement: Orders are exported",
+                        "Orders are exported",
+                        true,
+                        new TreeMap<>(Map.of(Edge.REMOVES, "true"))))
+                .edge(
+                    new Edge(
+                        new CanonicalId("orders#requirement:orders-are-exported"),
+                        EdgeKind.SPECIFIES,
+                        new CanonicalId("#operation:GET /exports"),
+                        new Span("specs/orders/spec.md", 12, 12),
+                        "GET /exports",
+                        "GET /exports",
+                        false,
+                        new TreeMap<>()))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.OPERATION),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void treeWithNoApiDescriptionGivesOneNoticeAndNoFinding() {
     FakeSpecTree tree =
         new FakeSpecTree(

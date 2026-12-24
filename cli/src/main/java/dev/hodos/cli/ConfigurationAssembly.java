@@ -5,6 +5,8 @@ import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.KeptTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.adapter.i18n.CatalogLayer;
+import dev.hodos.adapter.i18n.RouteInventory;
 import dev.hodos.adapter.java.EntityLayer;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.markdown.MarkdownMutator;
@@ -63,7 +65,9 @@ final class ConfigurationAssembly {
             new SqlLayer(files.texts(read.layers().migrations())),
             new EntityLayer(files.texts(read.layers().entities())),
             new AsyncApiLayer(files.texts(read.layers().asyncapi())),
-            new ProtoLayer(files.bytes(read.layers().proto()))));
+            new ProtoLayer(files.bytes(read.layers().proto())),
+            new CatalogLayer(files.texts(read.layers().copy().catalogs())),
+            new RouteInventory(files.texts(read.layers().copy().routes()))));
   }
 
   SortedMap<String, String> sources(
@@ -77,6 +81,8 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().migrations()));
     sources.putAll(files.texts(read.layers().entities()));
     sources.putAll(files.texts(read.layers().asyncapi()));
+    sources.putAll(files.texts(read.layers().copy().catalogs()));
+    sources.putAll(files.texts(read.layers().copy().routes()));
     return sources;
   }
 

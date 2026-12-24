@@ -26,7 +26,7 @@ cli/build/install/hodos/bin/hodos --help
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `rules` built, `navigability` advisory; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` advisory; the rest planned |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
@@ -59,6 +59,7 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `fields` | a `table.column` a requirement names that the schema or an entity lacks, a nullability the requirement contradicts, two type families for one field |
 | `removed` | an operation, message or field a requirement still specifies while a pending change removes the requirement |
 | `enums` | one concept with other values in two layers: the `one of` list of a requirement, a column's `ENUM`, `CHECK ... IN` or enum type, an entity's enum, an API schema's `enum` |
+| `copy` | a UI state a requirement names whose copy key a catalog of a configured locale lacks |
 | `rules` | a node breaking a SHACL shape of the files `rules` names, over the graph as RDF in `urn:hodos:graph:` |
 | `navigability` | a requirement two links or more below the index, an index page past its fan-out, one link text leading to two files; advisory, the exit code left alone, until set gating |
 
@@ -220,7 +221,10 @@ layers:
   entities: ['src/**/*.java']      # the Java sources whose `@Entity` classes `fields` and `enums` read; none by default
   asyncapi: ['events/*.yaml']      # the AsyncAPI contracts whose channels `removed` reads; none by default
   proto: ['api/*.binpb']           # the protobuf descriptor sets whose rpcs `operations` reads; none by default
+  catalogs: ['i18n/*.json']        # the JSON or properties catalogs `copy` reads, locale from the file name; none by default
+  routes: [ui/routes.yaml]         # the route inventory, route to state to copy key, `copy` reads; none by default
 rules: ['rules/*.ttl']             # the SHACL shape files `rules` runs; none by default
+locales: [en, de]                  # the locales every UI state needs its text in; none by default
 meaning:                   # the model check; these are the defaults
   gating: false            # true: its findings fail the run, once its stored precision holds the floor
   floor: 0.9               # the least stored precision to gate; an estimate

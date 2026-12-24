@@ -9,6 +9,7 @@ public record Layers(
     List<String> entities,
     List<String> asyncapi,
     List<String> proto,
+    CopyLayers copy,
     List<String> rules) {
 
   public Layers {

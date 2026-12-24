@@ -150,10 +150,9 @@ notice and no finding.
 ### Requirement: Every operation is specified and every named operation exists
 `hodos check operations` SHALL report an operation of an API description no requirement specifies, and an operation a
 requirement names that no description holds (`OperationsGate`).
-A requirement SHALL name an operation by a code span of its own lines holding a method and a path, as `GET /orders`
-(`LayerTree`).
-The key `layers` SHALL hold `openapi`, the globs of the API descriptions, none by default (`ConfigurationReader`).
-With no description read the gate SHALL give one notice and no finding.
+A requirement SHALL name one by a code span of its own lines holding a method and a path (`LayerTree`).
+`layers.openapi` SHALL hold the globs of the API descriptions, none by default (`ConfigurationReader`).
+One only a requirement a pending change removes names SHALL be left to `removed` (`PendingRemovals`).
 #### Scenario: An endpoint nobody specified
 - **WHEN** the API description holds `DELETE /orders/{id}` and no requirement specifies it
 - **THEN** the finding names the contract file and the operation
@@ -163,6 +162,9 @@ With no description read the gate SHALL give one notice and no finding.
 #### Scenario: No API description
 - **WHEN** no glob of `layers.openapi` matches a file
 - **THEN** nothing is reported and one notice says so
+#### Scenario: An endpoint going with its removed requirement
+- **WHEN** a pending change removes the requirement naming `GET /exports` and no API description holds it
+- **THEN** nothing is reported
 
 ### Requirement: Every field a spec names agrees with the schema and the entity
 `hodos check fields` SHALL report a field a layer lacks or contradicts (`FieldsGate`).
@@ -209,10 +211,21 @@ A node SHALL realize it by a resolved `specifies` edge; an archived change SHALL
 - **THEN** the graph gains one message node with its span
 
 ### Requirement: Every UI state has its text in every locale
-`hodos check copy` SHALL report a UI state a requirement names that lacks a copy key in a configured locale.
+`hodos check copy` SHALL report a UI state a requirement names lacking its copy key in a locale (`CopyGate`).
+A state SHALL come from `layers.routes` (`RouteInventory`), keys from `layers.catalogs` (`CatalogLayer`), locales
+from `locales`.
 #### Scenario: A message missing in one language
 - **WHEN** the locales are `en` and `de` and the state `payment-failed` has a key only in `en`
 - **THEN** the finding names the state and `de`
+#### Scenario: A message in every language
+- **WHEN** a state has a key in every configured locale
+- **THEN** nothing is reported
+#### Scenario: A key no state uses
+- **WHEN** a catalog holds a key no state uses
+- **THEN** nothing is reported by this gate
+#### Scenario: A catalog's locale
+- **WHEN** a catalog is named `messages_de_CH.properties`
+- **THEN** its keys are in the locale `de_CH`
 
 ### Requirement: A user rule is a shape over the exported graph
 `hodos check rules` SHALL report every violation of the SHACL shapes of the files the key `rules` names, at its node's span

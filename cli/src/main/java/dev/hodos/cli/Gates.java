@@ -66,6 +66,8 @@ final class Gates {
         "removed", "No operation, message or field outlives the requirement a change removes.");
     gates.put("enums", "One concept has the same set of values in every layer holding it.");
     gates.put(
+        "copy", "Every UI state a requirement names has its text in every configured locale.");
+    gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
             + " one file; advisory unless set gating.");
@@ -95,7 +97,10 @@ final class Gates {
     all.put("symbols", SymbolsGate::new);
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);
-    LayerGates.put(all, () -> RulesAssembly.gate(root, configuration.layers().rules()));
+    LayerGates.put(
+        all,
+        () -> RulesAssembly.gate(root, configuration.layers().rules()),
+        configuration.layers().copy().locales());
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))

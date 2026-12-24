@@ -8,6 +8,7 @@ import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.CopyLayers;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.Navigability;
@@ -87,6 +88,7 @@ class ConfigurationReaderTest {
                     List.of(),
                     List.of(),
                     List.of(),
+                    new CopyLayers(List.of(), List.of(), List.of()),
                     List.of()),
                 read.nav()));
   }
@@ -123,7 +125,10 @@ class ConfigurationReaderTest {
           entities: ['src/**/*.java']
           asyncapi: ['events/*.yaml']
           proto: ['api/*.binpb']
+          catalogs: ['i18n/*.json']
+          routes: [ui/routes.yaml]
         rules: ['rules/*.ttl']
+        locales: [en, de]
         navigability: {gating: true, fan-out: 12}
         """);
 
@@ -156,6 +161,8 @@ class ConfigurationReaderTest {
                     List.of("src/**/*.java"),
                     List.of("events/*.yaml"),
                     List.of("api/*.binpb"),
+                    new CopyLayers(
+                        List.of("i18n/*.json"), List.of("ui/routes.yaml"), List.of("en", "de")),
                     List.of("rules/*.ttl")),
                 read.nav()));
   }
@@ -232,9 +239,9 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " exempt, index, layers, leak-terms, meaning, model, nav, navigability,"
-                + " node-chars, page-lines, profile, roots, rules, sentence-words, site-root,"
-                + " site-urls");
+                + " exempt, index, layers, leak-terms, locales, meaning, model, nav,"
+                + " navigability, node-chars, page-lines, profile, roots, rules, sentence-words,"
+                + " site-root, site-urls");
   }
 
   @ParameterizedTest

@@ -1,0 +1,3 @@
+/checkout:
+  payment-failed: checkout.failed
+  paid: checkout.paid

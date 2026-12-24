@@ -32,6 +32,7 @@ public final class OperationsGate implements Gate {
           List.of(), List.of("no API description was read, so no operation was checked"));
     }
     Graph graph = tree.graph();
+    Set<CanonicalId> removed = PendingRemovals.of(graph).map(Edge::to).collect(Collectors.toSet());
     List<Edge> specifies =
         graph.edges().stream()
             .filter(edge -> edge.kind() == EdgeKind.SPECIFIES)
@@ -55,7 +56,7 @@ public final class OperationsGate implements Gate {
                         + "` is specified by no requirement"));
     Stream<Finding> missing =
         specifies.stream()
-            .filter(edge -> !edge.resolved())
+            .filter(edge -> !edge.resolved() && !removed.contains(edge.from()))
             .map(edge ->
                 new Finding(
                     ID,
