@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T20:19:00Z'
+updated_date: '2026-12-24T21:56:00Z'
 labels:
   - nav
 dependencies: []
@@ -278,4 +278,12 @@ Done (2026-12-24, parallel batch): Stream 11 (HODOS-58 d6c80fc, HODOS-60 d406522
 Chosen unasked (orchestrator): with every part but stream 21 on release, the dependents HODOS-87, 89, 85 and 86 start; stream 21 runs after them, as its plan says.
 BLOCKED for the owner: stream 21's hosted-model run, its model and spend ceiling; the local native build (no GraalVM JDK on this machine); release.yml unverified until a manual run on GitHub; publishing.
 Open: should `gate` fail with an open change folder (own shape changes.ttl)? Recommended yes, chosen unasked.
+
+Owner decisions (2026-12-24), to cut wall time and tokens:
+- Linters leave the test path: Checkstyle, PMD and JaCoCo run in `check` only, never as a dependency of every Test task (`hodos.conventions.gradle`); `gate` still runs them all. Built as the first part of the next session, alone on release, with its time measured before and after in docs/measurements.md.
+- The flat index is redesigned so a new requirement no longer forces shortening others: what one entry lists is measured with `nav` before and after; the 8000 cap stays.
+- Fewer, larger streams per agent: one agent builds a whole task's remaining streams in order where they share files; parallel agents only on disjoint files.
+- Stream 21 and the ablations of HODOS-85 and 87 run on the local OpenAI-compatible llama-server (the one jagt uses), no hosted spend.
+- GraalVM CE 25 is installed locally through SDKMAN (not the default JDK), so `nativeCompile` and `nativeSmokeTest` run on this machine.
+- The loop's budget cap is weekly 99 %; pace balanced.
 <!-- SECTION:NOTES:END -->
