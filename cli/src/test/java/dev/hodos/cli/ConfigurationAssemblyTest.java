@@ -116,7 +116,7 @@ class ConfigurationAssemblyTest {
                 + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
                 + " commands, corpus, drift, embedding, enums, exempt, hidden, index, layers,"
                 + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
-                + " page-lines, profile, proof, roots, rules, sentence-words, site-root,"
+                + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"
                 + " site-urls");
     assertThat(out.toString()).isEmpty();
   }

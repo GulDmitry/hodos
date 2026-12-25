@@ -4,6 +4,7 @@ import dev.hodos.harness.run.Invocation;
 import dev.hodos.harness.run.Sessions;
 import dev.hodos.harness.verb.Terminal;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
@@ -41,11 +42,10 @@ final class ModeCommand implements Callable<Integer> {
         .orElseGet(() -> new HelpText(System.getenv()).usage(terminal));
   }
 
-  static final class Words extends ArrayList<String> {
-    private static final long serialVersionUID = 1L;
-
-    Words() {
-      super(List.of("balanced", "turbo", "reset", "refused"));
+  record Words() implements Iterable<String> {
+    @Override
+    public Iterator<String> iterator() {
+      return List.of("balanced", "turbo", "reset", "refused").iterator();
     }
   }
 }
