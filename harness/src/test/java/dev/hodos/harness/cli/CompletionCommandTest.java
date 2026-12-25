@@ -17,7 +17,7 @@ class CompletionCommandTest {
   private final StringWriter err = new StringWriter();
 
   @Test
-  void whenTheBashScriptIsSourcedAndTIsCompletedThenTheReplyIsTodo() throws Exception {
+  void whenTheBashScriptIsSourcedAndItsFirstLetterIsCompletedThenTheReplyIsTodo() throws Exception {
     int exit =
         new TestLoopCommandBuilder(repository, out, err).build().execute("--completion", "bash");
     Path script = Files.writeString(repository.resolve("complete.bash"), out.toString());

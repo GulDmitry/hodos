@@ -24,7 +24,7 @@ final class HelpText {
   private final int width;
 
   HelpText(Map<String, String> environment) {
-    this.width = width(environment.getOrDefault("COLUMNS", ""));
+    width = width(environment.getOrDefault("COLUMNS", ""));
   }
 
   String text(Ansi ansi) {
@@ -79,7 +79,7 @@ final class HelpText {
       return columns == null
           ? DEFAULT_WIDTH
           : Math.max(Integer.parseInt(columns.strip()), NARROWEST);
-    } catch (NumberFormatException e) {
+    } catch (NumberFormatException _) {
       return DEFAULT_WIDTH;
     }
   }

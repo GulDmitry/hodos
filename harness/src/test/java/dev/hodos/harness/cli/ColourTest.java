@@ -20,7 +20,7 @@ class ColourTest {
   private final StringWriter out = new StringWriter();
 
   @Test
-  void whenForceColourIsSetOnAPipeThenTheHelpHoldsEscapes() throws Exception {
+  void whenForceColourIsSetOnPipeThenTheHelpHoldsEscapes() throws Exception {
     Files.createDirectories(repository.resolve("harness"));
     Files.writeString(
         repository.resolve("harness/loop.properties"), new TestSettingsBuilder().build());

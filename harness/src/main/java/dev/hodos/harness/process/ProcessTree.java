@@ -40,14 +40,17 @@ public record ProcessTree(List<ProcessRow> rows) {
     return List.copyOf(found);
   }
 
-  // The loop's claude session: a child of the loop's JVM, itself a child of the launcher; a spawned
-  // agent has left the tree.
+  // The loop's claude session: the topmost claude below the launcher, at any depth, as the
+  // launcher may run its JVM in a subshell; a spawned agent has left the tree.
   public List<Long> sessions(long loopPid) {
-    Map<Long, Long> parents = new HashMap<>();
-    rows.forEach(row -> parents.put(row.pid(), row.parent()));
-    return rows.stream()
+    Set<Long> claudes = new HashSet<>();
+    rows.stream()
         .filter(row -> row.command().contains("claude"))
-        .filter(row -> row.parent() == loopPid || parents.getOrDefault(row.parent(), 0L) == loopPid)
+        .forEach(row -> claudes.add(row.pid()));
+    return rows.stream()
+        .filter(row -> claudes.contains(row.pid()) && row.pid() != loopPid)
+        .filter(row -> under(row.pid(), loopPid))
+        .filter(row -> claudes.stream().noneMatch(c -> c != row.pid() && under(row.pid(), c)))
         .map(ProcessRow::pid)
         .toList();
   }

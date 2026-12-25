@@ -5,9 +5,7 @@ import java.util.Objects;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 
-@Command(
-    name = "version",
-    aliases = {"--version"})
+@Command(name = "version", aliases = "--version")
 final class VersionCommand implements Callable<Integer> {
 
   private final Terminal terminal;

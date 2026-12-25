@@ -85,6 +85,40 @@ class HandoffVerbTest {
   }
 
   @Test
+  void whenTheLauncherRunsTheJvmInSubshellThenHandoffEndsTheSessionAndNotTheModelCallsItStarted()
+      throws Exception {
+    Path transcript =
+        Files.writeString(
+            repository.resolve("s-1.jsonl"),
+            """
+            {"type":"user","timestamp":"2026-01-05T07:00:00Z","message":{"content":"build it"}}
+            """);
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(Map.of(), new FakeClock(Instant.EPOCH), Duration.ZERO);
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .state("pid", "4242\n")
+            .state("session", "s-1\n")
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .agent(new FakeAgent(Map.of("s-1", transcript)))
+                    .loopProcesses(
+                        new ProcessRow(4243, 4242, "bash harness/bin/hodos-loop todo", "", ""),
+                        new ProcessRow(4244, 4243, "java dev.hodos.harness.Main todo", "", ""),
+                        new ProcessRow(4245, 4244, "claude --session-id s-1", "", ""),
+                        new ProcessRow(4246, 4245, "claude -p --json-schema", "", ""))
+                    .build());
+
+    int exit = new CommandLine(new HandoffVerb(loop.build())).execute("what next?");
+
+    assertThat(exit).isZero();
+    assertThat(programs.ran())
+        .extracting(program -> String.join(" ", program.command()))
+        .containsExactly("sh -c sleep 3; kill -TERM 4245");
+  }
+
+  @Test
   void whenTheOwnerMayStillAnswerOneQuestionThenOneBareHandoffExits1() throws Exception {
     Path transcript =
         Files.writeString(

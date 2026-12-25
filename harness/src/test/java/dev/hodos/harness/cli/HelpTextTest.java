@@ -20,12 +20,13 @@ class HelpTextTest {
   }
 
   @Test
-  void whenTheTerminalIs80ColumnsThenAFoldedDescriptionIndentsUnderItsOwnColumn() {
+  void whenTheTerminalIs80ColumnsThenFoldedDescriptionIndentsUnderItsOwnColumn() {
     String text = new HelpText(Map.of("COLUMNS", "80")).text(Ansi.OFF);
 
     assertThat(text)
         .contains(
-            "  todo     sessions back to back over the backlog (backlog/, the `backlog`\n           skill)");
+            "  todo     sessions back to back over the backlog (backlog/, the `backlog`\n"
+                + "           skill)");
   }
 
   @Test
