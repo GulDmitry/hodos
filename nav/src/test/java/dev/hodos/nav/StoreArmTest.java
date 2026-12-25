@@ -1,0 +1,59 @@
+package dev.hodos.nav;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import dev.hodos.core.index.IndexNode;
+import dev.hodos.core.nav.CaseException;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class StoreArmTest {
+
+  @ParameterizedTest
+  @CsvSource({"ONE_INDEX,1", "TWO_LAYERS,2", "PER_CONTEXT,3"})
+  void threeArmsOverOneTreeAnswerTheSameGoldIds(StoreArm arm, int indexes) {
+    Corpus whole =
+        new TestCorpusBuilder()
+            .rule("business/billing/spec.md", "billing#requirement:rule")
+            .rule("business/claims/spec.md", "claims#requirement:rule")
+            .rule("infrastructure/gateway/spec.md", "gateway#requirement:rule")
+            .corpus(Optional.empty(), 8000);
+
+    List<Corpus> compiled = arm.indexes(whole);
+
+    assertThat(compiled).hasSize(indexes);
+    assertThat(
+            compiled.stream().flatMap(corpus -> corpus.index().nodes().stream()).map(IndexNode::id))
+        .contains(
+            "billing#requirement:rule", "claims#requirement:rule", "gateway#requirement:rule");
+  }
+
+  @Test
+  void armOverATreeWithOneStoreIsRefusedNamingIt() {
+    Corpus whole =
+        new TestCorpusBuilder()
+            .rule("business/billing/spec.md", "billing#requirement:rule")
+            .corpus(Optional.empty(), 8000);
+
+    assertThatThrownBy(() -> StoreArm.TWO_LAYERS.indexes(whole))
+        .isInstanceOf(CaseException.class)
+        .hasMessage(
+            "the arm `two-layers` compares stores, and the tree holds one: `business/billing`");
+  }
+
+  @Test
+  void twoStoresOfOneLayerAreRefusedByTheLayerArmNamingTheLayer() {
+    Corpus whole =
+        new TestCorpusBuilder()
+            .rule("business/billing/spec.md", "billing#requirement:rule")
+            .rule("business/claims/spec.md", "claims#requirement:rule")
+            .corpus(Optional.empty(), 8000);
+
+    assertThatThrownBy(() -> StoreArm.TWO_LAYERS.indexes(whole))
+        .hasMessageContaining("splits by layer, and the tree holds one: `business`");
+  }
+}

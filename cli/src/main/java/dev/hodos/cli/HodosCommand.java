@@ -41,6 +41,7 @@ import picocli.CommandLine.Spec;
       OpenCommand.class,
       NeighboursCommand.class,
       NavCommand.class,
+      OrgCommand.class,
       ProofCommand.class,
       ExportCommand.class,
       McpCommand.class,

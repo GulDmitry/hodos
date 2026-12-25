@@ -142,13 +142,31 @@ final class TestCorpusBuilder {
         () -> dense);
   }
 
+  TestCorpusBuilder rule(String file, String id) {
+    return page(
+            file,
+            """
+            # Spec
+
+            ## Requirements
+
+            ### Requirement: Rule
+            A rule SHALL hold.
+            """)
+        .requirement(file, id, "Rule", 5, 6);
+  }
+
   TestCorpusBuilder requirement(String id, String title, int first, int last) {
+    return requirement(SPEC, id, title, first, last);
+  }
+
+  TestCorpusBuilder requirement(String file, String id, String title, int first, int last) {
     nodes.add(
         new Node(
             new CanonicalId(id),
             NodeKind.REQUIREMENT,
             "spec",
-            new Span(SPEC, first, last),
+            new Span(file, first, last),
             new TreeMap<>(Map.of("title", title))));
     return this;
   }

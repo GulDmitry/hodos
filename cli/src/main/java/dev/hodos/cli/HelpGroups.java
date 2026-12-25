@@ -32,7 +32,7 @@ final class HelpGroups {
             "export"));
     groups.put("Serve", List.of("mcp", "serve", "source"));
     groups.put("Measure", List.of("nav", "proof"));
-    groups.put("Format", List.of("profile", "app-index"));
+    groups.put("Format", List.of("profile", "app-index", "org"));
     return groups;
   }
 
