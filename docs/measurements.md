@@ -10,6 +10,37 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
+
+- Command: `hodos org draft <capability> --tree <copy of examples/org>` for the 4 capabilities `checkout`, `invoice`,
+  `shop-containers` and `billing-containers`, 3 runs each (12 runs). Commit `ac56b88`. The copy's `hodos.yml` selects the
+  `claude-cli` driver with model `haiku`; the tracked `examples/org` is untouched. No seed: the model call is not seeded,
+  so the 3 runs are 3 samples.
+- Corpus: the synthetic organization `examples/org`, 4 store specs; no private corpus.
+- Draft gates: 40 requirements drafted, 0 refused, 12 of 12 runs. Accepted by capability over the 3 runs: checkout 19,
+  invoice 10, shop-containers 5, billing-containers 6. Every drafted requirement was labelled, so the sample is 40 of
+  40, not a seeded subset.
+- Labels against the facts each requirement cites, `right` (every claim stated by the facts), `wrong` (contradicts them),
+  `invented` (goes beyond them):
+
+| labeller | right | wrong | invented | invented share |
+|---|---|---|---|---|
+| agent (Claude, by hand) | 33 | 0 | 7 | 17.5 % |
+| second labeller (Haiku, 4 calls of 10 lines) | 30 | 0 | 10 | 25 % |
+
+- Agreement 35 of 40, 87.5 %; Cohen's kappa 0.63. The 5 disagreements are 4 lines the agent labelled right and Haiku
+  invented, 1 the reverse. The agent's 7 invented lines all assert a state order or an operation-to-state link
+  (`POST /orders` puts an order in `checkout/placed`) that the facts do not give; the facts name no source or target
+  of a transition.
+- Cost: 16 Haiku calls, 12 to draft and 4 to label (plan: about 20, cap 60). The `claude -p` labelling reply reported
+  2 fresh input tokens a call; cached tokens not totalled.
+- Verdict: invented share 17.5 % by the agent and 25 % by Haiku, both above the 6.1 % line: `hodos org draft` stays
+  experimental. 40 requirements are over the 20 the plan asks for, from 4 stores of 1 to 12 facts, so the sample is
+  small in facts and large in repeats; the 3 runs of one capability are not independent.
+- The smells half of M14 is void: no `smells` gate exists, and the vague-word ablation sent the lint away.
+- Led to: the `docs/features.md` row for `org draft`, state `experimental`. The fix is the draft prompt, not the gates:
+  no gate refuses an unsupported ordering, and 0 of 7 invented lines was refused.
+
 ## 2026-12-26 EARS pattern lint over five corpora
 
 - Command: `hodos check patterns --no-cache --format=json <tree>` per corpus, run in parallel, each capped at 900 s. Commit

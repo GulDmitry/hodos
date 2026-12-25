@@ -3,7 +3,8 @@
 [← README.md](../README.md)
 
 What is built, one row per capability. A row's state is `built`, `advisory` (built, its precision unmeasured, its
-findings never fail a run until set gating) or `planned` (named in a spec, no code yet). The detail of each command is in
+findings never fail a run until set gating) or `planned` (named in a spec, no code yet) or
+`experimental` (built, its drafts measured invented above the 6.1 % line). The detail of each command is in
 [Usage](usage.md).
 
 | feature | state | spec |
@@ -27,5 +28,6 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | A web interface | deferred: [recommendation](research/cli-usability.md#a-web-interface), reopened by two requests from distinct users to read findings or the index with neither a terminal nor an editor | [research](research/cli-usability.md#a-web-interface) |
 | The distribution zip, and a native binary for Linux and macOS | built, the native binary experimental | [release](../openspec/specs/release/spec.md) |
 | The change workflow of hodos itself: a change per behaviour, a postmortem per fix | built | [spec-changes](../openspec/specs/spec-changes/spec.md) |
+| `hodos org draft`: a model drafts requirements over the facts of one capability, under a draft marker | experimental | [measurement](measurements.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) |
 
 SARIF output of `hodos review` and the remaining gates of `check` are planned.
