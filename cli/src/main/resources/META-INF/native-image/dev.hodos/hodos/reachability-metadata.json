@@ -10,6 +10,8 @@
     { "type": "dev.hodos.adapter.config.CapsKey$TokenKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.CodeKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.CodeKey$SymbolKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.config.CommandsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.config.CommandsKey$KnownKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$BudgetKeys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$CorpusKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.ConfigurationReader$EnumsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

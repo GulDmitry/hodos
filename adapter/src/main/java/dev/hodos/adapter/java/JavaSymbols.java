@@ -4,6 +4,7 @@ import com.google.re2j.Pattern;
 import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
+import dev.hodos.core.profile.MentionRule;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -59,6 +60,10 @@ public final class JavaSymbols implements Symbols {
   @Override
   public boolean matches(String glob) {
     return files.matches(glob);
+  }
+
+  public JavaMentions mentions(List<MentionRule> rules) {
+    return new JavaMentions(this::texts, rules, declaredTypes);
   }
 
   public SortedMap<String, String> texts() {

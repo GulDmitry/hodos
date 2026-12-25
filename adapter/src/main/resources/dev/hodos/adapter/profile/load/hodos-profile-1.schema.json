@@ -18,6 +18,7 @@
     },
     "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
     "mentions": { "type": "array", "items": { "$ref": "#/$defs/mention" } },
+    "code-mentions": { "type": "array", "items": { "$ref": "#/$defs/code-mention" } },
     "hooks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
     "defaults": {
       "type": "object",
@@ -162,6 +163,15 @@
         "edge": { "$ref": "#/$defs/text" },
         "targets": { "$ref": "#/$defs/kinds" },
         "attrs": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "code-mention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern"],
+      "properties": {
+        "pattern": { "$ref": "#/$defs/text" },
+        "namespace": { "$ref": "#/$defs/text" }
       }
     },
     "mention": {

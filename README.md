@@ -42,7 +42,7 @@ JVM's second, and checks every fixture as the JVM does ([measurements](docs/meas
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `hidden`, `agents`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` and `smells` advisory; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `hidden`, `agents`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `commands`, `anchors`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` and `smells` advisory; the rest planned |
 | `hodos diff` | Each requirement added, removed, changed or renamed between two revisions, by canonical id. | `<earlier> [<later>]`, `--format json` built |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
@@ -73,6 +73,8 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `supersession` | a mention of a superseded decision outside its successor |
 | `cycles` | a cycle of one edge kind, `links` and `mentions` left out |
 | `markers` | an unresolved marker such as `TBD` in prose outside code |
+| `commands` | a target a cited `make`, Gradle or `npm run` line names that no build file declares; `commands.known` names a plugin's |
+| `anchors` | an id a profile's `code-mentions` pattern finds in code that no node or two nodes declare; a notice without the key |
 | `smells` | a vague word, an escape clause or an open-ended list in a requirement; advisory |
 | `symbols` | a backticked type a requirement names that no source root declares, a `governs` glob matching no file |
 | `states` | a state a scenario names that its entity does not declare, a non-terminal state with no way out, a state no initial one reaches |

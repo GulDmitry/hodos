@@ -59,7 +59,10 @@ final class ConfigurationAssembly {
   SpecTree coded(Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {
     SpecTree code =
         new KeptTree(
-            new CodeTree(new KeptTree(tree), new CodeFacts(symbols, read.layers().code())));
+            new CodeTree(
+                new KeptTree(tree),
+                new CodeFacts(
+                    symbols, read.layers().code(), symbols.mentions(tree.codeMentions()))));
     TreeFiles files = new TreeFiles(root);
     return new LayerTree(
         code,
@@ -98,6 +101,6 @@ final class ConfigurationAssembly {
   }
 
   Gates gates(Path root, Configuration read, ProfileReader reader) {
-    return new Gates(read, reader.allowed(), root);
+    return new Gates(read, reader, root);
   }
 }

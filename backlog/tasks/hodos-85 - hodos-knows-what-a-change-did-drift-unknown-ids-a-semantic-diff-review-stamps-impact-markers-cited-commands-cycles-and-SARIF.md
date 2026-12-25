@@ -369,6 +369,17 @@ Decided in streams 1 and 3, unasked:
 - Inner test loop: `-x checkstyleMain -x checkstyleTest -x pmdMain -x pmdTest -x jacocoTestCoverageVerification`;
   lint of the new test files is unrun until the end gate.
 
-Next: stream 4, step 13 (`openspec/changes/hodos-85-anchors/`, `core/port/BuildTargets`, `check/CommandsGate`), then
-stream 5. Ablations run on the local llama-server at 127.0.0.1:8080, no hosted provider.
+Decided in stream 4, unasked:
+- The driver package is `adapter/targets`, not `adapter/build`: the gitignore drops every `build/` folder.
+- `commands` and `anchors` are `consistency` requirements; `cycles` and `markers` moved there from `check`, whose
+  spec stood at 512 lines, over its 500-line budget.
+- A line naming another build (`-p`, `--project-dir`, `--include-build`, `make -C`) or a runner whose build file the
+  tree lacks names no target; Gradle's own tasks (`help`, `tasks`, `wrapper`, ...) need no row; `build` is a
+  `commands.known` row in `hodos.yml`; `backlog/**` and archived changes are exempt from `commands`.
+- A `code-mentions` pattern holds the group `id`, as `mentions` does; the `custom` example profile declares none, as
+  `profile test` reads no code. `Gates` takes the `ProfileReader`, not its allowed set (three collaborators).
+- AC 3's combined `CheckCommandTest` case is left out: the stand rows of `markers`, `cycles`, `commands` and `anchors`
+  each pin one finding naming file and id, and `CheckCommandTest` is at PMD's method count.
+
+Next: stream 5, step 17. Ablations run on the local llama-server at 127.0.0.1:8080 (64K a slot), no hosted provider.
 <!-- SECTION:NOTES:END -->

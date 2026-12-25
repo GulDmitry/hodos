@@ -268,3 +268,48 @@ Recall (`Mutants`) and precision SHALL be stored per model and prompt version (`
 #### Scenario: A finding of the model check
 - **WHEN** the check reports a finding
 - **THEN** the finding is marked advisory and the exit code is 0
+
+### Requirement: Every cited command exists
+`hodos check commands` SHALL report each target a cited command line names that no build file of the tree declares,
+one finding naming the file, the line and the target (`CommandsGate`, `TextTargets`). A command line SHALL be a code
+span or a line of a shell fenced block. A target holding a `<placeholder>` and a line of no known runner SHALL be
+skipped; a tree holding no build file SHALL give one notice. The key `commands.known` SHALL name a target a plugin
+brings, each with its reason.
+#### Scenario: A task no build script registers
+- **WHEN** a page cites the Gradle task publishDocs in a code span and no build script registers it
+- **THEN** one finding names the page, its line and the task
+#### Scenario: A placeholder target
+- **WHEN** a page cites `make <target>`
+- **THEN** nothing is reported
+
+### Requirement: Every requirement id the code names is defined
+`hodos check anchors` SHALL report each id a `code-mentions` pattern finds in the source roots that no node or more
+than one node declares, one finding naming the source file, the line and the id (`AnchorsGate`, `JavaMentions`). A
+profile declaring no code mention SHALL give one notice.
+#### Scenario: An id no spec defines
+- **WHEN** a comment in `Checkout.java` names `ABC-99` and no spec declares it
+- **THEN** one finding names `Checkout.java`, the comment's line and `ABC-99`
+#### Scenario: A defined id
+- **WHEN** a comment names `ABC-42` and one requirement declares it
+- **THEN** nothing is reported and the type holding the comment realizes that requirement
+
+### Requirement: No edge kind forms a cycle
+`hodos check cycles` SHALL report each cycle of resolved edges of one kind, every kind but `links` and `mentions`, as
+one finding naming the kind and every id sorted, at the first id's span (`CyclesGate`).
+#### Scenario: Two decisions superseding each other
+- **WHEN** `D3` supersedes `D7` and `D7` supersedes `D3`
+- **THEN** one finding names `supersedes`, `D3` and `D7`
+#### Scenario: Pages linking each other
+- **WHEN** two pages link each other
+- **THEN** nothing is reported
+
+### Requirement: No page holds an unresolved marker
+`hodos check markers` SHALL report each marker of the configured list found as a whole token of prose outside code,
+one finding naming the file, the line and the id of the node holding it (`MarkersGate`). The key `markers` SHALL
+replace the profile's list; an empty list SHALL give one notice.
+#### Scenario: A marker in a requirement
+- **WHEN** a requirement's text holds `TBD`
+- **THEN** one finding names its file, its line and the requirement's id
+#### Scenario: A marker written as code
+- **WHEN** a page writes `TBD` inside a code span
+- **THEN** nothing is reported

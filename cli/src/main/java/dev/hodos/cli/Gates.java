@@ -2,7 +2,11 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.EntryFiles;
 import dev.hodos.adapter.filesystem.LeakTerms;
+import dev.hodos.adapter.profile.ProfileReader;
+import dev.hodos.adapter.targets.TextTargets;
+import dev.hodos.check.AnchorsGate;
 import dev.hodos.check.CitedLinesGate;
+import dev.hodos.check.CommandsGate;
 import dev.hodos.check.CyclesGate;
 import dev.hodos.check.DuplicatesGate;
 import dev.hodos.check.HiddenGate;
@@ -35,12 +39,12 @@ import java.util.function.Supplier;
 final class Gates {
 
   private final Configuration configuration;
-  private final Set<String> allowed;
+  private final ProfileReader reader;
   private final Path root;
 
-  Gates(Configuration configuration, Set<String> allowed, Path root) {
+  Gates(Configuration configuration, ProfileReader reader, Path root) {
     this.configuration = configuration;
-    this.allowed = Set.copyOf(allowed);
+    this.reader = reader;
     this.root = root;
   }
 
@@ -68,6 +72,8 @@ final class Gates {
     gates.put("supersession", "No superseded decision is cited.");
     gates.put("cycles", "No edge kind but links and mentions forms a cycle.");
     gates.put("markers", "No page holds an unresolved marker such as TBD.");
+    gates.put("commands", "Every command target a page cites is declared by a build file.");
+    gates.put("anchors", "Every requirement id the code names is declared by one node.");
     gates.put(
         "symbols", "Every code symbol a requirement names exists; every governs glob matches.");
     gates.put("states", "Every state a scenario names is declared and reachable.");
@@ -113,7 +119,7 @@ final class Gates {
                 configuration.disclosure().hidden(),
                 new EntryFiles(root).read(configuration.disclosure().hidden().files())));
     all.put("agents", () -> AgentsAssembly.gate(root, configuration.disclosure().agents()));
-    all.put("references", () -> new ReferencesGate(allowed));
+    all.put("references", () -> new ReferencesGate(reader.allowed()));
     all.put("shape", ShapeGate::new);
     all.put("duplicates", DuplicatesGate::new);
     all.put("index", () -> new IndexGate(configuration.reach().index()));
@@ -121,6 +127,10 @@ final class Gates {
     all.put("supersession", SupersessionGate::new);
     all.put("cycles", CyclesGate::new);
     all.put("markers", () -> new MarkersGate(configuration.wording().markers()));
+    all.put(
+        "commands",
+        () -> new CommandsGate(new TextTargets(root, configuration.commands().known())));
+    all.put("anchors", () -> new AnchorsGate(!reader.codeMentions().isEmpty()));
     all.put("symbols", SymbolsGate::new);
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);

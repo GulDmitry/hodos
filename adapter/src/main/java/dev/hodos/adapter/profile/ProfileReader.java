@@ -11,6 +11,7 @@ import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Resolver;
 import dev.hodos.core.graph.ScopeGraph;
+import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
 import java.util.Collections;
@@ -32,6 +33,7 @@ public final class ProfileReader {
   private final SortedSet<String> rules;
   private final Set<NodeKind> kinds;
   private final Set<String> allowed;
+  private final List<MentionRule> codeMentions;
 
   public ProfileReader(Profile profile, List<Hook> hooks) {
     nodes = new TreeNodes(profile, hooks);
@@ -45,10 +47,15 @@ public final class ProfileReader {
         profile.mentions().stream()
             .flatMap(mention -> mention.allow().stream())
             .collect(Collectors.toUnmodifiableSet());
+    codeMentions = profile.codeMentions();
   }
 
   public Set<NodeKind> kinds() {
     return kinds;
+  }
+
+  public List<MentionRule> codeMentions() {
+    return codeMentions;
   }
 
   public Set<String> allowed() {

@@ -12,6 +12,7 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.port.SourceMentions.SourceMention;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.FencedBlock;
@@ -68,7 +69,8 @@ class CodeFactsTest {
                 Map.of("Gate", new Span("src/Gate.java", 3, 9)),
                 Set.of(),
                 true),
-            new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()));
+            new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
+            () -> List.of());
 
     Graph coded = facts.coded(graph, _ -> Optional.of(spec));
 
@@ -129,7 +131,8 @@ class CodeFactsTest {
             new SourceCode(
                 List.of("src"),
                 new TreeMap<>(),
-                new TreeMap<>(Map.of("Class", "a commit trailer's name"))));
+                new TreeMap<>(Map.of("Class", "a commit trailer's name"))),
+            () -> List.of());
 
     assertThat(facts.coded(graph, _ -> Optional.of(spec)).edges()).isEmpty();
   }
@@ -162,7 +165,8 @@ class CodeFactsTest {
             new SourceCode(
                 List.of("src/main/java"),
                 new TreeMap<>(Map.of("check", List.of("gone/**"))),
-                new TreeMap<>()));
+                new TreeMap<>()),
+            () -> List.of());
 
     assertThat(facts.kinds()).isEmpty();
     assertThat(
@@ -188,7 +192,8 @@ class CodeFactsTest {
             new SourceCode(
                 List.of("src"),
                 new TreeMap<>(Map.of("check", List.of("check/src/**", "gone/**"))),
-                new TreeMap<>()));
+                new TreeMap<>()),
+            () -> List.of());
 
     assertThat(
             facts
@@ -225,12 +230,74 @@ class CodeFactsTest {
         new CodeFacts(
             new FakeSymbols(Set.of(), Map.of(), Set.of("nav/**"), true),
             new SourceCode(
-                List.of("src"), new TreeMap<>(Map.of("nav", List.of("nav/**"))), new TreeMap<>()));
+                List.of("src"), new TreeMap<>(Map.of("nav", List.of("nav/**"))), new TreeMap<>()),
+            () -> List.of());
     Graph graph = new Graph(List.of(check), List.of(), List.of());
 
     assertThatThrownBy(() -> facts.coded(graph, _ -> Optional.empty()))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             "hodos.yml: key `code.governs.nav` names no capability; the capabilities are: check");
+  }
+
+  @Test
+  void anIdACommentNamesIsARealizesEdgeFromItsTypeToItsRequirement() {
+    Node requirement =
+        new Node(
+            CanonicalId.namespaced("specs/shop.md", "requirement", "ABC-42"),
+            NodeKind.REQUIREMENT,
+            "spec",
+            new Span("specs/shop.md", 3, 9));
+    CodeFacts facts =
+        new CodeFacts(
+            new FakeSymbols(
+                Set.of(), Map.of("Cart", new Span("src/Cart.java", 4, 20)), Set.of(), true),
+            new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
+            () ->
+                List.of(new SourceMention("ABC-42", "", new Span("src/Cart.java", 3, 3), "Cart")));
+
+    Graph coded =
+        facts.coded(new Graph(List.of(requirement), List.of(), List.of()), _ -> Optional.empty());
+
+    assertThat(coded.nodes())
+        .contains(
+            new Node(
+                CanonicalId.namespaced("", "code", "Cart"),
+                NodeKind.CODE_SYMBOL,
+                "code",
+                new Span("src/Cart.java", 4, 20)));
+    assertThat(coded.edges())
+        .containsExactly(
+            new Edge(
+                CanonicalId.namespaced("", "code", "Cart"),
+                EdgeKind.REALIZES,
+                requirement.id(),
+                new Span("src/Cart.java", 3, 3),
+                "ABC-42",
+                "ABC-42"));
+  }
+
+  @Test
+  void anIdNoSpecDefinesIsAnUnresolvedEdge() {
+    CodeFacts facts =
+        new CodeFacts(
+            new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
+            new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
+            () ->
+                List.of(new SourceMention("ABC-99", "", new Span("src/Cart.java", 7, 7), "Cart")));
+
+    Graph coded = facts.coded(new Graph(List.of(), List.of(), List.of()), _ -> Optional.empty());
+
+    assertThat(coded.edges())
+        .containsExactly(
+            new Edge(
+                CanonicalId.namespaced("", "code", "Cart"),
+                EdgeKind.REALIZES,
+                CanonicalId.namespaced("", "id", "ABC-99"),
+                new Span("src/Cart.java", 7, 7),
+                "ABC-99",
+                "ABC-99",
+                false,
+                new TreeMap<>()));
   }
 }

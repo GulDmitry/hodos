@@ -46,6 +46,14 @@ public final class ProfileLint {
     JsonNode mentions = profile.path("mentions");
     IntStream.range(0, mentions.size())
         .forEach(i -> run.mention(mentions.path(i), "/mentions/" + i));
+    JsonNode coded = profile.path("code-mentions");
+    IntStream.range(0, coded.size())
+        .forEach(i ->
+            run.pattern(
+                PatternPlace.MENTION,
+                coded.path(i).path("pattern"),
+                "/code-mentions/" + i + "/pattern",
+                List.of("id")));
     List<String> problems = new ArrayList<>(run.unnamed());
     problems.addAll(scopes.problems(profile));
     problems.addAll(ignores.problems(profile));

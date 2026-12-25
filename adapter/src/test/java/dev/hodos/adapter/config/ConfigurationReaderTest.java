@@ -7,6 +7,7 @@ import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.AgentFiles;
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Caps;
+import dev.hodos.core.config.Commands;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.CopyLayers;
@@ -96,7 +97,8 @@ class ConfigurationReaderTest {
                     new CopyLayers(List.of(), List.of(), List.of(), new TreeMap<>()),
                     List.of()),
                 read.nav(),
-                read.wording()));
+                read.wording(),
+                Commands.none()));
   }
 
   @Test
@@ -152,6 +154,8 @@ class ConfigurationReaderTest {
         markers: [TBD]
         smells: {vague word: [fast]}
         agents: {version: 0.66.2, report: agnix.json}
+        commands:
+          known: [{runner: gradle, target: test, reason: the java plugin registers it}]
         """);
 
     Configuration read =
@@ -193,7 +197,24 @@ class ConfigurationReaderTest {
                         new TreeMap<>(Map.of("orders.status", "order.status"))),
                     List.of("rules/*.ttl")),
                 read.nav(),
-                new Wording(List.of("TBD"), new TreeMap<>(Map.of("vague word", List.of("fast"))))));
+                new Wording(List.of("TBD"), new TreeMap<>(Map.of("vague word", List.of("fast")))),
+                new Commands(
+                    List.of(
+                        new Commands.KnownTarget(
+                            "gradle", "test", "the java plugin registers it")))));
+  }
+
+  @Test
+  void aKnownTargetWithoutAReasonExitsTwo() throws IOException {
+    Path file =
+        Files.writeString(
+            root.resolve("hodos.yml"), "commands: {known: [{runner: make, target: docs}]}\n");
+    ConfigurationReader reader =
+        new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"));
+
+    assertThatThrownBy(() -> reader.read(root))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(file + ": known target `make docs` names no reason");
   }
 
   @ParameterizedTest
@@ -267,7 +288,7 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: agents, caps, code, corpus,"
+                + ": key `rots` is not one hodos knows; it knows: agents, caps, code, commands, corpus,"
                 + " embedding, enums, exempt, hidden, index, layers, leak-terms, locales, markers,"
                 + " meaning, model, nav, navigability, node-chars, page-lines, profile, proof, roots,"
                 + " rules, sentence-words, site-root, site-urls, smells");

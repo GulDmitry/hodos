@@ -14,6 +14,7 @@ public record Profile(
     List<Namespace> namespaces,
     List<NodeRule> nodes,
     List<MentionRule> mentions,
+    List<MentionRule> codeMentions,
     List<String> hooks) {
 
   public Profile {
@@ -23,6 +24,7 @@ public record Profile(
     namespaces = List.copyOf(namespaces);
     nodes = List.copyOf(nodes);
     mentions = List.copyOf(mentions);
+    codeMentions = List.copyOf(codeMentions);
     hooks = List.copyOf(hooks);
   }
 }

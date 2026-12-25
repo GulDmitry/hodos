@@ -8,6 +8,8 @@ import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.port.SourceMentions;
+import dev.hodos.core.port.SourceMentions.SourceMention;
 import dev.hodos.core.port.Symbols;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
@@ -28,10 +30,12 @@ public final class CodeFacts {
 
   private final Symbols symbols;
   private final SourceCode code;
+  private final SourceMentions mentions;
 
-  public CodeFacts(Symbols symbols, SourceCode code) {
+  public CodeFacts(Symbols symbols, SourceCode code, SourceMentions mentions) {
     this.symbols = symbols;
     this.code = code;
+    this.mentions = mentions;
   }
 
   public Set<NodeKind> kinds() {
@@ -56,10 +60,54 @@ public final class CodeFacts {
             .flatMap(word ->
                 symbols.declaration(word).stream()
                     .map(span -> new Node(id(LAYER, word), NodeKind.CODE_SYMBOL, LAYER, span)));
+    List<SourceMention> found = this.mentions.found();
+    Stream<Node> holders =
+        found.stream()
+            .map(each ->
+                new Node(
+                    id(LAYER, each.type()),
+                    NodeKind.CODE_SYMBOL,
+                    LAYER,
+                    symbols.declaration(each.type()).orElse(each.span())));
+    List<Node> all =
+        Stream.concat(
+                nodes.stream(),
+                Stream.concat(declared, holders)
+                    .collect(
+                        Collectors.toMap(
+                            Node::id, Function.identity(), (one, _) -> one, TreeMap::new))
+                    .values()
+                    .stream())
+            .toList();
+    List<Edge> realizes = found.stream().map(each -> realizes(each, nodes)).distinct().toList();
     return new Graph(
-        Stream.concat(nodes.stream(), declared).toList(),
-        Stream.of(graph.edges(), mentions, governs(nodes)).flatMap(List::stream).toList(),
+        all,
+        Stream.of(graph.edges(), mentions, governs(nodes), realizes).flatMap(List::stream).toList(),
         graph.diagnostics());
+  }
+
+  private static Edge realizes(SourceMention found, List<Node> nodes) {
+    String local = found.namespace().isEmpty() ? found.id() : found.namespace() + ":" + found.id();
+    List<Node> declaring =
+        nodes.stream()
+            .filter(node -> node.kind() != NodeKind.DOCUMENT)
+            .filter(node ->
+                node.id()
+                    .local()
+                    .filter(each ->
+                        each.equals(local)
+                            || (found.namespace().isEmpty() && each.endsWith(":" + local)))
+                    .isPresent())
+            .toList();
+    return new Edge(
+        id(LAYER, found.type()),
+        EdgeKind.REALIZES,
+        declaring.size() == 1 ? declaring.getFirst().id() : id("id", local),
+        found.span(),
+        found.id(),
+        found.id(),
+        declaring.size() == 1,
+        Collections.emptySortedMap());
   }
 
   private Stream<Code> named(

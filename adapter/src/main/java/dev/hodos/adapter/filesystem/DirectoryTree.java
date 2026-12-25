@@ -7,6 +7,7 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.tree.DocumentTree;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -39,6 +40,10 @@ public final class DirectoryTree implements SpecTree {
     this.root = root;
     this.reader = reader;
     this.git = new GitPaths(root);
+  }
+
+  public List<MentionRule> codeMentions() {
+    return reader.codeMentions();
   }
 
   @Override

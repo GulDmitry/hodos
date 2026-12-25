@@ -48,7 +48,9 @@ class ProfileTest {
                     fields)));
     final NodeRule node = nodes.getFirst();
     final Profile profile =
-        new Profile("acme", List.of(), ignores, List.of(), List.of(), nodes, List.of(), List.of());
+        new Profile(
+            "acme", List.of(), ignores, List.of(), List.of(), nodes, List.of(), List.of(),
+            List.of());
 
     columns.clear();
     levels.clear();

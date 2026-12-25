@@ -11,7 +11,8 @@ public record Configuration(
     Caps caps,
     Layers layers,
     Navigation nav,
-    Wording wording) {
+    Wording wording,
+    Commands commands) {
 
   public Configuration {
     exempt = List.copyOf(exempt);

@@ -176,6 +176,7 @@ class ProfileLoaderTest {
                         EdgeKind.MENTIONS,
                         false,
                         List.of("D0"))),
+                List.of(),
                 List.of()));
     assertThat(new ProfileLoader().defaults(file.toString(), Files.readString(file)))
         .hasToString(

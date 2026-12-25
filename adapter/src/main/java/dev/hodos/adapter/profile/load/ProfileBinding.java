@@ -45,6 +45,7 @@ final class ProfileBinding {
         ScopeRules.namespaces(tree.path("namespaces")),
         tree.path("nodes").valueStream().map(node -> node(node, source)).toList(),
         tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList(),
+        tree.path("code-mentions").valueStream().map(ProfileBinding::codeMention).toList(),
         tree.path("hooks").valueStream().map(JsonNode::asString).toList());
   }
 
@@ -116,6 +117,15 @@ final class ProfileBinding {
         EdgeKind.named(mention.path("edge").asString(), source),
         "expand".equals(mention.path("range").asString()),
         mention.path("allow").values().stream().map(JsonNode::asString).toList());
+  }
+
+  private static MentionRule codeMention(JsonNode mention) {
+    return new MentionRule(
+        mention.path("pattern").asString(),
+        text(mention.path("namespace")).orElse(""),
+        EdgeKind.REALIZES,
+        false,
+        List.of());
   }
 
   private static List<Column> columns(JsonNode column) {

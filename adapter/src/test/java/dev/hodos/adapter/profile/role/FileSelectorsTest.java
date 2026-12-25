@@ -30,6 +30,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
+            List.of(),
             List.of());
 
     assertThat(
@@ -48,6 +49,7 @@ class FileSelectorsTest {
         new Profile(
             "acme",
             List.of(new FileSelector("part", "*/*.md", Optional.of("^<!--\\s*part"))),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),
@@ -81,6 +83,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
+            List.of(),
             List.of());
 
     assertThat(
@@ -97,6 +100,7 @@ class FileSelectorsTest {
             List.of(
                 new FileSelector("delta", "*/deltas/*.md", Optional.empty()),
                 new FileSelector("page", "**.md", Optional.empty())),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),

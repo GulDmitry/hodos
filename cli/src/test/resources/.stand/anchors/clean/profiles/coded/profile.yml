@@ -1,0 +1,19 @@
+profile: coded
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: spec, glob: "**/specs/*/spec.md" }
+ignore:
+  - { heading: '.*', levels: [2], in: spec }
+scopes:
+  corpus: {}
+  capability: { parent: corpus, from: directory, under: [openspec/specs/] }
+namespaces:
+  capability: { declared-in: capability, reach: corpus }
+  requirement: { declared-in: capability, reach: corpus }
+nodes:
+  - { kind: capability, in: spec, select: heading, levels: [1], pattern: '^(?P<id>.+)$', namespace: capability }
+  - { kind: requirement, in: spec, select: heading, levels: [3], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
+  - { kind: scenario, in: spec, select: heading, levels: [4], pattern: '^Scenario:\s*(?P<title>.+)$' }
+code-mentions:
+  - { pattern: '@spec (?P<id>[a-z0-9-]+)', namespace: requirement }

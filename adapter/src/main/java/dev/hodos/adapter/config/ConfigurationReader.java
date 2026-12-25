@@ -44,7 +44,8 @@ public final class ConfigurationReader {
           null,
           new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null),
-          new WordingKeys(null, null));
+          new WordingKeys(null, null),
+          null);
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -99,7 +100,8 @@ public final class ConfigurationReader {
             enums == null ? null : enums.catalogs(),
             file),
         navigation(keys.navigation(), file),
-        keys.wording().read(defaults.wording()));
+        keys.wording().read(defaults.wording()),
+        Optional.ofNullable(keys.commands()).orElseGet(() -> new CommandsKey(null)).read(file));
   }
 
   private static Navigation navigation(NavigationKeys keys, Path file) {
@@ -204,7 +206,8 @@ public final class ConfigurationReader {
       @Nullable CapsKey caps,
       @JsonUnwrapped LayerKeys layers,
       @JsonUnwrapped NavigationKeys navigation,
-      @JsonUnwrapped WordingKeys wording) {}
+      @JsonUnwrapped WordingKeys wording,
+      @Nullable CommandsKey commands) {}
 
   private record LayerKeys(
       @Nullable CodeKey code,
