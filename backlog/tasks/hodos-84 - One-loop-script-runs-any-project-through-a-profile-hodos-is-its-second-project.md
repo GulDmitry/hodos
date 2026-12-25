@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T15:34:00Z'
-updated_date: '2026-12-25T10:24:00Z'
+updated_date: '2026-12-25T10:26:00Z'
 labels:
   - loop
 dependencies: []
@@ -161,4 +161,6 @@ Loop crashes met 2026-12-25, both drift of the installed copy against a rebuilt 
 Loop-script sync with jagt-loop 2026-12-25 (installed in ~/bin, backup hodos-loop.before-jagt-sync): self-restart at most 3 times in 60 min, verdict breaks wait 10 min and retry, a jar verb contract check at start, one jar copy per loop, handoff and done close Done tasks first, an emptied stub of the highest task id kept in backlog/archive/tasks so no id is reused, the end-gate worktree removed before and after its run, `end_idle_gradle` gone (its `--stop` killed agent builds). Open, chosen unasked: a TERM during a session kills bash 3.2 with no exit trap, so no restart (jagt has the same gap); no watchdog port, as this step's one shared script with loop/profile ends the copy.
 
 Decided (owner 2026-12-25): every loop script leaves ~/bin; a project's loop lives in its own repository with its tests and checkers. hodos keeps no loop of its own: jagt's Java loop (JAGT-885, one loop for both projects, a profile naming the project root, state dir, budget verb or script, CLI driver and prompt) runs with loop/profile, and ~/bin/hodos-loop, hodos-limits, hodos-loop-claude and hodos-loop-question-guard are deleted. Until JAGT-885's launcher lands, ~/bin/hodos-loop runs unchanged. Next action: when jagt sends the decision record, the profile keys and the launcher command, map loop/profile onto them and run hodos through the repo launcher.
+
+Decided (owner 2026-12-25, relayed by jagt and in line with the owner's own word here): nothing of hodos lives in the home folder. The loop's state moves from ~/.hodos-loop to the git-ignored ~/www/hodos/local/loop/; jagt's launcher is called by its repo path or a PATH entry. Chosen unasked: loop/profile stays tracked, since it holds no machine path and the profile is hodos's own documented shape (LoopScriptsTest); only machine-specific values go to local/loop/.
 <!-- SECTION:NOTES:END -->
