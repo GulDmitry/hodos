@@ -4,15 +4,11 @@ title: 'Last: the refresh, then the first minor release'
 status: To Do
 assignee: []
 created_date: '2026-12-24T09:38:00Z'
-updated_date: '2026-12-24T19:16:00Z'
+updated_date: '2026-12-25T10:24:00Z'
 labels:
   - release
 dependencies:
-  - HODOS-83
-  - HODOS-84
-  - HODOS-85
-  - HODOS-86
-  - HODOS-87
+  - HODOS-90
 priority: low
 ordinal: 900
 ---
