@@ -225,4 +225,6 @@ Next (step 7): survivors still to read, largest first: core `CodeFacts`, `GraphD
 `GitRevisions`, `EntryFiles`; every `advise` and `proof` row; build-tools `ClassesDigest`; and the survivors of code
 newer than the list (`AppIndex*`, `JavaSymbols`, `JavaMembers`, `ClaudeCli*`, `AppIndexGate`, `AnchorsGate`).
 Done: step 7 in part (check, adapter, core business cases), this commit; the rest as Next (step 7) above.
+
+Decided (orchestrator 2026-12-25): the 11 equivalent mutants go into `gradle/mutants.tsv` too, since `pitestDiff` reads only that file; the notes keep their reasons. Next action, phase 1 (features): finish step 7 on Sonnet (advise, proof, build-tools; adapter's process classes; core's Instructions; the classes newer than the list: AppIndex*, JavaSymbols, JavaMembers, ClaudeCli*, AppIndexGate, AnchorsGate), then phase 2 (measurements) for every task.
 <!-- SECTION:NOTES:END -->
