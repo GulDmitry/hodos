@@ -27,13 +27,20 @@ public final class DirectoryTree implements SpecTree {
   private final Path root;
   private final ProfileReader reader;
   private final PageWalker pages;
+  private final Map<String, String> overlay;
   private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
   private final Map<String, Optional<String>> texts = new ConcurrentHashMap<>();
 
   public DirectoryTree(Path root, ProfileReader reader) {
+    this(root, reader, Map.of());
+  }
+
+  /** A tree whose pages in {@code overlay}, by path, are read from memory in place of the disk. */
+  public DirectoryTree(Path root, ProfileReader reader, Map<String, String> overlay) {
     this.root = root;
     this.reader = reader;
     this.pages = new PageWalker(root);
+    this.overlay = Map.copyOf(overlay);
   }
 
   public List<MentionRule> codeMentions() {
@@ -52,11 +59,15 @@ public final class DirectoryTree implements SpecTree {
         .map(root::relativize)
         .map(file -> file.toString().replace('\\', '/'))
         .forEach(file -> files.put(file, text(file).orElseThrow()));
+    files.putAll(overlay);
     return files;
   }
 
   @Override
   public boolean holds(String path) {
+    if (overlay.containsKey(path)) {
+      return true;
+    }
     try {
       return Files.exists(root.resolve(path));
     } catch (InvalidPathException _) {
@@ -87,6 +98,9 @@ public final class DirectoryTree implements SpecTree {
   }
 
   private Optional<String> read(String path) {
+    if (overlay.containsKey(path)) {
+      return Optional.of(overlay.get(path));
+    }
     Path file = root.resolve(path);
     if (!Files.isRegularFile(file)) {
       return Optional.empty();
