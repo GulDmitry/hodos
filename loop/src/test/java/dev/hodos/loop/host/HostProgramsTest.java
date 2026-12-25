@@ -1,0 +1,35 @@
+package dev.hodos.loop.host;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.loop.port.Outcome;
+import dev.hodos.loop.port.Program;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class HostProgramsTest {
+
+  @TempDir Path folder;
+
+  @Test
+  void whenAProgramRunsPastItsLimitThenItIsStoppedAndTheResultSaysSo() {
+    Outcome outcome =
+        new HostPrograms()
+            .run(new Program(List.of("sleep", "30"), folder, Map.of(), "", Duration.ofMillis(200)));
+
+    assertThat(outcome.stopped()).isTrue();
+  }
+
+  @Test
+  void whenAProgramEndsWithinItsLimitThenItsExitAndOutputAreTheResult() {
+    Outcome outcome =
+        new HostPrograms()
+            .run(new Program(List.of("cat"), folder, Map.of(), "abc", Duration.ofSeconds(30)));
+
+    assertThat(outcome).isEqualTo(new Outcome(0, "abc", "", false));
+  }
+}

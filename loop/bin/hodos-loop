@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# hodos harness
+# Starts hodos's work loop from the repository it sits in. A mode runs from its own copy of the jars, so a rebuild under a
+# running loop cannot drop a class it still loads; a verb runs from the live loop's copy, else from the distribution.
+set -euo pipefail
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+DIST="$REPO/loop/build/install/hodos-loop/lib"
+STATE="$REPO/local/loop"
+[[ -d "$DIST" ]] || "$REPO/gradlew" -p "$REPO" -q :loop:installDist >&2
+mkdir -p "$STATE"
+run() { java -Dhodos.loop.repository="$REPO" -cp "$1/*" dev.hodos.loop.Main "${@:2}"; }
+case "${1:-}" in
+  todo | support)
+    for copy in "$STATE"/lib.*; do
+      [[ ! -e "$copy" ]] || kill -0 "${copy##*.}" 2>/dev/null || rm -rf "$copy"
+    done
+    lib="$STATE/lib.$$"
+    cp -R "$DIST" "$lib"
+    printf '%s\n' "$$" >"$STATE/pid"
+    trap 'rm -rf "$lib" "$STATE/pid"' EXIT
+    export HODOS_LOOP_PID=$$
+    status=0
+    run "$lib" "$@" || status=$?
+    exit "$status"
+    ;;
+esac
+pid="$(cat "$STATE/pid" 2>/dev/null || true)"
+lib="$DIST"
+if [[ -n "$pid" && -d "$STATE/lib.$pid" ]] && kill -0 "$pid" 2>/dev/null; then lib="$STATE/lib.$pid"; fi
+run "$lib" "$@"

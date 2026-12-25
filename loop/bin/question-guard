@@ -1,0 +1,9 @@
+#!/bin/sh
+# hodos harness
+# The loop session's PreToolUse hook on the question dialog: refused (exit 2), since the dialog blocks until answered and the
+# 10-minute default never fires; any other session passes.
+state="$(cd "$(dirname "$0")/../.." && pwd)/local/loop"
+sid=$(jq -r '.session_id // empty')
+[ -n "$sid" ] && [ "$sid" = "$(cat "$state/session" 2>/dev/null)" ] || exit 0
+echo "Refused: the question dialog blocks the loop (prompt rule QUESTIONS). Write the question and its recommendation as one line of your reply, ScheduleWakeup 600 s, go on; unanswered after 10 min, take the recommendation and note it \"chosen unasked\"." >&2
+exit 2

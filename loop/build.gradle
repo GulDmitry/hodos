@@ -1,0 +1,14 @@
+plugins {
+    id 'hodos.conventions'
+    id 'application'
+}
+
+dependencies {
+    implementation libs.picocli
+    implementation libs.jackson.databind
+}
+
+application {
+    mainClass = 'dev.hodos.loop.Main'
+    applicationName = 'hodos-loop'
+}

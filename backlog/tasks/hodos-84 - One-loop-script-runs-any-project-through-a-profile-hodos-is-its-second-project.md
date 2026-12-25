@@ -92,12 +92,12 @@ Stream 1: skeleton
    Tests first: "WHEN help, -h or --help runs THEN the text names hodos-loop, every verb above and exit 0"; "WHEN an unknown
    option or no mode runs THEN usage goes to stderr and exit 2"; "WHEN todo gets points, N%, reset, refused, a pace and a last
    free argument THEN the budget option, the pace and the opening message are those".
-4. Launcher and guard. Files: `loop/bin/hodos-loop`, `loop/bin/question-guard`, `loop/src/test/java/dev/hodos/loop/bin/LauncherTest`
-   (runs the script with a fake `java` first on PATH). Tests first: "WHEN the distribution is missing THEN the launcher builds it
+4. Launcher and guard. Files: `loop/bin/hodos-loop`, `loop/bin/question-guard`, their cases in `state/StateDirTest` through
+   `fake/TestLauncherBuilder` (the script with a fake `java` first on PATH). Tests first: "WHEN the distribution is missing THEN the launcher builds it
    with :loop:installDist"; "WHEN a mode starts THEN it runs from a copy of the jars in local/loop/lib.<pid> and a dead loop's copy
    goes"; "WHEN a verb runs while a loop lives THEN it uses that loop's copy"; "WHEN the hook reads the loop's session id THEN
    exit 2 and the refusal text; another session id THEN exit 0".
-5. Decision record `docs/decisions/NNNN-the-loop-is-a-module-beside-the-rings.md`, one line in `README.md` added last. Commit.
+5. Decision record `docs/decisions/0028-the-loop-is-a-module-beside-the-rings.md`, one line in `README.md` added last. Commit.
 
 Stream 2: budget and launch (packages `budget`, `launch`)
 6. `--limits`, `--refused`. Files: `budget/*`. Budget file `local/loop/budget.json` with the keys today's file holds, so step 25 moves it as is.
@@ -271,4 +271,14 @@ Risks:
 Measure later: JVM start cost of `--tick` and `--may-launch` per call against the bash script, 20 calls each; decides whether the verbs stay in the JVM.
 Measure later: one real TERM and one real kill -9 of the JVM under a live session; decides whether the launcher's restart holds.
 Next action: launch Stream 1.
+Stream 1 built (plan fixes, why): the launcher and guard cases live in `StateDirTest`, not `bin/LauncherTest`, since
+`TestNamesTest` names a test after a main class and the scripts read the folder `StateDir` keeps; the marker is the first line
+after a shebang, as a script needs one; Jackson's alias `jackson-databind` is locked in Stream 1, so Streams 2-5 touch no lockfile;
+`loop.properties` keys: `task.prefix`, `branch`, `gate.end.suites`, `gate.commit.suites` (split on `;`), `session.flags`.
+Seams: `seam/{Budget,RunningWork,Agents,EndGate}` with stub implementations `budget/WeeklyBudget`, `process/RunningBuilds`,
+`agent/AgentRegistry`, `gate/WorktreeEndGate`, wired in `cli/LoopCommand`; every verb class takes the one `verb/Loop` record; the
+modes go through `run/Sessions` (Stream 6). `LoopScriptsTest` still names `loop/profile`: Stream 6 drops it with the file.
+Rule tests red on release before this stream, untouched by it: ConstructorsTest, StaticStateTest, NativeMetadataTest,
+TestMethodsTest (2), RingsTest cycles, TestDataBudgetTest (2), all in `core/appindex`, `check`, `adapter`; for the step 24 gate.
+Done: Stream 1 (steps 1-5), the commit "hodos's loop has its skeleton"; done command green: `:loop:test`, `compileJava compileTestJava`.
 <!-- SECTION:NOTES:END -->

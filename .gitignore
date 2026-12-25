@@ -1,6 +1,7 @@
 build/
 .gradle/
 bin/
+!/loop/bin/
 .idea/
 .vscode/
 *.iml

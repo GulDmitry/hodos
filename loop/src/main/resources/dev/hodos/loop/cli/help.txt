@@ -1,0 +1,39 @@
+usage: hodos-loop <mode> [points] [pace] [message]   |   hodos-loop <option> ...
+
+modes (one is required):
+  todo     sessions back to back over the backlog (backlog/, the `backlog` skill); stops only when the budget is spent
+  support  waits for what you bring (bugs, articles, questions); hands off by the rule in its prompt
+  (both)   a finished piece hands off by the HAND-OFF RULE in its prompt (growth, idle time or `next`)
+
+arguments:
+  points   the weekly-limit points to spend from now, default 5
+  N%       works until weekly used is N %, e.g. `99%`
+  reset    works until the weekly limit is used up or resets; the loop stops there
+  refused  works past 100 % on extra usage until the model refuses (the limit error): a commit after every step, the work frozen as WIP at the refusal, the loop stopped
+  pace     balanced (the default) or turbo (tokens spent for speed); a last argument that is none of these is the first session's opening message
+
+options:
+  help, -h, --help                                                            prints this text and exits 0
+  -p, --pace [pace]                                                           prints or sets a running loop's pace
+  -s, --slots                                                                 prints how many agents the pace lets run at once
+  -F, --free-slots                                                            prints the agent slots left, the count --spawn and --may-launch refuse by: 0 when none
+  -H, --handoff [message]                                                     called by a session itself: ends it; the next one starts fresh, with the message if given
+  -g, --gate                                                                  called by a session itself: runs the end gate on what this loop committed (nothing committed: none)
+  -G, --commit-gate [<suite>...]                                              a batch's gate after its cherry-picks: no suite runs the configured suites; a red keeps its log
+  -d, --done [-o|--owner]                                                     called by a session itself after a green gate: ends it, and the loop stops; only a spent budget allows it, `--owner` (the owner ordered a stop) whatever budget is left
+  -c, --context                                                               prints the loop session's context tokens, their growth since its first turn, its idle minutes before your newest message, the running agents and the launch verdict
+  -t, --tick                                                                  one bookkeeping call for a wakeup or a finished piece, at most 15 lines: the budget line and budget_exit=, the context line, the agents, the first five open tasks; exits with the budget's exit
+  -m, --may-launch                                                            called by the Agent guard: exit 2 and the reason on stderr when a new agent would not fit the session's context
+  -S, --spawn <task> <brief-file> [--model <m>] [--effort <e>] [--cwd <dir>]  starts a coding agent as its own headless process in the task's worktree: it outlives this session and writes its report into the task's notes
+  -R, --reports                                                               lists the spawned agents finished since the last read, once each
+  -I, --issues                                                                prints one line per open GitHub issue
+  --limits [--start N | --add N | --until P | --until-reset | --until-refused | --budget | --battery]
+                                                                              prints the weekly and session usage; opens, raises or reads the budget
+  --refused                                                                   opens a budget until the model refuses, as `--limits --until-refused`
+
+examples:
+  hodos-loop todo 20                     spends 20 weekly points on the backlog
+  hodos-loop todo 15 "work ABC-1 first"  the same, opening with a message
+  hodos-loop todo 99% turbo              works until weekly used is 99 %, tokens for speed
+  hodos-loop todo reset                  takes tasks until the weekly limit is used up
+  hodos-loop todo refused                takes tasks until the limit error itself, ready for it at every step

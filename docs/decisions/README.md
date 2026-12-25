@@ -40,3 +40,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0025 — A change is two graphs compared by canonical id](0025-a-change-is-two-graphs-compared-by-canonical-id.md)
 - [0026 — A model answers through the Claude Code CLI at least cost](0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)
 - [0027 — The flat index holds without the close-distractor claim](0027-the-flat-index-holds-without-the-close-distractor-claim.md)
+- [0028 — The loop is a module beside the rings](0028-the-loop-is-a-module-beside-the-rings.md)

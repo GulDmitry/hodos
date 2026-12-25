@@ -203,6 +203,7 @@ afterEvaluate {
             include 'examples/**'
             include 'openspec/specs/**'
             include 'AGENTS.md'
+            exclude 'loop/build/**'
         }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty 'hodos.checked', checked.join(';')
         systemProperty 'hodos.verification', verification.join(';')

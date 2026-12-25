@@ -33,13 +33,13 @@ class NativeMetadataTest {
         .as(
             "Jackson binds records and enums by reflection,"
                 + " which a native image opens only when listed;"
-                + " the build tools and the Gradle plugin are outside the binary")
+                + " the build tools, the Gradle plugin and the loop are outside the binary")
         .extracting(type -> String.valueOf(((Map<?, ?>) type).get("type")))
         .containsExactlyInAnyOrderElementsOf(
             codeBase.mainClasses().stream()
                 .filter(type -> type.isRecord() || type.isEnum())
                 .map(JavaClass::getName)
-                .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle)\\..*"))
+                .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle|loop)\\..*"))
                 .toList());
   }
 }

@@ -145,6 +145,32 @@ class RingsTest {
   }
 
   @Test
+  void whenAClassOfTheLoopIsReadThenItDependsOnNoRingAndNoRingDependsOnIt() {
+    classes()
+        .that()
+        .resideInAPackage("dev.hodos.loop..")
+        .should()
+        .onlyDependOnClassesThat()
+        .resideInAnyPackage(
+            "dev.hodos.loop..",
+            "picocli..",
+            "tools.jackson..",
+            "java..",
+            "org.jspecify..",
+            "org.junit..",
+            "org.assertj..",
+            "net.jqwik..")
+        .check(classes);
+    noClasses()
+        .that()
+        .resideOutsideOfPackage("dev.hodos.loop..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("dev.hodos.loop..")
+        .check(classes);
+  }
+
+  @Test
   void noRingAndNoPackageDependsOnItselfThroughAnother() {
     slices().matching("dev.hodos.(*)..").should().beFreeOfCycles().check(classes);
     slices().matching("dev.hodos.(**)").should().beFreeOfCycles().check(classes);
