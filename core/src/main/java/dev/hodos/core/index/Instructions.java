@@ -15,6 +15,12 @@ public final class Instructions {
     this.name = name.length() > NAME ? name.substring(0, NAME) : name;
   }
 
+  public String entryLine() {
+    return "Before changing code, read the specification `"
+        + name
+        + "` through its MCP tools: `route` names what a task touches, `open` reads it.\n";
+  }
+
   public String of(Index index) {
     String preamble =
         "`"

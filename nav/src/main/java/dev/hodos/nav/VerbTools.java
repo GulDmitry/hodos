@@ -1,5 +1,6 @@
 package dev.hodos.nav;
 
+import dev.hodos.core.config.Caps;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.Answer;
 import dev.hodos.core.index.Dense;
@@ -80,7 +81,10 @@ final class VerbTools {
     return switch (spec.arm()) {
       case SEARCH, HYBRID -> List.of(Verb.OPEN, Verb.SEARCH);
       case NEIGHBOURS -> List.of(Verb.OPEN, Verb.SEARCH, Verb.NEIGHBOURS);
-      case TOOLS, MIXED -> List.of(Verb.values());
+      case TOOLS, MIXED ->
+          Arrays.stream(Verb.values())
+              .filter(verb -> verb != Verb.INDEX || spec.serves(Variant::index))
+              .toList();
       default -> List.of(Verb.OPEN);
     };
   }
@@ -94,6 +98,7 @@ final class VerbTools {
       return verb.description() + " Name the tree in `" + TREE + "`: " + treeNames() + ".";
     }
     return verb.description()
+        + (verb == Verb.OPEN && !spec.serves(Variant::manyIds) ? " Here it takes one id." : "")
         + example(verb)
             .filter(_ -> varied(Variant.DESCRIBED_EXAMPLE))
             .map(call -> " Example: " + call + ".")
@@ -119,23 +124,28 @@ final class VerbTools {
 
   private ToolAnswer asked(Verb verb, ToolCall call, Corpus tree) {
     Supplier<Dense> dense = spec.arm() == Arm.HYBRID ? tree.dense() : Dense::off;
+    Caps caps =
+        spec.variant()
+            .map(Variant::cap)
+            .filter(OptionalInt::isPresent)
+            .map(cap -> tree.caps().everyVerbAt(cap.getAsInt()))
+            .orElse(tree.caps());
+    List<String> given =
+        verb == Verb.OPEN && spec.serves(Variant::manyIds)
+            ? Arrays.stream(Pages.argument(call, "id").split("[,\\s]+"))
+                .filter(id -> !id.isEmpty())
+                .toList()
+            : verb.parameters().stream().map(name -> Pages.argument(call, name)).toList();
     Answer answer =
         new Verbs(
                 tree.index(),
                 new Reading(tree.tree(), dense),
-                spec.variant()
-                    .map(Variant::cap)
-                    .filter(OptionalInt::isPresent)
-                    .map(cap -> tree.caps().everyVerbAt(cap.getAsInt()))
-                    .orElse(tree.caps()))
+                spec.serves(Variant::routeIds) ? caps : caps.routeRequirementsAt(0))
             .answer(
                 verb,
-                verb.parameters().stream().map(name -> Pages.argument(call, name)).toList(),
+                given,
                 Optional.of(Pages.argument(call, CONTINUE)).filter(id -> !id.isEmpty()));
-    List<String> opened =
-        verb == Verb.OPEN && answer.refusal().isEmpty()
-            ? List.of(Pages.argument(call, "id"))
-            : List.of();
+    List<String> opened = verb == Verb.OPEN && answer.refusal().isEmpty() ? given : List.of();
     return new ToolAnswer(answer.text(), answer.refusal(), opened, Optional.empty());
   }
 }

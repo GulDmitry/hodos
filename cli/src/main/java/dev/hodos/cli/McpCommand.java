@@ -1,23 +1,13 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.mcp.Surface;
 import dev.hodos.adapter.mcp.ToolServer;
-import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.index.Answer;
-import dev.hodos.core.index.Index;
-import dev.hodos.core.index.Instructions;
-import dev.hodos.core.index.Verb;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
-import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Spec;
 
 @Command(
@@ -26,8 +16,11 @@ import picocli.CommandLine.Spec;
     mixinStandardHelpOptions = true)
 final class McpCommand implements Callable<Integer> {
 
-  @Option(names = "--tree", paramLabel = "<directory>", description = "The tree; default `.`.")
-  private Path root = Path.of(".");
+  @Option(
+      names = "--tree",
+      paramLabel = "<folder or git URL>",
+      description = "The tree, a folder or a git URL at `--ref`; default `.`.")
+  private String location = ".";
 
   @Option(
       names = "--name",
@@ -40,6 +33,8 @@ final class McpCommand implements Callable<Integer> {
 
   @Mixin private final CacheOptions options = new CacheOptions();
 
+  @Mixin private final SourceOptions sources = new SourceOptions();
+
   @Spec private CommandSpec spec;
 
   @Override
@@ -51,42 +46,7 @@ final class McpCommand implements Callable<Integer> {
   }
 
   ToolServer server() {
-    CacheAssembly cache = CacheAssembly.of(root, options);
-    try {
-      Indexing.Indexed indexed = new Indexing(spec).index(root, false, cache);
-      Index index = indexed.index();
-      String version = new ManifestVersion().getVersion()[0];
-      Surface surface =
-          new Surface(
-              version,
-              new Instructions(named()).of(index),
-              indexed.tree().kinds().stream().map(NodeKind::label).sorted().toList(),
-              index.edges().stream().map(edge -> edge.kind().label()).distinct().sorted().toList());
-      return new ToolServer(
-          this::answer,
-          surface,
-          check ? Optional.of(new McpJudging(spec, root, options)) : Optional.empty());
-    } finally {
-      cache.finish();
-    }
-  }
-
-  private String named() {
-    if (!name.isEmpty()) {
-      return name;
-    }
-    Path folder = root.toAbsolutePath().normalize().getFileName();
-    return folder == null ? "tree" : folder.toString();
-  }
-
-  private Answer answer(Verb verb, List<String> given, Optional<String> continued) {
-    CacheAssembly cache = CacheAssembly.of(root, options);
-    try {
-      return new Indexing(spec).index(root, false, cache).verbs().answer(verb, given, continued);
-    } catch (ParameterException e) {
-      return Answer.refused(String.valueOf(e.getMessage()));
-    } finally {
-      cache.finish();
-    }
+    return new Serving(spec, options, check)
+        .server(sources.folder(location), name.isEmpty() ? Serving.named(location) : name);
   }
 }

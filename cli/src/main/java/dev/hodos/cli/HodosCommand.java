@@ -21,6 +21,8 @@ import picocli.CommandLine.Command;
       NavCommand.class,
       ProofCommand.class,
       ExportCommand.class,
-      McpCommand.class
+      McpCommand.class,
+      ServeCommand.class,
+      SourceCommand.class
     })
 final class HodosCommand {}

@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParameterException;
@@ -16,21 +17,22 @@ import picocli.CommandLine.ParameterException;
 final class McpJudging implements Judging {
 
   private final CommandSpec spec;
-  private final Path root;
+  private final Supplier<Path> folder;
   private final CacheOptions options;
 
-  McpJudging(CommandSpec spec, Path root, CacheOptions options) {
+  McpJudging(CommandSpec spec, Supplier<Path> folder, CacheOptions options) {
     this.spec = spec;
-    this.root = root;
+    this.folder = folder;
     this.options = options;
   }
 
   @Override
   public Answer judged(String scope) {
+    Path root = folder.get();
     CacheAssembly cache = CacheAssembly.of(root, options);
     try {
       GateRun run = GateRun.of(spec, root, Set.of(), cache);
-      Optional<Predicate<Finding>> inside = inside(run, scope);
+      Optional<Predicate<Finding>> inside = inside(run, root, scope);
       return inside
           .map(within ->
               Answer.of(
@@ -47,7 +49,7 @@ final class McpJudging implements Judging {
     }
   }
 
-  private Optional<Predicate<Finding>> inside(GateRun run, String scope) {
+  private static Optional<Predicate<Finding>> inside(GateRun run, Path root, String scope) {
     String path = scope.replaceFirst("^\\./", "").replaceFirst("/+$", "");
     if (Files.exists(root.resolve(path))) {
       return Optional.of(

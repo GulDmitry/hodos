@@ -10,6 +10,17 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 the MCP surface's experiment 1 piloted on a local model, blocked
+
+- `hodos nav bench stand/cases --cases <two hodos cases> --parallel 2` from a copy of hodos's tree whose `nav.arms` are
+  `tools` and `tools+prefixed`, three seeds; Qwen3.5-9B at Q4_K_M on a local llama-server, slots shared with other runs;
+  the hodos commit is the one adding this section, before it was made.
+- 6 of 6 runs of the first case ended as model failures, the server answering "Context size has been exceeded" after one
+  to three tool calls; the second case did not start before the pilot was stopped. Every run called a hodos tool, and the
+  prefixed arm called `spec_search`: the arms and the wrong-tool count work end to end.
+- Led to: none of the six experiments ran; criterion 6 of HODOS-87 stays open, and the names, descriptions and caps keep
+  their `(unmeasured)` marks. A rerun needs a model context above the hop limit times the 2000-token verb cap.
+
 ## 2026-12-25 the flat index fits its cap by cutting its longest summaries
 
 - `hodos index .` over hodos's own tree, 176 requirements: before at `855112a`, a line the id and the capability-prefixed

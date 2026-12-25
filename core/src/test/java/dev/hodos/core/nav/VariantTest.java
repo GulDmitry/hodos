@@ -17,6 +17,8 @@ class VariantTest {
         .isEqualTo(
             "prefixed OptionalInt.empty, described-today OptionalInt.empty, described-example"
                 + " OptionalInt.empty, cap-1000 OptionalInt[1000], cap-4000 OptionalInt[4000],"
-                + " tree-argument OptionalInt.empty");
+                + " tree-argument OptionalInt.empty, plain OptionalInt.empty, route-ids"
+                + " OptionalInt.empty, open-many OptionalInt.empty, with-index OptionalInt.empty,"
+                + " instructed OptionalInt.empty, entry-line OptionalInt.empty");
   }
 }

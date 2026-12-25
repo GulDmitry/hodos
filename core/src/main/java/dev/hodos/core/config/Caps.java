@@ -8,6 +8,10 @@ public record Caps(
     int routeRequirements,
     int denseNodes) {
 
+  public Caps routeRequirementsAt(int most) {
+    return new Caps(summaryChars, flatIndexTokens, tokens, routeCapabilities, most, denseNodes);
+  }
+
   public Caps everyVerbAt(int cap) {
     return new Caps(
         summaryChars,

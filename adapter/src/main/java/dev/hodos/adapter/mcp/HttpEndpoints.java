@@ -5,6 +5,7 @@ import jakarta.servlet.Servlet;
 import java.net.URI;
 import java.util.EnumSet;
 import java.util.Map;
+import java.util.TreeMap;
 import org.eclipse.jetty.ee11.servlet.FilterHolder;
 import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
 import org.eclipse.jetty.ee11.servlet.ServletHolder;
@@ -16,7 +17,7 @@ public final class HttpEndpoints implements AutoCloseable {
   private final Server server = new Server();
   private final ServerConnector connector = new ServerConnector(server);
 
-  public HttpEndpoints(Map<String, Servlet> trees, Binding binding) {
+  HttpEndpoints(Map<String, Servlet> trees, Binding binding) {
     connector.setHost(binding.host());
     connector.setPort(binding.port());
     server.addConnector(connector);
@@ -38,6 +39,12 @@ public final class HttpEndpoints implements AutoCloseable {
       context.addServlet(holder, "/" + name + "/mcp");
     });
     server.setHandler(context);
+  }
+
+  public static HttpEndpoints serving(Map<String, ToolServer> trees, Binding binding) {
+    Map<String, Servlet> servlets = new TreeMap<>();
+    trees.forEach((name, tree) -> servlets.put(name, tree.servlet()));
+    return new HttpEndpoints(servlets, binding);
   }
 
   // Jetty's LifeCycle.start and stop declare Exception.

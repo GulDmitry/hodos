@@ -1,5 +1,6 @@
 package dev.hodos.core.nav;
 
+import java.util.EnumSet;
 import java.util.Locale;
 import java.util.OptionalInt;
 
@@ -9,10 +10,29 @@ public enum Variant {
   DESCRIBED_EXAMPLE,
   CAP_1000,
   CAP_4000,
-  TREE_ARGUMENT;
+  TREE_ARGUMENT,
+  PLAIN,
+  ROUTE_IDS,
+  OPEN_MANY,
+  WITH_INDEX,
+  INSTRUCTED,
+  ENTRY_LINE;
 
   public String label() {
     return name().toLowerCase(Locale.ROOT).replace('_', '-');
+  }
+
+  // `plain` serves no hop saver; `route-ids`, `open-many` and `with-index` each serve one alone.
+  public boolean routeIds() {
+    return !EnumSet.of(PLAIN, OPEN_MANY, WITH_INDEX).contains(this);
+  }
+
+  public boolean manyIds() {
+    return !EnumSet.of(PLAIN, ROUTE_IDS, WITH_INDEX).contains(this);
+  }
+
+  public boolean index() {
+    return !EnumSet.of(PLAIN, ROUTE_IDS, OPEN_MANY).contains(this);
   }
 
   public OptionalInt cap() {

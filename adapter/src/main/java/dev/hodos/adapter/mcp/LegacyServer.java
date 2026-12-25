@@ -32,7 +32,15 @@ final class LegacyServer implements McpStatelessServerTransport {
 
   LegacyServer(Catalog catalog, Surface surface, McpJsonMapper mapper) {
     this.mapper = mapper;
-    McpServer.sync(this)
+    serve(this, catalog, surface, mapper);
+  }
+
+  static void serve(
+      McpStatelessServerTransport transport,
+      Catalog catalog,
+      Surface surface,
+      McpJsonMapper mapper) {
+    McpServer.sync(transport)
         .serverInfo("hodos", surface.version())
         .instructions(surface.instructions())
         .jsonMapper(mapper)

@@ -12,14 +12,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.Serial;
 
-public final class EraSwitch extends GenericServlet {
+final class EraSwitch extends GenericServlet {
 
   @Serial private static final long serialVersionUID = 1L;
 
   private final transient Servlet modern;
   private final transient Servlet legacy;
 
-  public EraSwitch(Servlet modern, Servlet legacy) {
+  EraSwitch(Servlet modern, Servlet legacy) {
     super();
     this.modern = modern;
     this.legacy = legacy;

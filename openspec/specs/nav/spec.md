@@ -177,9 +177,9 @@ A case of a corpus the bench does not hold SHALL run on the first tree as a cont
 
 ### Requirement: A bench's configuration is checked before it runs
 The key `nav.arms` SHALL default to the oracle arm alone. An empty or repeated arm list, or a price or ceiling under `nav`
-not above 0, SHALL fail naming its key (`NavKeys`). An arm MAY take one variant, written `<arm>+<variant>` (`Variant`):
-`prefixed`, `described-today`, `described-example`, `cap-1000`, `cap-4000` or `tree-argument`. An unknown variant SHALL
-fail naming the key; one on an arm serving no verb SHALL stop the bench naming the arm (`ArmTools`).
+not above 0, SHALL fail naming its key (`NavKeys`). An arm MAY take one `Variant`, written `<arm>+<variant>`; `plain`
+serves no hop saver, `route-ids`, `open-many`, `with-index` one each, `instructed`, `entry-line` a hint first. An unknown
+variant SHALL fail naming the key; one on an arm serving no verb SHALL stop the bench naming the arm (`ArmTools`).
 #### Scenario: An arm named twice
 - **WHEN** the key `nav.arms` names `flat` twice
 - **THEN** reading the configuration fails naming the key `nav.arms`
@@ -192,6 +192,12 @@ fail naming the key; one on an arm serving no verb SHALL stop the bench naming t
 #### Scenario: A variant on an arm serving no verb
 - **WHEN** the key `nav.arms` names `raw+prefixed`
 - **THEN** the bench stops naming the arm `raw`, and no model is called
+#### Scenario: Three ids in one hop
+- **WHEN** the arm `tools+open-many` opens three ids in one call
+- **THEN** the answer holds the three nodes and the three count as opened
+#### Scenario: The instructions before the task
+- **WHEN** the arm `tools+instructed` starts a run
+- **THEN** its context starts with the server's instructions
 
 ### Requirement: A lint is judged by an ablation
 `hodos nav ablate` SHALL bench each clean corpus against itself with one defect class injected (`Ablation`). It SHALL

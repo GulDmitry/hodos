@@ -16,6 +16,10 @@ import io.modelcontextprotocol.modern.server.McpHeaders;
 import io.modelcontextprotocol.modern.server.McpServer;
 import io.modelcontextprotocol.modern.server.McpTransportResponse;
 import io.modelcontextprotocol.modern.server.feature.ToolsFeature;
+import io.modelcontextprotocol.modern.server.transport.HttpServletMcpTransport;
+import io.modelcontextprotocol.server.transport.HttpServletStatelessServerTransport;
+import io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator;
+import jakarta.servlet.Servlet;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Reader;
@@ -33,9 +37,12 @@ public final class ToolServer {
   private final McpJsonMapper mapper = McpJsonDefaults.getMapper();
   private final McpServer server;
   private final LegacyServer legacy;
+  private final Catalog catalog;
+  private final Surface surface;
 
   public ToolServer(Asking asking, Surface surface, Optional<Judging> judging) {
-    Catalog catalog = new Catalog(asking, surface, judging);
+    this.surface = surface;
+    catalog = new Catalog(asking, surface, judging);
     server =
         McpServer.builder()
             .serverInfo(Implementation.builder("hodos", surface.version()).build())
@@ -62,6 +69,22 @@ public final class ToolServer {
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read a message from " + in + " or answer it", e);
     }
+  }
+
+  Servlet servlet() {
+    HttpServletStatelessServerTransport older =
+        HttpServletStatelessServerTransport.builder()
+            .jsonMapper(mapper)
+            .httpHeaderValidator(ServerHttpHeaderValidator.NOOP)
+            .build();
+    LegacyServer.serve(older, catalog, surface, mapper);
+    // Origin is judged by OriginFilter in front, which lets the bound host's own pages through.
+    return new EraSwitch(
+        HttpServletMcpTransport.builder(server)
+            .jsonMapper(mapper)
+            .httpHeaderValidator(ServerHttpHeaderValidator.NOOP)
+            .build(),
+        older);
   }
 
   private boolean initializes(String line) {

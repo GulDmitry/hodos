@@ -290,7 +290,25 @@ Stream 1 steps 5-7 decided unasked:
 - A whole answer gets no steering line: `Capped.cut` read every one-line answer as cut until a mutation showed it.
 - Tool descriptions are `Verb.description()`, also the verbs' command help and nav's `described-today` baseline.
 
-OPEN QUESTIONS: which model runs the six experiments and under what spend ceiling; whether a private git source needs a credential in v1.
+Stream 4 steps 15-17 and 20 decided unasked:
+- Stream 2's decision is 0022: HODOS-89 took 0021 first.
+- No servlet type leaves `adapter`: `HttpEndpoints.serving` takes `ToolServer`s, `ToolServer.servlet()` builds the era
+  switch over the SDK's two servlets; their own Origin check is off, `OriginFilter` judges it.
+- `Serving` builds a tree's server for `mcp` and `serve`; it asks the folder again on every call, so a refreshed git source
+  answers at once. `SourceOptions` holds `--ref` (default `HEAD`) and `--cache` for `mcp`, `serve` and `source refresh`.
+- `serve` defaults to the loopback address and port 7430; a tree's name is letters, digits, `.`, `_`, `-`.
+- `mcpOwn` passes `--name hodos` so its report does not hold the worktree's folder name; "an `index` answer past its
+  cap" became "a refused `index`": the verb cuts at its cap itself.
+- Step 17: `plain` is experiment 5's baseline (no route ids, one id per `open`, no `index` tool); `route-ids`,
+  `open-many`, `with-index` each add one saver. The `tools` arm keeps the shipped surface, so experiments 1-3 measure
+  it. `with-index` lists the `index` tool, as the research's arm `spec_index` says, not the index as context.
+- Steps 18-19 not done: the pilot on the local model failed every run on its context (docs/measurements.md, 2026-12-25);
+  criterion 6 stays open, the `(unmeasured)` marks stay, the task stays.
 
-Next (2026-12-24 hand-off): steps 1-7 and stream 3 are on release (ee98878, 86d578d, 5aaee4e). Stream 2 (steps 8-11) waits on local branch `hodos-87-stream2` (e4b1d41), unmerged because `ConstructorsTest` is red until step 15 calls HttpEndpoints, EraSwitch, GitSource and Source: stream 4 (steps 15-20) cherry-picks it first, then builds step 15. Experiments run on the local OpenAI-compatible llama-server (owner, no hosted spend).
+Done: Stream 2 (steps 8-11) and stream 4 (steps 15-17, 20 but the task's removal) in one commit on top of release.
+
+Next: steps 18-19, on a model whose context holds the hop limit times the verb cap; then the task is removed.
+
+OPEN QUESTIONS: which local model and context runs the six experiments; whether a private git source needs a credential
+in v1.
 <!-- SECTION:NOTES:END -->

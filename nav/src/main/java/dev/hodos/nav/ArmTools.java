@@ -2,6 +2,7 @@ package dev.hodos.nav;
 
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexNode;
+import dev.hodos.core.index.Instructions;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.CaseException;
@@ -79,7 +80,16 @@ public final class ArmTools {
     return switch (spec.arm()) {
       case RAW -> String.join("\n", pages.documents()) + "\n";
       case OWN -> pages.page(home().indexPage().orElseThrow());
-      case ORACLE, TOOLS, MIXED -> "";
+      case ORACLE -> "";
+      case TOOLS, MIXED ->
+          spec.variant()
+              .map(variant ->
+                  switch (variant) {
+                    case INSTRUCTED -> new Instructions(home().name()).of(home().index());
+                    case ENTRY_LINE -> new Instructions(home().name()).entryLine();
+                    default -> "";
+                  })
+              .orElse("");
       default -> new FlatIndex(home().caps().flatIndexTokens()).render(home().index());
     };
   }

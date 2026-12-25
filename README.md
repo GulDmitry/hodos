@@ -7,7 +7,7 @@ An agent is only as good as the part of the specification it finds, so hodos che
 It reads OpenSpec first; another format is an adapter.
 
 **Status: pre-alpha.** `hodos check` with thirteen gates and its baseline, `hodos advise`, `hodos profile test` and
-`suggest`, the compiled index with `route`, `search`, `open`, `neighbours`, `export llms-txt` and `hodos mcp`, and
+`suggest`, the compiled index with `route`, `search`, `open`, `neighbours`, `export llms-txt`, `hodos mcp` and `hodos serve`, and
 `hodos.yml` are built; the first measurement
 of the gates is in [`docs/measurements.md`](docs/measurements.md). The roadmap is [`backlog/`](backlog/config.yml).
 
@@ -210,6 +210,24 @@ and output. A tool's text is the command's for the same arguments, `index` cut a
 ```json
 {"mcpServers": {"hodos": {"command": "hodos", "args": ["mcp", "--tree", "."]}}}
 ```
+
+`--check` adds the tool `check`. `--tree` also takes a git URL, read at `--ref` (default `HEAD`) from a clone under
+`--cache` (default `.hodos/sources`); a URL needing a credential is cloned by its user and served as a folder.
+
+### `hodos serve` and `hodos source refresh`
+
+`hodos serve --tree <name>=<folder or git URL> ...` serves each tree at `http://<host>:<port>/<name>/mcp` over Streamable
+HTTP, both protocol eras on one path. It binds `--host` (default the loopback address) and `--port` (default 7430). With
+`HODOS_MCP_TOKEN` set, a request needs `Authorization: Bearer <token>`; a host other than loopback refuses to start
+without it. An `Origin` other than the bound host gets 403.
+
+```json
+{"mcpServers": {"hodos": {"type": "http", "url": "http://127.0.0.1:7430/specs/mcp",
+  "headers": {"Authorization": "Bearer ${HODOS_MCP_TOKEN}"}}}}
+```
+
+`hodos source refresh <git URL> --ref <ref>` fetches and serves the ref's new commit; a running server answers from it at
+its next call. A webhook runs it; no timer does.
 
 ## Configuration
 

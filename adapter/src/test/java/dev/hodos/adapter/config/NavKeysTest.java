@@ -126,6 +126,7 @@ class NavKeysTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessageEndingWith(
             "key `nav.arms` names `shiny`, not one of: prefixed, described-today,"
-                + " described-example, cap-1000, cap-4000, tree-argument");
+                + " described-example, cap-1000, cap-4000, tree-argument, plain, route-ids,"
+                + " open-many, with-index, instructed, entry-line");
   }
 }
