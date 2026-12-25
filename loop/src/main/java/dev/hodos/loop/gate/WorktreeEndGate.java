@@ -1,18 +1,55 @@
 package dev.hodos.loop.gate;
 
+import dev.hodos.loop.seam.Budget;
 import dev.hodos.loop.seam.EndGate;
 import dev.hodos.loop.verb.Context;
+import java.io.PrintWriter;
+import java.nio.file.Path;
 
+// The batch's end gate tests only what is committed: another task's uncommitted files in the
+// checkout once turned it red.
 public final class WorktreeEndGate implements EndGate {
 
-  private final Context context;
+  private static final int BATTERY_FLOOR = 4;
 
-  public WorktreeEndGate(Context context) {
+  private final Context context;
+  private final Budget budget;
+  private final Worktrees worktrees;
+  private final Suites suites;
+
+  public WorktreeEndGate(Context context, Budget budget) {
     this.context = context;
+    this.budget = budget;
+    this.worktrees = new Worktrees(context);
+    this.suites = new Suites(context);
   }
 
   @Override
   public int run() {
-    return context.terminal().notBuilt("end gate");
+    PrintWriter err = context.terminal().err();
+    // commit-gated stays, so the next loop's end gate covers these commits.
+    if (budget.battery().exit() == BATTERY_FLOOR) {
+      err.println("hodos-loop: on battery at its floor; the end gate is deferred.");
+      err.flush();
+      return 0;
+    }
+    String head = context.ports().repo().head();
+    if (context.state().read("start").filter(head::equals).isPresent()) {
+      err.println("hodos-loop: nothing committed since the loop's start; no gate run.");
+      err.flush();
+      return 0;
+    }
+    Path tree = worktrees.folder().resolve("end-gate");
+    worktrees.remove(tree);
+    worktrees.prune();
+    worktrees.add(tree, head);
+    int exit;
+    try {
+      exit = suites.run("End gate", tree, context.config().endGateSuites());
+    } finally {
+      worktrees.remove(tree);
+    }
+    context.state().write("gated", head + "\n");
+    return exit;
   }
 }

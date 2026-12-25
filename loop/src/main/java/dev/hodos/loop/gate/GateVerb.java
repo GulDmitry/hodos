@@ -15,6 +15,6 @@ public final class GateVerb implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    return loop.context().terminal().notBuilt("--gate");
+    return loop.endGate().run();
   }
 }

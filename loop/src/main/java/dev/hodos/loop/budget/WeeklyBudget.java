@@ -16,4 +16,9 @@ public final class WeeklyBudget implements Budget {
   public BudgetReading read() {
     return new BudgetReading("budget: not built", context.terminal().notBuilt("budget"));
   }
+
+  @Override
+  public BudgetReading battery() {
+    return new BudgetReading("battery: not built", context.terminal().notBuilt("battery"));
+  }
 }

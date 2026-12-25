@@ -44,13 +44,14 @@ public final class LoopCommand {
     Context context =
         new Context(
             repository, ports, StateDir.open(repository), LoopConfig.of(properties), terminal);
+    WeeklyBudget budget = new WeeklyBudget(context);
     Loop loop =
         new Loop(
             context,
-            new WeeklyBudget(context),
+            budget,
             new RunningBuilds(context),
             new AgentRegistry(context),
-            new WorktreeEndGate(context));
+            new WorktreeEndGate(context, budget));
     return new Verbs(loop).commandLine().execute(arguments);
   }
 

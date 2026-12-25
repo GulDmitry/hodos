@@ -281,4 +281,12 @@ modes go through `run/Sessions` (Stream 6). `LoopScriptsTest` still names `loop/
 Rule tests red on release before this stream, untouched by it: ConstructorsTest, StaticStateTest, NativeMetadataTest,
 TestMethodsTest (2), RingsTest cycles, TestDataBudgetTest (2), all in `core/appindex`, `check`, `adapter`; for the step 24 gate.
 Done: Stream 1 (steps 1-5), the commit "hodos's loop has its skeleton"; done command green: `:loop:test`, `compileJava compileTestJava`.
+Stream 4 built (plan fixes, why): `gate/EndGate` is `gate/WorktreeEndGate`, since `seam/EndGate` holds the name; the battery
+floor reaches the end gate as `Budget.battery()`, one method on the seam, stubbed in `budget/WeeklyBudget` for Stream 2 to fill,
+so the floor stays one rule; `WorktreeEndGate` takes the `Budget` in `cli/LoopCommand`; one 15 min ceiling for every suite, as
+today's `suite-limit` default; a red note names the log by its repository-relative path, never a home path; `CommitGate.batchStart()`
+gives Stream 6 the batch's start (the last green commit gate, else HEAD); tests share `fake/ScriptedPrograms`, `fake/FakeBudget`
+and `fake/TestContextBuilder`.
+Measure later: the wall time of `./gradlew gate --rerun-tasks` on a clean tree, 3 runs; decides whether the 15 min ceiling holds.
+Done: Stream 4 (steps 12-13), the commit "The loop's gates run".
 <!-- SECTION:NOTES:END -->
