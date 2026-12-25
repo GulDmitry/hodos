@@ -219,7 +219,7 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | technology | source | version | checked |
 |---|---|---|---|
 | Java | <https://openjdk.org/projects/jdk/25/> | 25, `.tool-versions` | 2026-12-23 |
-| Gradle | <https://docs.gradle.org/current/release-notes.html> | 9.9.0, `gradle/wrapper/gradle-wrapper.properties` | 2026-12-23 |
+| Gradle | <https://docs.gradle.org/current/release-notes.html> | 9.9.4, `gradle/wrapper/gradle-wrapper.properties` | 2026-12-25 |
 | OpenSpec CLI | <https://github.com/Fission-AI/OpenSpec> | 2.4.2, `.github/workflows/ci.yml` | 2026-12-23 |
 | Anthropic Messages API | <https://docs.anthropic.com/en/api/messages> | header `anthropic-version: 2023-06-01`, `MessagesJson`; tool use and usage as read for the plan, the wire shape unverified against a live endpoint until the pilot | 2026-12-24 |
 | ArchUnit | <https://github.com/TNG/ArchUnit> | 1.5.1, `libs.versions.toml` | 2026-12-23 |
