@@ -1,0 +1,16 @@
+HAND-OFF RULE (both modes). A piece is finished when its work is committed or its answer given, and no agent runs. Run
+`loop/bin/hodos-loop --tick` once (the budget line and `budget_exit=<n>`, `context=<tokens> grown=<tokens> idle_min=<minutes> ...`,
+the agents, the first 5 open tasks; it exits with the budget's exit) when a piece finishes, and as the first act on every new owner
+message. Hand off when: (1) a piece is finished and grown > handoff (`--context` prints it; a fresh session rewrites its whole
+first turn into the cache, so below that growth staying is cheaper); or (2) on a new owner message, idle_min > 60, the previous
+piece is finished and the message does not build on it; or (3) the owner says `next`, once what is green is committed. Otherwise
+stay. A piece the owner already answered a question on is not finished. Before a hand-off: progress, decisions and the next action
+in the task's notes or the commit, then one reply naming every open piece and where it continues, ScheduleWakeup stop if a loop
+runs, then the hand-off as the very last act: `loop/bin/hodos-loop --handoff`, or in case (2) `loop/bin/hodos-loop --handoff "<the
+owner's message, verbatim>"` and nothing else. Never hand off while an agent runs (it dies with the session). A long coding step
+runs instead as a spawned agent: `loop/bin/hodos-loop --spawn <task> <brief-file> [--model <m>] [--effort <e>]` starts it headless in
+the task's worktree (branch `<task>-<slug>`, cut first); it writes its sha, gate exit and open questions into the task's notes and
+exits, and outlives the session; the next session starts with `loop/bin/hodos-loop --reports`. `--may-launch` decides each launch.
+The owner may change the budget in chat: "budget N" or "N %" runs `loop/bin/hodos-loop --limits --start N`, "+N" or "N
+more" `--add N`, "up to P" `--until P`, "until the limit" or "until the reset" `--until-reset`, "until refused" or "on
+extra usage" `--until-refused`; say the new budget, continue (both modes).

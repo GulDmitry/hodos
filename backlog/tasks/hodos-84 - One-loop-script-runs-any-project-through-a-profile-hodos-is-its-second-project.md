@@ -289,4 +289,12 @@ gives Stream 6 the batch's start (the last green commit gate, else HEAD); tests 
 and `fake/TestContextBuilder`.
 Measure later: the wall time of `./gradlew gate --rerun-tasks` on a clean tree, 3 runs; decides whether the 15 min ceiling holds.
 Done: Stream 4 (steps 12-13), the commit "The loop's gates run".
+Stream 3 built (plan fixes, why): the Done-task closing and the board listings run git and backlog through `Programs` in
+`board/Commands`, since the `Board` and `Repo` ports lack status edits and commits and widening them would touch Stream 1's
+shared fakes; the `--handoff` answer wait (a bare hand-off waits up to 10 min after a question to the owner) is kept from the
+installed script; `session/LoopSession` holds what `--handoff` and `--done` share (live pid, transcript, busy work, the
+delayed TERM of the loop's claude children). Seam left for Stream 6: `--context` prints the context line only; the pace,
+handoff threshold and slot fields of today's line are Stream 2's, joined there; `run/Sessions` calls `LoopPrompt.write` and
+`first`.
+Done: Stream 3 (steps 8-11), the commit "The loop's session verbs run".
 <!-- SECTION:NOTES:END -->

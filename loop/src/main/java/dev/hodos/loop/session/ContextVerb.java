@@ -1,6 +1,7 @@
 package dev.hodos.loop.session;
 
 import dev.hodos.loop.verb.Loop;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 
@@ -15,6 +16,19 @@ public final class ContextVerb implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    return loop.context().terminal().notBuilt("--context");
+    LoopSession session = new LoopSession(loop);
+    Optional<Transcript> transcript = session.transcript();
+    if (transcript.isEmpty()) {
+      return session.refuse(
+          "--context",
+          "no transcript of the loop's session `"
+              + session.sessionId()
+              + "`, named in "
+              + loop.context().state().file("session"),
+          2);
+    }
+    loop.context().terminal().out().println(transcript.get().contextLine());
+    loop.context().terminal().out().flush();
+    return 0;
   }
 }
