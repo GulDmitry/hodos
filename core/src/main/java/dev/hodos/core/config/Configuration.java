@@ -10,7 +10,8 @@ public record Configuration(
     Disclosure disclosure,
     Caps caps,
     Layers layers,
-    Navigation nav) {
+    Navigation nav,
+    Wording wording) {
 
   public Configuration {
     exempt = List.copyOf(exempt);

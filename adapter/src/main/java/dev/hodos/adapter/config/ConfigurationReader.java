@@ -12,6 +12,7 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
+import dev.hodos.core.config.Wording;
 import dev.hodos.core.profile.ProfileDefaults;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -42,7 +43,8 @@ public final class ConfigurationReader {
           new DisclosureKeys(null, null),
           null,
           new LayerKeys(null, null, null, null, null),
-          new NavigationKeys(null, null, null, null, null, null));
+          new NavigationKeys(null, null, null, null, null, null),
+          new WordingKeys(null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -59,9 +61,9 @@ public final class ConfigurationReader {
     Keys keys = (Files.exists(file) ? parse(file) : Optional.<Keys>empty()).orElse(NONE);
     String profile = Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName);
     ProfileDefaults defaults =
-        keys.reach().roots() == null || keys.exempt() == null
+        keys.reach().roots() == null || keys.exempt() == null || !keys.wording().complete()
             ? loader.defaults("profile `" + profile + "`", profiles.text(profile, root))
-            : new ProfileDefaults(List.of(), List.of());
+            : new ProfileDefaults(List.of(), List.of(), Wording.none());
     defaults
         .exempt()
         .forEach(exemption ->
@@ -96,7 +98,8 @@ public final class ConfigurationReader {
             keys.layers().locales(),
             enums == null ? null : enums.catalogs(),
             file),
-        navigation(keys.navigation(), file));
+        navigation(keys.navigation(), file),
+        keys.wording().read(defaults.wording()));
   }
 
   private static Navigation navigation(NavigationKeys keys, Path file) {
@@ -200,7 +203,8 @@ public final class ConfigurationReader {
       @JsonUnwrapped DisclosureKeys disclosure,
       @Nullable CapsKey caps,
       @JsonUnwrapped LayerKeys layers,
-      @JsonUnwrapped NavigationKeys navigation) {}
+      @JsonUnwrapped NavigationKeys navigation,
+      @JsonUnwrapped WordingKeys wording) {}
 
   private record LayerKeys(
       @Nullable CodeKey code,

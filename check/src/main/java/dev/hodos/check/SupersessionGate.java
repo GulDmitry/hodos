@@ -11,10 +11,7 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,7 +20,6 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -53,7 +49,7 @@ public final class SupersessionGate implements Gate {
         .forEach(
             edge -> successors.computeIfAbsent(edge.to(), _ -> new TreeSet<>()).add(edge.from()));
     return GateResult.of(
-        Stream.concat(citations(graph, nodes, successors), cycles(nodes, successors))
+        citations(graph, nodes, successors)
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
   }
@@ -108,54 +104,6 @@ public final class SupersessionGate implements Gate {
                     && span.firstLine() <= inner.firstLine()
                     && inner.lastLine() <= span.lastLine())
             .isPresent();
-  }
-
-  private static Stream<Finding> cycles(
-      Map<CanonicalId, Node> nodes, SortedMap<CanonicalId, SortedSet<CanonicalId>> successors) {
-    SortedMap<CanonicalId, SortedSet<CanonicalId>> superseding = new TreeMap<>();
-    successors.forEach((superseded, by) ->
-        by.forEach(successor ->
-            superseding.computeIfAbsent(successor, _ -> new TreeSet<>()).add(superseded)));
-    Set<CanonicalId> done = new HashSet<>();
-    Set<SortedSet<CanonicalId>> cycles = new LinkedHashSet<>();
-    superseding
-        .keySet()
-        .forEach(start -> walk(start, superseding, new ArrayList<>(), done, cycles::add));
-    return cycles.stream().map(cycle -> cycle(cycle, nodes));
-  }
-
-  private static Finding cycle(SortedSet<CanonicalId> cycle, Map<CanonicalId, Node> nodes) {
-    Span span =
-        Optional.ofNullable(nodes.get(cycle.first()))
-            .map(Node::span)
-            .orElse(new Span(cycle.first().scope(), 1, 1));
-    return new Finding(
-        ID,
-        span.file(),
-        span.firstLine(),
-        "decisions "
-            + cycle.stream().map(id -> "`" + name(id) + "`").collect(Collectors.joining(", "))
-            + " supersede each other in a cycle");
-  }
-
-  private static void walk(
-      CanonicalId node,
-      SortedMap<CanonicalId, SortedSet<CanonicalId>> next,
-      List<CanonicalId> path,
-      Set<CanonicalId> done,
-      Consumer<SortedSet<CanonicalId>> cycle) {
-    int seen = path.indexOf(node);
-    if (seen >= 0) {
-      cycle.accept(new TreeSet<>(path.subList(seen, path.size())));
-      return;
-    }
-    if (!done.add(node)) {
-      return;
-    }
-    path.add(node);
-    next.getOrDefault(node, new TreeSet<>())
-        .forEach(target -> walk(target, next, path, done, cycle));
-    path.removeLast();
   }
 
   private static String name(CanonicalId id) {

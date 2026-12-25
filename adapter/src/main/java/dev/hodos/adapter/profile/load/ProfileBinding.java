@@ -1,6 +1,7 @@
 package dev.hodos.adapter.profile.load;
 
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.Wording;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.profile.Column;
@@ -59,7 +60,16 @@ final class ProfileBinding {
                     exempt.path("path").asString(),
                     exempt.path("gates").valueStream().map(JsonNode::asString).toList(),
                     exempt.path("reason").asString()))
-            .toList());
+            .toList(),
+        new Wording(
+            defaults.path("markers").valueStream().map(JsonNode::asString).toList(),
+            defaults.path("smells").properties().stream()
+                .collect(
+                    Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().valueStream().map(JsonNode::asString).toList(),
+                        (one, _) -> one,
+                        TreeMap::new))));
   }
 
   private static FileSelector file(JsonNode file) {

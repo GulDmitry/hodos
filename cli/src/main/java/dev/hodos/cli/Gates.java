@@ -3,11 +3,13 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.EntryFiles;
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.check.CitedLinesGate;
+import dev.hodos.check.CyclesGate;
 import dev.hodos.check.DuplicatesGate;
 import dev.hodos.check.HiddenGate;
 import dev.hodos.check.IndexGate;
 import dev.hodos.check.LeakGate;
 import dev.hodos.check.LinksGate;
+import dev.hodos.check.MarkersGate;
 import dev.hodos.check.NavigabilityGate;
 import dev.hodos.check.OutcomesGate;
 import dev.hodos.check.ReachableGate;
@@ -15,6 +17,7 @@ import dev.hodos.check.ReferencesGate;
 import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SiteRoutes;
 import dev.hodos.check.SizeGate;
+import dev.hodos.check.SmellsGate;
 import dev.hodos.check.StatesGate;
 import dev.hodos.check.StructureGate;
 import dev.hodos.check.SupersessionGate;
@@ -58,7 +61,9 @@ final class Gates {
     gates.put("duplicates", "No requirement is stated twice.");
     gates.put("index", "The index lists every capability once, with its spec's Purpose.");
     gates.put("terms", "Every marked term is defined, and one word has one meaning.");
-    gates.put("supersession", "No superseded decision is cited and no supersession is a cycle.");
+    gates.put("supersession", "No superseded decision is cited.");
+    gates.put("cycles", "No edge kind but links and mentions forms a cycle.");
+    gates.put("markers", "No page holds an unresolved marker such as TBD.");
     gates.put(
         "symbols", "Every code symbol a requirement names exists; every governs glob matches.");
     gates.put("states", "Every state a scenario names is declared and reachable.");
@@ -77,6 +82,8 @@ final class Gates {
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
             + " one file; advisory unless set gating.");
+    gates.put(
+        "smells", "No requirement holds a vague word, an escape clause or an open list; advisory.");
     return gates;
   }
 
@@ -107,6 +114,8 @@ final class Gates {
     all.put("index", () -> new IndexGate(configuration.reach().index()));
     all.put("terms", TermsGate::new);
     all.put("supersession", SupersessionGate::new);
+    all.put("cycles", CyclesGate::new);
+    all.put("markers", () -> new MarkersGate(configuration.wording().markers()));
     all.put("symbols", SymbolsGate::new);
     all.put("states", StatesGate::new);
     all.put("outcomes", OutcomesGate::new);
@@ -115,6 +124,7 @@ final class Gates {
         () -> RulesAssembly.gate(root, configuration.layers().rules()),
         configuration.layers().copy().locales());
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
+    all.put("smells", () -> new SmellsGate(configuration.wording().smells()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

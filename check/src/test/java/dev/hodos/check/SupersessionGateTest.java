@@ -210,50 +210,6 @@ class SupersessionGateTest {
   }
 
   @Test
-  void twoDecisionsSupersedingEachOtherGiveOneFindingNamingTheCycle() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("#decision:D3"),
-                    NodeKind.DECISION,
-                    new Span("decisions.md", 3, 6))
-                .node(
-                    new CanonicalId("#decision:D7"),
-                    NodeKind.DECISION,
-                    new Span("decisions.md", 10, 14))
-                .edge(
-                    new Edge(
-                        new CanonicalId("#decision:D7"),
-                        EdgeKind.SUPERSEDES,
-                        new CanonicalId("#decision:D3"),
-                        new Span("decisions.md", 12, 12),
-                        "D3",
-                        "D3"))
-                .edge(
-                    new Edge(
-                        new CanonicalId("#decision:D3"),
-                        EdgeKind.SUPERSEDES,
-                        new CanonicalId("#decision:D7"),
-                        new Span("decisions.md", 5, 5),
-                        "D7",
-                        "D7"))
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT, NodeKind.DECISION),
-            Map.of(),
-            Map.of());
-
-    assertThat(gate.run(tree).findings())
-        .containsExactly(
-            new Finding(
-                "supersession",
-                "decisions.md",
-                3,
-                "decisions `D3`, `D7` supersede each other in a cycle"));
-  }
-
-  @Test
   void profileWithoutDecisionsGivesNothingAndSaysSoOnce() {
     FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
 

@@ -17,6 +17,7 @@ import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.config.TokenCaps;
+import dev.hodos.core.config.Wording;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -93,7 +94,19 @@ class ConfigurationReaderTest {
                     List.of(),
                     new CopyLayers(List.of(), List.of(), List.of(), new TreeMap<>()),
                     List.of()),
-                read.nav()));
+                read.nav(),
+                read.wording()));
+  }
+
+  @Test
+  void theMarkersKeyReplacesTheProfilesList() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "markers: [FIXME]\n");
+
+    Configuration read =
+        new ConfigurationReader(new Profiles(), List.of("reachable", "size")).read(root);
+
+    assertThat(read.wording().markers()).containsExactly("FIXME");
+    assertThat(read.wording().smells()).containsKey("vague word");
   }
 
   @Test
@@ -135,6 +148,8 @@ class ConfigurationReaderTest {
         enums: {catalogs: {orders.status: order.status}}
         navigability: {gating: true, fan-out: 12}
         hidden: {gating: true}
+        markers: [TBD]
+        smells: {vague word: [fast]}
         """);
 
     Configuration read =
@@ -174,7 +189,8 @@ class ConfigurationReaderTest {
                         List.of("en", "de"),
                         new TreeMap<>(Map.of("orders.status", "order.status"))),
                     List.of("rules/*.ttl")),
-                read.nav()));
+                read.nav(),
+                new Wording(List.of("TBD"), new TreeMap<>(Map.of("vague word", List.of("fast"))))));
   }
 
   @ParameterizedTest
@@ -249,10 +265,9 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " enums, exempt, hidden, index, layers, leak-terms, locales, meaning, model, nav,"
-                + " navigability, node-chars, page-lines, profile, proof, roots, rules,"
-                + " sentence-words,"
-                + " site-root, site-urls");
+                + " enums, exempt, hidden, index, layers, leak-terms, locales, markers, meaning, model,"
+                + " nav, navigability, node-chars, page-lines, profile, proof, roots, rules,"
+                + " sentence-words, site-root, site-urls, smells");
   }
 
   @ParameterizedTest

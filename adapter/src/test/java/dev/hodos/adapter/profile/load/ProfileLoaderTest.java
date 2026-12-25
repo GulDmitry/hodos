@@ -180,7 +180,8 @@ class ProfileLoaderTest {
     assertThat(new ProfileLoader().defaults(file.toString(), Files.readString(file)))
         .hasToString(
             "ProfileDefaults[roots=[README.md, */index.md], exempt=[Exemption[path=**/archive/**,"
-                + " gates=[size], reason=an archive is never edited]]]");
+                + " gates=[size], reason=an archive is never edited]],"
+                + " wording=Wording[markers=[], smells={}]]");
   }
 
   @Test

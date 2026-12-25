@@ -21,7 +21,8 @@ public final class Injectors {
         new Retitled("duplicate-title", NodeKind.REQUIREMENT),
         new Oversized(),
         new NoScenario(),
-        new Retitled("two-meaning-term", NodeKind.TERM));
+        new Retitled("two-meaning-term", NodeKind.TERM),
+        new Vague());
   }
 
   public static Injector named(String defect) {

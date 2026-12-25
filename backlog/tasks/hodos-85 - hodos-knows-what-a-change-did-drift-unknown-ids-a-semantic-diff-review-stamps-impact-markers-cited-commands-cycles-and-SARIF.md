@@ -19,7 +19,7 @@ ordinal: 500
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Why: peers find what a change broke between spec and code; hodos reads one revision only (docs/research/peer-features.md, items 1 to 5 and 8 to 10).
-What: one engine compares the graphs of two revisions by canonical id; on it: drift (a requirement reworded while the code and tests it names stand still, and the reverse), a code mention of a requirement id no spec defines, `hodos diff` (added, removed, changed requirements), review stamps (a link turns suspect when the fingerprint of its target changes), impact (the requirements naming a touched file or symbol). On one revision: unresolved markers (TBD, a clarification tag) as a finding, every cited command or build target exists, no cycle over any edge kind. Output: SARIF beside the human and JSON forms. Requirement smells only as a lint judged by its nav ablation.
+What: one engine compares the graphs of two revisions by canonical id; on it: drift (a requirement reworded while the code and tests it names stand still, and the reverse), a code mention of a requirement id no spec defines, `hodos diff` (added, removed, changed requirements), review stamps (a link turns suspect when the fingerprint of its target changes), impact (the requirements naming a touched file or symbol). On one revision: unresolved markers (`TBD`, a clarification tag) as a finding, every cited command or build target exists, no cycle over any edge kind. Output: SARIF beside the human and JSON forms. Requirement smells only as a lint judged by its nav ablation.
 Decided: advise never edits a file; a fix stays a recommendation.
 Touches: core (the revision pair), adapter (git revisions, SARIF), check, cli; the check and graph specs.
 <!-- SECTION:DESCRIPTION:END -->
@@ -28,7 +28,7 @@ Touches: core (the revision pair), adapter (git revisions, SARIF), check, cli; t
 <!-- AC:BEGIN -->
 - [ ] #1 hodos diff A B lists each requirement added, removed or changed between revisions A and B by its canonical id
 - [ ] #2 A requirement whose text changed while the code it names did not gives one drift finding, and the reverse
-- [ ] #3 A code mention of an id no spec defines, a TBD marker, a cited command that does not exist and a link cycle each give one finding naming file and id
+- [ ] #3 A code mention of an id no spec defines, a `TBD` marker, a cited command that does not exist and a link cycle each give one finding naming file and id
 - [ ] #4 A link whose target's fingerprint changed since its review stamp is reported suspect until restamped
 - [ ] #5 hodos check --format sarif gives SARIF 2.1.0 that validates against its schema
 <!-- AC:END -->
@@ -307,7 +307,7 @@ Evidence (read 2026-12-24):
   rule and the hashed serialisation are not on the page (unverified).
 - https://github.com/ianshank/planlint: G004 "every cited `make <target>` exists", text only; G011 generic stages when
   the repository uses Make; S001 names `[NEEDS CLARIFICATION]` only; Action pinned at v0.3.0.
-- https://github.com/github/spec-kit/blob/main/templates/commands/analyze.md: pass B flags "TODO, TKTK, ???,
+- https://github.com/github/spec-kit/blob/main/templates/commands/analyze.md: pass B flags "`TODO`, TKTK, `???`,
   `<placeholder>`, etc.".
 - https://github.com/Contrast-Security-OSS/java-sarif: POJOs on `com.fasterxml.jackson`, MIT, version 2.0 in the
   README, no release listed; its Jackson version and last commit date: unverified.

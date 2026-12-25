@@ -82,7 +82,8 @@ A term's text SHALL be its field `definition`; two definitions equal but for sur
 - **THEN** nothing is reported by this gate
 
 ### Requirement: No superseded decision is cited
-`hodos check supersession` SHALL report a mention of a decision a `supersedes` edge points at, and a cycle of such edges (`SupersessionGate`).
+`hodos check supersession` SHALL report a mention of a decision a `supersedes` edge points at (`SupersessionGate`); a
+cycle of such edges is the `cycles` gate's.
 A mention inside the superseding decision itself, on a line also citing it, or dated by its profile SHALL NOT be reported.
 A profile giving no decision node SHALL give one notice and no finding.
 #### Scenario: A citation of a replaced decision
@@ -93,7 +94,7 @@ A profile giving no decision node SHALL give one notice and no finding.
 - **THEN** nothing is reported
 #### Scenario: Two decisions superseding each other
 - **WHEN** `D3` supersedes `D7` and `D7` supersedes `D3`
-- **THEN** one finding names the cycle
+- **THEN** nothing is reported by this gate: the `cycles` gate names the cycle
 #### Scenario: Beside its successor
 - **WHEN** `D7` supersedes `D3` and one line of a requirement cites both
 - **THEN** nothing is reported for that line
