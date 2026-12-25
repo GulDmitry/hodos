@@ -1,8 +1,8 @@
 package dev.hodos.harness.gate;
 
 import dev.hodos.harness.verb.Context;
+import dev.hodos.harness.verb.Terminal;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,12 +28,12 @@ final class RedGate {
 
   void report(String name, List<String> red, Path log) {
     String excerpt = excerpt(read(log));
-    PrintWriter err = context.terminal().err();
-    err.println(excerpt);
-    err.println("hodos-loop: gate log " + log);
+    Terminal terminal = context.terminal();
+    terminal.err().println(excerpt);
+    terminal.err().println("hodos-loop: gate log " + log);
     Optional<String> task = openTask();
     if (task.isEmpty()) {
-      err.println("hodos-loop: the gate is red and no task is open; read " + log);
+      terminal.err().println("hodos-loop: the gate is red and no task is open; read " + log);
     } else {
       String suites =
           red.stream().map(suite -> "`./gradlew " + suite + "`").collect(Collectors.joining(", "));
@@ -50,12 +50,14 @@ final class RedGate {
                   + context.repository().relativize(log)
                   + "\n"
                   + excerpt);
-      err.println(
-          "hodos-loop: the red gate is in the notes of "
-              + task.get()
-              + ", which the next session works first.");
+      terminal
+          .err()
+          .println(
+              "hodos-loop: the red gate is in the notes of "
+                  + task.get()
+                  + ", which the next session works first.");
     }
-    err.flush();
+    terminal.err().flush();
   }
 
   private Optional<String> openTask() {

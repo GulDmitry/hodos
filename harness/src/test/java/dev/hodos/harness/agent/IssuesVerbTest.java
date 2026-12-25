@@ -14,7 +14,7 @@ import picocli.CommandLine;
 
 class IssuesVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenIssuesRunsThenOneLinePerOpenIssue() {

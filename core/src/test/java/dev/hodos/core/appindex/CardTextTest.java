@@ -49,7 +49,7 @@ class CardTextTest {
   }
 
   @Test
-  void cardPastItsCapIsCutWithAContinuation() {
+  void cardPastItsCapIsCutWithTheContinuation() {
     String part = CardText.part(card, 60, 0);
 
     assertThat(part).startsWith("# An order is sent\n").contains("\ncontinuation: ");
@@ -58,9 +58,9 @@ class CardTextTest {
 
   @Test
   void expectedLineIsTheLastNonBlankThenOfTheSteps() {
-    Step first = step("it is held");
-    Step second = step("it is sent");
-    Step blank = step("");
+    Step first = new TestStepBuilder("it is held").build();
+    Step second = new TestStepBuilder("it is sent").build();
+    Step blank = new TestStepBuilder("").build();
 
     assertThat(
             CardText.render(
@@ -71,17 +71,5 @@ class CardTextTest {
                     List.of(first, second, blank),
                     List.of())))
         .contains("\nExpected: it is sent\n");
-  }
-
-  private static Step step(String then) {
-    return new Step(
-        Binding.OPERATION,
-        "#operation:POST /x",
-        "POST /x",
-        Optional.empty(),
-        Optional.empty(),
-        Effect.WRITE,
-        "",
-        then);
   }
 }

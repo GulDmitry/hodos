@@ -13,8 +13,7 @@ public record Profile(
     List<ScopeRule> scopes,
     List<Namespace> namespaces,
     List<NodeRule> nodes,
-    List<MentionRule> mentions,
-    List<MentionRule> codeMentions,
+    Mentions mentions,
     List<String> hooks) {
 
   public Profile {
@@ -23,8 +22,10 @@ public record Profile(
     scopes = List.copyOf(scopes);
     namespaces = List.copyOf(namespaces);
     nodes = List.copyOf(nodes);
-    mentions = List.copyOf(mentions);
-    codeMentions = List.copyOf(codeMentions);
     hooks = List.copyOf(hooks);
+  }
+
+  public List<MentionRule> codeMentions() {
+    return mentions.code();
   }
 }

@@ -10,6 +10,7 @@ import dev.hodos.core.profile.FileSelector;
 import dev.hodos.core.profile.IdRule;
 import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.MentionRule;
+import dev.hodos.core.profile.Mentions;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
 import dev.hodos.core.profile.ProfileDefaults;
@@ -44,8 +45,9 @@ final class ProfileBinding {
         ScopeRules.scopes(tree.path("scopes")),
         ScopeRules.namespaces(tree.path("namespaces")),
         tree.path("nodes").valueStream().map(node -> node(node, source)).toList(),
-        tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList(),
-        tree.path("code-mentions").valueStream().map(ProfileBinding::codeMention).toList(),
+        new Mentions(
+            tree.path("mentions").valueStream().map(mention -> mention(mention, source)).toList(),
+            tree.path("code-mentions").valueStream().map(ProfileBinding::codeMention).toList()),
         tree.path("hooks").valueStream().map(JsonNode::asString).toList());
   }
 

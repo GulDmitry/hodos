@@ -20,14 +20,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class LimitsTest {
 
-  private final String onBattery =
-      "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t20%; discharging; 1:00 left";
-
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
 
   @Test
-  void whenStartOpensABudgetThenTheBaselineIsTheWeeklyUsedReadNowAndTheRefusedMarkGoes()
+  void whenStartOpensOneBudgetThenTheBaselineIsTheWeeklyUsedReadNowAndTheRefusedMarkGoes()
       throws Exception {
     Context context =
         new TestContextBuilder(repository)
@@ -162,9 +159,7 @@ class LimitsTest {
             .ports(
                 new TestPortsBuilder()
                     .usage(new FakeUsage(Optional.of(new TestCodexbarBuilder().build())))
-                    .machine(
-                        new FakeMachine(
-                            new FakeMachine.Readings(onBattery, "", Long.MAX_VALUE, List.of())))
+                    .machine(new FakeMachine(FakeMachine.Readings.onBattery()))
                     .build())
             .build(terminal);
     context
@@ -187,9 +182,7 @@ class LimitsTest {
         new TestContextBuilder(repository)
             .ports(
                 new TestPortsBuilder()
-                    .machine(
-                        new FakeMachine(
-                            new FakeMachine.Readings(onBattery, "", Long.MAX_VALUE, List.of())))
+                    .machine(new FakeMachine(FakeMachine.Readings.onBattery()))
                     .build())
             .build(terminal);
 

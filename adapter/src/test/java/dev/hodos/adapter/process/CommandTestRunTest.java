@@ -124,7 +124,7 @@ class CommandTestRunTest {
             + " name=\"b\"/></testsuite>",
         "out/fixture.xml | <testsuite><testcase classname=\"A\" name=\"b\"/></testsuite>"
       })
-  void reportHoldingADoctypeOrAFileNotNamedAsAReportIsNotRead(String file, String text)
+  void reportHoldingOneDoctypeOrOneFileNotNamedAsOneReportIsNotRead(String file, String text)
       throws IOException {
     Files.writeString(root.resolve("report.xml"), text);
 

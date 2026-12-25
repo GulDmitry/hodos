@@ -64,7 +64,7 @@ class AnchorsGateTest {
   }
 
   @Test
-  void anUnresolvedRealizesEdgeOfANodeThatIsNotCodeIsNotReported() {
+  void anUnresolvedRealizesEdgeOfTheNodeThatIsNotCodeIsNotReported() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()

@@ -31,7 +31,8 @@ final class AppIndexTasks implements Tasking {
     if (continued.isPresent()
         && asked.filter(each -> TASKS.equals(each.verb()) && key.equals(each.index())).isEmpty()) {
       return Answer.refused(
-          "the continuation id is not one of `tasks` or the app index changed; ask again without it");
+          "the continuation id is not one of `tasks` or the app index changed;"
+              + " ask again without it");
     }
     return Answer.of(
         new Capped(cap)

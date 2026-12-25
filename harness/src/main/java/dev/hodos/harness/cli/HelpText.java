@@ -12,6 +12,8 @@ import picocli.CommandLine.Help.Ansi;
 
 final class HelpText {
 
+  private static final String RESOURCE = "help.txt";
+
   private static final Pattern HEADING = Pattern.compile("^(usage:|\\S[^:]*:$)(.*)$");
   private static final Pattern ROW = Pattern.compile("^  (\\S.*?)(\\s{2,}.*)?$");
 
@@ -22,7 +24,7 @@ final class HelpText {
       Matcher heading = HEADING.matcher(line);
       Matcher row = ROW.matcher(line);
       if (heading.matches()) {
-        style = heading.group(1).equals("examples:") ? "cyan" : "green";
+        style = "examples:".equals(heading.group(1)) ? "cyan" : "green";
         out.append(ansi.string("@|bold,yellow " + heading.group(1) + "|@"))
             .append(heading.group(2));
       } else if (row.matches()) {
@@ -45,10 +47,10 @@ final class HelpText {
 
   private static String raw() {
     try (InputStream stream =
-        Objects.requireNonNull(HelpText.class.getResourceAsStream("help.txt"), "help.txt")) {
+        Objects.requireNonNull(HelpText.class.getResourceAsStream(RESOURCE), RESOURCE)) {
       return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the help text", e);
+      throw new UncheckedIOException("Cannot read " + RESOURCE, e);
     }
   }
 }

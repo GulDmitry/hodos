@@ -151,7 +151,7 @@ class SqlLayerTest {
   }
 
   @Test
-  void columnIsFoundOnTheLinesOfItsOwnTableAndOnlyAPrimaryKeyOrSetNotNullMakesItRequired() {
+  void columnIsFoundOnTheLinesOfItsOwnTableAndOnlyOnePrimaryKeyOrSetNotNullMakesItRequired() {
     SqlLayer layer =
         new SqlLayer(
             new TreeMap<>(

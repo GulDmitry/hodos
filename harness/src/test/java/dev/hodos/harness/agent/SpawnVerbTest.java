@@ -21,12 +21,11 @@ import picocli.CommandLine;
 
 class SpawnVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void
-      whenSpawnRunsThenAHeadlessAgentStartsInTheTasksWorktreeOnBranchTaskSlugAndOutlivesTheSession()
-          throws Exception {
+  void whenSpawnRunsThenOneHeadlessAgentStartsInTheTasksWorktreeOnBranchTaskSlugAndOutlivesIt()
+      throws Exception {
     Path worktree = Files.createDirectories(repository.resolve(".claude/worktrees/abc-7-loop"));
     Path brief = Files.writeString(repository.resolve("brief.md"), "Build the loop.\n");
     Files.createDirectories(repository.resolve("local/loop"));
@@ -81,7 +80,7 @@ class SpawnVerbTest {
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().agent(agent).build())
             .realAgents(AgentRegistry::new)
-            .room(running -> Optional.of("hodos-loop --spawn: refused, no agent slot free"));
+            .room(_ -> Optional.of("hodos-loop --spawn: refused, no agent slot free"));
     Loop loop = builder.build();
 
     int exit =

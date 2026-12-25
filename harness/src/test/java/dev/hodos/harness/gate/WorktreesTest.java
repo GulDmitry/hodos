@@ -15,10 +15,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class WorktreesTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void whenAFolderUnderClaudeWorktreesIsNotAWorktreeGitListsThenItGoes() throws Exception {
+  void whenOneFolderUnderClaudeWorktreesIsNotOneWorktreeGitListsThenItGoes() throws Exception {
     Path folder = repository.resolve(".claude/worktrees");
     Files.createDirectories(folder.resolve("stray/build-logic/.gradle"));
     Files.createDirectories(folder.resolve("listed"));

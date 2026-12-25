@@ -49,7 +49,13 @@ class ProfileTest {
     final NodeRule node = nodes.getFirst();
     final Profile profile =
         new Profile(
-            "acme", List.of(), ignores, List.of(), List.of(), nodes, List.of(), List.of(),
+            "acme",
+            List.of(),
+            ignores,
+            List.of(),
+            List.of(),
+            nodes,
+            new Mentions(List.of(), List.of()),
             List.of());
 
     columns.clear();

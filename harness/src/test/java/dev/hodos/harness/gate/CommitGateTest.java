@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class CommitGateTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
   private final FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
 
@@ -48,7 +48,7 @@ class CommitGateTest {
   }
 
   @Test
-  void whenANamedSuiteIsRedThenOnlyItRunsAndTheBatchStillStartsAtHead() {
+  void whenOneNamedSuiteIsRedThenOnlyItRunsAndTheBatchStillStartsAtHead() {
     FakeScriptedPrograms programs =
         new FakeScriptedPrograms(
             Map.of(repository.resolve("gradlew") + " lint", new Outcome(1, "", "", false)),

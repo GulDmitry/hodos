@@ -5,6 +5,8 @@ import java.time.Duration;
 
 public final class SleepPause implements Pause {
 
+  // Sleeping and restoring the interrupt flag need the current thread.
+  @SuppressWarnings("PMD.DoNotUseThreads")
   @Override
   public void pause(Duration duration) {
     try {

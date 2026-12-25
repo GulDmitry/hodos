@@ -1,10 +1,15 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.json.BaselineFile;
+import dev.hodos.adapter.json.PrecisionFile;
+import dev.hodos.adapter.json.StampsFile;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
@@ -47,6 +52,22 @@ final class CheckOptions {
 
   Optional<String> since() {
     return Optional.ofNullable(since);
+  }
+
+  GateRun run(CommandSpec spec, Set<String> selected, CacheAssembly opened) {
+    return GateRun.of(spec, root, selected, opened, since());
+  }
+
+  StampsFile stamps() {
+    return new StampsFile(root);
+  }
+
+  BaselineFile baseline() {
+    return new BaselineFile(root);
+  }
+
+  PrecisionFile precision() {
+    return new PrecisionFile(root);
   }
 
   ReportFormat format() {

@@ -18,12 +18,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 class TickVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void
-      whenTickRunsThenItPrintsBudgetContextAgentsAndFiveOpenTasksInAtMost15LinesAndExitsWithTheBudgets()
-          throws Exception {
+  void whenTickRunsThenItPrintsBudgetContextAgentsAndFiveOpenTasksInAtMost15LinesAndBudgetExit()
+      throws Exception {
     Path transcript =
         Files.writeString(
             repository.resolve("s-1.jsonl"),

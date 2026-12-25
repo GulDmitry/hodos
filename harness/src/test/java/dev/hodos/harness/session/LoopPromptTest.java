@@ -10,7 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LoopPromptTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenTodoStartsThenPromptMdHoldsTheTodoAndHandoffText() throws Exception {
@@ -24,8 +24,9 @@ class LoopPromptTest {
   }
 
   @Test
-  void whenASessionOpensWithAPendingMessageThenTheFirstPromptCarriesItOnceAndThePendingFileGoes()
-      throws Exception {
+  void
+      whenOneSessionOpensWithOnePendingMessageThenTheFirstPromptCarriesItOnceAndThePendingFileGoes()
+          throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/pending"), "fix the tick");
     LoopPrompt prompt = new LoopPrompt(new TestLoopBuilder(repository).build().context());

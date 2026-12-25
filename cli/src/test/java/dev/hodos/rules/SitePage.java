@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -52,8 +53,7 @@ final class SitePage {
             .map(match -> match.group(2))
             .filter(link -> link.startsWith("http") || link.startsWith("//"))
             .toList();
-    List<String> styled =
-        STYLE_LOAD.matcher(style()).results().map(match -> match.group()).toList();
+    List<String> styled = STYLE_LOAD.matcher(style()).results().map(MatchResult::group).toList();
     return Stream.concat(loaded.stream(), styled.stream()).toList();
   }
 
@@ -65,7 +65,7 @@ final class SitePage {
     try {
       return Files.readString(site.resolve("style.css"));
     } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the site style", e);
+      throw new UncheckedIOException("Cannot read the site style of " + site, e);
     }
   }
 
@@ -73,7 +73,7 @@ final class SitePage {
     try {
       return Files.readString(site.resolve("index.html"));
     } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the site page", e);
+      throw new UncheckedIOException("Cannot read the site page of " + site, e);
     }
   }
 }

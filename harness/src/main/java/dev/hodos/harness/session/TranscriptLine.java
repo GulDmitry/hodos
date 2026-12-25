@@ -12,6 +12,9 @@ import tools.jackson.databind.json.JsonMapper;
 // Claude Code's transcript format: one JSON object a line; a line that is no object is skipped.
 final class TranscriptLine {
 
+  private static final String TEXT = "text";
+  private static final String TOOL_RESULT = "tool_result";
+
   private static final String OPEN_QUESTIONS = "OPEN QUESTIONS:";
 
   private final JsonMapper mapper = JsonMapper.builder().build();
@@ -30,12 +33,12 @@ final class TranscriptLine {
     String type = node.path("type").asString("");
     JsonNode content = node.path("message").path("content");
     boolean owner =
-        type.equals("user") && !node.path("isMeta").asBoolean(false) && ownerContent(content);
+        "user".equals(type) && !node.path("isMeta").asBoolean(false) && ownerContent(content);
     return new Event(
         type,
         time(node.path("timestamp").asString("")),
         turn(type, owner, node, content),
-        type.equals("assistant")
+        "assistant".equals(type)
             ? tokens(node.path("message").path("usage"))
             : OptionalLong.empty(),
         queued(type, node),
@@ -46,12 +49,12 @@ final class TranscriptLine {
 
   private static Turn turn(String type, boolean owner, JsonNode node, JsonNode content) {
     if (owner) {
-      return node.path("origin").path("kind").asString("human").equals("human")
+      return "human".equals(node.path("origin").path("kind").asString("human"))
               && !notice(text(content))
           ? Turn.HUMAN
           : Turn.OWNER;
     }
-    if (!type.equals("assistant") || text(content).isBlank()) {
+    if (!"assistant".equals(type) || text(content).isBlank()) {
       return Turn.NONE;
     }
     return text(content).lines().map(String::strip).anyMatch(TranscriptLine::question)
@@ -82,7 +85,7 @@ final class TranscriptLine {
     }
     StringBuilder text = new StringBuilder();
     for (JsonNode block : content) {
-      if (block.path("type").asString("").equals("text")) {
+      if (TEXT.equals(block.path("type").asString(""))) {
         text.append(block.path("text").asString(""));
       }
     }
@@ -97,7 +100,7 @@ final class TranscriptLine {
       return false;
     }
     for (JsonNode block : content) {
-      if (block.path("type").asString("").equals("tool_result")) {
+      if (TOOL_RESULT.equals(block.path("type").asString(""))) {
         return false;
       }
     }
@@ -115,7 +118,7 @@ final class TranscriptLine {
   }
 
   private static Optional<String> queued(String type, JsonNode node) {
-    if (!type.equals("queue-operation") || !node.path("operation").asString("").equals("enqueue")) {
+    if (!"queue-operation".equals(type) || !"enqueue".equals(node.path("operation").asString(""))) {
       return Optional.empty();
     }
     JsonNode content = node.path("content");

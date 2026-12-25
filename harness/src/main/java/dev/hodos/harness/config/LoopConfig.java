@@ -1,8 +1,8 @@
 package dev.hodos.harness.config;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Properties;
 import java.util.stream.Stream;
 
 // harness/loop.properties: a suite list is split on `;`, the session flags on spaces.
@@ -19,20 +19,20 @@ public record LoopConfig(
     sessionFlags = List.copyOf(sessionFlags);
   }
 
-  public static Optional<String> missingKey(Properties properties) {
+  public static Optional<String> missingKey(Map<String, String> properties) {
     return Stream.of(
             "task.prefix", "branch", "gate.end.suites", "gate.commit.suites", "session.flags")
-        .filter(key -> properties.getProperty(key, "").isBlank())
+        .filter(key -> properties.getOrDefault(key, "").isBlank())
         .findFirst();
   }
 
-  public static LoopConfig of(Properties properties) {
+  public static LoopConfig of(Map<String, String> properties) {
     return new LoopConfig(
-        properties.getProperty("task.prefix").strip(),
-        properties.getProperty("branch").strip(),
-        split(properties.getProperty("gate.end.suites"), ";"),
-        split(properties.getProperty("gate.commit.suites"), ";"),
-        split(properties.getProperty("session.flags"), " "));
+        properties.getOrDefault("task.prefix", "").strip(),
+        properties.getOrDefault("branch", "").strip(),
+        split(properties.getOrDefault("gate.end.suites", ""), ";"),
+        split(properties.getOrDefault("gate.commit.suites", ""), ";"),
+        split(properties.getOrDefault("session.flags", ""), " "));
   }
 
   private static List<String> split(String value, String separator) {

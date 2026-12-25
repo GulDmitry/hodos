@@ -55,7 +55,7 @@ class CyclesGateTest {
 
   @ParameterizedTest
   @CsvSource({"LINKS", "MENTIONS"})
-  void linksAndMentionsFormingALoopAreNotReported(EdgeKind kind) {
+  void linksAndMentionsFormingTheLoopAreNotReported(EdgeKind kind) {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -87,7 +87,7 @@ class CyclesGateTest {
   }
 
   @Test
-  void aNodePointingAtItselfIsACycleOfOne() {
+  void aNodePointingAtItselfIsTheCycleOfOne() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()

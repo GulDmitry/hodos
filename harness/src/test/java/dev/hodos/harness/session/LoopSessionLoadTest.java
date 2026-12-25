@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LoopSessionLoadTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
 
   @Test

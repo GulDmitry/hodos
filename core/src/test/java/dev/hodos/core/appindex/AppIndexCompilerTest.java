@@ -33,7 +33,7 @@ class AppIndexCompilerTest {
   }
 
   @Test
-  void scenarioNamingAnOperationAndAScreenBindsTheOperationAndKeepsTheRouteAsFallback() {
+  void scenarioNamingAnOperationAndTheScreenBindsTheOperationAndKeepsTheRouteAsFallback() {
     AppIndex index =
         compiler.compile(
             new TestAppGraphBuilder()
@@ -59,7 +59,7 @@ class AppIndexCompilerTest {
   }
 
   @Test
-  void scenarioNamingOnlyAScreenGivesAUiStep() {
+  void scenarioNamingOnlyTheScreenGivesTheUiStep() {
     AppIndex index =
         compiler.compile(
             new TestAppGraphBuilder()
@@ -111,7 +111,7 @@ class AppIndexCompilerTest {
   }
 
   @Test
-  void onlyARequirementsResolvedSpecifiesEdgeToAnOperationOrScreenGivesACard() {
+  void onlyTheRequirementsResolvedSpecifiesEdgeToAnOperationOrScreenGivesTheCard() {
     AppIndex index =
         compiler.compile(
             new TestAppGraphBuilder()
@@ -178,7 +178,7 @@ class AppIndexCompilerTest {
   }
 
   @Test
-  void scenariosOnTheFirstAndLastLineOfARequirementBelongToItAndThoseOfAnotherDoNot() {
+  void scenariosOnTheFirstAndLastLineOfTheRequirementBelongToItAndThoseOfAnotherDoNot() {
     AppIndex index =
         compiler.compile(
             new TestAppGraphBuilder()
@@ -201,7 +201,7 @@ class AppIndexCompilerTest {
   }
 
   @Test
-  void onlyAStateNodeTitledByAClauseCodeSpanIsListedAmongTheCardsStates() {
+  void onlyTheStateNodeTitledByTheClauseCodeSpanIsListedAmongTheCardsStates() {
     AppIndex index =
         compiler.compile(
             new TestAppGraphBuilder()

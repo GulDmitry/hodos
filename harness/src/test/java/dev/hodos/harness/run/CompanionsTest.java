@@ -16,10 +16,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class CompanionsTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void whenALoopStartsThenCaffeinateFollowsTheLoopsPidBesideTwoWatches() throws Exception {
+  void whenOneLoopStartsThenCaffeinateFollowsTheLoopsPidBesideTwoWatches() throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/pid"), "50\n");
     FakeMachine machine = new FakeMachine(new FakeMachine.Readings("", "", 0, List.of()));
@@ -48,7 +48,7 @@ class CompanionsTest {
                 new FakeBudget(
                     new BudgetReading("budget", 0), new BudgetReading("STOP-BATTERY", 4)))
             .ports(new TestPortsBuilder().machine(machine).build());
-    Companions companions = new Companions(loop.build(), watch -> {});
+    Companions companions = new Companions(loop.build(), _ -> {});
     companions.start();
 
     boolean released = companions.released();

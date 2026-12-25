@@ -52,7 +52,7 @@ class GraphDiffTest {
   }
 
   @Test
-  void aRequirementARecordedRenameCarriesIsRenamed() {
+  void aRequirementTheRecordedRenameCarriesIsRenamed() {
     SpecTree before =
         new TestRevisionBuilder().page("s.md", "A\n").requirement("s#pay", "s.md", 1, 1).tree();
     SpecTree after =

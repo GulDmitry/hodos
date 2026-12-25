@@ -16,11 +16,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class TextTargetsTest {
 
-  @TempDir Path root;
+  @TempDir private Path root;
 
   @ParameterizedTest
   @ValueSource(strings = {"make", "gmake", "CC=clang make"})
-  void aMakeTargetIsARuleOfTheMakefile(String runner) throws IOException {
+  void aMakeTargetIsOneRuleOfTheMakefile(String runner) throws IOException {
     Files.writeString(
         root.resolve("Makefile"), "CC := cc\n.PHONY: build\nbuild docs: deps\n\tcc -o app\n");
 
@@ -29,7 +29,7 @@ class TextTargetsTest {
   }
 
   @Test
-  void aGradleTaskIsOneABuildScriptRegistersOrTheConfigurationKnows() throws IOException {
+  void aGradleTaskIsOneOneBuildScriptRegistersOrTheConfigurationKnows() throws IOException {
     Files.writeString(root.resolve("settings.gradle"), "rootProject.name = 'demo'\n");
     Files.createDirectories(root.resolve("build-logic/src/main/groovy"));
     Files.writeString(
@@ -55,7 +55,8 @@ class TextTargetsTest {
     assertThat(
             new TextTargets(root, List.of())
                 .named(
-                    "cd demo && ./gradlew :cli:profileTest :web:profileTest :cli:help :profileTest"))
+                    "cd demo && ./gradlew :cli:profileTest :web:profileTest :cli:help"
+                        + " :profileTest"))
         .containsExactly(
             new Target(":cli:profileTest", true),
             new Target(":web:profileTest", false),
@@ -64,7 +65,7 @@ class TextTargetsTest {
   }
 
   @Test
-  void anNpmScriptIsAKeyOfThePackageFilesScripts() throws IOException {
+  void anNpmScriptIsOneKeyOfThePackageFilesScripts() throws IOException {
     Files.writeString(root.resolve("package.json"), "{\"scripts\": {\"lint\": \"eslint .\"}}");
 
     assertThat(
@@ -74,7 +75,7 @@ class TextTargetsTest {
   }
 
   @Test
-  void aTaskRegisteredUnderTheBuildOrAHiddenFolderIsNotDeclared() throws IOException {
+  void aTaskRegisteredUnderTheBuildOrOneHiddenFolderIsNotDeclared() throws IOException {
     Files.writeString(root.resolve("settings.gradle"), "rootProject.name = 'demo'\n");
     Files.createDirectories(root.resolve("build/tmp"));
     Files.writeString(root.resolve("build/tmp/copy.gradle"), "tasks.register('publish')\n");
@@ -86,7 +87,7 @@ class TextTargetsTest {
   }
 
   @Test
-  void aCommandRunInAnotherFolderOrByARunnerWhoseBuildFileIsMissingNamesNoTarget()
+  void aCommandRunInAnotherFolderOrByOneRunnerWhoseBuildFileIsMissingNamesNoTarget()
       throws IOException {
     Files.writeString(root.resolve("Makefile"), "build:\n\tcc -o app\n");
 
@@ -96,7 +97,7 @@ class TextTargetsTest {
 
   @ParameterizedTest
   @CsvSource({"Makefile, true", "build.gradle, true", "package.json, true", "README.md, false"})
-  void aTreeHoldsABuildFileWhenAMakefileAGradleScriptOrAPackageFileStandsAtItsRoot(
+  void aTreeHoldsOneBuildFileWhenOneMakefileOneGradleScriptOrOnePackageFileStandsAtItsRoot(
       String file, boolean holds) throws IOException {
     Files.writeString(root.resolve(file), "\n");
 

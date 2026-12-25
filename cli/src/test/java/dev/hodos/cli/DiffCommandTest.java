@@ -13,42 +13,19 @@ import picocli.CommandLine;
 
 class DiffCommandTest {
 
-  private final String page =
-      """
-      # pay Specification
-
-      ## Purpose
-      Paying.
-
-      ## Requirements
-
-      ### Requirement: A user pays
-      A user SHALL pay by card.
-
-      #### Scenario: Card
-      - **WHEN** a user pays by card
-      - **THEN** the order is paid
-
-      ### Requirement: A user is refunded
-      A user SHALL be refunded.
-
-      #### Scenario: Refund
-      - **WHEN** a refund is asked
-      - **THEN** it is paid back
-      """;
-
   @TempDir private Path root;
 
   @Test
   void diffListsEachRequirementAddedRemovedAndChangedByItsCanonicalId() throws Exception {
     Path spec = root.resolve("openspec/specs/pay/spec.md");
     Files.createDirectories(spec.getParent());
-    Files.writeString(spec, page);
+    Files.writeString(spec, TestTreeBuilder.REFUND_PAGE);
     TestGitRepositoryBuilder repository = new TestGitRepositoryBuilder(root);
     repository.commitAll("a");
     Files.writeString(
         spec,
-        page.replace("pay by card.", "pay by card or by invoice.")
+        TestTreeBuilder.REFUND_PAGE
+            .replace("pay by card.", "pay by card or by invoice.")
             .replace("A user is refunded", "A user cancels"));
     repository.commitAll("b");
     StringWriter out = new StringWriter();
@@ -72,9 +49,10 @@ class DiffCommandTest {
   void diffOfOneRevisionAsJsonComparesItWithTheWorkingTree() throws Exception {
     Path spec = root.resolve("openspec/specs/pay/spec.md");
     Files.createDirectories(spec.getParent());
-    Files.writeString(spec, page);
+    Files.writeString(spec, TestTreeBuilder.REFUND_PAGE);
     new TestGitRepositoryBuilder(root).commitAll("a");
-    Files.writeString(spec, page.replace("pay by card.", "pay by card or by invoice."));
+    Files.writeString(
+        spec, TestTreeBuilder.REFUND_PAGE.replace("pay by card.", "pay by card or by invoice."));
     StringWriter out = new StringWriter();
 
     int exit =

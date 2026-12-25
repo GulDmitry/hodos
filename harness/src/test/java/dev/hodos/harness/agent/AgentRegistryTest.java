@@ -14,10 +14,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class AgentRegistryTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void whenTheLoopEndsThenItsAgentsAreStoppedARestartKeepsThem() throws Exception {
+  void whenTheLoopEndsThenItsAgentsAreStoppedOneRestartKeepsThem() throws Exception {
     Files.createDirectories(repository.resolve("local/loop/agents/ABC-7"));
     Files.writeString(repository.resolve("local/loop/agents/ABC-7/pid"), "300\n");
     FakeMachine machine =

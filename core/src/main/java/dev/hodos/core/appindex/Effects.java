@@ -31,7 +31,7 @@ public final class Effects {
     return switch (method) {
       case "GET", "HEAD", "OPTIONS" -> Effect.READ;
       case "DELETE" -> Effect.IRREVERSIBLE;
-      default -> Effect.WRITE;
+      case null, default -> Effect.WRITE;
     };
   }
 

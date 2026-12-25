@@ -44,7 +44,7 @@ public final class ProfileReader {
     hooks.forEach(hook -> all.addAll(hook.kinds()));
     kinds = Collections.unmodifiableSet(all);
     allowed =
-        profile.mentions().stream()
+        profile.mentions().text().stream()
             .flatMap(mention -> mention.allow().stream())
             .collect(Collectors.toUnmodifiableSet());
     codeMentions = profile.codeMentions();

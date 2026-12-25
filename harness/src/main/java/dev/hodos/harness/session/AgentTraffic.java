@@ -34,7 +34,7 @@ final class AgentTraffic {
           finished.addAll(notified(content));
         }
         case "queue-operation" -> finished.addAll(notified(node.path("content")));
-        default -> {}
+        case null, default -> {}
       }
     }
     return (int)

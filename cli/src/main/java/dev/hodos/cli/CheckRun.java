@@ -1,8 +1,6 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.json.BaselineFile;
 import dev.hodos.adapter.json.FindingsJson;
-import dev.hodos.adapter.json.StampsFile;
 import dev.hodos.adapter.sarif.FindingsSarif;
 import dev.hodos.core.change.Stamps;
 import dev.hodos.core.model.Finding;
@@ -26,12 +24,13 @@ final class CheckRun {
 
   int run(Set<String> selected, boolean freeze, boolean stamp) {
     CacheAssembly cache = options.cache();
-    GateRun run = GateRun.of(spec, options.root(), selected, cache, options.since());
+    GateRun run = options.run(spec, selected, cache);
     if (stamp) {
-      new StampsFile(options.root()).write(new Stamps().of(run.tree()).keySet());
+      options.stamps().write(new Stamps().of(run.tree()).keySet());
     }
     if (freeze) {
-      new BaselineFile(options.root())
+      options
+          .baseline()
           .write(
               run.kept().stream()
                   .filter(finding -> !finding.advisory())

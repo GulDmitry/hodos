@@ -7,6 +7,7 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class ToolServerTest {
@@ -265,46 +266,53 @@ class ToolServerTest {
             open -> assertThat(open).contains("\"text\":\"open [x] none\""));
   }
 
-  @Test
-  void refusedAnswerIsToolErrorCarryingTheReason() {
-    StringWriter out = new StringWriter();
+  @Nested
+  class Refusal {
 
-    new ToolServer(
-            (_, _, _) -> Answer.refused("no node has the id `x`"),
-            new Surface("1.0", "", List.of(), List.of()),
-            OptIns.none())
-        .serve(
-            new StringReader(
-                """
-                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"open",\
-                "arguments":{"id":["x"]},"_meta":{\
-                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
-                "io.modelcontextprotocol/clientCapabilities":{}}}}
-                """),
-            out);
+    @Test
+    void refusedAnswerIsToolErrorCarryingTheReason() {
+      StringWriter out = new StringWriter();
 
-    assertThat(out.toString()).contains("\"text\":\"no node has the id `x`\"", "\"isError\":true");
-  }
+      new ToolServer(
+              (_, _, _) -> Answer.refused("no node has the id `x`"),
+              new Surface("1.0", "", List.of(), List.of()),
+              OptIns.none())
+          .serve(
+              new StringReader(
+                  """
+                  {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"open",\
+                  "arguments":{"id":["x"]},"_meta":{\
+                  "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                  "io.modelcontextprotocol/clientCapabilities":{}}}}
+                  """),
+              out);
 
-  @Test
-  void lineThatIsNoJsonOrNoMessageGivesItsErrorAndBlankLinesAndNotificationsNoAnswer() {
-    StringWriter out = new StringWriter();
+      assertThat(out.toString())
+          .contains("\"text\":\"no node has the id `x`\"", "\"isError\":true");
+    }
 
-    new ToolServer(
-            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
-        .serve(
-            new StringReader(
-                """
-                {"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}
+    @Test
+    void lineThatIsNoJsonOrNoMessageGivesItsErrorAndBlankLinesAndNotificationsNoAnswer() {
+      StringWriter out = new StringWriter();
 
-                not json
-                [1]
-                """),
-            out);
+      new ToolServer(
+              (_, _, _) -> Answer.of(""),
+              new Surface("1.0", "", List.of(), List.of()),
+              OptIns.none())
+          .serve(
+              new StringReader(
+                  """
+                  {"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}
 
-    assertThat(out.toString().lines())
-        .satisfiesExactly(
-            parse -> assertThat(parse).contains("\"code\":-32700"),
-            invalid -> assertThat(invalid).contains("\"code\":-32600"));
+                  not json
+                  [1]
+                  """),
+              out);
+
+      assertThat(out.toString().lines())
+          .satisfiesExactly(
+              parse -> assertThat(parse).contains("\"code\":-32700"),
+              invalid -> assertThat(invalid).contains("\"code\":-32600"));
+    }
   }
 }

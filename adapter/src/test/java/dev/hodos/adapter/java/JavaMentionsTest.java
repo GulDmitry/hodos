@@ -9,33 +9,35 @@ import dev.hodos.core.port.SourceMentions.SourceMention;
 import dev.hodos.core.profile.MentionRule;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class JavaMentionsTest {
 
   @Test
-  void anIdInACommentATestNameAndAnAnnotationIsFoundWithItsLineAndType() {
+  void anIdInOneCommentOneTestNameAndAnAnnotationIsFoundWithItsLineAndType() {
+    SortedMap<String, String> sources =
+        new TreeMap<>(
+            Map.of(
+                "src/shop/Cart.java",
+                """
+                package shop;
+
+                // Realizes ABC-1.
+                final class Cart {
+
+                  @Tag("ABC-2")
+                  void abc_3_totalsTheLines() {}
+
+                  static final class Line {
+                    // ABC-4
+                  }
+                }
+                """));
     JavaMentions mentions =
         new JavaMentions(
-            () ->
-                new TreeMap<>(
-                    Map.of(
-                        "src/shop/Cart.java",
-                        """
-                        package shop;
-
-                        // Realizes ABC-1.
-                        final class Cart {
-
-                          @Tag("ABC-2")
-                          void abc_3_totalsTheLines() {}
-
-                          static final class Line {
-                            // ABC-4
-                          }
-                        }
-                        """)),
+            () -> sources,
             List.of(
                 new MentionRule(
                     "\\b(?P<id>ABC-[0-9]+)\\b", "", EdgeKind.REALIZES, false, List.of()),

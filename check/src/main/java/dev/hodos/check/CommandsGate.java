@@ -71,7 +71,7 @@ public final class CommandsGate implements Gate {
             .mapToObj(
                 index -> new Cited(file, fence.span().firstLine() + 1 + index, lines.get(index)));
       }
-      default -> Stream.empty();
+      case null, default -> Stream.empty();
     };
   }
 

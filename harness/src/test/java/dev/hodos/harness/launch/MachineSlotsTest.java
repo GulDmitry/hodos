@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MachineSlotsTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
 
   @ParameterizedTest
@@ -25,7 +25,7 @@ class MachineSlotsTest {
     "8,   free percentage: 1%,  1",
     "0,   '',                   10"
   })
-  void whenFreeMemoryDropsUnderHalfThenTheConfiguredSlotsShrinkInProportionToAFloorOfOne(
+  void whenFreeMemoryDropsUnderHalfThenTheConfiguredSlotsShrinkInProportionToOneFloorOfOne(
       String configured, String memory, int cap) {
     Context context =
         new TestContextBuilder(repository)

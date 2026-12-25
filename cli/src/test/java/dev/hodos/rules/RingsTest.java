@@ -145,7 +145,7 @@ class RingsTest {
   }
 
   @Test
-  void whenAClassOfTheLoopIsReadThenItDependsOnNoRingAndNoRingDependsOnIt() {
+  void whenClassOfTheLoopIsReadThenItDependsOnNoRingAndNoRingDependsOnIt() {
     classes()
         .that()
         .resideInAPackage("dev.hodos.harness..")

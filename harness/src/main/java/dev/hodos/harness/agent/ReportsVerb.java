@@ -18,7 +18,7 @@ public final class ReportsVerb implements Callable<Integer> {
     AgentRegistry registry = new AgentRegistry(loop.context());
     for (String task : registry.unread()) {
       loop.context().terminal().out().println(registry.line(task));
-      registry.write(task, "reported", "yes");
+      registry.files().write(task, "reported", "yes");
     }
     loop.context().terminal().out().flush();
     return 0;

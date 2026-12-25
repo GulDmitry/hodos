@@ -52,18 +52,23 @@ public final class HostMachine implements Machine {
     Map<Long, String> withEnvironment = byPid(List.of("ps", "-A", "-wwE", "-o", "pid=,command="));
     Map<Long, String> directories = directories();
     return byPid(List.of("ps", "-A", "-ww", "-o", "pid=,ppid=,command=")).entrySet().stream()
-        .map(entry -> {
-          String[] fields = entry.getValue().split("\\s+", 2);
-          String command = fields.length == 2 ? fields[1] : "";
-          String full = withEnvironment.getOrDefault(entry.getKey(), "");
-          return new ProcessRow(
-              entry.getKey(),
-              Long.parseLong(fields[0]),
-              command,
-              directories.getOrDefault(entry.getKey(), ""),
-              full.startsWith(command) ? full.substring(command.length()).strip() : "");
-        })
+        .map(entry -> row(entry, withEnvironment, directories))
         .toList();
+  }
+
+  private static ProcessRow row(
+      Map.Entry<Long, String> entry,
+      Map<Long, String> withEnvironment,
+      Map<Long, String> directories) {
+    String[] fields = entry.getValue().split("\\s+", 2);
+    String command = fields.length == 2 ? fields[1] : "";
+    String full = withEnvironment.getOrDefault(entry.getKey(), "");
+    return new ProcessRow(
+        entry.getKey(),
+        Long.parseLong(fields[0]),
+        command,
+        directories.getOrDefault(entry.getKey(), ""),
+        full.startsWith(command) ? full.substring(command.length()).strip() : "");
   }
 
   @Override

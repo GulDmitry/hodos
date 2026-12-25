@@ -31,17 +31,18 @@ class ClaudeCliModelTest {
               new ToolDefinition("open", "Opens a link.", List.of("link")),
               new ToolDefinition("answer", "Ends the run.", List.of("ids"))));
 
-  @TempDir Path folder;
+  @TempDir private Path folder;
 
   @Test
-  void schemaAnswerNamingAToolIsReturnedAsTheRunsNextStepWithItsTokens() throws IOException {
+  void schemaAnswerNamingOneToolIsReturnedAsTheRunsNextStepWithItsTokens() throws IOException {
     FakeClaude fake = new FakeClaude(folder);
 
     Turn turn =
         new ClaudeCliModel(
                 fake.settings(
                     fake.answering(
-                        "{\"is_error\":false,\"structured_output\":{\"tool\":\"answer\",\"ids\":\"links-1\"},"
+                        "{\"is_error\":false,"
+                            + "\"structured_output\":{\"tool\":\"answer\",\"ids\":\"links-1\"},"
                             + "\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":1000,"
                             + "\"cache_read_input_tokens\":500,\"output_tokens\":40}}",
                         0,
@@ -71,7 +72,8 @@ class ClaudeCliModelTest {
             "--json-schema",
             "{\"type\":\"object\",\"properties\":{\"tool\":{\"type\":\"string\",\"description\":"
                 + "\"of open, answer\"},\"link\":{\"type\":\"string\",\"description\":\"of open\"},"
-                + "\"ids\":{\"type\":\"string\",\"description\":\"of answer\"}},\"required\":[\"tool\"],"
+                + "\"ids\":{\"type\":\"string\",\"description\":\"of answer\"}},"
+                + "\"required\":[\"tool\"],"
                 + "\"additionalProperties\":false}")
         .containsSubsequence("--tools", "", "--permission-mode", "dontAsk")
         .containsSubsequence("--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}");

@@ -1,5 +1,6 @@
 package dev.hodos.adapter.appindex;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.Binding;
 import dev.hodos.core.appindex.Card;
@@ -143,8 +144,7 @@ public final class AppIndexFolder implements AppIndexStore {
       String route,
       String effect,
       boolean confirm,
-      String when,
-      String then) {
+      @JsonUnwrapped Outcome outcome) {
 
     static StoredStep of(Step step) {
       return new StoredStep(
@@ -155,8 +155,7 @@ public final class AppIndexFolder implements AppIndexStore {
           step.route().orElse(""),
           step.effect().label(),
           step.effect().confirmed(),
-          step.when(),
-          step.then());
+          new Outcome(step.when(), step.then()));
     }
 
     Step step() {
@@ -167,8 +166,10 @@ public final class AppIndexFolder implements AppIndexStore {
           Optional.of(screen).filter(each -> !each.isEmpty()),
           Optional.of(route).filter(each -> !each.isEmpty()),
           Effect.valueOf(effect.toUpperCase(Locale.ROOT)),
-          when,
-          then);
+          outcome.when(),
+          outcome.then());
     }
+
+    private record Outcome(String when, String then) {}
   }
 }

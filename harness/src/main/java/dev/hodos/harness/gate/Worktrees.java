@@ -47,7 +47,8 @@ public final class Worktrees {
     if (!Files.isDirectory(folder())) {
       return;
     }
-    try (Stream<Path> children = Files.list(folder())) {
+    Path folder = folder();
+    try (Stream<Path> children = Files.list(folder)) {
       children
           .filter(Files::isDirectory)
           .filter(child -> !Files.exists(child.resolve(".git")))
@@ -55,7 +56,7 @@ public final class Worktrees {
           .toList()
           .forEach(Worktrees::delete);
     } catch (IOException e) {
-      throw new UncheckedIOException("Cannot list " + folder(), e);
+      throw new UncheckedIOException("Cannot list " + folder, e);
     }
   }
 

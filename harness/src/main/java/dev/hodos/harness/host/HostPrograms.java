@@ -16,6 +16,8 @@ public final class HostPrograms implements Programs {
 
   private static final File NOWHERE = new File("/dev/null");
 
+  // The interrupt flag is restored: the one way to honour a thread's interruption.
+  @SuppressWarnings("PMD.DoNotUseThreads")
   @Override
   public Outcome run(Program program) {
     Path output = temporary("out");
@@ -46,6 +48,8 @@ public final class HostPrograms implements Programs {
     }
   }
 
+  // The interrupt flag is restored: the one way to honour a thread's interruption.
+  @SuppressWarnings("PMD.DoNotUseThreads")
   @Override
   public int attached(Program program) {
     try {

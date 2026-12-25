@@ -206,7 +206,7 @@ class EnumsGateTest {
   }
 
   @Test
-  void fieldARequirementMentionsWithoutSpecifyingIsNotCompared() {
+  void fieldTheRequirementMentionsWithoutSpecifyingIsNotCompared() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestLayerBuilder()

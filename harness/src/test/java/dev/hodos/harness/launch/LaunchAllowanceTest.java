@@ -16,7 +16,7 @@ class LaunchAllowanceTest {
     "52000,  2, 0, 10, TURBO,    true",
     "0,      2, 1,  3, BALANCED, false"
   })
-  void whenANewAgentWouldNotFitTheSessionsContextOrASlotThenItIsRefused(
+  void whenOneNewAgentWouldNotFitTheSessionsContextOrOneSlotThenItIsRefused(
       long grown, int running, int spawned, int slots, Pace pace, boolean allowed) {
     assertThat(
             new LaunchAllowance()
@@ -26,7 +26,7 @@ class LaunchAllowanceTest {
   }
 
   @Test
-  void whenALaunchIsRefusedThenTheLineNamesTheCountsAndTheLimit() {
+  void whenOneLaunchIsRefusedThenTheLineNamesTheCountsAndTheLimit() {
     assertThat(new LaunchAllowance().refusal(new ContextLoad(52_000, 2), 1, 10, Pace.BALANCED))
         .contains(
             "hodos-loop --may-launch: refused, grown=52000 running=2 spawned=1 r=33000 L=150000:"

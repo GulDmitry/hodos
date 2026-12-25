@@ -55,5 +55,14 @@ public final class FakeMachine implements Machine {
     public Readings {
       processes = List.copyOf(processes);
     }
+
+    public static Readings onBattery() {
+      String power =
+          """
+          Now drawing from 'Battery Power'
+           -InternalBattery-0 (id=1)\t20%; discharging; 1:00 left\
+          """;
+      return new Readings(power, "", Long.MAX_VALUE, List.of());
+    }
   }
 }

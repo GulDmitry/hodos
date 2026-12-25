@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class WeeklyBudgetTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
 
   // The file and the line are the installed script's, so an open budget moves as a copy.
@@ -63,7 +63,7 @@ class WeeklyBudgetTest {
   }
 
   @Test
-  void whenOnACThenTheBatteryReadingSaysSoAndExit0() {
+  void whenOnMainsPowerThenTheBatteryReadingSaysSoAndExit0() {
     BudgetReading reading =
         new WeeklyBudget(new TestContextBuilder(repository).build(terminal)).battery();
 

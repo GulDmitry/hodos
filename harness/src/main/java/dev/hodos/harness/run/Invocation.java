@@ -51,7 +51,7 @@ public record Invocation(
     return switch (argument) {
       case "reset" -> Optional.of(new Option("--until-reset", "-"));
       case "refused" -> Optional.of(new Option("--until-refused", "-"));
-      default -> Optional.empty();
+      case null, default -> Optional.empty();
     };
   }
 

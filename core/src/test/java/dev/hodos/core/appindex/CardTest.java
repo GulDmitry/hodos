@@ -3,41 +3,22 @@ package dev.hodos.core.appindex;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class CardTest {
 
-  private static Card card(String title, String target) {
-    return new Card(
-        "shop#requirement:x",
-        title,
-        List.of(),
-        List.of(
-            new Step(
-                Binding.OPERATION,
-                "#operation:" + target,
-                target,
-                Optional.empty(),
-                Optional.empty(),
-                Effect.WRITE,
-                "",
-                "")),
-        List.of());
-  }
-
   @Test
   void cardsAreFingerprintedByTheirTitleAndStepsAlone() {
-    assertThat(card("X", "POST /x").fingerprint())
-        .isEqualTo(card("X", "POST /x").fingerprint())
-        .isNotEqualTo(card("Y", "POST /x").fingerprint())
-        .isNotEqualTo(card("X", "POST /y").fingerprint())
+    assertThat(new TestCardBuilder().title("X").target("POST /x").build().fingerprint())
+        .isEqualTo(new TestCardBuilder().title("X").target("POST /x").build().fingerprint())
+        .isNotEqualTo(new TestCardBuilder().title("Y").target("POST /x").build().fingerprint())
+        .isNotEqualTo(new TestCardBuilder().title("X").target("POST /y").build().fingerprint())
         .hasSize(64);
   }
 
   @Test
-  void appIndexReturnsACardByItsIdAndNoneForAnUnknownId() {
-    Card held = card("X", "POST /x");
+  void appIndexReturnsTheCardByItsIdAndNoneForAnUnknownId() {
+    Card held = new TestCardBuilder().title("X").target("POST /x").build();
     AppIndex index = new AppIndex(List.of(held));
 
     assertThat(index.card("shop#requirement:x")).contains(held);

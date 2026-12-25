@@ -22,7 +22,6 @@ import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.profile.ProfileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -85,7 +84,7 @@ record GateRun(
       List<GateResult> results = cached.run(gates, tree, selected.isEmpty());
       results.stream()
           .flatMap(result -> result.notices().stream())
-          .collect(Collectors.toCollection(LinkedHashSet::new))
+          .distinct()
           .forEach(spec.commandLine().getErr()::println);
       List<Finding> found = results.stream().flatMap(result -> result.findings().stream()).toList();
       return new GateRun(

@@ -1,7 +1,9 @@
 package dev.hodos.harness.process;
 
 import dev.hodos.harness.port.ProcessRow;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,11 +27,15 @@ public record ProcessTree(List<ProcessRow> rows) {
       return List.of();
     }
     List<Long> found = new ArrayList<>(List.of(pid));
-    for (int at = 0; at < found.size(); at++) {
-      long parent = found.get(at);
+    Deque<Long> queue = new ArrayDeque<>(found);
+    while (!queue.isEmpty()) {
+      long parent = queue.remove();
       rows.stream()
           .filter(row -> row.parent() == parent && !found.contains(row.pid()))
-          .forEach(row -> found.add(row.pid()));
+          .forEach(row -> {
+            found.add(row.pid());
+            queue.add(row.pid());
+          });
     }
     return List.copyOf(found);
   }

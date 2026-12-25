@@ -46,8 +46,8 @@ class AppIndexFolderTest {
                           "it is empty")),
                   List.of("states.md#state:placed"))));
 
-  @TempDir Path first;
-  @TempDir Path second;
+  @TempDir private Path first;
+  @TempDir private Path second;
 
   @Test
   void appIndexWrittenTwiceIsByteEqual() throws IOException {

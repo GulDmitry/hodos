@@ -19,7 +19,8 @@ public final class RuleCoverage {
 
   public RuleCoverage(Profile profile) {
     nodes = profile.nodes();
-    mentions = profile.mentions().stream().map(MentionRule::pattern).map(Pattern::compile).toList();
+    mentions =
+        profile.mentions().text().stream().map(MentionRule::pattern).map(Pattern::compile).toList();
   }
 
   public SortedSet<String> rules() {

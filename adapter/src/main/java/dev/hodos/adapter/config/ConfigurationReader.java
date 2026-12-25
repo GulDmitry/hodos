@@ -10,6 +10,7 @@ import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.config.GateSettings;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.Wording;
@@ -23,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
@@ -38,16 +38,12 @@ public final class ConfigurationReader {
       new Keys(
           null,
           new ReachKeys(null, null, null, null, null),
-          null,
           new BudgetKeys(null, null, null),
           new DisclosureKeys(null, null, null),
-          null,
           new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null),
           new WordingKeys(null),
-          null,
-          null,
-          null);
+          new SectionKeys(null, null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -64,7 +60,9 @@ public final class ConfigurationReader {
     Keys keys = (Files.exists(file) ? parse(file) : Optional.<Keys>empty()).orElse(NONE);
     String profile = Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName);
     ProfileDefaults defaults =
-        keys.reach().roots() == null || keys.exempt() == null || !keys.wording().complete()
+        keys.reach().roots() == null
+                || keys.sections().exempt() == null
+                || !keys.wording().complete()
             ? loader.defaults("profile `" + profile + "`", profiles.text(profile, root))
             : new ProfileDefaults(List.of(), List.of(), Wording.none());
     defaults
@@ -84,7 +82,7 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.reach().navigability())
                 .orElseGet(() -> new NavigabilityKey(null, null))
                 .read(file)),
-        Optional.ofNullable(keys.exempt())
+        Optional.ofNullable(keys.sections().exempt())
             .map(written -> written.stream().map(exemption -> exemption.read(file, gates)).toList())
             .orElse(defaults.exempt()),
         new Budgets(
@@ -93,7 +91,7 @@ public final class ConfigurationReader {
             budget(
                 keys.budgets().sentenceWords(), BUDGETS.sentenceWords(), "sentence-words", file)),
         keys.disclosure().read(),
-        Optional.ofNullable(keys.caps()).orElse(CapsKey.NONE).read(file),
+        Optional.ofNullable(keys.sections().caps()).orElse(CapsKey.NONE).read(file),
         LayersKey.read(
             keys.layers().code(),
             keys.layers().layers(),
@@ -101,13 +99,16 @@ public final class ConfigurationReader {
             keys.layers().locales(),
             enums == null ? null : enums.catalogs(),
             file),
-        navigation(keys.navigation(), file),
-        keys.wording().read(defaults.wording()),
-        Optional.ofNullable(keys.commands()).orElseGet(() -> new CommandsKey(null)).read(file),
-        Optional.ofNullable(keys.drift()).orElseGet(() -> new DriftKey(null)).read(),
-        Optional.ofNullable(keys.appIndex())
-            .orElseGet(() -> new AppIndexKey(null, null, null))
-            .read(file));
+        new GateSettings(
+            navigation(keys.navigation(), file),
+            keys.wording().read(defaults.wording()),
+            Optional.ofNullable(keys.sections().commands())
+                .orElseGet(() -> new CommandsKey(null))
+                .read(file),
+            Optional.ofNullable(keys.sections().drift()).orElseGet(() -> new DriftKey(null)).read(),
+            Optional.ofNullable(keys.sections().appIndex())
+                .orElseGet(() -> new AppIndexKey(null, null, null))
+                .read(file)));
   }
 
   private static Navigation navigation(NavigationKeys keys, Path file) {
@@ -188,7 +189,7 @@ public final class ConfigurationReader {
             + ": key `"
             + e.getPropertyName()
             + "` is not one hodos knows; it knows: "
-            + yaml.tree(NONE).propertyNames().stream().sorted().collect(Collectors.joining(", ")),
+            + String.join(", ", yaml.tree(NONE).propertyNames().stream().sorted().toList()),
         e);
   }
 
@@ -206,13 +207,16 @@ public final class ConfigurationReader {
   private record Keys(
       @Nullable String profile,
       @JsonUnwrapped ReachKeys reach,
-      @Nullable List<ExemptKey> exempt,
       @JsonUnwrapped BudgetKeys budgets,
       @JsonUnwrapped DisclosureKeys disclosure,
-      @Nullable CapsKey caps,
       @JsonUnwrapped LayerKeys layers,
       @JsonUnwrapped NavigationKeys navigation,
       @JsonUnwrapped WordingKeys wording,
+      @JsonUnwrapped SectionKeys sections) {}
+
+  private record SectionKeys(
+      @Nullable List<ExemptKey> exempt,
+      @Nullable CapsKey caps,
       @Nullable CommandsKey commands,
       @Nullable DriftKey drift,
       @Nullable AppIndexKey appIndex) {}

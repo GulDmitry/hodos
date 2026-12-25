@@ -46,19 +46,7 @@ public record AppIndexScore(List<TaskRun> runs, int ceiling) {
   public String totals() {
     Map<String, List<TaskRun>> byArm = byArm();
     StringBuilder text = new StringBuilder();
-    byArm.forEach((arm, ran) ->
-        text.append(
-            String.format(
-                Locale.ROOT,
-                "%s: passed %.2f of %d runs, %d past the ceiling of %d tokens; %.1f tokens and"
-                    + " %.1f steps a run\n",
-                arm,
-                ran.stream().mapToInt(this::passed).average().orElse(0),
-                ran.size(),
-                ran.stream().filter(run -> run.tokens() > ceiling).count(),
-                ceiling,
-                ran.stream().mapToInt(TaskRun::tokens).average().orElse(0),
-                ran.stream().mapToInt(TaskRun::steps).average().orElse(0))));
+    byArm.forEach((arm, ran) -> text.append(armTotals(arm, ran)));
     String first = byArm.keySet().iterator().next();
     byArm.keySet().stream().skip(1).forEach(arm -> text.append(difference(first, arm)));
     return text.toString();
@@ -73,20 +61,36 @@ public record AppIndexScore(List<TaskRun> runs, int ceiling) {
                     TaskRun::task,
                     TreeMap::new,
                     Collectors.groupingBy(TaskRun::arm, LinkedHashMap::new, Collectors.toList())));
-    byTask.forEach((task, arms) ->
-        text.append(task)
-            .append(": ")
-            .append(
-                arms.entrySet().stream()
-                    .map(arm ->
-                        arm.getKey()
-                            + " "
-                            + arm.getValue().stream().mapToInt(this::passed).sum()
-                            + "/"
-                            + arm.getValue().size())
-                    .collect(Collectors.joining(", ")))
-            .append('\n'));
+    byTask.forEach((task, arms) -> text.append(taskLine(task, arms)));
     return text.toString();
+  }
+
+  private String armTotals(String arm, List<TaskRun> ran) {
+    return String.format(
+        Locale.ROOT,
+        "%s: passed %.2f of %d runs, %d past the ceiling of %d tokens; %.1f tokens and"
+            + " %.1f steps a run\n",
+        arm,
+        ran.stream().mapToInt(this::passed).average().orElse(0),
+        ran.size(),
+        ran.stream().filter(run -> run.tokens() > ceiling).count(),
+        ceiling,
+        ran.stream().mapToInt(TaskRun::tokens).average().orElse(0),
+        ran.stream().mapToInt(TaskRun::steps).average().orElse(0));
+  }
+
+  private String taskLine(String task, Map<String, List<TaskRun>> arms) {
+    return task
+        + ": "
+        + arms.entrySet().stream()
+            .map(arm ->
+                arm.getKey()
+                    + " "
+                    + arm.getValue().stream().mapToInt(this::passed).sum()
+                    + "/"
+                    + arm.getValue().size())
+            .collect(Collectors.joining(", "))
+        + '\n';
   }
 
   private String difference(String first, String arm) {

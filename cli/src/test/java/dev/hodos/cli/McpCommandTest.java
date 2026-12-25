@@ -123,7 +123,7 @@ class McpCommandTest {
   }
 
   @Test
-  void appIndexSwitchedOnOverATreeWithNoneIsRefusedNamingIt() throws IOException {
+  void appIndexSwitchedOnOverTreeWithNoneIsRefusedNamingIt() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(
         root.resolve("openspec/specs/check/spec.md"),
@@ -184,7 +184,7 @@ class McpCommandTest {
     hodos.parseArgs("mcp", "--tree", root.toString(), "--check");
     McpCommand mcp = Objects.requireNonNull(hodos.getSubcommands().get("mcp")).getCommand();
     StringWriter out = new StringWriter();
-    SortedMap<String, String> before = new TestTreeBuilder(root).texts();
+    SortedMap<String, String> before = new TestTextsBuilder(root).texts();
 
     mcp.server()
         .serve(
@@ -219,6 +219,6 @@ class McpCommandTest {
     assertThat(out.toString().lines())
         .hasSize(6)
         .allMatch(line -> line.contains("\"isError\":false"));
-    assertThat(new TestTreeBuilder(root).texts()).isEqualTo(before);
+    assertThat(new TestTextsBuilder(root).texts()).isEqualTo(before);
   }
 }

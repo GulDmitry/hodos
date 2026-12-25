@@ -32,7 +32,6 @@ public final class ClaudeCliModel implements Model {
 
   @Override
   public Turn next(Conversation conversation, Duration within) {
-    Optional<String> token = token(within);
     ProcessBuilder builder =
         new ProcessBuilder(
                 settings.command().orElse("claude"),
@@ -66,6 +65,7 @@ public final class ClaudeCliModel implements Model {
     environment.put("CLAUDE_CODE_MAX_OUTPUT_TOKENS", String.valueOf(ModelEndpoint.OUTPUT_TOKENS));
     environment.put("CLAUDE_CODE_MAX_RETRIES", "2");
     environment.put("FORCE_PROMPT_CACHING_5M", "1");
+    Optional<String> token = token(within);
     token.ifPresent(value -> environment.put("CLAUDE_CODE_OAUTH_TOKEN", value));
     Answer answer = run(builder, json.prompt(conversation), within, token);
     return json.turn(answer.output(), conversation)
@@ -99,19 +99,29 @@ public final class ClaudeCliModel implements Model {
 
   private Answer run(
       ProcessBuilder builder, String input, Duration within, Optional<String> token) {
-    Path output;
+    Path output = answerFile(token);
     try {
-      output = Files.createTempFile("hodos-claude", ".json");
-    } catch (IOException e) {
-      throw failed("has no file for its answer: " + e.getMessage(), token);
+      return runInto(builder.redirectOutput(output.toFile()), input, within, token, output);
+    } finally {
+      remove(output);
     }
+  }
+
+  private Path answerFile(Optional<String> token) {
     try {
-      Process process = builder.redirectOutput(output.toFile()).start();
-      try (OutputStream stdin = process.getOutputStream()) {
-        stdin.write(input.getBytes(StandardCharsets.UTF_8));
-      } catch (IOException e) {
-        // The child may exit before it reads its input; its exit code tells what happened.
-      }
+      return Files.createTempFile("hodos-claude", ".json");
+    } catch (IOException e) {
+      throw failed("has no file for its answer: " + e.getMessage(), token, e);
+    }
+  }
+
+  // Restoring the interrupt flag is the one way to honour a thread's interruption.
+  @SuppressWarnings("PMD.DoNotUseThreads")
+  private Answer runInto(
+      ProcessBuilder builder, String input, Duration within, Optional<String> token, Path output) {
+    try {
+      Process process = builder.start();
+      feed(process, input);
       if (!process.waitFor(within.toMillis(), TimeUnit.MILLISECONDS)) {
         process.descendants().forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly().waitFor();
@@ -119,12 +129,20 @@ public final class ClaudeCliModel implements Model {
       }
       return new Answer(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8));
     } catch (IOException e) {
-      throw failed("could not run: " + e.getMessage(), token);
+      throw failed("could not run: " + e.getMessage(), token, e);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      throw failed("was interrupted", token);
-    } finally {
-      remove(output);
+      throw failed("was interrupted", token, e);
+    }
+  }
+
+  // The child may exit before it reads its input; its exit code tells what happened.
+  private static boolean feed(Process process, String input) {
+    try (OutputStream stdin = process.getOutputStream()) {
+      stdin.write(input.getBytes(StandardCharsets.UTF_8));
+      return true;
+    } catch (IOException _) {
+      return false;
     }
   }
 
@@ -137,12 +155,19 @@ public final class ClaudeCliModel implements Model {
   }
 
   private ModelException failed(String reason, Optional<String> token) {
+    return new ModelException(message(reason, token));
+  }
+
+  private ModelException failed(String reason, Optional<String> token, Throwable cause) {
+    return new ModelException(message(reason, token), cause);
+  }
+
+  private String message(String reason, Optional<String> token) {
     String shown = token.map(value -> reason.replace(value, "<key>")).orElse(reason);
-    return new ModelException(
-        "the Claude CLI `"
-            + settings.command().orElse("claude")
-            + "` "
-            + shown.substring(0, Math.min(shown.length(), SHOWN)));
+    return "the Claude CLI `"
+        + settings.command().orElse("claude")
+        + "` "
+        + shown.substring(0, Math.min(shown.length(), SHOWN));
   }
 
   private record Answer(int exit, String output) {}

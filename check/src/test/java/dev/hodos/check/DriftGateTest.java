@@ -69,7 +69,7 @@ class DriftGateTest {
     "REQUIREMENT, pay#requirement:charge, #term:ledger, true",
     "SECTION, pay#requirement:charge, #code:Ledger, true"
   })
-  void aRewordedRequirementNamingNoResolvedCodeOfItsOwnOrASectionIsNotReported(
+  void aRewordedRequirementNamingNoResolvedCodeOfItsOwnOrTheSectionIsNotReported(
       NodeKind kind, String from, String to, boolean resolved) {
     Edge mention =
         new Edge(

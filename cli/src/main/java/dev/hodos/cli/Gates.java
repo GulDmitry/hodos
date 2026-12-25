@@ -1,33 +1,15 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
-import dev.hodos.adapter.filesystem.EntryFiles;
-import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.targets.TextTargets;
 import dev.hodos.check.AnchorsGate;
 import dev.hodos.check.AppIndexGate;
-import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.CommandsGate;
-import dev.hodos.check.CyclesGate;
-import dev.hodos.check.DuplicatesGate;
-import dev.hodos.check.HiddenGate;
-import dev.hodos.check.IndexGate;
-import dev.hodos.check.LeakGate;
-import dev.hodos.check.LinksGate;
-import dev.hodos.check.MarkersGate;
 import dev.hodos.check.NavigabilityGate;
 import dev.hodos.check.OutcomesGate;
-import dev.hodos.check.ReachableGate;
-import dev.hodos.check.ReferencesGate;
-import dev.hodos.check.ShapeGate;
-import dev.hodos.check.SiteRoutes;
-import dev.hodos.check.SizeGate;
 import dev.hodos.check.StatesGate;
-import dev.hodos.check.StructureGate;
-import dev.hodos.check.SupersessionGate;
 import dev.hodos.check.SymbolsGate;
-import dev.hodos.check.TermsGate;
 import dev.hodos.core.appindex.AppIndexCompiler;
 import dev.hodos.core.appindex.Effects;
 import dev.hodos.core.config.Configuration;
@@ -93,7 +75,8 @@ final class Gates {
         "copy", "Every UI state a requirement names has its text in every configured locale.");
     gates.put(
         "app-index",
-        "Every step and state of the stored app index exists, and every card matches its requirement.");
+        "Every step and state of the stored app index exists,"
+            + " and every card matches its requirement.");
     gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
@@ -108,34 +91,7 @@ final class Gates {
 
   List<Gate> select(Set<String> ids) {
     SequencedMap<String, Supplier<Gate>> all = new LinkedHashMap<>();
-    SiteRoutes routes =
-        new SiteRoutes(configuration.reach().siteRoot(), configuration.reach().siteUrls());
-    all.put("links", () -> new LinksGate(routes));
-    all.put("structure", StructureGate::new);
-    all.put("reachable", () -> new ReachableGate(configuration.reach().roots(), routes));
-    all.put("size", () -> new SizeGate(configuration.budgets()));
-    all.put("lines", CitedLinesGate::new);
-    all.put(
-        "leaks",
-        () ->
-            new LeakGate(
-                configuration.disclosure().leakTerms(),
-                new LeakTerms(root).read(configuration.disclosure().leakTerms())));
-    all.put(
-        "hidden",
-        () ->
-            new HiddenGate(
-                configuration.disclosure().hidden(),
-                new EntryFiles(root).read(configuration.disclosure().hidden().files())));
-    all.put("agents", () -> AgentsAssembly.gate(root, configuration.disclosure().agents()));
-    all.put("references", () -> new ReferencesGate(reader.allowed()));
-    all.put("shape", ShapeGate::new);
-    all.put("duplicates", DuplicatesGate::new);
-    all.put("index", () -> new IndexGate(configuration.reach().index()));
-    all.put("terms", TermsGate::new);
-    all.put("supersession", SupersessionGate::new);
-    all.put("cycles", CyclesGate::new);
-    all.put("markers", () -> new MarkersGate(configuration.wording().markers()));
+    ContentGates.put(all, configuration, reader, root);
     all.put(
         "commands",
         () -> new CommandsGate(new TextTargets(root, configuration.commands().known())));

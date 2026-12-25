@@ -10,7 +10,7 @@ public final class WeeklyBudget implements Budget {
   private final Limits limits;
 
   public WeeklyBudget(Context context) {
-    this.limits = new Limits(context);
+    limits = new Limits(context);
   }
 
   // The `budget ` line when one is printed, else the last line: the reason no budget was read.

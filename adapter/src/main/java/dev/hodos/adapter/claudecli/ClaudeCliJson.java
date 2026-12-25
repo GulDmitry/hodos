@@ -41,7 +41,7 @@ final class ClaudeCliJson {
       properties
           .putObject(TOOL)
           .put(TYPE, STRING)
-          .put(DESCRIPTION, names(conversation.tools(), tool -> true));
+          .put(DESCRIPTION, names(conversation.tools(), _ -> true));
       conversation.tools().stream()
           .flatMap(tool -> tool.parameters().stream())
           .distinct()
@@ -72,15 +72,6 @@ final class ClaudeCliJson {
         .strip();
   }
 
-  private static String line(ToolDefinition tool) {
-    return "tool="
-        + tool.name()
-        + " params="
-        + String.join(",", tool.parameters())
-        + " desc="
-        + tool.description();
-  }
-
   String prompt(Conversation conversation) {
     return conversation.messages().stream()
         .map(ClaudeCliJson::line)
@@ -90,6 +81,7 @@ final class ClaudeCliJson {
 
   private static String line(Message message) {
     return switch (message) {
+      case null -> "";
       case Prompt prompt -> "task: " + prompt.text();
       case ToolResult result -> "result: " + result.text();
       case Turn turn ->
@@ -97,6 +89,15 @@ final class ClaudeCliJson {
               ? (turn.text().isBlank() ? "" : "you: " + turn.text())
               : turn.calls().stream().map(ClaudeCliJson::line).collect(Collectors.joining("\n"));
     };
+  }
+
+  private static String line(ToolDefinition tool) {
+    return "tool="
+        + tool.name()
+        + " params="
+        + String.join(",", tool.parameters())
+        + " desc="
+        + tool.description();
   }
 
   private static String line(ToolCall call) {
@@ -110,7 +111,7 @@ final class ClaudeCliJson {
     JsonNode envelope;
     try {
       envelope = mapper.readTree(output);
-    } catch (JacksonException e) {
+    } catch (JacksonException _) {
       return Optional.empty();
     }
     JsonNode answer = answer(envelope);
@@ -150,7 +151,7 @@ final class ClaudeCliJson {
       return envelope.path("subtype").asString("")
           + " "
           + envelope.path("result").asString(envelope.path("api_error_status").asString(""));
-    } catch (JacksonException e) {
+    } catch (JacksonException _) {
       return "";
     }
   }
@@ -162,7 +163,7 @@ final class ClaudeCliJson {
     }
     try {
       return mapper.readTree(envelope.path("result").asString(""));
-    } catch (JacksonException e) {
+    } catch (JacksonException _) {
       return mapper.missingNode();
     }
   }

@@ -9,6 +9,7 @@ import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.printer.DefaultPrettyPrinter;
 import com.github.javaparser.printer.configuration.DefaultConfigurationOption;
@@ -103,7 +104,7 @@ final class JavaMembers {
 
   private static List<String> names(Node member) {
     if (member instanceof FieldDeclaration field) {
-      return field.getVariables().stream().map(each -> each.getNameAsString()).toList();
+      return field.getVariables().stream().map(VariableDeclarator::getNameAsString).toList();
     }
     return member instanceof BodyDeclaration<?> && member instanceof NodeWithSimpleName<?> named
         ? List.of(named.getNameAsString())

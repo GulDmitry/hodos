@@ -32,7 +32,7 @@ public final class AppIndexCompiler {
   public AppIndex compile(Graph graph) {
     Map<CanonicalId, Node> nodes =
         graph.nodes().stream()
-            .collect(Collectors.toMap(Node::id, Function.identity(), (a, b) -> a));
+            .collect(Collectors.toMap(Node::id, Function.identity(), (a, _) -> a));
     return new AppIndex(
         graph.nodes().stream()
             .filter(node -> node.kind() == NodeKind.REQUIREMENT)

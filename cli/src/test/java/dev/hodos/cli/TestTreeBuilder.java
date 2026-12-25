@@ -7,12 +7,51 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.provider.Arguments;
 
 final class TestTreeBuilder {
+
+  static final String LEDGER_PAGE =
+      """
+      # pay Specification
+
+      ## Purpose
+      Paying.
+
+      ## Requirements
+
+      ### Requirement: A user pays
+      A user SHALL pay through `Ledger`.
+
+      #### Scenario: Card
+      - **WHEN** a user pays by card
+      - **THEN** the order is paid
+      """;
+
+  static final String REFUND_PAGE =
+      """
+      # pay Specification
+
+      ## Purpose
+      Paying.
+
+      ## Requirements
+
+      ### Requirement: A user pays
+      A user SHALL pay by card.
+
+      #### Scenario: Card
+      - **WHEN** a user pays by card
+      - **THEN** the order is paid
+
+      ### Requirement: A user is refunded
+      A user SHALL be refunded.
+
+      #### Scenario: Refund
+      - **WHEN** a refund is asked
+      - **THEN** it is paid back
+      """;
 
   private final Path root;
 
@@ -87,24 +126,6 @@ final class TestTreeBuilder {
     Files.createDirectories(named);
     Files.copy(folder.resolve("profile.yml"), named.resolve("profile.yml"));
     return root;
-  }
-
-  SortedMap<String, String> texts() throws IOException {
-    SortedMap<String, String> texts = new TreeMap<>();
-    try (Stream<Path> walk = Files.walk(root)) {
-      walk.filter(Files::isRegularFile)
-          .filter(file -> !root.relativize(file).startsWith(".hodos"))
-          .forEach(file -> texts.put(root.relativize(file).toString(), read(file)));
-    }
-    return texts;
-  }
-
-  private static String read(Path file) {
-    try {
-      return Files.readString(file);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read " + file, e);
-    }
   }
 
   private static boolean empty(Path folder) throws IOException {

@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class LaunchRoomTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
 
   @ParameterizedTest
@@ -45,7 +45,7 @@ class LaunchRoomTest {
   }
 
   @Test
-  void whenSwapGrewLessThanAGigabyteThenTheLaunchFitsAndTheNewReadingIsKept() {
+  void whenSwapGrewLessThanOneGigabyteThenTheLaunchFitsAndTheNewReadingIsKept() {
     Context context =
         new TestContextBuilder(repository)
             .ports(
@@ -66,7 +66,7 @@ class LaunchRoomTest {
   }
 
   @Test
-  void whenTheRepositorysVolumeHasUnder10GbFreeThenALaunchIsRefused() {
+  void whenTheRepositorysVolumeHasUnder10GbFreeThenOneLaunchIsRefused() {
     Context context =
         new TestContextBuilder(repository)
             .ports(
@@ -84,7 +84,7 @@ class LaunchRoomTest {
   }
 
   @Test
-  void whenEverySlotRunsAnAgentThenASpawnIsRefused() {
+  void whenEverySlotRunsAnAgentThenOneSpawnIsRefused() {
     Context context = new TestContextBuilder(repository).build(terminal);
     context.state().write("slots", "2");
 

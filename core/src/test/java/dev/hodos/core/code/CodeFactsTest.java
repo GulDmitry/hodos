@@ -70,7 +70,7 @@ class CodeFactsTest {
                 Set.of(),
                 true),
             new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
-            () -> List.of());
+            List::of);
 
     Graph coded = facts.coded(graph, _ -> Optional.of(spec));
 
@@ -132,7 +132,7 @@ class CodeFactsTest {
                 List.of("src"),
                 new TreeMap<>(),
                 new TreeMap<>(Map.of("Class", "a commit trailer's name"))),
-            () -> List.of());
+            List::of);
 
     assertThat(facts.coded(graph, _ -> Optional.of(spec)).edges()).isEmpty();
   }
@@ -166,7 +166,7 @@ class CodeFactsTest {
                 List.of("src/main/java"),
                 new TreeMap<>(Map.of("check", List.of("gone/**"))),
                 new TreeMap<>()),
-            () -> List.of());
+            List::of);
 
     assertThat(facts.kinds()).isEmpty();
     assertThat(
@@ -193,7 +193,7 @@ class CodeFactsTest {
                 List.of("src"),
                 new TreeMap<>(Map.of("check", List.of("check/src/**", "gone/**"))),
                 new TreeMap<>()),
-            () -> List.of());
+            List::of);
 
     assertThat(
             facts
@@ -231,7 +231,7 @@ class CodeFactsTest {
             new FakeSymbols(Set.of(), Map.of(), Set.of("nav/**"), true),
             new SourceCode(
                 List.of("src"), new TreeMap<>(Map.of("nav", List.of("nav/**"))), new TreeMap<>()),
-            () -> List.of());
+            List::of);
     Graph graph = new Graph(List.of(check), List.of(), List.of());
 
     assertThatThrownBy(() -> facts.coded(graph, _ -> Optional.empty()))
@@ -241,7 +241,7 @@ class CodeFactsTest {
   }
 
   @Test
-  void anIdACommentNamesIsARealizesEdgeFromItsTypeToItsRequirement() {
+  void anIdTheCommentNamesIsTheRealizesEdgeFromItsTypeToItsRequirement() {
     Node requirement =
         new Node(
             CanonicalId.namespaced("specs/shop.md", "requirement", "ABC-42"),

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class GitRepoTest {
 
   @Test
-  void whenGitListsWorktreesThenEachHasItsPathAndBranchADetachedOneNone() {
+  void whenGitListsWorktreesThenEachHasItsPathAndBranchOneDetachedOneNone() {
     GitRepo repo =
         new GitRepo(
             new FakePrograms(

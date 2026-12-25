@@ -50,7 +50,8 @@ class MoveToOwnerRecommenderTest {
                 "links",
                 "specs/other.md",
                 31,
-                "id `R31 is owned by specs/owner.md` is declared outside the file owning its range"));
+                "id `R31 is owned by specs/owner.md` is declared outside the file owning its"
+                    + " range"));
 
     assertThat(
             new MoveToOwnerRecommender()

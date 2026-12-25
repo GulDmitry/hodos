@@ -9,7 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
@@ -61,10 +63,8 @@ public final class StampsFile implements StampStore {
 
   private static boolean isPartial(@Nullable Stamp stamp) {
     return stamp == null
-        || stamp.from() == null
-        || stamp.kind() == null
-        || stamp.to() == null
-        || stamp.fingerprint() == null;
+        || Stream.of(stamp.from(), stamp.kind(), stamp.to(), stamp.fingerprint())
+            .anyMatch(Objects::isNull);
   }
 
   private record Stored(@Nullable List<Stamp> stamps) {}

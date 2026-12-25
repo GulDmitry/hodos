@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class SessionLoopTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
 
   @Test
@@ -60,7 +60,7 @@ class SessionLoopTest {
   }
 
   @Test
-  void whenASessionEndsHandedOffThenAFreshOneOpensDoneThenTheLoopStops() throws Exception {
+  void whenOneSessionEndsHandedOffThenOneFreshOneOpensDoneThenTheLoopStops() throws Exception {
     Path state = Files.createDirectories(repository.resolve("local/loop"));
     FakeSessions sessions =
         new FakeSessions(
@@ -86,7 +86,7 @@ class SessionLoopTest {
   }
 
   @Test
-  void whenASessionEndsWithin2MinWithNeitherThenItIsACrashAndTheLoopStops() throws Exception {
+  void whenOneSessionEndsWithin2MinWithNeitherThenItIsOneCrashAndTheLoopStops() throws Exception {
     FakeSessions sessions =
         new FakeSessions(
             Files.createDirectories(repository.resolve("local/loop")),
@@ -105,7 +105,7 @@ class SessionLoopTest {
   }
 
   @Test
-  void whenTheOwnersCtrlCEndsTheSessionThenTheLoopEndsInterrupted() throws Exception {
+  void whenTheOwnersInterruptEndsTheSessionThenTheLoopEndsInterrupted() throws Exception {
     FakeSessions sessions =
         new FakeSessions(
             Files.createDirectories(repository.resolve("local/loop")),

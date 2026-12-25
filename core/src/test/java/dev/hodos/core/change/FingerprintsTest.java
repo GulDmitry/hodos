@@ -37,7 +37,12 @@ class FingerprintsTest {
         new TestRevisionBuilder()
             .page(
                 "s.md",
-                "### Requirement: Pay\nA user SHALL pay.\n#### Scenario: Card\n- **THEN** refused\n")
+                """
+                ### Requirement: Pay
+                A user SHALL pay.
+                #### Scenario: Card
+                - **THEN** refused
+                """)
             .requirement("s#pay", "s.md", 1, 4)
             .tree();
 

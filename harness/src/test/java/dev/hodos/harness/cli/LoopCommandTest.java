@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.verb.Terminal;
+import dev.hodos.harness.wiring.TestSettingsBuilder;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
@@ -16,31 +17,14 @@ import picocli.CommandLine.Help.Ansi;
 
 class LoopCommandTest {
 
-  private final String settings =
-      """
-      task.prefix=ABC
-      branch=release
-      gate.end.suites=gate --rerun-tasks
-      gate.commit.suites=gate
-      session.flags=--permission-mode auto
-      """;
-
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter out = new StringWriter();
   private final StringWriter err = new StringWriter();
 
   @ParameterizedTest
   @ValueSource(strings = {"help", "-h", "--help"})
   void whenHelpRunsThenTheTextNamesHodosLoopAndEveryVerbAndExits0(String help) throws Exception {
-    Files.createDirectories(repository.resolve("harness"));
-    Files.writeString(repository.resolve("harness/loop.properties"), settings);
-
-    int exit =
-        new LoopCommand(
-                repository,
-                new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
-            .execute(help);
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute(help);
 
     assertThat(exit).isZero();
     assertThat(out.toString())
@@ -66,9 +50,10 @@ class LoopCommandTest {
   }
 
   @Test
-  void whenHelpRunsOnAColourTerminalThenHeadingsOptionsAndExamplesAreColoured() throws Exception {
+  void whenHelpRunsOnOneColourTerminalThenHeadingsOptionsAndExamplesAreColoured() throws Exception {
     Files.createDirectories(repository.resolve("harness"));
-    Files.writeString(repository.resolve("harness/loop.properties"), settings);
+    Files.writeString(
+        repository.resolve("harness/loop.properties"), new TestSettingsBuilder().build());
 
     int exit =
         new LoopCommand(
@@ -87,9 +72,10 @@ class LoopCommandTest {
   }
 
   @Test
-  void whenHelpRunsWithoutAColourTerminalThenItHoldsNoEscapeCode() throws Exception {
+  void whenHelpRunsWithoutOneColourTerminalThenItHoldsNoEscapeCode() throws Exception {
     Files.createDirectories(repository.resolve("harness"));
-    Files.writeString(repository.resolve("harness/loop.properties"), settings);
+    Files.writeString(
+        repository.resolve("harness/loop.properties"), new TestSettingsBuilder().build());
 
     new LoopCommand(
             repository,
@@ -103,15 +89,7 @@ class LoopCommandTest {
   @ParameterizedTest
   @ValueSource(strings = {"--bogus", "walk"})
   void whenAnUnknownOptionRunsThenUsageGoesToStderrAndExit2(String unknown) throws Exception {
-    Files.createDirectories(repository.resolve("harness"));
-    Files.writeString(repository.resolve("harness/loop.properties"), settings);
-
-    int exit =
-        new LoopCommand(
-                repository,
-                new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
-            .execute(unknown);
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute(unknown);
 
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).startsWith("usage: hodos-loop");
@@ -120,25 +98,18 @@ class LoopCommandTest {
 
   @Test
   void whenNoModeRunsThenUsageGoesToStderrAndExit2() throws Exception {
-    Files.createDirectories(repository.resolve("harness"));
-    Files.writeString(repository.resolve("harness/loop.properties"), settings);
-
-    int exit =
-        new LoopCommand(
-                repository,
-                new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
-            .execute();
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute();
 
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).startsWith("usage: hodos-loop");
   }
 
   @Test
-  void whenLoopPropertiesLacksAKeyThenTheLoopExits2AndOneLineNamesTheKey() throws Exception {
+  void whenLoopPropertiesLacksOneKeyThenTheLoopExits2AndOneLineNamesTheKey() throws Exception {
     Files.createDirectories(repository.resolve("harness"));
     Files.writeString(
-        repository.resolve("harness/loop.properties"), settings.replace("branch=release\n", ""));
+        repository.resolve("harness/loop.properties"),
+        new TestSettingsBuilder().build().replace("branch=release\n", ""));
 
     int exit =
         new LoopCommand(
@@ -154,16 +125,8 @@ class LoopCommandTest {
   }
 
   @Test
-  void whenAVerbIsNotBuiltYetThenItSaysSoAndExits2() throws Exception {
-    Files.createDirectories(repository.resolve("harness"));
-    Files.writeString(repository.resolve("harness/loop.properties"), settings);
-
-    int exit =
-        new LoopCommand(
-                repository,
-                new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
-            .execute("todo", "-i");
+  void whenOneVerbIsNotBuiltYetThenItSaysSoAndExits2() throws Exception {
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute("todo", "-i");
 
     assertThat(exit).isEqualTo(2);
     assertThat(err).hasToString("hodos-loop -i: not built" + System.lineSeparator());

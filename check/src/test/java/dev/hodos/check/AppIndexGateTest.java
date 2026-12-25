@@ -26,9 +26,6 @@ import org.junit.jupiter.api.Test;
 
 class AppIndexGateTest {
 
-  private final String file = "app-index/app-index.json";
-  private final String card = "shop#requirement:an-order-is-placed";
-
   private final AppIndexCompiler compiler =
       new AppIndexCompiler(new Effects(AppIndexSettings.defaults()));
 
@@ -36,18 +33,21 @@ class AppIndexGateTest {
       new TestLayerBuilder()
           .node(
               new Node(
-                  new CanonicalId(card),
+                  new CanonicalId("shop#requirement:an-order-is-placed"),
                   NodeKind.REQUIREMENT,
                   "spec",
                   new Span("specs/shop/spec.md", 3, 9),
                   new TreeMap<>(Map.of("title", "An order is placed"))))
           .node("#operation:POST /orders", NodeKind.OPERATION)
           .specifies(
-              card, new Span("specs/shop/spec.md", 4, 4), "#operation:POST /orders", "POST /orders")
+              "shop#requirement:an-order-is-placed",
+              new Span("specs/shop/spec.md", 4, 4),
+              "#operation:POST /orders",
+              "POST /orders")
           .build();
 
   @Test
-  void storedStepNamingARemovedOperationIsReportedWithItsCard() {
+  void storedStepNamingTheRemovedOperationIsReportedWithItsCard() {
     GateResult result =
         new AppIndexGate(
                 new FakeAppIndexStore(
@@ -55,7 +55,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    card,
+                                    "shop#requirement:an-order-is-placed",
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -70,22 +70,22 @@ class AppIndexGateTest {
                                             "")),
                                     List.of()))))),
                 compiler,
-                file)
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .contains(
             new Finding(
                 "app-index",
-                file,
+                "app-index/app-index.json",
                 1,
                 "card `"
-                    + card
+                    + "shop#requirement:an-order-is-placed"
                     + "` names `#operation:DELETE /orders/{id}`, which the tree no longer holds"));
   }
 
   @Test
-  void storedStepNamingARemovedRouteIsReportedWithItsCard() {
+  void storedStepNamingTheRemovedRouteIsReportedWithItsCard() {
     GateResult result =
         new AppIndexGate(
                 new FakeAppIndexStore(
@@ -93,7 +93,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    card,
+                                    "shop#requirement:an-order-is-placed",
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -108,17 +108,19 @@ class AppIndexGateTest {
                                             "")),
                                     List.of()))))),
                 compiler,
-                file)
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .extracting(Finding::message)
         .contains(
-            "card `" + card + "` names `#ui-state:cart-empty`, which the tree no longer holds");
+            "card `"
+                + "shop#requirement:an-order-is-placed"
+                + "` names `#ui-state:cart-empty`, which the tree no longer holds");
   }
 
   @Test
-  void storedCardNamingARemovedStateIsReported() {
+  void storedCardNamingTheRemovedStateIsReported() {
     GateResult result =
         new AppIndexGate(
                 new FakeAppIndexStore(
@@ -126,7 +128,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    card,
+                                    "shop#requirement:an-order-is-placed",
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -141,13 +143,15 @@ class AppIndexGateTest {
                                             "")),
                                     List.of("states.md#state:placed")))))),
                 compiler,
-                file)
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .extracting(Finding::message)
         .contains(
-            "card `" + card + "` names `states.md#state:placed`, which the tree no longer holds");
+            "card `"
+                + "shop#requirement:an-order-is-placed"
+                + "` names `states.md#state:placed`, which the tree no longer holds");
   }
 
   @Test
@@ -156,7 +160,9 @@ class AppIndexGateTest {
 
     GateResult unchanged =
         new AppIndexGate(
-                new FakeAppIndexStore(Optional.of(new AppIndex(List.of(now)))), compiler, file)
+                new FakeAppIndexStore(Optional.of(new AppIndex(List.of(now)))),
+                compiler,
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
     GateResult changed =
         new AppIndexGate(
@@ -165,35 +171,39 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    card,
+                                    "shop#requirement:an-order-is-placed",
                                     "An order was placed",
                                     List.of(),
                                     now.steps(),
                                     List.of()))))),
                 compiler,
-                file)
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(unchanged.findings()).isEmpty();
     assertThat(changed.findings())
         .extracting(Finding::message)
         .containsExactly(
-            "card `" + card + "` is stale: its requirement changed; run hodos app-index");
+            "card `"
+                + "shop#requirement:an-order-is-placed"
+                + "` is stale: its requirement changed; run hodos app-index");
   }
 
   @Test
   void treeWithNoStoredAppIndexGivesOneNoticeAndNoFinding() {
     GateResult result =
-        new AppIndexGate(new FakeAppIndexStore(Optional.empty()), compiler, file)
+        new AppIndexGate(
+                new FakeAppIndexStore(Optional.empty()), compiler, "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices())
-        .containsExactly("no app index is stored at `" + file + "`, so none was checked");
+        .containsExactly(
+            "no app index is stored at `" + "app-index/app-index.json" + "`, so none was checked");
   }
 
   @Test
-  void storedStepNamingARemovedScreenIsReportedWithItsCard() {
+  void storedStepNamingTheRemovedScreenIsReportedWithItsCard() {
     GateResult result =
         new AppIndexGate(
                 new FakeAppIndexStore(
@@ -201,7 +211,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    card,
+                                    "shop#requirement:an-order-is-placed",
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -216,13 +226,15 @@ class AppIndexGateTest {
                                             "")),
                                     List.of()))))),
                 compiler,
-                file)
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .extracting(Finding::message)
         .contains(
-            "card `" + card + "` names `#ui-screen:checkout`, which the tree no longer holds");
+            "card `"
+                + "shop#requirement:an-order-is-placed"
+                + "` names `#ui-screen:checkout`, which the tree no longer holds");
   }
 
   @Test
@@ -240,19 +252,24 @@ class AppIndexGateTest {
                                     List.of(),
                                     List.of()))))),
                 compiler,
-                file)
+                "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .extracting(Finding::message)
         .containsExactlyInAnyOrder(
             "card `shop#requirement:removed` is gone from the tree",
-            "card `" + card + "` is missing from the stored app index");
+            "card `"
+                + "shop#requirement:an-order-is-placed"
+                + "` is missing from the stored app index");
   }
 
   @Test
   void theGateIsNamedAppIndex() {
-    assertThat(new AppIndexGate(new FakeAppIndexStore(Optional.empty()), compiler, file).id())
+    assertThat(
+            new AppIndexGate(
+                    new FakeAppIndexStore(Optional.empty()), compiler, "app-index/app-index.json")
+                .id())
         .isEqualTo("app-index");
   }
 }

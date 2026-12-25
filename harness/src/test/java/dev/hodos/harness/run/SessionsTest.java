@@ -27,7 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 // A restarted loop, so the start opens no budget and these cases need no usage report.
 class SessionsTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
 
   @Test
@@ -69,8 +69,7 @@ class SessionsTest {
                     .build());
 
     int exit =
-        new Sessions(loop.build(), watch -> {})
-            .run(Invocation.parse(List.of("support")).orElseThrow());
+        new Sessions(loop.build(), _ -> {}).run(Invocation.parse(List.of("support")).orElseThrow());
 
     assertThat(exit).isZero();
     assertThat(machine.signals()).contains("TERM 51", "TERM 7", "TERM 8");
@@ -81,7 +80,7 @@ class SessionsTest {
   }
 
   @Test
-  void whenTheLoopEndsAtACrashAndNoSessionGatedHeadThenTheEndGateRuns() throws Exception {
+  void whenTheLoopEndsAtOneCrashAndNoSessionGatedHeadThenTheEndGateRuns() throws Exception {
     Path state = Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(state.resolve("restarting"), "");
     Files.createDirectories(repository.resolve("harness/prompts"));
@@ -101,7 +100,7 @@ class SessionsTest {
                     .clock(clock)
                     .build());
 
-    new Sessions(loop.build(), watch -> {}).run(Invocation.parse(List.of("todo")).orElseThrow());
+    new Sessions(loop.build(), _ -> {}).run(Invocation.parse(List.of("todo")).orElseThrow());
 
     assertThat(gate.runs()).isEqualTo(1);
   }

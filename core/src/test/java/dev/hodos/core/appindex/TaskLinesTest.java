@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class TaskLinesTest {
 
   @Test
-  void appIndexHoldsOneLineACardSortedById() {
+  void appIndexHoldsOneLineTheCardSortedById() {
     Step read =
         new Step(
             Binding.OPERATION,

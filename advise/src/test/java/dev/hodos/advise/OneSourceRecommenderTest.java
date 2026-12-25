@@ -160,7 +160,7 @@ class OneSourceRecommenderTest {
   }
 
   @Test
-  void countColumnOfARowWithoutThatCellOrWithAWordInsteadOfANumberIsAdvisedNothing() {
+  void countColumnOfOneRowWithoutThatCellOrWithOneWordInsteadOfOneNumberIsAdvisedNothing() {
     TestGraphBuilder graph =
         new TestGraphBuilder()
             .document("index.md", 6)
@@ -216,7 +216,7 @@ class OneSourceRecommenderTest {
   }
 
   @Test
-  void sectionNamedLikeATermIsNotCountedAsItsSecondDefinition() {
+  void sectionNamedLikeOneTermIsNotCountedAsItsSecondDefinition() {
     TestGraphBuilder graph =
         new TestGraphBuilder()
             .node("glossary.md", "term:Session", NodeKind.TERM, 2, 2)

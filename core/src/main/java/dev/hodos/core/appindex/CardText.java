@@ -12,7 +12,7 @@ public final class CardText {
   private CardText() {}
 
   public static String render(Card card) {
-    StringBuilder text = new StringBuilder();
+    StringBuilder text = new StringBuilder(512);
     text.append("# ").append(card.title()).append("\nid: ").append(card.id()).append('\n');
     if (!card.preconditions().isEmpty()) {
       text.append("\nPreconditions:\n");
@@ -24,7 +24,7 @@ public final class CardText {
     steps.stream()
         .map(Step::then)
         .filter(then -> !then.isBlank())
-        .reduce((first, second) -> second)
+        .reduce((_, second) -> second)
         .ifPresent(then -> text.append("\nExpected: ").append(then).append('\n'));
     if (!card.states().isEmpty()) {
       text.append("\nStates: ").append(String.join(", ", card.states())).append('\n');

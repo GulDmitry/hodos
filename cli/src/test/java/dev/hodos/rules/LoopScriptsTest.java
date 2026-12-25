@@ -17,7 +17,7 @@ class LoopScriptsTest {
   }
 
   @Test
-  void whenAScriptUnderLoopBinIsReadThenItsMarkerLineIsHodosHarnessAndNoLineIsHarness() {
+  void whenScriptUnderLoopBinIsReadThenItsMarkerLineIsHodosHarnessAndNoLineIsHarness() {
     List<String> scripts = treeFiles.under("harness/bin");
 
     assertThat(scripts)

@@ -58,8 +58,8 @@ public final class Transcript {
 
   public Optional<String> limitRefusal() {
     return events.stream()
-        .filter(event -> event.type().equals("assistant"))
-        .reduce((first, second) -> second)
+        .filter(event -> "assistant".equals(event.type()))
+        .reduce((_, second) -> second)
         .flatMap(Event::apiError)
         .filter(Transcript::limit);
   }
@@ -97,7 +97,7 @@ public final class Transcript {
   private long context() {
     return events.stream()
         .filter(event -> event.contextTokens().isPresent())
-        .reduce((first, second) -> second)
+        .reduce((_, second) -> second)
         .map(event -> event.contextTokens().getAsLong())
         .orElse(0L);
   }
@@ -122,7 +122,7 @@ public final class Transcript {
         ownerAt = event.time();
         before = last;
       }
-      if (event.type().equals("assistant") || event.type().equals("user")) {
+      if ("assistant".equals(event.type()) || "user".equals(event.type())) {
         last = event.time();
       }
     }

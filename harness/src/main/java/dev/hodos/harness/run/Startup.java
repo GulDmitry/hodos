@@ -9,7 +9,7 @@ import dev.hodos.harness.launch.PaceFile;
 import dev.hodos.harness.session.LoopPrompt;
 import dev.hodos.harness.state.StateDir;
 import dev.hodos.harness.verb.Context;
-import java.io.PrintWriter;
+import dev.hodos.harness.verb.Terminal;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -28,18 +28,23 @@ final class Startup {
 
   // 0 when the loop may run, else its exit.
   int open(Invocation invocation) {
-    PrintWriter err = context.terminal().err();
+    Terminal terminal = context.terminal();
     String branch = context.config().branch();
     if (!context.ports().repo().branch().equals(branch)) {
-      err.println("hodos-loop: not on " + branch);
-      err.flush();
+      terminal.err().println("hodos-loop: not on " + branch);
+      terminal.err().flush();
       return 2;
     }
     StateDir state = context.state();
     boolean restarted = state.read(RESTARTING).isPresent();
     state.remove(RESTARTING);
-    err.println(
-        "hodos-loop: start mode=" + invocation.mode() + " restart=" + (restarted ? "yes" : "no"));
+    terminal
+        .err()
+        .println(
+            "hodos-loop: start mode="
+                + invocation.mode()
+                + " restart="
+                + (restarted ? "yes" : "no"));
     if (!restarted) {
       state.remove(SessionLoop.INTERRUPTED);
       invocation.message().ifPresent(message -> state.write("pending", message));
@@ -51,9 +56,9 @@ final class Startup {
               .run(
                   LimitsMode.flagged(invocation.budgetOption()).orElse(LimitsMode.START),
                   invocation.budgetValue());
-      budget.lines().forEach(err::println);
+      budget.lines().forEach(terminal.err()::println);
       if (budget.exit() != 0) {
-        err.flush();
+        terminal.err().flush();
         return 2;
       }
     }
@@ -62,7 +67,7 @@ final class Startup {
     state.write("mode", invocation.mode() + "\n");
     state.write("settings.json", settings() + "\n");
     new LoopPrompt(context).write(invocation.mode());
-    err.flush();
+    terminal.err().flush();
     return 0;
   }
 

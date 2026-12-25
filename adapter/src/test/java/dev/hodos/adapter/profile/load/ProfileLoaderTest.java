@@ -11,6 +11,7 @@ import dev.hodos.core.profile.FileSelector;
 import dev.hodos.core.profile.IdRule;
 import dev.hodos.core.profile.IgnoreRule;
 import dev.hodos.core.profile.MentionRule;
+import dev.hodos.core.profile.Mentions;
 import dev.hodos.core.profile.Namespace;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
@@ -46,7 +47,7 @@ class ProfileLoaderTest {
             + pattern
             + "', namespace: requirement, edge: mentions}]}");
 
-    assertThat(new ProfileLoader().load(file).mentions())
+    assertThat(new ProfileLoader().load(file).mentions().text())
         .containsExactly(
             new MentionRule(pattern, "requirement", EdgeKind.MENTIONS, false, List.of()));
   }
@@ -169,14 +170,15 @@ class ProfileLoaderTest {
                                 Optional.empty(),
                                 List.of(),
                                 new TreeMap<>())))),
-                List.of(
-                    new MentionRule(
-                        "\\b(?P<id>D\\d+)\\b",
-                        "decision",
-                        EdgeKind.MENTIONS,
-                        false,
-                        List.of("D0"))),
-                List.of(),
+                new Mentions(
+                    List.of(
+                        new MentionRule(
+                            "\\b(?P<id>D\\d+)\\b",
+                            "decision",
+                            EdgeKind.MENTIONS,
+                            false,
+                            List.of("D0"))),
+                    List.of()),
                 List.of()));
     assertThat(new ProfileLoader().defaults(file.toString(), Files.readString(file)))
         .hasToString(

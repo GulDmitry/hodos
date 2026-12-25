@@ -70,12 +70,14 @@ class ModelDriversTest {
             + " one hodos has; it has: claude-cli, anthropic-messages, openai-compatible",
         "claude-cli | true | '' | '' | false | the driver `claude-cli` is hosted, and the key"
             + " `model.local` marks it local",
-        "openai-compatible | false | '' | ABC_KEY | false | the key `model.endpoint` holds no value,"
+        "openai-compatible | false | '' | ABC_KEY | false | the key `model.endpoint` holds no"
+            + " value,"
             + " and the driver `openai-compatible` reaches its model over http",
         "anthropic-messages | true | https | ABC_KEY | false | the driver `anthropic-messages` is"
             + " hosted, and the key `model.local` marks it local",
         "anthropic-messages | false | https | ABC_KEY | true | the key `corpus.private` marks the"
-            + " corpus private, and the key `model.local` does not mark the model local, nor is it `claude-cli`",
+            + " corpus private, and the key `model.local` does not mark the model local, nor is it"
+            + " `claude-cli`",
         "openai-compatible | false | http | ABC_KEY | false | the key `model.endpoint` holds"
             + " `http://abc.invalid/v1`, and a model not marked local is reached only over https",
         "openai-compatible | false | https | ABC_UNSET | false | the key `model.key-variable`"

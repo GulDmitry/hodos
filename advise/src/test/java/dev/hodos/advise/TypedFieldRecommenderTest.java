@@ -68,7 +68,7 @@ class TypedFieldRecommenderTest {
   }
 
   @Test
-  void wordNamingASectionWithoutANumberedIdIsProseNotACitedId() {
+  void wordNamingOneSectionWithoutOneNumberedIdIsProseNotOneCitedId() {
     TestGraphBuilder graph =
         new TestGraphBuilder()
             .node("specs/a.md", "R3", NodeKind.REQUIREMENT, 2, 3)

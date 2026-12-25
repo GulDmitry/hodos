@@ -10,11 +10,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MayLaunchVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @ParameterizedTest
   @CsvSource({"10000, 0", "120000, 2"})
-  void whenANewAgentWouldNotFitTheSessionsContextThenExit2(long grown, int exit) {
+  void whenOneNewAgentWouldNotFitTheSessionsContextThenExit2(long grown, int exit) {
     assertThat(
             new MayLaunchVerb(
                     new TestLoopBuilder(repository).agents("agent-1").load(grown, 0).build())

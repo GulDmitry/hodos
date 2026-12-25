@@ -32,7 +32,6 @@ public final class CodexbarUsage implements Usage {
                 Map.of(),
                 "",
                 LIMIT));
-    return Optional.of(outcome.output())
-        .filter(output -> outcome.exit() == 0 && !outcome.stopped());
+    return Optional.of(outcome.output()).filter(_ -> outcome.exit() == 0 && !outcome.stopped());
   }
 }

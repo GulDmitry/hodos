@@ -25,12 +25,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RefusalWatchTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void
-      whenTheBudgetIsUntilRefusedAndTheTranscriptEndsInTheLimitRefusalThenTheWorkIsFrozenAndTheSessionEnds()
-          throws Exception {
+  void whenBudgetIsUntilRefusedAndTranscriptEndsInLimitRefusalThenWorkIsFrozenAndSessionEnds()
+      throws Exception {
     Path state = Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(state.resolve("pid"), "50\n");
     Files.writeString(state.resolve("session"), "s-1\n");

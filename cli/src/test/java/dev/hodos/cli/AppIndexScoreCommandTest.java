@@ -15,7 +15,7 @@ class AppIndexScoreCommandTest {
   @TempDir private Path root;
 
   @Test
-  void scoreOverAResultsTableOfTwoArmsPrintsEachArmTheDifferenceAndATaskLine() throws IOException {
+  void scoreOverResultsTableOfTwoArmsPrintsEachArmTheDifferenceAndTaskLine() throws IOException {
     Path results = root.resolve("results.tsv");
     Files.writeString(
         results,

@@ -30,7 +30,7 @@ final class SessionLoop {
   SessionLoop(Loop loop) {
     this.loop = loop;
     this.prompt = new LoopPrompt(loop.context());
-    this.worktrees = new Worktrees(loop.context());
+    worktrees = new Worktrees(loop.context());
   }
 
   // True when the owner's Ctrl+C ended it.
@@ -66,7 +66,7 @@ final class SessionLoop {
   // Empty when the owner's Ctrl+C ended the session: claude exits 130 on it alone.
   private Optional<Next> session(int number, String mode) {
     StateDir state = state();
-    Ports ports = loop.context().ports();
+    final Ports ports = loop.context().ports();
     state.remove("handoff");
     say("hodos-loop: session " + number);
     worktrees.prune();
@@ -75,7 +75,7 @@ final class SessionLoop {
     state.write("mode", mode + "\n");
     List<String> flags = new ArrayList<>(loop.context().config().sessionFlags());
     flags.addAll(List.of("--settings", state.file("settings.json").toString()));
-    Instant began = ports.clock().instant();
+    final Instant began = ports.clock().instant();
     int exit = ports.agent().session(id, flags, prompt.first(mode));
     say("hodos-loop: session " + number + " ended status=" + exit);
     boolean interrupted = state.read(INTERRUPTED).isPresent();

@@ -163,7 +163,8 @@ class InjectorsTest {
         .isInstanceOf(CaseException.class)
         .hasMessage(
             "no defect class `typo`; one of: broken-link, orphan, depth, ambiguous-link-text,"
-                + " duplicate-title, oversized-node, missing-scenario, two-meaning-term, vague-word");
+                + " duplicate-title, oversized-node, missing-scenario, two-meaning-term,"
+                + " vague-word");
   }
 
   @Property

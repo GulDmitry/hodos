@@ -3,6 +3,7 @@ package dev.hodos.harness.run;
 import dev.hodos.harness.gate.Worktrees;
 import dev.hodos.harness.port.Program;
 import dev.hodos.harness.verb.Loop;
+import dev.hodos.harness.verb.Terminal;
 import java.io.PrintWriter;
 import java.time.Duration;
 import java.util.List;
@@ -21,10 +22,10 @@ final class StopAll {
   }
 
   void stop() {
-    PrintWriter err = loop.context().terminal().err();
-    tell(err, "agents", loop.agents().stop());
-    tell(err, "detached processes", loop.runningWork().stopDetached());
-    tell(err, "builds", loop.runningWork().stopRunning());
+    Terminal terminal = loop.context().terminal();
+    tell(terminal.err(), "agents", loop.agents().stop());
+    tell(terminal.err(), "detached processes", loop.runningWork().stopDetached());
+    tell(terminal.err(), "builds", loop.runningWork().stopRunning());
     loop.context()
         .ports()
         .programs()
@@ -35,8 +36,8 @@ final class StopAll {
                 Map.of(),
                 "",
                 DAEMONS));
-    err.println("hodos-loop: stopped caffeinate, builds and Gradle daemons.");
-    err.flush();
+    terminal.err().println("hodos-loop: stopped caffeinate, builds and Gradle daemons.");
+    terminal.err().flush();
     new Worktrees(loop.context()).prune();
   }
 

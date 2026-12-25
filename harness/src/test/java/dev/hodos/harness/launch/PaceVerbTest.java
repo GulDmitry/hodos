@@ -13,7 +13,7 @@ import picocli.CommandLine;
 
 class PaceVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @ParameterizedTest
   @ValueSource(strings = {"balanced", "turbo"})

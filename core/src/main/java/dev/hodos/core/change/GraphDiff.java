@@ -35,20 +35,30 @@ public final class GraphDiff {
     Fingerprints was = new Fingerprints(before);
     Fingerprints is = new Fingerprints(after);
     List<Change> changes = new ArrayList<>();
-    later.forEach((id, node) -> {
-      if (renamed.containsKey(id)) {
-        changes.add(new Change(Change.Kind.RENAMED, id, Optional.of(renamed.get(id))));
-      } else if (!earlier.containsKey(id)) {
-        changes.add(new Change(Change.Kind.ADDED, id));
-      } else if (!was.of(earlier.get(id)).equals(is.of(node))) {
-        changes.add(new Change(Change.Kind.CHANGED, id));
-      }
-    });
+    later.forEach((id, node) -> changes.addAll(classify(id, node, earlier, renamed, was, is)));
     earlier.keySet().stream()
         .filter(id -> !later.containsKey(id) && !renamed.containsValue(id))
         .forEach(id -> changes.add(new Change(Change.Kind.REMOVED, id)));
     changes.sort(Comparator.comparing(Change::id).thenComparing(Change::kind));
     return List.copyOf(changes);
+  }
+
+  private static List<Change> classify(
+      CanonicalId id,
+      Node node,
+      Map<CanonicalId, Node> earlier,
+      Map<CanonicalId, CanonicalId> renamed,
+      Fingerprints was,
+      Fingerprints is) {
+    if (renamed.containsKey(id)) {
+      return List.of(new Change(Change.Kind.RENAMED, id, Optional.of(renamed.get(id))));
+    }
+    if (!earlier.containsKey(id)) {
+      return List.of(new Change(Change.Kind.ADDED, id));
+    }
+    return was.of(earlier.get(id)).equals(is.of(node))
+        ? List.of()
+        : List.of(new Change(Change.Kind.CHANGED, id));
   }
 
   private SortedMap<CanonicalId, Node> nodes(SpecTree tree) {
@@ -64,7 +74,7 @@ public final class GraphDiff {
         .flatMap(edge ->
             Optional.ofNullable(edge.attributes().get(Edge.RENAMED_FROM))
                 .map(CanonicalId::new)
-                .filter(from -> earlier.containsKey(from))
+                .filter(earlier.keySet()::contains)
                 .map(from -> Map.entry(edge.to(), from))
                 .stream())
         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (one, _) -> one));

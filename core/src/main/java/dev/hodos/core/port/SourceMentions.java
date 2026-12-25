@@ -7,6 +7,7 @@ import java.util.List;
  * The ids the source roots name, each found by a pattern of the profile's {@code code-mentions}. A
  * tree with no source root or a profile with no code mention names none.
  */
+@FunctionalInterface
 public interface SourceMentions {
 
   List<SourceMention> found();

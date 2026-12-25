@@ -16,7 +16,7 @@ class AppIndexCommandTest {
   @TempDir private Path root;
 
   @Test
-  void appIndexOverATreeWithAnApiDescriptionWritesItsTaskLinesAndCardsEachStepNamingAGraphNode()
+  void appIndexOverTreeWithAnApiDescriptionWritesItsTaskLinesAndCardsEachStepNamingGraphNode()
       throws IOException {
     Files.createDirectories(root.resolve("api"));
     Files.writeString(root.resolve("hodos.yml"), "layers:\n  openapi: [api/openapi.yaml]\n");
@@ -66,7 +66,7 @@ class AppIndexCommandTest {
   }
 
   @Test
-  void appIndexOverATreeWithNoOperationWritesNothingAndSaysSo() throws IOException {
+  void appIndexOverTreeWithNoOperationWritesNothingAndSaysSo() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/orders"));
     Files.writeString(
         root.resolve("openspec/specs/orders/spec.md"),

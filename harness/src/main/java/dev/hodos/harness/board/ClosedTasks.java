@@ -34,7 +34,7 @@ public final class ClosedTasks {
       return new Closure(List.of(), Optional.empty());
     }
     Pattern id = Pattern.compile("(?i)" + Pattern.quote(context.config().taskPrefix()) + "-\\d+");
-    List<String> ids =
+    final List<String> ids =
         done.stream()
             .map(id::matcher)
             .filter(Matcher::find)
@@ -93,7 +93,7 @@ public final class ClosedTasks {
 
   private static boolean done(Path file) {
     try (Stream<String> lines = Files.lines(file, StandardCharsets.UTF_8)) {
-      return lines.anyMatch(line -> line.equals("status: Done"));
+      return lines.anyMatch("status: Done"::equals);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + file, e);
     }

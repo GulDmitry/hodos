@@ -23,7 +23,8 @@ final class FakeClaude {
         "claude",
         "for a in \"$@\"; do printf '%s\\n' \"$a\"; done > \"$d/args\"\n"
             + "cat > \"$d/stdin\"\n"
-            + "printf 'token=%s cap=%s' \"$CLAUDE_CODE_OAUTH_TOKEN\" \"$CLAUDE_CODE_MAX_OUTPUT_TOKENS\""
+            + "printf 'token=%s cap=%s' \"$CLAUDE_CODE_OAUTH_TOKEN\""
+            + " \"$CLAUDE_CODE_MAX_OUTPUT_TOKENS\""
             + " > \"$d/env\"\n"
             + "sleep "
             + seconds

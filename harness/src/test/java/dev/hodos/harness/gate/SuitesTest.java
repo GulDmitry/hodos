@@ -22,12 +22,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class SuitesTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
   private final FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
 
   @Test
-  void whenASuiteIsRedThenTheNextStillRunsAndTheGateExits1() {
+  void whenOneSuiteIsRedThenTheNextStillRunsAndTheGateExits1() {
     FakeScriptedPrograms programs =
         new FakeScriptedPrograms(
             Map.of(repository.resolve("gradlew") + " lint", new Outcome(1, "", "", false)),
@@ -50,7 +50,7 @@ class SuitesTest {
   }
 
   @Test
-  void whenASuitePassesItsCeilingThenItsResultCounts() {
+  void whenOneSuitePassesItsCeilingThenItsResultCounts() {
     FakeScriptedPrograms programs =
         new FakeScriptedPrograms(Map.of(), clock, Duration.ofSeconds(901));
 
@@ -67,7 +67,7 @@ class SuitesTest {
   }
 
   @Test
-  void whenASuiteReachesThreeTimesItsCeilingThenItIsStoppedAndCountsRed() {
+  void whenOneSuiteReachesThreeTimesItsCeilingThenItIsStoppedAndCountsRed() {
     FakeScriptedPrograms programs =
         new FakeScriptedPrograms(
             Map.of(repository.resolve("gradlew") + " gate", new Outcome(137, "", "", true)),
@@ -150,7 +150,11 @@ class SuitesTest {
                                     repository.resolve("gradlew") + " gate",
                                     new Outcome(
                                         1,
-                                        "* What went wrong:\n\nExecution failed for task ':lint'.\n",
+                                        """
+                                        * What went wrong:
+
+                                        Execution failed for task ':lint'.
+                                        """,
                                         "",
                                         false)),
                                 clock,

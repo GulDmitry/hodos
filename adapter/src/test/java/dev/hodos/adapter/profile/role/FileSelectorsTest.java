@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.adapter.markdown.DocumentTreeBuilder;
 import dev.hodos.core.profile.FileSelector;
 import dev.hodos.core.profile.IgnoreRule;
+import dev.hodos.core.profile.Mentions;
 import dev.hodos.core.profile.Profile;
 import java.util.List;
 import java.util.Map;
@@ -29,8 +30,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
-            List.of(),
-            List.of(),
+            new Mentions(List.of(), List.of()),
             List.of());
 
     assertThat(
@@ -53,8 +53,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
-            List.of(),
-            List.of(),
+            new Mentions(List.of(), List.of()),
             List.of());
 
     assertThat(
@@ -82,8 +81,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
-            List.of(),
-            List.of(),
+            new Mentions(List.of(), List.of()),
             List.of());
 
     assertThat(
@@ -104,8 +102,7 @@ class FileSelectorsTest {
             List.of(),
             List.of(),
             List.of(),
-            List.of(),
-            List.of(),
+            new Mentions(List.of(), List.of()),
             List.of());
 
     assertThat(

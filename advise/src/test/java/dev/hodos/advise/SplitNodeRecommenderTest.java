@@ -17,6 +17,7 @@ import dev.hodos.core.tree.Text;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class SplitNodeRecommenderTest {
@@ -327,81 +328,87 @@ class SplitNodeRecommenderTest {
                 List.of("`open` returns `a.md#R1`, `a.md#R2` only together")));
   }
 
-  @Test
-  void requirementsSharingLinesOnPageExemptFromSizeAreAdvisedNothing() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node("a.md", "R1", NodeKind.REQUIREMENT, 3, 3)
-                .node("a.md", "R2", NodeKind.REQUIREMENT, 3, 3)
-                .node("b.md", "R3", NodeKind.REQUIREMENT, 3, 3)
-                .node("b.md", "R4", NodeKind.REQUIREMENT, 3, 3)
-                .build(),
-            Map.of());
+  @Nested
+  class Exempt {
 
-    List<Recommendation> advised =
-        new SplitNodeRecommender(
-                finding -> "size".equals(finding.gate()) && "b.md".equals(finding.path()))
-            .recommend(tree, List.of());
+    private final SplitNodeRecommender recommender = new SplitNodeRecommender(_ -> false);
 
-    assertThat(advised)
-        .extracting(Recommendation::targets)
-        .containsExactly(List.of("a.md#R1", "a.md#R2"));
-  }
+    @Test
+    void requirementsSharingLinesOnPageExemptFromSizeAreAdvisedNothing() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .node("a.md", "R1", NodeKind.REQUIREMENT, 3, 3)
+                  .node("a.md", "R2", NodeKind.REQUIREMENT, 3, 3)
+                  .node("b.md", "R3", NodeKind.REQUIREMENT, 3, 3)
+                  .node("b.md", "R4", NodeKind.REQUIREMENT, 3, 3)
+                  .build(),
+              Map.of());
 
-  @Test
-  void findingOfAnotherGateOfSentenceOrOfNodeHoldingOneOwnSentenceGivesNothing() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .document("a.md", 900)
-                .node("a.md", "R1", NodeKind.REQUIREMENT, 2, 3)
-                .build(),
-            Map.of(
-                "a.md",
-                new DocumentTree(
-                    "a.md",
-                    Optional.empty(),
-                    List.of(
-                        new Heading(
-                            3,
-                            List.of(new Text("Requirement: One", new Span("a.md", 2, 2))),
-                            new Span("a.md", 2, 2)),
-                        new Passage(
-                            List.of(new Text("One stop here.", new Span("a.md", 3, 3))),
-                            new Span("a.md", 3, 3))))));
+      List<Recommendation> advised =
+          new SplitNodeRecommender(
+                  finding -> "size".equals(finding.gate()) && "b.md".equals(finding.path()))
+              .recommend(tree, List.of());
 
-    List<Recommendation> advised =
-        recommender.recommend(
-            tree,
-            List.of(
-                new Finding("links", "a.md", 1, "page `a.md` holds 900 lines"),
-                new Finding("size", "a.md", 1, "sentence `One two …` holds 50 words"),
-                new Finding("size", "a.md", 2, "requirement `a.md#R1` holds 1500 characters")));
+      assertThat(advised)
+          .extracting(Recommendation::targets)
+          .containsExactly(List.of("a.md#R1", "a.md#R2"));
+    }
 
-    assertThat(advised).isEmpty();
-  }
+    @Test
+    void findingOfAnotherGateOfSentenceOrOfNodeHoldingOneOwnSentenceGivesNothing() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .document("a.md", 900)
+                  .node("a.md", "R1", NodeKind.REQUIREMENT, 2, 3)
+                  .build(),
+              Map.of(
+                  "a.md",
+                  new DocumentTree(
+                      "a.md",
+                      Optional.empty(),
+                      List.of(
+                          new Heading(
+                              3,
+                              List.of(new Text("Requirement: One", new Span("a.md", 2, 2))),
+                              new Span("a.md", 2, 2)),
+                          new Passage(
+                              List.of(new Text("One stop here.", new Span("a.md", 3, 3))),
+                              new Span("a.md", 3, 3))))));
 
-  @Test
-  void oversizedPageReportedByAnotherGateIsAdvisedNoSplit() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .document("decisions.md", 801)
-                .node("decisions.md", "decisions", NodeKind.SECTION, 1, 801)
-                .numbered("decisions.md", "D", NodeKind.DECISION, 40, 20)
-                .build(),
-            Map.of());
+      List<Recommendation> advised =
+          recommender.recommend(
+              tree,
+              List.of(
+                  new Finding("links", "a.md", 1, "page `a.md` holds 900 lines"),
+                  new Finding("size", "a.md", 1, "sentence `One two …` holds 50 words"),
+                  new Finding("size", "a.md", 2, "requirement `a.md#R1` holds 1500 characters")));
 
-    assertThat(
-            recommender.recommend(
-                tree,
-                List.of(
-                    new Finding(
-                        "links",
-                        "decisions.md",
-                        1,
-                        "page `decisions.md` holds 801 lines, over its budget of 500"))))
-        .isEmpty();
+      assertThat(advised).isEmpty();
+    }
+
+    @Test
+    void oversizedPageReportedByAnotherGateIsAdvisedNoSplit() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .document("decisions.md", 801)
+                  .node("decisions.md", "decisions", NodeKind.SECTION, 1, 801)
+                  .numbered("decisions.md", "D", NodeKind.DECISION, 40, 20)
+                  .build(),
+              Map.of());
+
+      assertThat(
+              recommender.recommend(
+                  tree,
+                  List.of(
+                      new Finding(
+                          "links",
+                          "decisions.md",
+                          1,
+                          "page `decisions.md` holds 801 lines, over its budget of 500"))))
+          .isEmpty();
+    }
   }
 }

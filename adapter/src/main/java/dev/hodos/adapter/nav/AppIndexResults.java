@@ -22,33 +22,33 @@ public final class AppIndexResults {
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read the results " + file, e);
     }
-    if (lines.isEmpty() || !lines.getFirst().equals(HEADER)) {
+    if (lines.isEmpty() || !HEADER.equals(lines.getFirst())) {
       throw new CaseException(file + ": the first line is not the header `" + HEADER + "`");
     }
     List<TaskRun> runs = new ArrayList<>();
     for (int row = 1; row < lines.size(); row++) {
       if (!lines.get(row).isBlank()) {
-        runs.add(run(file, row + 1, lines.get(row).split("\t", -1)));
+        runs.add(run(file, row + 1, List.of(lines.get(row).split("\t", -1))));
       }
     }
     return List.copyOf(runs);
   }
 
-  private static TaskRun run(Path file, int line, String[] cells) {
-    if (cells.length != COLUMNS) {
+  private static TaskRun run(Path file, int line, List<String> cells) {
+    if (cells.size() != COLUMNS) {
       throw new CaseException(
-          file + ": line " + line + " holds " + cells.length + " columns, not " + COLUMNS);
+          file + ": line " + line + " holds " + cells.size() + " columns, not " + COLUMNS);
     }
-    if (!cells[3].equals("true") && !cells[3].equals("false")) {
+    if (!"true".equals(cells.get(3)) && !"false".equals(cells.get(3))) {
       throw new CaseException(file + ": line " + line + ": `passed` is neither true nor false");
     }
     return new TaskRun(
-        cells[0],
-        cells[1],
-        count(file, line, "seed", cells[2]),
-        Boolean.parseBoolean(cells[3]),
-        count(file, line, "tokens", cells[4]),
-        count(file, line, "steps", cells[5]));
+        cells.get(0),
+        cells.get(1),
+        count(file, line, "seed", cells.get(2)),
+        Boolean.parseBoolean(cells.get(3)),
+        count(file, line, "tokens", cells.get(4)),
+        count(file, line, "steps", cells.get(5)));
   }
 
   private static int count(Path file, int line, String column, String cell) {

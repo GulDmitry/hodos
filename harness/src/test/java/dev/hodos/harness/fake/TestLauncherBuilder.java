@@ -74,6 +74,8 @@ public final class TestLauncherBuilder {
     }
   }
 
+  // The interrupt flag is restored: the one way to honour a thread's interruption.
+  @SuppressWarnings("PMD.DoNotUseThreads")
   public Ran run(String script, String input, String... arguments) {
     ProcessBuilder builder =
         new ProcessBuilder(

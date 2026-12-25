@@ -3,7 +3,7 @@ package dev.hodos.harness.session;
 import dev.hodos.harness.board.OpenTasks;
 import dev.hodos.harness.seam.BudgetReading;
 import dev.hodos.harness.verb.Loop;
-import java.io.PrintWriter;
+import dev.hodos.harness.verb.Terminal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -28,13 +28,13 @@ public final class TickVerb implements Callable<Integer> {
     List<String> head = new ArrayList<>(List.of(budget.line(), "budget_exit=" + budget.exit()));
     new LoopSession(loop).transcript().ifPresent(each -> head.add(new ContextLine(loop).of(each)));
     List<String> tasks = new OpenTasks(loop.context()).first(TASKS);
-    PrintWriter out = loop.context().terminal().out();
-    head.forEach(out::println);
+    Terminal terminal = loop.context().terminal();
+    head.forEach(terminal.out()::println);
     loop.agents().live().stream()
         .limit(Math.max(0, LINES - head.size() - tasks.size()))
-        .forEach(out::println);
-    tasks.forEach(out::println);
-    out.flush();
+        .forEach(terminal.out()::println);
+    tasks.forEach(terminal.out()::println);
+    terminal.out().flush();
     return budget.exit();
   }
 }

@@ -149,7 +149,7 @@ class RemovedGateTest {
   }
 
   @Test
-  void operationOfARequirementAnotherOneMentionsReportsNothing() {
+  void operationOfTheRequirementAnotherOneMentionsReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestLayerBuilder()

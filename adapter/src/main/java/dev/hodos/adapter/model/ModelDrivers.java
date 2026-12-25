@@ -73,8 +73,13 @@ public final class ModelDrivers {
               + "`, not one hodos has; it has: "
               + String.join(", ", known));
     }
-    boolean cli = CLAUDE_CLI.equals(settings.driver());
-    if ((MESSAGES.equals(settings.driver()) || cli) && settings.local()) {
+    refuseHostedLocal(settings, under);
+    refuseCliKeys(settings, under);
+  }
+
+  private static void refuseHostedLocal(ModelSettings settings, String under) {
+    boolean hosted = MESSAGES.equals(settings.driver()) || CLAUDE_CLI.equals(settings.driver());
+    if (hosted && settings.local()) {
       throw new ConfigurationException(
           "the driver `"
               + settings.driver()
@@ -82,6 +87,10 @@ public final class ModelDrivers {
               + under
               + ".local` marks it local");
     }
+  }
+
+  private static void refuseCliKeys(ModelSettings settings, String under) {
+    boolean cli = CLAUDE_CLI.equals(settings.driver());
     if (!cli && (settings.command().isPresent() || settings.keychain().isPresent())) {
       throw new ConfigurationException(
           "the keys `"

@@ -11,13 +11,9 @@ import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.tree.DocumentTree;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,18 +24,16 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class DirectoryTree implements SpecTree {
 
-  private final List<String> read = List.of(".md", ".yml", ".yaml");
-
   private final Path root;
   private final ProfileReader reader;
-  private final GitPaths git;
+  private final PageWalker pages;
   private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
   private final Map<String, Optional<String>> texts = new ConcurrentHashMap<>();
 
   public DirectoryTree(Path root, ProfileReader reader) {
     this.root = root;
     this.reader = reader;
-    this.git = new GitPaths(root);
+    this.pages = new PageWalker(root);
   }
 
   public List<MentionRule> codeMentions() {
@@ -54,7 +48,7 @@ public final class DirectoryTree implements SpecTree {
 
   public SortedMap<String, String> sources() {
     SortedMap<String, String> files = new TreeMap<>();
-    pages().stream()
+    pages.pages().stream()
         .map(root::relativize)
         .map(file -> file.toString().replace('\\', '/'))
         .forEach(file -> files.put(file, text(file).orElseThrow()));
@@ -102,47 +96,5 @@ public final class DirectoryTree implements SpecTree {
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + path, e);
     }
-  }
-
-  private List<Path> pages() {
-    List<Path> pages = new ArrayList<>();
-    try {
-      Files.walkFileTree(
-          root,
-          new SimpleFileVisitor<>() {
-            @Override
-            public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
-              return folder.equals(root) || isRead(folder, true)
-                  ? FileVisitResult.CONTINUE
-                  : FileVisitResult.SKIP_SUBTREE;
-            }
-
-            @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-              if (read.stream().anyMatch(file.toString()::endsWith)
-                  && Files.isRegularFile(file)
-                  && !linkedInside(file)
-                  && isRead(file, false)) {
-                pages.add(file);
-              }
-              return FileVisitResult.CONTINUE;
-            }
-          });
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the tree under " + root, e);
-    }
-    return pages;
-  }
-
-  private boolean linkedInside(Path file) {
-    try {
-      return Files.isSymbolicLink(file) && file.toRealPath().startsWith(root.toRealPath());
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot resolve the link " + file, e);
-    }
-  }
-
-  private boolean isRead(Path path, boolean directory) {
-    return !path.getFileName().toString().startsWith(".") && !git.leavesOut(path, directory);
   }
 }

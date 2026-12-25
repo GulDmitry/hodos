@@ -9,7 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class FreeSlotsVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenNoLoopSessionRunsThenFreeSlotsPrints0() {
@@ -22,7 +22,7 @@ class FreeSlotsVerbTest {
   }
 
   @Test
-  void whenALoopSessionRunsThenFreeSlotsPrintsTheSlotsLeft() {
+  void whenOneLoopSessionRunsThenFreeSlotsPrintsTheSlotsLeft() {
     TestLoopBuilder builder = new TestLoopBuilder(repository).agents("agent-1").load(0, 2);
 
     new FreeSlotsVerb(builder.build()).call();

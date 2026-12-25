@@ -30,12 +30,13 @@ public record Card(
                 states.stream())
             .flatMap(each -> each)
             .collect(Collectors.joining("\n"));
+    String algorithm = "SHA-256";
     try {
       return HexFormat.of()
           .formatHex(
-              MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
+              MessageDigest.getInstance(algorithm).digest(text.getBytes(StandardCharsets.UTF_8)));
     } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("the JDK holds no SHA-256", e);
+      throw new IllegalStateException("the JDK holds no " + algorithm, e);
     }
   }
 }

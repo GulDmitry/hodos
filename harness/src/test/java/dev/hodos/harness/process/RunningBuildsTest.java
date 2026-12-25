@@ -18,10 +18,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RunningBuildsTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void whenABuildOrTestRunsInTheRepositoryOrAWorktreeThenItIsListedASpawnedAgentsOwnExcepted()
+  void whenOneBuildOrTestRunsInTheRepositoryOrOneWorktreeThenItIsListedOneSpawnedAgentsOwnExcepted()
       throws Exception {
     Path worktree = repository.resolve(".claude/worktrees/abc-7-loop");
     FakeMachine machine =
@@ -39,7 +39,7 @@ class RunningBuildsTest {
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).build())
             .realWork(
-                built -> new FakeAgents(List.of("ABC-7"), List.of(200L, 201L)), RunningBuilds::new)
+                _ -> new FakeAgents(List.of("ABC-7"), List.of(200L, 201L)), RunningBuilds::new)
             .build();
 
     List<String> running = loop.runningWork().running();
@@ -48,9 +48,8 @@ class RunningBuildsTest {
   }
 
   @Test
-  void
-      whenAProcessCarriesTheLoopsPidInItsEnvironmentAndOutlivedItsSessionThenItIsStoppedTermContKillAfter10s()
-          throws Exception {
+  void whenOneProcessCarriesTheLoopsPidInItsEnvironmentAndOutlivedItsSessionThenItIsStopped()
+      throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/pid"), "50\n");
     FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
@@ -68,7 +67,7 @@ class RunningBuildsTest {
     Loop loop =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).clock(clock).build())
-            .realWork(built -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
+            .realWork(_ -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
             .build();
 
     List<Long> stopped = loop.runningWork().stopDetached();
@@ -79,7 +78,7 @@ class RunningBuildsTest {
   }
 
   @Test
-  void whenATestProcessOutlivedItsParentThenItIsAnOrphanTheGateReports() {
+  void whenOneTestProcessOutlivedItsParentThenItIsAnOrphanTheGateReports() {
     FakeMachine machine =
         new FakeMachine(
             new FakeMachine.Readings(
@@ -92,7 +91,7 @@ class RunningBuildsTest {
     Loop loop =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).build())
-            .realWork(built -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
+            .realWork(_ -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
             .build();
 
     List<String> orphans = loop.runningWork().orphans();

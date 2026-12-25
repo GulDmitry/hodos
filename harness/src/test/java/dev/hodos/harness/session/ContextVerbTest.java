@@ -13,10 +13,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ContextVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void whenNoLoopSessionHasATranscriptThenContextExits2NamingThePath() {
+  void whenNoLoopSessionHasOneTranscriptThenContextExits2NamingThePath() {
     TestLoopBuilder loop = new TestLoopBuilder(repository);
 
     int exit = new ContextVerb(loop.build()).call();
@@ -29,7 +29,7 @@ class ContextVerbTest {
   }
 
   @Test
-  void whenTheLoopSessionHasATranscriptThenContextPrintsItsContextThePaceTheHandoffAndTheSlots()
+  void whenTheLoopSessionHasOneTranscriptThenContextPrintsItsContextThePaceTheHandoffAndTheSlots()
       throws Exception {
     Path transcript =
         Files.writeString(

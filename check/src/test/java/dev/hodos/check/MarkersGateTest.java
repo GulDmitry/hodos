@@ -24,7 +24,7 @@ class MarkersGateTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"TBD", "???", "[NEEDS CLARIFICATION"})
-  void aMarkerInARequirementIsReportedWithItsFileLineAndNodeId(String marker) {
+  void aMarkerInTheRequirementIsReportedWithItsFileLineAndNodeId(String marker) {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -64,7 +64,7 @@ class MarkersGateTest {
   }
 
   @Test
-  void aMarkerOnTheSecondLineOfATextIsReportedOnceInTheInnermostNodeHoldingThatLine() {
+  void aMarkerOnTheSecondLineOfTheTextIsReportedOnceInTheInnermostNodeHoldingThatLine() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -130,7 +130,7 @@ class MarkersGateTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"TBDs pile up.", "The STBD flag.", "Is it ???? or not."})
-  void aWordThatOnlyHoldsAMarkerIsNotReported(String prose) {
+  void aWordThatOnlyHoldsTheMarkerIsNotReported(String prose) {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder().document("docs/a.md").build(),

@@ -63,6 +63,6 @@ final class Verbs {
     }
     return line.setOut(terminal.out())
         .setErr(terminal.err())
-        .setParameterExceptionHandler((exception, arguments) -> new HelpText().usage(terminal));
+        .setParameterExceptionHandler((_, _) -> new HelpText().usage(terminal));
   }
 }

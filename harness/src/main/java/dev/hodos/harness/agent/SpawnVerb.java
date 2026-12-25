@@ -90,14 +90,14 @@ public final class SpawnVerb implements Callable<Integer> {
               .formatted(key, key.toLowerCase(Locale.ROOT)));
     }
     AgentRegistry registry = new AgentRegistry(context);
-    registry.reset(key);
-    Path log = registry.folder(key).resolve("log");
+    registry.files().reset(key);
+    Path log = registry.files().folder(key).resolve("log");
     String prompt = text + FOOTER.replace("TASK", key);
-    registry.write(key, "brief", prompt);
+    registry.files().write(key, "brief", prompt);
     long pid = context.ports().agent().headless(worktree.get(), flags(), prompt, log);
-    registry.write(key, "pid", Long.toString(pid));
-    registry.write(key, "model", model.isEmpty() ? "default" : model);
-    registry.write(key, "started", context.ports().clock().instant().toString());
+    registry.files().write(key, "pid", Long.toString(pid));
+    registry.files().write(key, "model", model.isEmpty() ? "default" : model);
+    registry.files().write(key, "started", context.ports().clock().instant().toString());
     context
         .terminal()
         .out()

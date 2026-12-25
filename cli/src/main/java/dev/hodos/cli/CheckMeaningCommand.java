@@ -1,7 +1,6 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.http.JdkHttp;
-import dev.hodos.adapter.json.PrecisionFile;
 import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.check.Exemptions;
 import dev.hodos.check.ModelCheck;
@@ -60,7 +59,7 @@ final class CheckMeaningCommand implements Callable<Integer> {
               model,
               Duration.ofSeconds(nav.limits().seconds()),
               new ModelCheck.Calibration(
-                  name, nav.advisory().meaning(), new PrecisionFile(options.root()).read()));
+                  name, nav.advisory().meaning(), options.precision().read()));
       if (recall) {
         ModelCheck.Recall found = check.recall(run.tree());
         spec.commandLine()

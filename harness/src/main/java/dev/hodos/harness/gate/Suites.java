@@ -3,8 +3,8 @@ package dev.hodos.harness.gate;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.Program;
 import dev.hodos.harness.verb.Context;
+import dev.hodos.harness.verb.Terminal;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -33,15 +33,15 @@ public final class Suites {
   public Suites(Context context) {
     this.context = context;
     this.redGate = new RedGate(context);
-    this.limit = new SuiteLimit();
+    limit = new SuiteLimit();
   }
 
   public int run(String name, Path tree, List<String> suites) {
     Path log =
         context.state().file("gate-" + STAMP.format(context.ports().clock().instant()) + ".log");
-    PrintWriter err = context.terminal().err();
-    err.println("hodos-loop: " + name + " runs now: " + String.join("; ", suites));
-    err.flush();
+    Terminal terminal = context.terminal();
+    terminal.err().println("hodos-loop: " + name + " runs now: " + String.join("; ", suites));
+    terminal.err().flush();
     append(log, "");
     List<String> red = new ArrayList<>();
     for (String suite : suites) {
@@ -67,27 +67,31 @@ public final class Suites {
         context.ports().programs().run(new Program(command, tree, Map.of(), "", limit.stop()));
     append(log, outcome.output() + outcome.error());
     Duration took = Duration.between(started, context.ports().clock().instant());
-    PrintWriter err = context.terminal().err();
+    Terminal terminal = context.terminal();
     if (outcome.stopped()) {
-      err.println(
-          "hodos-loop: ./gradlew "
-              + suite
-              + " stopped at "
-              + limit.stop().toSeconds()
-              + " s, three times its ceiling; counted red");
-      err.flush();
+      terminal
+          .err()
+          .println(
+              "hodos-loop: ./gradlew "
+                  + suite
+                  + " stopped at "
+                  + limit.stop().toSeconds()
+                  + " s, three times its ceiling; counted red");
+      terminal.err().flush();
       return false;
     }
     if (took.compareTo(limit.ceiling()) > 0) {
-      err.println(
-          "hodos-loop: ./gradlew "
-              + suite
-              + " ran "
-              + took.toSeconds()
-              + " s, past its "
-              + limit.ceiling().toSeconds()
-              + " s ceiling; its result counts");
-      err.flush();
+      terminal
+          .err()
+          .println(
+              "hodos-loop: ./gradlew "
+                  + suite
+                  + " ran "
+                  + took.toSeconds()
+                  + " s, past its "
+                  + limit.ceiling().toSeconds()
+                  + " s ceiling; its result counts");
+      terminal.err().flush();
     }
     return outcome.exit() == 0;
   }

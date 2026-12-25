@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class VagueTest {
 
   @Test
-  void theInjectedRequirementHoldsAVagueWord() {
+  void theInjectedRequirementHoldsOneVagueWord() {
     SpecTree clean = new TestTreeBuilder().fenced("specs/a.md", 5, 6).tree();
 
     MutatedTree injected =

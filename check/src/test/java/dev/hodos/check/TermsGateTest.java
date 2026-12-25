@@ -20,7 +20,7 @@ class TermsGateTest {
   private final TermsGate gate = new TermsGate();
 
   @Test
-  void markedTermNoTermNodeCarriesNamesRequirementAndTermBesideADiagnosticOfAnotherCode() {
+  void markedTermNoTermNodeCarriesNamesRequirementAndTermBesideTheDiagnosticOfAnotherCode() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()

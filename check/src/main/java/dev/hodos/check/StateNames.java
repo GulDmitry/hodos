@@ -53,7 +53,7 @@ final class StateNames {
     return IntStream.range(0, found.size())
         .boxed()
         .flatMap(at ->
-            named(
+            mentionAfter(
                 clause,
                 found.get(at),
                 at + 1 < found.size() ? found.get(at + 1).start() : clause.length())
@@ -61,7 +61,7 @@ final class StateNames {
         .toList();
   }
 
-  private Optional<Mention> named(String clause, MatchResult entity, int end) {
+  private Optional<Mention> mentionAfter(String clause, MatchResult entity, int end) {
     String rest = clause.substring(entity.end(), end).lines().findFirst().orElse("");
     return CODE.matcher(rest)
         .results()

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class WorktreeEndGateTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
   private final StringWriter terminal = new StringWriter();
   private final FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
 
@@ -49,7 +49,7 @@ class WorktreeEndGateTest {
   }
 
   @Test
-  void whenGateRunsThenTheSuitesRunInADetachedWorktreeOfHeadRemovedBeforeTheRunAndAfterARed()
+  void whenGateRunsThenTheSuitesRunInOneDetachedWorktreeOfHeadRemovedBeforeTheRunAndAfterOneRed()
       throws Exception {
     String tree = repository.resolve(".claude/worktrees/end-gate").toString();
     FakeScriptedPrograms programs =

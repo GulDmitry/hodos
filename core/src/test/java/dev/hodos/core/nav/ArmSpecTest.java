@@ -12,7 +12,7 @@ class ArmSpecTest {
 
   @ParameterizedTest
   @CsvSource({"ROUTE_IDS, true, tools+route-ids", "PLAIN, false, tools+plain"})
-  void armWithAVariantServesTheHopsTheVariantServesAndIsLabelledWithIt(
+  void armWithTheVariantServesTheHopsTheVariantServesAndIsLabelledWithIt(
       Variant variant, boolean serves, String label) {
     ArmSpec spec = new ArmSpec(Arm.TOOLS, Optional.of(variant));
 
@@ -21,7 +21,7 @@ class ArmSpecTest {
   }
 
   @Test
-  void armWithoutAVariantServesEveryHopAndIsLabelledByItsArmAlone() {
+  void armWithoutTheVariantServesEveryHopAndIsLabelledByItsArmAlone() {
     ArmSpec spec = ArmSpec.of(Arm.TOOLS);
 
     assertThat(List.of(spec.serves(Variant::routeIds), spec.label()))

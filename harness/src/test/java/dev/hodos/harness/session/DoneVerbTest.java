@@ -18,7 +18,7 @@ import picocli.CommandLine;
 
 class DoneVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenWorkStillRunsThenDoneExits1AndListsIt() throws Exception {

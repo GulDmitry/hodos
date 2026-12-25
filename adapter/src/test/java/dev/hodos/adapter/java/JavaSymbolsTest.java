@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -79,7 +80,7 @@ class JavaSymbolsTest {
   }
 
   @Test
-  void whenATypeOnlyGainsCommentsIsWrappedAnewAndReordersItsMembersThenItsTextStandsStill()
+  void whenOneTypeOnlyGainsCommentsIsWrappedAnewAndReordersItsMembersThenItsTextStandsStill()
       throws IOException {
     Files.createDirectories(root.resolve("was/demo"));
     Files.createDirectories(root.resolve("is/demo"));
@@ -129,7 +130,7 @@ class JavaSymbolsTest {
   }
 
   @Test
-  void whenAnotherMemberOfItsTypeChangesThenAMemberAnchorsTextStandsStillAndTheOthersMoves()
+  void whenAnotherMemberOfItsTypeChangesThenOneMemberAnchorsTextStandsStillAndTheOthersMoves()
       throws IOException {
     Files.createDirectories(root.resolve("was/demo"));
     Files.createDirectories(root.resolve("is/demo"));
@@ -291,71 +292,78 @@ class JavaSymbolsTest {
     assertThat(symbols.declaration("Billing")).isEmpty();
   }
 
-  @Test
-  void textOfAnUnknownMemberOfAKnownTypeIsNone() throws IOException {
-    Files.createDirectories(root.resolve("src/demo"));
-    Files.writeString(
-        root.resolve("src/demo/Pay.java"), "final class Pay { int post() { return 0; } }\n");
-    JavaSymbols symbols =
-        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+  @Nested
+  class Members {
 
-    assertThat(symbols.text("Pay#gone")).isEmpty();
-  }
+    @TempDir private Path root;
 
-  @Test
-  void twoTypesOnOneLineEachHaveTheirOwnText() throws IOException {
-    Files.createDirectories(root.resolve("src/demo"));
-    Files.writeString(
-        root.resolve("src/demo/Two.java"),
-        "final class First { int a() { return 1; } } final class Second { int b() { return 2; } }\n");
-    JavaSymbols symbols =
-        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+    @Test
+    void textOfAnUnknownMemberOfOneKnownTypeIsNone() throws IOException {
+      Files.createDirectories(root.resolve("src/demo"));
+      Files.writeString(
+          root.resolve("src/demo/Pay.java"), "final class Pay { int post() { return 0; } }\n");
+      JavaSymbols symbols =
+          new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
 
-    assertThat(symbols.text("Second"))
-        .hasValueSatisfying(text -> assertThat(text).contains("b()").doesNotContain("a()"));
-  }
+      assertThat(symbols.text("Pay#gone")).isEmpty();
+    }
 
-  @Test
-  void textOfARecordComponentOrAnEnumConstantIsThatMemberAlone() throws IOException {
-    Files.createDirectories(root.resolve("src/demo"));
-    Files.writeString(
-        root.resolve("src/demo/Pay.java"),
-        """
-        package demo;
+    @Test
+    void twoTypesOnOneLineEachHaveTheirOwnText() throws IOException {
+      Files.createDirectories(root.resolve("src/demo"));
+      Files.writeString(
+          root.resolve("src/demo/Two.java"),
+          "final class First { int a() { return 1; } }"
+              + " final class Second { int b() { return 2; } }\n");
+      JavaSymbols symbols =
+          new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
 
-        final class Pay {
-          enum Kind { CARD, CASH }
+      assertThat(symbols.text("Second"))
+          .hasValueSatisfying(text -> assertThat(text).contains("b()").doesNotContain("a()"));
+    }
 
-          record Receipt(int cents, String note) {}
-        }
-        """);
-    JavaSymbols symbols =
-        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+    @Test
+    void textOfOneRecordComponentOrAnEnumConstantIsThatMemberAlone() throws IOException {
+      Files.createDirectories(root.resolve("src/demo"));
+      Files.writeString(
+          root.resolve("src/demo/Pay.java"),
+          """
+          package demo;
 
-    assertThat(List.of("Receipt#cents", "Kind#CASH", "Kind"))
-        .map(symbols::text)
-        .containsExactly(
-            Optional.of("int cents"),
-            Optional.of("CASH"),
-            Optional.of("enum Kind {\n}\nCARD\nCASH"));
-  }
+          final class Pay {
+            enum Kind { CARD, CASH }
 
-  @Test
-  void typeTheParserNoLongerFindsInItsFileIsHeldAsItsStoredLines() throws IOException {
-    Files.createDirectories(root.resolve("src/demo"));
-    Files.writeString(
-        root.resolve("src/demo/Gate.java"),
-        "package demo;\nfinal class Gate {}\nclass B {}\nend\n");
-    FakeCache cache = new FakeCache();
-    new JavaSymbols(root, List.of("src"), new DeclaredTypes(cache, "development"))
-        .declaration("Gate");
-    cache.write(cache.keys().getFirst(), "Ghost\t2\t3\nBeyond\t3\t9\n");
-    JavaSymbols symbols =
-        new JavaSymbols(root, List.of("src"), new DeclaredTypes(cache, "development"));
+            record Receipt(int cents, String note) {}
+          }
+          """);
+      JavaSymbols symbols =
+          new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
 
-    assertThat(List.of("Ghost", "Beyond"))
-        .map(symbols::text)
-        .containsExactly(
-            Optional.of("final class Gate {}\nclass B {}"), Optional.of("class B {}\nend"));
+      assertThat(List.of("Receipt#cents", "Kind#CASH", "Kind"))
+          .map(symbols::text)
+          .containsExactly(
+              Optional.of("int cents"),
+              Optional.of("CASH"),
+              Optional.of("enum Kind {\n}\nCARD\nCASH"));
+    }
+
+    @Test
+    void typeTheParserNoLongerFindsInItsFileIsHeldAsItsStoredLines() throws IOException {
+      Files.createDirectories(root.resolve("src/demo"));
+      Files.writeString(
+          root.resolve("src/demo/Gate.java"),
+          "package demo;\nfinal class Gate {}\nclass B {}\nend\n");
+      FakeCache cache = new FakeCache();
+      new JavaSymbols(root, List.of("src"), new DeclaredTypes(cache, "development"))
+          .declaration("Gate");
+      cache.write(cache.keys().getFirst(), "Ghost\t2\t3\nBeyond\t3\t9\n");
+      JavaSymbols symbols =
+          new JavaSymbols(root, List.of("src"), new DeclaredTypes(cache, "development"));
+
+      assertThat(List.of("Ghost", "Beyond"))
+          .map(symbols::text)
+          .containsExactly(
+              Optional.of("final class Gate {}\nclass B {}"), Optional.of("class B {}\nend"));
+    }
   }
 }

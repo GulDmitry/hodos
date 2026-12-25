@@ -58,20 +58,21 @@ public final class DriftGate implements Gate {
         requirements(tree.graph()).values().stream()
             .flatMap(node ->
                 Optional.ofNullable(was.get(node.id())).stream()
-                    .flatMap(prior -> {
-                      SortedSet<String> named =
-                          named(node.id(), tree.graph(), before.tree().graph());
-                      SortedSet<String> changed =
-                          named.stream()
-                              .filter(symbol ->
-                                  !before.symbols().text(symbol).equals(later.text(symbol)))
-                              .collect(Collectors.toCollection(TreeSet::new));
-                      boolean reworded = !then.of(prior).equals(now.of(node));
-                      return drift(node, named, changed, reworded).stream();
-                    }))
+                    .flatMap(prior -> drifted(node, prior, tree, before, then, now).stream()))
             .map(finding -> gating ? finding : finding.asAdvisory())
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
+  }
+
+  private Optional<Finding> drifted(
+      Node node, Node prior, SpecTree tree, Revision before, Fingerprints then, Fingerprints now) {
+    SortedSet<String> named = named(node.id(), tree.graph(), before.tree().graph());
+    SortedSet<String> changed =
+        named.stream()
+            .filter(symbol -> !before.symbols().text(symbol).equals(later.text(symbol)))
+            .collect(Collectors.toCollection(TreeSet::new));
+    boolean reworded = !then.of(prior).equals(now.of(node));
+    return drift(node, named, changed, reworded);
   }
 
   private static Optional<Finding> drift(

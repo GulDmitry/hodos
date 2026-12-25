@@ -11,28 +11,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ImpactCommandTest {
 
-  private final String page =
-      """
-      # pay Specification
-
-      ## Purpose
-      Paying.
-
-      ## Requirements
-
-      ### Requirement: A user pays
-      A user SHALL pay through `Ledger`.
-
-      #### Scenario: Card
-      - **WHEN** a user pays by card
-      - **THEN** the order is paid
-      """;
-
   @TempDir private Path root;
 
   @Test
-  void impactSinceARevisionListsTheRequirementsNamingEachTouchedFile() throws Exception {
-    new TestTreeBuilder(root).specNamingLedger(page);
+  void impactSinceRevisionListsTheRequirementsNamingEachTouchedFile() throws Exception {
+    new TestTreeBuilder(root).specNamingLedger(TestTreeBuilder.LEDGER_PAGE);
     new TestGitRepositoryBuilder(root).commitAll("a");
     Files.writeString(
         root.resolve("src/demo/Ledger.java"), "package demo;\n\nclass Ledger { int n; }\n");
@@ -48,8 +31,8 @@ class ImpactCommandTest {
   }
 
   @Test
-  void impactOfASymbolListsItsRequirementsAsJson() throws Exception {
-    new TestTreeBuilder(root).specNamingLedger(page);
+  void impactOfSymbolListsItsRequirementsAsJson() throws Exception {
+    new TestTreeBuilder(root).specNamingLedger(TestTreeBuilder.LEDGER_PAGE);
     StringWriter out = new StringWriter();
 
     int exit =

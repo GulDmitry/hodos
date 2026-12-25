@@ -17,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class StartupTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenTheBranchIsNotReleaseThenExit2BeforeAnyStateIsWritten() {
@@ -36,7 +36,7 @@ class StartupTest {
   }
 
   @Test
-  void whenALoopStartsThenStartIsTheLastGreenCommitGateTheBudgetOpensAndSettingsNameTheGuard()
+  void whenOneLoopStartsThenStartIsTheLastGreenCommitGateTheBudgetOpensAndSettingsNameTheGuard()
       throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/commit-gated"), "c0ffee\n");
@@ -66,7 +66,7 @@ class StartupTest {
   }
 
   @Test
-  void whenALoopRestartsThenItKeepsStartPaceAndBudget() throws Exception {
+  void whenOneLoopRestartsThenItKeepsStartPaceAndBudget() throws Exception {
     Path state = Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(state.resolve("restarting"), "");
     Files.writeString(state.resolve("start"), "0ld5tart\n");

@@ -24,7 +24,7 @@ public final class LoopPrompt {
 
   public String first(String mode) {
     String opening =
-        mode.equals("todo")
+        "todo".equals(mode)
             ? "/loop Read "
                 + context.state().file("prompt.md")
                 + " and follow it: it is this loop's prompt. On a wakeup, read it again only if it"

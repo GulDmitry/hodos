@@ -36,7 +36,7 @@ final class MentionScan {
 
   MentionScan(Profile profile) {
     alternations =
-        profile.mentions().stream()
+        profile.mentions().text().stream()
             .collect(
                 Collectors.groupingBy(
                     MentionRule::namespace, LinkedHashMap::new, Collectors.toList()))

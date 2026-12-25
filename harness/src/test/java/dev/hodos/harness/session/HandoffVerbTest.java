@@ -19,7 +19,7 @@ import picocli.CommandLine;
 
 class HandoffVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenHandoffRunsWithNoLiveLoopThenExit2() {
@@ -47,7 +47,7 @@ class HandoffVerbTest {
   }
 
   @Test
-  void whenHandoffGetsAMessageThenTheNextSessionOpensWithItAndTheLateMessagesAndInProgressStays()
+  void whenHandoffGetsOneMessageThenTheNextSessionOpensWithItAndTheLateMessagesAndInProgressStays()
       throws Exception {
     Path transcript =
         Files.writeString(
@@ -85,7 +85,7 @@ class HandoffVerbTest {
   }
 
   @Test
-  void whenTheOwnerMayStillAnswerAQuestionThenABareHandoffExits1() throws Exception {
+  void whenTheOwnerMayStillAnswerOneQuestionThenOneBareHandoffExits1() throws Exception {
     Path transcript =
         Files.writeString(
             repository.resolve("s-1.jsonl"),

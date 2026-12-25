@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 // here.
 class StateDirTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenTheStateFolderIsAbsentThenItIsCreatedUnderLocalLoopOfTheRepository() {
@@ -34,7 +34,7 @@ class StateDirTest {
   }
 
   @Test
-  void whenAModeStartsThenItRunsFromACopyOfTheJarsInLocalLoopAndADeadLoopsCopyGoes()
+  void whenOneModeStartsThenItRunsFromOneCopyOfTheJarsInLocalLoopAndOneDeadLoopsCopyGoes()
       throws Exception {
     TestLauncherBuilder launcher =
         new TestLauncherBuilder(repository).distribution().state("lib.999999/hodos-loop.jar", "");
@@ -71,7 +71,7 @@ class StateDirTest {
 
   @ParameterizedTest
   @ValueSource(ints = {0, 130})
-  void whenTheOwnersCtrlCOrABudgetStopEndsItThenNoRestart(int exit) {
+  void whenTheOwnersInterruptOrOneBudgetStopEndsItThenNoRestart(int exit) {
     TestLauncherBuilder launcher =
         new TestLauncherBuilder(repository).distribution().javaExits(exit + "\n");
 
@@ -84,7 +84,7 @@ class StateDirTest {
   }
 
   @Test
-  void whenAVerbRunsWhileALoopLivesThenItUsesThatLoopsCopy() throws Exception {
+  void whenOneVerbRunsWhileOneLoopLivesThenItUsesThatLoopsCopy() throws Exception {
     long live = ProcessHandle.current().pid();
     TestLauncherBuilder launcher =
         new TestLauncherBuilder(repository)

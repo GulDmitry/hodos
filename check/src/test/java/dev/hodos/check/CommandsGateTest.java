@@ -74,7 +74,7 @@ class CommandsGateTest {
   }
 
   @Test
-  void aTargetHoldingAPlaceholderIsNotReported() {
+  void aTargetHoldingThePlaceholderIsNotReported() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder().document("README.md").build(),
@@ -95,7 +95,7 @@ class CommandsGateTest {
   }
 
   @Test
-  void aCommandInAFencedShellBlockIsRead() {
+  void aCommandInTheFencedShellBlockIsRead() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder().document("README.md").build(),

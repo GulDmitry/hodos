@@ -12,7 +12,7 @@ import picocli.CommandLine;
 
 class ReportsVerbTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
   void whenAnAgentFinishedThenReportsListsItOnce() throws Exception {

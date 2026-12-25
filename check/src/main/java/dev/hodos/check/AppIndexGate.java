@@ -44,23 +44,7 @@ public final class AppIndexGate implements Gate {
     Set<String> held =
         tree.graph().nodes().stream().map(node -> node.id().value()).collect(Collectors.toSet());
     AppIndex now = compiler.compile(tree.graph());
-    Stream<Finding> dangling =
-        stored.get().cards().stream()
-            .flatMap(card ->
-                Stream.of(
-                        card.steps().stream().map(Step::node),
-                        card.steps().stream().flatMap(step -> step.screen().stream()),
-                        card.states().stream())
-                    .flatMap(each -> each)
-                    .filter(node -> !held.contains(node))
-                    .distinct()
-                    .map(node ->
-                        finding(
-                            "card `"
-                                + card.id()
-                                + "` names `"
-                                + node
-                                + "`, which the tree no longer holds")));
+    Stream<Finding> dangling = stored.get().cards().stream().flatMap(card -> dangling(card, held));
     Stream<Finding> stale =
         stored.get().cards().stream()
             .flatMap(card ->
@@ -73,6 +57,19 @@ public final class AppIndexGate implements Gate {
             .filter(card -> stored.get().card(card.id()).isEmpty())
             .map(card -> finding("card `" + card.id() + "` is missing from the stored app index"));
     return GateResult.of(Stream.of(dangling, stale, added).flatMap(each -> each).toList());
+  }
+
+  private Stream<Finding> dangling(Card card, Set<String> held) {
+    return Stream.of(
+            card.steps().stream().map(Step::node),
+            card.steps().stream().flatMap(step -> step.screen().stream()),
+            card.states().stream())
+        .flatMap(each -> each)
+        .filter(node -> !held.contains(node))
+        .distinct()
+        .map(node ->
+            finding(
+                "card `" + card.id() + "` names `" + node + "`, which the tree no longer holds"));
   }
 
   private Stream<Finding> changed(Card stored, Card compiled) {

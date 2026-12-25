@@ -19,10 +19,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ClosedTasksTest {
 
-  @TempDir Path repository;
+  @TempDir private Path repository;
 
   @Test
-  void whenATaskIsDoneThenItsFileGoesInOneCommitAndAStubOfTheHighestIdEverUsedStays()
+  void whenOneTaskIsDoneThenItsFileGoesInOneCommitAndOneStubOfTheHighestIdEverUsedStays()
       throws Exception {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
@@ -60,7 +60,7 @@ class ClosedTasksTest {
   }
 
   @Test
-  void whenADoneTaskHoldsUncommittedEditsThenTheEndIsRefusedNamingIt() throws Exception {
+  void whenOneDoneTaskHoldsUncommittedEditsThenTheEndIsRefusedNamingIt() throws Exception {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
         repository.resolve("backlog/tasks/abc-3 - three.md"), "---\nstatus: Done\n---\n");

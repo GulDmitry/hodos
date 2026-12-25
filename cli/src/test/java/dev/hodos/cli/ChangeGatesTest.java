@@ -12,30 +12,13 @@ import picocli.CommandLine;
 
 class ChangeGatesTest {
 
-  private final String page =
-      """
-      # pay Specification
-
-      ## Purpose
-      Paying.
-
-      ## Requirements
-
-      ### Requirement: A user pays
-      A user SHALL pay through `Ledger`.
-
-      #### Scenario: Card
-      - **WHEN** a user pays by card
-      - **THEN** the order is paid
-      """;
-
   @TempDir private Path root;
 
   @Test
-  void checkDriftSinceARevisionReportsTheRewordedRequirement() throws Exception {
-    Path spec = new TestTreeBuilder(root).specNamingLedger(page);
+  void checkDriftSinceRevisionReportsTheRewordedRequirement() throws Exception {
+    Path spec = new TestTreeBuilder(root).specNamingLedger(TestTreeBuilder.LEDGER_PAGE);
     new TestGitRepositoryBuilder(root).commitAll("a");
-    Files.writeString(spec, page.replace("pay through", "pay once through"));
+    Files.writeString(spec, TestTreeBuilder.LEDGER_PAGE.replace("pay through", "pay once through"));
     StringWriter out = new StringWriter();
 
     int exit =
@@ -53,10 +36,10 @@ class ChangeGatesTest {
 
   @Test
   void aSuspectLinkIsReportedUntilItIsStampedAgain() throws Exception {
-    Path spec = new TestTreeBuilder(root).specNamingLedger(page);
+    Path spec = new TestTreeBuilder(root).specNamingLedger(TestTreeBuilder.LEDGER_PAGE);
     CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(new StringWriter()));
     hodos.execute("check", root.toString(), "--stamp", "--no-cache");
-    Files.writeString(spec, page.replace("pay through", "pay once through"));
+    Files.writeString(spec, TestTreeBuilder.LEDGER_PAGE.replace("pay through", "pay once through"));
     StringWriter suspect = new StringWriter();
     StringWriter restamped = new StringWriter();
 

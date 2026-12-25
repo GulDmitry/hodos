@@ -213,7 +213,7 @@ class QualifyReferenceRecommenderTest {
   }
 
   @Test
-  void ambiguityDiagnosticsOfAnotherCodeOrOfAResolvedOrQualifiedMentionAreAdvisedNothing() {
+  void ambiguityDiagnosticsOfAnotherCodeOrOfOneResolvedOrQualifiedMentionAreAdvisedNothing() {
     Span billing = new Span("billing/01-overview.md", 11, 17);
     Span shipping = new Span("shipping/01-overview.md", 10, 12);
     Graph graph =

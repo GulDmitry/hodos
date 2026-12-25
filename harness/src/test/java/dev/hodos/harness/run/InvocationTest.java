@@ -23,7 +23,7 @@ class InvocationTest {
         "todo turbo            | todo --start 5 balanced turbo",
         "todo 20 turbo go      | todo --start 20 turbo go"
       })
-  void whenTodoGetsABudgetAPaceAndALastFreeArgumentThenTheOptionPaceAndMessageAreThose(
+  void whenTodoGetsOneBudgetOnePaceAndOneLastFreeArgumentThenTheOptionPaceAndMessageAreThose(
       String arguments, String expected) {
     Optional<Invocation> invocation = Invocation.parse(Arrays.asList(arguments.split(" ")));
 
@@ -42,7 +42,7 @@ class InvocationTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"walk", "todo slow go", "todo 5 slow go", "todo 1 turbo go more"})
-  void whenAModeCallIsMalformedThenThereIsNoInvocation(String arguments) {
+  void whenOneModeCallIsMalformedThenThereIsNoInvocation(String arguments) {
     assertThat(Invocation.parse(Arrays.asList(arguments.split(" ")))).isEmpty();
   }
 }

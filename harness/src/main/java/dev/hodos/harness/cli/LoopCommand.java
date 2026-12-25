@@ -20,6 +20,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.regex.Pattern;
@@ -40,7 +42,7 @@ public final class LoopCommand {
   }
 
   public int execute(String... arguments) {
-    Properties properties = settings();
+    Map<String, String> properties = settings();
     Optional<String> missing = LoopConfig.missingKey(properties);
     if (missing.isPresent()) {
       terminal.err().println("hodos-loop: " + SETTINGS + " lacks the key " + missing.get());
@@ -76,8 +78,8 @@ public final class LoopCommand {
         terminal.ansi());
   }
 
-  private Properties settings() {
-    Properties properties = new Properties();
+  private Map<String, String> settings() {
+    var properties = new Properties();
     Path file = repository.resolve(SETTINGS);
     if (Files.isRegularFile(file)) {
       try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -86,6 +88,8 @@ public final class LoopCommand {
         throw new UncheckedIOException("Cannot read " + file, e);
       }
     }
-    return properties;
+    Map<String, String> settings = new HashMap<>();
+    properties.stringPropertyNames().forEach(key -> settings.put(key, properties.getProperty(key)));
+    return settings;
   }
 }

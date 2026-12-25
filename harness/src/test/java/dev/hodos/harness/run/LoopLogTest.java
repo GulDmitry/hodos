@@ -12,10 +12,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LoopLogTest {
 
-  @TempDir Path state;
+  @TempDir private Path state;
 
   @Test
-  void whenTheLoopWritesAStderrLineThenLoopLogHoldsItWithItsUtcTime() {
+  void whenTheLoopWritesOneStderrLineThenLoopLogHoldsItWithItsUtcTime() {
     StringWriter terminal = new StringWriter();
     Path file = state.resolve("loop.log");
 
@@ -30,6 +30,9 @@ class LoopLogTest {
     assertThat(terminal).hasToString("hodos-loop: session 1\nhodos-loop: stopped\n");
     assertThat(file)
         .hasContent(
-            "2026-01-05T08:00:00Z hodos-loop: session 1\n2026-01-05T08:00:00Z hodos-loop: stopped\n");
+            """
+            2026-01-05T08:00:00Z hodos-loop: session 1
+            2026-01-05T08:00:00Z hodos-loop: stopped
+            """);
   }
 }

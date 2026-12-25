@@ -9,12 +9,10 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SourceMentions;
-import dev.hodos.core.port.SourceMentions.SourceMention;
 import dev.hodos.core.port.Symbols;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.OwnCode;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +24,7 @@ import java.util.stream.Stream;
 
 public final class CodeFacts {
 
-  private static final String LAYER = "code";
+  static final String LAYER = "code";
 
   private final Symbols symbols;
   private final SourceCode code;
@@ -60,9 +58,8 @@ public final class CodeFacts {
             .flatMap(word ->
                 symbols.declaration(word).stream()
                     .map(span -> new Node(id(LAYER, word), NodeKind.CODE_SYMBOL, LAYER, span)));
-    List<SourceMention> found = this.mentions.found();
     Stream<Node> holders =
-        found.stream()
+        this.mentions.found().stream()
             .map(each ->
                 new Node(
                     id(LAYER, each.type()),
@@ -79,35 +76,12 @@ public final class CodeFacts {
                     .values()
                     .stream())
             .toList();
-    List<Edge> realizes = found.stream().map(each -> realizes(each, nodes)).distinct().toList();
+    List<Edge> realizes =
+        this.mentions.found().stream().map(each -> Realizes.of(each, nodes)).distinct().toList();
     return new Graph(
         all,
         Stream.of(graph.edges(), mentions, governs(nodes), realizes).flatMap(List::stream).toList(),
         graph.diagnostics());
-  }
-
-  private static Edge realizes(SourceMention found, List<Node> nodes) {
-    String local = found.namespace().isEmpty() ? found.id() : found.namespace() + ":" + found.id();
-    List<Node> declaring =
-        nodes.stream()
-            .filter(node -> node.kind() != NodeKind.DOCUMENT)
-            .filter(node ->
-                node.id()
-                    .local()
-                    .filter(each ->
-                        each.equals(local)
-                            || (found.namespace().isEmpty() && each.endsWith(":" + local)))
-                    .isPresent())
-            .toList();
-    return new Edge(
-        id(LAYER, found.type()),
-        EdgeKind.REALIZES,
-        declaring.size() == 1 ? declaring.getFirst().id() : id("id", local),
-        found.span(),
-        found.id(),
-        found.id(),
-        declaring.size() == 1,
-        Collections.emptySortedMap());
   }
 
   private Stream<Code> named(
@@ -126,7 +100,7 @@ public final class CodeFacts {
         named.text(),
         named.text(),
         symbols.declaration(named.text()).isPresent(),
-        Collections.emptySortedMap());
+        new TreeMap<>());
   }
 
   private List<Edge> governs(List<Node> nodes) {
@@ -164,7 +138,7 @@ public final class CodeFacts {
                 glob,
                 glob,
                 symbols.matches(glob),
-                Collections.emptySortedMap()));
+                new TreeMap<>()));
   }
 
   private static ConfigurationException unknown(String key, Set<String> capabilities) {

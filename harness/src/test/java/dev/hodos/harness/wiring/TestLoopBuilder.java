@@ -23,6 +23,8 @@ import java.util.function.Function;
 
 // A Loop over a TestContextBuilder context, its terminal kept for reading. Its seams answer fixed
 // values; realWork(..) puts in the agents and running work the test names, built over the context.
+// A fluent builder has one method per thing a test can set.
+@SuppressWarnings("PMD.TooManyMethods")
 public final class TestLoopBuilder {
 
   private final TestContextBuilder context;
@@ -33,15 +35,15 @@ public final class TestLoopBuilder {
               new BudgetReading("budget 10/50 % weekly", 0),
               new BudgetReading("budget 10/50 % weekly", 0)),
           () -> 0,
-          spawned -> Optional.empty());
+          _ -> Optional.empty());
   private List<String> running = List.of();
   private List<String> agents = List.of();
   private Function<Context, Real> real =
-      built -> new Real(new FakeAgents(agents), new FakeRunningWork(running));
+      _ -> new Real(new FakeAgents(agents), new FakeRunningWork(running));
   private Optional<ContextLoad> load = Optional.empty();
 
   public TestLoopBuilder(Path repository) {
-    this.context = new TestContextBuilder(repository);
+    context = new TestContextBuilder(repository);
   }
 
   public TestLoopBuilder ports(Ports ports) {

@@ -13,10 +13,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class HostProgramsTest {
 
-  @TempDir Path folder;
+  @TempDir private Path folder;
 
   @Test
-  void whenAProgramRunsPastItsLimitThenItIsStoppedAndTheResultSaysSo() {
+  void whenOneProgramRunsPastItsLimitThenItIsStoppedAndTheResultSaysSo() {
     Outcome outcome =
         new HostPrograms()
             .run(new Program(List.of("sleep", "30"), folder, Map.of(), "", Duration.ofMillis(200)));
@@ -25,7 +25,7 @@ class HostProgramsTest {
   }
 
   @Test
-  void whenAProgramEndsWithinItsLimitThenItsExitAndOutputAreTheResult() {
+  void whenOneProgramEndsWithinItsLimitThenItsExitAndOutputAreTheResult() {
     Outcome outcome =
         new HostPrograms()
             .run(new Program(List.of("cat"), folder, Map.of(), "abc", Duration.ofSeconds(30)));

@@ -25,8 +25,7 @@ import org.junit.jupiter.api.Test;
 class LayerTreeTest {
 
   @Test
-  void
-      requirementOrItsScenarioNamingOperationsSpecifiesEachConfiguredLayerNamesResolvedOnlyWhenItHoldsIt() {
+  void requirementOrScenarioNamingOperationsSpecifiesEachLayerNamesResolvedOnlyWhenItHoldsIt() {
     Node held =
         new Node(
             new CanonicalId("#operation:GET /orders"),

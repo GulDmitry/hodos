@@ -13,7 +13,7 @@ class ImpactTest {
   private final Impact impact = new Impact();
 
   @Test
-  void aTouchedFileDeclaringANamedSymbolImpactsTheRequirementNamingIt() {
+  void aTouchedFileDeclaringTheNamedSymbolImpactsTheRequirementNamingIt() {
     assertThat(
             impact.of(
                 new TestRevisionBuilder()
@@ -40,7 +40,7 @@ class ImpactTest {
   }
 
   @Test
-  void aTouchedFileUnderAGovernsGlobImpactsItsCapability() {
+  void aTouchedFileUnderTheGovernsGlobImpactsItsCapability() {
     assertThat(
             impact.of(
                 new TestRevisionBuilder()

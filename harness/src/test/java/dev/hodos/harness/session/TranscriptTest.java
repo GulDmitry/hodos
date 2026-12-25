@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class TranscriptTest {
 
   @Test
-  void whenATranscriptIsReadThenContextGrownAndIdleMinutesBeforeTheNewestOwnerMessageAreGiven() {
+  void whenOneTranscriptIsReadThenContextGrownAndIdleMinutesBeforeTheNewestOwnerMessageAreGiven() {
     Transcript transcript =
         Transcript.of(
             """
@@ -57,7 +57,8 @@ class TranscriptTest {
   }
 
   @Test
-  void whenTheOwnersMessageDrewAQuestionAnsweredMinutesAgoThenTheHandoffWaitsTheRestOfTenMinutes() {
+  void
+      whenTheOwnersMessageDrewOneQuestionAnsweredMinutesAgoThenTheHandoffWaitsTheRestOfTenMinutes() {
     Transcript transcript =
         Transcript.of(
             """
