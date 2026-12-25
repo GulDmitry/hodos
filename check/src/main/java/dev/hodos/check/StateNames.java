@@ -16,6 +16,10 @@ import java.util.stream.IntStream;
 final class StateNames {
 
   private static final Pattern CODE = Pattern.compile("`([^`]+)`");
+  private static final Pattern NEGATION =
+      Pattern.compile(
+          "(?<![\\p{L}\\p{N}])(?:not|never|no longer|cannot|nor)(?![\\p{L}\\p{N}])|n't",
+          Pattern.CASE_INSENSITIVE);
 
   private final Set<String> entities;
 
@@ -27,6 +31,17 @@ final class StateNames {
   }
 
   List<Machines.Named> named(String clause) {
+    return mentions(clause).stream().map(Mention::named).toList();
+  }
+
+  List<Machines.Named> set(String clause) {
+    return mentions(clause).stream()
+        .filter(mention -> !mention.negated())
+        .map(Mention::named)
+        .toList();
+  }
+
+  private List<Mention> mentions(String clause) {
     if (entities.isEmpty()) {
       return List.of();
     }
@@ -46,12 +61,15 @@ final class StateNames {
         .toList();
   }
 
-  private Optional<Machines.Named> named(String clause, MatchResult entity, int end) {
+  private Optional<Mention> named(String clause, MatchResult entity, int end) {
     String rest = clause.substring(entity.end(), end).lines().findFirst().orElse("");
     return CODE.matcher(rest)
         .results()
         .findFirst()
-        .map(code -> new Machines.Named(entity.group(), code.group(1)));
+        .map(code ->
+            new Mention(
+                new Machines.Named(entity.group(), code.group(1)),
+                NEGATION.matcher(rest.substring(0, code.start())).find()));
   }
 
   static Pattern words(Collection<String> words, int flags) {
@@ -62,4 +80,6 @@ final class StateNames {
             .collect(Collectors.joining("|", "(?<![\\p{L}\\p{N}])(?:", ")(?![\\p{L}\\p{N}])")),
         flags);
   }
+
+  private record Mention(Machines.Named named, boolean negated) {}
 }

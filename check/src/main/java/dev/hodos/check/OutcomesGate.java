@@ -46,7 +46,7 @@ public final class OutcomesGate implements Gate {
   }
 
   private static Map<String, String> outcomes(StateNames names, Node scenario) {
-    return names.named(Machines.field(scenario, "then")).stream()
+    return names.set(Machines.field(scenario, "then")).stream()
         .collect(
             Collectors.toMap(
                 Machines.Named::entity, Machines.Named::state, (one, _) -> one, TreeMap::new));

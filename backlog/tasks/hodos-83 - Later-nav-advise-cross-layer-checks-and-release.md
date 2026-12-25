@@ -307,4 +307,8 @@ Measure later: the full nav rerun above, 720 runs, about 1.5 USD and 40 minutes 
 defaults of step 40 and the flat index redesign's open pair. Steps 37-40: step 37's precondition (every other task
 Done) does not hold; per-lint ablations need one threshold file per defect class and an arm that sees the defect
 (`own` for links and depth), about 120 runs each; step 39 runs on the private corpus and never from a measuring agent.
+Stream 12 follow-up (negated clause): `StateNames.set` drops a state whose code span follows `not`, `never`, `no
+longer`, `cannot`, `nor` or `n't` after its entity; `OutcomesGate` compares only set states; `StatesGate` still checks
+every named state, so a negated undeclared state stays a finding. Spec phase: "A clause names a state" gains: a THEN
+clause negating a state sets none, with a scenario `A negated outcome`.
 <!-- SECTION:NOTES:END -->

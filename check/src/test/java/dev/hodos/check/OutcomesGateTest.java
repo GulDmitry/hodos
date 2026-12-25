@@ -130,6 +130,33 @@ class OutcomesGateTest {
   }
 
   @Test
+  void thenNegatingAStateSetsNoStateAndReportsNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestMachineBuilder()
+                .state("order", "paid", "", 4)
+                .state("order", "closed", "terminal", 5)
+                .graph()
+                .node(
+                    new CanonicalId("pay#requirement:settle/by-card"),
+                    NodeKind.SCENARIO,
+                    new Span("pay/spec.md", 7, 10),
+                    Map.of("when", "the buyer pays", "then", "the order becomes `paid`"))
+                .node(
+                    new CanonicalId("pay#requirement:settle/twice"),
+                    NodeKind.SCENARIO,
+                    new Span("pay/spec.md", 12, 15),
+                    Map.of("when", "the buyer pays", "then", "the order is not `closed`"))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.STATE, NodeKind.SCENARIO),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree)).isEqualTo(GateResult.of(List.of()));
+  }
+
+  @Test
   void oneWordResolvingToTwoNodesIsTwoTriggers() {
     FakeSpecTree tree =
         new FakeSpecTree(
