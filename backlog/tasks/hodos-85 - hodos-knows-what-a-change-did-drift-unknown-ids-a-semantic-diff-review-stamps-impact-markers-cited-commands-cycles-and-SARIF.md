@@ -353,4 +353,22 @@ Decided in stream 2 (SARIF), unasked:
 OPEN QUESTIONS: the next decision number and its acceptance are the owner's; which model runs the `Vague` ablation and under what spend; whether `--stamp` should take ids to restamp one link at a time.
 
 Next (2026-12-24 hand-off): stream 2 (SARIF) is on release (5071e0b). Streams 1, 3, 4 and 5 remain; by the owner's rule one agent builds the streams that share files in order. Ablations run on the local llama-server.
+Done: Stream 1 (steps 1-5) c678126
+Done: Stream 3 (steps 8-12) e181916
+
+Decided in streams 1 and 3, unasked:
+- Stand trees live in `cli/src/test/resources/.stand/`, rows in `GateCommandTest`; `cycles/depends-on` left out: no
+  stand profile declares that edge, `CyclesGateTest` pins the kind. `aSmellAloneExitsZero` is the row `smells, vague, 0`.
+- The smells test is one parameterized case for a vague word and an escape clause; `VagueTest` asserts the injected
+  text, as `nav` does not see `check`. The injector is `vague-word`.
+- The MODIFIED supersession delta keeps its cycle scenario, its THEN pointing at `cycles`: openspec refuses a MODIFIED
+  block dropping a scenario.
+- `Symbols.text`, `Revision`, `RevisionPair` and `GitRevisions.touched` move to stream 5, their first user; the
+  jqwik self-comparison property is left out, `GraphDiffTest` pins the untouched requirement instead.
+- `hodos diff` takes the tree as `--tree <directory>`, as `nav ablate` does; `cli` tests gain JGit.
+- Inner test loop: `-x checkstyleMain -x checkstyleTest -x pmdMain -x pmdTest -x jacocoTestCoverageVerification`;
+  lint of the new test files is unrun until the end gate.
+
+Next: stream 4, step 13 (`openspec/changes/hodos-85-anchors/`, `core/port/BuildTargets`, `check/CommandsGate`), then
+stream 5. Ablations run on the local llama-server at 127.0.0.1:8080, no hosted provider.
 <!-- SECTION:NOTES:END -->
