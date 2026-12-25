@@ -1,12 +1,10 @@
 package dev.hodos.cli;
 
 import dev.hodos.core.index.Verb;
-import java.io.Console;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.OptionSpec;
@@ -56,7 +54,7 @@ public final class Hodos {
   }
 
   private static boolean terminal() {
-    return Optional.ofNullable(System.console()).map(Console::isTerminal).orElse(false);
+    return StandardErrorProbe.isTerminal();
   }
 
   private static void singleVersionOption(CommandLine hodos) {
