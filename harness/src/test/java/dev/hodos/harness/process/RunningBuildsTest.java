@@ -48,6 +48,34 @@ class RunningBuildsTest {
   }
 
   @Test
+  void whenTheShellRunningTheVerbNamesOneBuildThenItIsNotListed() {
+    FakeMachine machine =
+        new FakeMachine(
+                new FakeMachine.Readings(
+                    "",
+                    "",
+                    Long.MAX_VALUE,
+                    List.of(
+                        new ProcessRow(
+                            300,
+                            1,
+                            "zsh -c ./gradlew -q installDist; hodos-loop --handoff",
+                            repository.toString(),
+                            ""),
+                        new ProcessRow(301, 300, "java dev.hodos.harness.Main", "", ""))))
+            .runningAs(301);
+    Loop loop =
+        new TestLoopBuilder(repository)
+            .ports(new TestPortsBuilder().machine(machine).build())
+            .realWork(_ -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
+            .build();
+
+    List<String> running = loop.runningWork().running();
+
+    assertThat(running).isEmpty();
+  }
+
+  @Test
   void whenOneProcessCarriesTheLoopsPidInItsEnvironmentAndOutlivedItsSessionThenItIsStopped()
       throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));

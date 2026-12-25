@@ -12,6 +12,11 @@ public interface Machine {
 
   List<ProcessRow> processes();
 
+  // The process asking: a verb's own JVM.
+  default long self() {
+    return ProcessHandle.current().pid();
+  }
+
   void signal(long pid, String signal);
 
   long keepAwake(long pid);

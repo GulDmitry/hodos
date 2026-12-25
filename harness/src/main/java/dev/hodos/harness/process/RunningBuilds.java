@@ -68,12 +68,16 @@ public final class RunningBuilds implements RunningWork {
     return stopper.stop(busy().stream().map(ProcessRow::pid).toList());
   }
 
+  // The shell that runs the asking verb is no work the verb waits for, whatever its line names.
   private List<ProcessRow> busy() {
     List<Long> owned = agents.processes();
-    return context.ports().machine().processes().stream()
+    ProcessTree tree = new ProcessTree(context.ports().machine().processes());
+    long self = context.ports().machine().self();
+    return tree.rows().stream()
         .filter(row -> runner(row) && WORK.matcher(row.command()).find())
         .filter(this::ours)
         .filter(row -> !owned.contains(row.pid()))
+        .filter(row -> !tree.under(self, row.pid()))
         .toList();
   }
 

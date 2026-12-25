@@ -10,9 +10,16 @@ public final class FakeMachine implements Machine {
 
   private final Readings readings;
   private final List<String> signals = new ArrayList<>();
+  private long self;
 
   public FakeMachine(Readings readings) {
     this.readings = readings;
+  }
+
+  // The pid the asking verb runs as; 0, no process, unless set.
+  public FakeMachine runningAs(long pid) {
+    self = pid;
+    return this;
   }
 
   public List<String> signals() {
@@ -37,6 +44,11 @@ public final class FakeMachine implements Machine {
   @Override
   public List<ProcessRow> processes() {
     return readings.processes();
+  }
+
+  @Override
+  public long self() {
+    return self;
   }
 
   @Override
