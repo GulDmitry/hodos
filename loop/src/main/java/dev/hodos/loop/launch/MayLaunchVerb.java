@@ -1,6 +1,9 @@
 package dev.hodos.loop.launch;
 
+import dev.hodos.loop.seam.ContextLoad;
+import dev.hodos.loop.verb.Context;
 import dev.hodos.loop.verb.Loop;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 
@@ -13,8 +16,25 @@ public final class MayLaunchVerb implements Callable<Integer> {
     this.loop = loop;
   }
 
+  // Outside a loop session there is no context to fill, so only the machine can refuse.
   @Override
   public Integer call() {
-    return loop.context().terminal().notBuilt("--may-launch");
+    Context context = loop.context();
+    Optional<String> refusal = new LaunchRoom(context).machine("--may-launch");
+    if (refusal.isEmpty()) {
+      Optional<ContextLoad> load = loop.sessionLoad().load();
+      if (load.isPresent()) {
+        refusal =
+            new LaunchAllowance()
+                .refusal(
+                    load.get(),
+                    loop.agents().live().size(),
+                    new MachineSlots(context).cap(),
+                    new PaceFile(context.state()).read());
+      }
+    }
+    refusal.ifPresent(context.terminal().err()::println);
+    context.terminal().err().flush();
+    return refusal.isPresent() ? 2 : 0;
   }
 }

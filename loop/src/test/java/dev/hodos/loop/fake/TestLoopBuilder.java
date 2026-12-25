@@ -5,6 +5,7 @@ import dev.hodos.loop.port.Ports;
 import dev.hodos.loop.process.RunningBuilds;
 import dev.hodos.loop.seam.Agents;
 import dev.hodos.loop.seam.BudgetReading;
+import dev.hodos.loop.seam.ContextLoad;
 import dev.hodos.loop.seam.Room;
 import dev.hodos.loop.seam.RunningWork;
 import dev.hodos.loop.verb.Context;
@@ -25,6 +26,7 @@ public final class TestLoopBuilder {
   private List<String> agents = List.of();
   private Room room = spawned -> Optional.empty();
   private boolean realWork;
+  private Optional<ContextLoad> load = Optional.empty();
 
   public TestLoopBuilder(Path repository) {
     this.context = new TestContextBuilder(repository);
@@ -55,6 +57,11 @@ public final class TestLoopBuilder {
     return this;
   }
 
+  public TestLoopBuilder load(long grown, int running) {
+    load = Optional.of(new ContextLoad(grown, running));
+    return this;
+  }
+
   public TestLoopBuilder realWork() {
     realWork = true;
     return this;
@@ -65,7 +72,9 @@ public final class TestLoopBuilder {
     AgentRegistry registry = new AgentRegistry(built);
     Agents live = realWork ? registry : new FakeAgents(agents);
     RunningWork work = realWork ? new RunningBuilds(built, registry) : new FakeRunningWork(running);
-    return new Loop(built, new FakeBudget(budget, budget), work, live, () -> 0, room);
+    Optional<ContextLoad> session = load;
+    return new Loop(
+        built, new FakeBudget(budget, budget), work, live, () -> 0, room, () -> session);
   }
 
   public String terminal() {

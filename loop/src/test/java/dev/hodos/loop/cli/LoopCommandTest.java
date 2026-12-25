@@ -127,9 +127,9 @@ class LoopCommandTest {
                 repository,
                 new TestPortsBuilder().build(),
                 new Terminal(new PrintWriter(out), new PrintWriter(err)))
-            .execute("-s");
+            .execute("todo", "-i");
 
     assertThat(exit).isEqualTo(2);
-    assertThat(err).hasToString("hodos-loop --slots: not built" + System.lineSeparator());
+    assertThat(err).hasToString("hodos-loop -i: not built" + System.lineSeparator());
   }
 }

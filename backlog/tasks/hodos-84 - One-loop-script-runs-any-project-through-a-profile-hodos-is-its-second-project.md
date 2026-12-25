@@ -310,4 +310,15 @@ For Stream 6: one `Repo.worktrees()` (the port, `GitRepo`, `FakeRepo`) replaces 
 `agent/TaskWorktree` and `gate/Worktrees.prune()`; not done in Stream 5, since `FakeRepo`'s new component touches Stream 4's tests.
 `fake/TestLoopBuilder` serves Streams 3 and 5: fixed seam answers by default, `realWork()` for the real agents and running work.
 Done: Stream 5 (steps 14-16), the commit "The loop's agents and processes run".
+Stream 2 built (plan fixes, why): `--may-launch` needs the session's context growth and its running background agents, which
+only the transcript holds, so a seventh seam `seam/SessionLoad` (`ContextLoad(grown, running)`) is filled by
+`session/LoopSessionLoad` over Stream 3's `Transcript` and a new `session/AgentTraffic`; `Room` (Stream 5) is
+`launch/LaunchRoom`: disk, memory and swap, then a slot beside the spawned agents; `--may-launch` runs the same machine checks.
+Chosen unasked: the floors are constants (weekly 2, session 5, battery 20 %), no `CLAUDE_*_FLOOR` override, since nothing sets one;
+`--floor` and `--loop` are not built, being in neither the help nor any caller; the refusal mark is `local/loop/refused`;
+`swap-used.prev` and the refit retry go, their net effect being one refusal and a baseline that advances; `--limits` errors
+start `hodos-loop --limits:`; JSON null and a missing key are one. The budget line matches the installed jar's on one
+synthetic budget file (run 2026-12-25), pinned by `WeeklyBudgetTest`.
+Open for Stream 6: `--spawn` counts only spawned agents against the slots, not the session's own background agents.
+Done: Stream 2 (steps 6-7), the commit "The loop's budget and launch verbs run".
 <!-- SECTION:NOTES:END -->

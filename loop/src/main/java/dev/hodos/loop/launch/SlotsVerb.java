@@ -15,6 +15,8 @@ public final class SlotsVerb implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    return loop.context().terminal().notBuilt("--slots");
+    loop.context().terminal().out().println(new MachineSlots(loop.context()).cap());
+    loop.context().terminal().out().flush();
+    return 0;
   }
 }

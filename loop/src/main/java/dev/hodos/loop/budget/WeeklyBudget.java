@@ -3,22 +3,32 @@ package dev.hodos.loop.budget;
 import dev.hodos.loop.seam.Budget;
 import dev.hodos.loop.seam.BudgetReading;
 import dev.hodos.loop.verb.Context;
+import java.util.List;
 
 public final class WeeklyBudget implements Budget {
 
-  private final Context context;
+  private final Limits limits;
 
   public WeeklyBudget(Context context) {
-    this.context = context;
+    this.limits = new Limits(context);
   }
 
+  // The `budget ` line when one is printed, else the last line: the reason no budget was read.
   @Override
   public BudgetReading read() {
-    return new BudgetReading("budget: not built", context.terminal().notBuilt("budget"));
+    Verdict verdict = limits.run(LimitsMode.BUDGET, "");
+    List<String> lines = verdict.lines();
+    String line =
+        lines.stream()
+            .filter(each -> each.startsWith("budget "))
+            .findFirst()
+            .orElse(lines.getLast());
+    return new BudgetReading(line, verdict.exit());
   }
 
   @Override
   public BudgetReading battery() {
-    return new BudgetReading("battery: not built", context.terminal().notBuilt("battery"));
+    Verdict verdict = limits.run(LimitsMode.BATTERY, "");
+    return new BudgetReading(verdict.lines().getLast(), verdict.exit());
   }
 }

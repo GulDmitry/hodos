@@ -7,6 +7,7 @@ import dev.hodos.loop.gate.WorktreeEndGate;
 import dev.hodos.loop.launch.LaunchRoom;
 import dev.hodos.loop.port.Ports;
 import dev.hodos.loop.process.RunningBuilds;
+import dev.hodos.loop.session.LoopSessionLoad;
 import dev.hodos.loop.state.StateDir;
 import dev.hodos.loop.verb.Context;
 import dev.hodos.loop.verb.Loop;
@@ -54,7 +55,8 @@ public final class LoopCommand {
             new RunningBuilds(context, agents),
             agents,
             new WorktreeEndGate(context, budget),
-            new LaunchRoom(context));
+            new LaunchRoom(context),
+            new LoopSessionLoad(context));
     return new Verbs(loop).commandLine().execute(arguments);
   }
 

@@ -15,6 +15,8 @@ public final class RefusedVerb implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    return loop.context().terminal().notBuilt("--refused");
+    return new Limits(loop.context())
+        .run(LimitsMode.UNTIL_REFUSED, "")
+        .printTo(loop.context().terminal().out());
   }
 }

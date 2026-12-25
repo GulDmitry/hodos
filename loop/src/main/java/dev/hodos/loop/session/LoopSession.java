@@ -100,7 +100,7 @@ final class LoopSession {
     loop.context().state().write(name, loop.context().ports().clock().instant() + "\n");
   }
 
-  private static List<String> lines(Path file) {
+  static List<String> lines(Path file) {
     try {
       return Files.readAllLines(file, StandardCharsets.UTF_8);
     } catch (IOException e) {

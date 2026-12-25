@@ -5,6 +5,7 @@ import dev.hodos.loop.seam.Budget;
 import dev.hodos.loop.seam.EndGate;
 import dev.hodos.loop.seam.Room;
 import dev.hodos.loop.seam.RunningWork;
+import dev.hodos.loop.seam.SessionLoad;
 
 // What a verb is built from: the context and the seams one stream builds for another.
 public record Loop(
@@ -13,4 +14,5 @@ public record Loop(
     RunningWork runningWork,
     Agents agents,
     EndGate endGate,
-    Room room) {}
+    Room room,
+    SessionLoad sessionLoad) {}

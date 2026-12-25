@@ -1,5 +1,6 @@
 package dev.hodos.loop.launch;
 
+import dev.hodos.loop.verb.Context;
 import dev.hodos.loop.verb.Loop;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
@@ -15,6 +16,16 @@ public final class FreeSlotsVerb implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    return loop.context().terminal().notBuilt("--free-slots");
+    Context context = loop.context();
+    int free =
+        loop.sessionLoad()
+            .load()
+            .map(load ->
+                new LaunchAllowance()
+                    .free(load, loop.agents().live().size(), new MachineSlots(context).cap()))
+            .orElse(0);
+    context.terminal().out().println(free);
+    context.terminal().out().flush();
+    return 0;
   }
 }
