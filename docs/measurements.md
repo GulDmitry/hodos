@@ -10,6 +10,40 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 tree-sitter binding on Linux x86-64, under emulation
+
+- Command: `docker run --rm --platform linux/amd64 -v <clean clone> -w /w eclipse-temurin:25-jdk` running
+  `./gradlew :adapter:test --tests '*TreeSitterQueriesTest'`, twice; the captures of `twoReadsOfOneFileGiveEqualCaptures`
+  and the facts of one Java fixture written to files by a throwaway test edit in the clone, never tracked. Commit
+  `e474bbb`, an Apple-silicon laptop emulating amd64, image pulled and run 2026-12-25.
+- Both runs passed; the capture files of the two runs and of the same test on macOS aarch64 are byte-equal (`cmp`).
+- Gradle's dependency verification refused four BOM `.module` files from the mirror in the container, so both runs used
+  `--dependency-verification=lenient`; the four tree-sitter jars are not among the refused artifacts. Cause not
+  investigated.
+- Led to: the binding stays; no extractor behind a port. One fixture and one query file were captured, so other
+  grammars on Linux are unmeasured; the phase 4 CI `native`/Linux job runs the whole suite.
+
+## 2026-12-25 native binary with the four tree-sitter jars
+
+- Command: `GRAALVM_HOME=<GraalVM CE 25.6.5.1> ./gradlew :cli:nativeCompile :cli:nativeSmokeTest`, then the binary and
+  the JVM distribution over `examples/org` (`check`, `org generate`). Commit `e474bbb` plus the metadata below, an
+  Apple-silicon laptop. Compile and smoke test took about 2 min with the build cache warm.
+- First build: red on two metadata misses, each fixed once. A reflection miss in JavaParser (`variables` of
+  `VariableDeclarationExpr`), and a resource and JNI miss in tree-sitter-ng (`Can't open lib/aarch64-macos-tree-sitter-java.dylib`).
+  Added one `reachability-metadata.json` a library under `META-INF/native-image/`, and the eight records `NativeMetadataTest`
+  found unlisted; that test is green.
+- After the fix: 130 of 131 smoke tests pass. The one red is a stderr warning, not a miss: the JDK prints four lines
+  ("A restricted method in java.lang.foreign.Linker has been called ... --enable-native-access") on the first
+  `StandardErrorProbe` downcall.
+- `StandardErrorProbe` (FFM downcall to libc `isatty`) needs no metadata: with stderr on a terminal (`script`) the
+  output is coloured, with stderr redirected it is plain, and both runs print the warning. HODOS-92's question is
+  answered: the probe works; the warning is open.
+- Over `examples/org`: `check` and `org generate` give byte-equal output, the same exit codes (1 and 0) and equal
+  generated trees, binary against JVM.
+- Led to: the binding stays in the native binary, no port. A phase 4 item: silence the restricted-method warning in the
+  binary (the JVM script passes the option; a native image has no flag for it, unverified) or replace the probe, then
+  the smoke test goes green.
+
 ## 2026-12-25 JVM start of the loop verbs, against no bash baseline
 
 - Command: `harness/bin/hodos-loop --tick` and `harness/bin/hodos-loop --may-launch`, 21 calls each with the first
@@ -91,9 +125,10 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
   `tree-sitter-ng` (`io.github.bonede`, MIT, JNI) ships them for five platforms (macOS and Linux on x86-64 and
   aarch64, Windows x86-64) in each grammar jar.
 - `tree-sitter-ng` 0.26.6 with the Java 0.23.5, PHP 0.24.2 and TypeScript 0.23.2 grammars: four jars of 2.7 MB in all.
-  Two reads of one Java fixture gave equal captures on macOS aarch64 (`TreeSitterQueriesTest`); no second platform and
-  no `:cli:nativeCompile` was run.
-- Led to: `tree-sitter-ng` chosen in HODOS-91 stream 2; the second platform and the native build are open in that task.
+  Two reads of one Java fixture gave equal captures on macOS aarch64 (`TreeSitterQueriesTest`); Linux x86-64 is in
+  [its section](#2026-12-25-tree-sitter-binding-on-linux-x86-64-under-emulation), the native build in
+  [its section](#2026-12-25-native-binary-with-the-four-tree-sitter-jars).
+- Led to: `tree-sitter-ng` chosen in HODOS-91 stream 2; both later checks keep it.
 
 ## 2026-12-25 drift precision with code compared as the language prints it
 

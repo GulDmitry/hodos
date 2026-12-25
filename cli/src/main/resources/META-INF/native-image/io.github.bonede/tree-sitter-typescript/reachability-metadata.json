@@ -1,0 +1,19 @@
+{
+  "resources": [
+    {
+      "glob": "lib/aarch64-linux-gnu-tree-sitter-typescript.so"
+    },
+    {
+      "glob": "lib/aarch64-macos-tree-sitter-typescript.dylib"
+    },
+    {
+      "glob": "lib/x86_64-linux-gnu-tree-sitter-typescript.so"
+    },
+    {
+      "glob": "lib/x86_64-macos-tree-sitter-typescript.dylib"
+    },
+    {
+      "glob": "lib/x86_64-windows-tree-sitter-typescript.dll"
+    }
+  ]
+}

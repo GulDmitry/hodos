@@ -335,7 +335,15 @@
     { "type": "dev.hodos.nav.ablate.Sample", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.proof.Proof$Judged", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.proof.Proof$Result", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
-    { "type": "dev.hodos.proof.Verdict", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true }
+    { "type": "dev.hodos.proof.Verdict", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.org.draft.Drafts$Result", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.check.Requirements$Line", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.CallFacts$Source", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.org.draft.Drafts$Requirement", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.check.Realisations$Realisation", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.org.draft.DraftRequest", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.org.draft.Drafts$Refusal", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.check.ArchitectureDriftGate$Pair", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true }
   ],
   "resources": [
     { "glob": "profiles/**" },
