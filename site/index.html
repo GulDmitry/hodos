@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>hodos: gates for specifications that AI agents work from</title>
+<meta name="description" content="hodos checks that a specification can be found by an AI agent: deterministic gates over links, anchors, reachability, the index, shape, size and code symbols.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <div class="container">
+    <a class="brand" href="#top"><img src="favicon.svg" alt="" width="24" height="24">hodos</a>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#docs">Docs</a>
+    <a href="https://github.com/GulDmitry/hodos">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero container" id="top">
+  <h1>Gates for specifications that AI agents work from</h1>
+  <p>An agent is only as good as the part of the specification it finds, so hodos checks that the specification can be found.
+  It reads OpenSpec first; another format is an adapter.</p>
+  <a class="button primary" href="#install">Install</a>
+  <a class="button" href="https://github.com/GulDmitry/hodos/blob/main/docs/usage.md">Usage</a>
+</header>
+
+<main class="container">
+  <section id="features">
+    <h2>Features</h2>
+    <div class="cards">
+      <article class="card"><h3>Gates</h3><p><code>hodos check</code> runs deterministic gates over a tree, tells findings and freezes known ones in a baseline. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/check/spec.md">Spec</a></p></article>
+      <article class="card"><h3>Links and reachability</h3><p>Finds broken links and anchors, site routes and code paths, and pages no root reaches. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/links/spec.md">Spec</a></p></article>
+      <article class="card"><h3>Consistency</h3><p>Finds contradictions and gaps in a specification and between it and its API, data and UI layers. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/consistency/spec.md">Spec</a></p></article>
+      <article class="card"><h3>Index and verbs</h3><p>A compiled flat index and five read-only verbs: route, search, open, neighbours and export. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/index/spec.md">Spec</a></p></article>
+      <article class="card"><h3>MCP server</h3><p>Serves a tree's verbs to an agent as MCP tools over standard input or HTTP. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/mcp/spec.md">Spec</a></p></article>
+      <article class="card"><h3>Navigation score</h3><p><code>hodos nav</code> sends a small model through the specification by links alone and scores what it reached. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/nav/spec.md">Spec</a></p></article>
+      <article class="card"><h3>Advice</h3><p>Recommendations for restructuring a specification, each naming its evidence. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/advise/spec.md">Spec</a></p></article>
+      <article class="card"><h3>Change and proof</h3><p>Compares two revisions by canonical id, and shows which scenarios the tests pin. <a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/change/spec.md">Spec</a></p></article>
+    </div>
+    <p>All capabilities: <a href="https://github.com/GulDmitry/hodos/blob/main/docs/features.md">features</a>.</p>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>Each <a href="https://github.com/GulDmitry/hodos/releases">release</a> holds the distribution zip (JDK 25 needed), an experimental native binary, the SBOM and <code>SHA256SUMS</code>. Check a download, then run the first gate:</p>
+<pre>sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify hodos-linux-x64 --repo GulDmitry/hodos
+hodos check .</pre>
+    <p>Source and native builds: <a href="https://github.com/GulDmitry/hodos/blob/main/docs/installation.md">installation</a>.</p>
+  </section>
+
+  <section id="tested">
+    <h2>Tested on itself</h2>
+    <p>hodos holds its own tree to every gate it ships. <code>./gradlew gate</code> runs hodos over its own specifications and docs; rule tests pin the architecture; mutation testing and a stand of recorded cases check the tests themselves. Every number hodos measured about itself is dated in <a href="https://github.com/GulDmitry/hodos/blob/main/docs/measurements.md">measurements</a>.</p>
+  </section>
+
+  <section id="docs">
+    <h2>Documentation</h2>
+    <ul class="docs">
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/openspec/specs/README.md">Specification</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/features.md">Features</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/installation.md">Installation</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/usage.md">Usage</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/configuration.md">Configuration</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/development.md">Development</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/ARCHITECTURE.md">Architecture</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/decisions/README.md">Decisions</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/docs/research/README.md">Research</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/CONTRIBUTING.md">Contributing</a></li>
+      <li><a href="https://github.com/GulDmitry/hodos/blob/main/SECURITY.md">Security</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="container">hodos is released under the <a href="https://github.com/GulDmitry/hodos/blob/main/LICENSE">Apache License 2.0</a>.</div>
+</footer>
+</body>
+</html>
