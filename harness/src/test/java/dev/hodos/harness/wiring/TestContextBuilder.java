@@ -1,6 +1,7 @@
-package dev.hodos.harness.fake;
+package dev.hodos.harness.wiring;
 
 import dev.hodos.harness.config.LoopConfig;
+import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Ports;
 import dev.hodos.harness.state.StateDir;
 import dev.hodos.harness.verb.Context;

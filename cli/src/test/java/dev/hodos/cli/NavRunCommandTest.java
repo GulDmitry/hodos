@@ -136,7 +136,7 @@ class NavRunCommandTest {
         "{model: {driver: anthropic-messages, endpoint: 'https://abc.invalid/v1', name: abc,"
             + " key-variable: HODOS_ABC_42_UNSET}, corpus: {private: true}} | the key"
             + " `corpus.private` marks the corpus private, and the key `model.local` does not mark"
-            + " the model local"
+            + " the model local, nor is it `claude-cli`"
       })
   void armNeedingModelWithNoneUnsetKeyOrPrivateCorpusExitsTwoNamingTheKeysAndCallsNoModel(
       String configuration, String reason) throws IOException {

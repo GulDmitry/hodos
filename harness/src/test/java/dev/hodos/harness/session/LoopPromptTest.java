@@ -2,7 +2,7 @@ package dev.hodos.harness.session;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.fake.TestLoopBuilder;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;

@@ -3,9 +3,9 @@ package dev.hodos.harness.gate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeRepo;
-import dev.hodos.harness.fake.TestContextBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Worktree;
+import dev.hodos.harness.wiring.TestContextBuilder;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;

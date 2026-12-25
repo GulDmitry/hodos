@@ -1,16 +1,15 @@
-package dev.hodos.harness.run;
+package dev.hodos.harness.agent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.agent.SpawnVerb;
 import dev.hodos.harness.fake.FakeAgent;
 import dev.hodos.harness.fake.FakeMachine;
 import dev.hodos.harness.fake.FakeRepo;
-import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.ProcessRow;
 import dev.hodos.harness.port.Worktree;
 import dev.hodos.harness.verb.Loop;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -59,7 +58,7 @@ class SpawnVerbTest {
                                         worktree.toString(),
                                         "HODOS_LOOP_PID=50")))))
                     .build())
-            .realWork();
+            .realAgents(AgentRegistry::new);
     Loop loop = builder.build();
 
     int exit = new CommandLine(new SpawnVerb(loop)).execute("abc-7", brief.toString());
@@ -81,7 +80,7 @@ class SpawnVerbTest {
     TestLoopBuilder builder =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().agent(agent).build())
-            .realWork()
+            .realAgents(AgentRegistry::new)
             .room(running -> Optional.of("hodos-loop --spawn: refused, no agent slot free"));
     Loop loop = builder.build();
 

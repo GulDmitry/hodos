@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ClaudeCliModelTest {
 
-  private static final Conversation OPENING =
+  private final Conversation opening =
       new Conversation(
           "Find the requirements.",
           List.of(
@@ -47,7 +47,7 @@ class ClaudeCliModelTest {
                         0,
                         0)),
                 List.of())
-            .next(OPENING, Duration.ofSeconds(20));
+            .next(opening, Duration.ofSeconds(20));
 
     assertThat(turn)
         .isEqualTo(
@@ -63,7 +63,7 @@ class ClaudeCliModelTest {
     new ClaudeCliModel(
             fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
             List.of())
-        .next(OPENING, Duration.ofSeconds(20));
+        .next(opening, Duration.ofSeconds(20));
 
     assertThat(fake.arguments())
         .containsSubsequence("-p", "--model", "claude-abc")
@@ -85,7 +85,7 @@ class ClaudeCliModelTest {
     new ClaudeCliModel(
             fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
             List.of())
-        .next(OPENING, Duration.ofSeconds(20));
+        .next(opening, Duration.ofSeconds(20));
 
     assertThat(fake.read("stdin"))
         .isEqualTo("task: Fix the links.\nyou: tool=open link=a.md\nresult: # A");
@@ -125,7 +125,7 @@ class ClaudeCliModelTest {
                     0)),
             List.of(fake.printing("tok-abc-42").toString()));
 
-    assertThatThrownBy(() -> model.next(OPENING, Duration.ofSeconds(20)))
+    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
         .hasMessageContaining("exited 1")
         .hasMessageNotContaining("tok-abc-42");
@@ -138,7 +138,7 @@ class ClaudeCliModelTest {
     Path claude = fake.answering("{\"is_error\":false,\"result\":\"I would open a.md.\"}", 0, 0);
     ClaudeCliModel model = new ClaudeCliModel(fake.settings(claude), List.of());
 
-    assertThatThrownBy(() -> model.next(OPENING, Duration.ofSeconds(20)))
+    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
         .hasMessageStartingWith(
             "the Claude CLI `" + claude + "` answered no object its schema asks for");
@@ -149,7 +149,7 @@ class ClaudeCliModelTest {
     FakeClaude fake = new FakeClaude(folder);
     ClaudeCliModel model = new ClaudeCliModel(fake.settings(fake.answering("{}", 0, 5)), List.of());
 
-    assertThatThrownBy(() -> model.next(OPENING, Duration.ofSeconds(1)))
+    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(1)))
         .isInstanceOf(ModelException.class)
         .hasMessageEndingWith("gave no answer within 1 s");
   }

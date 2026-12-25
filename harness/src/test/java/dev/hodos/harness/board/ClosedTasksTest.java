@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeClock;
 import dev.hodos.harness.fake.FakeScriptedPrograms;
-import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Outcome;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;

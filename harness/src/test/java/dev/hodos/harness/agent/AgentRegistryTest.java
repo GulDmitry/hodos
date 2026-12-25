@@ -1,11 +1,11 @@
-package dev.hodos.harness.run;
+package dev.hodos.harness.agent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeMachine;
-import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.ProcessRow;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -32,7 +32,7 @@ class AgentRegistryTest {
     TestLoopBuilder builder =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).build())
-            .realWork();
+            .realAgents(AgentRegistry::new);
 
     List<String> afterRestart = builder.build().agents().live();
     List<Long> stopped = builder.build().agents().stop();

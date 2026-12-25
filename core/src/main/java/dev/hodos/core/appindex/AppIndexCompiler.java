@@ -17,12 +17,11 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class AppIndexCompiler {
 
   private static final Pattern CODE = Pattern.compile("`([^`]+)`");
-  private static final Set<NodeKind> BOUND = Set.of(NodeKind.OPERATION, NodeKind.UI_STATE);
-  private static final List<String> CLAUSES = List.of("given", "when", "then");
 
   private final Effects effects;
 
@@ -55,7 +54,8 @@ public final class AppIndexCompiler {
             .sorted(Comparator.comparing(Edge::span))
             .flatMap(edge ->
                 Optional.ofNullable(nodes.get(edge.to()))
-                    .filter(node -> BOUND.contains(node.kind()))
+                    .filter(node ->
+                        node.kind() == NodeKind.OPERATION || node.kind() == NodeKind.UI_STATE)
                     .map(node ->
                         new Bound(
                             node,
@@ -122,7 +122,8 @@ public final class AppIndexCompiler {
   private static List<String> states(Graph graph, List<Node> scenarios) {
     Set<String> named =
         scenarios.stream()
-            .flatMap(scenario -> CLAUSES.stream().map(name -> clause(scenario, name)))
+            .flatMap(
+                scenario -> Stream.of("given", "when", "then").map(name -> clause(scenario, name)))
             .flatMap(clause -> CODE.matcher(clause).results().map(found -> found.group(1)))
             .collect(Collectors.toSet());
     return graph.nodes().stream()

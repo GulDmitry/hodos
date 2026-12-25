@@ -50,7 +50,7 @@ class CardTextTest {
 
   @Test
   void cardPastItsCapIsCutWithAContinuation() {
-    String part = new CardText(60).part(card, 0);
+    String part = CardText.part(card, 60, 0);
 
     assertThat(part).startsWith("# An order is sent\n").contains("\ncontinuation: ");
     assertThat(part).doesNotContain("States:");

@@ -143,20 +143,7 @@ class ToolServerTest {
     new ToolServer(
             (_, _, _) -> Answer.of(""),
             new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(
-                Optional.empty(),
-                Optional.of(
-                    new Tasking() {
-                      @Override
-                      public Answer tasks(Optional<String> continued) {
-                        return Answer.of("shop#requirement:a · A · write\n");
-                      }
-
-                      @Override
-                      public Answer task(List<String> ids) {
-                        return Answer.of("cards " + String.join(",", ids) + "\n");
-                      }
-                    })))
+            new OptIns(Optional.empty(), Optional.of(new FakeTasking())))
         .serve(
             new StringReader(
                 """

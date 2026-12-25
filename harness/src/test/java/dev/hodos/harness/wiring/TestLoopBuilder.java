@@ -1,8 +1,9 @@
-package dev.hodos.harness.fake;
+package dev.hodos.harness.wiring;
 
-import dev.hodos.harness.agent.AgentRegistry;
+import dev.hodos.harness.fake.FakeAgents;
+import dev.hodos.harness.fake.FakeBudget;
+import dev.hodos.harness.fake.FakeRunningWork;
 import dev.hodos.harness.port.Ports;
-import dev.hodos.harness.process.RunningBuilds;
 import dev.hodos.harness.seam.Agents;
 import dev.hodos.harness.seam.Budget;
 import dev.hodos.harness.seam.BudgetReading;
@@ -17,9 +18,11 @@ import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 // A Loop over a TestContextBuilder context, its terminal kept for reading. Its seams answer fixed
-// values; realWork() puts in the real agents and running work over the context.
+// values; realWork(..) puts in the agents and running work the test names, built over the context.
 public final class TestLoopBuilder {
 
   private final TestContextBuilder context;
@@ -33,7 +36,8 @@ public final class TestLoopBuilder {
           spawned -> Optional.empty());
   private List<String> running = List.of();
   private List<String> agents = List.of();
-  private boolean realWork;
+  private Function<Context, Real> real =
+      built -> new Real(new FakeAgents(agents), new FakeRunningWork(running));
   private Optional<ContextLoad> load = Optional.empty();
 
   public TestLoopBuilder(Path repository) {
@@ -89,24 +93,40 @@ public final class TestLoopBuilder {
     return this;
   }
 
-  public TestLoopBuilder realWork() {
-    realWork = true;
+  public TestLoopBuilder realAgents(Function<Context, Agents> agents) {
+    real = built -> new Real(agents.apply(built), new FakeRunningWork(running));
+    return this;
+  }
+
+  public <A extends Agents> TestLoopBuilder realWork(
+      Function<Context, A> agents, BiFunction<Context, A, RunningWork> work) {
+    real =
+        built -> {
+          A made = agents.apply(built);
+          return new Real(made, work.apply(built, made));
+        };
     return this;
   }
 
   public Loop build() {
     Context built = context.build(terminal);
-    AgentRegistry registry = new AgentRegistry(built);
-    Agents live = realWork ? registry : new FakeAgents(agents);
-    RunningWork work = realWork ? new RunningBuilds(built, registry) : new FakeRunningWork(running);
+    Real work = real.apply(built);
     Optional<ContextLoad> session = load;
     return new Loop(
-        built, seams.budget(), work, live, seams.endGate(), seams.room(), () -> session);
+        built,
+        seams.budget(),
+        work.running(),
+        work.agents(),
+        seams.endGate(),
+        seams.room(),
+        () -> session);
   }
 
   public String terminal() {
     return terminal.toString();
   }
+
+  private record Real(Agents agents, RunningWork running) {}
 
   // The fixed seams in one value, so the builder holds few collaborators.
   private record Seams(Budget budget, EndGate endGate, Room room) {}

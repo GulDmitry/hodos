@@ -1,13 +1,14 @@
-package dev.hodos.harness.run;
+package dev.hodos.harness.process;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.harness.fake.FakeAgents;
 import dev.hodos.harness.fake.FakeClock;
 import dev.hodos.harness.fake.FakeMachine;
-import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.ProcessRow;
 import dev.hodos.harness.verb.Loop;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -23,8 +24,6 @@ class RunningBuildsTest {
   void whenABuildOrTestRunsInTheRepositoryOrAWorktreeThenItIsListedASpawnedAgentsOwnExcepted()
       throws Exception {
     Path worktree = repository.resolve(".claude/worktrees/abc-7-loop");
-    Files.createDirectories(repository.resolve("local/loop/agents/ABC-7"));
-    Files.writeString(repository.resolve("local/loop/agents/ABC-7/pid"), "200\n");
     FakeMachine machine =
         new FakeMachine(
             new FakeMachine.Readings(
@@ -39,7 +38,8 @@ class RunningBuildsTest {
     Loop loop =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).build())
-            .realWork()
+            .realWork(
+                built -> new FakeAgents(List.of("ABC-7"), List.of(200L, 201L)), RunningBuilds::new)
             .build();
 
     List<String> running = loop.runningWork().running();
@@ -68,7 +68,7 @@ class RunningBuildsTest {
     Loop loop =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).clock(clock).build())
-            .realWork()
+            .realWork(built -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
             .build();
 
     List<Long> stopped = loop.runningWork().stopDetached();
@@ -92,7 +92,7 @@ class RunningBuildsTest {
     Loop loop =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().machine(machine).build())
-            .realWork()
+            .realWork(built -> new FakeAgents(List.of(), List.of()), RunningBuilds::new)
             .build();
 
     List<String> orphans = loop.runningWork().orphans();

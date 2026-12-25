@@ -9,11 +9,7 @@ public final class CardText {
 
   private static final String VERB = "task";
 
-  private final int cap;
-
-  public CardText(int cap) {
-    this.cap = cap;
-  }
+  private CardText() {}
 
   public static String render(Card card) {
     StringBuilder text = new StringBuilder();
@@ -36,7 +32,7 @@ public final class CardText {
     return text.toString();
   }
 
-  public String part(Card card, int offset) {
+  public static String part(Card card, int cap, int offset) {
     return new Capped(cap)
         .part(
             render(card),

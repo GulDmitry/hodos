@@ -2,6 +2,7 @@ package dev.hodos.harness.run;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.harness.agent.AgentRegistry;
 import dev.hodos.harness.fake.FakeBudgets;
 import dev.hodos.harness.fake.FakeClock;
 import dev.hodos.harness.fake.FakeEndGate;
@@ -10,9 +11,10 @@ import dev.hodos.harness.fake.FakeRepo;
 import dev.hodos.harness.fake.FakeScriptedPrograms;
 import dev.hodos.harness.fake.FakeSessions;
 import dev.hodos.harness.fake.FakeSessions.Ending;
-import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.ProcessRow;
+import dev.hodos.harness.process.RunningBuilds;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -54,7 +56,7 @@ class SessionsTest {
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
             .budget(new FakeBudgets(List.of(0)))
-            .realWork()
+            .realWork(AgentRegistry::new, RunningBuilds::new)
             .ports(
                 new TestPortsBuilder()
                     .programs(programs)

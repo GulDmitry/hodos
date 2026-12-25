@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 
 class AppIndexGateTest {
 
-  private static final String FILE = "app-index/app-index.json";
-  private static final String CARD = "shop#requirement:an-order-is-placed";
+  private final String file = "app-index/app-index.json";
+  private final String card = "shop#requirement:an-order-is-placed";
 
   private final AppIndexCompiler compiler =
       new AppIndexCompiler(new Effects(AppIndexSettings.defaults()));
@@ -36,14 +36,14 @@ class AppIndexGateTest {
       new TestLayerBuilder()
           .node(
               new Node(
-                  new CanonicalId(CARD),
+                  new CanonicalId(card),
                   NodeKind.REQUIREMENT,
                   "spec",
                   new Span("specs/shop/spec.md", 3, 9),
                   new TreeMap<>(Map.of("title", "An order is placed"))))
           .node("#operation:POST /orders", NodeKind.OPERATION)
           .specifies(
-              CARD, new Span("specs/shop/spec.md", 4, 4), "#operation:POST /orders", "POST /orders")
+              card, new Span("specs/shop/spec.md", 4, 4), "#operation:POST /orders", "POST /orders")
           .build();
 
   @Test
@@ -55,7 +55,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    CARD,
+                                    card,
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -70,17 +70,17 @@ class AppIndexGateTest {
                                             "")),
                                     List.of()))))),
                 compiler,
-                FILE)
+                file)
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .contains(
             new Finding(
                 "app-index",
-                FILE,
+                file,
                 1,
                 "card `"
-                    + CARD
+                    + card
                     + "` names `#operation:DELETE /orders/{id}`, which the tree no longer holds"));
   }
 
@@ -93,7 +93,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    CARD,
+                                    card,
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -108,13 +108,13 @@ class AppIndexGateTest {
                                             "")),
                                     List.of()))))),
                 compiler,
-                FILE)
+                file)
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .extracting(Finding::message)
         .contains(
-            "card `" + CARD + "` names `#ui-state:cart-empty`, which the tree no longer holds");
+            "card `" + card + "` names `#ui-state:cart-empty`, which the tree no longer holds");
   }
 
   @Test
@@ -126,7 +126,7 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    CARD,
+                                    card,
                                     "An order is placed",
                                     List.of(),
                                     List.of(
@@ -141,13 +141,13 @@ class AppIndexGateTest {
                                             "")),
                                     List.of("states.md#state:placed")))))),
                 compiler,
-                FILE)
+                file)
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())
         .extracting(Finding::message)
         .contains(
-            "card `" + CARD + "` names `states.md#state:placed`, which the tree no longer holds");
+            "card `" + card + "` names `states.md#state:placed`, which the tree no longer holds");
   }
 
   @Test
@@ -156,7 +156,7 @@ class AppIndexGateTest {
 
     GateResult unchanged =
         new AppIndexGate(
-                new FakeAppIndexStore(Optional.of(new AppIndex(List.of(now)))), compiler, FILE)
+                new FakeAppIndexStore(Optional.of(new AppIndex(List.of(now)))), compiler, file)
             .run(new FakeSpecTree(graph, Set.of()));
     GateResult changed =
         new AppIndexGate(
@@ -165,30 +165,30 @@ class AppIndexGateTest {
                         new AppIndex(
                             List.of(
                                 new Card(
-                                    CARD,
+                                    card,
                                     "An order was placed",
                                     List.of(),
                                     now.steps(),
                                     List.of()))))),
                 compiler,
-                FILE)
+                file)
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(unchanged.findings()).isEmpty();
     assertThat(changed.findings())
         .extracting(Finding::message)
         .containsExactly(
-            "card `" + CARD + "` is stale: its requirement changed; run hodos app-index");
+            "card `" + card + "` is stale: its requirement changed; run hodos app-index");
   }
 
   @Test
   void treeWithNoStoredAppIndexGivesOneNoticeAndNoFinding() {
     GateResult result =
-        new AppIndexGate(new FakeAppIndexStore(Optional.empty()), compiler, FILE)
+        new AppIndexGate(new FakeAppIndexStore(Optional.empty()), compiler, file)
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices())
-        .containsExactly("no app index is stored at `" + FILE + "`, so none was checked");
+        .containsExactly("no app index is stored at `" + file + "`, so none was checked");
   }
 }

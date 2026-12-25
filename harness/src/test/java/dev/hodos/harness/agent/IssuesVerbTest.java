@@ -1,13 +1,12 @@
-package dev.hodos.harness.run;
+package dev.hodos.harness.agent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.agent.IssuesVerb;
 import dev.hodos.harness.fake.FakePrograms;
-import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.verb.Loop;
+import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,7 +28,7 @@ class IssuesVerbTest {
     TestLoopBuilder builder =
         new TestLoopBuilder(repository)
             .ports(new TestPortsBuilder().programs(programs).build())
-            .realWork();
+            .realAgents(AgentRegistry::new);
     Loop loop = builder.build();
 
     int exit = new CommandLine(new IssuesVerb(loop)).execute();
