@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # hodos harness
 # Starts hodos's work loop from the repository it sits in. A mode runs from its own copy of the jars, so a rebuild under a
-# running loop cannot drop a class it still loads; a verb runs from the live loop's copy, else from the distribution.
+# running loop cannot drop a class it still loads; a verb runs from the distribution, so a fix reaches it under a live loop.
 # A mode's JVM is supervised: an unexpected end starts it again, 3 times in 60 min at most, keeping the agents; its exit 0
 # (a budget stop, --done, a crash-stop), 2 (refused to start) and 130 (the owner's Ctrl+C) end the loop.
 set -euo pipefail
@@ -53,7 +53,4 @@ case "${1:-}" in
     done
     ;;
 esac
-pid="$(cat "$STATE/pid" 2>/dev/null || true)"
-lib="$DIST"
-if [[ -n "$pid" && -d "$STATE/lib.$pid" ]] && kill -0 "$pid" 2>/dev/null; then lib="$STATE/lib.$pid"; fi
-run "$lib" "$@"
+run "$DIST" "$@"

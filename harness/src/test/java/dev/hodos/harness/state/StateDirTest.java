@@ -84,7 +84,8 @@ class StateDirTest {
   }
 
   @Test
-  void whenOneVerbRunsWhileOneLoopLivesThenItUsesThatLoopsCopy() throws Exception {
+  void whenOneVerbRunsWhileOneLoopLivesThenItUsesTheDistributionAndNotThatLoopsCopy()
+      throws Exception {
     long live = ProcessHandle.current().pid();
     TestLauncherBuilder launcher =
         new TestLauncherBuilder(repository)
@@ -92,11 +93,13 @@ class StateDirTest {
             .state("pid", live + "\n")
             .state("lib." + live + "/hodos-loop.jar", "");
 
-    launcher.run("hodos-loop", "", "--tick");
+    launcher.run("hodos-loop", "", "--handoff");
 
     assertThat(launcher.calls("fake/java"))
         .contains(
-            "-cp " + repository + "/local/loop/lib." + live + "/* dev.hodos.harness.Main --tick\n");
+            "-cp "
+                + repository
+                + "/harness/build/install/hodos-loop/lib/* dev.hodos.harness.Main --handoff\n");
   }
 
   @Test

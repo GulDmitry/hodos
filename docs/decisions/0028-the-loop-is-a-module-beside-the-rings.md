@@ -23,8 +23,8 @@ Accepted 2026-12-25.
   the home bin or a home dot-folder of its own.
 - The launcher `harness/bin/hodos-loop` is shell and supervises the JVM: Java cannot tell the owner's INT from a TERM without
   `sun.misc.Signal`, whose internal-API warning no annotation suppresses under `-Werror` (javac 25.0.4, run 2026-12-25).
-- A mode runs from its own copy of the jars, `local/loop/lib.<pid>`; a verb runs from the live loop's copy, else from
-  the distribution.
+- A mode runs from its own copy of the jars, `local/loop/lib.<pid>`; a verb runs from the distribution, so a fix to a
+  verb reaches it under a live loop.
 - The question hook `harness/bin/question-guard` stays shell: a hook must not pay a JVM start.
 - Picocli parses the command line; each verb is its own class built from one `Loop` record, so work on one verb never
   edits the list of verbs.
