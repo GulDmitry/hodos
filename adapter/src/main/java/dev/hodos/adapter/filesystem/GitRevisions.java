@@ -1,0 +1,81 @@
+package dev.hodos.adapter.filesystem;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+import org.eclipse.jgit.treewalk.TreeWalk;
+import org.eclipse.jgit.treewalk.filter.PathFilter;
+
+/**
+ * A revision of the tree, written once under {@code .hodos/revisions/<commit>/} as its commit held
+ * it.
+ */
+public final class GitRevisions {
+
+  private final Path root;
+
+  public GitRevisions(Path root) {
+    this.root = root.toAbsolutePath().normalize();
+  }
+
+  public Path tree(String revision) {
+    FileRepositoryBuilder builder = new FileRepositoryBuilder().findGitDir(root.toFile());
+    if (builder.getGitDir() == null) {
+      throw new RevisionException(root + " is in no git repository, so it has no revision");
+    }
+    try (Repository repository = builder.build();
+        RevWalk walk = new RevWalk(repository)) {
+      ObjectId id = repository.resolve(revision + "^{commit}");
+      if (id == null) {
+        throw new RevisionException("no commit carries the revision `" + revision + "`");
+      }
+      RevCommit commit = walk.parseCommit(id);
+      Path folder = root.resolve(".hodos").resolve("revisions").resolve(commit.name());
+      if (!Files.isDirectory(folder)) {
+        write(repository, commit, prefix(repository), folder);
+      }
+      return folder;
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read the revision `" + revision + "` of " + root, e);
+    }
+  }
+
+  private String prefix(Repository repository) throws IOException {
+    String relative =
+        repository.getWorkTree().toPath().toRealPath().relativize(root.toRealPath()).toString();
+    return relative.replace('\\', '/');
+  }
+
+  private static void write(Repository repository, RevCommit commit, String prefix, Path folder)
+      throws IOException {
+    Files.createDirectories(folder.getParent());
+    Path temporary = Files.createTempDirectory(folder.getParent(), "writing-");
+    try (TreeWalk files = new TreeWalk(repository)) {
+      files.addTree(commit.getTree());
+      files.setRecursive(true);
+      if (!prefix.isEmpty()) {
+        files.setFilter(PathFilter.create(prefix));
+      }
+      while (files.next()) {
+        String path =
+            prefix.isEmpty()
+                ? files.getPathString()
+                : files.getPathString().substring(prefix.length() + 1);
+        Path target = temporary.resolve(path).normalize();
+        Files.createDirectories(target.getParent());
+        try (OutputStream out = Files.newOutputStream(target)) {
+          repository.open(files.getObjectId(0)).copyTo(out);
+        }
+      }
+    }
+    Files.move(temporary, folder, StandardCopyOption.ATOMIC_MOVE);
+  }
+}

@@ -28,6 +28,9 @@ code:
             'adapter/src/main/java/dev/hodos/adapter/markdown/HtmlAnchors.java',
             'adapter/src/main/java/dev/hodos/adapter/markdown/Destinations.java']
     graph: ['core/src/main/java/dev/hodos/core/graph/**']
+    change: ['core/src/main/java/dev/hodos/core/change/**', 'cli/src/main/java/dev/hodos/cli/Diff*.java',
+             'cli/src/main/java/dev/hodos/cli/Revision*.java',
+             'adapter/src/main/java/dev/hodos/adapter/filesystem/*Revision*.java']
     cache: ['core/src/main/java/dev/hodos/core/cache/**', 'core/src/main/java/dev/hodos/core/port/Cache.java',
             'adapter/src/main/java/dev/hodos/adapter/cache/**',
             'adapter/src/main/java/dev/hodos/adapter/java/DeclaredType*.java',

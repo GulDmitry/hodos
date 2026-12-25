@@ -20,6 +20,7 @@ dependencies {
     runtimeOnly libs.slf4j.nop
     testImplementation libs.archunit
     testImplementation libs.javaparser.core
+    testImplementation libs.jgit
     testImplementation libs.snakeyaml.engine
 }
 

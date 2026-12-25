@@ -41,6 +41,7 @@ binary that needs no Java; `./gradlew :cli:nativeSmokeTest` compares it with the
 | command | what it does | state |
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` and `smells` advisory; the rest planned |
+| `hodos diff` | Each requirement added, removed, changed or renamed between two revisions, by canonical id. | `<earlier> [<later>]`, `--format json` built |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |

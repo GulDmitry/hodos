@@ -16,6 +16,7 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 
 | capability | Purpose |
 |------------|---------|
+| [change](change/spec.md) | Holds how two revisions of a tree are compared by canonical id and what `hodos diff` lists; read it before a check over a change. |
 | [check](check/spec.md) | Holds how a gate runs, how findings are told and frozen, and the gates over a tree's structure; read it before changing a gate. |
 | [links](links/spec.md) | Holds where a link, an anchor, a site route and a path in code lead, for the `links` and `reachable` gates; read it before changing either. |
 | [consistency](consistency/spec.md) | Holds the gates that find contradictions and gaps in a specification and between it and its API, data and UI layers; read it first. |

@@ -9,6 +9,7 @@ import picocli.CommandLine.Command;
     versionProvider = ManifestVersion.class,
     subcommands = {
       CheckCommand.class,
+      DiffCommand.class,
       AdviseCommand.class,
       ReviewCommand.class,
       ProfileCommand.class,
