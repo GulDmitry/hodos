@@ -33,6 +33,7 @@ final class HelpGroups {
     groups.put("Serve", List.of("mcp", "serve", "source"));
     groups.put("Measure", List.of("nav", "proof"));
     groups.put("Format", List.of("profile", "app-index", "org"));
+    groups.put("Install", List.of("completion"));
     return groups;
   }
 

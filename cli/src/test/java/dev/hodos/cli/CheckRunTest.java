@@ -14,11 +14,70 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
 class CheckRunTest {
 
   @TempDir private Path root;
+
+  @Test
+  void aFindingWithColourAlwaysEqualsTheNeverLineOnceTheEscapesAreRemoved() throws IOException {
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    StringWriter coloured = new StringWriter();
+    StringWriter plain = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(coloured))
+        .execute("check", "--color", "always", root.toString());
+    Hodos.commandLine()
+        .setOut(new PrintWriter(plain))
+        .execute("check", "--color", "never", root.toString());
+
+    assertThat(coloured.toString()).contains("\u001b[");
+    assertThat(plain.toString()).doesNotContain("\u001b");
+    assertThat(coloured.toString().replaceAll("\u001b\\[[0-9;]*m", "")).isEqualTo(plain.toString());
+  }
+
+  @Test
+  void aFindingHasItsPathAndLineBoldAndItsGateFaint() throws IOException {
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(out))
+        .execute("check", "--color", "always", root.toString());
+
+    assertThat(out.toString())
+        .startsWith("\u001b[1mREADME.md:1\u001b[21m")
+        .contains("\u001b[2m[links]\u001b[22m");
+  }
+
+  @Test
+  void theColourFlagBeforeTheCommandColoursToo() throws IOException {
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(out))
+        .execute("--color", "always", "check", root.toString());
+
+    assertThat(out.toString()).contains("\u001b[");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"json", "sarif"})
+  void aMachineFormatWithColourAlwaysHoldsNoEscape(String format) throws IOException {
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(out))
+        .execute("check", "--color", "always", "--format", format, root.toString());
+
+    assertThat(out.toString()).isNotEmpty().doesNotContain("\u001b");
+  }
 
   @Test
   void formatSarifPrintsOneLogHoldingTheBrokenLinkAsResult() throws IOException {

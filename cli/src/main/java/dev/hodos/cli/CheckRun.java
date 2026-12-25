@@ -6,6 +6,8 @@ import dev.hodos.core.change.Stamps;
 import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Set;
+import picocli.CommandLine.Help.Ansi.Style;
+import picocli.CommandLine.Help.ColorScheme;
 import picocli.CommandLine.Model.CommandSpec;
 
 final class CheckRun {
@@ -55,9 +57,20 @@ final class CheckRun {
                   "%s",
                   new FindingsSarif(new ManifestVersion().getVersion()[0], Gates.descriptions())
                       .write(reported));
-      case HUMAN ->
-          reported.forEach(finding -> spec.commandLine().getOut().println(finding.printed()));
+      case HUMAN -> {
+        ColorScheme scheme = spec.commandLine().getColorScheme();
+        reported.forEach(finding -> spec.commandLine().getOut().println(styled(scheme, finding)));
+      }
     }
+  }
+
+  private static String styled(ColorScheme scheme, Finding finding) {
+    String location = finding.path() + ":" + finding.line();
+    String gate = finding.printed().substring(finding.reference().length() + 1);
+    return scheme.apply(location, List.of(Style.bold))
+        + finding.reference().substring(location.length())
+        + " "
+        + scheme.apply(gate, List.of(Style.faint));
   }
 
   static int exit(List<Finding> reported) {

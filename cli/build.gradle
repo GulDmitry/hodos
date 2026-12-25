@@ -63,6 +63,31 @@ def toolKey = tasks.register('toolKey', JavaExec) {
 }
 sourceSets.main.output.dir(toolKeyFolder, builtBy: toolKey)
 
+// The completion scripts the distribution ships: what `hodos completion` prints, written once at build time.
+def completionFolder = layout.buildDirectory.dir('completions')
+def completions = ['bash': 'hodos.bash', 'zsh': 'hodos.zsh'].collect { shell, file ->
+    tasks.register("completion${shell.capitalize()}", JavaExec) {
+        description = "Writes the ${shell} completion script, the output of hodos completion ${shell}."
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = application.mainClass
+        args 'completion', shell
+        def script = completionFolder.map { it.file(file) }
+        outputs.file(script).withPropertyName('script')
+        doFirst { JavaExec run ->
+            def target = script.get().asFile
+            target.parentFile.mkdirs()
+            run.standardOutput = new FileOutputStream(target)
+        }
+        doLast { JavaExec run -> run.standardOutput.close() }
+    }
+}
+tasks.matching { it.name == 'pitest' }.configureEach { dependsOn completions }
+distributions.main.contents { into('completions') { from(completions) } }
+tasks.named('test') {
+    inputs.files(completions).withPropertyName('completions')
+    systemProperty 'hodos.completions', completionFolder.get().asFile.absolutePath
+}
+
 // picocli fills these fields after construction.
 tasks.withType(JavaCompile).configureEach {
     options.errorprone.option('NullAway:ExcludedFieldAnnotations',
@@ -111,6 +136,7 @@ tasks.named('test') { maxHeapSize = '1g' }
 pitest {
     excludedTestClasses = ['dev.hodos.rules.*']
     excludedGroups = ['native']
+    jvmArgs.add("-Dhodos.completions=${layout.buildDirectory.dir('completions').get().asFile.absolutePath}".toString())
     // A test reading hodos's own tree finds it as the test task gives it; PIT's minion gets no system property of its own.
     jvmArgs.add("-Dhodos.root=${rootDir.absolutePath}".toString())
 }

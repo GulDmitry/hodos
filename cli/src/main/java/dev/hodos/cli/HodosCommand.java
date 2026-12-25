@@ -1,9 +1,14 @@
 package dev.hodos.cli;
 
+import java.io.PrintWriter;
+import java.io.Writer;
+import java.time.InstantSource;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ScopeType;
 import picocli.CommandLine.Spec;
 
 @Command(
@@ -47,11 +52,35 @@ import picocli.CommandLine.Spec;
       McpCommand.class,
       ServeCommand.class,
       SourceCommand.class,
+      CompletionCommand.class,
       HelpCommand.class
     })
 final class HodosCommand implements Callable<Integer> {
 
+  @Option(
+      names = "--color",
+      scope = ScopeType.INHERIT,
+      paramLabel = "<when>",
+      description =
+          "Colours the output: auto follows the terminal and the variables NO_COLOR, FORCE_COLOR"
+              + " and TERM; always and never decide alone. Default: auto.")
+  private ColourChoice color = ColourChoice.AUTO;
+
   @Spec private CommandSpec spec;
+  private Progress progress =
+      new Progress(new PrintWriter(Writer.nullWriter()), InstantSource.system(), false);
+
+  ColourChoice color() {
+    return color;
+  }
+
+  Progress progress() {
+    return progress;
+  }
+
+  void progress(Progress progress) {
+    this.progress = progress;
+  }
 
   @Override
   public Integer call() {

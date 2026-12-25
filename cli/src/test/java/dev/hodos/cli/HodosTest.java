@@ -40,6 +40,20 @@ class HodosTest {
   }
 
   @Test
+  void nativeBinaryPrintsTheCompletionScriptTheJvmPrints()
+      throws IOException, InterruptedException {
+    Process jvm = new ProcessBuilder(System.getProperty("hodos.jvm"), "completion", "bash").start();
+    String jvmOut = new String(jvm.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    Process binary =
+        new ProcessBuilder(System.getProperty("hodos.native"), "completion", "bash").start();
+
+    String binaryOut = new String(binary.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+
+    assertThat(binaryOut).isEqualTo(jvmOut);
+    assertThat(binary.waitFor()).isZero();
+  }
+
+  @Test
   void nativeBinaryLoadsTheOpenspecProfileWithNoMissingReflectionOrResource()
       throws IOException, InterruptedException {
     Process binary =

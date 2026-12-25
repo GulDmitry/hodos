@@ -70,6 +70,8 @@ record GateRun(
               configuration,
               assembly.sources(root, configuration, files, symbols),
               earlier.map(folder -> folder.getFileName().toString()).orElse(""));
+      Progress progress = Progress.of(spec);
+      progress.start();
       List<Gate> gates =
           Stream.concat(
                   assembly.gates(root, configuration, reader).select(selected).stream(),
@@ -81,7 +83,8 @@ record GateRun(
                           new StampsFile(root))
                       .select(selected).stream())
               .toList();
-      List<GateResult> results = cached.run(gates, tree, selected.isEmpty());
+      List<GateResult> results = cached.run(progress.around(gates), tree, selected.isEmpty());
+      progress.finish();
       results.stream()
           .flatMap(result -> result.notices().stream())
           .distinct()
