@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import picocli.CommandLine;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Model.OptionSpec;
 
 public final class Hodos {
 
@@ -31,6 +33,28 @@ public final class Hodos {
         .filter(command -> command.getValue().usageMessage().description().length == 0)
         .forEach(command ->
             command.getValue().usageMessage().description(command.getKey().description()));
-    return hodos.setCaseInsensitiveEnumValuesAllowed(true);
+    HelpGroups.install(hodos);
+    singleVersionOption(hodos);
+    return hodos
+        .setParameterExceptionHandler(new UsageErrors())
+        .setCaseInsensitiveEnumValuesAllowed(true);
+  }
+
+  private static void singleVersionOption(CommandLine hodos) {
+    hodos.getSubcommands().entrySet().stream()
+        .filter(entry -> !"help".equals(entry.getKey()))
+        .forEach(entry -> withoutVersionOption(entry.getValue()));
+  }
+
+  private static void withoutVersionOption(CommandLine command) {
+    CommandSpec spec = command.getCommandSpec();
+    spec.usageMessage().autoWidth(true).sortOptions(false);
+    spec.mixinStandardHelpOptions(false);
+    spec.addOption(
+        OptionSpec.builder("-h", "--help")
+            .usageHelp(true)
+            .description("Show this help message and exit.")
+            .build());
+    command.getSubcommands().values().forEach(Hodos::withoutVersionOption);
   }
 }

@@ -18,6 +18,7 @@ final class CheckOptions {
 
   @Parameters(
       index = "0",
+      arity = "0..1",
       defaultValue = ".",
       paramLabel = "<directory>",
       description = "The tree to read; the working directory when left out.")
