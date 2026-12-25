@@ -1,10 +1,10 @@
 ---
 id: HODOS-83
 title: 'Later: nav, advise, cross-layer checks and release'
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-24T22:16:00Z'
+updated_date: '2026-12-25T08:02:00Z'
 labels:
   - nav
 dependencies: []
@@ -285,7 +285,7 @@ Owner decisions (2026-12-24), to cut wall time and tokens:
 - Fewer, larger streams per agent: one agent builds a whole task's remaining streams in order where they share files; parallel agents only on disjoint files.
 - Stream 21 and the ablations of HODOS-85 and 87 run on the local OpenAI-compatible llama-server (the one jagt uses), no hosted spend.
 - GraalVM CE 25 is installed locally through SDKMAN (not the default JDK), so `nativeCompile` and `nativeSmokeTest` run on this machine.
-- The loop's budget cap is weekly 99 %; pace balanced.
+- The loop's budget is until refused: it runs until the model refuses, never a weekly cap; pace balanced.
 Decided unasked (cleanup): `check` split along `links`: the eight requirements on where a link, anchor, site route or path in code leads (`links` and `reachable` gates) moved whole to a new `links` capability, `code.governs.links` naming their classes.
 Decided unasked (cleanup): a class wrapping a `SpecTree` extends `ForwardingSpecTree` (core/port), which forwards every method; `WrappersTest` fails any wrapper dropping an interface's default. The Gradle plugin's inputs leave out the tree's `.hodos/` folder.
 
