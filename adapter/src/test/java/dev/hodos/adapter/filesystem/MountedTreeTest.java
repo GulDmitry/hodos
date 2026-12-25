@@ -1,0 +1,119 @@
+package dev.hodos.adapter.filesystem;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.org.Mount;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.List;
+import java.util.Optional;
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MountedTreeTest {
+
+  @TempDir private Path root;
+  private TestMountedTreeBuilder builder;
+
+  @BeforeEach
+  void builder() {
+    builder = new TestMountedTreeBuilder(root);
+  }
+
+  @Test
+  void fileOfAMountIsReadUnderItsMountId() throws IOException, GitAPIException {
+    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+    Files.createDirectories(web.resolve("src"));
+    Files.writeString(web.resolve("src/App.java"), "class App {}\n");
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.text("web/src/App.java")).contains("class App {}\n");
+    assertThat(tree.holds("web/src/App.java")).isTrue();
+    assertThat(tree.mounted())
+        .extracting(Mount::remote)
+        .containsExactly(Optional.of("git.example.org/acme/web"));
+  }
+
+  @Test
+  void twoMountsOfOneRemoteAreRefusedNamingBoth() throws IOException, GitAPIException {
+    builder.repository("first", "https://git.example.org/acme/web.git");
+    builder.repository("second", "git@git.example.org:acme/web");
+
+    assertThatThrownBy(() ->
+            builder.tree(
+                List.of(builder.mount("one", "../first"), builder.mount("two", "../second")),
+                List.of()))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(
+            "keys `org.mounts.one` and `org.mounts.two` mount two checkouts of one remote:"
+                + " git.example.org/acme/web");
+  }
+
+  @Test
+  void mountPathOutsideItsDeclaredRootIsRefused() throws IOException {
+    Files.createDirectories(root.resolve("web"));
+    Files.writeString(root.resolve("secret.txt"), "outside\n");
+    Files.writeString(root.resolve("web/inside.txt"), "inside\n");
+    Files.createSymbolicLink(root.resolve("web/link.txt"), root.resolve("secret.txt"));
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.text("web/inside.txt")).contains("inside\n");
+    assertThat(tree.text("web/../secret.txt")).isEmpty();
+    assertThat(tree.holds("web/../secret.txt")).isFalse();
+    assertThat(tree.text("web/link.txt")).isEmpty();
+  }
+
+  @Test
+  void binaryFileAndIgnoredFolderOfAMountAreNeverOpened() throws IOException, GitAPIException {
+    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+    Files.writeString(web.resolve(".gitignore"), "cache/\n");
+    Files.createDirectories(web.resolve("cache"));
+    Files.createDirectories(web.resolve("legacy"));
+    Files.createDirectories(web.resolve("build"));
+    Files.writeString(web.resolve("cache/a.txt"), "ignored\n");
+    Files.writeString(web.resolve("legacy/b.txt"), "listed\n");
+    Files.writeString(web.resolve("build/c.txt"), "generated\n");
+    Path logo = Files.writeString(web.resolve("logo.png"), "not text");
+    Files.setPosixFilePermissions(logo, PosixFilePermissions.fromString("---------"));
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of("legacy/**"));
+
+    assertThat(tree.text("web/logo.png")).isEmpty();
+    assertThat(tree.text("web/cache/a.txt")).isEmpty();
+    assertThat(tree.text("web/legacy/b.txt")).isEmpty();
+    assertThat(tree.text("web/build/c.txt")).isEmpty();
+    assertThat(tree.holds("web/cache/a.txt")).isFalse();
+    Files.setPosixFilePermissions(logo, PosixFilePermissions.fromString("rw-------"));
+  }
+
+  @Test
+  void mountNamingNoDirectoryFailsNamingItsKey() {
+    assertThatThrownBy(() -> builder.tree(List.of(builder.mount("web", "../missing")), List.of()))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage("key `org.mounts.web.path` names no directory: ../missing");
+  }
+
+  @Test
+  void twoModulesOfOneMonorepoAreTwoMounts() throws IOException, GitAPIException {
+    builder.repository("mono", "https://git.example.org/acme/mono.git");
+    Files.createDirectories(root.resolve("mono/billing"));
+    Files.createDirectories(root.resolve("mono/cart"));
+
+    MountedTree tree =
+        builder.tree(
+            List.of(
+                new Mount("billing", "../mono/billing", Optional.of("billing"), Optional.empty()),
+                new Mount("cart", "../mono/cart", Optional.of("cart"), Optional.empty())),
+            List.of());
+
+    assertThat(tree.mounted()).extracting(Mount::id).containsExactly("billing", "cart");
+  }
+}

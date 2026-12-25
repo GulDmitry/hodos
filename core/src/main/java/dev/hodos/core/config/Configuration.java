@@ -35,4 +35,8 @@ public record Configuration(
   public AppIndexSettings appIndex() {
     return settings.appIndex();
   }
+
+  public OrgSettings org() {
+    return settings.org();
+  }
 }

@@ -89,7 +89,7 @@ class ConfigurationReaderTest {
                   + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
                   + " commands, corpus, drift, embedding, enums, exempt, hidden, index, layers,"
                   + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
-                  + " page-lines, profile, proof, roots, rules, sentence-words, site-root,"
+                  + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"
                   + " site-urls");
     }
 
@@ -218,6 +218,26 @@ class ConfigurationReaderTest {
           .isInstanceOf(ConfigurationException.class)
           .hasMessage(file + ": " + problem);
     }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+          "'org: {mounts: {web: {module: x}}}' | key `org.mounts.web.path` holds no folder",
+          "'org: {ignore: [''a[b'']}' | key `org.ignore` holds `a[b`, no glob: Missing ']",
+          "'org: {model: '' ''}' | key `org.model` holds no text"
+        })
+    void organizationKeyWithoutItsFolderGlobOrTextExitsTwoNamingIt(String text, String problem)
+        throws IOException {
+      Path file = Files.writeString(root.resolve("hodos.yml"), text + "\n");
+      ConfigurationReader reader =
+          new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"));
+
+      assertThatThrownBy(() -> reader.read(root))
+          .isInstanceOf(ConfigurationException.class)
+          .hasMessageStartingWith(file.toString())
+          .hasMessageEndingWith(problem);
+    }
   }
 
   @Nested
@@ -270,6 +290,12 @@ class ConfigurationReaderTest {
             known: [{runner: gradle, target: test, reason: the java plugin registers it}]
           drift: {gating: true}
           app-index: {path: build/app-index, outward: ['POST /orders/*/send'], irreversible: ['POST /orders/*/void']}
+          org:
+            model: model/workspace.json
+            mounts: {shop-web: {path: ../shop-web, module: web}}
+            contexts: {ordering: ['cart-*']}
+            out: org
+            ignore: ['**/legacy/**']
           """);
 
       Configuration read =

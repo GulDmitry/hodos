@@ -33,6 +33,7 @@ re2j = "1.9"
 slf4j = "2.0.20"
 snakeyaml-engine = "3.0.1"
 spotless = "8.11.0"
+structurizr = "6.2.4"
 swagger-parser = "2.1.49"
 
 [libraries]
@@ -64,6 +65,7 @@ picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
 pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-plugin", version.ref = "gradle-pitest-plugin" }
 protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "protobuf" }
+structurizr-dsl = { module = "com.structurizr:structurizr-dsl", version.ref = "structurizr" }
 re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version.ref = "snakeyaml-engine" }

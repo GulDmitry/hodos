@@ -43,7 +43,7 @@ public final class ConfigurationReader {
           new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null),
           new WordingKeys(null),
-          new SectionKeys(null, null, null, null, null));
+          new SectionKeys(null, null, null, null, null, null));
 
   private final StrictYaml yaml = new StrictYaml();
   private final ProfileLoader loader = new ProfileLoader();
@@ -108,6 +108,9 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.sections().drift()).orElseGet(() -> new DriftKey(null)).read(),
             Optional.ofNullable(keys.sections().appIndex())
                 .orElseGet(() -> new AppIndexKey(null, null, null))
+                .read(file),
+            Optional.ofNullable(keys.sections().org())
+                .orElseGet(() -> new OrgKey(null, null, null, null, null))
                 .read(file)));
   }
 
@@ -219,7 +222,8 @@ public final class ConfigurationReader {
       @Nullable CapsKey caps,
       @Nullable CommandsKey commands,
       @Nullable DriftKey drift,
-      @Nullable AppIndexKey appIndex) {}
+      @Nullable AppIndexKey appIndex,
+      @Nullable OrgKey org) {}
 
   private record LayerKeys(
       @Nullable CodeKey code,

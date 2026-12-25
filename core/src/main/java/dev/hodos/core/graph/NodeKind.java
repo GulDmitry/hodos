@@ -21,7 +21,12 @@ public enum NodeKind {
   SCREEN,
   UI_STATE,
   COPY_KEY,
-  COMPONENT;
+  COMPONENT,
+  SYSTEM,
+  CONTAINER,
+  INSTANCE,
+  REPOSITORY,
+  CONTEXT;
 
   public String label() {
     return KindNames.label(this);

@@ -4,6 +4,7 @@ import dev.hodos.adapter.asyncapi.AsyncApiLayer;
 import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.KeptTree;
+import dev.hodos.adapter.filesystem.MountedTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
 import dev.hodos.adapter.i18n.CatalogLayer;
 import dev.hodos.adapter.i18n.RouteInventory;
@@ -16,6 +17,7 @@ import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.proto.ProtoLayer;
 import dev.hodos.adapter.sql.SqlLayer;
+import dev.hodos.adapter.structurizr.OrganizationLayer;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
@@ -64,8 +66,9 @@ final class ConfigurationAssembly {
                 new CodeFacts(
                     symbols, read.layers().code(), symbols.mentions(tree.codeMentions()))));
     TreeFiles files = new TreeFiles(root);
+    MountedTree mounted = new MountedTree(code, root, read.org());
     return new LayerTree(
-        code,
+        mounted,
         List.of(
             new OpenApiLayer(files.texts(read.layers().openapi())),
             new SqlLayer(files.texts(read.layers().migrations())),
@@ -74,7 +77,8 @@ final class ConfigurationAssembly {
             new ProtoLayer(files.bytes(read.layers().proto())),
             new CatalogLayer(
                 files.texts(read.layers().copy().catalogs()), read.layers().copy().concepts()),
-            new RouteInventory(files.texts(read.layers().copy().routes()))));
+            new RouteInventory(files.texts(read.layers().copy().routes())),
+            OrganizationLayer.of(root, read.org(), mounted.mounted())));
   }
 
   SortedMap<String, String> sources(
@@ -92,6 +96,7 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().copy().routes()));
     sources.putAll(files.texts(read.layers().rules()));
     sources.putAll(files.texts(List.of("hodos-stamps.json")));
+    read.org().model().ifPresent(model -> sources.putAll(files.texts(List.of(model))));
     files
         .bytes(read.layers().proto())
         .forEach((path, bytes) -> sources.put(path, Base64.getEncoder().encodeToString(bytes)));

@@ -14,10 +14,14 @@ import dev.hodos.core.config.GateSettings;
 import dev.hodos.core.config.Hidden;
 import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.Navigability;
+import dev.hodos.core.config.OrgSettings;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.config.TokenCaps;
 import dev.hodos.core.config.Wording;
+import dev.hodos.core.org.Context;
+import dev.hodos.core.org.Mount;
+import dev.hodos.core.org.Store;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -84,7 +88,8 @@ final class TestConfigurationBuilder {
             read.wording(),
             Commands.none(),
             new Drift(false),
-            AppIndexSettings.defaults()));
+            AppIndexSettings.defaults(),
+            OrgSettings.none()));
   }
 
   static Configuration everyKey(Configuration read) {
@@ -127,8 +132,12 @@ final class TestConfigurationBuilder {
                     new Commands.KnownTarget("gradle", "test", "the java plugin registers it"))),
             new Drift(true),
             new AppIndexSettings(
-                "build/app-index",
-                List.of("POST /orders/*/send"),
-                List.of("POST /orders/*/void"))));
+                "build/app-index", List.of("POST /orders/*/send"), List.of("POST /orders/*/void")),
+            new OrgSettings(
+                Optional.of("model/workspace.json"),
+                List.of(new Mount("shop-web", "../shop-web", Optional.of("web"), Optional.empty())),
+                List.of(new Context("ordering", Store.BUSINESS, List.of("cart-*"))),
+                Optional.of("org"),
+                List.of("**/legacy/**"))));
   }
 }

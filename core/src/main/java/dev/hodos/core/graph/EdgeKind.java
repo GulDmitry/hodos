@@ -14,7 +14,10 @@ public enum EdgeKind {
   EMITS,
   CONSUMES,
   RENDERS,
-  DEPENDS_ON;
+  DEPENDS_ON,
+  PART_OF,
+  RUNS,
+  OWNS;
 
   public String label() {
     return KindNames.label(this);

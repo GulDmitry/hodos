@@ -184,4 +184,35 @@ class GraphBuilderTest {
                 List.of(new Span("spec.md", 2, 3), new Span("spec.md", 4, 6))),
             unfollowable);
   }
+
+  @Test
+  void fragmentHoldingASystemNodeIsAccepted() {
+    Node shop =
+        new Node(
+            new CanonicalId("#system:shop"),
+            NodeKind.SYSTEM,
+            "architecture",
+            new Span("model/workspace.json", 3, 9));
+
+    Graph graph = new GraphBuilder().add(new Fragment(List.of(shop), List.of(), List.of())).build();
+
+    assertThat(graph.nodes()).containsExactly(shop);
+    assertThat(graph.diagnostics()).isEmpty();
+  }
+
+  @Test
+  void fragmentHoldingAnOwnsEdgeIsAccepted() {
+    Edge owns =
+        new Edge(
+            new CanonicalId("#repository:web"),
+            EdgeKind.OWNS,
+            new CanonicalId("#container:shop/web"),
+            new Span("hodos.yml", 1, 1),
+            "#container:shop/web",
+            "");
+
+    Graph graph = new GraphBuilder().add(new Fragment(List.of(), List.of(owns), List.of())).build();
+
+    assertThat(graph.edges()).containsExactly(owns);
+  }
 }

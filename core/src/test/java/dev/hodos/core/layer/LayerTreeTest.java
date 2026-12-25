@@ -161,4 +161,28 @@ class LayerTreeTest {
     assertThat(tree.document("README.md")).contains(page);
     assertThat(tree.text("api/openapi.yaml")).contains("openapi: 3.1.0");
   }
+
+  @Test
+  void edgeOfALayerReachesTheGraphBesideItsNodes() {
+    CanonicalId web = new CanonicalId("#container:shop/web");
+    Edge partOf =
+        new Edge(
+            web,
+            EdgeKind.PART_OF,
+            new CanonicalId("#system:shop"),
+            new Span("model/workspace.json", 4, 6),
+            "#system:shop",
+            "");
+    LayerTree tree =
+        new LayerTree(
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of()),
+            List.of(
+                new FakeLayerSource(
+                    Set.of(NodeKind.CONTAINER),
+                    new Graph(List.of(), List.of(partOf), List.of()),
+                    Map.of())));
+
+    assertThat(tree.graph().edges()).containsExactly(partOf);
+  }
 }
