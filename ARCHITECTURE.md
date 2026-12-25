@@ -59,8 +59,9 @@ cli ──► check ──► core
 - `gradle-plugin` sits beside them too: the plugin `dev.hodos` runs the distribution its build's configuration `hodos`
   resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
   ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
-- A library belongs to one ring: commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser, JGit's ignore and
-  attribute rules and clones, the MCP Java SDK with its Reactor, Jetty serving its servlets, swagger-parser with its Jackson 2, JSqlParser and Jena SHACL to `adapter`.
+- A library belongs to one ring. commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser and JGit's ignore and
+  attribute rules and clones belong to `adapter`; so do the MCP Java SDK with its Reactor, Jetty serving its servlets,
+  swagger-parser with its Jackson 2, JSqlParser and Jena SHACL.
   So does the JDK's XML parser, reading JUnit reports. Picocli and the SLF4J no-op binding, which
   silences their logs, belong to `cli`.
 

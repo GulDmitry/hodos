@@ -30,3 +30,7 @@ tasks.named('test') {
 pitest {
     jvmArgs.addAll(distributionPath.map { [it, '--add-opens=java.base/java.lang=ALL-UNNAMED'] })
 }
+// The jars the path names are built before a minion runs them, as for the test task.
+tasks.named('pitest') {
+    inputs.files(distribution).withPropertyName('hodosUnderTest').withNormalizer(ClasspathNormalizer)
+}

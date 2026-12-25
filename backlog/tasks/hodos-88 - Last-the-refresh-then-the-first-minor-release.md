@@ -186,4 +186,24 @@ Risks: this plan was written before HODOS-83's release steps landed: the name of
 Done: Stream 1 (steps 1-5), the world: gate lines in `local/refresh/00.md` to `05.md` and `13.md`; findings for step 11: the agnix pin 0.66.2 behind v0.67.0, and decision 0009 citing a Chroma claim its page does not make.
 
 Chosen unasked (orchestrator, the owner silent past ten minutes): decision 0009 gets a successor record restating why it holds on its other evidence, the false Chroma citation marked; stream 2 moves the agnix pin to 0.67.0.
+
+Decided (stream 2): step 8's test `everyBuiltGateRunsOverHodossOwnTree` is not written: the own-tree run is a plain
+`hodos check --since`, and `Gates.select` and `ChangeGates.select` keep every gate for an empty selection, so no built gate
+can be left out; the test would pin a filter that excludes nothing.
+Decided (stream 2): `CheckRunTest`'s planted-tree case was right: the `agents` trees replay `agnix.json` and the
+`anchors/unknown-id` tree needs no spec, so the files their findings never read are removed from `.stand/`.
+Decided (stream 2): `NavRunTest`'s token-limit case expected the flat index before its redesign (5c688ff, 4 tokens
+longer); the expectation moves, the redesign stands.
+Decided (stream 2): 0009's successor is decision 0027, reopening it as 0024 reopens 0005: 0009 holds and stays unedited,
+since superseding it whole would turn its eight citations into supersession findings.
+Decided (stream 2): `./gradlew pitest` failed in three modules on tests green under `test`: PIT's minion lacked `cli`'s
+`hodos.root` and `gradle-plugin`'s built distribution; both now given in the modules' build files.
+Blocked (stream 3): gates 15 and 17 need a model run, which this stream's brief forbids; the exact next action of each is
+in `local/refresh/15.md` and `17.md` of the stream's worktree.
+Next (step 7): 224 survivors and 99 uncovered mutants over core, check, adapter, advise, proof and build-tools, listed in
+`local/refresh/10-survivors.tsv`; a test per survivor on a business-case line is still to write (largest: `check/Invisible`
+19, `adapter/targets/TextTargets` 11, `check/Pairs` 10).
+Done: Stream 2 (steps 6-8), this commit; stream 3 (steps 9-10) changes no tracked file: blocked as above. Gate lines in
+`local/refresh/06.md` to `08.md`, `10.md` to `12.md`, `14.md` of the stream's worktree; the Technologies rows for step 13
+in `07.md`.
 <!-- SECTION:NOTES:END -->

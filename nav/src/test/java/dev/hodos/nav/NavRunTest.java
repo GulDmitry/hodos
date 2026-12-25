@@ -140,7 +140,7 @@ class NavRunTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"55, 1, 2", "37, 0, 1", "36, 0, 0"})
+  @CsvSource({"51, 1, 2", "33, 0, 1", "32, 0, 0"})
   void readingPastTheTokenLimitEndsTheRunAsTokenLimitAndIsNotRead(int limit, int steps, int asked) {
     Turn open =
         new Turn(
@@ -160,7 +160,7 @@ class NavRunTest {
 
     assertThat(runs.getFirst())
         .extracting(Transcript::outcome, Transcript::contextTokens, run -> run.steps().size())
-        .containsExactly(new Outcome(Ending.TOKEN_LIMIT, List.of(), Optional.empty()), 37, steps);
+        .containsExactly(new Outcome(Ending.TOKEN_LIMIT, List.of(), Optional.empty()), 33, steps);
     assertThat(model.asked()).hasSize(asked);
   }
 

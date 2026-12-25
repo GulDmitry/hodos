@@ -30,5 +30,5 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 
 | capability | Purpose |
 |------------|---------|
-| [release](release/spec.md) | Holds the native binary and the release; read it before changing either. |
+| [release](release/spec.md) | Holds the native binary, experimental beside the JVM distribution, and the release; read it before changing either. |
 | [spec-changes](spec-changes/spec.md) | Holds how a behaviour change lands in these specs and what a task must name; read it before changing a spec. |

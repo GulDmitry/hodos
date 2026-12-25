@@ -111,6 +111,8 @@ tasks.named('test') { maxHeapSize = '1g' }
 pitest {
     excludedTestClasses = ['dev.hodos.rules.*']
     excludedGroups = ['native']
+    // A test reading hodos's own tree finds it as the test task gives it; PIT's minion gets no system property of its own.
+    jvmArgs.add("-Dhodos.root=${rootDir.absolutePath}".toString())
 }
 
 // Read once this module is evaluated: Spotless sets its targets only then.
