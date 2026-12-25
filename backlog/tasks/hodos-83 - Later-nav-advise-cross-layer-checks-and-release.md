@@ -4,7 +4,7 @@ title: 'Later: nav, advise, cross-layer checks and release'
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
-updated_date: '2026-12-25T08:02:00Z'
+updated_date: '2026-12-25T10:45:00Z'
 labels:
   - nav
 dependencies: []
@@ -295,4 +295,6 @@ Decided (flat index redesign): the flat index fits its cap by construction. A li
 Done: Next (2), the flat index redesign, this commit. Measured index size only: no local model server answered; the nav run before and after is the next action in docs/measurements.md. Per the owner, only the touched tests ran.
 Done: Stream 20 native binary (HODOS-70), this commit. Cause: `org.graalvm.buildtools.native` makes the main image a shared library wherever `java-library` is applied (hodos.conventions applies it), so `nativeCompile` wrote `hodos.dylib`; `sharedLibrary = false` in the `main` binary fixes it. Then JavaParser (`FieldDeclaration.variables`, read by its validator's metamodel) and Caffeine (Jena's cache node classes) failed in the binary; their reflection metadata, traced by the native-image agent over every fixture, lives under `META-INF/native-image/<group>/<artifact>/`. `nativeSmokeTest` 108 of 108 green on macOS arm64. Owner decision 2026-12-25: the binaries stay experimental, the JVM distribution the deliverable (0020, docs/research/native-image.md). Decided unasked: library metadata in one file per library, not in hodos's own file (`NativeMetadataTest` holds that to hodos's records and enums); ci.yml's `native` job name unchanged. Open: Linux binaries unbuilt locally; CI's `native` job is their first run.
 Stream 21, part done: the flat index redesign measured with `nav` on the local llama-server (docs/measurements.md, 2026-12-25 flat index section): every paired difference within its error, 6 hodos cases by 3 seeds, cut from 10 for a shared server. Decided unasked: every driver asks for at most 4096 output tokens (`ModelEndpoint.OUTPUT_TOKENS`, nav requirement "A model call asks for a bounded answer"); without it the local model wrote until its slot overflowed, so no run ever answered. Stream 21's steps 37 to 40 are not built: no `stand/thresholds/`, no full stand run, no ablations, no private run. Next action: write `stand/thresholds/<class>.yml` per defect class and recommendation kind, then `./gradlew stand` with the model folder of the local llama-server (`model.driver: openai-compatible`, `endpoint: http://127.0.0.1:8080/v1`, `local: true`) over hodos and jagt, when the server is not shared.
+
+Decided (owner 2026-12-25, superseding the 2026-12-24 local-llama decision): hodos's model runs use Claude Haiku (claude-haiku-5-5) through the Claude Code CLI on the owner's subscription, no API key; the local llama-server stays only as a second configuration. A driver claude-cli is built for it.
 <!-- SECTION:NOTES:END -->
