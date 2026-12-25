@@ -3,7 +3,6 @@ package dev.hodos.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -19,11 +18,10 @@ class LoopScriptsTest {
 
   @Test
   void whenAScriptUnderLoopBinIsReadThenItsMarkerLineIsHodosHarnessAndNoLineIsHarness() {
-    List<String> scripts =
-        Stream.concat(treeFiles.under("loop/bin").stream(), Stream.of("loop/profile")).toList();
+    List<String> scripts = treeFiles.under("loop/bin");
 
-    assertThat(treeFiles.under("loop/bin")).isNotEmpty();
     assertThat(scripts)
+        .isNotEmpty()
         .allSatisfy(script -> {
           List<String> lines = codeBase.text(script).lines().toList();
           assertThat(lines.stream().dropWhile(line -> line.startsWith("#!")).findFirst())

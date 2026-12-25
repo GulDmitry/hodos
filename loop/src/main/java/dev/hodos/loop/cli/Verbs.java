@@ -11,7 +11,9 @@ import dev.hodos.loop.launch.FreeSlotsVerb;
 import dev.hodos.loop.launch.MayLaunchVerb;
 import dev.hodos.loop.launch.PaceVerb;
 import dev.hodos.loop.launch.SlotsVerb;
+import dev.hodos.loop.run.DaemonThreads;
 import dev.hodos.loop.run.Sessions;
+import dev.hodos.loop.run.StopAllVerb;
 import dev.hodos.loop.session.ContextVerb;
 import dev.hodos.loop.session.DoneVerb;
 import dev.hodos.loop.session.HandoffVerb;
@@ -32,7 +34,7 @@ final class Verbs {
 
   CommandLine commandLine() {
     Terminal terminal = loop.context().terminal();
-    Sessions sessions = new Sessions(loop);
+    Sessions sessions = new Sessions(loop, new DaemonThreads());
     CommandLine line =
         new CommandLine(new RootCommand(terminal))
             .addSubcommand("todo", new ModeCommand("todo", sessions, terminal))
@@ -54,7 +56,8 @@ final class Verbs {
           new ReportsVerb(loop),
           new IssuesVerb(loop),
           new LimitsVerb(loop),
-          new RefusedVerb(loop)
+          new RefusedVerb(loop),
+          new StopAllVerb(loop)
         }) {
       line.addSubcommand(verb);
     }

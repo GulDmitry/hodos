@@ -3,8 +3,10 @@ package dev.hodos.loop.host;
 import dev.hodos.loop.port.Program;
 import dev.hodos.loop.port.Programs;
 import dev.hodos.loop.port.Repo;
+import dev.hodos.loop.port.Worktree;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +15,8 @@ import java.util.stream.Stream;
 public final class GitRepo implements Repo {
 
   private static final Duration LIMIT = Duration.ofSeconds(30);
+  private static final String PATH = "worktree ";
+  private static final String BRANCH = "branch refs/heads/";
 
   private final Programs programs;
   private final Path repository;
@@ -30,6 +34,23 @@ public final class GitRepo implements Repo {
   @Override
   public String branch() {
     return git("branch", "--show-current");
+  }
+
+  // The porcelain listing: a `worktree <path>` line opens each block, a `branch refs/heads/<name>`
+  // line names its branch.
+  @Override
+  public List<Worktree> worktrees() {
+    List<Worktree> trees = new ArrayList<>();
+    for (String line : git("worktree", "list", "--porcelain").lines().toList()) {
+      if (line.startsWith(PATH)) {
+        trees.add(new Worktree(Path.of(line.substring(PATH.length())), ""));
+      } else if (line.startsWith(BRANCH) && !trees.isEmpty()) {
+        trees.set(
+            trees.size() - 1,
+            new Worktree(trees.getLast().path(), line.substring(BRANCH.length())));
+      }
+    }
+    return List.copyOf(trees);
   }
 
   private String git(String... arguments) {

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.loop.fake.FakeAgent;
 import dev.hodos.loop.fake.FakeClock;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestLoopBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.Outcome;
@@ -40,7 +40,7 @@ class TickVerbTest {
                 new TestPortsBuilder()
                     .agent(new FakeAgent(Map.of("s-1", transcript)))
                     .programs(
-                        new ScriptedPrograms(
+                        new FakeScriptedPrograms(
                             Map.of(
                                 "backlog task list --plain --exclude-status Done",
                                 new Outcome(
@@ -65,7 +65,11 @@ class TickVerbTest {
     assertThat(exit).isEqualTo(4);
     assertThat(loop.terminal().lines())
         .hasSizeLessThanOrEqualTo(15)
-        .startsWith("budget STOP spent 50/50", "budget_exit=4", "context=70000 grown=0 idle_min=0")
+        .startsWith(
+            "budget STOP spent 50/50",
+            "budget_exit=4",
+            "context=70000 grown=0 idle_min=0 running=0 launch=allow pace=balanced handoff=85000"
+                + " spawned=5 slots=10")
         .contains("agent 5", "  [LOW] ABC-5 - five")
         .doesNotContain("  [LOW] ABC-6 - six");
   }

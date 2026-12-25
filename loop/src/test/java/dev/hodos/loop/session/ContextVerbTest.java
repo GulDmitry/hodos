@@ -29,7 +29,8 @@ class ContextVerbTest {
   }
 
   @Test
-  void whenTheLoopSessionHasATranscriptThenContextPrintsItsContextLine() throws Exception {
+  void whenTheLoopSessionHasATranscriptThenContextPrintsItsContextThePaceTheHandoffAndTheSlots()
+      throws Exception {
     Path transcript =
         Files.writeString(
             repository.resolve("s-1.jsonl"),
@@ -38,13 +39,20 @@ class ContextVerbTest {
             """);
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
+    Files.writeString(repository.resolve("local/loop/pace"), "turbo\n");
+    Files.writeString(repository.resolve("local/loop/slots"), "3\n");
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
+            .agents("ABC-1")
+            .load(550_000, 1)
             .ports(new TestPortsBuilder().agent(new FakeAgent(Map.of("s-1", transcript))).build());
 
     int exit = new ContextVerb(loop.build()).call();
 
     assertThat(exit).isZero();
-    assertThat(loop.terminal()).isEqualTo("context=70000 grown=0 idle_min=0\n");
+    assertThat(loop.terminal())
+        .isEqualTo(
+            "context=70000 grown=0 idle_min=0 running=1 launch=refuse pace=turbo handoff=400000"
+                + " spawned=1 slots=3\n");
   }
 }

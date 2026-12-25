@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.loop.fake.FakeBudget;
 import dev.hodos.loop.fake.FakeClock;
 import dev.hodos.loop.fake.FakeRepo;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestContextBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.Outcome;
@@ -31,7 +31,7 @@ class WorktreeEndGateTest {
   void whenNothingWasCommittedSinceTheLoopsStartThenGateRunsNothingAndExits0() throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/start"), "abc123\n");
-    ScriptedPrograms programs = new ScriptedPrograms(Map.of(), clock, Duration.ZERO);
+    FakeScriptedPrograms programs = new FakeScriptedPrograms(Map.of(), clock, Duration.ZERO);
 
     int exit =
         new WorktreeEndGate(
@@ -56,8 +56,8 @@ class WorktreeEndGateTest {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/start"), "0ld5tart\n");
     String tree = repository.resolve(".claude/worktrees/end-gate").toString();
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(tree + "/gradlew gate --rerun-tasks", new Outcome(1, "", "", false)),
             clock,
             Duration.ZERO);
@@ -81,7 +81,6 @@ class WorktreeEndGateTest {
         .containsExactly(
             List.of("git", "worktree", "remove", "-f", "-f", tree),
             List.of("git", "worktree", "prune"),
-            List.of("git", "worktree", "list", "--porcelain"),
             List.of("git", "worktree", "add", "-q", "--detach", tree, "abc123"),
             List.of(tree + "/gradlew", "gate", "--rerun-tasks"),
             List.of("git", "worktree", "remove", "-f", "-f", tree));
@@ -90,7 +89,7 @@ class WorktreeEndGateTest {
 
   @Test
   void whenOnBatteryAtItsFloorThenTheEndGateIsDeferred() {
-    ScriptedPrograms programs = new ScriptedPrograms(Map.of(), clock, Duration.ZERO);
+    FakeScriptedPrograms programs = new FakeScriptedPrograms(Map.of(), clock, Duration.ZERO);
 
     int exit =
         new WorktreeEndGate(

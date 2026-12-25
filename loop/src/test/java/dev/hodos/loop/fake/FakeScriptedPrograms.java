@@ -11,7 +11,7 @@ import java.util.Map;
 
 // Answers each command line, its words joined by spaces, from the script, else exit 0; each run
 // moves the clock by the given time.
-public final class ScriptedPrograms implements Programs {
+public final class FakeScriptedPrograms implements Programs {
 
   private static final Outcome GREEN = new Outcome(0, "", "", false);
 
@@ -20,7 +20,7 @@ public final class ScriptedPrograms implements Programs {
   private final Duration each;
   private final List<Program> ran = new ArrayList<>();
 
-  public ScriptedPrograms(Map<String, Outcome> script, FakeClock clock, Duration each) {
+  public FakeScriptedPrograms(Map<String, Outcome> script, FakeClock clock, Duration each) {
     this.script = Map.copyOf(script);
     this.clock = clock;
     this.each = each;

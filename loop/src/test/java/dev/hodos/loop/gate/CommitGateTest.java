@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.loop.fake.FakeClock;
 import dev.hodos.loop.fake.FakeRepo;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestContextBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.Outcome;
@@ -30,7 +30,7 @@ class CommitGateTest {
             new TestContextBuilder(repository)
                 .ports(
                     new TestPortsBuilder()
-                        .programs(new ScriptedPrograms(Map.of(), clock, Duration.ZERO))
+                        .programs(new FakeScriptedPrograms(Map.of(), clock, Duration.ZERO))
                         .repo(new FakeRepo("abc123", "release"))
                         .clock(clock)
                         .build())
@@ -49,8 +49,8 @@ class CommitGateTest {
 
   @Test
   void whenANamedSuiteIsRedThenOnlyItRunsAndTheBatchStillStartsAtHead() {
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(repository.resolve("gradlew") + " lint", new Outcome(1, "", "", false)),
             clock,
             Duration.ZERO);

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.loop.fake.FakeAgent;
 import dev.hodos.loop.fake.FakeClock;
 import dev.hodos.loop.fake.FakeMachine;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestLoopBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.ProcessRow;
@@ -68,8 +68,8 @@ class HandoffVerbTest {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/pid"), "4242\n");
     Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
-    ScriptedPrograms programs =
-        new ScriptedPrograms(Map.of(), new FakeClock(Instant.EPOCH), Duration.ZERO);
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(Map.of(), new FakeClock(Instant.EPOCH), Duration.ZERO);
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
             .ports(
@@ -84,8 +84,9 @@ class HandoffVerbTest {
                                 0,
                                 List.of(
                                     new ProcessRow(4242, 1, "bash", "", ""),
+                                    new ProcessRow(4243, 4242, "java", "", ""),
                                     new ProcessRow(
-                                        4243, 4242, "claude --session-id s-1", "", "")))))
+                                        4244, 4243, "claude --session-id s-1", "", "")))))
                     .build());
 
     int exit = new CommandLine(new HandoffVerb(loop.build())).execute("what next?");
@@ -97,7 +98,7 @@ class HandoffVerbTest {
         .endsWith("[1] and the docs");
     assertThat(programs.ran())
         .extracting(program -> String.join(" ", program.command()))
-        .containsExactly("sh -c sleep 3; kill -TERM 4243")
+        .containsExactly("sh -c sleep 3; kill -TERM 4244")
         .noneMatch(command -> command.startsWith("backlog task edit"));
   }
 

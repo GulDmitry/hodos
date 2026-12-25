@@ -27,7 +27,7 @@ public final class ContextVerb implements Callable<Integer> {
               + loop.context().state().file("session"),
           2);
     }
-    loop.context().terminal().out().println(transcript.get().contextLine());
+    loop.context().terminal().out().println(new ContextLine(loop).of(transcript.get()));
     loop.context().terminal().out().flush();
     return 0;
   }

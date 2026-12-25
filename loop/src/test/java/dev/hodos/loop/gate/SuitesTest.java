@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.loop.fake.FakeBoard;
 import dev.hodos.loop.fake.FakeClock;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestContextBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.Outcome;
@@ -28,8 +28,8 @@ class SuitesTest {
 
   @Test
   void whenASuiteIsRedThenTheNextStillRunsAndTheGateExits1() {
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(repository.resolve("gradlew") + " lint", new Outcome(1, "", "", false)),
             clock,
             Duration.ZERO);
@@ -51,7 +51,8 @@ class SuitesTest {
 
   @Test
   void whenASuitePassesItsCeilingThenItsResultCounts() {
-    ScriptedPrograms programs = new ScriptedPrograms(Map.of(), clock, Duration.ofSeconds(901));
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(Map.of(), clock, Duration.ofSeconds(901));
 
     int exit =
         new Suites(
@@ -67,8 +68,8 @@ class SuitesTest {
 
   @Test
   void whenASuiteReachesThreeTimesItsCeilingThenItIsStoppedAndCountsRed() {
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(repository.resolve("gradlew") + " gate", new Outcome(137, "", "", true)),
             clock,
             Duration.ZERO);
@@ -91,7 +92,7 @@ class SuitesTest {
             new TestContextBuilder(repository)
                 .ports(
                     new TestPortsBuilder()
-                        .programs(new ScriptedPrograms(Map.of(), clock, Duration.ZERO))
+                        .programs(new FakeScriptedPrograms(Map.of(), clock, Duration.ZERO))
                         .clock(clock)
                         .build())
                 .build(terminal))
@@ -116,7 +117,7 @@ class SuitesTest {
                 .ports(
                     new TestPortsBuilder()
                         .programs(
-                            new ScriptedPrograms(
+                            new FakeScriptedPrograms(
                                 Map.of(
                                     repository.resolve("gradlew") + " gate",
                                     new Outcome(1, output, "", false)),
@@ -144,7 +145,7 @@ class SuitesTest {
                 .ports(
                     new TestPortsBuilder()
                         .programs(
-                            new ScriptedPrograms(
+                            new FakeScriptedPrograms(
                                 Map.of(
                                     repository.resolve("gradlew") + " gate",
                                     new Outcome(
@@ -178,7 +179,7 @@ class SuitesTest {
                 .ports(
                     new TestPortsBuilder()
                         .programs(
-                            new ScriptedPrograms(
+                            new FakeScriptedPrograms(
                                 Map.of(
                                     repository.resolve("gradlew") + " gate",
                                     new Outcome(1, "", "", false)),
@@ -204,7 +205,7 @@ class SuitesTest {
                 .ports(
                     new TestPortsBuilder()
                         .programs(
-                            new ScriptedPrograms(
+                            new FakeScriptedPrograms(
                                 Map.of(
                                     repository.resolve("gradlew") + " gate",
                                     new Outcome(1, "", "", false)),

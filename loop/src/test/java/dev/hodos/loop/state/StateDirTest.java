@@ -7,6 +7,8 @@ import dev.hodos.loop.fake.TestLauncherBuilder.Ran;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 // The launcher and the question guard read the folder StateDir keeps, so their cases are pinned
 // here.
@@ -46,6 +48,38 @@ class StateDirTest {
             hodos-loop.jar
             """);
     assertThat(repository.resolve("local/loop/lib.999999")).doesNotExist();
+  }
+
+  @Test
+  void whenTheJvmEndsUnexpectedlyThenTheLauncherStartsItAgainAtMost3TimesIn60MinKeepingAgents() {
+    TestLauncherBuilder launcher =
+        new TestLauncherBuilder(repository).distribution().javaExits("1\n143\n1\n1\n");
+
+    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+    assertThat(ran.exit()).isEqualTo(1);
+    assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("Main todo 20")))
+        .hasSize(4);
+    assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("--stop-all")))
+        .hasSize(1);
+    assertThat(ran.err())
+        .contains("status 143; restarting, 2 of 3 in 60 min", "restart limit reached");
+    assertThat(repository.resolve("local/loop/restarting")).exists();
+    assertThat(repository.resolve("local/loop/loop.log")).content().contains("restart limit");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, 130})
+  void whenTheOwnersCtrlCOrABudgetStopEndsItThenNoRestart(int exit) {
+    TestLauncherBuilder launcher =
+        new TestLauncherBuilder(repository).distribution().javaExits(exit + "\n");
+
+    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+    assertThat(ran.exit()).isEqualTo(exit);
+    assertThat(launcher.calls("fake/java").lines().filter(line -> line.contains("Main ")))
+        .hasSize(1);
+    assertThat(repository.resolve("local/loop/restarting")).doesNotExist();
   }
 
   @Test

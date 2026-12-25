@@ -26,7 +26,7 @@ public final class TickVerb implements Callable<Integer> {
   public Integer call() {
     BudgetReading budget = loop.budget().read();
     List<String> head = new ArrayList<>(List.of(budget.line(), "budget_exit=" + budget.exit()));
-    new LoopSession(loop).transcript().ifPresent(each -> head.add(each.contextLine()));
+    new LoopSession(loop).transcript().ifPresent(each -> head.add(new ContextLine(loop).of(each)));
     List<String> tasks = new OpenTasks(loop.context()).first(TASKS);
     PrintWriter out = loop.context().terminal().out();
     head.forEach(out::println);

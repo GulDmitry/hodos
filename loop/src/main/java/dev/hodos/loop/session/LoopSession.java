@@ -1,7 +1,7 @@
 package dev.hodos.loop.session;
 
-import dev.hodos.loop.port.ProcessRow;
 import dev.hodos.loop.port.Program;
+import dev.hodos.loop.process.ProcessTree;
 import dev.hodos.loop.verb.Loop;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -62,10 +62,7 @@ final class LoopSession {
   // Detached and delayed, so the tool call that ran the verb returns before its session ends.
   int end(String verb, long loopPid, String next) {
     List<Long> sessions =
-        loop.context().ports().machine().processes().stream()
-            .filter(row -> row.parent() == loopPid && row.command().contains("claude"))
-            .map(ProcessRow::pid)
-            .toList();
+        new ProcessTree(loop.context().ports().machine().processes()).sessions(loopPid);
     if (sessions.isEmpty()) {
       return refuse(verb, "no claude session under pid " + loopPid, 2);
     }

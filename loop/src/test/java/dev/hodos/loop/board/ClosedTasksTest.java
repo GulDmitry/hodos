@@ -3,7 +3,7 @@ package dev.hodos.loop.board;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.loop.fake.FakeClock;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestLoopBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.Outcome;
@@ -29,8 +29,8 @@ class ClosedTasksTest {
         repository.resolve("backlog/tasks/abc-3 - three.md"), "---\nstatus: Done\n---\n");
     Files.writeString(
         repository.resolve("backlog/tasks/abc-4 - four.md"), "---\nstatus: To Do\n---\n");
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(
                 "git log --all --name-only --format= -- backlog",
                 new Outcome(0, "backlog/tasks/abc-9 - nine.md\n", "", false),
@@ -64,8 +64,8 @@ class ClosedTasksTest {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
         repository.resolve("backlog/tasks/abc-3 - three.md"), "---\nstatus: Done\n---\n");
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(
                 "git rm -q -- backlog/tasks/abc-3 - three.md",
                 new Outcome(

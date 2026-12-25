@@ -321,4 +321,20 @@ start `hodos-loop --limits:`; JSON null and a missing key are one. The budget li
 synthetic budget file (run 2026-12-25), pinned by `WeeklyBudgetTest`.
 Open for Stream 6: `--spawn` counts only spawned agents against the slots, not the session's own background agents.
 Done: Stream 2 (steps 6-7), the commit "The loop's budget and launch verbs run".
+Stream 6 built (plan fixes, why): the restart ledger lives in the launcher, not `run/RestartLedger`, since only the
+supervisor decides once the JVM is gone; at the limit it calls the hidden `--stop-all`. The launcher starts the JVM in the
+background, so the JVM ignores Ctrl+C, which reaches the session; the launcher's INT trap writes `local/loop/interrupted`,
+which the JVM reads after each session (owner stop only with the session's exit 130) and each minute of a wait; JVM exit 0,
+2 and 130 end the loop, any other restarts it with the mark `local/loop/restarting` (keeps start, pace, budget). A window-low
+wait re-reads the budget every 15 min, as today, rather than parsing the reset. `loop.log` takes every stderr line of a mode
+through `run/LoopLog`, a tee wired in `cli/LoopCommand`, and the launcher's own lines. The watches run on daemon threads
+through the `run/Background` seam, so tests start none. Fixed: the loop's session is a grandchild of the launcher (JVM
+between), so `--handoff`, `--done` and the refusal watch find it by `ProcessTree.sessions`; `Repo.worktrees()` replaced
+both porcelain parses; `--context` and `--tick` print `running= launch= pace= handoff= spawned= slots=`; `--spawn` counts
+the session's own background agents against the slots. `loop/profile` deleted; ARCHITECTURE, CONTRIBUTING, AGENTS updated.
+For step 24 (pre-existing loop rule findings): RingsTest cycle fake<->agent<->process through `TestLoopBuilder.realWork()`;
+TestDataBudgetTest on `WorktreeEndGateTest`'s command list.
+Measure later: Ctrl+C in a live session under the backgrounded JVM: the JVM ignores it and claude still gets it (Node
+resets inherited SIG_IGN, unverified); decides whether the launcher's background start holds.
+Done: Stream 6 (steps 17-21), the commit "The loop runs sessions back to back". Every stream of phase 1 is built.
 <!-- SECTION:NOTES:END -->

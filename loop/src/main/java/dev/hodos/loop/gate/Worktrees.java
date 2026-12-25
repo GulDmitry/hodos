@@ -1,6 +1,7 @@
 package dev.hodos.loop.gate;
 
 import dev.hodos.loop.port.Program;
+import dev.hodos.loop.port.Worktree;
 import dev.hodos.loop.verb.Context;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -42,11 +43,7 @@ public final class Worktrees {
   public void prune() {
     git("worktree", "prune");
     Set<Path> listed =
-        git("worktree", "list", "--porcelain")
-            .lines()
-            .filter(line -> line.startsWith("worktree "))
-            .map(line -> Path.of(line.substring("worktree ".length())))
-            .collect(Collectors.toSet());
+        context.ports().repo().worktrees().stream().map(Worktree::path).collect(Collectors.toSet());
     if (!Files.isDirectory(folder())) {
       return;
     }

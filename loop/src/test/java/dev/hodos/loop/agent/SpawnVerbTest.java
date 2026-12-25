@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.loop.fake.FakeAgent;
 import dev.hodos.loop.fake.FakeMachine;
-import dev.hodos.loop.fake.FakePrograms;
+import dev.hodos.loop.fake.FakeRepo;
 import dev.hodos.loop.fake.TestLoopBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
-import dev.hodos.loop.port.Outcome;
 import dev.hodos.loop.port.ProcessRow;
+import dev.hodos.loop.port.Worktree;
 import dev.hodos.loop.verb.Loop;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,20 +36,13 @@ class SpawnVerbTest {
         new TestLoopBuilder(repository)
             .ports(
                 new TestPortsBuilder()
-                    .programs(
-                        new FakePrograms(
-                            new Outcome(
-                                0,
-                                """
-                                worktree %s
-                                branch refs/heads/release
-
-                                worktree %s
-                                branch refs/heads/abc-7-loop
-                                """
-                                    .formatted(repository, worktree),
-                                "",
-                                false)))
+                    .repo(
+                        new FakeRepo(
+                            "abc123",
+                            "release",
+                            List.of(
+                                new Worktree(repository, "release"),
+                                new Worktree(worktree, "abc-7-loop"))))
                     .agent(agent)
                     .machine(
                         new FakeMachine(
@@ -97,6 +90,27 @@ class SpawnVerbTest {
 
     assertThat(exit).isEqualTo(2);
     assertThat(builder.terminal()).contains("no agent slot free");
+    assertThat(agent.prompts()).isEmpty();
+  }
+
+  @Test
+  void whenTheSessionsOwnBackgroundAgentsTakeTheSlotsThenSpawnExits2() throws Exception {
+    Path brief = Files.writeString(repository.resolve("brief.md"), "Build the loop.\n");
+    FakeAgent agent = new FakeAgent(Map.of());
+    TestLoopBuilder builder =
+        new TestLoopBuilder(repository)
+            .ports(new TestPortsBuilder().agent(agent).build())
+            .load(0, 2)
+            .room(running ->
+                running < 2 ? Optional.empty() : Optional.of("refused, running=" + running));
+    Loop loop = builder.build();
+
+    int exit =
+        new CommandLine(new SpawnVerb(loop))
+            .execute("ABC-7", brief.toString(), "--cwd", repository.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(builder.terminal()).contains("refused, running=2");
     assertThat(agent.prompts()).isEmpty();
   }
 }

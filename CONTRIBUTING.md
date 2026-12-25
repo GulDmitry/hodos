@@ -14,6 +14,8 @@ hodos is pre-alpha: open an issue before you write code, so the work is not done
    ([`A fix carries its postmortem`](openspec/specs/spec-changes/spec.md)); `checkFixTrailers` refuses one without them.
 7. Open a pull request against `release`: one feature, one commit.
 
+hodos's own work loop runs agent sessions over the backlog on a weekly-limit budget: `loop/bin/hodos-loop help`.
+
 A release is the owner's: a `v*` tag on `main` runs `release.yml`, which leaves a draft release the owner publishes
 ([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)).
 

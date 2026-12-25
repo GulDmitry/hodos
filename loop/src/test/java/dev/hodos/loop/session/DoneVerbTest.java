@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.loop.fake.FakeClock;
 import dev.hodos.loop.fake.FakeMachine;
-import dev.hodos.loop.fake.ScriptedPrograms;
+import dev.hodos.loop.fake.FakeScriptedPrograms;
 import dev.hodos.loop.fake.TestLoopBuilder;
 import dev.hodos.loop.fake.TestPortsBuilder;
 import dev.hodos.loop.port.Outcome;
@@ -70,8 +70,8 @@ class DoneVerbTest {
   void whenDoneOwnerRunsWithBudgetLeftThenExit0AndInProgressTasksAreSetToDo() throws Exception {
     Files.createDirectories(repository.resolve("local/loop"));
     Files.writeString(repository.resolve("local/loop/pid"), "4242\n");
-    ScriptedPrograms programs =
-        new ScriptedPrograms(
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
             Map.of(
                 "backlog task list --plain -s In Progress",
                 new Outcome(0, "In Progress:\n  [HIGH] ABC-7 - seven\n", "", false)),

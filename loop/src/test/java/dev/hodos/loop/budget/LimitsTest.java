@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class LimitsTest {
 
-  private static final String ON_BATTERY =
+  private final String onBattery =
       "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t20%; discharging; 1:00 left";
 
   @TempDir Path repository;
@@ -164,7 +164,7 @@ class LimitsTest {
                     .usage(new FakeUsage(Optional.of(new TestCodexbarBuilder().build())))
                     .machine(
                         new FakeMachine(
-                            new FakeMachine.Readings(ON_BATTERY, "", Long.MAX_VALUE, List.of())))
+                            new FakeMachine.Readings(onBattery, "", Long.MAX_VALUE, List.of())))
                     .build())
             .build(terminal);
     context
@@ -189,7 +189,7 @@ class LimitsTest {
                 new TestPortsBuilder()
                     .machine(
                         new FakeMachine(
-                            new FakeMachine.Readings(ON_BATTERY, "", Long.MAX_VALUE, List.of())))
+                            new FakeMachine.Readings(onBattery, "", Long.MAX_VALUE, List.of())))
                     .build())
             .build(terminal);
 

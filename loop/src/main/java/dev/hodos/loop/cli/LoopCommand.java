@@ -7,12 +7,14 @@ import dev.hodos.loop.gate.WorktreeEndGate;
 import dev.hodos.loop.launch.LaunchRoom;
 import dev.hodos.loop.port.Ports;
 import dev.hodos.loop.process.RunningBuilds;
+import dev.hodos.loop.run.LoopLog;
 import dev.hodos.loop.session.LoopSessionLoad;
 import dev.hodos.loop.state.StateDir;
 import dev.hodos.loop.verb.Context;
 import dev.hodos.loop.verb.Loop;
 import dev.hodos.loop.verb.Terminal;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -20,10 +22,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.regex.Pattern;
 
 public final class LoopCommand {
 
   private static final String SETTINGS = "loop/loop.properties";
+  private static final Pattern MODES = Pattern.compile("todo|support");
 
   private final Path repository;
   private final Ports ports;
@@ -43,9 +47,10 @@ public final class LoopCommand {
       terminal.err().flush();
       return 2;
     }
+    StateDir state = StateDir.open(repository);
     Context context =
         new Context(
-            repository, ports, StateDir.open(repository), LoopConfig.of(properties), terminal);
+            repository, ports, state, LoopConfig.of(properties), terminal(state, arguments));
     WeeklyBudget budget = new WeeklyBudget(context);
     AgentRegistry agents = new AgentRegistry(context);
     Loop loop =
@@ -58,6 +63,16 @@ public final class LoopCommand {
             new LaunchRoom(context),
             new LoopSessionLoad(context));
     return new Verbs(loop).commandLine().execute(arguments);
+  }
+
+  // A mode's standard error is kept in loop.log; a verb's is not, being a session's tool call.
+  private Terminal terminal(StateDir state, String... arguments) {
+    if (arguments.length == 0 || !MODES.matcher(arguments[0]).matches()) {
+      return terminal;
+    }
+    return new Terminal(
+        terminal.out(),
+        new PrintWriter(new LoopLog(terminal.err(), state.file("loop.log"), ports.clock()), true));
   }
 
   private Properties settings() {

@@ -70,7 +70,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 - **A linter rule is on, or has one row in `gradle/linters.tsv`** naming its owner or its reason (`LintersTest`).
 - **A suppression names its reason on its own line**; zero is the target.
 - **Every dependency is locked and verified**: a version lives in `gradle/libs.versions.toml`, its lock and checksum beside the build.
-- **A script under `loop/bin/`, and `loop/profile`, carries the line `# hodos harness` first, after a shebang, never a line `# harness`**:
+- **A script under `loop/bin/` carries the line `# hodos harness` first, after a shebang, never a line `# harness`**:
   jagt's harness gate claims that line (`LoopScriptsTest`).
 - **English and UTC only**: no code reads the machine's locale or zone; the one clock is built in `cli`, passed in as the JDK's
   `InstantSource`, used only to measure a limit, never written into output.

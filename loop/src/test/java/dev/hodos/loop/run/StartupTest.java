@@ -1,0 +1,89 @@
+package dev.hodos.loop.run;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.loop.fake.FakeRepo;
+import dev.hodos.loop.fake.FakeUsage;
+import dev.hodos.loop.fake.TestCodexbarBuilder;
+import dev.hodos.loop.fake.TestContextBuilder;
+import dev.hodos.loop.fake.TestPortsBuilder;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class StartupTest {
+
+  @TempDir Path repository;
+
+  @Test
+  void whenTheBranchIsNotReleaseThenExit2BeforeAnyStateIsWritten() {
+    StringWriter terminal = new StringWriter();
+
+    int exit =
+        new Startup(
+                new TestContextBuilder(repository)
+                    .ports(new TestPortsBuilder().repo(new FakeRepo("abc123", "main")).build())
+                    .build(terminal))
+            .open(Invocation.parse(List.of("todo", "20", "ship it")).orElseThrow());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(terminal).hasToString("hodos-loop: not on release\n");
+    assertThat(repository.resolve("local/loop")).isEmptyDirectory();
+  }
+
+  @Test
+  void whenALoopStartsThenStartIsTheLastGreenCommitGateTheBudgetOpensAndSettingsNameTheGuard()
+      throws Exception {
+    Files.createDirectories(repository.resolve("local/loop"));
+    Files.writeString(repository.resolve("local/loop/commit-gated"), "c0ffee\n");
+    Files.createDirectories(repository.resolve("loop/prompts"));
+    Files.writeString(repository.resolve("loop/prompts/todo.md"), "TODO\n");
+    Files.writeString(repository.resolve("loop/prompts/handoff.md"), "HANDOFF\n");
+
+    int exit =
+        new Startup(
+                new TestContextBuilder(repository)
+                    .ports(
+                        new TestPortsBuilder()
+                            .usage(new FakeUsage(Optional.of(new TestCodexbarBuilder().build())))
+                            .build())
+                    .build(new StringWriter()))
+            .open(Invocation.parse(List.of("todo", "20", "turbo", "ship it")).orElseThrow());
+
+    assertThat(exit).isZero();
+    assertThat(repository.resolve("local/loop/start")).hasContent("c0ffee\n");
+    assertThat(repository.resolve("local/loop/pace")).hasContent("turbo\n");
+    assertThat(repository.resolve("local/loop/pending")).hasContent("ship it");
+    assertThat(repository.resolve("local/loop/budget.json")).content().contains("\"budget\":20");
+    assertThat(repository.resolve("local/loop/settings.json"))
+        .content()
+        .contains("\"command\":\"" + repository.resolve("loop/bin/question-guard") + "\"");
+    assertThat(repository.resolve("local/loop/prompt.md")).content().contains("TODO", "HANDOFF");
+  }
+
+  @Test
+  void whenALoopRestartsThenItKeepsStartPaceAndBudget() throws Exception {
+    Path state = Files.createDirectories(repository.resolve("local/loop"));
+    Files.writeString(state.resolve("restarting"), "");
+    Files.writeString(state.resolve("start"), "0ld5tart\n");
+    Files.writeString(state.resolve("pace"), "turbo\n");
+    Files.writeString(state.resolve("budget.json"), "{\"baseline\":30,\"budget\":5}\n");
+    Files.createDirectories(repository.resolve("loop/prompts"));
+    Files.writeString(repository.resolve("loop/prompts/todo.md"), "TODO\n");
+    Files.writeString(repository.resolve("loop/prompts/handoff.md"), "HANDOFF\n");
+
+    int exit =
+        new Startup(new TestContextBuilder(repository).build(new StringWriter()))
+            .open(Invocation.parse(List.of("todo", "20")).orElseThrow());
+
+    assertThat(exit).isZero();
+    assertThat(state.resolve("start")).hasContent("0ld5tart\n");
+    assertThat(state.resolve("pace")).hasContent("turbo\n");
+    assertThat(state.resolve("budget.json")).hasContent("{\"baseline\":30,\"budget\":5}\n");
+    assertThat(state.resolve("restarting")).doesNotExist();
+  }
+}

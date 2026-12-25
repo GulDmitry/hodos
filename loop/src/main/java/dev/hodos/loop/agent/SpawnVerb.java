@@ -1,5 +1,6 @@
 package dev.hodos.loop.agent;
 
+import dev.hodos.loop.seam.ContextLoad;
 import dev.hodos.loop.verb.Context;
 import dev.hodos.loop.verb.Loop;
 import java.io.IOException;
@@ -73,7 +74,9 @@ public final class SpawnVerb implements Callable<Integer> {
     if (live.contains(key)) {
       return refuse("hodos-loop --spawn: %s already has a running agent.".formatted(key));
     }
-    Optional<String> refusal = loop.room().refusal(live.size());
+    // The session's own background agents take slots too, so one machine-wide limit holds.
+    int session = loop.sessionLoad().load().map(ContextLoad::running).orElse(0);
+    Optional<String> refusal = loop.room().refusal(live.size() + session);
     if (refusal.isPresent()) {
       return refuse(refusal.get());
     }

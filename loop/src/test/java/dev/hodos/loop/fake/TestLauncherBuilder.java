@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 // A repository holding the real scripts of loop/bin, a fake gradlew building the distribution and a
 // fake java first on PATH;
 // each fake writes its arguments to <name>.calls beside itself, java also the files of its class
-// path's folder.
+// path's folder, then exits with the next line of java.exits.
 public final class TestLauncherBuilder {
 
   private final Path root;
@@ -33,6 +33,11 @@ public final class TestLauncherBuilder {
         """
         printf '%s\\n' "$*" >> "$0.calls"
         ls "$(dirname "$3")" >> "$0.calls"
+        [ -s "$0.exits" ] || exit 0
+        code=$(head -n 1 "$0.exits")
+        tail -n +2 "$0.exits" > "$0.exits.next"
+        mv "$0.exits.next" "$0.exits"
+        exit "$code"
         """);
     for (String name : List.of("hodos-loop", "question-guard")) {
       copy(Path.of("bin", name), root.resolve("loop/bin").resolve(name));
@@ -41,6 +46,12 @@ public final class TestLauncherBuilder {
 
   public TestLauncherBuilder distribution() {
     write(root.resolve("loop/build/install/hodos-loop/lib/hodos-loop.jar"), "");
+    return this;
+  }
+
+  // The exit of each java call in turn; a call past them exits 0.
+  public TestLauncherBuilder javaExits(String exits) {
+    write(root.resolve("fake/java.exits"), exits);
     return this;
   }
 

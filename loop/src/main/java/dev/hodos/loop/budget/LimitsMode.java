@@ -1,5 +1,8 @@
 package dev.hodos.loop.budget;
 
+import java.util.Arrays;
+import java.util.Optional;
+
 public enum LimitsMode {
   REPORT(""),
   START("--start"),
@@ -14,6 +17,10 @@ public enum LimitsMode {
 
   LimitsMode(String flag) {
     this.flag = flag;
+  }
+
+  public static Optional<LimitsMode> flagged(String flag) {
+    return Arrays.stream(values()).filter(mode -> mode.flag.equals(flag)).findFirst();
   }
 
   String flag() {
