@@ -51,7 +51,7 @@ parallel worktrees: stream 1 owns every shared file (`Configuration`, `Configura
 stream 2 adds new files only. They merge in the order 1, 2. Stream 3 is built on the merged `release`: it wires
 stream 2, runs both gates over hodos's own tree and writes the records. A stream keeps its delta in its own
 `openspec/changes/hodos-86-<stream>/`; stream 1 archives its own at its merge, stream 3 archives stream 2's and its
-own. A step's check is one targeted test run; `./gradlew gate` runs once at the end of streams 1 and 3, never per step.
+own. A step's check is one targeted test run; `./gradlew gate` runs once, at the end of the iteration (the loop's END), never per step or stream.
 
 Stream 1: hidden content, hodos's own code (`core/tree/Comment`, `core/tree/EntryFile`, `core/port/SpecTree`,
 `core/config/Hidden`, `adapter/markdown/Comments`, `adapter/filesystem/EntryFiles`, `adapter/config/ConfigurationReader`,

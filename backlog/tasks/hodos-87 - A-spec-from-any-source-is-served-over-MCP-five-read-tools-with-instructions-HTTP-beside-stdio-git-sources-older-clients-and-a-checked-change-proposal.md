@@ -51,7 +51,7 @@ Experiments (nav arms): tool names, descriptions, caps, a mixed raw-files-plus-t
 <!-- SECTION:PLAN:BEGIN -->
 Four streams, about one commit each. Streams 1, 2 and 3 touch disjoint files and build in parallel worktrees cut from
 `release` after HODOS-83 lands; they merge in the order 1, 2, 3. Stream 4 is built on the merged `release`.
-A step's check is one targeted test run; `./gradlew gate` runs once at the end of each stream, never per step.
+A step's check is one targeted test run; `./gradlew gate` runs once, at the end of the iteration (the loop's END), never per step or stream.
 
 Stream 1: the surface (core/index, adapter/mcp/Tools and ToolServer, the cli verbs, the `mcp` spec). Steps 1-7.
 Stream 2: transport and sources (new files only: adapter/mcp HTTP classes, adapter/source, the Jetty dependency). Steps 8-11.

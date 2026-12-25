@@ -52,7 +52,7 @@ Five streams, one commit each, 22 steps. Streams 1, 2 and 3 touch disjoint files
 from `release` after HODOS-83, HODOS-87 and HODOS-89 land; they merge in the order 1, 2, 3. Streams 4 and 5 are built
 on the merged `release`, in that order. A stream keeps its delta in its own `openspec/changes/hodos-85-<stream>/` and
 archives it on `release` at its merge, so `check/spec.md` is written by one stream at a time. A step's check is one
-targeted test run; `./gradlew gate` runs once at the end of each stream, never per step.
+targeted test run; `./gradlew gate` runs once, at the end of the iteration (the loop's END), never per step or stream.
 
 Stream 1: gates over one revision (`check/MarkersGate`, `CyclesGate`, `SmellsGate`, `SupersessionGate`, `cli/Gates`,
 `core/config/Wording`, the profile's defaults, `nav/ablate/Vague`, `.stand/`, the research note). Steps 1-5.
