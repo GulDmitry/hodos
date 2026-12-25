@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T15:34:00Z'
-updated_date: '2026-12-24T22:21:00Z'
+updated_date: '2026-12-25T10:24:00Z'
 labels:
   - loop
 dependencies: []
@@ -159,4 +159,6 @@ Decided (chosen unasked, orchestrator): hodos-loop.bats reads a fixture profile 
 Loop-script defects met 2026-12-24, for the rebuilt script: a red end gate files its task under the id of a task just closed and deleted (the id is reused); a red end gate leaves `.claude/worktrees/end-gate` behind, so the next `--gate` fails on it; `close_session` resets In Progress to To Do.
 Loop crashes met 2026-12-25, both drift of the installed copy against a rebuilt jagt-loop.jar: `jl end-idle-gradle` (verb removed; the running loop's loaded body still called it) and `hodos-limits --until-refused` running `pace serial` (pace removed). Fixed in ~/bin: end_idle_gradle local, no serial pace, loop.log with ERR, signal and exit lines set up before the budget call, and the loop runs a snapshot of the jar. The drift ends only when hodos-loop is jagt-loop plus loop/profile; the prompts in loop/profile still name a `serial` pace.
 Loop-script sync with jagt-loop 2026-12-25 (installed in ~/bin, backup hodos-loop.before-jagt-sync): self-restart at most 3 times in 60 min, verdict breaks wait 10 min and retry, a jar verb contract check at start, one jar copy per loop, handoff and done close Done tasks first, an emptied stub of the highest task id kept in backlog/archive/tasks so no id is reused, the end-gate worktree removed before and after its run, `end_idle_gradle` gone (its `--stop` killed agent builds). Open, chosen unasked: a TERM during a session kills bash 3.2 with no exit trap, so no restart (jagt has the same gap); no watchdog port, as this step's one shared script with loop/profile ends the copy.
+
+Decided (owner 2026-12-25): every loop script leaves ~/bin; a project's loop lives in its own repository with its tests and checkers. hodos keeps no loop of its own: jagt's Java loop (JAGT-885, one loop for both projects, a profile naming the project root, state dir, budget verb or script, CLI driver and prompt) runs with loop/profile, and ~/bin/hodos-loop, hodos-limits, hodos-loop-claude and hodos-loop-question-guard are deleted. Until JAGT-885's launcher lands, ~/bin/hodos-loop runs unchanged. Next action: when jagt sends the decision record, the profile keys and the launcher command, map loop/profile onto them and run hodos through the repo launcher.
 <!-- SECTION:NOTES:END -->
