@@ -97,7 +97,7 @@ cli ──► check ──► core
   They run hodos's own cache in `.hodos/cache/`, no input of theirs; `-PnoCache`, which the release run and the nightly
   gate pass, runs them uncached.
   `GateReachTest` fails on a verification task of any project the gate does not reach.
-  CI installs the OpenSpec CLI and the agnix release `hodos.yml` pins, each by npm, tracked by Renovate.
+  CI installs the OpenSpec CLI and the agnix release `hodos.yml` pins, each by npm, bumped by the refresh.
 - `build-logic/` is an included build with three plugins: `hodos.conventions` for every module, `hodos.root` and
   `hodos.duplication` for the root alone.
 - `hodos.conventions` gives every source set the same chain ([0002](docs/decisions/0002-the-linter-stack.md)):
@@ -149,4 +149,4 @@ cli ──► check ──► core
 | `secret-scan.yml` | a pull request, a push to `main` or `release` | gitleaks over every commit |
 | `release.yml` | a `v*` tag, on demand | the gate; then the distribution with its SBOM scanned by osv-scanner, and a binary per platform run against the JVM distribution; on a tag, `SHA256SUMS`, provenance and the SBOM attested, and a draft release ([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)) |
 
-- Renovate alone proposes version bumps, actions included (`renovate.json`); there is no Dependabot configuration.
+- The refresh ([`docs/refresh.md`](docs/refresh.md), gate 6) bumps every version, actions included; no bot proposes them.

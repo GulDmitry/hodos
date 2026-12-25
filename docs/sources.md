@@ -258,7 +258,6 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | SnakeYAML Engine | <https://bitbucket.org/snakeyaml/snakeyaml-engine> | 3.0.1, `libs.versions.toml`; 3.2 is out, 2026-10-03 | 2026-12-25 |
 | RE2/J | <https://github.com/google/re2j> | 1.9, `libs.versions.toml` | 2026-12-23 |
 | Spotless | <https://github.com/diffplug/spotless> | 8.11.0, `libs.versions.toml` | 2026-12-23 |
-| Renovate | <https://docs.renovatebot.com/> | hosted, unpinned; `renovate.json` | 2026-12-23 |
 | GitHub Actions | <https://docs.github.com/en/actions> | each action's commit and version: its `uses:` line in `.github/workflows/` | 2026-12-23 |
 | osv-scanner | <https://google.github.io/osv-scanner/> | the `google/osv-scanner-action` pin in `release.yml`; `scan source -L` reads a `*.cdx.json` SBOM, exit 1 on a known vulnerability | 2026-12-24 |
 | Artifact attestations | <https://github.com/actions/attest> | the `actions/attest` pin in `release.yml`; provenance without `sbom-path`, an SBOM attestation with it | 2026-12-24 |
