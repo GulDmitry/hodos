@@ -10,6 +10,32 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 EARS pattern lint over five corpora
+
+- Command: `hodos check patterns --no-cache --format=json <tree>` per corpus, run in parallel, each capped at 900 s. Commit
+  `b313047` (hodos, a clean worktree) and the corpora at the commits of `stand/corpora.yml`: jagt, OpenSpec, nita-webapp,
+  undatum, each at its repository root. Apple-silicon laptop. No model, no seed: the gate is deterministic, and it
+  reported 2 findings, so all 2 were judged, not 30 by seed 7.
+- Requirements a corpus (hodos counted by `### Requirement` headings, the others by the REQUIREMENT ids of `stand/corpora`;
+  a requirement with no line after its heading is skipped by the gate, so the matched count is approximate):
+
+| corpus | requirements | findings | matched | wall time |
+|---|---|---|---|---|
+| hodos | 200 | 1 | 199 | 113 s |
+| OpenSpec | 354 | 0 | 354 | 690 s |
+| nita-webapp | 153 | 1 | 152 | 38 s |
+| undatum | 260 | 0 | 260 | 163 s |
+| jagt | 642 | timed out | not counted | over 900 s, twice (once in parallel, once alone) |
+
+- Matched share over the four finished corpora: 965 of 967, 99.8 %. Findings judged right: 0 of 2. Both put the context
+  sentence first and the SHALL sentence second, and the gate reads only the first sentence; a SHALL sentence following
+  context is valid. Reason class: context sentence before the SHALL sentence.
+- The matched share is high because the ubiquitous pattern accepts any sentence holding `shall`, `must`, `should` or
+  `may`; the lint is near-vacuous, and the 2 findings are false positives.
+- Led to: recommendation to the owner, not applied: loosen, do not remove: test the first sentence carrying a modal verb,
+  not the first sentence, which turns 0 of 2 right into 0 findings. Precision on 2 findings is 0 of 2, far under the 26 of
+  30 bar, but 2 findings cannot settle a removal. jagt's run time is a phase 4 item.
+
 ## 2026-12-25 tree-sitter binding on Linux x86-64, under emulation
 
 - Command: `docker run --rm --platform linux/amd64 -v <clean clone> -w /w eclipse-temurin:25-jdk` running
