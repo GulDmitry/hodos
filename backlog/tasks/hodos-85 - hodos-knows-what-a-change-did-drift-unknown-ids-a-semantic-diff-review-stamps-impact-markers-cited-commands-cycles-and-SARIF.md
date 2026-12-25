@@ -381,5 +381,14 @@ Decided in stream 4, unasked:
 - AC 3's combined `CheckCommandTest` case is left out: the stand rows of `markers`, `cycles`, `commands` and `anchors`
   each pin one finding naming file and id, and `CheckCommandTest` is at PMD's method count.
 
-Next: stream 5, step 17. Ablations run on the local llama-server at 127.0.0.1:8080 (64K a slot), no hosted provider.
+Done: Stream 4 (steps 13-16) 50e9606
+
+Next: stream 5, step 17, nothing of it built. Found while reading for it: `Fingerprints(SpecTree).of(Node)` hashes a
+node's span from the tree, which serves no text for a source file, so a code symbol's text needs `Symbols.text`
+(implemented by `JavaSymbols` and `core/code/FakeSymbols` only). Shape: `core/change/Revision(SpecTree tree, Symbols
+symbols)`; `check/DriftGate(Optional<Revision> earlier, Symbols later)` compares each requirement in both graphs by
+`Fingerprints` and the texts of the code symbols its resolved `mentions` edges reach; `cli/ChangeGates` builds the
+earlier `Revision` from `GitRevisions.tree(since)` through `ConfigurationAssembly` (`symbols`, `coded`). `Gates` holds
+three collaborators, so `--since` reaches it through `ChangeGates`, built in `ConfigurationAssembly.gates`. Ablations
+run on the local llama-server at 127.0.0.1:8080 (64K a slot), no hosted provider.
 <!-- SECTION:NOTES:END -->
