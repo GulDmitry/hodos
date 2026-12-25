@@ -328,7 +328,7 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
   local Qwen3.5-9B at Q4_K_M; the model folder is not tracked; the ten ids and the commit are unknown.
 - 0 of 20 runs finished in about 25 minutes: each turn read 8144 prompt tokens at about 190 tokens per second.
 - Led to: no tokens, seconds or cost per run; the case counts, the token limit and both spend ceilings stay at their
-  unmeasured defaults ([`nav`](../openspec/specs/nav/spec.md)); the pilot runs again in stream 21 of the backlog.
+  unmeasured defaults ([`nav`](../openspec/specs/nav/spec.md)); the pilot runs again as open work.
 
 ## 2026-12-24 the stand's generated cases against a second labeller
 

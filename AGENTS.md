@@ -10,7 +10,7 @@ never who uses it. **A check holds for all code**: every module, every source se
 **A gate is deterministic**: the same tree gives the same findings; only `nav`, `proof` and the advisory model check of
 [0010](docs/decisions/0010-a-model-check-advises-until-its-precision-is-measured.md) call a model, behind a port.
 **The industry-standard library for a job before our own code**; own code only for what is hodos's own.
-**hodos holds its own tree to every gate it ships**: each runs inside `./gradlew gate` over hodos's specs, docs and backlog
+**hodos holds its own tree to every gate it ships**: each runs inside `./gradlew gate` over hodos's specs and docs
 (`checkOwn`), every finding fixed, never baselined; a retrieval structure is generated from the specs, never
 hand-written. **hodos's own specs are the model of what it recommends**: each passes every gate and advice hodos ships, and a
 change leaves the spec it touches better than it found it.
@@ -33,7 +33,11 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 | [`docs/sources.md`](docs/sources.md) | what hodos watches: peers, upstream, paper queries, cited papers, technologies, each with its check date |
 | [`docs/refresh.md`](docs/refresh.md) | the monthly and pre-release procedure: its gates in order, and what a finding becomes |
 | [`docs/measurements.md`](docs/measurements.md) | every number hodos measured about itself, dated, newest first, with what it led to |
-| `backlog/` | the roadmap: open tasks in order, each with its spec requirement |
+| `backlog/` | local, untracked from 0.1.0: the open work on this machine, in order, each task with its spec requirement |
+| [`docs/features.md`](docs/features.md) | what is built, one row per capability, with its state |
+| [`docs/usage.md`](docs/usage.md), [`docs/configuration.md`](docs/configuration.md), [`docs/installation.md`](docs/installation.md) | every command, every `hodos.yml` key, how to install from a release or from source |
+| [`docs/development.md`](docs/development.md) | how hodos tests itself: an index over the gate, the rule tests, the stand, mutation and measurements |
+| `site/` | the public page |
 | `harness/` | the work loop that runs agent sessions on this repository: its launcher `harness/bin/hodos-loop`, its prompts, its code and tests |
 | [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | what a human installing or contributing needs |
 

@@ -7,7 +7,7 @@ Holds how a behaviour change lands in these specs and what a task must name; rea
 
 ### Requirement: A behaviour change carries its change
 A commit changing what hodos does SHALL carry `openspec/changes/archive/<date>-<task>/`, its delta already folded into the specs.
-The change SHALL be named after its backlog task, hold a `proposal.md` and validate strictly before it is archived.
+The change SHALL be named after its task, hold a `proposal.md` and validate strictly before it is archived.
 A change of the build, the docs or a refactoring owes none.
 An open change SHALL break the shape of `openspec/rules/changes.ttl`, which `checkOwn` runs (`RulesGate`).
 #### Scenario: A new gate
@@ -40,13 +40,13 @@ Each level SHALL link the next: index, spec, requirement, then decision or symbo
 
 ### Requirement: A built requirement names its code anchor
 A requirement whose behaviour is built SHALL name, in backticks, the class or task that enforces it.
-A requirement naming none is planned, and a backlog task names it.
+A requirement naming none is planned, and a task names it.
 #### Scenario: A planned gate is built
 - **WHEN** a task builds a planned requirement
 - **THEN** its change modifies the requirement to name the enforcing class
 
 ### Requirement: A task names the requirement it continues
-A backlog task SHALL hold `Why`, `What`, acceptance criteria as WHEN and THEN, and `Spec`.
+A task SHALL hold `Why`, `What`, acceptance criteria as WHEN and THEN, and `Spec`.
 `Spec` SHALL be `openspec/specs/<capability>/spec.md#<Requirement title>` or a `docs/decisions/NNNN-<name>.md`.
 A task needing a new pattern, decision or term SHALL stop with a question to the owner before it is built.
 #### Scenario: A task naming only a capability

@@ -3,7 +3,7 @@
 The map: **what kinds of thing hodos has, and where a new one goes.** Rules: [`AGENTS.md`](AGENTS.md); behaviour:
 [`openspec/specs/`](openspec/specs/README.md); why: [`docs/decisions/`](docs/decisions/README.md).
 
-Status is on the map: *built* means built and tested, *planned* names its backlog task's subject.
+Status is on the map: *built* means built and tested, *planned* names its spec requirement.
 
 ## The kinds
 
