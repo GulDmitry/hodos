@@ -90,7 +90,6 @@ tasks.register('nativeSmokeTest', Test) {
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     useJUnitPlatform { includeTags 'native' }
-    setFinalizedBy([])
     jacoco { enabled = false }
     inputs.files(tasks.named('nativeCompile')).withPropertyName('binary')
     inputs.files(tasks.named('installDist')).withPropertyName('distribution')
@@ -152,15 +151,32 @@ afterEvaluate {
     def modelled = rootProject.allprojects.collectMany { module ->
         module.tasks.withType(JavaExec).matching { it.args && it.args.first() == 'nav' }.collect { it.path }
     }.sort()
-    def reached = [] as Set
-    def toWalk = [rootProject.tasks.named('gate').get()]
-    while (toWalk) {
-        def task = toWalk.pop()
-        if (reached.add(task.path)) {
-            toWalk.addAll(declared(task, task.dependsOn))
-            toWalk.addAll(declared(task, task.finalizedBy))
+    def walk = { Task start ->
+        def seen = [] as Set
+        def toWalk = [start]
+        while (toWalk) {
+            def task = toWalk.pop()
+            if (seen.add(task.path)) {
+                toWalk.addAll(declared(task, task.dependsOn))
+                toWalk.addAll(declared(task, task.finalizedBy))
+            }
         }
+        seen
     }
+    def reached = walk(rootProject.tasks.named('gate').get())
+    def testGraph = modules.collectMany { walk(it.tasks.named('test').get()) }.unique().sort()
+    def checkGraph = modules.collectMany { walk(it.tasks.named('check').get()) }.unique().sort()
+    def linted = modules.collectMany { module ->
+        module.tasks.matching { it instanceof Checkstyle || it instanceof Pmd || it instanceof JacocoReport || it instanceof JacocoCoverageVerification }
+            .collect { it.path }
+    }.sort()
+    // What a coverage task waits for: its declared dependencies and the tasks it must run after.
+    def after = modules.collectMany { module ->
+        module.tasks.matching { it instanceof JacocoReport || it instanceof JacocoCoverageVerification }.collect { task ->
+            def before = declared(task, task.dependsOn) + (task.mustRunAfter.getDependencies(task) as List)
+            "${task.path}<${before.collect { it.path }.unique().sort().join(',')}".toString()
+        }
+    }.sort()
     tasks.named('test') {
         dependsOn modules.collectMany { module -> module.sourceSets.collect { "${module.path}:${it.classesTaskName}" } }
         def classDirs = files(modules.collectMany { module -> module.sourceSets.collect { it.output.classesDirs } })
@@ -186,6 +202,10 @@ afterEvaluate {
         systemProperty 'hodos.verification', verification.join(';')
         systemProperty 'hodos.gate', reached.sort().join(';')
         systemProperty 'hodos.modelled', modelled.join(';')
+        systemProperty 'hodos.testGraph', testGraph.join(';')
+        systemProperty 'hodos.checkGraph', checkGraph.join(';')
+        systemProperty 'hodos.linted', linted.join(';')
+        systemProperty 'hodos.after', after.join(';')
         systemProperty 'hodos.root', '..'
         systemProperty 'hodos.classes', modules.collectMany { module ->
             module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }

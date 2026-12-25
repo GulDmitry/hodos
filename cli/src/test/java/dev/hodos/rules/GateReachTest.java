@@ -26,6 +26,41 @@ class GateReachTest {
   }
 
   @Test
+  void moduleTestRunsNoCheckstylePmdOrJacocoTask() {
+    Set<String> linted = Set.of(System.getProperty("hodos.linted").split(";", -1));
+
+    assertThat(linted)
+        .contains(
+            ":core:checkstyleTest",
+            ":core:pmdMain",
+            ":core:jacocoTestReport",
+            ":core:jacocoTestCoverageVerification");
+    assertThat(System.getProperty("hodos.testGraph").split(";", -1))
+        .contains(":core:test", ":cli:test")
+        .noneMatch(linted::contains);
+  }
+
+  @Test
+  void checkAndGateRunEveryCheckstylePmdAndJacocoTask() {
+    String[] linted = System.getProperty("hodos.linted").split(";", -1);
+
+    assertThat(System.getProperty("hodos.checkGraph").split(";", -1)).contains(linted);
+    assertThat(System.getProperty("hodos.gate").split(";", -1)).contains(linted);
+  }
+
+  @Test
+  void coverageVerificationRunsAfterItsReportAndItsTests() {
+    assertThat(System.getProperty("hodos.after").split(";", -1))
+        .contains(
+            ":core:jacocoTestCoverageVerification<:core:jacocoTestReport,:core:test",
+            ":core:jacocoTestReport<:core:test")
+        .allMatch(entry ->
+            entry.matches("(:[\\w-]+):jacocoTestReport<\\1:test")
+                || entry.matches(
+                    "(:[\\w-]+):jacocoTestCoverageVerification<\\1:jacocoTestReport,\\1:test"));
+  }
+
+  @Test
   void gateReachesNoTaskThatCallsModel() {
     Set<String> reached = Set.of(System.getProperty("hodos.gate").split(";", -1));
 

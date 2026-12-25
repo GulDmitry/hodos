@@ -106,6 +106,8 @@ tasks.withType(Pmd).configureEach {
 }
 
 jacoco { toolVersion = versionOf('jacoco') }
+// The linters and coverage hang on `check`, never on a test task, so `test` runs the tests alone.
+tasks.named('check') { dependsOn tasks.named('jacocoTestReport'), tasks.named('jacocoTestCoverageVerification') }
 tasks.named('jacocoTestReport') { reports { xml.required = true } }
 tasks.named('jacocoTestCoverageVerification') {
     mustRunAfter tasks.named('jacocoTestReport')
@@ -131,8 +133,6 @@ tasks.named('jacocoTestCoverageVerification') {
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
     systemProperty 'jqwik.tries.default', providers.gradleProperty('jqwikTries').getOrElse('50')
-    dependsOn tasks.withType(Checkstyle), tasks.withType(Pmd)
-    finalizedBy tasks.named('jacocoTestReport'), tasks.named('jacocoTestCoverageVerification')
 }
 
 // The register's one row for this plugin: its deprecation is Gradle-reported at apply time and only upstream can end it.

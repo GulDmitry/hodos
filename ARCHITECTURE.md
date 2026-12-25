@@ -106,6 +106,9 @@ cli ──► check ──► core
 | duplication | CPD (`de.aaschmid.cpd`), from the root over every source set | a block of 74 tokens or more copied |
 | rules | rule tests in `cli`, ArchUnit and file scanners | a breach of a rule `AGENTS.md` or [`testing`](docs/rules/testing.md) names by its test |
 
+- A module's `test` runs the tests alone: Checkstyle, PMD and JaCoCo hang on `check`, which `gate` reaches, so the
+  inner loop skips them ([measured](docs/measurements.md#2026-12-25-linters-off-the-test-path), `GateReachTest`).
+
 - `gate` runs `pitestDiff`: PIT on the main classes a change touches, failing on a survivor on a changed line; an
   equivalent mutant is a row of `gradle/mutants.tsv` with its reason, and a row no survivor matches fails.
 - The base of a change is `-PpitestBase`, in CI `origin/main`, else `HEAD` with the working tree; the diff starts at the

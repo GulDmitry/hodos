@@ -10,6 +10,19 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 linters off the test path
+
+- Wall time of `./gradlew :core:test --rerun-tasks -q`, build cache as configured, one run each: before at `0aca460`,
+  where every Test task depended on Checkstyle and PMD and was finalized by JaCoCo; after at this section's commit.
+
+| command | before | after |
+|---------|--------|-------|
+| `:core:test --rerun-tasks -q` | 22 s | 7 s |
+
+- One run each, so the numbers are unmeasured for spread; the gate was not timed, since it runs every task either way.
+- Led to: the linters run in `check` only ([the build](../ARCHITECTURE.md#the-build)); an agent's inner loop is a
+  module's `test`.
+
 ## 2026-12-24 the cache: uncached, cold and warm runs
 
 - `hodos check`, `advise` and `index` from `:cli:installDist` of this section's commit, over a copy of hodos's tree and
