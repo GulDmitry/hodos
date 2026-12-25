@@ -14,6 +14,8 @@ arguments:
 
 options:
   help, -h, --help                                                            prints this text and exits 0
+  --version                                                                   prints the version and exits 0
+  --completion bash|zsh                                                       prints a completion script for the modes, paces and options: `source <(hodos-loop --completion bash)`
   -p, --pace [pace]                                                           prints or sets a running loop's pace
   -s, --slots                                                                 prints how many agents the pace lets run at once
   -F, --free-slots                                                            prints the agent slots left, the count --spawn and --may-launch refuse by: 0 when none

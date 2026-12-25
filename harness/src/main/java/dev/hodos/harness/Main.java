@@ -1,5 +1,6 @@
 package dev.hodos.harness;
 
+import dev.hodos.harness.cli.Colour;
 import dev.hodos.harness.cli.LoopCommand;
 import dev.hodos.harness.host.BacklogBoard;
 import dev.hodos.harness.host.ClaudeAgent;
@@ -14,7 +15,6 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.InstantSource;
-import picocli.CommandLine.Help.Ansi;
 
 public final class Main {
 
@@ -41,7 +41,7 @@ public final class Main {
         new Terminal(
             new PrintWriter(System.out, true, StandardCharsets.UTF_8),
             new PrintWriter(System.err, true, StandardCharsets.UTF_8),
-            Ansi.AUTO);
+            Colour.of(System.getenv()));
     System.exit(new LoopCommand(repository, ports, terminal).execute(args));
   }
 }

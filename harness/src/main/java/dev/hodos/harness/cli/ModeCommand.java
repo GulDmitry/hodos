@@ -17,7 +17,8 @@ final class ModeCommand implements Callable<Integer> {
   private final Sessions sessions;
   private final Terminal terminal;
 
-  @Parameters private List<String> arguments = new ArrayList<>();
+  @Parameters(completionCandidates = Words.class)
+  private List<String> arguments = new ArrayList<>();
 
   @Option(names = {"-i", "--interactive"})
   private boolean interactive;
@@ -37,6 +38,14 @@ final class ModeCommand implements Callable<Integer> {
     call.addAll(arguments);
     return Invocation.parse(call)
         .map(sessions::run)
-        .orElseGet(() -> new HelpText().usage(terminal));
+        .orElseGet(() -> new HelpText(System.getenv()).usage(terminal));
+  }
+
+  static final class Words extends ArrayList<String> {
+    private static final long serialVersionUID = 1L;
+
+    Words() {
+      super(List.of("balanced", "turbo", "reset", "refused"));
+    }
   }
 }

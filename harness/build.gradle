@@ -12,3 +12,9 @@ application {
     mainClass = 'dev.hodos.harness.Main'
     applicationName = 'hodos-loop'
 }
+
+jar {
+    manifest {
+        attributes 'Implementation-Version': project.version
+    }
+}

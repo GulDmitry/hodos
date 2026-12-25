@@ -17,7 +17,7 @@ final class HelpCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    terminal.out().print(new HelpText().text(terminal.ansi()));
+    terminal.out().print(new HelpText(System.getenv()).text(terminal.ansi()));
     terminal.out().flush();
     return 0;
   }

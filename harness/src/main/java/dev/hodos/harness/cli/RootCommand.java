@@ -15,6 +15,6 @@ final class RootCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    return new HelpText().usage(terminal);
+    return new HelpText(System.getenv()).usage(terminal);
   }
 }

@@ -86,14 +86,34 @@ class LoopCommandTest {
     assertThat(out.toString()).doesNotContain("\u001b").contains("  -t, --tick  ");
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"--bogus", "walk"})
-  void whenAnUnknownOptionRunsThenUsageGoesToStderrAndExit2(String unknown) throws Exception {
-    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute(unknown);
+  @Test
+  void whenAnUnknownModeRunsThenTwoLinesNameItAndPointToHelpAndExit2() throws Exception {
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute("bogus");
 
     assertThat(exit).isEqualTo(2);
-    assertThat(err.toString()).startsWith("usage: hodos-loop");
+    assertThat(err.toString().lines())
+        .hasSize(2)
+        .satisfiesExactly(
+            first -> assertThat(first).startsWith("hodos-loop: unknown mode or option `bogus`"),
+            second -> assertThat(second).isEqualTo("Try `hodos-loop --help`."));
     assertThat(out.toString()).isEmpty();
+  }
+
+  @Test
+  void whenAnUnknownOptionIsNearOneThenTheErrorNamesTheNearest() throws Exception {
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute("sopport");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("`sopport`", "Did you mean `support`?");
+  }
+
+  @Test
+  void whenVersionRunsThenOneLineGoesToStdoutAndExit0() throws Exception {
+    int exit = new TestLoopCommandBuilder(repository, out, err).build().execute("--version");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString().lines()).hasSize(1).first().asString().startsWith("hodos-loop ");
+    assertThat(err.toString()).isEmpty();
   }
 
   @Test

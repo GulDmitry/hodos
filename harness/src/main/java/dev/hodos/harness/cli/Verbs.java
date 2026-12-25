@@ -39,7 +39,9 @@ final class Verbs {
         new CommandLine(new RootCommand(terminal))
             .addSubcommand("todo", new ModeCommand("todo", sessions, terminal))
             .addSubcommand("support", new ModeCommand("support", sessions, terminal))
-            .addSubcommand(new HelpCommand(terminal));
+            .addSubcommand(new HelpCommand(terminal))
+            .addSubcommand(new VersionCommand(terminal))
+            .addSubcommand(new CompletionCommand(terminal));
     for (Object verb :
         new Object[] {
           new PaceVerb(loop),
@@ -63,6 +65,6 @@ final class Verbs {
     }
     return line.setOut(terminal.out())
         .setErr(terminal.err())
-        .setParameterExceptionHandler((_, _) -> new HelpText().usage(terminal));
+        .setParameterExceptionHandler(new UsageError(terminal));
   }
 }
