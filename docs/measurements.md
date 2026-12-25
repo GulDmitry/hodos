@@ -10,6 +10,19 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 drift precision with code compared as the language prints it
+
+- The pair of [drift precision over one change](#2026-12-25-drift-precision-over-one-change), labelled the same:
+  `hodos check drift . --since 13bc70f` in a checkout of `e968b02`, by the build of this section's commit, an Apple M4.
+- 17 distinct findings, 1 true (the same run key one): precision 0.06, unchanged. The fingerprint left out comments,
+  formatting and member order, which dropped one finding.
+- Of the 16 false: 14 name a type changed for another requirement, 2 a static set turned into an instance field. The
+  specs of that pair name types only, so every anchor fell back to its whole type; no member anchor was measured.
+- Seconds: 410 for the first run, 146 for the second, with other builds sharing the machine (12 and 26 % CPU); not
+  comparable with the earlier 14.5.
+- Led to: drift stays advisory and `drift.gating` unset. The next candidate is hodos's own specs naming the member a
+  requirement covers (`Type#member`), measured again over a change after it.
+
 ## 2026-12-25 the vague-word ablation on Claude Haiku
 
 - `hodos nav ablate <the 20 hodos cases> --defect vague-word --tree hodos --minutes 40` from a copy of hodos's tree at

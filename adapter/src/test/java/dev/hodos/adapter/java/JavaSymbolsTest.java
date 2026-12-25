@@ -53,7 +53,8 @@ class JavaSymbolsTest {
   }
 
   @Test
-  void aSymbolsTextIsItsDeclaration() throws IOException {
+  void aTypesTextIsItsSignatureAndMembersWithoutCommentsAndAnUnknownTypeHasNone()
+      throws IOException {
     Files.createDirectories(root.resolve("src/demo"));
     Files.writeString(
         root.resolve("src/demo/Gate.java"),
@@ -61,7 +62,10 @@ class JavaSymbolsTest {
         package demo;
 
         public interface Gate {
-          record Result(int n) {}
+          /** The count. */
+          record Result(int n) {
+            int twice() { return n * 2; } // doubled
+          }
         }
         """);
     JavaSymbols symbols =
@@ -69,13 +73,141 @@ class JavaSymbolsTest {
 
     assertThat(List.of("Result", "Ghost"))
         .map(symbols::text)
-        .containsExactly(Optional.of("  record Result(int n) {}"), Optional.empty());
+        .containsExactly(
+            Optional.of("record Result(int n) {\n}\nint twice() {\n    return n * 2;\n}"),
+            Optional.empty());
+  }
+
+  @Test
+  void whenATypeOnlyGainsCommentsIsWrappedAnewAndReordersItsMembersThenItsTextStandsStill()
+      throws IOException {
+    Files.createDirectories(root.resolve("was/demo"));
+    Files.createDirectories(root.resolve("is/demo"));
+    Files.writeString(
+        root.resolve("was/demo/Ledger.java"),
+        """
+        package demo;
+
+        final class Ledger {
+          private int total;
+
+          int post(int cents) { total += cents; return total; }
+
+          int refund(int cents) { total -= cents; return total; }
+        }
+        """);
+    Files.writeString(
+        root.resolve("is/demo/Ledger.java"),
+        """
+        package demo;
+
+        /** Books what was paid. */
+        final class Ledger {
+
+          // Reverses a payment.
+          int refund(int cents) {
+            total -= cents;
+            return total;
+          }
+
+          private int total;
+
+          int post(int cents) {
+            total += cents; // books it
+            return total;
+          }
+        }
+        """);
+
+    assertThat(
+            new JavaSymbols(root, List.of("is"), new DeclaredTypes(new NoCache(), "development"))
+                .text("Ledger"))
+        .isPresent()
+        .isEqualTo(
+            new JavaSymbols(root, List.of("was"), new DeclaredTypes(new NoCache(), "development"))
+                .text("Ledger"));
+  }
+
+  @Test
+  void whenAnotherMemberOfItsTypeChangesThenAMemberAnchorsTextStandsStillAndTheOthersMoves()
+      throws IOException {
+    Files.createDirectories(root.resolve("was/demo"));
+    Files.createDirectories(root.resolve("is/demo"));
+    Files.writeString(
+        root.resolve("was/demo/Ledger.java"),
+        """
+        package demo;
+
+        final class Ledger {
+          int post(int cents) { return cents; }
+
+          int refund(int cents) { return -cents; }
+        }
+        """);
+    Files.writeString(
+        root.resolve("is/demo/Ledger.java"),
+        """
+        package demo;
+
+        final class Ledger {
+          int post(int cents) { return cents; }
+
+          int refund(int cents) { return Math.negateExact(cents); }
+        }
+        """);
+    JavaSymbols was =
+        new JavaSymbols(root, List.of("was"), new DeclaredTypes(new NoCache(), "development"));
+    JavaSymbols is =
+        new JavaSymbols(root, List.of("is"), new DeclaredTypes(new NoCache(), "development"));
+
+    assertThat(is.text("Ledger#post")).isPresent().isEqualTo(was.text("Ledger#post"));
+    assertThat(is.text("Ledger#refund")).isPresent().isNotEqualTo(was.text("Ledger#refund"));
+  }
+
+  @Test
+  void memberAnchorIsDeclaredAtTheLinesOfItsFirstMemberOfThatNameAndAnUnknownMemberIsNot()
+      throws IOException {
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(
+        root.resolve("src/demo/Pay.java"),
+        """
+        package demo;
+
+        final class Pay {
+          private int a, total;
+
+          int post(int cents) {
+            return cents;
+          }
+
+          int post() { return 0; }
+
+          enum Kind { CARD, CASH }
+
+          record Receipt(int cents) {}
+        }
+        """);
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+
+    assertThat(
+            List.of("Pay#total", "Pay#post", "Kind#CASH", "Receipt#cents", "Pay#gone", "Gone#post"))
+        .map(symbols::declaration)
+        .containsExactly(
+            Optional.of(new Span("src/demo/Pay.java", 4, 4)),
+            Optional.of(new Span("src/demo/Pay.java", 6, 8)),
+            Optional.of(new Span("src/demo/Pay.java", 12, 12)),
+            Optional.of(new Span("src/demo/Pay.java", 14, 14)),
+            Optional.empty(),
+            Optional.empty());
   }
 
   @ParameterizedTest
   @CsvSource({
     "LinksGate, true",
     "Gate, true",
+    "Ledger#post, true",
+    "Ledger#, false",
     "hodos check links, false",
     "docs/README.md, false",
     "Main.java, false",

@@ -61,6 +61,7 @@ code:
     - { word: Uncaught, reason: a commit trailer named by the spec-changes spec }
     - { word: Prevents, reason: a commit trailer named by the spec-changes spec }
     - { word: Case, reason: a commit trailer named by the spec-changes spec }
+    - { word: Class#method, reason: the shape of a JUnit test name the proof spec names }
     - { word: Purpose, reason: an OpenSpec heading named as written }
     - { word: Requirements, reason: an OpenSpec heading named as written }
     - { word: Why, reason: a change proposal's heading named as written }

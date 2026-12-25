@@ -21,12 +21,15 @@ import org.jspecify.annotations.Nullable;
 
 public final class JavaSymbols implements Symbols {
 
-  private static final Pattern SYMBOL = Pattern.compile("[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*");
+  private static final Pattern SYMBOL =
+      Pattern.compile("[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*(#[A-Za-z_][A-Za-z0-9_]*)?");
+  private static final char MEMBER = '#';
 
   private final Path root;
   private final List<String> sources;
   private final TreeFiles files;
   private final DeclaredTypes declaredTypes;
+  private final JavaMembers members = new JavaMembers();
   private @Nullable Map<String, Span> declared;
   private @Nullable SortedMap<String, String> texts;
 
@@ -49,28 +52,52 @@ public final class JavaSymbols implements Symbols {
 
   @Override
   public Optional<Span> declaration(String symbol) {
-    Map<String, Span> types = declared;
-    if (types == null) {
-      types = Map.copyOf(types());
-      declared = types;
+    int member = symbol.indexOf(MEMBER);
+    if (member < 0) {
+      return type(symbol);
     }
-    return Optional.ofNullable(types.get(symbol));
+    String name = symbol.substring(0, member);
+    return type(name)
+        .flatMap(
+            span -> members.declaration(span, source(span), name, symbol.substring(member + 1)));
   }
 
   @Override
   public Optional<String> text(String symbol) {
-    return declaration(symbol)
-        .map(span -> {
-          List<String> lines = texts().getOrDefault(span.file(), "").lines().toList();
-          int first = Math.clamp(span.firstLine() - 1L, 0, lines.size());
-          return String.join(
-              "\n", lines.subList(first, Math.clamp(span.lastLine(), first, lines.size())));
-        });
+    int member = symbol.indexOf(MEMBER);
+    String name = member < 0 ? symbol : symbol.substring(0, member);
+    Optional<String> named =
+        member < 0 ? Optional.empty() : Optional.of(symbol.substring(member + 1));
+    return type(name)
+        .flatMap(span ->
+            members
+                .text(span, source(span), name, named)
+                .or(() -> named.isPresent() ? Optional.empty() : Optional.of(lines(span))));
   }
 
   @Override
   public boolean matches(String glob) {
     return files.matches(glob);
+  }
+
+  private Optional<Span> type(String name) {
+    Map<String, Span> types = declared;
+    if (types == null) {
+      types = Map.copyOf(types());
+      declared = types;
+    }
+    return Optional.ofNullable(types.get(name));
+  }
+
+  private String source(Span span) {
+    return texts().getOrDefault(span.file(), "");
+  }
+
+  private String lines(Span span) {
+    List<String> lines = source(span).lines().toList();
+    int first = Math.clamp(span.firstLine() - 1L, 0, lines.size());
+    return String.join(
+        "\n", lines.subList(first, Math.clamp(span.lastLine(), first, lines.size())));
   }
 
   public JavaMentions mentions(List<MentionRule> rules) {

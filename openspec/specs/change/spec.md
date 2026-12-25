@@ -63,6 +63,16 @@ SHALL be one finding at the requirement; both or neither SHALL be none, as SHALL
 - **WHEN** the code a requirement names changes and the requirement's text does not
 - **THEN** one advisory finding names the requirement and the code
 
+### Requirement: Code is compared as the language prints it
+A code symbol SHALL be compared by its text as the language prints it, comments and formatting left out: a member
+anchor by its declarations, a type anchor by its signature and its members, sorted (`JavaMembers`).
+#### Scenario: Another member changed
+- **WHEN** a requirement names `Ledger#post` and only `Ledger#refund` changes
+- **THEN** no finding names the requirement
+#### Scenario: A type reformatted
+- **WHEN** the type a requirement names only gains comments, is wrapped anew or reorders its members
+- **THEN** no finding names the requirement
+
 ### Requirement: A reviewed link turns suspect when its specification changes
 `hodos check --stamp` SHALL write `hodos-stamps.json`, sorted, holding each `tests`, `realizes`, `specifies` and code
 `mentions` link with the fingerprint of its specification end (`StampsFile`). A stamped link whose specification end
