@@ -1,12 +1,12 @@
 ---
 id: HODOS-84
 title: >-
-  One loop script runs any project through a profile; hodos is its second
-  project
-status: To Do
+  hodos runs its own work loop from its repository: sessions back to back on a
+  budget, tested on fakes, nothing in the home folder
+status: In Progress
 assignee: []
 created_date: '2026-12-23T15:34:00Z'
-updated_date: '2026-12-25T10:26:00Z'
+updated_date: '2026-12-25T11:44:00Z'
 labels:
   - loop
 dependencies: []
@@ -17,18 +17,18 @@ ordinal: 400
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Why: hodos-loop is a copy of jagt-loop with its paths and its budget file changed, and claude-limits is copied the same way as hodos-limits, so every fix to the loop must be made twice and the copies drift.
-What: jagt-loop, its jar and claude-limits read one profile per project: repository, state folder, budget file, task prefix, gate command, prompts, and the optional pieces (waves, routes, clipboard, watchdog, commit-gate suites). An option whose piece the profile does not name refuses with one line naming what is missing. The jar's messages take the loop's name from the profile. hodos-loop becomes jagt-loop run with the hodos profile; hodos-limits is removed. installLoop installs both.
-Touches: jagt's harness (the loop script, its driver, the jar, claude-limits, installLoop); the hodos profile; the hodos prompts move from the hodos-loop copy into the profile.
-Order: the change lands in jagt while no jagt-loop runs, since installLoop replaces the script under a running loop.
+Why: the loop is a bash copy of another project's script in the home bin, run against a jar built elsewhere; every drift between the two has crashed it, and no test covers it.
+What: a Gradle module `loop` beside the rings, started by `loop/bin/hodos-loop`, its state in the git-ignored `local/loop/`; every mode and option the installed script serves today, tested on fakes for claude, git, backlog and the clock. It runs nothing from another repository.
+Touches: `loop/`, `settings.gradle`, the rule tests, `AGENTS.md`, `ARCHITECTURE.md`, a decision record, a `loop` capability spec.
+Order: the installed script runs unchanged until the switch, which happens while no loop runs.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 help, every option and every short flag of hodos-loop print and exit as jagt-loop's do, its name aside
-- [ ] #2 hodos-loop todo refused and --limits --start N open a budget that leaves jagt-loop's budget file unchanged, and the reverse
-- [ ] #3 An option whose piece the hodos profile does not name exits 2 with one line naming the missing piece
-- [ ] #4 No copy of the loop script or of claude-limits remains; a fix to the loop lands in one file
+- [ ] #1 help, each mode and each option of the plan print and exit as the plan's WHEN/THEN lines say, each line a test on fakes for claude, git, backlog and the clock
+- [ ] #2 The loop starts from loop/bin/hodos-loop, keeps its state under local/loop/, and reads or runs nothing from another repository, the home bin or a home dot-folder of its own
+- [ ] #3 An open budget survives the switch: copied into local/loop/, the first --tick of the new loop prints the same budget line the installed script printed
+- [ ] #4 No copy of the loop remains outside the repository once the owner has confirmed the deletion; loop/profile is gone and no tracked file names a home path
 <!-- AC:END -->
 
 ## Definition of Done
@@ -46,67 +46,141 @@ Order: the change lands in jagt while no jagt-loop runs, since installLoop repla
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Terms: "jagt" = jagt's private harness tree (harness/); "hodos" = this tree. Check J = jagt's `harness/test/test.sh` exit 0;
-check H = `./gradlew gate --rerun-tasks` exit 0. Steps 1-7 run in a development copy of jagt (a jagt worktree plus a copy of
-harness/), never in the tree the running loops and their on-change gate read; only step 8 touches the live harness and the home bin.
+hodos's own loop, in this repository, shipped in 0.1.0. This plan replaces the shared-loop plan and AC #1-#4 (superseded by the
+owner's decision of 2026-12-25); each stream's WHEN/THEN lines are the acceptance. Prior art, read only: `~/bin/hodos-loop`,
+`hodos-limits`, the driver and the guard for behaviour; jagt's harness sources for shape. Nothing is copied from a half-written file.
+Until the switch (step 25) nothing touches `~/bin`, `~/.hodos-loop` or the running loop.
 
-What a profile carries (the full diff of the hodos copies against jagt's sources):
-- name: the loop's name in every message and in help (the copy rewrites the jar's output with sed).
-- repository and its override variable; build root (jagt: a subfolder; hodos: the repository root) for gates, idle-daemon ends, `gradlew --stop`.
-- state folder (today in the driver); budget file, refused mark and pace folder (today literals in claude-limits and in the loop's refusal watcher).
-- task prefix (the In Progress listing; the freeze note).
-- end gate command (jagt: testsFor piped to gate-suites; hodos: `gate --rerun-tasks`); commit gate (jagt: commit-plan over the suites
-  document plus the board track; hodos: the suites named, default `gate`).
-- prompts: SUPPORT, HANDOFF, `TODO`; hodos has no OUTSIDE section and reads no driver section.
-- optional pieces: stale-server check (restart=), owner-order pruning at a hand-off, waves and skipped lines of `--tick`, route table
-  (`--route`), clipboard (`--clipboard`, the `exchange=` line), watchdog, issues command (jagt: its issues and waves scripts; hodos: the
-  open GitHub issues), hand-off note command (jagt: its note script; hodos: notes on the In Progress tasks).
-- hodos only: required branch at start; the session's permission mode and a settings file whose hook refuses the question dialog.
-- jar spots: the loop-prompt path pattern of Transcript and the `--gate` pattern of RunningWork name jagt-loop's own folder and name.
+Phases (the release's five): Streams 1-6 are phase 1, features with their tests and no openspec change; step 22 is phase 2, the
+measurements; step 23 is phase 3, the spec written from the code; step 24 is phase 4, the checks; steps 25-26 switch over.
 
-1. [jagt] The profile seam, behaviour unchanged. Files: `src/main/sh/jagt-loop`, `jagt-loop-claude` (state folder leaves it), new
-   `src/main/sh/jagt-loop-profile` (jagt's values, the default), `shell-sources.txt`, `test/scripts.list`, new `test/jagt-loop-profile.bats`.
-   A profile is a sourced shell file named by `--profile <file>` as the first argument; never read from the inherited environment.
-   Tests first: "WHEN jagt-loop runs without --profile THEN every case of jagt-loop.bats passes unchanged"; "WHEN --profile names a
-   missing file THEN exit 2 and one line names it". Check J.
-2. [hodos] The hodos profile. Files: new `loop/profile` (line 2 `# hodos harness`; the repository found from the file's own place; the
-   state folder and budget file names the installed copy uses today, so an open budget survives; the SUPPORT, HANDOFF and `TODO` prompts
-   moved verbatim from the installed copy as PROMPT sections), `ARCHITECTURE.md` (one row under "Where a new thing goes"), new
-   `cli/src/test/java/dev/hodos/rules/LoopScriptsTest.java`. Test first: "WHEN a file under loop/ is read THEN its first five lines
-   hold `# hodos harness` and no line is exactly `# harness`". Check H. Committed in step 7.
-3. [jagt] The name from the profile, and the wrapper (AC #1). Files: `harness/loop/Main.java` and each class holding the literal name
-   (HelpVerbs, BudgetVerdict, SessionEnd, SuiteOutcome, LaunchVerdict, AgentSpawnVerbs, AgentStateVerbs, IdleGradle, PressureVerbs,
-   RouteVerbs, Transcript, RunningWork), their tests, new `src/main/sh/hodos-loop` (`# hodos harness`; execs jagt-loop with the hodos
-   profile; holds no prompt), `shell-sources.txt`, `test/scripts.list`, new `test/hodos-loop.bats` (copies hodos's `loop/profile` into
-   its fixture repository). The name reaches the jar as one environment variable set on each jar call; unset, output is today's, so a
-   running loop on the old script reads the new jar unchanged. Tests first: JUnit "WHEN no loop name is given THEN every verb prints
-   what it printed before"; bats "WHEN hodos-loop runs help, each option and each short flag THEN output and exit equal jagt-loop's
-   with the name replaced". Check J (its `check pitest survivors`).
-4. [jagt] The budget from the profile (AC #2). Files: `src/main/sh/claude-limits` (budget file, refused mark, pace folder from the
-   profile the loop passes on that one call), `jagt-loop` (refusal watcher), `test/claude-limits.bats`, `test/hodos-loop.bats`.
-   Test first: "WHEN hodos-loop todo refused and --limits --start N open a budget THEN jagt-loop's budget file is byte-identical, and
-   the reverse". Check J.
-5. [jagt] Gates and optional pieces from the profile (AC #3). Files: `jagt-loop` (each piece above behind its profile key),
-   `jagt-loop-claude` (session flags and settings from the profile), new `src/main/sh/jagt-loop-question-guard` (state folder as its
-   argument) with `test/jagt-loop-question-guard.bats`, `jagt-loop-watchdog`, `jagt-loop-profile`, hodos's `loop/profile`.
-   Tests first: "WHEN hodos-loop --route or --clipboard runs THEN exit 2 and one stderr line names the missing piece"; "WHEN
-   hodos-loop --gate runs THEN it runs the profile's end gate in the repository root"; "WHEN hodos-loop todo starts THEN prompt.md
-   holds the profile's `TODO` and HANDOFF sections and no OUTSIDE section". Check J, check H.
-6. [jagt] installLoop installs both and retires the copies (AC #4). Files: `build.gradle` (installLoop deletes the retired names
-   hodos-limits, hodos-loop-claude, hodos-loop-question-guard and their .prev), `shell-sources.txt`, `ARCHITECTURE.md` of the
-   harness, `test/hodos-loop.bats`. Test first: "WHEN installLoop fills an install directory holding the old copies THEN hodos-loop is
-   the wrapper with no PROMPT section, no hodos-limits and no hodos driver or guard remain, and claude-limits is the one budget script".
-   Check: `gradlew -p harness installLoop -PinstallDir=<temp>/home/bin`, then J.
-7. [jagt, hodos] The whole build verified without installing. In the development copy: `gradlew -p harness check pitest survivors
-   installLoop -PinstallDir=<temp>/home/bin`; copy the scripts.list entries that have no shell-sources row into `<temp>/home/bin`;
-   run test.sh with HOME=`<temp>/home`, the project directory set to the copy, the harness Gradle override set to the wrapper, the
-   Gradle user home and JAVA_HOME set to the real ones (unmeasured: not run during planning). Then H; one review pass; the leak grep
-   over `git diff --cached`; one hodos commit on `release` (explicit paths: `loop/profile`, `LoopScriptsTest.java`, `ARCHITECTURE.md`,
-   this task file). No install, no change to the live harness.
-8. [jagt, home bin] Install: ONLY WHEN NO LOOP RUNS (no jagt-loop, hodos-loop, watchdog or spawned agent process; no pid file with a
-   live pid in either state folder). Copy the development copy's changed harness files into the live harness; `gradlew -p harness
-   check pitest survivors installLoop`; check J on the real home; `hodos-loop help` and `hodos-loop --limits` against the open budget
-   read, changing nothing; commit the harness in its private repository; remove the development copy and worktree.
+Layout: Gradle module `loop` (package `dev.hodos.loop`), beside the rings like `build-tools`: it sees no ring and no ring sees it,
+because a loop orchestrates sessions and is not a gate, and `cli` must not ship it. Libraries: picocli (the command line), Jackson
+(transcript lines, the usage report, the budget file). `application` plugin: `:loop:installDist`.
+- `loop/bin/hodos-loop`: the start command, shell, the supervisor (see Decided). `loop/bin/question-guard`: the hook, shell.
+- `loop/loop.properties`: task prefix, branch, end-gate and commit-gate suites, session flags. `loop/prompts/{todo,support,handoff}.md`.
+- State: `local/loop/` (git-ignored): pid, session, mode, pace, start, gated, commit-gated, done, handoff, pending, prompt.md,
+  settings.json, loop.log, restarts, swap-used, budget.json, refused, agents, gate logs, `lib.<pid>/` (the loop's own copy of its jars).
+- Ports in `dev.hodos.loop.port`, each with a fake under `loop/src/test`: `Programs` (run or start a program, no shell, a time limit),
+  `Agent` (claude: session, headless run, transcript), `Repo` (git), `Board` (backlog), `Usage` (codexbar), `Machine` (processes,
+  battery, memory, disk, caffeinate), `Pause` (a wait the clock fake skips); the clock is the JDK's `InstantSource`, built in `Main`.
+- Seams between streams, interfaces declared in Stream 1: `Budget`, `RunningWork`, `Agents`, `EndGate`.
+
+Stream 1: skeleton (alone, first). Stream 2: budget and launch. Stream 3: session verbs. Stream 4: gates. Stream 5: agents and
+processes. Streams 2-5 build in parallel worktrees, each inside its own packages. Stream 6: the outer loop, prompts, docs (after
+2-5). Stream 7: measurements, spec, checks, the switch (orchestrator and owner). Merge order: 1, 2, 3, 4, 5, 6, 7.
+Done command of a build stream: `./gradlew :loop:test --tests 'dev.hodos.loop.<package>.*'` and
+`./gradlew compileJava compileTestJava -q`, exit 0, then one commit. The one `./gradlew gate --rerun-tasks` runs in step 24.
+
+Stream 1: skeleton
+1. Module and rules. Files: `settings.gradle` (`include 'loop'`), `loop/build.gradle` (`hodos.conventions`, `application`),
+   `gradle/libs.versions.toml` only if an alias is missing, lockfiles and `gradle/verification-metadata.xml`
+   (`./gradlew resolveAndLockAll --write-locks`), `cli/src/test/java/dev/hodos/rules/RingsTest.java`, `LoopScriptsTest.java`,
+   `NativeMetadataTest.java` (its filter), `AGENTS.md` (the marker rule names `loop/bin/` and `loop/profile`).
+   Tests first: RingsTest "WHEN a class of dev.hodos.loop is read THEN it depends on no ring and no ring depends on it";
+   LoopScriptsTest "WHEN a script under loop/bin is read THEN its marker line is `# hodos harness` and no line is `# harness`".
+   Check: `./gradlew :cli:test --tests 'dev.hodos.rules.RingsTest' --tests 'dev.hodos.rules.LoopScriptsTest'`.
+2. Ports, fakes, state, configuration. Files: `loop/src/main/java/dev/hodos/loop/port/*`, `state/StateDir`, `config/LoopConfig`,
+   `host/*` (the real drivers over `ProcessBuilder` and `ProcessHandle`), `loop/loop.properties`, fakes in `loop/src/test/java/dev/hodos/loop/fake/`.
+   Tests first: "WHEN loop.properties lacks a key THEN the loop exits 2 and one line names the key"; "WHEN the state folder is absent
+   THEN it is created under local/loop of the repository the launcher sits in"; "WHEN a program runs past its limit THEN it is
+   stopped and the result says so".
+3. Command line and help. Files: `Main`, `cli/LoopCommand` (picocli), one stub class per verb exiting 2 ("not built"), so Streams 2-5
+   fill their own files and never edit `Main`. Verbs: `todo`, `support`, `help`, `--pace`, `--slots`, `--free-slots`, `--handoff`,
+   `--gate`, `--commit-gate`, `--done`, `--context`, `--tick`, `--may-launch`, `--spawn`, `--reports`, `--issues`, `--limits`,
+   `--refused`, each short flag of today's help. Not built: `--route`, `--clipboard`, `-i` (today they refuse).
+   Tests first: "WHEN help, -h or --help runs THEN the text names hodos-loop, every verb above and exit 0"; "WHEN an unknown
+   option or no mode runs THEN usage goes to stderr and exit 2"; "WHEN todo gets points, N%, reset, refused, a pace and a last
+   free argument THEN the budget option, the pace and the opening message are those".
+4. Launcher and guard. Files: `loop/bin/hodos-loop`, `loop/bin/question-guard`, `loop/src/test/java/dev/hodos/loop/bin/LauncherTest`
+   (runs the script with a fake `java` first on PATH). Tests first: "WHEN the distribution is missing THEN the launcher builds it
+   with :loop:installDist"; "WHEN a mode starts THEN it runs from a copy of the jars in local/loop/lib.<pid> and a dead loop's copy
+   goes"; "WHEN a verb runs while a loop lives THEN it uses that loop's copy"; "WHEN the hook reads the loop's session id THEN
+   exit 2 and the refusal text; another session id THEN exit 0".
+5. Decision record `docs/decisions/NNNN-the-loop-is-a-module-beside-the-rings.md`, one line in `README.md` added last. Commit.
+
+Stream 2: budget and launch (packages `budget`, `launch`)
+6. `--limits`, `--refused`. Files: `budget/*`. Budget file `local/loop/budget.json` with the keys today's file holds, so step 25 moves it as is.
+   Tests first, one per mode: "WHEN --start N opens a budget THEN the baseline is the weekly used read now and the refused mark goes";
+   "WHEN --add N runs THEN the budget rises and the baseline stays"; "WHEN --until P, --until-reset, --until-refused open a budget
+   THEN the floor, the reset and the refused mode are kept"; "WHEN --budget finds spent >= budget, weekly left <= floor, the reset
+   passed or the refused mark THEN exit 4 with its STOP word"; "WHEN the session window has <= 5 % left THEN exit 3 and the reset";
+   "WHEN on battery at or under the floor THEN exit 4; --battery reads no usage"; "WHEN the usage cannot be read THEN exit 2".
+7. `--pace`, `--slots`, `--free-slots`, `--may-launch`, the memory and disk refusals. Files: `launch/*`.
+   Tests first: "WHEN --pace gets balanced or turbo THEN it is kept and printed"; "WHEN free memory is low or swap grew since the
+   last check THEN --may-launch and --spawn exit 2 with the reason"; "WHEN the repository's volume has under 10 GB free THEN a
+   launch is refused"; "WHEN a new agent would not fit the session's context THEN exit 2". Commit.
+
+Stream 3: session verbs (packages `session`, `board`)
+8. Transcript. Files: `session/Transcript*`. Tests first (synthetic transcript lines): "WHEN a transcript is read THEN context,
+   grown since the first turn and idle minutes before the newest owner message are printed"; "WHEN owner messages arrived during
+   the last turn THEN they are the late messages"; "WHEN the last turn is the limit refusal THEN its text is returned".
+9. `--context`, `--tick`. Tests first: "WHEN --tick runs THEN it prints the budget line, budget_exit=, the context line, the
+   agents and the first five open tasks, at most 15 lines, and exits with the budget's exit"; "WHEN no loop session has a
+   transcript THEN --context exits 2 naming the path".
+10. `--handoff`, `--done`, closing Done tasks. Files: `session/Handoff`, `session/Done`, `board/ClosedTasks`, `board/IdFloor`.
+    Tests first: "WHEN --handoff runs with no live loop THEN exit 2"; "WHEN work still runs THEN --handoff and --done exit 1
+    and list it"; "WHEN --handoff gets a message THEN the next session opens with it and the late messages"; "WHEN --done runs
+    and the budget is not spent THEN exit 1, with --owner exit 0"; "WHEN a task is Done THEN its file goes in one commit and a
+    stub of the highest id ever used stays, so no id is reused"; "WHEN a Done task holds uncommitted edits THEN the end is refused
+    naming it"; "WHEN --handoff ends a session THEN its In Progress tasks stay In Progress; --done sets them To Do".
+11. Prompts. Files: `session/LoopPrompt`, `loop/prompts/*.md` (text from `loop/profile`, the command `loop/bin/hodos-loop`, the
+    brief files named by repository path). Tests first: "WHEN todo starts THEN prompt.md holds the todo and hand-off text"; "WHEN a
+    session opens with a pending message THEN the first prompt carries it once and the pending file goes". Commit.
+
+Stream 4: gates (package `gate`)
+12. Suites. Files: `gate/Suites`, `gate/SuiteLimit`, `gate/RedGate`. Tests first: "WHEN a suite is red THEN the next still runs
+    and the gate exits 1"; "WHEN a suite passes its ceiling THEN its result counts; at three times the ceiling it is stopped";
+    "WHEN the gate is green THEN its log goes; red THEN the log stays and each failing test with its first cause line is printed";
+    "WHEN the gate is red THEN the newest In Progress task, else the first open one, gets the note and no task is created".
+13. `--gate`, `--commit-gate`. Files: `gate/EndGate`, `gate/CommitGate`, `gate/Worktrees`. Tests first: "WHEN nothing was committed
+    since the loop's start THEN --gate runs nothing and exits 0"; "WHEN --gate runs THEN the suites run in a detached worktree of
+    HEAD, removed before the run and after it, red included"; "WHEN on battery at its floor THEN the end gate is deferred";
+    "WHEN --commit-gate is green THEN HEAD is kept as commit-gated and the next loop starts its batch there"; "WHEN a folder under
+    .claude/worktrees is not a worktree git lists THEN it goes". Commit.
+
+Stream 5: agents and processes (packages `agent`, `process`)
+14. Running work. Files: `process/*`. Tests first: "WHEN a build or test runs in the repository or a worktree THEN it is listed,
+    a spawned agent's own excepted"; "WHEN a process carries the loop's pid in its environment and outlived its session THEN it is
+    stopped: TERM, CONT, KILL after 10 s"; "WHEN a test process outlived its parent THEN it is an orphan the gate reports".
+15. `--spawn`, `--reports`, the registry. Files: `agent/*`. Tests first: "WHEN --spawn runs THEN a headless agent starts in the
+    task's worktree on branch <task>-<slug> and outlives the session"; "WHEN no slot is free THEN --spawn exits 2"; "WHEN an
+    agent finished THEN --reports lists it once"; "WHEN the loop ends THEN its agents are stopped; a restart keeps them".
+16. `--issues` (the open GitHub issues through `gh`). Test first: "WHEN --issues runs THEN one line per open issue". Commit.
+
+Stream 6: the outer loop, prompts, docs (package `run`)
+17. Start. Files: `run/Startup`, `run/Companions`. Tests first: "WHEN the branch is not release THEN exit 2 before any state is
+    written"; "WHEN a loop starts THEN start is the last green commit gate, else HEAD, and the budget opens; a restarted loop
+    keeps start, pace and budget"; "WHEN a loop starts THEN settings.json names the guard by the repository's path and caffeinate
+    follows the loop's pid"; "WHEN on battery at its floor THEN caffeinate is released".
+18. Sessions. Files: `run/SessionLoop`, `run/Verdicts`. Tests first: "WHEN the budget says stop THEN no session opens and the loop
+    ends; wait THEN it sleeps until the reset"; "WHEN a session ends handed off THEN a fresh one opens; done THEN the loop
+    stops; within 2 min with neither THEN it is a crash and the loop stops"; "WHEN the budget cannot be read THEN it is read
+    again after 10 min".
+19. Refusal. Files: `run/RefusalWatch`, `run/Freeze`. Tests first: "WHEN the budget is until-refused and the transcript ends in
+    the limit refusal THEN the mark is written, each dirty worktree is committed as WIP by explicit paths, the In Progress tasks
+    get the note and the session is ended".
+20. End and restart. Files: `run/StopAll`, `run/RestartLedger`, `run/LoopLog`, `loop/bin/hodos-loop`. Tests first: "WHEN the loop
+    ends THEN caffeinate, the watchers, the agents, the builds and the Gradle daemons stop and the worktrees are pruned"; "WHEN the
+    loop ends at a crash and no session gated HEAD THEN the end gate runs"; "WHEN the JVM ends unexpectedly THEN the launcher
+    starts it again, at most 3 times in 60 min, keeping agents"; "WHEN the owner's Ctrl+C or a budget stop ends it THEN no
+    restart"; "WHEN the loop writes a stderr line THEN loop.log holds it with its UTC time".
+21. Docs: `ARCHITECTURE.md` (the module row, the library line, "Where a new thing goes"), `CONTRIBUTING.md` (the start command),
+    `loop/profile` deleted. Commit.
+
+Stream 7: measurements, spec, checks, the switch (orchestrator; step 26 asks the owner)
+22. Phase 2: run this task's `Measure later:` lines with every other task's.
+23. Phase 3: one change `openspec/changes/hodos-84/` adding capability `loop`, each requirement and scenario read off the merged
+    code and its test names, the code anchor in backticks; `openspec validate hodos-84 --strict`, `openspec archive hodos-84 -y`;
+    `openspec/specs/README.md` regenerated. One commit.
+24. Phase 4: number the decision record; `./gradlew gate --rerun-tasks`; fix every finding of `checkOwn`, `indexOwn`,
+    `adviseOwn`, `pitestDiff` and coverage over the new module and spec. One review pass. Leak grep.
+25. The switch. `loop/bin/hodos-loop help`, `--limits`, `--context`, `--tick` beside `~/bin/hodos-loop`: the same lines, the name
+    and paths aside. ONLY WHEN NO LOOP RUNS: copy the open budget and refused mark to `local/loop/budget.json` and
+    `local/loop/refused`, and pace, start, commit-gated from `~/.hodos-loop`; start `loop/bin/hodos-loop todo` and see one session
+    open, tick and hand off.
+26. ASK THE OWNER, then: delete `~/bin/hodos-loop*`, `~/bin/hodos-limits*`, `~/.hodos-loop`, `~/.cache/hodos-limits-*`; point
+    `loop-plan.local.md`, `loop-build.local.md` and `CLAUDE.local.md` at `loop/bin/hodos-loop`. Close the task.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -165,4 +239,36 @@ Decided (owner 2026-12-25): every loop script leaves ~/bin; a project's loop liv
 Decided (owner 2026-12-25, relayed by jagt and in line with the owner's own word here): nothing of hodos lives in the home folder. The loop's state moves from ~/.hodos-loop to the git-ignored ~/www/hodos/local/loop/; jagt's launcher is called by its repo path or a PATH entry. Chosen unasked: loop/profile stays tracked, since it holds no machine path and the profile is hodos's own documented shape (LoopScriptsTest); only machine-specific values go to local/loop/.
 
 Decided (owner 2026-12-25, relayed by jagt): no shared loop. hodos builds its own loop inside this repository, with its own tests, and runs nothing from jagt; jagt's loop serves jagt only; nothing in ~/bin, a home dot-folder or at system level. This replaces the plan to run jagt's Java loop (JAGT-885) with loop/profile: no jagt launcher, no jagt profile, no waiting on JAGT-885. Until hodos's own loop lands, ~/bin/hodos-loop runs unchanged. Next action: plan and build hodos's own loop (Java, in this repo, tested, state under local/loop/) inside this release: everything planned ships in 0.1.0, nothing is deferred past it.
+
+Plan of 2026-12-25 (own loop, 26 steps, 7 streams).
+Decided:
+- The loop is a Gradle module `loop` beside the rings, seeing none: a loop is no gate, and `cli` must not ship it. Source: decision 0013 (`build-tools`), `RingsTest`.
+- The supervisor is the shell launcher `loop/bin/hodos-loop`: Java cannot tell the owner's INT from a TERM without `sun.misc.Signal`, whose "internal proprietary API" warning no annotation suppresses and `-Werror` fails. Source: javac 25.0.4 run 2026-12-25.
+- The question hook stays shell: a hook must not pay a JVM start. Source: the installed guard.
+- The loop runs a per-pid copy of its jars in `local/loop/lib.<pid>`: a rebuild under a running loop crashed it twice on 2026-12-25. Source: this task's crash notes.
+- Scripts live in `loop/bin/`; the marker rule narrows to scripts, since `loop/` now holds Java. Source: `LoopScriptsTest`.
+- Configuration is `loop/loop.properties` (JDK `Properties`); prompts are `loop/prompts/*.md`, text taken from `loop/profile`, which is deleted. Source: AGENTS.md "library before our own code".
+- picocli and Jackson, already locked, for the command line and JSON. Source: `gradle/libs.versions.toml`.
+- The budget file keeps today's keys, so the open budget moves as a copy. Source: Risks of the earlier plan.
+- Not built: `--route`, `--clipboard`, `-i`, the other providers' quota lines (`model-quota` is jagt's, in the home bin). Source: today they refuse; owner: nothing from jagt.
+- `--handoff` leaves In Progress tasks In Progress; only `--done` sets them To Do. Source: defect note of 2026-12-24.
+- A red end gate notes the open task and creates none. Source: the installed script; CLAUDE.local.md.
+- No build stream carries an openspec change: one change `hodos-84` adds capability `loop` in phase 3, written from the merged code. Source: the owner's five phases (prompt step 8a). This replaces "no openspec change".
+- `loop.log` lines carry a UTC time: state, not output. Source: AGENTS.md "English and UTC only".
+- Stub verb classes land in Stream 1, so Streams 2-5 touch disjoint files.
+Evidence (read 2026-12-25): this task; AGENTS.md; ARCHITECTURE.md; settings.gradle; build-tools/build.gradle; LoopScriptsTest; decision 0026; loop/profile; loop-build.local.md; loop-plan.local.md; `~/bin/hodos-loop`, `hodos-limits`, `hodos-loop-claude`, `hodos-loop-question-guard`; the jar's `usage` text; the file list of jagt's harness loop sources (sizes only); a javac probe of `sun.misc.Signal` under `-Xlint:all -Werror`. No web search: no choice rested on an outside source.
+Risks:
+- `pitestDiff` and 0.80 coverage over a whole new module at the one end gate: survivors on every new line; step 24 budgets for it.
+- `CollaboratorsTest` (three per class) against a loop that touches claude, git, backlog, usage and the machine: verbs compose small units.
+- `NativeMetadataTest`, `GateReachTest`, `CheckScopeTest`, `OwnRunInputsTest` may each need the new module named.
+- New configurations need lock and verification rows, or the build fails offline.
+- `checkOwn` and `indexOwn` over a new spec and `loop/prompts/*.md`: size and index caps, links, hidden-content lint.
+- Tests named before their spec scenarios exist: a rule test matching names to scenarios would be red until step 23.
+- A tracked prompt or settings line naming a home path: the hook command is written at run time into `local/loop/settings.json`.
+- The transcript path follows Claude Code's own folder naming, which a CLI release can change.
+- The launcher's restart and the hook are shell: tested through a fake `java`, never under a real TERM.
+- The switch under a running loop loses its budget baseline: step 25 runs only when no loop runs.
+Measure later: JVM start cost of `--tick` and `--may-launch` per call against the bash script, 20 calls each; decides whether the verbs stay in the JVM.
+Measure later: one real TERM and one real kill -9 of the JVM under a live session; decides whether the launcher's restart holds.
+Next action: launch Stream 1.
 <!-- SECTION:NOTES:END -->
