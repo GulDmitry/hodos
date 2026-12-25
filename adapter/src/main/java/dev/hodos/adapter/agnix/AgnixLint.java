@@ -13,11 +13,10 @@ import java.util.Optional;
 
 public final class AgnixLint implements AgentLint {
 
-  private static final List<String> ARGUMENTS =
-      List.of("--format", "json", "--locale", "en", "--ignore-inline-suppressions", ".");
-
   private static final int ERRORS_FOUND = 1;
 
+  private final List<String> arguments =
+      List.of("--format", "json", "--locale", "en", "--ignore-inline-suppressions", ".");
   private final AgnixReport report = new AgnixReport();
   private final Path root;
   private final Optional<Path> recorded;
@@ -36,7 +35,7 @@ public final class AgnixLint implements AgentLint {
         .map(this::recorded)
         .orElseGet(() ->
             program
-                .run(root, ARGUMENTS)
+                .run(root, arguments)
                 .map(this::ran)
                 .orElseGet(() -> new Answer(AgnixReport.LINTER, Optional.empty(), List.of())));
   }

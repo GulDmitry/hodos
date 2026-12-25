@@ -41,6 +41,28 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - Led to: the linters run in `check` only ([the build](../ARCHITECTURE.md#the-build)); an agent's inner loop is a
   module's `test`.
 
+## 2026-12-25 the hidden and agents gates over five OpenSpec corpora
+
+- `hodos check hidden --no-cache <corpus>` and `hodos check agents --no-cache <corpus>` with agnix 0.66.2 on the PATH,
+  built from the commit closing HODOS-86's stream 3; the public corpora at the commits of
+  [`stand/corpora.yml`](../stand/corpora.yml), jagt's working tree of that day, each its own git repository.
+
+| corpus | `hidden` invisible | `hidden` comment | `agents` gating | `agents` advisory |
+|--------|--------------------|------------------|-----------------|-------------------|
+| hodos | 0 | 0 | 0 | 0 |
+| jagt | 0 | 0 | 1 | 8 |
+| OpenSpec | 0 | 2 | 4 | 8 |
+| nita-webapp | 0 | 0 | 0 | 0 |
+| undatum | 0 | 0 | 0 | 1 |
+
+- The comment lint, judged by Claude: 2 findings, 0 right; both are maintainer notes of several lines that name `you` and
+  `agent`. The cue was removed; the same comment then matched `run command`, kept as the one guard of the
+  command-execution class, so the lint stays advisory with a sample too thin to set a precision.
+- agnix took 3.3 s over jagt's tree, the largest; hodos's own tree reads clean once `.agnix.toml` leaves out the stand
+  and the fixtures, which plant the defects agnix reports.
+- Led to: the address cue dropped from `Hidden.defaults()`
+  ([agent files](research/agent-files.md#what-hodos-takes)); hodos's `hodos.yml` pins agnix and sets `hidden` gating.
+
 ## 2026-12-24 the cache: uncached, cold and warm runs
 
 - `hodos check`, `advise` and `index` from `:cli:installDist` of this section's commit, over a copy of hodos's tree and

@@ -40,7 +40,7 @@ public final class ConfigurationReader {
           new ReachKeys(null, null, null, null, null),
           null,
           new BudgetKeys(null, null, null),
-          new DisclosureKeys(null, null),
+          new DisclosureKeys(null, null, null),
           null,
           new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null),

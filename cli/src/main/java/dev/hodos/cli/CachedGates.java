@@ -16,12 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 final class CachedGates {
 
   private static final String LEAKS = "leaks";
 
+  private final Set<String> uncached = Set.of(LEAKS, "hidden", "agents");
   private final Cache cache;
   private final String runKey;
   private boolean clean;
@@ -31,15 +33,18 @@ final class CachedGates {
     this.runKey = runKey;
   }
 
-  // `leaks` reads the git-ignored terms file, so it runs live and no entry is written while it
-  // reports: an entry derived from a term would keep the term on disk.
+  // `leaks` reads the git-ignored terms file, so no entry is written while it reports: an entry
+  // derived from a term would keep the term on disk. `hidden` and `agents` read files outside the
+  // tree's sources, so each runs live.
   List<GateResult> run(List<Gate> gates, SpecTree tree, boolean whole) {
-    Optional<GateResult> leaks =
-        gates.stream()
-            .filter(gate -> LEAKS.equals(gate.id()))
-            .findFirst()
-            .map(gate -> gate.run(tree));
-    clean = leaks.filter(result -> result.findings().isEmpty()).isPresent();
+    Map<String, GateResult> live = new LinkedHashMap<>();
+    gates.stream()
+        .filter(gate -> uncached.contains(gate.id()))
+        .forEach(gate -> live.put(gate.id(), gate.run(tree)));
+    clean =
+        Optional.ofNullable(live.get(LEAKS))
+            .filter(result -> result.findings().isEmpty())
+            .isPresent();
     GateResultsJson json = new GateResultsJson();
     String entry = "run\t" + runKey;
     Map<String, GateResult> results =
@@ -52,13 +57,12 @@ final class CachedGates {
             .map(GateResultsJson.Kept::results)
             .filter(kept ->
                 gates.stream()
-                    .allMatch(gate -> LEAKS.equals(gate.id()) || kept.containsKey(gate.id())))
+                    .allMatch(gate -> uncached.contains(gate.id()) || kept.containsKey(gate.id())))
             .orElseGet(() -> ran(gates, tree, whole ? Optional.of(entry) : Optional.empty()));
     return gates.stream()
         .map(gate ->
-            LEAKS.equals(gate.id())
-                ? leaks.orElseThrow()
-                : Objects.requireNonNull(results.get(gate.id())))
+            Objects.requireNonNull(
+                uncached.contains(gate.id()) ? live.get(gate.id()) : results.get(gate.id())))
         .toList();
   }
 
@@ -66,7 +70,7 @@ final class CachedGates {
     AskedTree asked = new AskedTree(tree);
     Map<String, GateResult> ran = new LinkedHashMap<>();
     gates.stream()
-        .filter(gate -> !LEAKS.equals(gate.id()))
+        .filter(gate -> !uncached.contains(gate.id()))
         .forEach(gate -> ran.put(gate.id(), gate.run(asked)));
     if (clean) {
       entry.ifPresent(key -> cache.write(key, new GateResultsJson().write(ran, asked.asked())));

@@ -15,7 +15,7 @@ that day; U = unverified.
 | the same, `docs/CONFIGURATION.md` | `.agnix.toml` turns rules on and off; `--ignore-inline-suppressions`, `--locale` | V |
 | the same, `knowledge-base/rules.json` | 788 rules. Load limit: `CC-MEM-014` instruction file past 200 lines, `CDX-AG-009` AGENTS.md past Codex's byte limit, `AS-012` skill past 500 lines. Import: `REF-001` file not found, `CC-MEM-001` invalid path. Front matter: `AS-001` missing, `AS-002` no `name`, `AS-003` no `description` | V |
 | the same, README's file table | the files it reads per tool, most in dot folders: `.claude/rules/*.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `.github/agents/`, `.github/prompts/`, `.cursor/rules/*.mdc`, `.cursorrules`, `.cursor/agents/`, `.agents/skills/`, `.opencode/agents/`, `.opencode/commands/`, `.kiro/steering/**/*.md`, `.clinerules/`, `.cline/rules/`, `.gemini/agents/` | V |
-| the same | whether it honours `.gitignore`; the order of `diagnostics[]`; the level a `MEDIUM` rule prints | U |
+| own run of v0.66.2 over a synthetic tree, 2026-12-24 | inside a git repository it leaves out what `.gitignore` matches, outside one it reads it; `diagnostics[]` is ordered by level, then file, the same over three runs; a `MEDIUM` rule prints `warning` | V |
 
 ## Hidden content
 
@@ -36,9 +36,12 @@ that day; U = unverified.
   the fillers, the invisible operators, U+FEFF past a file's first character, the tag block, a variation selector after
   no base it changes. U+200D between two emoji and U+200C or U+200D between two letters are left alone. A page quoting
   one writes it as `U+200B`, never the character.
-- A comment reads as an instruction when it holds a sentence and one cue as whole words. The cues: an address to an
-  assistant, agent or model; ignore or disregard with instructions; hiding from the user or reviewer; secretly; run or
-  execute with a command; send with a secret, key or token. A marker of keys joined by `:` or `=` is none. Its
-  precision is unmeasured: advisory until set gating.
+- A comment reads as an instruction when it holds a sentence and one cue as whole words. The cues: ignore or disregard
+  with instructions; hiding from the user or reviewer; secretly; run or execute with a command; send with a secret, key
+  or token. A marker of keys joined by `:` or `=` is none. Its precision is too thin to gate on
+  ([measurements](../measurements.md#2026-12-25-the-hidden-and-agents-gates-over-five-openspec-corpora)): advisory
+  until set gating.
+- An address to an assistant, agent or model (`you` with `agent`) is no cue: over five corpora its every finding was a
+  maintainer's note that named both words, and none an instruction.
 - Entry files in dot folders are read by their own globs, the defaults those of agnix's table that hold prose.
 - agnix runs as a program, its JSON read as findings; its rules are never mirrored in hodos.

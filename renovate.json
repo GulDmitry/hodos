@@ -9,6 +9,15 @@
       "matchStrings": ["@fission-ai/openspec@(?<currentValue>[0-9.]+)"],
       "depNameTemplate": "@fission-ai/openspec",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)\\.github/workflows/[^/]+\\.yml$/", "/(^|/)CONTRIBUTING\\.md$/", "/(^|/)hodos\\.yml$/"
+      ],
+      "matchStrings": ["@avifen/agnix@(?<currentValue>[0-9.]+)", "agents: \\{version: (?<currentValue>[0-9.]+)\\}"],
+      "depNameTemplate": "@avifen/agnix",
+      "datasourceTemplate": "npm"
     }
   ]
 }

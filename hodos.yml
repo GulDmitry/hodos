@@ -21,7 +21,8 @@ code:
             adapter/src/test/java, cli/src/test/java, gradle-plugin/src/test/java]
   governs:
     check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java',
-            'gradle-plugin/src/**']
+            'gradle-plugin/src/**', 'adapter/src/main/java/dev/hodos/adapter/agnix/**',
+            'adapter/src/main/java/dev/hodos/adapter/process/Program.java', 'cli/src/main/java/dev/hodos/cli/AgentsAssembly.java']
     links: ['check/src/main/java/dev/hodos/check/LinksGate.java', 'check/src/main/java/dev/hodos/check/ReachableGate.java',
             'check/src/main/java/dev/hodos/check/SiteRoutes.java', 'check/src/main/java/dev/hodos/check/PathMentions.java',
             'adapter/src/main/java/dev/hodos/adapter/markdown/HeadingSlugs.java',
@@ -45,7 +46,7 @@ code:
           'adapter/src/main/java/dev/hodos/adapter/model/**']
     advise: ['advise/**', 'core/src/main/java/dev/hodos/core/advise/**', 'cli/src/main/java/dev/hodos/cli/Advise*.java',
              'adapter/src/main/java/dev/hodos/adapter/json/AdviceJson.java']
-    proof: ['proof/**', 'core/src/main/java/dev/hodos/core/port/TestRun.java', 'adapter/src/main/java/dev/hodos/adapter/process/**',
+    proof: ['proof/**', 'core/src/main/java/dev/hodos/core/port/TestRun.java', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
             'adapter/src/main/java/dev/hodos/adapter/diff/**', 'adapter/src/main/java/dev/hodos/adapter/json/MutantFile.java',
             'cli/src/main/java/dev/hodos/cli/Proof*.java']
     spec-changes: ['openspec/changes/**', 'build-tools/src/**']
@@ -63,3 +64,6 @@ code:
 
 navigability: {gating: true}
 rules: [openspec/rules/*.ttl]
+# agnix is pinned so a run without it, or with another release, fails rather than skips; CI installs this release.
+agents: {version: 0.66.2}
+hidden: {gating: true}

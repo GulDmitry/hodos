@@ -8,9 +8,12 @@ import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CachedGatesTest {
 
@@ -85,21 +88,32 @@ class CachedGatesTest {
     assertThat(second.toString()).doesNotContain("[links]");
   }
 
-  @Test
-  void leakTermAddedAfterWarmRunIsReported() throws IOException {
+  @ParameterizedTest
+  @CsvSource({
+    "leak-terms.local.txt, ACME, leaks",
+    ".cursor/rules/style.mdc, Use tabs.\u200B, hidden",
+    "agnix.json, '{\"version\": \"0.66.2\", \"diagnostics\": [{\"level\": \"error\","
+        + " \"rule\": \"AS-001\", \"file\": \"AGENTS.md\", \"line\": 1, \"column\": 1,"
+        + " \"message\": \"No front matter\"}]}', agents"
+  })
+  void fileOutsideTheSourcesWrittenAfterWarmRunIsReportedByItsGate(
+      String file, String text, String gate) throws IOException {
     Files.createDirectories(root.resolve(".git"));
     Files.writeString(root.resolve(".gitignore"), "*.local.txt\n");
     Files.writeString(root.resolve("README.md"), "# ACME notes\n");
+    Files.writeString(root.resolve("hodos.yml"), "agents: {report: agnix.json}\n");
+    Files.writeString(root.resolve("agnix.json"), "{\"version\": \"0.66.2\", \"diagnostics\": []}");
     Hodos.commandLine()
         .setOut(new PrintWriter(new StringWriter()))
         .execute("check", root.toString());
-    Files.writeString(root.resolve("leak-terms.local.txt"), "ACME\n");
+    Files.createDirectories(Objects.requireNonNull(root.resolve(file).getParent()));
+    Files.writeString(root.resolve(file), text);
     StringWriter out = new StringWriter();
 
     int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("check", root.toString());
 
     assertThat(exit).isOne();
-    assertThat(out.toString()).contains("[leaks]");
+    assertThat(out.toString()).contains("[" + gate + "]");
   }
 
   @Test

@@ -1,0 +1,1 @@
+skills/review/SKILL.md:1: SKILL.md must have YAML frontmatter between --- markers (agnix AS-001) [agents]

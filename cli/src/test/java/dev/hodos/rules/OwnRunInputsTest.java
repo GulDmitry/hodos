@@ -30,6 +30,13 @@ class OwnRunInputsTest {
   }
 
   @Test
+  void aChangedPathRunsTheCachedOwnTasksAgain() throws IOException {
+    String build = Files.readString(root.resolve("cli/build.gradle"));
+
+    assertThat(build).contains("providers.environmentVariable('PATH')");
+  }
+
+  @Test
   void theCacheFolderIsNoInputOfTheCachedOwnTasks() throws IOException {
     String build = Files.readString(root.resolve("cli/build.gradle"));
 

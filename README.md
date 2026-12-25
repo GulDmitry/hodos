@@ -40,7 +40,7 @@ binary that needs no Java; `./gradlew :cli:nativeSmokeTest` compares it with the
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` and `smells` advisory; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `hidden`, `agents`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` and `smells` advisory; the rest planned |
 | `hodos diff` | Each requirement added, removed, changed or renamed between two revisions, by canonical id. | `<earlier> [<later>]`, `--format json` built |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
@@ -61,6 +61,8 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `size` | a page, a node or a sentence past its budget |
 | `lines` | prose citing a line number, which the next edit moves |
 | `leaks` | a page naming a term of the git-ignored leak terms file |
+| `hidden` | an invisible character in a page or an entry file; a comment reading as an instruction, advisory unless set gating |
+| `agents` | an agnix diagnostic on an entry file, a rule or a skill: an error gating, a warning advisory; a notice without agnix |
 | `references` | a mention resolving to no node or to two, unless its mention rule's `allow` names it |
 | `shape` | a requirement without a scenario, a scenario without WHEN or THEN, a spec without a Purpose |
 | `duplicates` | two requirements stating the same clauses, two of one capability sharing a title |

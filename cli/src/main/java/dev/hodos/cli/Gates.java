@@ -56,6 +56,10 @@ final class Gates {
         "hidden",
         "No page or entry file hides an invisible character or an instructing comment; comments"
             + " advisory unless set gating.");
+    gates.put(
+        "agents",
+        "The files an agent loads first hold to their tools' limits, imports and front matter, as"
+            + " agnix reads them.");
     gates.put("references", "Every reference resolves to exactly one node.");
     gates.put("shape", "Requirements have scenarios, scenarios WHEN and THEN, specs a Purpose.");
     gates.put("duplicates", "No requirement is stated twice.");
@@ -108,6 +112,7 @@ final class Gates {
             new HiddenGate(
                 configuration.disclosure().hidden(),
                 new EntryFiles(root).read(configuration.disclosure().hidden().files())));
+    all.put("agents", () -> AgentsAssembly.gate(root, configuration.disclosure().agents()));
     all.put("references", () -> new ReferencesGate(allowed));
     all.put("shape", ShapeGate::new);
     all.put("duplicates", DuplicatesGate::new);

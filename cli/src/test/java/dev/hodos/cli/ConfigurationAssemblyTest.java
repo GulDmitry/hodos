@@ -113,9 +113,9 @@ class ConfigurationAssemblyTest {
     assertThat(err.toString())
         .contains(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " enums, exempt, hidden, index, layers, leak-terms, locales, meaning, model, nav,"
-                + " navigability, node-chars, page-lines, profile, proof, roots, rules,"
+                + ": key `rots` is not one hodos knows; it knows: agents, caps, code, corpus,"
+                + " embedding, enums, exempt, hidden, index, layers, leak-terms, locales, meaning,"
+                + " model, nav, navigability, node-chars, page-lines, profile, proof, roots, rules,"
                 + " sentence-words");
     assertThat(out.toString()).isEmpty();
   }

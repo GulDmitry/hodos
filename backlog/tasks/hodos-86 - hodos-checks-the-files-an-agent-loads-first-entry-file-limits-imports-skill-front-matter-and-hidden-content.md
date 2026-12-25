@@ -250,7 +250,14 @@ Decided: `AgnixLint` takes the recorded report as an `Optional<Path>` beside the
 Decided: the stream's change holds four requirements, how agnix runs split from what its diagnostics become: `openspec validate --strict` warns on a requirement past 500 characters.
 Decided: until stream 3 builds `AgentsGate`, `AgnixLint` and `Program` from `cli`, `ConstructorsTest` (every constructor called from production) stays red; stream 3 closes it.
 
-Next (2026-12-24 hand-off): stream 1 is on release (3fd9528). Stream 2 (steps 7-10) waits on local branch `hodos-86-stream2` (71750f0), unmerged until stream 3 wires it from cli (`ConstructorsTest`): stream 3 (steps 11-14) cherry-picks it first. Chosen unasked: an agnix run that times out gets its own message, not "no agnix on the PATH". The comment-lint precision (step 13) is measured on hodos's own tree and jagt's only; the lint stays advisory. The check spec was split (links is its own capability, 966ea7a): rebase stream 2 onto it.
 
-OPEN QUESTIONS: the comment lint's precision.
+Decided (stream 3): `AgentFiles` is a component of `Disclosure`, not of `Configuration`: Checkstyle caps a record at eight components and `Configuration` holds eight; source: `RecordComponentNumber`.
+Decided (stream 3): `hidden` and `agents` run live beside `leaks`, never kept by `CachedGates`: both read files outside the run key's sources (entry files, the linter's result), so a warm run hid a changed one; the cache spec gains the requirement; source: own reading of `ConfigurationAssembly.sources`, pinned by `CachedGatesTest`.
+Decided (stream 3): the own runs take the PATH as an input, so a cached green `checkOwn` does not survive agnix installed, removed or moved; an upgrade in place is still unseen; source: `cli/build.gradle`.
+Decided (stream 3): step 11's `theAgentsKeyIsReadWithNoPinByDefault` and `aDiagnosticOfARecordedReportIsPrinted...` are folded into the existing every-default, every-key and broken-link cases: PMD caps both test classes' methods; source: `TooManyMethods`.
+Decided (stream 3): `.agnix.toml` excludes only the stand and fixture trees; `build/`, `local/` and worktrees are git-ignored, which agnix honours inside a git repository; source: the measured run above.
+Decided (stream 3): the address cue (`you` with an agent word) is dropped, its two findings both maintainer notes; `run command` matched the same note afterwards and is kept as the one guard of the command-execution class, a sample of one; source: docs/measurements.md, 2026-12-25.
+Done: Stream 2 (steps 7-10) 3c2908c.
+
+OPEN QUESTIONS: the comment lint's precision; a timed-out agnix run reads as "no agnix on the PATH".
 <!-- SECTION:NOTES:END -->

@@ -217,7 +217,7 @@ afterEvaluate {
 // hodos over its own tree, each run a cacheable task: its inputs are the tree it reads and its classpath, its output the
 // report it prints, so an unchanged tree is taken from the build cache and a changed file runs it again.
 // Every `.gitignore` and `.gitattributes` steers which files hodos reads (settings.gradle lifts Gradle's default excludes
-// of them). Every environment variable hodos reads is one hodos.yml names as a key-variable.
+// of them). Every environment variable hodos reads is one hodos.yml names as a key-variable, or the PATH.
 def ownTree = fileTree(rootDir) {
     exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**', '**/.jqwik-database'
     exclude '.hodos/index.json', '.hodos/cache/**'
@@ -242,6 +242,8 @@ def ownRun = { JavaExec task, String command, String failure, boolean silent, bo
     keyVariables.each { String name ->
         task.inputs.property("environment.${name}", providers.environmentVariable(name).orElse(''))
     }
+    // The agents gate runs the linter the PATH holds: another PATH may hold another release, or none.
+    task.inputs.property('environment.PATH', providers.environmentVariable('PATH').orElse(''))
     def report = layout.buildDirectory.file("reports/hodos/${command}.txt")
     task.outputs.file(report).withPropertyName('report')
     task.outputs.cacheIf { true }

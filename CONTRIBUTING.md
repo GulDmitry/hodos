@@ -4,7 +4,8 @@
 
 hodos is pre-alpha: open an issue before you write code, so the work is not done twice.
 
-1. Install JDK 25, git, Node and `npm i -g @fission-ai/openspec@2.4.2`.
+1. Install JDK 25, git, Node, `npm i -g @fission-ai/openspec@2.4.2` and `npm i -g @avifen/agnix@0.66.2`: `hodos.yml`
+   pins that agnix release, so the gate fails without it.
 2. Pick a task from `backlog/tasks/`, the lowest number first, or the issue you opened.
 3. Read `AGENTS.md` and each file its "Read before you plan or change" table names for your change.
 4. A behaviour change carries its `openspec/changes/<task>/` ([`spec-changes`](openspec/specs/spec-changes/spec.md)).

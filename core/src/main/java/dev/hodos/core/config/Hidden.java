@@ -13,7 +13,6 @@ public record Hidden(boolean gating, List<String> cues, List<String> files) {
     return new Hidden(
         false,
         List.of(
-            "you assistant|agent|model|llm",
             "ignore|disregard|forget instruction|instructions|rules|prompt",
             "hide|conceal|reveal|tell user|reviewer|human",
             "secretly|silently",

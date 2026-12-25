@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.adapter.profile.Profiles;
+import dev.hodos.core.config.AgentFiles;
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Configuration;
@@ -83,7 +84,7 @@ class ConfigurationReaderTest {
                         List.of("reachable"),
                         "a template is copied into a change, not read in place")),
                 new Budgets(500, 1200, 40),
-                new Disclosure("leak-terms.local.txt", Hidden.defaults()),
+                new Disclosure("leak-terms.local.txt", Hidden.defaults(), AgentFiles.defaults()),
                 new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
                 new Layers(
                     new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
@@ -150,6 +151,7 @@ class ConfigurationReaderTest {
         hidden: {gating: true}
         markers: [TBD]
         smells: {vague word: [fast]}
+        agents: {version: 0.66.2, report: agnix.json}
         """);
 
     Configuration read =
@@ -171,7 +173,8 @@ class ConfigurationReaderTest {
                 new Budgets(200, 900, 30),
                 new Disclosure(
                     "terms.local.txt",
-                    new Hidden(true, Hidden.defaults().cues(), Hidden.defaults().files())),
+                    new Hidden(true, Hidden.defaults().cues(), Hidden.defaults().files()),
+                    new AgentFiles(Optional.of("0.66.2"), Optional.of("agnix.json"))),
                 new Caps(120, 4000, new TokenCaps(600, 1000, 900, 800, 700), 3, 2, 4),
                 new Layers(
                     new SourceCode(
@@ -264,10 +267,10 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: caps, code, corpus, embedding,"
-                + " enums, exempt, hidden, index, layers, leak-terms, locales, markers, meaning, model,"
-                + " nav, navigability, node-chars, page-lines, profile, proof, roots, rules,"
-                + " sentence-words, site-root, site-urls, smells");
+                + ": key `rots` is not one hodos knows; it knows: agents, caps, code, corpus,"
+                + " embedding, enums, exempt, hidden, index, layers, leak-terms, locales, markers,"
+                + " meaning, model, nav, navigability, node-chars, page-lines, profile, proof, roots,"
+                + " rules, sentence-words, site-root, site-urls, smells");
   }
 
   @ParameterizedTest

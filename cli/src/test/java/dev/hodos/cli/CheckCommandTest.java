@@ -16,9 +16,17 @@ class CheckCommandTest {
   @TempDir private Path root;
 
   @Test
-  void brokenLinkAndOrphanDocumentAreBothPrintedAndExitIsOne() throws IOException {
+  void brokenLinkOrphanDocumentAndLinterDiagnosticAreAllPrintedAndExitIsOne() throws IOException {
     Files.writeString(root.resolve("README.md"), "# hodos\n\n[gone](missing.md)\n");
     Files.writeString(root.resolve("notes.md"), "# Notes\n");
+    Files.writeString(root.resolve("hodos.yml"), "agents: {report: agnix.json}\n");
+    Files.writeString(
+        root.resolve("agnix.json"),
+        """
+        {"version": "0.66.2", "diagnostics": [
+          {"level": "error", "rule": "AS-002", "file": "skills/review/SKILL.md", "line": 1,
+           "column": 1, "message": "Skill front matter lacks `name`"}]}
+        """);
     StringWriter out = new StringWriter();
     CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
 
@@ -29,7 +37,8 @@ class CheckCommandTest {
         .containsExactly(
             "README.md:3: link `missing.md` reaches no file [links]",
             "notes.md:1: document `notes.md` is linked from no document a root reaches"
-                + " [reachable]");
+                + " [reachable]",
+            "skills/review/SKILL.md:1: Skill front matter lacks `name` (agnix AS-002) [agents]");
   }
 
   @Test

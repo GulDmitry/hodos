@@ -1,0 +1,10 @@
+# The stand and the fixtures plant the defects agnix reports; build output, local/ and agent worktrees are git-ignored,
+# which agnix honours inside a git repository.
+exclude = [
+  "node_modules/**",
+  ".git/**",
+  "cli/src/test/resources/.stand/**",
+  "adapter/src/main/resources/profiles/*/fixtures/**",
+  "examples/profiles/*/fixtures/**",
+  "stand/**",
+]
