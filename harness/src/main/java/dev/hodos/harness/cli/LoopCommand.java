@@ -72,7 +72,8 @@ public final class LoopCommand {
     }
     return new Terminal(
         terminal.out(),
-        new PrintWriter(new LoopLog(terminal.err(), state.file("loop.log"), ports.clock()), true));
+        new PrintWriter(new LoopLog(terminal.err(), state.file("loop.log"), ports.clock()), true),
+        terminal.ansi());
   }
 
   private Properties settings() {

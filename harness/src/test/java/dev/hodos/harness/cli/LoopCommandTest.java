@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import picocli.CommandLine.Help.Ansi;
 
 class LoopCommandTest {
 
@@ -38,7 +39,7 @@ class LoopCommandTest {
         new LoopCommand(
                 repository,
                 new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err)))
+                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
             .execute(help);
 
     assertThat(exit).isZero();
@@ -64,6 +65,41 @@ class LoopCommandTest {
             "--refused");
   }
 
+  @Test
+  void whenHelpRunsOnAColourTerminalThenHeadingsOptionsAndExamplesAreColoured() throws Exception {
+    Files.createDirectories(repository.resolve("harness"));
+    Files.writeString(repository.resolve("harness/loop.properties"), settings);
+
+    int exit =
+        new LoopCommand(
+                repository,
+                new TestPortsBuilder().build(),
+                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.ON))
+            .execute("--help");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .contains(
+            "\u001b[1m\u001b[33musage:\u001b[39m\u001b[21m\u001b[0m hodos-loop",
+            "\u001b[1m\u001b[33moptions:\u001b[39m\u001b[21m\u001b[0m",
+            "  \u001b[32m-t, --tick\u001b[39m\u001b[0m  ",
+            "  \u001b[36mhodos-loop todo 20\u001b[39m\u001b[0m  ");
+  }
+
+  @Test
+  void whenHelpRunsWithoutAColourTerminalThenItHoldsNoEscapeCode() throws Exception {
+    Files.createDirectories(repository.resolve("harness"));
+    Files.writeString(repository.resolve("harness/loop.properties"), settings);
+
+    new LoopCommand(
+            repository,
+            new TestPortsBuilder().build(),
+            new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
+        .execute("--help");
+
+    assertThat(out.toString()).doesNotContain("\u001b").contains("  -t, --tick  ");
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"--bogus", "walk"})
   void whenAnUnknownOptionRunsThenUsageGoesToStderrAndExit2(String unknown) throws Exception {
@@ -74,7 +110,7 @@ class LoopCommandTest {
         new LoopCommand(
                 repository,
                 new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err)))
+                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
             .execute(unknown);
 
     assertThat(exit).isEqualTo(2);
@@ -91,7 +127,7 @@ class LoopCommandTest {
         new LoopCommand(
                 repository,
                 new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err)))
+                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
             .execute();
 
     assertThat(exit).isEqualTo(2);
@@ -108,7 +144,7 @@ class LoopCommandTest {
         new LoopCommand(
                 repository,
                 new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err)))
+                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
             .execute("--tick");
 
     assertThat(exit).isEqualTo(2);
@@ -126,7 +162,7 @@ class LoopCommandTest {
         new LoopCommand(
                 repository,
                 new TestPortsBuilder().build(),
-                new Terminal(new PrintWriter(out), new PrintWriter(err)))
+                new Terminal(new PrintWriter(out), new PrintWriter(err), Ansi.OFF))
             .execute("todo", "-i");
 
     assertThat(exit).isEqualTo(2);

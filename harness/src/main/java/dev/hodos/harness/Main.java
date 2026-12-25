@@ -14,6 +14,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import picocli.CommandLine.Help.Ansi;
 
 public final class Main {
 
@@ -39,7 +40,8 @@ public final class Main {
     Terminal terminal =
         new Terminal(
             new PrintWriter(System.out, true, StandardCharsets.UTF_8),
-            new PrintWriter(System.err, true, StandardCharsets.UTF_8));
+            new PrintWriter(System.err, true, StandardCharsets.UTF_8),
+            Ansi.AUTO);
     System.exit(new LoopCommand(repository, ports, terminal).execute(args));
   }
 }

@@ -9,6 +9,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.List;
+import picocli.CommandLine.Help.Ansi;
 
 // A context over a repository folder; out and err both go to the one writer a test reads.
 public final class TestContextBuilder {
@@ -32,6 +33,6 @@ public final class TestContextBuilder {
         StateDir.open(repository),
         new LoopConfig(
             "ABC", "release", List.of("gate --rerun-tasks"), List.of("gate"), List.of("--verbose")),
-        new Terminal(new PrintWriter(terminal), new PrintWriter(terminal)));
+        new Terminal(new PrintWriter(terminal), new PrintWriter(terminal), Ansi.OFF));
   }
 }
