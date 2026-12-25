@@ -1,0 +1,30 @@
+{
+  "cards" : [ {
+    "fingerprint" : "18ad0b06a0defed7c68c9760399db0633550bed6d586b567ee5d78e368349a3d",
+    "id" : "orders#requirement:an-order-is-cancelled",
+    "preconditions" : [ ],
+    "states" : [ ],
+    "steps" : [ {
+      "binding" : "operation",
+      "confirm" : true,
+      "effect" : "irreversible",
+      "node" : "#operation:DELETE /orders/{id}",
+      "route" : "",
+      "screen" : "",
+      "target" : "DELETE /orders/{id}",
+      "then" : "`GET /orders` no longer lists it",
+      "when" : "the buyer cancels it with `DELETE /orders/{id}`"
+    }, {
+      "binding" : "operation",
+      "confirm" : false,
+      "effect" : "read",
+      "node" : "#operation:GET /orders",
+      "route" : "",
+      "screen" : "",
+      "target" : "GET /orders",
+      "then" : "`GET /orders` no longer lists it",
+      "when" : "the buyer cancels it with `DELETE /orders/{id}`"
+    } ],
+    "title" : "An order is cancelled"
+  } ]
+}

@@ -43,6 +43,12 @@ final class ServeCommand implements Callable<Integer> {
   @Option(names = "--check", description = "Serves the tool `check` beside the verbs.")
   private boolean check;
 
+  @Option(
+      names = "--app-index",
+      description =
+          "Serves the tools `tasks` and `task` over the stored app index beside the verbs.")
+  private boolean appIndex;
+
   @Mixin private final CacheOptions options = new CacheOptions();
 
   @Mixin private final SourceOptions sources = new SourceOptions();
@@ -68,7 +74,7 @@ final class ServeCommand implements Callable<Integer> {
       throw new ParameterException(
           spec.commandLine(), "A host other than loopback needs a token: set " + TOKEN);
     }
-    Serving serving = new Serving(spec, options, check);
+    Serving serving = new Serving(spec, options, new Serving.Switched(check, appIndex));
     Map<String, ToolServer> servers = new LinkedHashMap<>();
     trees.forEach((name, location) -> {
       if (!name.matches("[A-Za-z0-9._-]+")) {

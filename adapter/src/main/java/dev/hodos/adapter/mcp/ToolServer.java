@@ -40,9 +40,9 @@ public final class ToolServer {
   private final Catalog catalog;
   private final Surface surface;
 
-  public ToolServer(Asking asking, Surface surface, Optional<Judging> judging) {
+  public ToolServer(Asking asking, Surface surface, OptIns optIns) {
     this.surface = surface;
-    catalog = new Catalog(asking, surface, judging);
+    catalog = new Catalog(asking, surface, optIns);
     server =
         McpServer.builder()
             .serverInfo(Implementation.builder("hodos", surface.version()).build())

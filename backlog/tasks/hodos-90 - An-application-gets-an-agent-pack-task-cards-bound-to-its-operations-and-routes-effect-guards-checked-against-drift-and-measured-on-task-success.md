@@ -188,4 +188,9 @@ Plan fixed, step 2: a scenario's code span gave no `specifies` edge (`OwnCode` l
 Plan fixed, step 5: one adapter class, `AppIndexFolder`, writes the folder and reads `app-index.json` as the `AppIndexStore`; no `AppIndexFile`. Step 6: the command is registered in `HodosCommand`, not `Hodos.java`.
 Plan fixed: the change stays open in the stream commits, so stream 3 adds its anchor; step 16 archives it.
 Chosen unasked (stream 1): preconditions are the scenarios' GIVEN, not WHEN (WHEN is the step's action); source order is line order, two edges on one line by node id (the graph sorts edges, no column kept); `app-index.path` defaults to `app-index`; a card's continuation key is the first 12 hex digits of its fingerprint.
+Done: Stream 1 (steps 1-7) 8ad53d1
+Plan fixed, step 8: the findings are of the gate `app-index`, told apart by their message (a node the tree no longer holds; a card stale, gone or missing), not by two finding ids; the path is the stored `app-index.json`, line 1.
+Plan fixed, step 10: `Catalog` and `ToolServer` take a value record `OptIns` (check, app index) instead of a fourth parameter (`CollaboratorsTest`), `Serving` a record `Switched`; the cards are read by `AppIndexTasks` in `cli`. `checkAppIndexOverATreeWhoseApiLostAnOperationExitsOneNamingTheCard` is the stand row `.stand/app-index/dangling`, run by `HodosTest`.
+Open for the closing: `hodos.yml` `governs` for `app-index` (`core/appindex/**`, `adapter/appindex/**`, `check/AppIndexGate.java`, `cli/AppIndex*.java`), the `openspec/specs/README.md` row, the change archived.
+Done: Stream 2 (steps 8-10), the commit after 8ad53d1 on this branch; stream 3 and the closing remain.
 <!-- SECTION:NOTES:END -->

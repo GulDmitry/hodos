@@ -1,10 +1,12 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.filesystem.EntryFiles;
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.targets.TextTargets;
 import dev.hodos.check.AnchorsGate;
+import dev.hodos.check.AppIndexGate;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.CommandsGate;
 import dev.hodos.check.CyclesGate;
@@ -27,6 +29,8 @@ import dev.hodos.check.StructureGate;
 import dev.hodos.check.SupersessionGate;
 import dev.hodos.check.SymbolsGate;
 import dev.hodos.check.TermsGate;
+import dev.hodos.core.appindex.AppIndexCompiler;
+import dev.hodos.core.appindex.Effects;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.gate.Gate;
 import java.nio.file.Path;
@@ -89,6 +93,9 @@ final class Gates {
     gates.put(
         "copy", "Every UI state a requirement names has its text in every configured locale.");
     gates.put(
+        "app-index",
+        "Every step and state of the stored app index exists, and every card matches its requirement.");
+    gates.put(
         "navigability",
         "A requirement is one link from the index, an index page within its fan-out, a link text"
             + " one file; advisory unless set gating.");
@@ -143,6 +150,13 @@ final class Gates {
         all,
         () -> RulesAssembly.gate(root, configuration.layers().rules()),
         configuration.layers().copy().locales());
+    all.put(
+        "app-index",
+        () ->
+            new AppIndexGate(
+                new AppIndexFolder(root.resolve(configuration.appIndex().path())),
+                new AppIndexCompiler(new Effects(configuration.appIndex())),
+                configuration.appIndex().path() + "/" + AppIndexFolder.JSON));
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
     all.put("smells", () -> new SmellsGate(configuration.wording().smells()));
     return all.entrySet().stream()

@@ -18,7 +18,7 @@ class ToolServerTest {
     new ToolServer(
             (_, _, _) -> Answer.of(""),
             new Surface("1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
-            Optional.empty())
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -40,9 +40,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            Optional.empty())
+            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -82,7 +80,7 @@ class ToolServerTest {
     new ToolServer(
             (_, _, _) -> Answer.of(""),
             new Surface("1.0", "", List.of("requirement", "scenario"), List.of("links")),
-            Optional.empty())
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -107,7 +105,7 @@ class ToolServerTest {
     new ToolServer(
             (_, _, _) -> Answer.of(""),
             new Surface("1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
-            Optional.empty())
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -139,13 +137,77 @@ class ToolServerTest {
   }
 
   @Test
+  void appIndexSwitchedOnListsTasksAndTaskAfterTheFiveVerbsAndPassesTheIdsAsked() {
+    StringWriter out = new StringWriter();
+
+    new ToolServer(
+            (_, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            new OptIns(
+                Optional.empty(),
+                Optional.of(
+                    new Tasking() {
+                      @Override
+                      public Answer tasks(Optional<String> continued) {
+                        return Answer.of("shop#requirement:a · A · write\n");
+                      }
+
+                      @Override
+                      public Answer task(List<String> ids) {
+                        return Answer.of("cards " + String.join(",", ids) + "\n");
+                      }
+                    })))
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"task",\
+                "arguments":{"id":["a","b"]},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString().lines())
+        .satisfiesExactly(
+            list ->
+                assertThat(list)
+                    .containsSubsequence(
+                        "\"name\":\"neighbours\"", "\"name\":\"tasks\"", "\"name\":\"task\"")
+                    .contains("confirm: human"),
+            call -> assertThat(call).contains("\"text\":\"cards a,b\\n\""));
+  }
+
+  @Test
+  void withoutTheAppIndexSwitchTheListHoldsNoTaskTool() {
+    StringWriter out = new StringWriter();
+
+    new ToolServer(
+            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString())
+        .contains("\"name\":\"neighbours\"")
+        .doesNotContain("\"name\":\"task");
+  }
+
+  @Test
   void theCheckToolIsListedOnlyWhenSwitchedOn() {
     StringWriter out = new StringWriter();
 
     new ToolServer(
             (_, _, _) -> Answer.of(""),
             new Surface("1.0", "", List.of(), List.of()),
-            Optional.of(scope -> Answer.of("a.md:1: broken [links] in " + scope + "\n")))
+            OptIns.checking(scope -> Answer.of("a.md:1: broken [links] in " + scope + "\n")))
         .serve(
             new StringReader(
                 """
@@ -174,9 +236,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            Optional.empty())
+            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -197,7 +257,7 @@ class ToolServerTest {
             (verb, given, continued) ->
                 Answer.of(verb.label() + " " + given + " " + continued.orElse("none")),
             new Surface("1.0", "", List.of(), List.of()),
-            Optional.empty())
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -225,7 +285,7 @@ class ToolServerTest {
     new ToolServer(
             (_, _, _) -> Answer.refused("no node has the id `x`"),
             new Surface("1.0", "", List.of(), List.of()),
-            Optional.empty())
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -244,9 +304,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            Optional.empty())
+            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
         .serve(
             new StringReader(
                 """

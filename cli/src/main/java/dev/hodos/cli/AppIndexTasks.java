@@ -1,0 +1,52 @@
+package dev.hodos.cli;
+
+import dev.hodos.adapter.appindex.AppIndexFolder;
+import dev.hodos.adapter.mcp.Tasking;
+import dev.hodos.core.index.Answer;
+import dev.hodos.core.index.Capped;
+import dev.hodos.core.index.Continuation;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+final class AppIndexTasks implements Tasking {
+
+  private static final String TASKS = "tasks";
+
+  private final Supplier<Path> folder;
+  private final int cap;
+
+  AppIndexTasks(Supplier<Path> folder, int cap) {
+    this.folder = folder;
+    this.cap = cap;
+  }
+
+  @Override
+  public Answer tasks(Optional<String> continued) {
+    String lines = new AppIndexFolder(folder.get()).lines().orElse("");
+    String key = Integer.toHexString(lines.hashCode());
+    Optional<Continuation> asked = continued.flatMap(Continuation::of);
+    if (continued.isPresent()
+        && asked.filter(each -> TASKS.equals(each.verb()) && key.equals(each.index())).isEmpty()) {
+      return Answer.refused(
+          "the continuation id is not one of `tasks` or the app index changed; ask again without it");
+    }
+    return Answer.of(
+        new Capped(cap)
+            .part(lines, asked.orElseGet(() -> new Continuation(TASKS, List.of(), 0, key))));
+  }
+
+  @Override
+  public Answer task(List<String> ids) {
+    AppIndexFolder cards = new AppIndexFolder(folder.get());
+    Optional<String> missing = ids.stream().filter(id -> cards.card(id).isEmpty()).findFirst();
+    if (missing.isPresent()) {
+      return Answer.refused(
+          "the app index holds no card `" + missing.get() + "`; `tasks` lists them");
+    }
+    return Answer.of(
+        ids.stream().map(id -> cards.card(id).orElse("")).collect(Collectors.joining("\n")));
+  }
+}

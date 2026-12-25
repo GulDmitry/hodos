@@ -77,6 +77,69 @@ class McpCommandTest {
   }
 
   @Test
+  void taskToolReturnsTheCardFileAsWritten() throws IOException {
+    Files.createDirectories(root.resolve("api"));
+    Files.writeString(root.resolve("hodos.yml"), "layers:\n  openapi: [api/openapi.yaml]\n");
+    Files.writeString(
+        root.resolve("api/openapi.yaml"),
+        "openapi: 3.1.0\npaths:\n  /orders:\n    post:\n      summary: place an order\n");
+    Files.createDirectories(root.resolve("openspec/specs/orders"));
+    Files.writeString(
+        root.resolve("openspec/specs/orders/spec.md"),
+        """
+        # orders Specification
+
+        ## Requirements
+
+        ### Requirement: An order is placed
+        A buyer SHALL place an order with `POST /orders`.
+        """);
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("app-index", root.toString());
+    CommandLine hodos = Hodos.commandLine();
+    hodos.parseArgs("mcp", "--tree", root.toString(), "--app-index");
+    McpCommand mcp = Objects.requireNonNull(hodos.getSubcommands().get("mcp")).getCommand();
+    StringWriter out = new StringWriter();
+
+    mcp.server()
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"task",\
+                "arguments":{"id":["orders#requirement:an-order-is-placed"]},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString())
+        .contains(
+            "\"text\":\""
+                + Files.readString(
+                        root.resolve("app-index/cards/orders-requirement-an-order-is-placed.md"))
+                    .replace("\n", "\\n")
+                + "\"");
+  }
+
+  @Test
+  void appIndexSwitchedOnOverATreeWithNoneIsRefusedNamingIt() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("mcp", "--tree", root.toString(), "--app-index");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("No app index is stored at app-index/app-index.json");
+  }
+
+  @Test
   void checkOverChangeFolderWithBrokenLinkReturnsThatOneFinding() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(

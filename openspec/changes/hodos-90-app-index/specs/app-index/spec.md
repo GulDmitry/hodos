@@ -62,9 +62,9 @@ and THEN (`CardText`). A card past its cap SHALL be cut with a continuation id.
 - **THEN** each step's operation, effect and confirmation mark come before its WHEN and THEN
 
 ### Requirement: The app index fails when the application drifts from it
-`hodos check app-index` SHALL report `app-index-dangling` for a stored step or state naming a node the tree no longer
-holds, and `app-index-stale` for a stored card whose fingerprint differs from this tree's compile, or a card added or gone
-(`AppIndexGate`, `AppIndexFolder`). A tree with no stored app index SHALL get one notice and no finding.
+`hodos check app-index` SHALL report a stored step or state naming a node the tree no longer holds, and a stored card
+whose fingerprint differs from this tree's compile, or a card added or gone (`AppIndexGate`, `AppIndexFolder`).
+A tree with no stored app index SHALL get one notice and no finding.
 #### Scenario: An operation removed
 - **WHEN** the API description no longer holds an operation a stored step binds
 - **THEN** the finding names the card and the operation

@@ -1,5 +1,7 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.appindex.AppIndexFolder;
+import dev.hodos.adapter.mcp.OptIns;
 import dev.hodos.adapter.mcp.Surface;
 import dev.hodos.adapter.mcp.ToolServer;
 import dev.hodos.core.graph.NodeKind;
@@ -7,6 +9,7 @@ import dev.hodos.core.index.Answer;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.Instructions;
 import dev.hodos.core.index.Verb;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -18,12 +21,12 @@ final class Serving {
 
   private final CommandSpec spec;
   private final CacheOptions options;
-  private final boolean check;
+  private final Switched switched;
 
-  Serving(CommandSpec spec, CacheOptions options, boolean check) {
+  Serving(CommandSpec spec, CacheOptions options, Switched switched) {
     this.spec = spec;
     this.options = options;
-    this.check = check;
+    this.switched = switched;
   }
 
   static String named(String location) {
@@ -49,10 +52,32 @@ final class Serving {
               new Instructions(name).of(index),
               indexed.tree().kinds().stream().map(NodeKind::label).sorted().toList(),
               index.edges().stream().map(edge -> edge.kind().label()).distinct().sorted().toList());
+      String stored = indexed.configuration().appIndex().path();
+      if (switched.appIndex()
+          && !Files.isRegularFile(root.resolve(stored).resolve(AppIndexFolder.JSON))) {
+        throw new ParameterException(
+            spec.commandLine(),
+            "No app index is stored at "
+                + stored
+                + "/"
+                + AppIndexFolder.JSON
+                + " of "
+                + name
+                + ": run hodos app-index first");
+      }
       return new ToolServer(
           (verb, given, continued) -> answer(folder.get(), verb, given, continued),
           surface,
-          check ? Optional.of(new McpJudging(spec, folder, options)) : Optional.empty());
+          new OptIns(
+              switched.check()
+                  ? Optional.of(new McpJudging(spec, folder, options))
+                  : Optional.empty(),
+              switched.appIndex()
+                  ? Optional.of(
+                      new AppIndexTasks(
+                          () -> folder.get().resolve(stored),
+                          indexed.configuration().caps().tokens().index()))
+                  : Optional.empty()));
     } finally {
       cache.finish();
     }
@@ -68,4 +93,6 @@ final class Serving {
       cache.finish();
     }
   }
+
+  record Switched(boolean check, boolean appIndex) {}
 }

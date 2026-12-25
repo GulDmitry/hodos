@@ -1,0 +1,8 @@
+openapi: 3.1.0
+paths:
+  /orders:
+    get:
+      summary: list the orders
+  /orders/{id}:
+    delete:
+      summary: cancel an order

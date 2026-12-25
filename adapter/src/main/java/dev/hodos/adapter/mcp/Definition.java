@@ -11,6 +11,10 @@ record Definition(String name, String description, Map<String, Object> schema) {
   static final String CONTINUE = "continue";
   static final String CHECK = "check";
   static final String SCOPE = "scope";
+  static final String TASKS = "tasks";
+  static final String TASK = "task";
+  static final String ID = "id";
+  static final int MOST_CARDS = 5;
 
   private static final String STRING = "string";
   private static final String TYPE = "type";
@@ -44,6 +48,32 @@ record Definition(String name, String description, Map<String, Object> schema) {
                 SCOPE,
                 described(STRING, "A path inside the tree, a file or a folder, or a node id.")),
             List.of(SCOPE)));
+  }
+
+  static Definition tasks() {
+    return new Definition(
+        TASKS,
+        "Lists the app index: one line per task a user can do in the application, its card id,"
+            + " title and strongest effect. hodos calls nothing; you call the application. A task"
+            + " marked outward or irreversible holds a step marked `confirm: human`: ask a person"
+            + " before it. Next: `task` with the ids you need.",
+        schema(
+            Map.of(CONTINUE, described(STRING, "The continuation id a cut answer ends with.")),
+            List.of()));
+  }
+
+  static Definition task() {
+    Map<String, Object> id = described("array", "One to five card ids, as `tasks` lists them.");
+    id.put("items", Map.of(TYPE, STRING));
+    id.put("minItems", 1);
+    id.put("maxItems", MOST_CARDS);
+    return new Definition(
+        TASK,
+        "Returns task cards by id as their files hold them: preconditions, then numbered steps,"
+            + " each naming its API operation or, where none covers it, its UI route, its effect"
+            + " and a `confirm: human` mark where a person must agree first, then the step's WHEN"
+            + " and THEN. hodos calls nothing. Next: call each step's operation yourself.",
+        schema(Map.of(ID, id), List.of(ID)));
   }
 
   private static Map<String, Object> property(Verb verb, Parameter parameter, Surface surface) {

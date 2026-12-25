@@ -18,24 +18,40 @@ final class Catalog {
 
   private final Asking asking;
   private final Surface surface;
-  private final Optional<Judging> judging;
+  private final OptIns optIns;
 
-  Catalog(Asking asking, Surface surface, Optional<Judging> judging) {
+  Catalog(Asking asking, Surface surface, OptIns optIns) {
     this.asking = asking;
     this.surface = surface;
-    this.judging = judging;
+    this.optIns = optIns;
   }
 
   List<Definition> definitions() {
-    return Stream.concat(
+    return Stream.of(
             Arrays.stream(Verb.values()).map(verb -> Definition.of(verb, surface)),
-            judging.stream().map(_ -> Definition.checking()))
+            optIns.tasking().stream()
+                .flatMap(_ -> Stream.of(Definition.tasks(), Definition.task())),
+            optIns.judging().stream().map(_ -> Definition.checking()))
+        .flatMap(each -> each)
         .toList();
   }
 
   Optional<Answer> call(String name, Map<String, Object> arguments) {
+    Optional<Judging> judging = optIns.judging();
     if (judging.isPresent() && Definition.CHECK.equals(name)) {
       return Optional.of(judged(judging.get(), text(arguments.get(Definition.SCOPE))));
+    }
+    Optional<Tasking> tasking = optIns.tasking();
+    if (tasking.isPresent() && Definition.TASKS.equals(name)) {
+      return Optional.of(
+          tasking
+              .get()
+              .tasks(
+                  Optional.of(text(arguments.get(Definition.CONTINUE)))
+                      .filter(id -> !id.isEmpty())));
+    }
+    if (tasking.isPresent() && Definition.TASK.equals(name)) {
+      return Optional.of(tasking.get().task(ids(arguments.get(Definition.ID))));
     }
     return Arrays.stream(Verb.values())
         .filter(verb -> verb.label().equals(name))
@@ -79,6 +95,12 @@ final class Catalog {
     } catch (InvalidPathException _) {
       return false;
     }
+  }
+
+  private static List<String> ids(@Nullable Object value) {
+    return value instanceof List<?> values
+        ? values.stream().map(Catalog::text).limit(Definition.MOST_CARDS).toList()
+        : List.of(text(value));
   }
 
   private static String text(@Nullable Object value) {

@@ -31,6 +31,12 @@ final class McpCommand implements Callable<Integer> {
   @Option(names = "--check", description = "Serves the tool `check` beside the verbs.")
   private boolean check;
 
+  @Option(
+      names = "--app-index",
+      description =
+          "Serves the tools `tasks` and `task` over the stored app index beside the verbs.")
+  private boolean appIndex;
+
   @Mixin private final CacheOptions options = new CacheOptions();
 
   @Mixin private final SourceOptions sources = new SourceOptions();
@@ -46,7 +52,7 @@ final class McpCommand implements Callable<Integer> {
   }
 
   ToolServer server() {
-    return new Serving(spec, options, check)
+    return new Serving(spec, options, new Serving.Switched(check, appIndex))
         .server(sources.folder(location), name.isEmpty() ? Serving.named(location) : name);
   }
 }
