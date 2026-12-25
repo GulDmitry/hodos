@@ -18,7 +18,6 @@ import tools.jackson.databind.node.ObjectNode;
 
 final class MessagesJson {
 
-  private static final int OUTPUT_TOKENS = 4096;
   private static final String CONTENT = "content";
   private static final String TYPE = "type";
   private static final String TEXT = "text";
@@ -30,7 +29,9 @@ final class MessagesJson {
 
   String request(String model, Conversation conversation) {
     ObjectNode root = mapper.createObjectNode();
-    root.put("model", model).put("max_tokens", OUTPUT_TOKENS).put("system", conversation.system());
+    root.put("model", model)
+        .put("max_tokens", ModelEndpoint.OUTPUT_TOKENS)
+        .put("system", conversation.system());
     ArrayNode messages = root.putArray("messages");
     String role = "";
     ArrayNode blocks = mapper.createArrayNode();

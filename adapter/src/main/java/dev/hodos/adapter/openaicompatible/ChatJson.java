@@ -26,7 +26,7 @@ final class ChatJson {
 
   String request(String model, Conversation conversation) {
     ObjectNode root = mapper.createObjectNode();
-    root.put("model", model);
+    root.put("model", model).put("max_tokens", ModelEndpoint.OUTPUT_TOKENS);
     ArrayNode messages = root.putArray("messages");
     messages.addObject().put("role", "system").put(CONTENT, conversation.system());
     conversation.messages().forEach(message -> message(message, messages.addObject()));

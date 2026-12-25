@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public final class ModelEndpoint {
 
+  public static final int OUTPUT_TOKENS = 4096;
+
   private static final int SHOWN = 300;
   private static final int STATUS_CLASS = 100;
   private static final int SUCCESS = 2;

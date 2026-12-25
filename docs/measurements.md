@@ -52,10 +52,29 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 | longest summary, characters | 192 | 197 | 78 |
 | ids alone, tokens | 2722 | 2722 | 2722 |
 
-- `hodos nav` recall, tokens and hops: not run; no local OpenAI-compatible server answered on 2026-12-25.
-- Led to: no spec is shortened for room and `caps.summary-chars` left hodos.yml; the ids alone fill the cap near 520
-  requirements of today's id length (estimate). Next: `./gradlew stand` with the `flat` arm on the local llama-server at
-  `855112a` and at this commit, recall, tokens and hops into this section.
+- `hodos nav bench` with the `flat` arm alone, before (`855112a`) and after (`5c688ff`), each built with the 4096-token
+  output cap of [`nav`](../openspec/specs/nav/spec.md) that this run's commit adds; 6 hodos cases (control-deploy-conflict-status, crawler-export,
+  glossary-shared-alias, rf-behaviour-change, rf-fifth-tool, rf-new-advice), 3 seeds, 18 runs per side; local
+  Qwen3.5-9B Q4_K_M on llama-server, `--reasoning-budget 0`, shared with other benches; limits at their defaults.
+- Sample cut from 10 cases: the shared server finished about one run a minute per side, so 60 runs passed an hour.
+  Every case either side reached is in the sample, so it is the first six of the planned ten.
+
+| measure, mean per run | before | after | paired difference (SE, 6 cases) |
+|-----------------------|--------|-------|----------------------------------|
+| recall (15 runs with gold) | 0.34 | 0.24 | -0.10 (0.18) |
+| precision | 0.21 | 0.24 | +0.04 (0.15) |
+| tokens read | 8499 | 8275 | -224 (300) |
+| hops | 2.83 | 3.28 | +0.44 (1.49) |
+| controls abstained (3 runs) | 0.67 | 0.67 | 0 |
+| wrong-tool calls, total | 8 | 17 | |
+| endings | 14 answered, 2 hop limit, 2 stalled | 13 answered, 2 hop limit, 2 stalled, 1 model failure | |
+
+- Every difference lies within its error: the redesign shows no effect on navigation at this sample. The one model
+  failure fell on the server's restart, counted as a miss.
+- Before the output cap, every run ended as a model failure: with no `max_tokens` in the request, the model wrote until
+  its 16K slot overflowed. The same cause is likely behind the blocked pilot of 2026-12-24 (unverified).
+- Led to: the redesign stays, its size win kept and its navigation unchanged within error; every driver asks for at
+  most 4096 output tokens. Next: the same pair over all 20 hodos cases and jagt's 20, when the server is not shared.
 
 ## 2026-12-25 linters off the test path
 

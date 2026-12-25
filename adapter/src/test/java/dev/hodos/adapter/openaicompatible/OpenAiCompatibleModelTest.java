@@ -55,6 +55,21 @@ class OpenAiCompatibleModelTest {
   }
 
   @Test
+  void localModelCalledIsAskedForAtMost4096OutputTokens() {
+    FakeHttp http =
+        new FakeHttp(new HttpAnswer(200, "{\"choices\":[{\"message\":{\"content\":\"\"}}]}"));
+
+    new OpenAiCompatibleModel(http, local, Optional.empty()).next(asked, Duration.ofSeconds(500));
+
+    assertThat(http.sent().getFirst().body())
+        .isEqualTo(
+            """
+            {"model":"qwen3:8b","max_tokens":4096,"messages":[{"role":"system","content":"Find."},\
+            {"role":"user","content":"Which rule holds?"}]}\
+            """);
+  }
+
+  @Test
   void conversationIsSentWithItsToolsAndEveryMessageInOrder() {
     FakeHttp http =
         new FakeHttp(new HttpAnswer(200, "{\"choices\":[{\"message\":{\"content\":\"\"}}]}"));
@@ -74,7 +89,7 @@ class OpenAiCompatibleModelTest {
     assertThat(http.sent().getFirst().body())
         .isEqualTo(
             """
-            {"model":"qwen3:8b","messages":[{"role":"system","content":"Find."},\
+            {"model":"qwen3:8b","max_tokens":4096,"messages":[{"role":"system","content":"Find."},\
             {"role":"user","content":"Which rule holds?"},\
             {"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function",\
             "function":{"name":"open","arguments":"{\\"id\\":\\"check#a\\"}"}}]},\
