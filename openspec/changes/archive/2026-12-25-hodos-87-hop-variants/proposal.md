@@ -2,7 +2,7 @@
 
 ## Why
 
-Experiments 4 and 5 of the MCP surface ([mcp-surface](../../../docs/research/mcp-surface.md)) ask whether instructions or
+Experiments 4 and 5 of the MCP surface ([mcp-surface](../../../../docs/research/mcp-surface.md)) ask whether instructions or
 an entry-file line get the tools called, and whether route ids, several ids in one `open`, or the `index` tool save hops.
 Each needs a variant of the `tools` arm.
 

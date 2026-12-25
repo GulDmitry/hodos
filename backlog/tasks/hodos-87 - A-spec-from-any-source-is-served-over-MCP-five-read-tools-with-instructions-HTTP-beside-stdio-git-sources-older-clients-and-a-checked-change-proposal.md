@@ -167,11 +167,11 @@ Stream 4
     `entry-line`), `nav/ArmTools` (instructions and the generated entry-file line as the run's context),
     `adapter/config/NavKeys`. Tests first, `ArmToolsTest`: `theInstructedVariantPutsTheServerInstructionsBeforeTheTask`,
     `theOpenManyVariantOpensThreeIdsInOneHop`. Check: `./gradlew :nav:test --tests '*ArmToolsTest'`.
-18. The six experiments, run. Files: `stand/surface.yml` (new: per experiment its arms and the 20 case ids, by class,
-    controls included), `cli/build.gradle` (`stand -Psurface=<n>`), `docs/measurements.md` (one section per experiment:
-    arms, corpora at their commits, the hodos commit, the model, three seeds, each paired difference with its clustered
-    error). Public corpora only; a hosted model allowed for them. No gate reaches it (`GateReachTest`).
-    Check: `./gradlew stand -Psurface=1` to `-Psurface=6`, each under `nav.ceiling`.
+18. The six experiments, run. Files: `docs/measurements.md` (one section per experiment: arms, case, the hodos
+    commit, the model, three seeds, each paired difference with its error and the sample's size and why). Each runs
+    `hodos nav bench` from a copy of hodos's tree whose `hodos.yml` names the experiment's `nav.arms`, on the local
+    model only (owner decision); the section holds that configuration, so no `stand/surface.yml` and no
+    `-Psurface` are built. No gate reaches it (`GateReachTest`).
 19. What the experiments decide. Files: `core/index/Verb` (names prefixed only if experiment 1's difference passes its
     error; descriptions and caps the same by experiments 2 and 3), the specs' `(unmeasured)` marks on the caps settled
     or kept, `docs/research/mcp-surface.md` (each "Unmeasured" line linked to its section). Test: the changed
@@ -307,8 +307,28 @@ Stream 4 steps 15-17 and 20 decided unasked:
 
 Done: Stream 2 (steps 8-11) and stream 4 (steps 15-17, 20 but the task's removal) in one commit on top of release.
 
-Next: steps 18-19, on a model whose context holds the hop limit times the verb cap; then the task is removed.
+Steps 18-19 on the local model, decided unasked:
+- Each experiment runs from a copy of hodos's tree whose `hodos.yml` holds its arms: `nav bench` reads arms from the
+  first tree only, and a tracked `stand/surface.yml` nothing reads would be a second copy (plan step 18 rewritten).
+- `nav.time-limit: 900`: at the default 600 most runs stalled on the shared server. Experiments 1-3 share one bench and
+  one `tools` baseline; one case, `hodos-crawler-export`, three seeds an arm: about eight runs fit an hour.
+- Experiment 5 runs `tools+plain` against `tools+with-index` ("hops with spec_index"), `tools` the all-savers reference.
+- Scored from the transcripts, paired by seed: the bench was stopped before its report; the clustered error is unknown
+  with one repository, so each section gives the by-pair error as orientation only.
+- Step 19 moves nothing: no difference passes its error; the `(unmeasured)` marks stay; the research note's
+  "Unmeasured" lines link to their sections (docs/measurements.md, 2026-12-25, too small to decide).
 
-OPEN QUESTIONS: which local model and context runs the six experiments; whether a private git source needs a credential
+Measured: experiments 1-3, 15 runs, 11 ending without an answer at the hop or time limit; experiment 5, 2 runs.
+
+Next, on Claude Haiku through the Claude Code CLI driver (owner order: the local llama-server is no longer used):
+- Experiments 1-3: one bench, arms `tools`, `tools+prefixed`, `tools+described-example`, `tools+cap-1000`,
+  `tools+cap-4000`; 20 cases by class, controls included, three seeds: 300 runs.
+- Experiment 4: `mixed`, `mixed+instructed`, `mixed+entry-line`; the same 20 cases, three seeds: 180 runs.
+- Experiment 5: `tools+plain`, `tools+route-ids`, `tools+open-many`, `tools+with-index`; 20 cases, three seeds: 240 runs.
+- Experiment 6: `tools`, `tools+tree-argument` over hodos's and jagt's trees, their wrong-repository controls and ten
+  cases of each tree, three seeds: about 150 runs.
+- Then step 19 by their differences, criterion 6 closed, and the task removed.
+
+OPEN QUESTIONS: whether Haiku's subscription limits hold about 870 runs; whether a private git source needs a credential
 in v1.
 <!-- SECTION:NOTES:END -->

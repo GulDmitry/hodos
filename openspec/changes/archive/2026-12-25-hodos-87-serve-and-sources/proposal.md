@@ -3,7 +3,7 @@
 ## Why
 
 An agent on another machine or in a container reaches a spec over HTTP, and a team serves the spec of a branch it does
-not check out ([0023](../../../docs/decisions/0023-the-mcp-server-speaks-http-and-both-eras.md)).
+not check out ([0023](../../../../docs/decisions/0023-the-mcp-server-speaks-http-and-both-eras.md)).
 
 ## What Changes
 

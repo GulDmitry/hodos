@@ -28,6 +28,62 @@ Led to: the binary stays, experimental
 shared library (the plugin's default where `java-library` is applied), and JavaParser and Caffeine needed reflection
 metadata under `cli/src/main/resources/META-INF/native-image/`.
 
+## 2026-12-25 the MCP surface's experiments on a local model, too small to decide
+
+- `hodos nav bench stand/cases --cases <case> --parallel 2` from a copy of hodos's tree at `3ef6596` whose `hodos.yml`
+  names the experiment's `nav.arms`, `nav.seeds: 3`, `nav.time-limit: 900` and the model; Qwen3.5-9B at Q4_K_M on a
+  local llama-server, two slots shared with other agents' runs, reasoning off, output capped at 4096 tokens by the
+  server. Case `hodos-crawler-export` (class single, one gold requirement), hodos's tree alone.
+- Size: one case, three seeds an arm. Why: a run took 6 to 15 minutes on the shared server, so an hour holds about
+  eight runs; the minimum of three seeds was kept and cases were cut. The standard error clustered by repository is
+  unknown, one repository; the error below is the by-pair standard error over the three seeds, orientation only.
+- Scored from the transcripts (recall, precision, tokens read, hops, wrong-tool calls), paired by seed with the first arm.
+- 11 of 15 runs of experiments 1-3 ended at the hop limit of 12 or the time limit without an answer: the model mostly
+  does not finish, so recall says nothing about the arms.
+
+### Experiment 1: tool names
+
+| arm | answered | recall | tokens read | hops | wrong-tool calls |
+|-----|----------|--------|-------------|------|------------------|
+| `tools` | 1 of 3 | 0.00 | 11681 | 10.3 | 0.3 |
+| `tools+prefixed` | 0 of 3 | 0.00 | 12429 | 9.7 | 0.0 |
+
+- Paired difference, prefixed minus bare: tokens +748 (± 1353), hops -0.7 (± 1.8), wrong-tool calls -0.3 (± 0.3).
+  Every prefixed run called `spec_index` first; bare runs started at `index` or `route`. Too small to decide.
+
+### Experiment 2: descriptions
+
+| arm | answered | recall | tokens read | hops | wrong-tool calls |
+|-----|----------|--------|-------------|------|------------------|
+| `tools` (today's, purpose and next call) | 1 of 3 | 0.00 | 11681 | 10.3 | 0.3 |
+| `tools+described-example` | 0 of 3 | 0.00 | 11198 | 12.0 | 0.0 |
+
+- Paired difference, with example minus today's: tokens -483 (± 3576), hops +1.7 (± 0.9). Too small to decide.
+
+### Experiment 3: caps
+
+| arm | answered | recall | tokens read | hops | wrong-tool calls |
+|-----|----------|--------|-------------|------|------------------|
+| `tools+cap-1000` | 0 of 3 | 0.00 | 8464 | 12.0 | 1.3 |
+| `tools` (2000) | 1 of 3 | 0.00 | 11681 | 10.3 | 0.3 |
+| `tools+cap-4000` | 1 of 3 | 0.33 | 20186 | 11.3 | 1.3 |
+
+- Paired difference to 2000: cap 1000 tokens -3217 (± 2875), hops +1.7 (± 0.9); cap 4000 tokens +8505 (± 1544),
+  recall +0.33 (± 0.33). Recall is not equal across arms, so "tokens at equal recall" cannot be read. Too small to decide.
+
+### Experiment 5: fewer hops
+
+- Arms `tools+plain` and `tools+with-index`, `tools` as the all-savers reference. Stopped after 2 runs of `tools+plain`
+  (1 answered, recall 0, 11.0 hops): the experiments moved to another model. No paired difference.
+
+### Experiments 4 and 6
+
+- Not run: experiment 4 (`mixed`, `mixed+instructed`, `mixed+entry-line`) and experiment 6 (`tools`,
+  `tools+tree-argument` over hodos's tree and jagt's at its corpus commit, case `hodos-control-deploy-conflict-status`).
+
+- Led to: no name, description or cap changes; the `(unmeasured)` marks stay and criterion 6 of HODOS-87 stays open.
+  A 9B local model reaches the hop limit before it answers on most runs; the experiments move to a model that answers.
+
 ## 2026-12-25 the MCP surface's experiment 1 piloted on a local model, blocked
 
 - `hodos nav bench stand/cases --cases <two hodos cases> --parallel 2` from a copy of hodos's tree whose `nav.arms` are
