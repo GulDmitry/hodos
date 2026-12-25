@@ -80,6 +80,9 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; cherry-pick their commits onto
    release in the plan's order; `./gradlew compileJava compileTestJava -q` green, no gate: the one full gate and
    cleanup run at END; remove the worktrees. One feature, one commit (AGENTS.md).
+8a. ORDER: every feature of every task first, walked in board order; then the measurements, all at once: every
+   `Measure later:` line of every task, on Claude Haiku in the call shape of decision 0026, as parallel agents; then the
+   reviews and the closing steps. At each merge, number the `NNNN` decision records in merge order and fix their links.
 9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
    continues with what does not depend on it.
 10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down"),
