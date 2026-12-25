@@ -28,7 +28,7 @@ final class TestMountedTreeBuilder {
   }
 
   Mount mount(String id, String path) {
-    return new Mount(id, path, Optional.empty(), Optional.empty());
+    return new Mount(id, path, Optional.empty(), Optional.empty(), Optional.empty());
   }
 
   Path repository(String name, String remote) throws IOException, GitAPIException {

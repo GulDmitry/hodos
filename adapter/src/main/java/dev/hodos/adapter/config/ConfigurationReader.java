@@ -1,5 +1,6 @@
 package dev.hodos.adapter.config;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.adapter.profile.Profiles;
@@ -78,7 +79,7 @@ public final class ConfigurationReader {
                     () -> defaults.roots().isEmpty() ? List.of("README.md") : defaults.roots()),
             Optional.ofNullable(keys.reach().siteRoot()),
             Optional.ofNullable(keys.reach().siteUrls()).orElse(List.of()),
-            Optional.ofNullable(keys.reach().index()),
+            Optional.ofNullable(keys.reach().index()).orElse(List.of()),
             Optional.ofNullable(keys.reach().navigability())
                 .orElseGet(() -> new NavigabilityKey(null, null))
                 .read(file)),
@@ -248,7 +249,8 @@ public final class ConfigurationReader {
       @Nullable List<String> roots,
       @Nullable String siteRoot,
       @Nullable List<String> siteUrls,
-      @Nullable String index,
+      @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+          @Nullable List<String> index,
       @Nullable NavigabilityKey navigability) {}
 
   private record BudgetKeys(

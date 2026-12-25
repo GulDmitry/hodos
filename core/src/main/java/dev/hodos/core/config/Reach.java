@@ -7,11 +7,12 @@ public record Reach(
     List<String> roots,
     Optional<String> siteRoot,
     List<String> siteUrls,
-    Optional<String> index,
+    List<String> index,
     Navigability navigability) {
 
   public Reach {
     roots = List.copyOf(roots);
     siteUrls = List.copyOf(siteUrls);
+    index = List.copyOf(index);
   }
 }

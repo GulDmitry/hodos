@@ -244,4 +244,41 @@ class DuplicatesGateTest {
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }
+
+  @Test
+  void templatedRequirementInTwoCapabilitiesIsStillReportedTwice() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("business/a/cart#requirement:list-orders"),
+                    NodeKind.REQUIREMENT,
+                    new Span("business/a/cart/spec.md", 3, 5),
+                    Map.of("title", "List orders"))
+                .node(
+                    new CanonicalId("business/b/pay#requirement:list-orders"),
+                    NodeKind.REQUIREMENT,
+                    new Span("business/b/pay/spec.md", 3, 5),
+                    Map.of("title", "List orders"))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT),
+            Map.of(
+                "business/a/cart/spec.md",
+                new TestDocumentBuilder("business/a/cart/spec.md")
+                    .heading(3, 3, "Requirement: List orders")
+                    .passage(4, "The system SHALL list the orders.")
+                    .build(),
+                "business/b/pay/spec.md",
+                new TestDocumentBuilder("business/b/pay/spec.md")
+                    .heading(3, 3, "Requirement: List orders")
+                    .passage(4, "The system SHALL list the orders.")
+                    .build()),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .extracting(Finding::message)
+        .allSatisfy(message -> assertThat(message).contains("business/a/cart", "business/b/pay"));
+    assertThat(gate.run(tree).findings()).isNotEmpty();
+  }
 }

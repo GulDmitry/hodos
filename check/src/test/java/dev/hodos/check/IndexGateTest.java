@@ -9,13 +9,12 @@ import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class IndexGateTest {
 
-  private final IndexGate gate = new IndexGate(Optional.of("openspec/specs/README.md"));
+  private final IndexGate gate = new IndexGate(List.of("openspec/specs/README.md"));
 
   @Test
   void specTheIndexDoesNotLinkIsNamedByItsCapability() {
@@ -193,7 +192,7 @@ class IndexGateTest {
                 .build(),
             Set.of());
 
-    assertThat(new IndexGate(Optional.empty()).run(tree))
+    assertThat(new IndexGate(List.of()).run(tree))
         .isEqualTo(
             new GateResult(
                 List.of(),
@@ -221,5 +220,34 @@ class IndexGateTest {
   @Test
   void theGateIsNamedIndex() {
     assertThat(gate.id()).isEqualTo("index");
+  }
+
+  @Test
+  void capabilityIsListedByItsOwnStoresIndexNotByTheOtherStores() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("business/a/index.md")
+                .document("business/b/index.md")
+                .node(
+                    new CanonicalId("cart#capability:cart"),
+                    NodeKind.CAPABILITY,
+                    new Span("business/a/cart/spec.md", 1, 30))
+                .link("business/a/index.md", 7, "cart/spec.md", "business/a/cart/spec.md")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.CAPABILITY),
+            Map.of(
+                "business/a/index.md",
+                new TestDocumentBuilder("business/a/index.md")
+                    .table(5, "Purpose", "[cart](cart/spec.md)")
+                    .build(),
+                "business/b/index.md",
+                new TestDocumentBuilder("business/b/index.md").table(5, "Purpose", "none").build()),
+            Map.of());
+
+    assertThat(new IndexGate(List.of("business/*/index.md")).run(tree).findings())
+        .extracting(Finding::message)
+        .containsExactly("row `none` of the index links no capability");
   }
 }

@@ -49,7 +49,7 @@ final class TestConfigurationBuilder {
                 "**/changes/*/*.md"),
             Optional.empty(),
             List.of(),
-            Optional.empty(),
+            List.of(),
             new Navigability(false, 50)),
         List.of(
             new Exemption(
@@ -102,7 +102,7 @@ final class TestConfigurationBuilder {
             List.of("AGENTS.md", "README.md"),
             Optional.of("docs/site"),
             List.of("https://example.com/acme/blob/main/"),
-            Optional.of("openspec/specs/README.md"),
+            List.of("openspec/specs/README.md"),
             new Navigability(true, 12)),
         List.of(new Exemption("backlog/**", List.of("reachable"), "a task is read from the board")),
         new Budgets(200, 900, 30),
@@ -141,7 +141,13 @@ final class TestConfigurationBuilder {
                 "build/app-index", List.of("POST /orders/*/send"), List.of("POST /orders/*/void")),
             new OrgSettings(
                 Optional.of("model/workspace.json"),
-                List.of(new Mount("shop-web", "../shop-web", Optional.of("web"), Optional.empty())),
+                List.of(
+                    new Mount(
+                        "shop-web",
+                        "../shop-web",
+                        Optional.of("web"),
+                        Optional.empty(),
+                        Optional.of("the shop front end"))),
                 List.of(new Context("ordering", Store.BUSINESS, List.of("cart-*"))),
                 Optional.of("org"),
                 List.of("**/legacy/**"),

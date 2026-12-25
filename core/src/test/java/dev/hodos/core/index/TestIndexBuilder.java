@@ -22,6 +22,10 @@ final class TestIndexBuilder {
   private final List<Route> routes = new ArrayList<>();
 
   TestIndexBuilder requirement(String title, int line, String summary) {
+    return requirement("specs/check/spec.md", title, line, summary);
+  }
+
+  TestIndexBuilder requirement(String file, String title, int line, String summary) {
     String slug = title.toLowerCase(Locale.ROOT).replace(' ', '-');
     SortedMap<String, String> fields = new TreeMap<>();
     fields.put("title", title);
@@ -29,7 +33,7 @@ final class TestIndexBuilder {
         new IndexNode(
             "check#requirement:" + slug,
             NodeKind.REQUIREMENT,
-            new Span("specs/check/spec.md", line, line + 4),
+            new Span(file, line, line + 4),
             "requirement-" + slug,
             12,
             summary,

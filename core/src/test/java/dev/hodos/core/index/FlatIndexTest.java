@@ -86,4 +86,49 @@ class FlatIndexTest {
             "check#requirement:links-reach-files A link SHALL reach a file that the tree");
     assertThat(flat.over(rendered)).isEmpty();
   }
+
+  @Test
+  void twoStoresGiveTwoFlatIndexesEachUnderItsCap() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement(
+                "business/ordering/cart/spec.md",
+                "Carts hold items",
+                3,
+                "check: A cart SHALL hold items.")
+            .requirement(
+                "infrastructure/shop/api/spec.md",
+                "Api serves carts",
+                3,
+                "check: An api SHALL serve carts.")
+            .build();
+    FlatIndex flat = new FlatIndex(40);
+
+    assertThat(flat.stores(index).keySet())
+        .containsExactly("business/ordering", "infrastructure/shop");
+    assertThat(flat.stores(index).values())
+        .allSatisfy(each -> assertThat(flat.over(each)).isEmpty());
+    assertThat(flat.renderAll(index).lines())
+        .containsExactly(
+            "# business/ordering",
+            "check#requirement:carts-hold-items A cart SHALL hold items.",
+            "# infrastructure/shop",
+            "check#requirement:api-serves-carts An api SHALL serve carts.");
+  }
+
+  @Test
+  void treeWithOneIndexAnswersAsBefore() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement(
+                "business/ordering/cart/spec.md",
+                "Carts hold items",
+                3,
+                "check: A cart SHALL hold items.")
+            .build();
+    FlatIndex flat = new FlatIndex(8000);
+
+    assertThat(flat.stores(index)).isEmpty();
+    assertThat(flat.renderAll(index)).isEqualTo(flat.render(index));
+  }
 }

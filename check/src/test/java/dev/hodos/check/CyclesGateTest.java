@@ -165,4 +165,49 @@ class CyclesGateTest {
   void theGateIsNamedCycles() {
     assertThat(gate.id()).isEqualTo("cycles");
   }
+
+  @Test
+  void twoContainersCallingEachOtherGiveOneAdvisoryFinding() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("#container:Shop/Api"),
+                    NodeKind.CONTAINER,
+                    new Span("m.json", 3, 6))
+                .node(
+                    new CanonicalId("#container:Shop/Web"),
+                    NodeKind.CONTAINER,
+                    new Span("m.json", 10, 14))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#container:Shop/Web"),
+                        EdgeKind.DEPENDS_ON,
+                        new CanonicalId("#container:Shop/Api"),
+                        new Span("m.json", 12, 12),
+                        "Api",
+                        "Api"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#container:Shop/Api"),
+                        EdgeKind.DEPENDS_ON,
+                        new CanonicalId("#container:Shop/Web"),
+                        new Span("m.json", 5, 5),
+                        "Web",
+                        "Web"))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.CONTAINER),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "cycles",
+                "m.json",
+                3,
+                "`depends-on` edges form a cycle over `Shop/Api`, `Shop/Web`",
+                true));
+  }
 }

@@ -1,6 +1,7 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.index.IndexCompiler;
+import dev.hodos.core.index.StoreFolders;
 import dev.hodos.core.index.Summary;
 import dev.hodos.core.nav.CaseException;
 import java.util.List;
@@ -64,20 +65,9 @@ public enum StoreArm {
 
   private static Set<String> stores(Corpus whole) {
     return whole.index().nodes().stream()
-        .map(node -> store(node.span().file()))
+        .map(node -> StoreFolders.of(node.span().file()))
         .flatMap(Optional::stream)
         .collect(Collectors.toCollection(TreeSet::new));
-  }
-
-  private static Optional<String> store(String file) {
-    String[] parts = file.split(SEPARATOR, -1);
-    return parts.length > 2 && isLayer(parts[0])
-        ? Optional.of(parts[0] + SEPARATOR + parts[1])
-        : Optional.empty();
-  }
-
-  private static boolean isLayer(String name) {
-    return "business".equals(name) || "infrastructure".equals(name);
   }
 
   private Corpus slice(Corpus whole, String key) {
@@ -87,7 +77,7 @@ public enum StoreArm {
             depth == 0
                 ? _ -> true
                 : file ->
-                    store(file)
+                    StoreFolders.of(file)
                         .filter(held -> (held + SEPARATOR).startsWith(key + SEPARATOR))
                         .isPresent());
     return new Corpus(

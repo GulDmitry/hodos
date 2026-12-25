@@ -13,11 +13,19 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 record FakeSpecTree(
-    Graph graph, Map<String, DocumentTree> documents, SortedMap<String, String> aliases)
+    Graph graph,
+    Map<String, DocumentTree> documents,
+    SortedMap<String, String> aliases,
+    Map<String, String> texts)
     implements SpecTree {
 
   FakeSpecTree(Graph graph, Map<String, DocumentTree> documents) {
-    this(graph, documents, new TreeMap<>());
+    this(graph, documents, new TreeMap<>(), Map.of());
+  }
+
+  FakeSpecTree(
+      Graph graph, Map<String, DocumentTree> documents, SortedMap<String, String> aliases) {
+    this(graph, documents, aliases, Map.of());
   }
 
   @Override
@@ -37,6 +45,6 @@ record FakeSpecTree(
 
   @Override
   public Optional<String> text(String path) {
-    return Optional.empty();
+    return Optional.ofNullable(texts.get(path));
   }
 }

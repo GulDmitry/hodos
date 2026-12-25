@@ -14,14 +14,14 @@ import java.util.TreeSet;
  * {@code entity} field, by an edge to it, or as the part of a field's name before its last dot. A
  * fact naming none has no aggregate.
  */
-final class Aggregates {
+public final class Aggregates {
 
   static final String ENTITY = "entity";
 
   private final Map<String, String> entities = new HashMap<>();
   private final Map<String, Set<String>> adjacent = new HashMap<>();
 
-  Aggregates(Graph graph) {
+  public Aggregates(Graph graph) {
     graph.nodes().stream()
         .filter(node -> node.kind() == NodeKind.ENTITY)
         .forEach(node -> entities.put(node.id().value(), Homes.name(node.id())));
@@ -37,7 +37,7 @@ final class Aggregates {
     }
   }
 
-  String of(Node fact) {
+  public String of(Node fact) {
     if (fact.kind() == NodeKind.ENTITY) {
       return Homes.name(fact.id());
     }

@@ -55,6 +55,17 @@ final class TestOrgGraphBuilder {
     return this;
   }
 
+  TestOrgGraphBuilder repository(String name, String reason) {
+    put(
+        new Node(
+            id(NodeKind.REPOSITORY, name),
+            NodeKind.REPOSITORY,
+            "architecture",
+            new Span(name, 1, 1),
+            new TreeMap<>(Map.of("reason", reason))));
+    return this;
+  }
+
   TestOrgGraphBuilder instance(String path, String container) {
     Span model = new Span("model/workspace.json", 20, 22);
     CanonicalId instance = id(NodeKind.INSTANCE, path);

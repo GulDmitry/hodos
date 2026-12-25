@@ -114,4 +114,20 @@ class RoutesTest {
 
     assertThat(new Routes(index, 5, 3).answer("``")).isEmpty();
   }
+
+  @Test
+  void routeOverTwoStoresNamesTheStoreOfEachCapability() {
+    Index index =
+        new TestIndexBuilder()
+            .capability("cart", "business/ordering/cart/spec.md", "a cart holds items")
+            .capability("api", "infrastructure/shop/api/spec.md", "an api serves carts items items")
+            .build();
+
+    String answer = new Routes(index, 5, 3).answer("items");
+
+    assertThat(answer.lines())
+        .containsExactly(
+            "api#capability:api search in infrastructure/shop",
+            "cart#capability:cart search in business/ordering");
+  }
 }

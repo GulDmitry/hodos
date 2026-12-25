@@ -213,4 +213,27 @@ class StatesGateTest {
   void theGateIsNamedStates() {
     assertThat(gate.id()).isEqualTo("states");
   }
+
+  @Test
+  void valueSetReadAsStatesWithNoTransitionGivesOneNotice() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestMachineBuilder()
+                .state("order", "open", "", 3)
+                .state("order", "paid", "", 4)
+                .graph()
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.STATE, NodeKind.TRANSITION),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree))
+        .isEqualTo(
+            new GateResult(
+                List.of(),
+                List.of(
+                    "entity `order` has states and no transition, so its states read as a value"
+                        + " set and no chain was checked")));
+  }
 }

@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -29,10 +30,10 @@ public final class IndexGate implements Gate {
   private static final String PURPOSE = "Purpose";
   private static final int SHOWN_WORDS = 6;
 
-  private final Optional<String> index;
+  private final List<String> index;
 
-  public IndexGate(Optional<String> index) {
-    this.index = index;
+  public IndexGate(List<String> index) {
+    this.index = List.copyOf(index);
   }
 
   @Override
@@ -47,23 +48,79 @@ public final class IndexGate implements Gate {
           List.of(),
           List.of("no index page is configured, so no capability was checked against one"));
     }
-    String page = index.get();
-    return tree.document(page)
-        .map(document -> GateResult.of(findings(tree, page, document)))
-        .orElseGet(() ->
-            new GateResult(List.of(), List.of("index `" + page + "` is no page of the tree")));
+    Set<String> documents = Depths.documents(tree.graph());
+    List<String> pages = new ArrayList<>();
+    List<String> notices = new ArrayList<>();
+    for (String glob : index) {
+      List<String> matched =
+          tree.document(glob).isPresent()
+              ? List.of(glob)
+              : Depths.matching(List.of(glob), documents);
+      if (matched.isEmpty()) {
+        notices.add("index `" + glob + "` is no page of the tree");
+      }
+      matched.stream().filter(page -> !pages.contains(page)).forEach(pages::add);
+    }
+    if (pages.isEmpty()) {
+      return new GateResult(List.of(), notices);
+    }
+    return new GateResult(findings(tree, pages), notices);
   }
 
-  private static List<Finding> findings(SpecTree tree, String page, DocumentTree document) {
+  private static List<Finding> findings(SpecTree tree, List<String> pages) {
     List<Node> capabilities =
         tree.graph().nodes().stream().filter(node -> node.kind() == NodeKind.CAPABILITY).toList();
+    Map<Row, List<Node>> listed = new LinkedHashMap<>();
+    Map<Row, String> rowPage = new LinkedHashMap<>();
+    List<Finding> found = new ArrayList<>();
+    for (String page : pages) {
+      rows(tree, page, capabilities, listed, rowPage, found);
+    }
+    capabilities.forEach(capability ->
+        found.addAll(
+            listing(
+                pages,
+                capability,
+                listed.entrySet().stream()
+                    .filter(entry -> entry.getValue().contains(capability))
+                    .filter(entry ->
+                        covers(pages, rowPage.getOrDefault(entry.getKey(), ""), capability))
+                    .map(Map.Entry::getKey)
+                    .toList(),
+                rowPage)));
+    return found.stream()
+        .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
+        .toList();
+  }
+
+  private static boolean covers(List<String> pages, String page, Node capability) {
+    List<String> owners =
+        pages.stream().filter(each -> folderOf(each).isEmpty() || under(each, capability)).toList();
+    return pages.size() == 1 || owners.isEmpty() || owners.contains(page);
+  }
+
+  private static boolean under(String page, Node capability) {
+    return capability.span().file().startsWith(folderOf(page));
+  }
+
+  private static String folderOf(String page) {
+    int slash = page.lastIndexOf('/');
+    return slash < 0 ? "" : page.substring(0, slash + 1);
+  }
+
+  private static void rows(
+      SpecTree tree,
+      String page,
+      List<Node> capabilities,
+      Map<Row, List<Node>> listed,
+      Map<Row, String> rowPage,
+      List<Finding> found) {
+    DocumentTree document = tree.document(page).orElseThrow();
     List<Edge> links =
         tree.graph().edges().stream()
             .filter(edge -> edge.kind() == EdgeKind.LINKS)
             .filter(edge -> edge.span().file().equals(page))
             .toList();
-    Map<Row, List<Node>> listed = new LinkedHashMap<>();
-    List<Finding> found = new ArrayList<>();
     for (Table table : tables(document)) {
       int purpose = column(table.head()).orElseThrow();
       for (Row row : table.rows()) {
@@ -72,6 +129,7 @@ public final class IndexGate implements Gate {
           found.add(atRow(page, row, "row `" + shown(row) + "` of the index links no capability"));
         }
         listed.put(row, linked);
+        rowPage.put(row, page);
         Optional.of(purpose)
             .filter(column -> column < row.cells().size())
             .map(column -> Plain.text(row.cells().get(column).inlines()))
@@ -88,18 +146,6 @@ public final class IndexGate implements Gate {
                                     + "` holds a Purpose other than its spec's"))));
       }
     }
-    capabilities.forEach(capability ->
-        found.addAll(
-            listing(
-                page,
-                capability,
-                listed.entrySet().stream()
-                    .filter(entry -> entry.getValue().contains(capability))
-                    .map(Map.Entry::getKey)
-                    .toList())));
-    return found.stream()
-        .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
-        .toList();
   }
 
   private static List<Table> tables(DocumentTree document) {
@@ -136,20 +182,24 @@ public final class IndexGate implements Gate {
         .isPresent();
   }
 
-  private static List<Finding> listing(String page, Node capability, List<Row> rows) {
+  private static List<Finding> listing(
+      List<String> pages, Node capability, List<Row> rows, Map<Row, String> rowPage) {
     String named = "capability `" + capability.id().value() + "` is listed by ";
     if (rows.isEmpty()) {
+      String indexes =
+          pages.stream().map(page -> "`" + page + "`").collect(Collectors.joining(", "));
       return List.of(
           new Finding(
               ID,
               capability.span().file(),
               capability.span().firstLine(),
-              named + "no row of the index `" + page + "`"));
+              named + "no row of the index " + indexes));
     }
     String all = rows.stream().map(row -> "`" + shown(row) + "`").collect(Collectors.joining(", "));
     return Stream.of(rows.getFirst())
         .filter(_ -> rows.size() > 1)
-        .map(first -> atRow(page, first, named + rows.size() + " rows: " + all))
+        .map(first ->
+            atRow(rowPage.getOrDefault(first, ""), first, named + rows.size() + " rows: " + all))
         .toList();
   }
 

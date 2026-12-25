@@ -4,8 +4,10 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.tree.Glob;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -40,13 +42,35 @@ public final class Routes {
             .toList();
     SortedMap<String, Double> scores =
         Bm25.scores(index.postings(), synonyms.expanded(Words.of(task)));
-    return index.nodes().stream()
-        .filter(node -> node.kind() == NodeKind.CAPABILITY)
-        .map(capability -> ranked(capability, paths, scores))
-        .filter(ranked -> !ranked.glob().isEmpty() || ranked.score() > 0)
-        .sorted(ORDER)
+    List<Ranked> found =
+        index.nodes().stream()
+            .filter(node -> node.kind() == NodeKind.CAPABILITY)
+            .map(capability -> ranked(capability, paths, scores))
+            .filter(ranked -> !ranked.glob().isEmpty() || ranked.score() > 0)
+            .toList();
+    Map<String, Ranked> bestOfStore = new HashMap<>();
+    found.stream()
+        .filter(ranked -> !ranked.store().isEmpty())
+        .forEach(ranked -> bestOfStore.merge(ranked.store(), ranked, Routes::better));
+    boolean stores =
+        index.nodes().stream()
+                .filter(node -> node.kind() == NodeKind.CAPABILITY)
+                .map(node -> StoreFolders.of(node.span().file()))
+                .flatMap(Optional::stream)
+                .distinct()
+                .count()
+            > 1;
+    Comparator<Ranked> order =
+        stores
+            ? Comparator.comparing(
+                    (Ranked ranked) -> bestOfStore.getOrDefault(ranked.store(), ranked), ORDER)
+                .thenComparing(Ranked::store)
+                .thenComparing(ORDER)
+            : ORDER;
+    return found.stream()
+        .sorted(order)
         .limit(top)
-        .map(Ranked::line)
+        .map(ranked -> ranked.line(stores))
         .collect(Collectors.joining());
   }
 
@@ -79,14 +103,21 @@ public final class Routes {
             .limit(requirements)
             .map(IndexNode::id)
             .toList();
-    return new Ranked(capability.id(), glob, score, best);
+    return new Ranked(
+        capability.id(), glob, score, best, StoreFolders.of(capability.span().file()).orElse(""));
   }
 
-  private record Ranked(String capability, String glob, double score, List<String> best) {
+  private static Ranked better(Ranked first, Ranked second) {
+    return ORDER.compare(first, second) <= 0 ? first : second;
+  }
 
-    String line() {
+  private record Ranked(
+      String capability, String glob, double score, List<String> best, String store) {
+
+    String line(boolean named) {
       return capability
           + (glob.isEmpty() ? " search" : " governs " + glob)
+          + (named && !store.isEmpty() ? " in " + store : "")
           + (best.isEmpty() ? "" : ": " + String.join(" ", best))
           + "\n";
     }

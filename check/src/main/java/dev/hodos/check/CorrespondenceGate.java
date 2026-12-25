@@ -11,6 +11,7 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.org.Context;
+import dev.hodos.core.org.Ownership;
 import dev.hodos.core.port.SpecTree;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -67,7 +68,7 @@ public final class CorrespondenceGate implements Gate {
           }
         }
         case REPOSITORY -> {
-          if (!hasOwner.contains(node.id())) {
+          if (!hasOwner.contains(node.id()) && !node.fields().containsKey(Ownership.REASON)) {
             found.add(
                 finding(
                     node.span(),

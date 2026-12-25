@@ -52,8 +52,10 @@ public final class EnumsGate implements Gate {
             .filter(edge -> FieldFact.layer(edge.to()).isPresent())
             .collect(Collectors.groupingBy(edge -> new Line(edge.from(), edge.span())));
     return GateResult.of(
-        lines.entrySet().stream()
-            .flatMap(line -> compared(line.getKey().span(), line.getValue(), fields, tree))
+        Stream.concat(
+                lines.entrySet().stream()
+                    .flatMap(line -> compared(line.getKey().span(), line.getValue(), fields, tree)),
+                mounted(graph))
             .distinct()
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
@@ -82,6 +84,34 @@ public final class EnumsGate implements Gate {
                 .map(set -> new Finding(ID, at.file(), at.firstLine(), set.against(first))));
   }
 
+  private static Stream<Finding> mounted(Graph graph) {
+    return Realisations.of(graph, node -> !FieldFact.valuesOf(node).isEmpty()).entrySet().stream()
+        .flatMap(concept -> {
+          Realisations.Realisation first = concept.getValue().getFirst();
+          return concept.getValue().stream()
+              .skip(1)
+              .filter(other ->
+                  !folded(FieldFact.valuesOf(other.node()))
+                      .equals(folded(FieldFact.valuesOf(first.node()))))
+              .map(other ->
+                  new Finding(
+                      ID,
+                      other.node().span().file(),
+                      other.node().span().firstLine(),
+                      new ValueSet(
+                              concept.getKey(),
+                              other.node().span(),
+                              folded(FieldFact.valuesOf(other.node())))
+                          .against(
+                              new ValueSet(
+                                  concept.getKey(),
+                                  first.node().span(),
+                                  folded(FieldFact.valuesOf(first.node()))),
+                              "mount `" + other.mount() + "`",
+                              "mount `" + first.mount() + "`")));
+        });
+  }
+
   private static SortedSet<String> folded(Collection<String> values) {
     return values.stream()
         .map(value -> value.toLowerCase(Locale.ROOT))
@@ -99,14 +129,22 @@ public final class EnumsGate implements Gate {
   private record ValueSet(String word, Span span, SortedSet<String> values) {
 
     String against(ValueSet first) {
+      return against(first, "", "");
+    }
+
+    String against(ValueSet first, String ownMount, String firstMount) {
       List<String> parts = new ArrayList<>();
       differing(first.values, values).ifPresent(missing -> parts.add(missing + " missing"));
       differing(values, first.values).ifPresent(extra -> parts.add(extra + " extra"));
       return "values of `"
           + word
-          + "` in `"
+          + "` in "
+          + (ownMount.isEmpty() ? "" : ownMount + ", ")
+          + "`"
           + span.file()
-          + "` differ from `"
+          + "` differ from "
+          + (firstMount.isEmpty() ? "" : firstMount + ", ")
+          + "`"
           + first.span.file()
           + "`: "
           + String.join("; ", parts);

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ScipInputsTest {
 
   private final List<Mount> mounts =
-      List.of(new Mount("api", "code/api", Optional.empty(), Optional.empty()));
+      List.of(new Mount("api", "code/api", Optional.empty(), Optional.empty(), Optional.empty()));
 
   @Test
   void indexUnderAMountsFolderIsPairedWithThatMount() {

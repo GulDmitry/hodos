@@ -232,4 +232,29 @@ class FieldsGateTest {
   void theGateIsNamedFields() {
     assertThat(gate.id()).isEqualTo("fields");
   }
+
+  @Test
+  void twoEntitiesOfOneTableInTwoMountsAreOneConcept() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestLayerBuilder()
+                .repository("api")
+                .repository("legacy")
+                .integerField("jpa", "orders", "total", new Span("api/src/Order.java", 8, 8))
+                .textField(
+                    "doctrine", "orders", "total", false, new Span("legacy/src/Order.php", 5, 5))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.FIELD),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "fields",
+                "legacy/src/Order.php",
+                5,
+                "field `orders.total` is integer in mount `api` and text in mount `legacy`"));
+  }
 }

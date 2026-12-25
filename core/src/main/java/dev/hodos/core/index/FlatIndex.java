@@ -2,8 +2,11 @@ package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.page.Tokens;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -28,6 +31,42 @@ public final class FlatIndex {
     return IntStream.range(0, requirements.size())
         .mapToObj(at -> line(requirements.get(at).id(), cut.cut(summaries.get(at)).orElse("")))
         .collect(Collectors.joining());
+  }
+
+  /** One flat index a store, each under its own cap; empty for a tree of fewer than two stores. */
+  public SortedMap<String, String> stores(Index index) {
+    SortedMap<String, List<IndexNode>> grouped = new TreeMap<>();
+    index
+        .nodes()
+        .forEach(node ->
+            StoreFolders.of(node.span().file())
+                .ifPresent(
+                    store -> grouped.computeIfAbsent(store, _ -> new ArrayList<>()).add(node)));
+    SortedMap<String, String> flats = new TreeMap<>();
+    if (grouped.size() >= 2) {
+      grouped.forEach((store, nodes) ->
+          flats.put(
+              store,
+              render(
+                  new Index(
+                      nodes, List.of(), List.of(), index.postings(), List.of(), index.meta()))));
+    }
+    return flats;
+  }
+
+  public String renderAll(Index index) {
+    SortedMap<String, String> flats = stores(index);
+    return flats.isEmpty()
+        ? render(index)
+        : flats.entrySet().stream()
+            .map(flat -> "# " + flat.getKey() + "\n" + flat.getValue())
+            .collect(Collectors.joining());
+  }
+
+  public Optional<String> overAny(Index index) {
+    SortedMap<String, String> flats = stores(index);
+    return (flats.isEmpty() ? List.of(render(index)) : List.copyOf(flats.values()))
+        .stream().map(this::over).flatMap(Optional::stream).findFirst();
   }
 
   public Optional<String> over(String flat) {

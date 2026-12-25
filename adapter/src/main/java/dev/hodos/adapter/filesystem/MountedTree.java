@@ -53,7 +53,11 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
       places.put(mount.id(), new Place(root, new GitPaths(root)));
       resolved.add(
           new Mount(
-              mount.id(), mount.path(), mount.module(), remote(root).map(Remote::normalised)));
+              mount.id(),
+              mount.path(),
+              mount.module(),
+              remote(root).map(Remote::normalised),
+              mount.reason()));
     }
     refuseSecondCheckouts(resolved);
     this.mounts = List.copyOf(resolved);

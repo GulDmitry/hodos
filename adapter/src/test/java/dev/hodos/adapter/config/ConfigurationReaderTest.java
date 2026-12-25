@@ -226,6 +226,7 @@ class ConfigurationReaderTest {
           "'org: {mounts: {web: {module: x}}}' | key `org.mounts.web.path` holds no folder",
           "'org: {ignore: [''a[b'']}' | key `org.ignore` holds `a[b`, no glob: Missing ']",
           "'org: {model: '' ''}' | key `org.model` holds no text",
+          "'org: {mounts: {web: {path: x, reason: '' ''}}}' | key `org.mounts.web.reason` holds no text",
           "'org: {gating: [generated]}' | key `org.gating` names `generated`, none of"
               + " [architecture, layers, patterns]"
         })
@@ -297,7 +298,7 @@ class ConfigurationReaderTest {
           app-index: {path: build/app-index, outward: ['POST /orders/*/send'], irreversible: ['POST /orders/*/void']}
           org:
             model: model/workspace.json
-            mounts: {shop-web: {path: ../shop-web, module: web}}
+            mounts: {shop-web: {path: ../shop-web, module: web, reason: the shop front end}}
             contexts: {ordering: ['cart-*']}
             out: org
             ignore: ['**/legacy/**']

@@ -84,7 +84,7 @@ class NavigabilityGateTest {
                     List.of("AGENTS.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.of("README.md"),
+                    List.of("README.md"),
                     new Navigability(false, 50)))
             .run(tree);
 
@@ -139,7 +139,7 @@ class NavigabilityGateTest {
                     List.of("AGENTS.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.of("README.md"),
+                    List.of("README.md"),
                     new Navigability(false, 50)))
             .run(tree);
 
@@ -172,7 +172,7 @@ class NavigabilityGateTest {
                     List.of("AGENTS.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.of("README.md"),
+                    List.of("README.md"),
                     new Navigability(true, 1)))
             .run(tree);
 
@@ -216,7 +216,7 @@ class NavigabilityGateTest {
                     List.of("AGENTS.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.of("README.md"),
+                    List.of("README.md"),
                     new Navigability(false, 2)))
             .run(tree);
 
@@ -256,7 +256,7 @@ class NavigabilityGateTest {
                     List.of("AGENTS.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.empty(),
+                    List.of(),
                     new Navigability(false, 1)))
             .run(tree);
 
@@ -283,7 +283,7 @@ class NavigabilityGateTest {
                         List.of("README.md"),
                         Optional.empty(),
                         List.of(),
-                        Optional.empty(),
+                        List.of(),
                         new Navigability(false, 50)))
                 .id())
         .isEqualTo("navigability");
@@ -300,11 +300,49 @@ class NavigabilityGateTest {
                     List.of("README.md"),
                     Optional.empty(),
                     List.of(),
-                    Optional.of("specs/README.md"),
+                    List.of("specs/README.md"),
                     new Navigability(false, 50)))
             .run(tree);
 
     assertThat(result.notices())
         .contains("`specs/README.md` matches no document, so nothing was measured from it");
+  }
+
+  @Test
+  void requirementOneLinkFromItsStoresIndexHasDepthOne() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("business/a/index.md")
+                .document("business/b/index.md")
+                .document("business/a/cart/spec.md")
+                .document("business/b/pay/spec.md")
+                .node(
+                    CanonicalId.declared("business/a/cart/spec.md", "hold"),
+                    NodeKind.REQUIREMENT,
+                    new Span("business/a/cart/spec.md", 4, 6))
+                .node(
+                    CanonicalId.declared("business/b/pay/spec.md", "settle"),
+                    NodeKind.REQUIREMENT,
+                    new Span("business/b/pay/spec.md", 4, 6))
+                .link("business/a/index.md", 3, "cart/spec.md", "business/a/cart/spec.md")
+                .link("business/b/index.md", 3, "pay/spec.md", "business/b/pay/spec.md")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of());
+
+    GateResult result =
+        new NavigabilityGate(
+                new Reach(
+                    List.of("AGENTS.md"),
+                    Optional.empty(),
+                    List.of(),
+                    List.of("business/*/index.md"),
+                    new Navigability(true, 50)))
+            .run(tree);
+
+    assertThat(result).isEqualTo(new GateResult(List.of(), List.of()));
   }
 }

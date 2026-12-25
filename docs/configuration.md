@@ -17,7 +17,7 @@ page-lines: 500            # the size budgets; these are the defaults
 node-chars: 1200
 sentence-words: 40
 leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
-index: openspec/specs/README.md    # the page listing every capability; none by default
+index: openspec/specs/README.md    # the page, glob or list of pages listing every capability, one a store in an organization tree; none by default
 caps:                      # the index's caps; these are the defaults
   summary-chars: 200
   flat-index-tokens: 8000

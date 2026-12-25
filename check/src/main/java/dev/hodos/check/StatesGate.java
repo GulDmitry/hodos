@@ -8,6 +8,7 @@ import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public final class StatesGate implements Gate {
@@ -40,22 +41,33 @@ public final class StatesGate implements Gate {
                             scenario,
                             named,
                             "named by `" + scenario.id().value() + "` is not declared")));
+    Set<String> valueSets = machines.withoutTransitions();
     Stream<Finding> deadEnds =
         machines
             .deadEnds()
+            .filter(state -> !valueSets.contains(Machines.of(state).entity()))
             .map(state -> finding(state, "is not terminal and has no transition out"));
     Stream<Finding> unreachable =
         machines
             .unreachable()
+            .filter(state -> !valueSets.contains(Machines.of(state).entity()))
             .map(state ->
                 finding(state, "is reached by no chain of transitions from an initial state"));
-    return GateResult.of(
+    return new GateResult(
         Stream.of(undeclared, deadEnds, unreachable)
             .flatMap(each -> each)
             .sorted(
                 Comparator.comparing(Finding::path)
                     .thenComparingInt(Finding::line)
                     .thenComparing(Finding::message))
+            .toList(),
+        valueSets.stream()
+            .sorted()
+            .map(entity ->
+                "entity `"
+                    + entity
+                    + "` has states and no transition, so its states read as a value set and no"
+                    + " chain was checked")
             .toList());
   }
 

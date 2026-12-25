@@ -34,8 +34,8 @@ final class IndexCommand implements Callable<Integer> {
     CacheAssembly cache = CacheAssembly.of(root, options);
     Indexing.Indexed indexed = new Indexing(spec).index(root, true, cache);
     FlatIndex flat = new FlatIndex(indexed.configuration().caps().flatIndexTokens());
-    String rendered = flat.render(indexed.index());
-    Optional<String> over = flat.over(rendered);
+    String rendered = flat.renderAll(indexed.index());
+    Optional<String> over = flat.overAny(indexed.index());
     over.ifPresentOrElse(
         message -> spec.commandLine().getErr().printf("%s\n", message),
         () -> spec.commandLine().getOut().printf("%s", rendered));

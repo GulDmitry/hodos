@@ -51,7 +51,7 @@ public final class NavigabilityGate implements Gate {
     if (!tree.kinds().contains(NodeKind.REQUIREMENT)) {
       notices.add("the profile gives no requirements, so no requirement's depth was measured");
     }
-    List<String> from = reach.index().map(List::of).orElse(reach.roots());
+    List<String> from = reach.index().isEmpty() ? reach.roots() : reach.index();
     from.stream()
         .filter(glob -> Depths.matching(List.of(glob), documents).isEmpty())
         .forEach(glob ->

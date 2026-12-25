@@ -29,6 +29,20 @@ final class TestLayerBuilder {
     return this;
   }
 
+  TestLayerBuilder repository(String name) {
+    return node(
+        new Node(
+            new CanonicalId("#repository:" + name),
+            NodeKind.REPOSITORY,
+            "architecture",
+            new Span(name, 1, 1)));
+  }
+
+  TestLayerBuilder integerField(String layer, String table, String column, Span span) {
+    return node(
+        new FieldFact(layer, table, column, Optional.of(TypeFamily.INTEGER), false, span).node());
+  }
+
   TestLayerBuilder textField(
       String layer, String table, String column, boolean nullable, Span span, String... values) {
     return node(

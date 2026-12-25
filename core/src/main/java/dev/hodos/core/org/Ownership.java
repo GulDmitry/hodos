@@ -30,6 +30,7 @@ public final class Ownership {
   public static final String GROUP = "group";
   public static final String REPOSITORY_PROPERTY = "property.repository";
   public static final String STORE = "store";
+  public static final String REASON = "reason";
   public static final String UNOWNED = "unowned-container";
 
   private final Organization organization;
@@ -122,12 +123,14 @@ public final class Ownership {
   }
 
   private static Node repository(Mount mount) {
+    TreeMap<String, String> fields = new TreeMap<>(Map.of(URL, mount.remote().orElse("")));
+    mount.reason().ifPresent(reason -> fields.put(REASON, reason));
     return new Node(
         repositoryId(mount),
         NodeKind.REPOSITORY,
         "architecture",
         new Span(mount.path(), 1, 1),
-        new TreeMap<>(Map.of(URL, mount.remote().orElse(""))));
+        fields);
   }
 
   private static CanonicalId repositoryId(Mount mount) {

@@ -46,8 +46,11 @@ public final class FieldsGate implements Gate {
             .filter(edge -> FieldFact.layer(edge.to()).isPresent())
             .collect(Collectors.groupingBy(Mention::of));
     return GateResult.of(
-        mentions.entrySet().stream()
-            .flatMap(mention -> findings(mention.getKey(), mention.getValue(), fields, tree))
+        Stream.concat(
+                mentions.entrySet().stream()
+                    .flatMap(
+                        mention -> findings(mention.getKey(), mention.getValue(), fields, tree)),
+                mounted(graph))
             .distinct()
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
@@ -67,6 +70,35 @@ public final class FieldsGate implements Gate {
             nullability(at, held, line(tree, at.span())),
             families(at, held))
         .flatMap(Function.identity());
+  }
+
+  private static Stream<Finding> mounted(Graph graph) {
+    return Realisations.of(graph, node -> node.fields().containsKey(FieldFact.TYPE))
+        .entrySet()
+        .stream()
+        .filter(concept ->
+            concept.getValue().stream()
+                    .map(each -> each.node().fields().get(FieldFact.TYPE))
+                    .distinct()
+                    .count()
+                > 1)
+        .map(concept -> {
+          Realisations.Realisation last = concept.getValue().getLast();
+          return new Finding(
+              ID,
+              last.node().span().file(),
+              last.node().span().firstLine(),
+              "field `"
+                  + concept.getKey()
+                  + "` is "
+                  + concept.getValue().stream()
+                      .map(each ->
+                          each.node().fields().get(FieldFact.TYPE)
+                              + " in mount `"
+                              + each.mount()
+                              + "`")
+                      .collect(Collectors.joining(" and ")));
+        });
   }
 
   private static Stream<Finding> missing(

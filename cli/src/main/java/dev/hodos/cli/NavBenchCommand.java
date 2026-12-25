@@ -183,7 +183,7 @@ final class NavBenchCommand implements Callable<Integer> {
         tree.index(),
         tree.tree(),
         tree.configuration().caps(),
-        tree.configuration().reach().index(),
+        tree.configuration().reach().index().stream().findFirst(),
         () -> dense);
   }
 

@@ -110,8 +110,18 @@ class MountedTreeTest {
     MountedTree tree =
         builder.tree(
             List.of(
-                new Mount("billing", "../mono/billing", Optional.of("billing"), Optional.empty()),
-                new Mount("cart", "../mono/cart", Optional.of("cart"), Optional.empty())),
+                new Mount(
+                    "billing",
+                    "../mono/billing",
+                    Optional.of("billing"),
+                    Optional.empty(),
+                    Optional.empty()),
+                new Mount(
+                    "cart",
+                    "../mono/cart",
+                    Optional.of("cart"),
+                    Optional.empty(),
+                    Optional.empty())),
             List.of());
 
     assertThat(tree.mounted()).extracting(Mount::id).containsExactly("billing", "cart");

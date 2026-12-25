@@ -68,7 +68,7 @@ record OrgKey(
     return globs;
   }
 
-  record MountKey(@Nullable String path, @Nullable String module) {
+  record MountKey(@Nullable String path, @Nullable String module, @Nullable String reason) {
 
     Mount read(String id, Path file) {
       if (path == null || path.isBlank()) {
@@ -76,7 +76,9 @@ record OrgKey(
             file + ": key `org.mounts." + id + ".path` holds no folder");
       }
       blank(module, "org.mounts." + id + ".module", file);
-      return new Mount(id, path, Optional.ofNullable(module), Optional.empty());
+      blank(reason, "org.mounts." + id + ".reason", file);
+      return new Mount(
+          id, path, Optional.ofNullable(module), Optional.empty(), Optional.ofNullable(reason));
     }
   }
 }

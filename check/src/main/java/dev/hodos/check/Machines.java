@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -41,6 +42,22 @@ final class Machines {
 
   boolean declares(Named named) {
     return states.stream().map(Machines::of).anyMatch(named::equals);
+  }
+
+  Set<String> withoutTransitions() {
+    Set<String> moving =
+        transitions.stream()
+            .map(transition -> field(transition, ENTITY).toLowerCase(Locale.ROOT))
+            .collect(Collectors.toSet());
+    Set<String> marked =
+        states.stream()
+            .filter(state -> marked(state, "initial") || marked(state, "terminal"))
+            .map(state -> of(state).entity())
+            .collect(Collectors.toSet());
+    return states.stream()
+        .map(state -> of(state).entity())
+        .filter(entity -> !moving.contains(entity) && !marked.contains(entity))
+        .collect(Collectors.toCollection(TreeSet::new));
   }
 
   Stream<Node> deadEnds() {

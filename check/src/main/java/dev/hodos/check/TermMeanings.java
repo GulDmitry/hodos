@@ -3,6 +3,7 @@ package dev.hodos.check;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.graph.TermName;
+import dev.hodos.core.index.StoreFolders;
 import dev.hodos.core.model.Finding;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -54,7 +55,20 @@ final class TermMeanings {
   }
 
   List<Finding> findings() {
-    return Stream.concat(shared(), redefined()).toList();
+    return terms.stream()
+        .collect(
+            Collectors.groupingBy(
+                term -> StoreFolders.of(term.span().file()).orElse(""),
+                TreeMap::new,
+                Collectors.toList()))
+        .values()
+        .stream()
+        .flatMap(scope -> new TermMeanings(scope, gate).meanings())
+        .toList();
+  }
+
+  private Stream<Finding> meanings() {
+    return Stream.concat(shared(), redefined());
   }
 
   private Stream<Finding> shared() {

@@ -83,7 +83,7 @@ public final class Verbs {
   private Answer whole(Verb verb, List<String> arguments) {
     Lookup lookup = new Lookup(index);
     return switch (verb) {
-      case INDEX -> Answer.of(new FlatIndex(caps.flatIndexTokens()).render(index));
+      case INDEX -> Answer.of(new FlatIndex(caps.flatIndexTokens()).renderAll(index));
       case ROUTE ->
           Answer.of(
               new Routes(index, caps.routeCapabilities(), caps.routeRequirements())

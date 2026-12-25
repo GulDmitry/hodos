@@ -8,7 +8,9 @@ import dev.hodos.core.port.SpecTree;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -21,10 +23,12 @@ public final class FlattenIndexRecommender implements Recommender {
               + " direction");
   private static final Pattern DEPTH = Pattern.compile("requirement `([^`]+)` is \\d+ links from ");
 
-  private final Optional<String> entry;
+  private static final Pattern NAMED = Pattern.compile("`([^`]+)`");
 
-  public FlattenIndexRecommender(Optional<String> entry) {
-    this.entry = entry;
+  private final List<String> entries;
+
+  public FlattenIndexRecommender(List<String> entries) {
+    this.entries = List.copyOf(entries);
   }
 
   @Override
@@ -35,19 +39,39 @@ public final class FlattenIndexRecommender implements Recommender {
                 finding -> "navigability".equals(finding.gate()) && required(finding).isPresent())
             .sorted(Comparator.comparing((Finding finding) -> required(finding).orElseThrow()))
             .toList();
-    return entry.stream()
-        .filter(_ -> !deep.isEmpty())
-        .map(page -> {
-          List<String> targets = new ArrayList<>(List.of(page));
-          deep.forEach(finding -> targets.add(required(finding).orElseThrow()));
+    if (entries.isEmpty()) {
+      return List.of();
+    }
+    Map<String, List<Finding>> byPage = new TreeMap<>();
+    deep.forEach(
+        finding -> byPage.computeIfAbsent(page(finding), _ -> new ArrayList<>()).add(finding));
+    return byPage.entrySet().stream()
+        .map(entry -> {
+          List<String> targets = new ArrayList<>(List.of(entry.getKey()));
+          entry.getValue().forEach(finding -> targets.add(required(finding).orElseThrow()));
           return new Recommendation(
               "flatten-index",
               targets,
-              "link every page holding a requirement from `" + page + "`: a one-level index",
-              deep.stream().map(Finding::reference).toList(),
+              "link every page holding a requirement from `"
+                  + entry.getKey()
+                  + "`: a one-level index",
+              entry.getValue().stream().map(Finding::reference).toList(),
               EVIDENCE);
         })
         .toList();
+  }
+
+  private static String page(Finding finding) {
+    String message = finding.message();
+    List<String> pages = new ArrayList<>();
+    Matcher named = NAMED.matcher(message.substring(message.indexOf(" links from the index ")));
+    while (named.find()) {
+      pages.add(named.group(1));
+    }
+    return pages.stream()
+        .filter(page -> finding.path().startsWith(page.substring(0, page.lastIndexOf('/') + 1)))
+        .max(Comparator.comparingInt(String::length))
+        .orElse(pages.getFirst());
   }
 
   private static Optional<String> required(Finding finding) {

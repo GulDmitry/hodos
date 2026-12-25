@@ -25,7 +25,12 @@ class OwnershipTest {
     Node web =
         architecture.container("shop/web", Map.of("url", "https://git.example.org/acme/web.git"));
     Mount mount =
-        new Mount("web", "../web", Optional.empty(), Optional.of("git.example.org/acme/web"));
+        new Mount(
+            "web",
+            "../web",
+            Optional.empty(),
+            Optional.of("git.example.org/acme/web"),
+            Optional.empty());
 
     Fragment joined =
         new Ownership(
@@ -45,7 +50,12 @@ class OwnershipTest {
     Node billing = architecture.container("shop/billing", Map.of());
     Node cart = architecture.container("shop/cart", Map.of());
     Mount mount =
-        new Mount("mono-billing", "../mono/billing", Optional.of("billing"), Optional.empty());
+        new Mount(
+            "mono-billing",
+            "../mono/billing",
+            Optional.of("billing"),
+            Optional.empty(),
+            Optional.empty());
 
     Fragment joined =
         new Ownership(

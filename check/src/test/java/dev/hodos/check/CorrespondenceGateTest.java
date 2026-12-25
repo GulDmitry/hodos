@@ -47,6 +47,17 @@ class CorrespondenceGateTest {
   }
 
   @Test
+  void mountNoContainerOwnsHavingARowGivingItsReasonIsNotReported() {
+    FakeSpecTree tree =
+        tree(
+            new TestOrgGraphBuilder()
+                .container("shop-api", "Api", "Checkout")
+                .repository("legacy", "kept for reference only"));
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void dataStoreContainerWithNoMountIsNotReported() {
     FakeSpecTree tree =
         tree(

@@ -241,4 +241,44 @@ class EnumsGateTest {
   void theGateIsNamedEnums() {
     assertThat(gate.id()).isEqualTo("enums");
   }
+
+  @Test
+  void statusTheFrontEndLacksIsReportedNamingBothMounts() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestLayerBuilder()
+                .repository("api")
+                .repository("web")
+                .textField(
+                    "jpa",
+                    "order",
+                    "status",
+                    false,
+                    new Span("api/src/Order.java", 8, 8),
+                    "open",
+                    "paid",
+                    "closed")
+                .textField(
+                    "angular",
+                    "order",
+                    "status",
+                    false,
+                    new Span("web/src/order.ts", 4, 4),
+                    "open",
+                    "paid")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.FIELD),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "enums",
+                "web/src/order.ts",
+                4,
+                "values of `order.status` in mount `web`, `web/src/order.ts` differ from mount"
+                    + " `api`, `api/src/Order.java`: `closed` missing"));
+  }
 }

@@ -305,4 +305,40 @@ class TermsGateTest {
   void theGateIsNamedTerms() {
     assertThat(gate.id()).isEqualTo("terms");
   }
+
+  @Test
+  void oneWordDefinedInTwoContextsIsNoFinding() {
+    assertThat(
+            gate.run(ledgerIn("business/billing/glossary.md", "business/shipping/glossary.md"))
+                .findings())
+        .isEmpty();
+  }
+
+  @Test
+  void oneWordDefinedTwiceInOneContextIsOneFinding() {
+    assertThat(
+            gate.run(ledgerIn("business/billing/glossary.md", "business/billing/more.md"))
+                .findings())
+        .hasSize(1);
+  }
+
+  private static FakeSpecTree ledgerIn(String first, String second) {
+    return new FakeSpecTree(
+        new TestGraphBuilder()
+            .node(
+                new CanonicalId(first + "#term:ledger"),
+                NodeKind.TERM,
+                new Span(first, 5, 5),
+                Map.of("definition", "The book of all postings."))
+            .node(
+                new CanonicalId(second + "#term:ledger"),
+                NodeKind.TERM,
+                new Span(second, 8, 8),
+                Map.of("definition", "The list of parcels."))
+            .build(),
+        Set.of(),
+        Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+        Map.of(),
+        Map.of());
+  }
 }

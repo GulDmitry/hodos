@@ -6,6 +6,7 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
@@ -58,7 +59,21 @@ public final class CyclesGate implements Gate {
     Set<CanonicalId> done = new HashSet<>();
     Set<SortedSet<CanonicalId>> cycles = new LinkedHashSet<>();
     next.keySet().forEach(start -> walk(start, next, new ArrayList<>(), done, cycles::add));
-    return cycles.stream().map(cycle -> finding(kind, cycle, nodes));
+    return cycles.stream()
+        .map(cycle ->
+            advisory(kind, cycle, nodes)
+                ? finding(kind, cycle, nodes).asAdvisory()
+                : finding(kind, cycle, nodes));
+  }
+
+  private static boolean advisory(
+      EdgeKind kind, SortedSet<CanonicalId> cycle, Map<CanonicalId, Node> nodes) {
+    return kind == EdgeKind.DEPENDS_ON
+        && cycle.stream()
+            .allMatch(id ->
+                Optional.ofNullable(nodes.get(id))
+                    .filter(node -> node.kind() == NodeKind.CONTAINER)
+                    .isPresent());
   }
 
   private static Finding finding(
