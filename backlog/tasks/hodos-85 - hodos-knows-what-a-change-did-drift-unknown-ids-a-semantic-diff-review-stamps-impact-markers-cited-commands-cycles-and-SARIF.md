@@ -391,4 +391,25 @@ symbols)`; `check/DriftGate(Optional<Revision> earlier, Symbols later)` compares
 earlier `Revision` from `GitRevisions.tree(since)` through `ConfigurationAssembly` (`symbols`, `coded`). `Gates` holds
 three collaborators, so `--since` reaches it through `ChangeGates`, built in `ConfigurationAssembly.gates`. Ablations
 run on the local llama-server at 127.0.0.1:8080 (64K a slot), no hosted provider.
+Decided in stream 5, unasked:
+- `Stamp` lives in `core/model`, not `core/change`: `StampStore` in `core/port` importing `core/change` closed a ring
+  cycle through `core/cache`. `Stamps` (which links, which end) stays in `core/change`.
+- `drift` and `stamps` gates are built by `cli/ChangeGates` after `Gates.select`, in `GateRun`; `--since` is a
+  `CheckOptions` option, so `check` and every `check <gate>` take it; `--stamp` is on `check` alone, as `--freeze` is.
+- A stale stamp is reported at `hodos-stamps.json` line 1: its link has no span left. `stamps` findings gate.
+- `hodos-stamps.json` is a source of the run key; the earlier commit is a `RunKey` component.
+- `OwnRunInputsTest` is left out: build-script inputs have no test harness here; `checkOwn` takes `--since` the fork
+  point and declares it an input property.
+- Drift precision measured on one change only (0.06, docs/measurements.md); the 30-pair runs over four corpora are cut.
+- Pre-existing defects fixed: the `anchors` stand expected line, static collections in `TextTargets`, `CommandsGate`
+  and `CyclesGate`, static test constants, native metadata of streams 1 to 4, test-data rows.
+- Left for the end gate: `CheckRunTest.everyFileOfPlantedTreeIsNeededForItsFinding` fails on the `agents` stand trees
+  with the local agnix, untouched here; own-tree `size`, `links` and `index` findings that predate this stream.
+
+Done: Stream 5 (steps 17-22), all parts of every stream built.
+
+Next: the `vague-word` ablation on Claude Haiku through the Claude Code CLI driver, once it lands on release:
+`hodos nav ablate <cases> --defect vague-word --tree <copy of hodos with nav.arms [flat] and the Haiku model>
+--minutes <n>`; the threshold `stand/thresholds/vague-word.yml` (recall, rate 0.2, change -0.05) is written; the
+result goes to docs/measurements.md, and `smells` is removed with its default when no cost shows.
 <!-- SECTION:NOTES:END -->

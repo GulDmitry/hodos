@@ -223,7 +223,7 @@ afterEvaluate {
 // of them). Every environment variable hodos reads is one hodos.yml names as a key-variable, or the PATH.
 def ownTree = fileTree(rootDir) {
     exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**', '**/.jqwik-database'
-    exclude '.hodos/index.json', '.hodos/cache/**'
+    exclude '.hodos/index.json', '.hodos/cache/**', '.hodos/revisions/**'
 }
 def gitFiles = fileTree(rootDir) {
     include '**/.gitignore', '**/.gitattributes'
@@ -266,9 +266,15 @@ def ownRun = { JavaExec task, String command, String failure, boolean silent, bo
     }
 }
 
+// The fork point pitestDiff resolves is the revision drift compares with; none in a shallow checkout.
+def earlier = rootProject.ext.pitestDiff.forkPoint
 tasks.register('checkOwn', JavaExec) {
-    description = 'Runs every gate of hodos check over hodos itself.'
+    description = 'Runs every gate of hodos check over hodos itself, drift since the fork point.'
     ownRun(it, 'check', "hodos check finds over hodos's own tree", false, true)
+    inputs.property('earlier', earlier)
+    if (earlier) {
+        args('--since', earlier)
+    }
 }
 
 tasks.register('profileTestOwn', JavaExec) {

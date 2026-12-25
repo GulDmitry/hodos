@@ -22,7 +22,7 @@ commands, ids named in code, a semantic diff, review stamps, drift and SARIF. Pa
 
 - Smella reports requirement smells (vague words, escape clauses, open-ended lists) at a precision of 59 %, summarised
   in [peer-features](peer-features.md). Too low to gate: hodos reports smells as an advisory lint, kept only if its
-  `Vague` ablation shows a cost (unmeasured).
+  `Vague` ablation shows a cost (unmeasured: the run on Claude Haiku is the next action of the task adding it).
 
 ## Cited commands
 
@@ -38,6 +38,14 @@ commands, ids named in code, a semantic diff, review stamps, drift and SARIF. Pa
   The suspect rule and the hashed serialisation are not on the page (unverified).
 - hodos hashes a node's text with white space collapsed, so a rewrap keeps the fingerprint; a stamp keeps the
   fingerprint of the link's specification end.
+
+## Drift
+
+- spec-drift, SpecSync and SpecGov report a requirement and its code moving apart, summarised in
+  [peer-features](peer-features.md); none states a precision (unverified).
+- hodos compares a requirement's fingerprint with the declarations of the code symbols it names. A whole declaration
+  changes on any edit of its type, so most findings name a type changed for another requirement: precision measured in
+  [measurements](../measurements.md#2026-12-25-drift-precision-over-one-change), drift stays advisory.
 
 ## SARIF
 

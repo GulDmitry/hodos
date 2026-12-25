@@ -12,7 +12,8 @@ public record Configuration(
     Layers layers,
     Navigation nav,
     Wording wording,
-    Commands commands) {
+    Commands commands,
+    Drift drift) {
 
   public Configuration {
     exempt = List.copyOf(exempt);

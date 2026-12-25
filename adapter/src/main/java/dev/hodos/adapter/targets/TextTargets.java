@@ -26,8 +26,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 public final class TextTargets implements BuildTargets {
 
-  private static final Set<String> GRADLE = Set.of("./gradlew", "gradlew", "gradle", "gradlew.bat");
-  private static final Set<String> GRADLE_VALUED =
+  private final Set<String> gradle = Set.of("./gradlew", "gradlew", "gradle", "gradlew.bat");
+  private final Set<String> gradleValued =
       Set.of(
           "--tests",
           "-I",
@@ -42,10 +42,10 @@ public final class TextTargets implements BuildTargets {
           "--write-verification-metadata",
           "--dependency-verification",
           "--priority");
-  private static final Set<String> MAKE_VALUED = Set.of("-f", "--file");
-  private static final Set<String> ELSEWHERE =
+  private final Set<String> makeValued = Set.of("-f", "--file");
+  private final Set<String> elsewhere =
       Set.of("-p", "--project-dir", "--include-build", "-C", "--directory");
-  private static final Set<String> GRADLE_BUILT_IN =
+  private final Set<String> gradleBuiltIn =
       Set.of(
           "help",
           "tasks",
@@ -63,7 +63,7 @@ public final class TextTargets implements BuildTargets {
           "dependentComponents",
           "model",
           "updateDaemonJvm");
-  private static final Set<String> SKIPPED = Set.of("build", ".gradle", "node_modules", "out");
+  private final Set<String> skipped = Set.of("build", ".gradle", "node_modules", "out");
   private static final Pattern TASK =
       Pattern.compile(
           "tasks\\s*\\.\\s*(?:register|named|create)\\s*\\(\\s*['\"]([^'\"]+)['\"]"
@@ -97,20 +97,20 @@ public final class TextTargets implements BuildTargets {
   }
 
   private Stream<Target> targets(List<String> words) {
-    if (words.isEmpty() || words.stream().anyMatch(ELSEWHERE::contains)) {
+    if (words.isEmpty() || words.stream().anyMatch(elsewhere::contains)) {
       return Stream.empty();
     }
     String runner = words.getFirst();
     List<String> rest = words.subList(1, words.size());
-    if (GRADLE.contains(runner) && gradle()) {
+    if (gradle.contains(runner) && gradle()) {
       Set<String> tasks = declared().tasks();
       Set<String> projects = declared().projects();
-      return arguments(rest, GRADLE_VALUED).stream()
+      return arguments(rest, gradleValued).stream()
           .map(task -> new Target(task, gradleTask(task, tasks, projects)));
     }
     if (("make".equals(runner) || "gmake".equals(runner)) && makefile().isPresent()) {
       Set<String> rules = declared().rules();
-      return arguments(rest, MAKE_VALUED).stream()
+      return arguments(rest, makeValued).stream()
           .filter(word -> !word.contains("="))
           .map(rule -> new Target(rule, rules.contains(rule) || known("make", rule)));
     }
@@ -130,7 +130,7 @@ public final class TextTargets implements BuildTargets {
     String task = path.substring(colon + 1);
     String project = colon <= 0 ? ":" : path.substring(0, colon);
     return (project.equals(":") || projects.contains(project))
-        && (tasks.contains(task) || GRADLE_BUILT_IN.contains(task) || known("gradle", task));
+        && (tasks.contains(task) || gradleBuiltIn.contains(task) || known("gradle", task));
   }
 
   private boolean known(String runner, String target) {
@@ -239,7 +239,7 @@ public final class TextTargets implements BuildTargets {
             @Override
             public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
               String name = folder.equals(root) ? "" : folder.getFileName().toString();
-              return name.startsWith(".") || SKIPPED.contains(name)
+              return name.startsWith(".") || skipped.contains(name)
                   ? FileVisitResult.SKIP_SUBTREE
                   : FileVisitResult.CONTINUE;
             }

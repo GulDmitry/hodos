@@ -27,6 +27,11 @@ record FakeSymbols(
   }
 
   @Override
+  public Optional<String> text(String symbol) {
+    return declaration(symbol).map(String::valueOf);
+  }
+
+  @Override
   public boolean matches(String glob) {
     return globs.contains(glob);
   }

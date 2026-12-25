@@ -31,14 +31,16 @@ record CacheAssembly(Cache cache, String toolKey) {
     return new DeclaredTypes(cache, toolKey);
   }
 
-  CachedGates gates(Path root, Configuration configuration, SortedMap<String, String> sources) {
+  CachedGates gates(
+      Path root, Configuration configuration, SortedMap<String, String> sources, String earlier) {
     IndexMeta meta =
         IndexMeta.of(
             toolKey,
             configuration.profile(),
             new Profiles().text(configuration.profile(), root),
             sources);
-    return new CachedGates(cache, RunKey.of(toolKey, configured(root), meta.hash()).value());
+    return new CachedGates(
+        cache, RunKey.of(toolKey, configured(root), meta.hash(), earlier).value());
   }
 
   void finish() {

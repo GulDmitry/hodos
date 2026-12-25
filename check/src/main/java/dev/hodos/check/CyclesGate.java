@@ -30,7 +30,7 @@ import java.util.stream.Stream;
 public final class CyclesGate implements Gate {
 
   private static final String ID = "cycles";
-  private static final Set<EdgeKind> BACK_LINKED = EnumSet.of(EdgeKind.LINKS, EdgeKind.MENTIONS);
+  private final Set<EdgeKind> backLinked = EnumSet.of(EdgeKind.LINKS, EdgeKind.MENTIONS);
 
   @Override
   public String id() {
@@ -44,7 +44,7 @@ public final class CyclesGate implements Gate {
         graph.nodes().stream()
             .collect(Collectors.toMap(Node::id, Function.identity(), (one, _) -> one));
     return GateResult.of(
-        EnumSet.complementOf(EnumSet.copyOf(BACK_LINKED)).stream()
+        EnumSet.complementOf(EnumSet.copyOf(backLinked)).stream()
             .flatMap(kind -> cycles(graph, kind, nodes))
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());

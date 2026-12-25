@@ -76,4 +76,31 @@ class GitRevisionsTest {
         .isInstanceOf(RevisionException.class)
         .hasMessageEndingWith("is in no git repository, so it has no revision");
   }
+
+  @Test
+  void touchedNamesCommittedStagedUnstagedAndUntrackedPathsButNoIgnoredOne() throws Exception {
+    Files.createDirectories(root.resolve("tree"));
+    for (String name : new String[] {"committed", "staged", "unstaged", "kept"}) {
+      Files.writeString(root.resolve("tree/" + name + ".md"), "first\n");
+    }
+    Files.writeString(root.resolve("tree/.gitignore"), "*.log\n");
+    PersonIdent author =
+        new PersonIdent(
+            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
+    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
+      git.add().addFilepattern(".").call();
+      git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
+      Files.writeString(root.resolve("tree/committed.md"), "second\n");
+      git.add().addFilepattern(".").call();
+      git.commit().setMessage("b").setAuthor(author).setCommitter(author).setSign(false).call();
+      Files.writeString(root.resolve("tree/staged.md"), "second\n");
+      git.add().addFilepattern("tree/staged.md").call();
+    }
+    Files.writeString(root.resolve("tree/unstaged.md"), "second\n");
+    Files.writeString(root.resolve("tree/untracked.md"), "new\n");
+    Files.writeString(root.resolve("tree/run.log"), "ignored\n");
+
+    assertThat(new GitRevisions(root.resolve("tree")).touched("HEAD~1"))
+        .containsExactly("committed.md", "staged.md", "unstaged.md", "untracked.md");
+  }
 }

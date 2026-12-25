@@ -6,13 +6,19 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+import org.eclipse.jgit.treewalk.FileTreeIterator;
 import org.eclipse.jgit.treewalk.TreeWalk;
+import org.eclipse.jgit.treewalk.filter.AndTreeFilter;
+import org.eclipse.jgit.treewalk.filter.NotIgnoredFilter;
 import org.eclipse.jgit.treewalk.filter.PathFilter;
+import org.eclipse.jgit.treewalk.filter.TreeFilter;
 
 /**
  * A revision of the tree, written once under {@code .hodos/revisions/<commit>/} as its commit held
@@ -27,17 +33,9 @@ public final class GitRevisions {
   }
 
   public Path tree(String revision) {
-    FileRepositoryBuilder builder = new FileRepositoryBuilder().findGitDir(root.toFile());
-    if (builder.getGitDir() == null) {
-      throw new RevisionException(root + " is in no git repository, so it has no revision");
-    }
-    try (Repository repository = builder.build();
+    try (Repository repository = repository();
         RevWalk walk = new RevWalk(repository)) {
-      ObjectId id = repository.resolve(revision + "^{commit}");
-      if (id == null) {
-        throw new RevisionException("no commit carries the revision `" + revision + "`");
-      }
-      RevCommit commit = walk.parseCommit(id);
+      RevCommit commit = walk.parseCommit(commit(repository, revision));
       Path folder = root.resolve(".hodos").resolve("revisions").resolve(commit.name());
       if (!Files.isDirectory(folder)) {
         write(repository, commit, prefix(repository), folder);
@@ -46,6 +44,48 @@ public final class GitRevisions {
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read the revision `" + revision + "` of " + root, e);
     }
+  }
+
+  /** Every path, relative to the tree, that differs between the revision and the working tree. */
+  public SortedSet<String> touched(String revision) {
+    try (Repository repository = repository();
+        RevWalk walk = new RevWalk(repository);
+        TreeWalk files = new TreeWalk(repository)) {
+      String prefix = prefix(repository);
+      files.addTree(walk.parseCommit(commit(repository, revision)).getTree());
+      files.addTree(new FileTreeIterator(repository));
+      files.setRecursive(true);
+      TreeFilter changed = AndTreeFilter.create(TreeFilter.ANY_DIFF, new NotIgnoredFilter(1));
+      files.setFilter(
+          prefix.isEmpty() ? changed : AndTreeFilter.create(PathFilter.create(prefix), changed));
+      SortedSet<String> touched = new TreeSet<>();
+      while (files.next()) {
+        touched.add(
+            prefix.isEmpty()
+                ? files.getPathString()
+                : files.getPathString().substring(prefix.length() + 1));
+      }
+      return touched;
+    } catch (IOException e) {
+      throw new UncheckedIOException(
+          "Cannot compare the revision `" + revision + "` of " + root, e);
+    }
+  }
+
+  private Repository repository() throws IOException {
+    FileRepositoryBuilder builder = new FileRepositoryBuilder().findGitDir(root.toFile());
+    if (builder.getGitDir() == null) {
+      throw new RevisionException(root + " is in no git repository, so it has no revision");
+    }
+    return builder.build();
+  }
+
+  private static ObjectId commit(Repository repository, String revision) throws IOException {
+    ObjectId id = repository.resolve(revision + "^{commit}");
+    if (id == null) {
+      throw new RevisionException("no commit carries the revision `" + revision + "`");
+    }
+    return id;
   }
 
   private String prefix(Repository repository) throws IOException {

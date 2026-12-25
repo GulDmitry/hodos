@@ -16,7 +16,7 @@ import picocli.CommandLine;
 
 class DiffCommandTest {
 
-  private static final String SPEC =
+  private final String page =
       """
       # pay Specification
 
@@ -46,7 +46,7 @@ class DiffCommandTest {
   void diffListsEachRequirementAddedRemovedAndChangedByItsCanonicalId() throws Exception {
     Path spec = root.resolve("openspec/specs/pay/spec.md");
     Files.createDirectories(spec.getParent());
-    Files.writeString(spec, SPEC);
+    Files.writeString(spec, page);
     PersonIdent author =
         new PersonIdent(
             "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
@@ -55,7 +55,7 @@ class DiffCommandTest {
       git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
       Files.writeString(
           spec,
-          SPEC.replace("pay by card.", "pay by card or by invoice.")
+          page.replace("pay by card.", "pay by card or by invoice.")
               .replace("A user is refunded", "A user cancels"));
       git.add().addFilepattern(".").call();
       git.commit().setMessage("b").setAuthor(author).setCommitter(author).setSign(false).call();
@@ -81,7 +81,7 @@ class DiffCommandTest {
   void diffOfOneRevisionAsJsonComparesItWithTheWorkingTree() throws Exception {
     Path spec = root.resolve("openspec/specs/pay/spec.md");
     Files.createDirectories(spec.getParent());
-    Files.writeString(spec, SPEC);
+    Files.writeString(spec, page);
     PersonIdent author =
         new PersonIdent(
             "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
@@ -89,7 +89,7 @@ class DiffCommandTest {
       git.add().addFilepattern(".").call();
       git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
     }
-    Files.writeString(spec, SPEC.replace("pay by card.", "pay by card or by invoice."));
+    Files.writeString(spec, page.replace("pay by card.", "pay by card or by invoice."));
     StringWriter out = new StringWriter();
 
     int exit =

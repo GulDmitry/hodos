@@ -42,6 +42,31 @@ final class TestRevisionBuilder {
     return this;
   }
 
+  TestRevisionBuilder node(String id, NodeKind kind, String file) {
+    graph.add(
+        new Fragment(
+            List.of(new Node(new CanonicalId(id), kind, "spec", new Span(file, 1, 1))),
+            List.of(),
+            List.of()));
+    return this;
+  }
+
+  TestRevisionBuilder edge(String from, EdgeKind kind, String to, String reference) {
+    graph.add(
+        new Fragment(
+            List.of(),
+            List.of(
+                new Edge(
+                    new CanonicalId(from),
+                    kind,
+                    new CanonicalId(to),
+                    new Span("s.md", 1, 1),
+                    reference,
+                    reference)),
+            List.of()));
+    return this;
+  }
+
   TestRevisionBuilder renamed(String from, String to) {
     graph.add(
         new Fragment(

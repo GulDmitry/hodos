@@ -10,6 +10,19 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 drift precision over one change
+
+- `hodos check drift . --since HEAD` over hodos at `13bc70f` plus the working tree of the commit adding this section,
+  an Apple M4; every finding labelled by hand: does the requirement's text need the change its code took?
+- 18 distinct findings, 1 true (the run key gained the earlier commit, its requirement silent): precision 0.06. The
+  other 17 name a whole type changed for another requirement or a refactoring that keeps behaviour.
+- Seconds: 14.5 with the cache, over 180 with `--no-cache`; `hodos diff HEAD~1` 2.7.
+- Cut from the plan's 30 commit pairs over four corpora to this one pair: the precision is already far under decision
+  0010's floor of 0.9, so more pairs would not change the decision.
+- The `vague-word` ablation did not run here: model runs move to Claude Haiku; `smells` stays unmeasured.
+- Led to: drift stays advisory and `drift.gating` unset; a sharper fingerprint (the members a requirement names, not
+  the whole type) is the next candidate.
+
 ## 2026-12-25 the native binary against the JVM distribution
 
 - `GRAALVM_HOME=<GraalVM CE 25.6.5.1> ./gradlew :cli:nativeCompile :cli:nativeSmokeTest` on `5c688ff` plus this

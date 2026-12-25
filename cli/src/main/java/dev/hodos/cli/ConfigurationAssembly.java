@@ -91,6 +91,7 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().copy().catalogs()));
     sources.putAll(files.texts(read.layers().copy().routes()));
     sources.putAll(files.texts(read.layers().rules()));
+    sources.putAll(files.texts(List.of("hodos-stamps.json")));
     files
         .bytes(read.layers().proto())
         .forEach((path, bytes) -> sources.put(path, Base64.getEncoder().encodeToString(bytes)));

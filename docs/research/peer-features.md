@@ -138,7 +138,10 @@ Shared with one peer: agents-md also bans line citations and checks that an inde
 
 ## What hodos takes
 
-- Nothing is taken by this note: each row is a candidate for the owner, ranked by fit.
+- Taken, in the [`change`](../../openspec/specs/change/spec.md) and [`consistency`](../../openspec/specs/consistency/spec.md)
+  specs ([0025](../decisions/0025-a-change-is-two-graphs-compared-by-canonical-id.md)): drift, the semantic diff, impact,
+  review stamps, unresolved markers, cycles, cited commands, ids named in code and SARIF; smells stay an advisory lint.
+- Every other row is a candidate for the owner, ranked by fit.
 - The tools called beside hodos, never rebuilt, stay Vale, lychee, cspell and the schema linters.
 - Unmeasured: every fit above; no candidate has a fixture or a `nav` experiment yet.
 - Unread: Polarion, ReqView, the INCOSE rule list, the fitness-function book; only a search summary was seen for each.

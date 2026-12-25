@@ -2,8 +2,11 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.advise.MeasurementRecords;
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.adapter.filesystem.GitRevisions;
+import dev.hodos.adapter.filesystem.RevisionException;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.json.BaselineFile;
+import dev.hodos.adapter.json.StampsFile;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.advise.Advice;
 import dev.hodos.advise.Recommenders;
@@ -21,8 +24,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParameterException;
 
@@ -40,6 +45,15 @@ record GateRun(
   }
 
   static GateRun of(CommandSpec spec, Path root, Set<String> selected, CacheAssembly cache) {
+    return of(spec, root, selected, cache, Optional.empty());
+  }
+
+  static GateRun of(
+      CommandSpec spec,
+      Path root,
+      Set<String> selected,
+      CacheAssembly cache,
+      Optional<String> since) {
     if (!Files.isDirectory(root)) {
       throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
     }
@@ -50,9 +64,24 @@ record GateRun(
       DirectoryTree files = assembly.tree(root, reader);
       JavaSymbols symbols = assembly.symbols(root, configuration, cache.declaredTypes());
       SpecTree tree = assembly.coded(root, configuration, files, symbols);
+      Optional<Path> earlier = since.map(new GitRevisions(root)::tree);
       CachedGates cached =
-          cache.gates(root, configuration, assembly.sources(root, configuration, files, symbols));
-      List<Gate> gates = assembly.gates(root, configuration, reader).select(selected);
+          cache.gates(
+              root,
+              configuration,
+              assembly.sources(root, configuration, files, symbols),
+              earlier.map(folder -> folder.getFileName().toString()).orElse(""));
+      List<Gate> gates =
+          Stream.concat(
+                  assembly.gates(root, configuration, reader).select(selected).stream(),
+                  new ChangeGates(
+                          earlier.map(folder ->
+                              new RevisionAssembly().revision(folder, cache.declaredTypes())),
+                          symbols,
+                          configuration.drift(),
+                          new StampsFile(root))
+                      .select(selected).stream())
+              .toList();
       List<GateResult> results = cached.run(gates, tree, selected.isEmpty());
       results.stream()
           .flatMap(result -> result.notices().stream())
@@ -66,7 +95,7 @@ record GateRun(
           gates,
           new Exemptions(configuration.exempt()).keep(found),
           cached);
-    } catch (ConfigurationException | ProfileException e) {
+    } catch (RevisionException | ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
   }

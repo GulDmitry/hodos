@@ -127,6 +127,7 @@ Cadence: every refresh, read by refresh gate 0 for what changed since **checked*
 | OpenSSF Scorecard checks | <https://github.com/ossf/scorecard/blob/main/docs/checks.md>, <https://scorecard.dev/> | a new check, or one under its maximum | 2026-12-25 |
 | SLSA build track, v1.2 | <https://slsa.dev/spec/v1.2/build-track-basics> | the level the release build meets, and the next one's requirements | 2026-12-25 |
 | Command Line Interface Guidelines | <https://clig.dev/> | a guideline `cli` breaks: help, output, errors, exit codes, flags | 2026-12-25 |
+| SARIF 2.1.0, Errata 01 | <https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html> | a new errata or version, and what a code host reads of `--format sarif` | 2026-12-24 |
 
 ## Papers the design cites
 

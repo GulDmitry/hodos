@@ -1,6 +1,8 @@
 package dev.hodos.cli;
 
 import java.nio.file.Path;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Option;
@@ -25,6 +27,14 @@ final class CheckOptions {
               + " a command reporting findings. Default: ${DEFAULT-VALUE}.")
   private ReportFormat format = ReportFormat.HUMAN;
 
+  @Option(
+      names = "--since",
+      paramLabel = "<revision>",
+      description =
+          "The git revision the gates needing two revisions compare the tree with, such as"
+              + " `drift`; none by default.")
+  private @Nullable String since;
+
   @Mixin private final CacheOptions cache = new CacheOptions();
 
   Path root() {
@@ -33,6 +43,10 @@ final class CheckOptions {
 
   CacheAssembly cache() {
     return CacheAssembly.of(root, cache);
+  }
+
+  Optional<String> since() {
+    return Optional.ofNullable(since);
   }
 
   ReportFormat format() {

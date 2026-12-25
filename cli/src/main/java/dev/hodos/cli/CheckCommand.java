@@ -22,10 +22,17 @@ final class CheckCommand implements Callable<Integer> {
       description = "Writes every finding to hodos-baseline.json, so only a new one is reported.")
   private boolean freeze;
 
+  @Option(
+      names = "--stamp",
+      description =
+          "Writes each reviewed link with its specification end's fingerprint to"
+              + " hodos-stamps.json, so the gate `stamps` reports one changed since.")
+  private boolean stamp;
+
   @Spec private CommandSpec spec;
 
   @Override
   public Integer call() {
-    return new CheckRun(spec, options).run(Set.of(), freeze);
+    return new CheckRun(spec, options).run(Set.of(), freeze, stamp);
   }
 }

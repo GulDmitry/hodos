@@ -12,6 +12,7 @@ import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.CopyLayers;
 import dev.hodos.core.config.Disclosure;
+import dev.hodos.core.config.Drift;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.Hidden;
 import dev.hodos.core.config.Layers;
@@ -98,7 +99,8 @@ class ConfigurationReaderTest {
                     List.of()),
                 read.nav(),
                 read.wording(),
-                Commands.none()));
+                Commands.none(),
+                new Drift(false)));
   }
 
   @Test
@@ -156,6 +158,7 @@ class ConfigurationReaderTest {
         agents: {version: 0.66.2, report: agnix.json}
         commands:
           known: [{runner: gradle, target: test, reason: the java plugin registers it}]
+        drift: {gating: true}
         """);
 
     Configuration read =
@@ -201,7 +204,8 @@ class ConfigurationReaderTest {
                 new Commands(
                     List.of(
                         new Commands.KnownTarget(
-                            "gradle", "test", "the java plugin registers it")))));
+                            "gradle", "test", "the java plugin registers it"))),
+                new Drift(true)));
   }
 
   @Test
@@ -289,9 +293,9 @@ class ConfigurationReaderTest {
         .hasMessage(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: agents, caps, code, commands, corpus,"
-                + " embedding, enums, exempt, hidden, index, layers, leak-terms, locales, markers,"
-                + " meaning, model, nav, navigability, node-chars, page-lines, profile, proof, roots,"
-                + " rules, sentence-words, site-root, site-urls, smells");
+                + " drift, embedding, enums, exempt, hidden, index, layers, leak-terms, locales,"
+                + " markers, meaning, model, nav, navigability, node-chars, page-lines, profile, proof,"
+                + " roots, rules, sentence-words, site-root, site-urls, smells");
   }
 
   @ParameterizedTest

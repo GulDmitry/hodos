@@ -1,0 +1,3218 @@
+{
+  "stamps" : [ {
+    "from" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
+    "kind" : "mentions",
+    "to" : "#code:FlattenIndexRecommender",
+    "fingerprint" : "9e3c4c122f9bfbe0b6200b2413a34bd4122ac22628d2a9ead64e4c07b7dafde5"
+  }, {
+    "from" : "advise#requirement:a-fact-kept-in-several-places-is-advised-to-keep-one-source",
+    "kind" : "mentions",
+    "to" : "#code:CopiedTables",
+    "fingerprint" : "434ddbd0f1ca00db11d614339d7d7b86609faba71872fda815621f93264b636c"
+  }, {
+    "from" : "advise#requirement:a-fact-kept-in-several-places-is-advised-to-keep-one-source",
+    "kind" : "mentions",
+    "to" : "#code:CountColumns",
+    "fingerprint" : "434ddbd0f1ca00db11d614339d7d7b86609faba71872fda815621f93264b636c"
+  }, {
+    "from" : "advise#requirement:a-fact-kept-in-several-places-is-advised-to-keep-one-source",
+    "kind" : "mentions",
+    "to" : "#code:OneSourceRecommender",
+    "fingerprint" : "434ddbd0f1ca00db11d614339d7d7b86609faba71872fda815621f93264b636c"
+  }, {
+    "from" : "advise#requirement:a-measurement-record-names-what-it-ran-on",
+    "kind" : "mentions",
+    "to" : "#code:MeasurementRecords",
+    "fingerprint" : "421a0feed5aa8388efbcdc3938f11b0267b5a5cf8b87f88187c7d22442ef9963"
+  }, {
+    "from" : "advise#requirement:a-node-divides-at-its-own-sentences",
+    "kind" : "mentions",
+    "to" : "#code:OwnSentences",
+    "fingerprint" : "fa8e3d07fe23bdb173127ec6a00944ed183ac6b81f09db9122b03fa0a72dc0fd"
+  }, {
+    "from" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation",
+    "kind" : "mentions",
+    "to" : "#code:Advice",
+    "fingerprint" : "96b545f6ec6a7474f4473f7f4d4f45b517e4c2d215b8d474de4e6fde62452462"
+  }, {
+    "from" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation",
+    "kind" : "mentions",
+    "to" : "#code:Measured",
+    "fingerprint" : "96b545f6ec6a7474f4473f7f4d4f45b517e4c2d215b8d474de4e6fde62452462"
+  }, {
+    "from" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation",
+    "kind" : "mentions",
+    "to" : "#code:RecommendationAblation",
+    "fingerprint" : "96b545f6ec6a7474f4473f7f4d4f45b517e4c2d215b8d474de4e6fde62452462"
+  }, {
+    "from" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics",
+    "kind" : "mentions",
+    "to" : "#code:Advice",
+    "fingerprint" : "2ea5db119ff880f5a0f3b9e3181e18d4022c20e7f00b315d72c96b6850f1abea"
+  }, {
+    "from" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics",
+    "kind" : "mentions",
+    "to" : "#code:AdviseCommand",
+    "fingerprint" : "2ea5db119ff880f5a0f3b9e3181e18d4022c20e7f00b315d72c96b6850f1abea"
+  }, {
+    "from" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics",
+    "kind" : "mentions",
+    "to" : "#code:Recommender",
+    "fingerprint" : "2ea5db119ff880f5a0f3b9e3181e18d4022c20e7f00b315d72c96b6850f1abea"
+  }, {
+    "from" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured",
+    "kind" : "mentions",
+    "to" : "#code:Evidence",
+    "fingerprint" : "073bed031ba229a0b2ea7aa96cb90f737c08666184e098987b8f2d6008818870"
+  }, {
+    "from" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "kind" : "mentions",
+    "to" : "#code:AdviceJson",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "kind" : "mentions",
+    "to" : "#code:Recommendation",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "kind" : "mentions",
+    "to" : "#code:ReviewCommand",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "kind" : "mentions",
+    "to" : "#code:ReviewJson",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "kind" : "mentions",
+    "to" : "#code:Reviews",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "advise#requirement:a-relation-written-as-prose-is-advised-to-become-an-id-list",
+    "kind" : "mentions",
+    "to" : "#code:AcceptanceLinkRecommender",
+    "fingerprint" : "2a49a77f2d364288b56b011246d8275099383c8ce2b42821bd0d431e1dc75d8e"
+  }, {
+    "from" : "advise#requirement:a-relation-written-as-prose-is-advised-to-become-an-id-list",
+    "kind" : "mentions",
+    "to" : "#code:TypedFieldRecommender",
+    "fingerprint" : "2a49a77f2d364288b56b011246d8275099383c8ce2b42821bd0d431e1dc75d8e"
+  }, {
+    "from" : "advise#requirement:advise-never-edits-a-file",
+    "kind" : "mentions",
+    "to" : "#code:AdviseCommand",
+    "fingerprint" : "6797eba63fe4e8100cd5bce539f3bcdf89a438c9ef654f30c4f4318a4a3e1b8c"
+  }, {
+    "from" : "advise#requirement:an-ambiguous-short-reference-is-advised-to-be-qualified",
+    "kind" : "mentions",
+    "to" : "#code:QualifyReferenceRecommender",
+    "fingerprint" : "df8569e7cea129f4f9af5971e549e6f9ae37c55e014ea28d25b01953d8ff8cb5"
+  }, {
+    "from" : "advise#requirement:an-id-outside-its-owner-is-advised-to-move",
+    "kind" : "mentions",
+    "to" : "#code:MoveToOwnerRecommender",
+    "fingerprint" : "b31642e17428dc7a1b5281813b5c5c6f523e309f01a0ea896a300aeb2cfe285c"
+  }, {
+    "from" : "advise#requirement:an-oversized-or-unaddressable-node-is-advised-to-split",
+    "kind" : "mentions",
+    "to" : "#code:SplitNodeRecommender",
+    "fingerprint" : "9a53f6bd1fc6ca19f92bc3228bb5dbb276720eb211c0c8047d0b6794c7aed858"
+  }, {
+    "from" : "advise#requirement:colliding-names-are-advised-to-be-renamed-or-scoped",
+    "kind" : "mentions",
+    "to" : "#code:DeclareLocalScopeRecommender",
+    "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
+  }, {
+    "from" : "advise#requirement:colliding-names-are-advised-to-be-renamed-or-scoped",
+    "kind" : "mentions",
+    "to" : "#code:RenameCollisionRecommender",
+    "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
+  }, {
+    "from" : "cache#requirement:a-gate-reading-files-outside-the-sources-runs-live",
+    "kind" : "mentions",
+    "to" : "#code:CachedGates",
+    "fingerprint" : "d583f2dfcdd466b2d3c49bde6d4636b053b875b5a3f3bbec93b4cc4b889abfeb"
+  }, {
+    "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
+    "kind" : "mentions",
+    "to" : "#code:CacheAssembly",
+    "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+  }, {
+    "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
+    "kind" : "mentions",
+    "to" : "#code:RunKey",
+    "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+  }, {
+    "from" : "cache#requirement:an-entry-is-served-whole",
+    "kind" : "mentions",
+    "to" : "#code:CacheFolder",
+    "fingerprint" : "6223039c1e842066daf45d7c63c6d20a708cd6d8dba66247016a2fd04ecccbb7"
+  }, {
+    "from" : "cache#requirement:an-entry-is-served-whole",
+    "kind" : "mentions",
+    "to" : "#code:NoCache",
+    "fingerprint" : "6223039c1e842066daf45d7c63c6d20a708cd6d8dba66247016a2fd04ecccbb7"
+  }, {
+    "from" : "cache#requirement:an-unused-entry-is-dropped",
+    "kind" : "mentions",
+    "to" : "#code:CacheFolder",
+    "fingerprint" : "9c0b9db4812f59d85fc45a9252e715edf72fb5f1dd090377c6bb52d17ec9b314"
+  }, {
+    "from" : "cache#requirement:cached-runs-print-as-uncached-ones",
+    "kind" : "mentions",
+    "to" : "#code:CacheAssembly",
+    "fingerprint" : "f49b6a41fb8dc402a1a0c4a1f8c331e393c7c0e3c5367767e5fa218d9af2e613"
+  }, {
+    "from" : "cache#requirement:cached-runs-print-as-uncached-ones",
+    "kind" : "mentions",
+    "to" : "#code:HodosPlugin",
+    "fingerprint" : "f49b6a41fb8dc402a1a0c4a1f8c331e393c7c0e3c5367767e5fa218d9af2e613"
+  }, {
+    "from" : "cache#requirement:declared-types-are-kept-per-file",
+    "kind" : "mentions",
+    "to" : "#code:DeclaredTypes",
+    "fingerprint" : "c3d3c033d49b977f255a6fed2c83ffd84dde3ea4aab685f7a8486ee0bd35e3a6"
+  }, {
+    "from" : "cache#requirement:whole-runs-are-kept",
+    "kind" : "mentions",
+    "to" : "#code:AskedTree",
+    "fingerprint" : "daeb8802a693637cf4e4f01843568689f71a40b23fed35b2539b95c288559d0d"
+  }, {
+    "from" : "cache#requirement:whole-runs-are-kept",
+    "kind" : "mentions",
+    "to" : "#code:CachedGates",
+    "fingerprint" : "daeb8802a693637cf4e4f01843568689f71a40b23fed35b2539b95c288559d0d"
+  }, {
+    "from" : "change#requirement:a-check-compares-with-the-revision-it-is-given",
+    "kind" : "mentions",
+    "to" : "#code:ChangeGates",
+    "fingerprint" : "ce27b0ed0c097d078b0044e66c8da7cc9c3f1a47532b6b72bd836b654f102153"
+  }, {
+    "from" : "change#requirement:a-node-s-fingerprint-is-its-text",
+    "kind" : "mentions",
+    "to" : "#code:Fingerprints",
+    "fingerprint" : "67989293eec59d2a9bfd5df65a8edf341813ce0ca9a613e6502289dffb71c811"
+  }, {
+    "from" : "change#requirement:a-requirement-and-its-code-move-together",
+    "kind" : "mentions",
+    "to" : "#code:DriftGate",
+    "fingerprint" : "cefffcb32c438e5a8b210157cbecf8b2fd1c3d4c227fe7ecf095b9b84a556282"
+  }, {
+    "from" : "change#requirement:a-reviewed-link-turns-suspect-when-its-specification-changes",
+    "kind" : "mentions",
+    "to" : "#code:StampsFile",
+    "fingerprint" : "b35b4d1956c296a8708d2b0ffc6932988056d9d149d06fd212223b17994f36ce"
+  }, {
+    "from" : "change#requirement:a-reviewed-link-turns-suspect-when-its-specification-changes",
+    "kind" : "mentions",
+    "to" : "#code:StampsGate",
+    "fingerprint" : "b35b4d1956c296a8708d2b0ffc6932988056d9d149d06fd212223b17994f36ce"
+  }, {
+    "from" : "change#requirement:a-revision-is-read-as-its-own-tree",
+    "kind" : "mentions",
+    "to" : "#code:GitRevisions",
+    "fingerprint" : "04bd4c9a566d4a6cc711d8148a8cf7cbc380de24c7ef9bfb7eee18c002fd0b46"
+  }, {
+    "from" : "change#requirement:a-revision-is-read-as-its-own-tree",
+    "kind" : "mentions",
+    "to" : "#code:RevisionAssembly",
+    "fingerprint" : "04bd4c9a566d4a6cc711d8148a8cf7cbc380de24c7ef9bfb7eee18c002fd0b46"
+  }, {
+    "from" : "change#requirement:hodos-diff-lists-what-changed",
+    "kind" : "mentions",
+    "to" : "#code:ChangesJson",
+    "fingerprint" : "0fe82e6a1a626dd7bda53a290dd02a3f3aec13bf9969b79bfff570ddb5b5057d"
+  }, {
+    "from" : "change#requirement:hodos-diff-lists-what-changed",
+    "kind" : "mentions",
+    "to" : "#code:DiffCommand",
+    "fingerprint" : "0fe82e6a1a626dd7bda53a290dd02a3f3aec13bf9969b79bfff570ddb5b5057d"
+  }, {
+    "from" : "change#requirement:impact-names-what-a-change-reaches",
+    "kind" : "mentions",
+    "to" : "#code:Impact",
+    "fingerprint" : "2b7f98b17f195eb0ba1e8216ee5d77b45b1ff0783d94705bad31cf6ddab637c0"
+  }, {
+    "from" : "change#requirement:impact-names-what-a-change-reaches",
+    "kind" : "mentions",
+    "to" : "#code:ImpactCommand",
+    "fingerprint" : "2b7f98b17f195eb0ba1e8216ee5d77b45b1ff0783d94705bad31cf6ddab637c0"
+  }, {
+    "from" : "change#requirement:two-revisions-are-compared-by-canonical-id",
+    "kind" : "mentions",
+    "to" : "#code:GraphDiff",
+    "fingerprint" : "73ae667ef4220a35290654e686a915dadef51cd4064026e66458b82ea4a5c799"
+  }, {
+    "from" : "check#requirement:a-diagnostic-of-the-profile-is-a-finding",
+    "kind" : "mentions",
+    "to" : "#code:StructureGate",
+    "fingerprint" : "6ea55eff0fb7d96b476b72d0c728562ce8ec86823adce7129c7967cb1591b02d"
+  }, {
+    "from" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
+    "kind" : "mentions",
+    "to" : "#code:CheckRun",
+    "fingerprint" : "a1d389f5446a06917fd4ec8d99ab456cc95677b32197e3cfc531c642c3f88c9a"
+  }, {
+    "from" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
+    "kind" : "mentions",
+    "to" : "#code:GateCommand",
+    "fingerprint" : "a1d389f5446a06917fd4ec8d99ab456cc95677b32197e3cfc531c642c3f88c9a"
+  }, {
+    "from" : "check#requirement:a-frozen-violation-is-not-reported-again",
+    "kind" : "mentions",
+    "to" : "#code:Baseline",
+    "fingerprint" : "d512cab8aa3f5d15d3f1544eccd8502c436aed5ca92f9a39d7c6746b20a017fd"
+  }, {
+    "from" : "check#requirement:a-frozen-violation-is-not-reported-again",
+    "kind" : "mentions",
+    "to" : "#code:BaselineFile",
+    "fingerprint" : "d512cab8aa3f5d15d3f1544eccd8502c436aed5ca92f9a39d7c6746b20a017fd"
+  }, {
+    "from" : "check#requirement:a-gate-is-deterministic",
+    "kind" : "mentions",
+    "to" : "#code:Gate",
+    "fingerprint" : "b5506dae53e7528d4bb2a5c09b5560274c282cf33b53d5788e607995ec398372"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-graph",
+    "kind" : "mentions",
+    "to" : "#code:CheckRun",
+    "fingerprint" : "bb8545e15ff7f678c012d1373bce85fb01415f01811e7dffaa49ff4a895b13e8"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-graph",
+    "kind" : "mentions",
+    "to" : "#code:GateResult",
+    "fingerprint" : "bb8545e15ff7f678c012d1373bce85fb01415f01811e7dffaa49ff4a895b13e8"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-graph",
+    "kind" : "mentions",
+    "to" : "#code:LinksGate",
+    "fingerprint" : "bb8545e15ff7f678c012d1373bce85fb01415f01811e7dffaa49ff4a895b13e8"
+  }, {
+    "from" : "check#requirement:a-line-opening-with-a-key-starts-a-sentence",
+    "kind" : "mentions",
+    "to" : "#code:Sentences",
+    "fingerprint" : "61925a0c2d9de2cb93a5a504235f4bcb88abf0b24ff99c04be68e40448e9bd29"
+  }, {
+    "from" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
+    "kind" : "mentions",
+    "to" : "#code:Depths",
+    "fingerprint" : "464cfbe0374214886e743b713821d2a7ec36f59ebb216fead95e35375ad93698"
+  }, {
+    "from" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
+    "kind" : "mentions",
+    "to" : "#code:NavigabilityGate",
+    "fingerprint" : "464cfbe0374214886e743b713821d2a7ec36f59ebb216fead95e35375ad93698"
+  }, {
+    "from" : "check#requirement:a-node-that-is-its-page-is-measured-as-the-page",
+    "kind" : "mentions",
+    "to" : "#code:SizeGate",
+    "fingerprint" : "3238db09516b8151200b488bef24484599d446869891e7aedb0abc4c4f8907ce"
+  }, {
+    "from" : "check#requirement:a-pinned-linter-version-is-the-one-that-ran",
+    "kind" : "mentions",
+    "to" : "#code:AgentsGate",
+    "fingerprint" : "db2ef01e07331bc96443c6d0411d114aec270046f38233528c2db457c7417151"
+  }, {
+    "from" : "check#requirement:a-recorded-linter-report-stands-in-for-a-run",
+    "kind" : "mentions",
+    "to" : "#code:AgentsAssembly",
+    "fingerprint" : "e32bc19cd8724bb787e9468a93a0fe043185cd76965c2ef5a74c0398a432d46a"
+  }, {
+    "from" : "check#requirement:a-recorded-linter-report-stands-in-for-a-run",
+    "kind" : "mentions",
+    "to" : "#code:AgnixLint",
+    "fingerprint" : "e32bc19cd8724bb787e9468a93a0fe043185cd76965c2ef5a74c0398a432d46a"
+  }, {
+    "from" : "check#requirement:a-requirement-smell-is-a-lint",
+    "kind" : "mentions",
+    "to" : "#code:SmellsGate",
+    "fingerprint" : "133d28b717a8a7991754fe78bd131678a4a4def0ede7d8e437288db2e2adfb81"
+  }, {
+    "from" : "check#requirement:a-word-holds-a-letter-or-a-digit",
+    "kind" : "mentions",
+    "to" : "#code:Inlines",
+    "fingerprint" : "aa82cd9bda73415291cca12d47f5e5252ba7e59e0f71ebcde37571f065efccf3"
+  }, {
+    "from" : "check#requirement:a-word-holds-a-letter-or-a-digit",
+    "kind" : "mentions",
+    "to" : "#code:Sentences",
+    "fingerprint" : "aa82cd9bda73415291cca12d47f5e5252ba7e59e0f71ebcde37571f065efccf3"
+  }, {
+    "from" : "check#requirement:abbreviations-end-no-sentence",
+    "kind" : "mentions",
+    "to" : "#code:Sentences",
+    "fingerprint" : "0ee436943c9bff67fda7270676d73d8a9cf7b39cd719e0aaa022d5cbef4c78ec"
+  }, {
+    "from" : "check#requirement:agnix-runs-as-a-program-in-the-tree-s-root",
+    "kind" : "mentions",
+    "to" : "#code:AgnixLint",
+    "fingerprint" : "e7f5243d364d65bf9fa50da8038455804e8f92b312386c727755dfd6a37cbad7"
+  }, {
+    "from" : "check#requirement:agnix-runs-as-a-program-in-the-tree-s-root",
+    "kind" : "mentions",
+    "to" : "#code:AgnixReport",
+    "fingerprint" : "e7f5243d364d65bf9fa50da8038455804e8f92b312386c727755dfd6a37cbad7"
+  }, {
+    "from" : "check#requirement:agnix-runs-as-a-program-in-the-tree-s-root",
+    "kind" : "mentions",
+    "to" : "#code:Program",
+    "fingerprint" : "e7f5243d364d65bf9fa50da8038455804e8f92b312386c727755dfd6a37cbad7"
+  }, {
+    "from" : "check#requirement:an-entry-file-linter-s-diagnostics-are-findings",
+    "kind" : "mentions",
+    "to" : "#code:AgentsGate",
+    "fingerprint" : "921ac5897f7a984d1375c67e5eb1cbb1fd7c537953927594a401013a83501027"
+  }, {
+    "from" : "check#requirement:an-entry-file-linter-s-diagnostics-are-findings",
+    "kind" : "mentions",
+    "to" : "#code:AgnixReport",
+    "fingerprint" : "921ac5897f7a984d1375c67e5eb1cbb1fd7c537953927594a401013a83501027"
+  }, {
+    "from" : "check#requirement:an-instructing-comment-is-a-lint",
+    "kind" : "mentions",
+    "to" : "#code:Comments",
+    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+  }, {
+    "from" : "check#requirement:an-instructing-comment-is-a-lint",
+    "kind" : "mentions",
+    "to" : "#code:Cues",
+    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+  }, {
+    "from" : "check#requirement:an-instructing-comment-is-a-lint",
+    "kind" : "mentions",
+    "to" : "#code:Hidden",
+    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+  }, {
+    "from" : "check#requirement:an-instructing-comment-is-a-lint",
+    "kind" : "mentions",
+    "to" : "#code:HiddenGate",
+    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+  }, {
+    "from" : "check#requirement:entry-files-are-read-for-hidden-content",
+    "kind" : "mentions",
+    "to" : "#code:EntryFiles",
+    "fingerprint" : "6ca6269000faf782a0f79a2c8edfffeffb3a23bd820e210f7bba6a485bceb5b0"
+  }, {
+    "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
+    "kind" : "mentions",
+    "to" : "#code:CodeFacts",
+    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+  }, {
+    "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
+    "kind" : "mentions",
+    "to" : "#code:JavaSymbols",
+    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+  }, {
+    "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
+    "kind" : "mentions",
+    "to" : "#code:SymbolsGate",
+    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+  }, {
+    "from" : "check#requirement:every-requirement-has-a-scenario",
+    "kind" : "mentions",
+    "to" : "#code:ShapeGate",
+    "fingerprint" : "481fa3d4cfa68ca6ed892c5482af8823ae09ef8eb0309e6348ae0b62dac29cb6"
+  }, {
+    "from" : "check#requirement:findings-are-reported-as-sarif",
+    "kind" : "mentions",
+    "to" : "#code:CheckRun",
+    "fingerprint" : "dccdb6c4f283d9bd9a35675fe7858c379cfce145da060abcdf2e1567a92bf8d4"
+  }, {
+    "from" : "check#requirement:findings-are-reported-as-sarif",
+    "kind" : "mentions",
+    "to" : "#code:FindingsSarif",
+    "fingerprint" : "dccdb6c4f283d9bd9a35675fe7858c379cfce145da060abcdf2e1567a92bf8d4"
+  }, {
+    "from" : "check#requirement:findings-are-reported-as-sarif",
+    "kind" : "mentions",
+    "to" : "#code:ReportFormat",
+    "fingerprint" : "dccdb6c4f283d9bd9a35675fe7858c379cfce145da060abcdf2e1567a92bf8d4"
+  }, {
+    "from" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "kind" : "mentions",
+    "to" : "#code:CheckCommand",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "kind" : "mentions",
+    "to" : "#code:CheckRun",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "kind" : "mentions",
+    "to" : "#code:FindingsJson",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "kind" : "mentions",
+    "to" : "#code:HodosCheckTask",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "kind" : "mentions",
+    "to" : "#code:HodosPlugin",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "check#requirement:no-linter-installed-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:AgentsGate",
+    "fingerprint" : "28b5fb5698b0dba717fdd9c33e2ded74e21ee32cf67091a3aa130f4a6c85824e"
+  }, {
+    "from" : "check#requirement:no-linter-installed-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:Program",
+    "fingerprint" : "28b5fb5698b0dba717fdd9c33e2ded74e21ee32cf67091a3aa130f4a6c85824e"
+  }, {
+    "from" : "check#requirement:no-page-holds-an-invisible-character",
+    "kind" : "mentions",
+    "to" : "#code:HiddenGate",
+    "fingerprint" : "c7685db50d28421c1be19ae9ad0dd518baab9accd9f456b4f7cfad5d8d644b12"
+  }, {
+    "from" : "check#requirement:no-page-holds-an-invisible-character",
+    "kind" : "mentions",
+    "to" : "#code:Invisible",
+    "fingerprint" : "c7685db50d28421c1be19ae9ad0dd518baab9accd9f456b4f7cfad5d8d644b12"
+  }, {
+    "from" : "check#requirement:no-page-names-a-leak-term",
+    "kind" : "mentions",
+    "to" : "#code:LeakGate",
+    "fingerprint" : "d5df7f7f2dc194cb74913974f2578f61f1f92de4a5fde4019b0131941a3fe879"
+  }, {
+    "from" : "check#requirement:no-page-names-a-leak-term",
+    "kind" : "mentions",
+    "to" : "#code:LeakTerms",
+    "fingerprint" : "d5df7f7f2dc194cb74913974f2578f61f1f92de4a5fde4019b0131941a3fe879"
+  }, {
+    "from" : "check#requirement:no-prose-cites-a-line-number",
+    "kind" : "mentions",
+    "to" : "#code:CitedLinesGate",
+    "fingerprint" : "3b0ead89863d11769e6aee8f4c3f2a7a37f202798234ae22b2ec0fc226ea42fc"
+  }, {
+    "from" : "check#requirement:no-source-root-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:CodeTree",
+    "fingerprint" : "58946cb878f4d505a33d9cfa1cd1c09f4988675e9f1dca1cc109467894b887d2"
+  }, {
+    "from" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets",
+    "kind" : "mentions",
+    "to" : "#code:SizeGate",
+    "fingerprint" : "7fb02c25225c15781a40e2d1719f110808e61b037987a60e91de14ba787a8388"
+  }, {
+    "from" : "check#requirement:the-code-a-spec-names-is-configured-under-one-key",
+    "kind" : "mentions",
+    "to" : "#code:CodeFacts",
+    "fingerprint" : "8f18fdb012231d4c6c3e08555f3b2e13fa15e32962029a41f3861d86fc745f0a"
+  }, {
+    "from" : "check#requirement:the-code-a-spec-names-is-configured-under-one-key",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "8f18fdb012231d4c6c3e08555f3b2e13fa15e32962029a41f3861d86fc745f0a"
+  }, {
+    "from" : "check#requirement:the-index-lists-every-capability-once",
+    "kind" : "mentions",
+    "to" : "#code:IndexGate",
+    "fingerprint" : "28f75fad55a79c53dd571ad467b201baad62a2a70aa7ce186117a90d02d4d42f"
+  }, {
+    "from" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
+    "kind" : "mentions",
+    "to" : "#code:DirectoryTree",
+    "fingerprint" : "9ea72008a7c0ed85041536c19c8b02aa527707549ab35959b33f32953aa7e362"
+  }, {
+    "from" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
+    "kind" : "mentions",
+    "to" : "#code:KeptTree",
+    "fingerprint" : "9ea72008a7c0ed85041536c19c8b02aa527707549ab35959b33f32953aa7e362"
+  }, {
+    "from" : "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated",
+    "kind" : "mentions",
+    "to" : "#code:GitAttributes",
+    "fingerprint" : "fb7aac242df8453606c43a75bcda65552f178d7e18788b047a1e869e158bae98"
+  }, {
+    "from" : "check#requirement:the-tree-leaves-out-what-the-repository-s-gitignore-leaves-out",
+    "kind" : "mentions",
+    "to" : "#code:GitIgnore",
+    "fingerprint" : "c8bada6220255c96290694ae693b84d1518c7ee0bb0fde538733e8735133a860"
+  }, {
+    "from" : "consistency#requirement:a-clause-names-a-state",
+    "kind" : "mentions",
+    "to" : "#code:Machines",
+    "fingerprint" : "de2987cb31c2265235410448946aad345d6ebb7dce613f619e14598deddb3e67"
+  }, {
+    "from" : "consistency#requirement:a-clause-names-a-state",
+    "kind" : "mentions",
+    "to" : "#code:StateNames",
+    "fingerprint" : "de2987cb31c2265235410448946aad345d6ebb7dce613f619e14598deddb3e67"
+  }, {
+    "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+    "kind" : "mentions",
+    "to" : "#code:ModelCheck",
+    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+  }, {
+    "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+    "kind" : "mentions",
+    "to" : "#code:Mutants",
+    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+  }, {
+    "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+    "kind" : "mentions",
+    "to" : "#code:Pairs",
+    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+  }, {
+    "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+    "kind" : "mentions",
+    "to" : "#code:PrecisionFile",
+    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+  }, {
+    "from" : "consistency#requirement:a-removed-requirement-leaves-nothing-alive",
+    "kind" : "mentions",
+    "to" : "#code:AsyncApiLayer",
+    "fingerprint" : "8b4dd9949f91b7abc71cbe0f13f4b2636dc9f57a9e75898f4aff711f1c7d931c"
+  }, {
+    "from" : "consistency#requirement:a-removed-requirement-leaves-nothing-alive",
+    "kind" : "mentions",
+    "to" : "#code:ProtoLayer",
+    "fingerprint" : "8b4dd9949f91b7abc71cbe0f13f4b2636dc9f57a9e75898f4aff711f1c7d931c"
+  }, {
+    "from" : "consistency#requirement:a-removed-requirement-leaves-nothing-alive",
+    "kind" : "mentions",
+    "to" : "#code:RemovedGate",
+    "fingerprint" : "8b4dd9949f91b7abc71cbe0f13f4b2636dc9f57a9e75898f4aff711f1c7d931c"
+  }, {
+    "from" : "consistency#requirement:a-user-rule-is-a-shape-over-the-exported-graph",
+    "kind" : "mentions",
+    "to" : "#code:GraphRdf",
+    "fingerprint" : "ed3fbe5c6102d9790af5fd931c63872d077cfc6a16d0d615dc6211ce21d74681"
+  }, {
+    "from" : "consistency#requirement:a-user-rule-is-a-shape-over-the-exported-graph",
+    "kind" : "mentions",
+    "to" : "#code:JenaShapes",
+    "fingerprint" : "ed3fbe5c6102d9790af5fd931c63872d077cfc6a16d0d615dc6211ce21d74681"
+  }, {
+    "from" : "consistency#requirement:a-user-rule-is-a-shape-over-the-exported-graph",
+    "kind" : "mentions",
+    "to" : "#code:RulesGate",
+    "fingerprint" : "ed3fbe5c6102d9790af5fd931c63872d077cfc6a16d0d615dc6211ce21d74681"
+  }, {
+    "from" : "consistency#requirement:every-cited-command-exists",
+    "kind" : "mentions",
+    "to" : "#code:CommandsGate",
+    "fingerprint" : "12f7647bda108300ca3863dcce5af6f8726f96d10736c38724e839c7baaa5fd1"
+  }, {
+    "from" : "consistency#requirement:every-cited-command-exists",
+    "kind" : "mentions",
+    "to" : "#code:TextTargets",
+    "fingerprint" : "12f7647bda108300ca3863dcce5af6f8726f96d10736c38724e839c7baaa5fd1"
+  }, {
+    "from" : "consistency#requirement:every-field-a-spec-names-agrees-with-the-schema-and-the-entity",
+    "kind" : "mentions",
+    "to" : "#code:FieldsGate",
+    "fingerprint" : "7bb19347d0fec287df8f20483d61551ba9d3cefc66bfeab08de71a7ff7a97117"
+  }, {
+    "from" : "consistency#requirement:every-field-a-spec-names-agrees-with-the-schema-and-the-entity",
+    "kind" : "mentions",
+    "to" : "#code:StatedNullability",
+    "fingerprint" : "7bb19347d0fec287df8f20483d61551ba9d3cefc66bfeab08de71a7ff7a97117"
+  }, {
+    "from" : "consistency#requirement:every-marked-term-is-defined",
+    "kind" : "mentions",
+    "to" : "#code:TermName",
+    "fingerprint" : "9b057e25b67d60afd9cd1cc29c173fadedd149d49233f277ee435c429d5a6418"
+  }, {
+    "from" : "consistency#requirement:every-marked-term-is-defined",
+    "kind" : "mentions",
+    "to" : "#code:TermsGate",
+    "fingerprint" : "9b057e25b67d60afd9cd1cc29c173fadedd149d49233f277ee435c429d5a6418"
+  }, {
+    "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+  }, {
+    "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "kind" : "mentions",
+    "to" : "#code:LayerTree",
+    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+  }, {
+    "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "kind" : "mentions",
+    "to" : "#code:OperationsGate",
+    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+  }, {
+    "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "kind" : "mentions",
+    "to" : "#code:PendingRemovals",
+    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+  }, {
+    "from" : "consistency#requirement:every-reference-resolves-to-exactly-one-node",
+    "kind" : "mentions",
+    "to" : "#code:ReferencesGate",
+    "fingerprint" : "5a527bd65d4938741229844ec40558b18c562130aa9aa29a08f451169e27658a"
+  }, {
+    "from" : "consistency#requirement:every-requirement-id-the-code-names-is-defined",
+    "kind" : "mentions",
+    "to" : "#code:AnchorsGate",
+    "fingerprint" : "f05b758bea7472d0e0dd75fc5e4a581dfcb5c91e3600ed870a0f31afb5b99522"
+  }, {
+    "from" : "consistency#requirement:every-requirement-id-the-code-names-is-defined",
+    "kind" : "mentions",
+    "to" : "#code:JavaMentions",
+    "fingerprint" : "f05b758bea7472d0e0dd75fc5e4a581dfcb5c91e3600ed870a0f31afb5b99522"
+  }, {
+    "from" : "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable",
+    "kind" : "mentions",
+    "to" : "#code:StatesGate",
+    "fingerprint" : "1b8870e9ee1cd95355a021ab08ce4df7511b5f1d4e6b3b9bf427bf4896e2d0fd"
+  }, {
+    "from" : "consistency#requirement:every-ui-state-has-its-text-in-every-locale",
+    "kind" : "mentions",
+    "to" : "#code:CatalogLayer",
+    "fingerprint" : "09d002e78cd036135640ac59f856c15d980c91be3506fb7a3e4ea9f6079f5c42"
+  }, {
+    "from" : "consistency#requirement:every-ui-state-has-its-text-in-every-locale",
+    "kind" : "mentions",
+    "to" : "#code:CopyGate",
+    "fingerprint" : "09d002e78cd036135640ac59f856c15d980c91be3506fb7a3e4ea9f6079f5c42"
+  }, {
+    "from" : "consistency#requirement:every-ui-state-has-its-text-in-every-locale",
+    "kind" : "mentions",
+    "to" : "#code:RouteInventory",
+    "fingerprint" : "09d002e78cd036135640ac59f856c15d980c91be3506fb7a3e4ea9f6079f5c42"
+  }, {
+    "from" : "consistency#requirement:no-edge-kind-forms-a-cycle",
+    "kind" : "mentions",
+    "to" : "#code:CyclesGate",
+    "fingerprint" : "d932735ac40e882fc6308918f94199f5d74991659065768357b12721b06aa14e"
+  }, {
+    "from" : "consistency#requirement:no-page-holds-an-unresolved-marker",
+    "kind" : "mentions",
+    "to" : "#code:MarkersGate",
+    "fingerprint" : "85b62cf5734bdb41278a19440b6e6be5ae07b62771056eac4e369bb6042d2ab1"
+  }, {
+    "from" : "consistency#requirement:no-requirement-is-stated-twice",
+    "kind" : "mentions",
+    "to" : "#code:Clauses",
+    "fingerprint" : "3cf0718f98f32b48f4f4b1cbaba4fe0d0d6098282bc436c8d17e50145a8afd78"
+  }, {
+    "from" : "consistency#requirement:no-requirement-is-stated-twice",
+    "kind" : "mentions",
+    "to" : "#code:DuplicatesGate",
+    "fingerprint" : "3cf0718f98f32b48f4f4b1cbaba4fe0d0d6098282bc436c8d17e50145a8afd78"
+  }, {
+    "from" : "consistency#requirement:no-superseded-decision-is-cited",
+    "kind" : "mentions",
+    "to" : "#code:SupersessionGate",
+    "fingerprint" : "9e1ff4b10d2eef613a2191927e8a6759fe44987532c54bf8470532f06065b1b8"
+  }, {
+    "from" : "consistency#requirement:one-concept-has-one-set-of-values-in-every-layer",
+    "kind" : "mentions",
+    "to" : "#code:CatalogLayer",
+    "fingerprint" : "8190345f6bdab84c4d2d0b7ee6a595391ef98052506ffd536cfd95580c15636e"
+  }, {
+    "from" : "consistency#requirement:one-concept-has-one-set-of-values-in-every-layer",
+    "kind" : "mentions",
+    "to" : "#code:EnumsGate",
+    "fingerprint" : "8190345f6bdab84c4d2d0b7ee6a595391ef98052506ffd536cfd95580c15636e"
+  }, {
+    "from" : "consistency#requirement:one-concept-has-one-set-of-values-in-every-layer",
+    "kind" : "mentions",
+    "to" : "#code:StatedValues",
+    "fingerprint" : "8190345f6bdab84c4d2d0b7ee6a595391ef98052506ffd536cfd95580c15636e"
+  }, {
+    "from" : "consistency#requirement:one-term-has-one-meaning",
+    "kind" : "mentions",
+    "to" : "#code:TermMeanings",
+    "fingerprint" : "4fc6106270ad377ec6075d5ca41679dbca2892c9d8b72dd152f60be995e28134"
+  }, {
+    "from" : "consistency#requirement:the-same-situation-has-one-outcome",
+    "kind" : "mentions",
+    "to" : "#code:OutcomesGate",
+    "fingerprint" : "4fe24ac6237d98fd911ef567ee6e3592add0637fce0489942f0ea92185697d1d"
+  }, {
+    "from" : "consistency#requirement:the-same-situation-has-one-outcome",
+    "kind" : "mentions",
+    "to" : "#code:Situations",
+    "fingerprint" : "4fe24ac6237d98fd911ef567ee6e3592add0637fce0489942f0ea92185697d1d"
+  }, {
+    "from" : "graph#requirement:a-file-is-parsed-to-a-neutral-document-tree",
+    "kind" : "mentions",
+    "to" : "#code:DocumentTree",
+    "fingerprint" : "bb0a44c96aa1865a4dc827901b6443ac168ca119699b37156a1061ace02a48c0"
+  }, {
+    "from" : "graph#requirement:a-file-is-parsed-to-a-neutral-document-tree",
+    "kind" : "mentions",
+    "to" : "#code:DocumentTreeBuilder",
+    "fingerprint" : "bb0a44c96aa1865a4dc827901b6443ac168ca119699b37156a1061ace02a48c0"
+  }, {
+    "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+    "kind" : "mentions",
+    "to" : "#code:CodeTree",
+    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+    "kind" : "mentions",
+    "to" : "#code:LayerSource",
+    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+    "kind" : "mentions",
+    "to" : "#code:LayerTree",
+    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+    "kind" : "mentions",
+    "to" : "#code:OpenApiLayer",
+    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
+    "kind" : "mentions",
+    "to" : "#code:CanonicalId",
+    "fingerprint" : "e94109b33c8d9a5195761516fbd342527fd13c666dc11b2f49ffcb52928907dd"
+  }, {
+    "from" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
+    "kind" : "mentions",
+    "to" : "#code:GraphBuilder",
+    "fingerprint" : "e94109b33c8d9a5195761516fbd342527fd13c666dc11b2f49ffcb52928907dd"
+  }, {
+    "from" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
+    "kind" : "mentions",
+    "to" : "#code:Node",
+    "fingerprint" : "e94109b33c8d9a5195761516fbd342527fd13c666dc11b2f49ffcb52928907dd"
+  }, {
+    "from" : "graph#requirement:a-private-scope-hides-its-ids",
+    "kind" : "mentions",
+    "to" : "#code:ScopeGraph",
+    "fingerprint" : "c37ab3886f49befedf4a0be9de222fdc8f985d08be894859bbd902f9ca1e5c99"
+  }, {
+    "from" : "graph#requirement:an-ambiguous-or-dangling-reference-is-a-finding-never-a-choice",
+    "kind" : "mentions",
+    "to" : "#code:Resolution",
+    "fingerprint" : "fdb2433bc4e3126b811f0ea698ba503f4c7bb187b81eff296c0406c55cc4f091"
+  }, {
+    "from" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "kind" : "mentions",
+    "to" : "#code:EntityLayer",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "kind" : "mentions",
+    "to" : "#code:FieldFact",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "kind" : "mentions",
+    "to" : "#code:PhysicalNames",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "kind" : "mentions",
+    "to" : "#code:SchemaFields",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "kind" : "mentions",
+    "to" : "#code:SqlLayer",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "graph#requirement:names-resolve-on-a-scope-graph",
+    "kind" : "mentions",
+    "to" : "#code:Resolver",
+    "fingerprint" : "f0ec5c58656240a7565fef93c719bc5aba16253659934011fa4ff7addaeffb7a"
+  }, {
+    "from" : "graph#requirement:names-resolve-on-a-scope-graph",
+    "kind" : "mentions",
+    "to" : "#code:ScopeGraph",
+    "fingerprint" : "f0ec5c58656240a7565fef93c719bc5aba16253659934011fa4ff7addaeffb7a"
+  }, {
+    "from" : "graph#requirement:the-edge-kinds-are-closed",
+    "kind" : "mentions",
+    "to" : "#code:EdgeKind",
+    "fingerprint" : "2f77c8d363646d81a083d4cbb2cec0d2b7cd1e31945ee6c2b5b2ed20b8a86772"
+  }, {
+    "from" : "graph#requirement:the-node-kinds-are-closed",
+    "kind" : "mentions",
+    "to" : "#code:NodeKind",
+    "fingerprint" : "04eb5b756ff5bd44d123c14b2142d66152a6561bd1a102e7b45c8a8663dc9f1c"
+  }, {
+    "from" : "graph#requirement:the-same-tree-gives-the-same-graph",
+    "kind" : "mentions",
+    "to" : "#code:Graph",
+    "fingerprint" : "17a22d7546bd94327d510feb1c57d012ddc2d80cb6dcaaf5ff53166eab3758c3"
+  }, {
+    "from" : "index#requirement:a-changed-profile-makes-the-index-stale",
+    "kind" : "mentions",
+    "to" : "#code:ClassesDigest",
+    "fingerprint" : "62e266b54b88ed2b2798c072d6af40648ff3309a0fba803d0ddc89b465bd7ae0"
+  }, {
+    "from" : "index#requirement:a-changed-profile-makes-the-index-stale",
+    "kind" : "mentions",
+    "to" : "#code:IndexMeta",
+    "fingerprint" : "62e266b54b88ed2b2798c072d6af40648ff3309a0fba803d0ddc89b465bd7ae0"
+  }, {
+    "from" : "index#requirement:a-changed-profile-makes-the-index-stale",
+    "kind" : "mentions",
+    "to" : "#code:Profiles",
+    "fingerprint" : "62e266b54b88ed2b2798c072d6af40648ff3309a0fba803d0ddc89b465bd7ae0"
+  }, {
+    "from" : "index#requirement:a-changed-profile-makes-the-index-stale",
+    "kind" : "mentions",
+    "to" : "#code:ToolKey",
+    "fingerprint" : "62e266b54b88ed2b2798c072d6af40648ff3309a0fba803d0ddc89b465bd7ae0"
+  }, {
+    "from" : "index#requirement:a-continuation-id-holds-its-whole-question",
+    "kind" : "mentions",
+    "to" : "#code:Continuation",
+    "fingerprint" : "9e2c7e68e7d35b1d74fb01a3c65905a76101afb336b22e3aa13a8f837cb7a9ab"
+  }, {
+    "from" : "index#requirement:a-continuation-id-holds-its-whole-question",
+    "kind" : "mentions",
+    "to" : "#code:Verbs",
+    "fingerprint" : "9e2c7e68e7d35b1d74fb01a3c65905a76101afb336b22e3aa13a8f837cb7a9ab"
+  }, {
+    "from" : "index#requirement:a-cut-summary-keeps-code-spans-and-links-whole",
+    "kind" : "mentions",
+    "to" : "#code:NodeProse",
+    "fingerprint" : "7353cf015175cb3f2139f9dbd47400678ee9a6d96e003d9240292ccb748e7566"
+  }, {
+    "from" : "index#requirement:a-cut-summary-keeps-code-spans-and-links-whole",
+    "kind" : "mentions",
+    "to" : "#code:Prose",
+    "fingerprint" : "7353cf015175cb3f2139f9dbd47400678ee9a6d96e003d9240292ccb748e7566"
+  }, {
+    "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
+    "kind" : "mentions",
+    "to" : "#code:GeneratedSummary",
+    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+  }, {
+    "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
+    "kind" : "mentions",
+    "to" : "#code:Summaries",
+    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+  }, {
+    "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
+    "kind" : "mentions",
+    "to" : "#code:SummariesFile",
+    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+  }, {
+    "from" : "index#requirement:a-profile-may-name-a-node-s-summary",
+    "kind" : "mentions",
+    "to" : "#code:IndexCompiler",
+    "fingerprint" : "2aeaf8aa0e78d6765d94524e442ad47653af0ec498b7f554b9e34aac69737df5"
+  }, {
+    "from" : "index#requirement:a-search-word-is-a-run-of-letters-or-digits",
+    "kind" : "mentions",
+    "to" : "#code:Words",
+    "fingerprint" : "1f5f6b7da91590fc51e2cd84134a9f1624fcf548e7920af34cce5da4ab77305b"
+  }, {
+    "from" : "index#requirement:a-summary-is-extracted-never-generated",
+    "kind" : "mentions",
+    "to" : "#code:Summary",
+    "fingerprint" : "d32433e7dd17d8aeb9cabf61908ea11bbfb3757225be378ec5436bff4a5e3175"
+  }, {
+    "from" : "index#requirement:a-synonym-expands-a-query-never-an-id",
+    "kind" : "mentions",
+    "to" : "#code:IndexCompiler",
+    "fingerprint" : "ae5609552b55f1832a7ef1de89cb3d471920fcc8fb255f3bb437b6ac6ee2fd72"
+  }, {
+    "from" : "index#requirement:a-synonym-expands-a-query-never-an-id",
+    "kind" : "mentions",
+    "to" : "#code:IndexTerm",
+    "fingerprint" : "ae5609552b55f1832a7ef1de89cb3d471920fcc8fb255f3bb437b6ac6ee2fd72"
+  }, {
+    "from" : "index#requirement:a-synonym-expands-a-query-never-an-id",
+    "kind" : "mentions",
+    "to" : "#code:Lookup",
+    "fingerprint" : "ae5609552b55f1832a7ef1de89cb3d471920fcc8fb255f3bb437b6ac6ee2fd72"
+  }, {
+    "from" : "index#requirement:a-synonym-expands-a-query-never-an-id",
+    "kind" : "mentions",
+    "to" : "#code:Synonyms",
+    "fingerprint" : "ae5609552b55f1832a7ef1de89cb3d471920fcc8fb255f3bb437b6ac6ee2fd72"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:ArmTools",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:Dense",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:Embedder",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:EmbeddingModel",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:Hybrid",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:Vectors",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "kind" : "mentions",
+    "to" : "#code:VectorsFile",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "index#requirement:every-answer-stays-under-its-token-cap",
+    "kind" : "mentions",
+    "to" : "#code:Capped",
+    "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+  }, {
+    "from" : "index#requirement:every-answer-stays-under-its-token-cap",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+  }, {
+    "from" : "index#requirement:neighbours-follow-typed-edges",
+    "kind" : "mentions",
+    "to" : "#code:Neighbours",
+    "fingerprint" : "8290bf375d2755f6f5ad681ee4ae412b46f10c132f53e7c2cbd4133ef68a8432"
+  }, {
+    "from" : "index#requirement:neighbours-follow-typed-edges",
+    "kind" : "mentions",
+    "to" : "#code:NeighboursCommand",
+    "fingerprint" : "8290bf375d2755f6f5ad681ee4ae412b46f10c132f53e7c2cbd4133ef68a8432"
+  }, {
+    "from" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
+    "kind" : "mentions",
+    "to" : "#code:Lookup",
+    "fingerprint" : "d4d13a63e3f7d6f7048e2bfd7548c35fd36062e5c2cfec119d18c3a3cb363cb8"
+  }, {
+    "from" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
+    "kind" : "mentions",
+    "to" : "#code:Open",
+    "fingerprint" : "d4d13a63e3f7d6f7048e2bfd7548c35fd36062e5c2cfec119d18c3a3cb363cb8"
+  }, {
+    "from" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
+    "kind" : "mentions",
+    "to" : "#code:OpenCommand",
+    "fingerprint" : "d4d13a63e3f7d6f7048e2bfd7548c35fd36062e5c2cfec119d18c3a3cb363cb8"
+  }, {
+    "from" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
+    "kind" : "mentions",
+    "to" : "#code:Verbs",
+    "fingerprint" : "d4d13a63e3f7d6f7048e2bfd7548c35fd36062e5c2cfec119d18c3a3cb363cb8"
+  }, {
+    "from" : "index#requirement:route-names-a-capability-s-best-requirements",
+    "kind" : "mentions",
+    "to" : "#code:Routes",
+    "fingerprint" : "3529ec49d8778f31ac011f889ea3618ba7b382189533d4041308c0630a873ff4"
+  }, {
+    "from" : "index#requirement:route-names-the-capabilities-a-task-touches",
+    "kind" : "mentions",
+    "to" : "#code:IndexCompiler",
+    "fingerprint" : "dabe295b3f98a33ec88fecbddf6ccd15b27932a829bcb5db1f32d5987b3e635c"
+  }, {
+    "from" : "index#requirement:route-names-the-capabilities-a-task-touches",
+    "kind" : "mentions",
+    "to" : "#code:RouteCommand",
+    "fingerprint" : "dabe295b3f98a33ec88fecbddf6ccd15b27932a829bcb5db1f32d5987b3e635c"
+  }, {
+    "from" : "index#requirement:route-names-the-capabilities-a-task-touches",
+    "kind" : "mentions",
+    "to" : "#code:Routes",
+    "fingerprint" : "dabe295b3f98a33ec88fecbddf6ccd15b27932a829bcb5db1f32d5987b3e635c"
+  }, {
+    "from" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
+    "kind" : "mentions",
+    "to" : "#code:Bm25",
+    "fingerprint" : "f0ed2a922d5c11863128421897d00c1bb1d6ad52fc4fe374c335273185337b82"
+  }, {
+    "from" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
+    "kind" : "mentions",
+    "to" : "#code:Postings",
+    "fingerprint" : "f0ed2a922d5c11863128421897d00c1bb1d6ad52fc4fe374c335273185337b82"
+  }, {
+    "from" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
+    "kind" : "mentions",
+    "to" : "#code:Search",
+    "fingerprint" : "f0ed2a922d5c11863128421897d00c1bb1d6ad52fc4fe374c335273185337b82"
+  }, {
+    "from" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
+    "kind" : "mentions",
+    "to" : "#code:SearchCommand",
+    "fingerprint" : "f0ed2a922d5c11863128421897d00c1bb1d6ad52fc4fe374c335273185337b82"
+  }, {
+    "from" : "index#requirement:the-flat-index-fits-its-cap-by-cutting-its-longest-summaries",
+    "kind" : "mentions",
+    "to" : "#code:FlatIndex",
+    "fingerprint" : "974e5fc7847adcf9d889e25d7a756d13726db245cf9e5fe39c102deb7f11438b"
+  }, {
+    "from" : "index#requirement:the-flat-index-is-exported-as-llms-txt",
+    "kind" : "mentions",
+    "to" : "#code:LlmsTxt",
+    "fingerprint" : "281b163707aacb6df04cd2b604de6ce0fb7f9af1cb7f263088300745b615bd02"
+  }, {
+    "from" : "index#requirement:the-flat-index-is-one-line-per-requirement",
+    "kind" : "mentions",
+    "to" : "#code:FlatIndex",
+    "fingerprint" : "340b70650b1e593885b29b85de67184646a0cb7fbfcf7296fc1af1aef22acb04"
+  }, {
+    "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:FreshIndex",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:IndexCompiler",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:IndexFile",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "kind" : "mentions",
+    "to" : "#code:CodeTree",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationAssembly",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "kind" : "mentions",
+    "to" : "#code:Indexing",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "kind" : "mentions",
+    "to" : "#code:JavaSymbols",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "kind" : "mentions",
+    "to" : "#code:TreeFiles",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "index#requirement:the-index-verb-serves-the-flat-index",
+    "kind" : "mentions",
+    "to" : "#code:Verb",
+    "fingerprint" : "700aa80be16ea964c484373eef143e0782139bc1d7fce61efb40d777121509ac"
+  }, {
+    "from" : "index#requirement:the-index-verb-serves-the-flat-index",
+    "kind" : "mentions",
+    "to" : "#code:Verbs",
+    "fingerprint" : "700aa80be16ea964c484373eef143e0782139bc1d7fce61efb40d777121509ac"
+  }, {
+    "from" : "links#requirement:a-link-reaches-what-its-host-serves",
+    "kind" : "mentions",
+    "to" : "#code:ReachableGate",
+    "fingerprint" : "ac1db51976afa55129d568000cae35e461355a14a76b2e7d0d950e0c411f104e"
+  }, {
+    "from" : "links#requirement:a-link-reaches-what-its-host-serves",
+    "kind" : "mentions",
+    "to" : "#code:SiteRoutes",
+    "fingerprint" : "ac1db51976afa55129d568000cae35e461355a14a76b2e7d0d950e0c411f104e"
+  }, {
+    "from" : "links#requirement:a-link-starting-with-a-slash-is-a-site-route",
+    "kind" : "mentions",
+    "to" : "#code:SiteRoutes",
+    "fingerprint" : "d18b1e44790dfb92e2438fa929f37a01bfdbea5921fc68f3247ffa94d4c5edb8"
+  }, {
+    "from" : "links#requirement:a-path-written-as-code-reaches-the-document-it-names",
+    "kind" : "mentions",
+    "to" : "#code:PathMentions",
+    "fingerprint" : "71a443078302f11531fe302c1539541bcae872a588e678cc0555c2497caccc93"
+  }, {
+    "from" : "links#requirement:a-root-is-a-path-glob",
+    "kind" : "mentions",
+    "to" : "#code:ReachableGate",
+    "fingerprint" : "6e1ffa34ea95f9a334bd15bf9d1a0fc2c3aa99ce681960cc4113468ce7f3a139"
+  }, {
+    "from" : "links#requirement:a-url-template-is-no-relative-link",
+    "kind" : "mentions",
+    "to" : "#code:Destinations",
+    "fingerprint" : "5ed4fc4e9a0014cb7175b846290cb58514351154539082016fa84963f51db35f"
+  }, {
+    "from" : "links#requirement:every-anchor-reaches-a-heading",
+    "kind" : "mentions",
+    "to" : "#code:HeadingSlugs",
+    "fingerprint" : "25ebc2b8769b363f1ea71dcdc65ae26f4e3c6341677656416d78ec3c2e828d0a"
+  }, {
+    "from" : "links#requirement:every-anchor-reaches-a-heading",
+    "kind" : "mentions",
+    "to" : "#code:HtmlAnchors",
+    "fingerprint" : "25ebc2b8769b363f1ea71dcdc65ae26f4e3c6341677656416d78ec3c2e828d0a"
+  }, {
+    "from" : "links#requirement:every-anchor-reaches-a-heading",
+    "kind" : "mentions",
+    "to" : "#code:LinksGate",
+    "fingerprint" : "25ebc2b8769b363f1ea71dcdc65ae26f4e3c6341677656416d78ec3c2e828d0a"
+  }, {
+    "from" : "links#requirement:every-document-is-reachable-from-a-root",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "0c501eaef8d854f491276f891fe9ed8e5617e72fe203d6148b70141d784edea0"
+  }, {
+    "from" : "links#requirement:every-document-is-reachable-from-a-root",
+    "kind" : "mentions",
+    "to" : "#code:Exemptions",
+    "fingerprint" : "0c501eaef8d854f491276f891fe9ed8e5617e72fe203d6148b70141d784edea0"
+  }, {
+    "from" : "links#requirement:every-document-is-reachable-from-a-root",
+    "kind" : "mentions",
+    "to" : "#code:Glob",
+    "fingerprint" : "0c501eaef8d854f491276f891fe9ed8e5617e72fe203d6148b70141d784edea0"
+  }, {
+    "from" : "links#requirement:every-document-is-reachable-from-a-root",
+    "kind" : "mentions",
+    "to" : "#code:ReachableGate",
+    "fingerprint" : "0c501eaef8d854f491276f891fe9ed8e5617e72fe203d6148b70141d784edea0"
+  }, {
+    "from" : "links#requirement:every-relative-link-reaches-a-file",
+    "kind" : "mentions",
+    "to" : "#code:LinksGate",
+    "fingerprint" : "4f0eb002f121dbff5dbc5ceaf548edcddd2068807e5cfd8ba5066b9bef20a954"
+  }, {
+    "from" : "links#requirement:every-relative-link-reaches-a-file",
+    "kind" : "mentions",
+    "to" : "#code:MarkdownReader",
+    "fingerprint" : "4f0eb002f121dbff5dbc5ceaf548edcddd2068807e5cfd8ba5066b9bef20a954"
+  }, {
+    "from" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
+    "kind" : "mentions",
+    "to" : "#code:GitSource",
+    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+  }, {
+    "from" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
+    "kind" : "mentions",
+    "to" : "#code:Source",
+    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+  }, {
+    "from" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
+    "kind" : "mentions",
+    "to" : "#code:LegacyServer",
+    "fingerprint" : "12e5bcc8e1bb685efc6c9a93804dc58088cd8c60f0c91ac65ce6384632db8c37"
+  }, {
+    "from" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
+    "kind" : "mentions",
+    "to" : "#code:ToolServer",
+    "fingerprint" : "12e5bcc8e1bb685efc6c9a93804dc58088cd8c60f0c91ac65ce6384632db8c37"
+  }, {
+    "from" : "mcp#requirement:every-tool-and-parameter-is-described",
+    "kind" : "mentions",
+    "to" : "#code:Catalog",
+    "fingerprint" : "82043aeb0ee0b80d0fe3e20643cb1e786621a031783689de0f4864aefdd65884"
+  }, {
+    "from" : "mcp#requirement:every-tool-and-parameter-is-described",
+    "kind" : "mentions",
+    "to" : "#code:Parameter",
+    "fingerprint" : "82043aeb0ee0b80d0fe3e20643cb1e786621a031783689de0f4864aefdd65884"
+  }, {
+    "from" : "mcp#requirement:every-tool-and-parameter-is-described",
+    "kind" : "mentions",
+    "to" : "#code:Verb",
+    "fingerprint" : "82043aeb0ee0b80d0fe3e20643cb1e786621a031783689de0f4864aefdd65884"
+  }, {
+    "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+    "kind" : "mentions",
+    "to" : "#code:ServeCommand",
+    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+  }, {
+    "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+    "kind" : "mentions",
+    "to" : "#code:Serving",
+    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+  }, {
+    "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+    "kind" : "mentions",
+    "to" : "#code:SourceRefreshCommand",
+    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+  }, {
+    "from" : "mcp#requirement:http-endpoints-are-guarded",
+    "kind" : "mentions",
+    "to" : "#code:BearerFilter",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "mcp#requirement:http-endpoints-are-guarded",
+    "kind" : "mentions",
+    "to" : "#code:EraSwitch",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "mcp#requirement:http-endpoints-are-guarded",
+    "kind" : "mentions",
+    "to" : "#code:HttpEndpoints",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "mcp#requirement:http-endpoints-are-guarded",
+    "kind" : "mentions",
+    "to" : "#code:Origin",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "mcp#requirement:http-endpoints-are-guarded",
+    "kind" : "mentions",
+    "to" : "#code:OriginFilter",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+    "kind" : "mentions",
+    "to" : "#code:Catalog",
+    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+  }, {
+    "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+    "kind" : "mentions",
+    "to" : "#code:Judging",
+    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+  }, {
+    "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+    "kind" : "mentions",
+    "to" : "#code:McpJudging",
+    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+  }, {
+    "from" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+    "kind" : "mentions",
+    "to" : "#code:ToolServer",
+    "fingerprint" : "93a02898fbdc2093b668e76fee7b98233eb5048e8112afbde6bfd02e6be8de48"
+  }, {
+    "from" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+    "kind" : "mentions",
+    "to" : "#code:Tools",
+    "fingerprint" : "93a02898fbdc2093b668e76fee7b98233eb5048e8112afbde6bfd02e6be8de48"
+  }, {
+    "from" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+    "kind" : "mentions",
+    "to" : "#code:Verb",
+    "fingerprint" : "93a02898fbdc2093b668e76fee7b98233eb5048e8112afbde6bfd02e6be8de48"
+  }, {
+    "from" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+    "kind" : "mentions",
+    "to" : "#code:Verbs",
+    "fingerprint" : "93a02898fbdc2093b668e76fee7b98233eb5048e8112afbde6bfd02e6be8de48"
+  }, {
+    "from" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+    "kind" : "mentions",
+    "to" : "#code:Instructions",
+    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+  }, {
+    "from" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+    "kind" : "mentions",
+    "to" : "#code:McpCommand",
+    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+  }, {
+    "from" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+    "kind" : "mentions",
+    "to" : "#code:Steering",
+    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+  }, {
+    "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "kind" : "mentions",
+    "to" : "#code:NavBenchCommand",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "kind" : "mentions",
+    "to" : "#code:NavScoreCommand",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "kind" : "mentions",
+    "to" : "#code:RunLog",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "kind" : "mentions",
+    "to" : "#code:Spend",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "kind" : "mentions",
+    "to" : "#code:Stand",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "kind" : "mentions",
+    "to" : "#code:TranscriptFile",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "nav#requirement:a-bench-runs-the-cases-and-models-it-is-given",
+    "kind" : "mentions",
+    "to" : "#code:NavBenchCommand",
+    "fingerprint" : "804b1e1bcd54e96949af01773716eb25c37ab4c6fbcf8a4fba615665eced07f1"
+  }, {
+    "from" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+    "kind" : "mentions",
+    "to" : "#code:ArmTools",
+    "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
+  }, {
+    "from" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+    "kind" : "mentions",
+    "to" : "#code:NavKeys",
+    "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
+  }, {
+    "from" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+    "kind" : "mentions",
+    "to" : "#code:Variant",
+    "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
+  }, {
+    "from" : "nav#requirement:a-case-names-a-task-and-its-gold-requirements",
+    "kind" : "mentions",
+    "to" : "#code:CaseReader",
+    "fingerprint" : "d1b5cc284d7c535e0a9b42c527153779d51b04686c2e9a9559b69200a9843a44"
+  }, {
+    "from" : "nav#requirement:a-case-names-a-task-and-its-gold-requirements",
+    "kind" : "mentions",
+    "to" : "#code:NavRun",
+    "fingerprint" : "d1b5cc284d7c535e0a9b42c527153779d51b04686c2e9a9559b69200a9843a44"
+  }, {
+    "from" : "nav#requirement:a-case-says-what-it-tests",
+    "kind" : "mentions",
+    "to" : "#code:CaseReader",
+    "fingerprint" : "7ebe7a11901b521490255930e47e91d4972a4419bd34e5e77f264457d201b769"
+  }, {
+    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:Injection",
+    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+  }, {
+    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:Injectors",
+    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+  }, {
+    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:MutatedTree",
+    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+  }, {
+    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:Mutator",
+    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+  }, {
+    "from" : "nav#requirement:a-lint-is-judged-by-an-ablation",
+    "kind" : "mentions",
+    "to" : "#code:Ablation",
+    "fingerprint" : "6e14948960d9294b2475e8f7107faf742fc8854c279e948a9dc1812ab1e54741"
+  }, {
+    "from" : "nav#requirement:a-lint-is-judged-by-an-ablation",
+    "kind" : "mentions",
+    "to" : "#code:ThresholdFile",
+    "fingerprint" : "6e14948960d9294b2475e8f7107faf742fc8854c279e948a9dc1812ab1e54741"
+  }, {
+    "from" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
+    "kind" : "mentions",
+    "to" : "#code:ModelEndpoint",
+    "fingerprint" : "64ac8d35e537d2ddd63b492488e0a99d618871e08e12b519d8d7fd872af14466"
+  }, {
+    "from" : "nav#requirement:a-model-is-called-through-a-port",
+    "kind" : "mentions",
+    "to" : "#code:MessagesModel",
+    "fingerprint" : "dc80db196648afdbfccfeef5ddf61dd04139588f7533605cbd93a402e6a2ef4f"
+  }, {
+    "from" : "nav#requirement:a-model-is-called-through-a-port",
+    "kind" : "mentions",
+    "to" : "#code:Model",
+    "fingerprint" : "dc80db196648afdbfccfeef5ddf61dd04139588f7533605cbd93a402e6a2ef4f"
+  }, {
+    "from" : "nav#requirement:a-model-is-called-through-a-port",
+    "kind" : "mentions",
+    "to" : "#code:ModelDrivers",
+    "fingerprint" : "dc80db196648afdbfccfeef5ddf61dd04139588f7533605cbd93a402e6a2ef4f"
+  }, {
+    "from" : "nav#requirement:a-model-is-called-through-a-port",
+    "kind" : "mentions",
+    "to" : "#code:OpenAiCompatibleModel",
+    "fingerprint" : "dc80db196648afdbfccfeef5ddf61dd04139588f7533605cbd93a402e6a2ef4f"
+  }, {
+    "from" : "nav#requirement:a-private-corpus-stays-on-the-machine",
+    "kind" : "mentions",
+    "to" : "#code:ModelDrivers",
+    "fingerprint" : "bbb43e3183ca30205edf5f153661132a8a33f8dcabb14d834d34481ac95041f9"
+  }, {
+    "from" : "nav#requirement:a-run-ends-within-its-limits-and-says-which-ending",
+    "kind" : "mentions",
+    "to" : "#code:NavRun",
+    "fingerprint" : "0faf7264ced3db15630c4ee444771e5dc434d6b2ec30015caf54d118b0b1b23e"
+  }, {
+    "from" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+    "kind" : "mentions",
+    "to" : "#code:ArmTools",
+    "fingerprint" : "66e3f3c908093ef238da988fbb3ae43842a35784cae949af1f783cc845c16281"
+  }, {
+    "from" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+    "kind" : "mentions",
+    "to" : "#code:NavRun",
+    "fingerprint" : "66e3f3c908093ef238da988fbb3ae43842a35784cae949af1f783cc845c16281"
+  }, {
+    "from" : "nav#requirement:a-run-is-scored-per-case",
+    "kind" : "mentions",
+    "to" : "#code:NavRun",
+    "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
+  }, {
+    "from" : "nav#requirement:a-run-is-scored-per-case",
+    "kind" : "mentions",
+    "to" : "#code:NavRunCommand",
+    "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
+  }, {
+    "from" : "nav#requirement:a-run-is-scored-per-case",
+    "kind" : "mentions",
+    "to" : "#code:Report",
+    "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
+  }, {
+    "from" : "nav#requirement:a-run-is-scored-per-case",
+    "kind" : "mentions",
+    "to" : "#code:Scorer",
+    "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
+  }, {
+    "from" : "nav#requirement:arms-are-compared-by-paired-differences",
+    "kind" : "mentions",
+    "to" : "#code:Bench",
+    "fingerprint" : "6098e95933e7bc63e999f6efd82ff71211fc17bb4a3c03d86cc1bb002b0e66de"
+  }, {
+    "from" : "nav#requirement:arms-are-compared-by-paired-differences",
+    "kind" : "mentions",
+    "to" : "#code:ClusteredError",
+    "fingerprint" : "6098e95933e7bc63e999f6efd82ff71211fc17bb4a3c03d86cc1bb002b0e66de"
+  }, {
+    "from" : "nav#requirement:cases-are-drafted-from-archived-changes",
+    "kind" : "mentions",
+    "to" : "#code:Drafter",
+    "fingerprint" : "726eba59b13ff3667f470f106ef3ace0835032d71245bfae96860818811ee2fc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
+    "fingerprint" : "e94109b33c8d9a5195761516fbd342527fd13c666dc11b2f49ffcb52928907dd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
+    "kind" : "specifies",
+    "to" : "graph#requirement:the-edge-kinds-are-closed",
+    "fingerprint" : "2f77c8d363646d81a083d4cbb2cec0d2b7cd1e31945ee6c2b5b2ed20b8a86772"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
+    "kind" : "specifies",
+    "to" : "graph#requirement:the-node-kinds-are-closed",
+    "fingerprint" : "04eb5b756ff5bd44d123c14b2142d66152a6561bd1a102e7b45c8a8663dc9f1c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
+    "kind" : "specifies",
+    "to" : "graph#requirement:the-same-tree-gives-the-same-graph",
+    "fingerprint" : "17a22d7546bd94327d510feb1c57d012ddc2d80cb6dcaaf5ff53166eab3758c3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-10",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-private-scope-hides-its-ids",
+    "fingerprint" : "c37ab3886f49befedf4a0be9de222fdc8f985d08be894859bbd902f9ca1e5c99"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-10",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-scope-a-rule-names-is-declared",
+    "fingerprint" : "217e700d163c1fac17573a89ecff406b30092718609e60d2a18351815c615fa6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-10",
+    "kind" : "specifies",
+    "to" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+    "fingerprint" : "a6500c3ca15497992f97a5000bdb4d6141a391d3f8833d80956912d7cd79e045"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-11",
+    "kind" : "specifies",
+    "to" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-12",
+    "kind" : "specifies",
+    "to" : "graph#requirement:an-ambiguous-or-dangling-reference-is-a-finding-never-a-choice",
+    "fingerprint" : "fdb2433bc4e3126b811f0ea698ba503f4c7bb187b81eff296c0406c55cc4f091"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-12",
+    "kind" : "specifies",
+    "to" : "graph#requirement:names-resolve-on-a-scope-graph",
+    "fingerprint" : "f0ec5c58656240a7565fef93c719bc5aba16253659934011fa4ff7addaeffb7a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-13",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-manifest-declares-the-prefixes-and-ranges-a-file-owns",
+    "fingerprint" : "d9b6e165faee8e53b70682aed8dbf0f06236be55bb0897cab87049062775cb03"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-13",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-manifest-prefix-is-declared-by-a-node-rule",
+    "fingerprint" : "5e6aabcc92afb5fab724877e13e7bac5b2a2b063f52b5d12c99f8c2df2b9876e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-14",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-field-table-maps-a-field-to-a-typed-edge",
+    "fingerprint" : "d6e16e09143192dca5a321ef92d7825a497ae3973527f9cdcee03e9567d4b3d5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-frozen-violation-is-not-reported-again",
+    "fingerprint" : "d512cab8aa3f5d15d3f1544eccd8502c436aed5ca92f9a39d7c6746b20a017fd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
+    "fingerprint" : "9ea72008a7c0ed85041536c19c8b02aa527707549ab35959b33f32953aa7e362"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "graph#requirement:names-resolve-on-a-scope-graph",
+    "fingerprint" : "f0ec5c58656240a7565fef93c719bc5aba16253659934011fa4ff7addaeffb7a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-format-is-a-profile-chosen-by-configuration",
+    "fingerprint" : "86811755ea0ca54ac8229acaba761483d5719fc28aea1790db0309e7b12b3474"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-manifest-declares-the-prefixes-and-ranges-a-file-owns",
+    "fingerprint" : "d9b6e165faee8e53b70682aed8dbf0f06236be55bb0897cab87049062775cb03"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-manifest-entry-is-a-prefix-or-a-mapping-with-one",
+    "fingerprint" : "5c8c861196c6f9512ae53c01fbf52e18d772978872a28b880a515da441f36921"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-is-tested-against-fixtures",
+    "fingerprint" : "dc98fddc641a57cbbb3a9a0461c5d33df15c5b0faeb566c582263fc1a965e339"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+    "fingerprint" : "7e65ea4b0c2cda69f354fc5ff3ac8b7da199d1ad8dbb796e76b2f49a623e534e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-rule-is-named-by-its-json-pointer",
+    "fingerprint" : "1f53e369ca0866ee0378ab6af4d906d2974950c05e3606dc251d648b00797a96"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-scope-a-rule-names-is-declared",
+    "fingerprint" : "217e700d163c1fac17573a89ecff406b30092718609e60d2a18351815c615fa6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-15",
+    "kind" : "specifies",
+    "to" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+    "fingerprint" : "4426f2eafd4e724328fa09a450ef1cd9230437cbfcdc99999d9cd75940a55c37"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets",
+    "fingerprint" : "7fb02c25225c15781a40e2d1719f110808e61b037987a60e91de14ba787a8388"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-folder-scope-is-the-first-folder-below-its-prefix",
+    "fingerprint" : "07b51c57dfd5aa70b14f37fd6e0c7e0a32cd07a26efe4f7c0ca52ec355a46da2"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-heading-s-node-carries-its-heading-path",
+    "fingerprint" : "c3be844e0a7f02687217d0a154ecd7303fed87338867e5bd01fd2aa2864dd05d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-hook-s-edge-joins-two-nodes",
+    "fingerprint" : "b47dcfc43613b93640724e93ecd174424be0fe357b4fbd2594ad6040bdc1c584"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-test-without-its-fixtures-is-a-usage-error",
+    "fingerprint" : "486e84c043363597a2edeeebc86014e39b7f5da60bf97ef72c9fabaca65aaa58"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:openspec-ids-follow-the-capability-folder",
+    "fingerprint" : "2b49239097e207ee8c45343587884bd033981ca63d53a86ad650cbf2515baca4"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:openspec-is-a-built-in-profile",
+    "fingerprint" : "9d55d9ee711b74169839ad42673a8be086136bb68892b7e288da468cce7db736"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+    "fingerprint" : "a6500c3ca15497992f97a5000bdb4d6141a391d3f8833d80956912d7cd79e045"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-16",
+    "kind" : "specifies",
+    "to" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+    "fingerprint" : "4426f2eafd4e724328fa09a450ef1cd9230437cbfcdc99999d9cd75940a55c37"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-17",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-structure-no-rule-claims-is-reported",
+    "fingerprint" : "8ddec1f4ca61d9d1cbc3c04d9c0805d374bf703f495ffe2b44d6596c165008d8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-17",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-ignore-rule-claims-a-heading-or-a-table",
+    "fingerprint" : "b24ab9eedfae44adf7ef4386ccc3480aa505b1ef3627785ecfe4cec35e63d552"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-18",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-diagnostic-of-the-profile-is-a-finding",
+    "fingerprint" : "6ea55eff0fb7d96b476b72d0c728562ce8ec86823adce7129c7967cb1591b02d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-18",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
+    "fingerprint" : "a1d389f5446a06917fd4ec8d99ab456cc95677b32197e3cfc531c642c3f88c9a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-18",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-gate-reads-the-graph",
+    "fingerprint" : "bb8545e15ff7f678c012d1373bce85fb01415f01811e7dffaa49ff4a895b13e8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-18",
+    "kind" : "specifies",
+    "to" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-18",
+    "kind" : "specifies",
+    "to" : "spec-changes#requirement:one-entry-point-leads-to-every-part-by-links",
+    "fingerprint" : "96d1534438077e4de4c7e6eb97139880e848eb66d16e2d24486879cccf2e6822"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-19",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-frozen-violation-is-not-reported-again",
+    "fingerprint" : "d512cab8aa3f5d15d3f1544eccd8502c436aed5ca92f9a39d7c6746b20a017fd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-2",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-file-is-parsed-to-a-neutral-document-tree",
+    "fingerprint" : "bb0a44c96aa1865a4dc827901b6443ac168ca119699b37156a1061ace02a48c0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-20",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-reference-resolves-to-exactly-one-node",
+    "fingerprint" : "5a527bd65d4938741229844ec40558b18c562130aa9aa29a08f451169e27658a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-20",
+    "kind" : "specifies",
+    "to" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-22",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-index-lists-every-capability-once",
+    "fingerprint" : "28f75fad55a79c53dd571ad467b201baad62a2a70aa7ce186117a90d02d4d42f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-23",
+    "kind" : "specifies",
+    "to" : "check#requirement:every-requirement-has-a-scenario",
+    "fingerprint" : "481fa3d4cfa68ca6ed892c5482af8823ae09ef8eb0309e6348ae0b62dac29cb6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-24",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-requirement-is-stated-twice",
+    "fingerprint" : "3cf0718f98f32b48f4f4b1cbaba4fe0d0d6098282bc436c8d17e50145a8afd78"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-25",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-marked-term-is-defined",
+    "fingerprint" : "9b057e25b67d60afd9cd1cc29c173fadedd149d49233f277ee435c429d5a6418"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-25",
+    "kind" : "specifies",
+    "to" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+    "fingerprint" : "a6500c3ca15497992f97a5000bdb4d6141a391d3f8833d80956912d7cd79e045"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-26",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:one-term-has-one-meaning",
+    "fingerprint" : "4fc6106270ad377ec6075d5ca41679dbca2892c9d8b72dd152f60be995e28134"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-27",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-superseded-decision-is-cited",
+    "fingerprint" : "9e1ff4b10d2eef613a2191927e8a6759fe44987532c54bf8470532f06065b1b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-28",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-page-names-a-leak-term",
+    "fingerprint" : "d5df7f7f2dc194cb74913974f2578f61f1f92de4a5fde4019b0131941a3fe879"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-28",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-prose-cites-a-line-number",
+    "fingerprint" : "3b0ead89863d11769e6aee8f4c3f2a7a37f202798234ae22b2ec0fc226ea42fc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-28",
+    "kind" : "specifies",
+    "to" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets",
+    "fingerprint" : "7fb02c25225c15781a40e2d1719f110808e61b037987a60e91de14ba787a8388"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-29",
+    "kind" : "specifies",
+    "to" : "check#requirement:every-code-symbol-a-spec-names-exists",
+    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-29",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-code-a-spec-names-is-configured-under-one-key",
+    "fingerprint" : "8f18fdb012231d4c6c3e08555f3b2e13fa15e32962029a41f3861d86fc745f0a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-3",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-gate-reads-the-graph",
+    "fingerprint" : "bb8545e15ff7f678c012d1373bce85fb01415f01811e7dffaa49ff4a895b13e8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-31",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-32",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-summary-is-extracted-never-generated",
+    "fingerprint" : "d32433e7dd17d8aeb9cabf61908ea11bbfb3757225be378ec5436bff4a5e3175"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-33",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-flat-index-is-one-line-per-requirement",
+    "fingerprint" : "340b70650b1e593885b29b85de67184646a0cb7fbfcf7296fc1af1aef22acb04"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-changed-profile-makes-the-index-stale",
+    "fingerprint" : "62e266b54b88ed2b2798c072d6af40648ff3309a0fba803d0ddc89b465bd7ae0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-cut-summary-keeps-code-spans-and-links-whole",
+    "fingerprint" : "7353cf015175cb3f2139f9dbd47400678ee9a6d96e003d9240292ccb748e7566"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-file-the-profile-ignores-gives-no-index-line",
+    "fingerprint" : "2da9e465e6d076bda9a9972093ed94b87a3f759b6f20f18aa59ad67bab30ede6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-profile-may-name-a-node-s-summary",
+    "fingerprint" : "2aeaf8aa0e78d6765d94524e442ad47653af0ec498b7f554b9e34aac69737df5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-search-word-is-a-run-of-letters-or-digits",
+    "fingerprint" : "1f5f6b7da91590fc51e2cd84134a9f1624fcf548e7920af34cce5da4ab77305b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-summary-is-extracted-never-generated",
+    "fingerprint" : "d32433e7dd17d8aeb9cabf61908ea11bbfb3757225be378ec5436bff4a5e3175"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
+    "fingerprint" : "f0ed2a922d5c11863128421897d00c1bb1d6ad52fc4fe374c335273185337b82"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-flat-index-is-one-line-per-requirement",
+    "fingerprint" : "340b70650b1e593885b29b85de67184646a0cb7fbfcf7296fc1af1aef22acb04"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-34",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-35",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-synonym-expands-a-query-never-an-id",
+    "fingerprint" : "ae5609552b55f1832a7ef1de89cb3d471920fcc8fb255f3bb437b6ac6ee2fd72"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-36",
+    "kind" : "specifies",
+    "to" : "index#requirement:neighbours-follow-typed-edges",
+    "fingerprint" : "8290bf375d2755f6f5ad681ee4ae412b46f10c132f53e7c2cbd4133ef68a8432"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-38",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-continuation-id-holds-its-whole-question",
+    "fingerprint" : "9e2c7e68e7d35b1d74fb01a3c65905a76101afb336b22e3aa13a8f837cb7a9ab"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-38",
+    "kind" : "specifies",
+    "to" : "index#requirement:every-answer-stays-under-its-token-cap",
+    "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-39",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-flat-index-is-exported-as-llms-txt",
+    "fingerprint" : "281b163707aacb6df04cd2b604de6ce0fb7f9af1cb7f263088300745b615bd02"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-5",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-tree-leaves-out-what-the-repository-s-gitignore-leaves-out",
+    "fingerprint" : "c8bada6220255c96290694ae693b84d1518c7ee0bb0fde538733e8735133a860"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-6",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-format-is-a-profile-chosen-by-configuration",
+    "fingerprint" : "86811755ea0ca54ac8229acaba761483d5719fc28aea1790db0309e7b12b3474"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-6",
+    "kind" : "specifies",
+    "to" : "profile#requirement:the-configuration-is-one-file-at-the-root-of-the-tree",
+    "fingerprint" : "ca83157482995a74a94101f364cb0d29e57a89d3eb4ad4723c3cbb3b5047f698"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-7",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-is-validated-when-it-loads",
+    "fingerprint" : "007e27b539f9c3490647d42153597283150202b4f25583bd9aed14acfe7e9ac0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-7",
+    "kind" : "specifies",
+    "to" : "profile#requirement:every-user-pattern-runs-in-linear-time",
+    "fingerprint" : "597d4811ca854768ced20a2ed7cb5f9548b18f57c6ff2c2f83861fbc9cafdab8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-76",
+    "kind" : "specifies",
+    "to" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+    "fingerprint" : "73b1c782a842898238a54563509073cf5dcf96a55c298730627683e05a3e6ab0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-76",
+    "kind" : "specifies",
+    "to" : "spec-changes#requirement:a-fixed-bug-names-its-case",
+    "fingerprint" : "3973de3d4b4ad8b5e3e0ad210b794755afccacf37054487b0a0a59aac92039a9"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-79",
+    "kind" : "specifies",
+    "to" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
+    "fingerprint" : "c3a184dd01bc733ab500c4cf4c073d8cac4475f8267582051192f62e0c089c9e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-8",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-is-validated-when-it-loads",
+    "fingerprint" : "007e27b539f9c3490647d42153597283150202b4f25583bd9aed14acfe7e9ac0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-8",
+    "kind" : "specifies",
+    "to" : "profile#requirement:file-selectors-give-each-file-its-role",
+    "fingerprint" : "3d612b87b14f0cf8d86f51f4efe2eab2665b5599e773317eede6d8c8a92ff56f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-82",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-openspec-rename-points-the-change-at-the-new-id",
+    "fingerprint" : "36061f94596ea66eabfa5f53d8bb56e24d35df047422074d44da33921aafe51d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-9",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-file-is-parsed-to-a-neutral-document-tree",
+    "fingerprint" : "bb0a44c96aa1865a4dc827901b6443ac168ca119699b37156a1061ace02a48c0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-9",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
+    "fingerprint" : "e94109b33c8d9a5195761516fbd342527fd13c666dc11b2f49ffcb52928907dd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-9",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-rule-holds-only-the-keys-its-select-reads",
+    "fingerprint" : "fcb205c814fd7f215f26e2f21c908cf804cd00264d2ff6fac691d16a2d60ae29"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-23-hodos-9",
+    "kind" : "specifies",
+    "to" : "profile#requirement:node-rules-turn-structure-into-nodes",
+    "fingerprint" : "991e0c8a7d3ae82d01e7dc0761c73f88cfa023ddf81d9603bbdbc48b86a9ff65"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-25-reach",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-marked-term-is-defined",
+    "fingerprint" : "9b057e25b67d60afd9cd1cc29c173fadedd149d49233f277ee435c429d5a6418"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-25-reach",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:one-term-has-one-meaning",
+    "fingerprint" : "4fc6106270ad377ec6075d5ca41679dbca2892c9d8b72dd152f60be995e28134"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
+    "kind" : "specifies",
+    "to" : "check#requirement:every-code-symbol-a-spec-names-exists",
+    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
+    "kind" : "specifies",
+    "to" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets",
+    "fingerprint" : "7fb02c25225c15781a40e2d1719f110808e61b037987a60e91de14ba787a8388"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-code-a-spec-names-is-configured-under-one-key",
+    "fingerprint" : "8f18fdb012231d4c6c3e08555f3b2e13fa15e32962029a41f3861d86fc745f0a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30",
+    "kind" : "specifies",
+    "to" : "index#requirement:route-names-the-capabilities-a-task-touches",
+    "fingerprint" : "dabe295b3f98a33ec88fecbddf6ccd15b27932a829bcb5db1f32d5987b3e635c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-precision",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-node-that-is-its-page-is-measured-as-the-page",
+    "fingerprint" : "3238db09516b8151200b488bef24484599d446869891e7aedb0abc4c4f8907ce"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-precision",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-word-holds-a-letter-or-a-digit",
+    "fingerprint" : "aa82cd9bda73415291cca12d47f5e5252ba7e59e0f71ebcde37571f065efccf3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-precision",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated",
+    "fingerprint" : "fb7aac242df8453606c43a75bcda65552f178d7e18788b047a1e869e158bae98"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-precision",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-requirement-is-stated-twice",
+    "fingerprint" : "3cf0718f98f32b48f4f4b1cbaba4fe0d0d6098282bc436c8d17e50145a8afd78"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-precision",
+    "kind" : "specifies",
+    "to" : "profile#requirement:the-openspec-profile-exempts-a-changelog-from-size",
+    "fingerprint" : "d4bb086e643202dc4e0882ac4201bf13fef411b244b565bd29a6f149321cfe31"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-line-opening-with-a-key-starts-a-sentence",
+    "fingerprint" : "61925a0c2d9de2cb93a5a504235f4bcb88abf0b24ff99c04be68e40448e9bd29"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-prose-cites-a-line-number",
+    "fingerprint" : "3b0ead89863d11769e6aee8f4c3f2a7a37f202798234ae22b2ec0fc226ea42fc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-source-root-gives-one-notice",
+    "fingerprint" : "58946cb878f4d505a33d9cfa1cd1c09f4988675e9f1dca1cc109467894b887d2"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-hook-s-edge-joins-two-nodes",
+    "fingerprint" : "b47dcfc43613b93640724e93ecd174424be0fe357b4fbd2594ad6040bdc1c584"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-gives-its-format-s-default-roots-and-exemptions",
+    "fingerprint" : "1840b717f5ef5a8634875ee0cfe7dc71a8282c8782d0dd82c19f4b5c950eae2f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-openspec-scenario-s-clauses-are-read-from-its-lines",
+    "fingerprint" : "1b78bd108310c0b3c2bf50a3ddaa6da892e82bbe44d38368b6f117944f3408a1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-30-repairs",
+    "kind" : "specifies",
+    "to" : "profile#requirement:openspec-is-a-built-in-profile",
+    "fingerprint" : "9d55d9ee711b74169839ad42673a8be086136bb68892b7e288da468cce7db736"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-37",
+    "kind" : "specifies",
+    "to" : "index#requirement:route-names-the-capabilities-a-task-touches",
+    "fingerprint" : "dabe295b3f98a33ec88fecbddf6ccd15b27932a829bcb5db1f32d5987b3e635c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-37",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-37",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+    "fingerprint" : "a70e63fac839fbc45ff6b7742e513539da87537477d2e8c9a42d72041a6b016d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-40",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-continuation-id-holds-its-whole-question",
+    "fingerprint" : "9e2c7e68e7d35b1d74fb01a3c65905a76101afb336b22e3aa13a8f837cb7a9ab"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-41",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-case-names-a-task-and-its-gold-requirements",
+    "fingerprint" : "d1b5cc284d7c535e0a9b42c527153779d51b04686c2e9a9559b69200a9843a44"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-41",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-case-says-what-it-tests",
+    "fingerprint" : "7ebe7a11901b521490255930e47e91d4972a4419bd34e5e77f264457d201b769"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-42",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-ends-within-its-limits-and-says-which-ending",
+    "fingerprint" : "0faf7264ced3db15630c4ee444771e5dc434d6b2ec30015caf54d118b0b1b23e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-42",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+    "fingerprint" : "66e3f3c908093ef238da988fbb3ae43842a35784cae949af1f783cc845c16281"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-43",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-is-scored-per-case",
+    "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-44",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-model-is-called-through-a-port",
+    "fingerprint" : "dc80db196648afdbfccfeef5ddf61dd04139588f7533605cbd93a402e6a2ef4f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-44",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-ends-within-its-limits-and-says-which-ending",
+    "fingerprint" : "0faf7264ced3db15630c4ee444771e5dc434d6b2ec30015caf54d118b0b1b23e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-44",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+    "fingerprint" : "66e3f3c908093ef238da988fbb3ae43842a35784cae949af1f783cc845c16281"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-45",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-model-is-called-through-a-port",
+    "fingerprint" : "dc80db196648afdbfccfeef5ddf61dd04139588f7533605cbd93a402e6a2ef4f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-45",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-private-corpus-stays-on-the-machine",
+    "fingerprint" : "bbb43e3183ca30205edf5f153661132a8a33f8dcabb14d834d34481ac95041f9"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-46",
+    "kind" : "specifies",
+    "to" : "nav#requirement:cases-are-drafted-from-archived-changes",
+    "fingerprint" : "726eba59b13ff3667f470f106ef3ace0835032d71245bfae96860818811ee2fc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-47",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-bench-is-replayable-and-bounded",
+    "fingerprint" : "0650ab6c01008e4d1108a859b0813f7ef617d70da6c122d02855775933d6f4b6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-47",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+    "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-47",
+    "kind" : "specifies",
+    "to" : "nav#requirement:arms-are-compared-by-paired-differences",
+    "fingerprint" : "6098e95933e7bc63e999f6efd82ff71211fc17bb4a3c03d86cc1bb002b0e66de"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-48",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
+    "fingerprint" : "464cfbe0374214886e743b713821d2a7ec36f59ebb216fead95e35375ad93698"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-48",
+    "kind" : "specifies",
+    "to" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-49-ablate",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-49-ablate",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-lint-is-judged-by-an-ablation",
+    "fingerprint" : "6e14948960d9294b2475e8f7107faf742fc8854c279e948a9dc1812ab1e54741"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-51-dense-search",
+    "kind" : "specifies",
+    "to" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+    "fingerprint" : "1c8f8a0d83015aac53c7e5a4bbc01602098ff088384ea2636237e65d429a3d05"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-52-generated-summaries",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
+    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-53",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics",
+    "fingerprint" : "2ea5db119ff880f5a0f3b9e3181e18d4022c20e7f00b315d72c96b6850f1abea"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-53",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured",
+    "fingerprint" : "073bed031ba229a0b2ea7aa96cb90f737c08666184e098987b8f2d6008818870"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-53",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-53",
+    "kind" : "specifies",
+    "to" : "advise#requirement:advise-never-edits-a-file",
+    "fingerprint" : "6797eba63fe4e8100cd5bce539f3bcdf89a438c9ef654f30c4f4318a4a3e1b8c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-54",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
+    "fingerprint" : "9e3c4c122f9bfbe0b6200b2413a34bd4122ac22628d2a9ead64e4c07b7dafde5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-54",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-node-divides-at-its-own-sentences",
+    "fingerprint" : "fa8e3d07fe23bdb173127ec6a00944ed183ac6b81f09db9122b03fa0a72dc0fd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-54",
+    "kind" : "specifies",
+    "to" : "advise#requirement:an-oversized-or-unaddressable-node-is-advised-to-split",
+    "fingerprint" : "9a53f6bd1fc6ca19f92bc3228bb5dbb276720eb211c0c8047d0b6794c7aed858"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-57",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-is-drafted-from-a-tree-and-nothing-is-written",
+    "fingerprint" : "2d046bc7267f7f0b97a2cf0f850c5bab67e218b7a240f3e226209cb842366b67"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-59",
+    "kind" : "specifies",
+    "to" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-61",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:a-clause-names-a-state",
+    "fingerprint" : "de2987cb31c2265235410448946aad345d6ebb7dce613f619e14598deddb3e67"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-61",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable",
+    "fingerprint" : "1b8870e9ee1cd95355a021ab08ce4df7511b5f1d4e6b3b9bf427bf4896e2d0fd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-62",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:the-same-situation-has-one-outcome",
+    "fingerprint" : "4fe24ac6237d98fd911ef567ee6e3592add0637fce0489942f0ea92185697d1d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-62",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-openspec-scenario-s-clauses-are-read-from-its-lines",
+    "fingerprint" : "1b78bd108310c0b3c2bf50a3ddaa6da892e82bbe44d38368b6f117944f3408a1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-63-operations",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-63-operations",
+    "kind" : "specifies",
+    "to" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-64-fields",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-field-a-spec-names-agrees-with-the-schema-and-the-entity",
+    "fingerprint" : "7bb19347d0fec287df8f20483d61551ba9d3cefc66bfeab08de71a7ff7a97117"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-64-fields",
+    "kind" : "specifies",
+    "to" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-65-enums",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:one-concept-has-one-set-of-values-in-every-layer",
+    "fingerprint" : "8190345f6bdab84c4d2d0b7ee6a595391ef98052506ffd536cfd95580c15636e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-65-enums",
+    "kind" : "specifies",
+    "to" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-68-rules",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:a-user-rule-is-a-shape-over-the-exported-graph",
+    "fingerprint" : "ed3fbe5c6102d9790af5fd931c63872d077cfc6a16d0d615dc6211ce21d74681"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-69-model-check",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-71",
+    "kind" : "specifies",
+    "to" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+    "fingerprint" : "2f42e97ebcc1ebfe0a57c3cfd6e654e9f2d10472f61de6291f5d18e4ddbf058b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73",
+    "kind" : "specifies",
+    "to" : "graph#requirement:columns-and-entity-fields-are-nodes",
+    "fingerprint" : "7edf8e4e6efc969b8d107e2677f9bf8e889b933a2a8b56e3293b87f4b3ca1179"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73",
+    "kind" : "specifies",
+    "to" : "proof#requirement:a-mutant-breaks-one-scenario",
+    "fingerprint" : "eb1319832938c88891d3cfc38a148dbe6e99f0c6a808176763313c1f2e55d10a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73",
+    "kind" : "specifies",
+    "to" : "proof#requirement:a-verdict-comes-from-the-configured-tests",
+    "fingerprint" : "b98e3c1a09ef71f7e226b055200b267bf7bb8a98efe682d8579c39061a819078"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73",
+    "kind" : "specifies",
+    "to" : "proof#requirement:proof-advises",
+    "fingerprint" : "58baa59ce48e81c55b81ec8ba63b284557881f06bc294f880cac11771955e4b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73-proof-code",
+    "kind" : "specifies",
+    "to" : "proof#requirement:a-mutant-breaks-one-scenario",
+    "fingerprint" : "eb1319832938c88891d3cfc38a148dbe6e99f0c6a808176763313c1f2e55d10a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73-proof-code",
+    "kind" : "specifies",
+    "to" : "proof#requirement:a-verdict-comes-from-the-configured-tests",
+    "fingerprint" : "b98e3c1a09ef71f7e226b055200b267bf7bb8a98efe682d8579c39061a819078"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-73-proof-code",
+    "kind" : "specifies",
+    "to" : "proof#requirement:proof-advises",
+    "fingerprint" : "58baa59ce48e81c55b81ec8ba63b284557881f06bc294f880cac11771955e4b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-field-table-span",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-heading-s-node-spans-its-section",
+    "fingerprint" : "f108e1e574bcb69486a72127608ec19e353336ecdf6f7192ebf25e38027bba0c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-field-table-span",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-structure-no-rule-claims-is-reported",
+    "fingerprint" : "8ddec1f4ca61d9d1cbc3c04d9c0805d374bf703f495ffe2b44d6596c165008d8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-glossary",
+    "kind" : "specifies",
+    "to" : "profile#requirement:the-openspec-profile-reads-a-glossary",
+    "fingerprint" : "8d378c7edf0e3dc262a56009022254194e4f03c63d033c0f2fd016b6e30f1b4c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-sentences-reach",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-line-opening-with-a-key-starts-a-sentence",
+    "fingerprint" : "61925a0c2d9de2cb93a5a504235f4bcb88abf0b24ff99c04be68e40448e9bd29"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-sentences-reach",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-word-holds-a-letter-or-a-digit",
+    "fingerprint" : "aa82cd9bda73415291cca12d47f5e5252ba7e59e0f71ebcde37571f065efccf3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-sentences-reach",
+    "kind" : "specifies",
+    "to" : "check#requirement:abbreviations-end-no-sentence",
+    "fingerprint" : "0ee436943c9bff67fda7270676d73d8a9cf7b39cd719e0aaa022d5cbef4c78ec"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-column-header-matches-whatever-its-case",
+    "fingerprint" : "3722fa17fb9a4f541391f941354fb590d57181af5f9f364be9d2f171b37b0c4e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-file-a-program-opens-is-exempt-from-reach",
+    "fingerprint" : "cbca1651124c8c5d008a5a79b85e17fdadc9c01ad2a4471c6481204b64208056"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-gives-its-format-s-default-roots-and-exemptions",
+    "fingerprint" : "1840b717f5ef5a8634875ee0cfe7dc71a8282c8782d0dd82c19f4b5c950eae2f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-symbolic-link-to-a-page-is-read-once",
+    "fingerprint" : "f7dd1eb7e0783cc34df71ec47b14e1fea38de1d1d62ed3131a69c2dfba978e5f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-entry-file-found-by-its-name-is-a-root",
+    "fingerprint" : "abb0b3bbdad80ca20e001fc3b9422145052e5b0121ae5aecb1e2b70aa793c254"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-ignore-rule-claims-a-heading-or-a-table",
+    "fingerprint" : "b24ab9eedfae44adf7ef4386ccc3480aa505b1ef3627785ecfe4cec35e63d552"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:an-ignore-rule-may-name-heading-levels-and-an-exception",
+    "fingerprint" : "0ddba51e157b0902b111794789cd3b9f292cb7bcc60a36f83555e609af37cb74"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-structure-reachable",
+    "kind" : "specifies",
+    "to" : "profile#requirement:the-openspec-profile-reads-a-glossary",
+    "fingerprint" : "8d378c7edf0e3dc262a56009022254194e4f03c63d033c0f2fd016b6e30f1b4c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-verb-caps",
+    "kind" : "specifies",
+    "to" : "index#requirement:every-answer-stays-under-its-token-cap",
+    "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-82-verb-caps",
+    "kind" : "specifies",
+    "to" : "index#requirement:neighbours-follow-typed-edges",
+    "fingerprint" : "8290bf375d2755f6f5ad681ee4ae412b46f10c132f53e7c2cbd4133ef68a8432"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
+    "fingerprint" : "9e3c4c122f9bfbe0b6200b2413a34bd4122ac22628d2a9ead64e4c07b7dafde5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-fact-kept-in-several-places-is-advised-to-keep-one-source",
+    "fingerprint" : "434ddbd0f1ca00db11d614339d7d7b86609faba71872fda815621f93264b636c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-measurement-record-names-what-it-ran-on",
+    "fingerprint" : "421a0feed5aa8388efbcdc3938f11b0267b5a5cf8b87f88187c7d22442ef9963"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation",
+    "fingerprint" : "96b545f6ec6a7474f4473f7f4d4f45b517e4c2d215b8d474de4e6fde62452462"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-relation-written-as-prose-is-advised-to-become-an-id-list",
+    "fingerprint" : "2a49a77f2d364288b56b011246d8275099383c8ce2b42821bd0d431e1dc75d8e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:an-ambiguous-short-reference-is-advised-to-be-qualified",
+    "fingerprint" : "df8569e7cea129f4f9af5971e549e6f9ae37c55e014ea28d25b01953d8ff8cb5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:an-id-outside-its-owner-is-advised-to-move",
+    "fingerprint" : "b31642e17428dc7a1b5281813b5c5c6f523e309f01a0ea896a300aeb2cfe285c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
+    "kind" : "specifies",
+    "to" : "advise#requirement:colliding-names-are-advised-to-be-renamed-or-scoped",
+    "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-copy",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-copy",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-ui-state-has-its-text-in-every-locale",
+    "fingerprint" : "09d002e78cd036135640ac59f856c15d980c91be3506fb7a3e4ea9f6079f5c42"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-custom-profile",
+    "kind" : "specifies",
+    "to" : "advise#requirement:an-ambiguous-short-reference-is-advised-to-be-qualified",
+    "fingerprint" : "df8569e7cea129f4f9af5971e549e6f9ae37c55e014ea28d25b01953d8ff8cb5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-custom-profile",
+    "kind" : "specifies",
+    "to" : "advise#requirement:colliding-names-are-advised-to-be-renamed-or-scoped",
+    "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-follow-ups",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-superseded-decision-is-cited",
+    "fingerprint" : "9e1ff4b10d2eef613a2191927e8a6759fe44987532c54bf8470532f06065b1b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-follow-ups",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:one-concept-has-one-set-of-values-in-every-layer",
+    "fingerprint" : "8190345f6bdab84c4d2d0b7ee6a595391ef98052506ffd536cfd95580c15636e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-follow-ups",
+    "kind" : "specifies",
+    "to" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-follow-ups",
+    "kind" : "specifies",
+    "to" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
+    "fingerprint" : "769a39c3fb29656ea16523305c2ba1c4d48e3b93b1b6e018fe12541ede8ac72f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-hard-break",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-word-holds-a-letter-or-a-digit",
+    "fingerprint" : "aa82cd9bda73415291cca12d47f5e5252ba7e59e0f71ebcde37571f065efccf3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-kept-tree",
+    "kind" : "specifies",
+    "to" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
+    "fingerprint" : "9ea72008a7c0ed85041536c19c8b02aa527707549ab35959b33f32953aa7e362"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:a-link-reaches-what-its-host-serves",
+    "fingerprint" : "ac1db51976afa55129d568000cae35e461355a14a76b2e7d0d950e0c411f104e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:a-link-starting-with-a-slash-is-a-site-route",
+    "fingerprint" : "d18b1e44790dfb92e2438fa929f37a01bfdbea5921fc68f3247ffa94d4c5edb8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:a-path-written-as-code-reaches-the-document-it-names",
+    "fingerprint" : "71a443078302f11531fe302c1539541bcae872a588e678cc0555c2497caccc93"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:a-root-is-a-path-glob",
+    "fingerprint" : "6e1ffa34ea95f9a334bd15bf9d1a0fc2c3aa99ce681960cc4113468ce7f3a139"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:a-url-template-is-no-relative-link",
+    "fingerprint" : "5ed4fc4e9a0014cb7175b846290cb58514351154539082016fa84963f51db35f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:every-anchor-reaches-a-heading",
+    "fingerprint" : "25ebc2b8769b363f1ea71dcdc65ae26f4e3c6341677656416d78ec3c2e828d0a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:every-document-is-reachable-from-a-root",
+    "fingerprint" : "0c501eaef8d854f491276f891fe9ed8e5617e72fe203d6148b70141d784edea0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-links",
+    "kind" : "specifies",
+    "to" : "links#requirement:every-relative-link-reaches-a-file",
+    "fingerprint" : "4f0eb002f121dbff5dbc5ceaf548edcddd2068807e5cfd8ba5066b9bef20a954"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-private-corpus",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-relation-written-as-prose-is-advised-to-become-an-id-list",
+    "fingerprint" : "2a49a77f2d364288b56b011246d8275099383c8ce2b42821bd0d431e1dc75d8e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-private-corpus",
+    "kind" : "specifies",
+    "to" : "advise#requirement:an-ambiguous-short-reference-is-advised-to-be-qualified",
+    "fingerprint" : "df8569e7cea129f4f9af5971e549e6f9ae37c55e014ea28d25b01953d8ff8cb5"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-private-corpus",
+    "kind" : "specifies",
+    "to" : "check#requirement:every-code-symbol-a-spec-names-exists",
+    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-private-corpus",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-superseded-decision-is-cited",
+    "fingerprint" : "9e1ff4b10d2eef613a2191927e8a6759fe44987532c54bf8470532f06065b1b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-release",
+    "kind" : "specifies",
+    "to" : "release#requirement:a-native-binary",
+    "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-removed",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:a-removed-requirement-leaves-nothing-alive",
+    "fingerprint" : "8b4dd9949f91b7abc71cbe0f13f4b2636dc9f57a9e75898f4aff711f1c7d931c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-review",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+    "fingerprint" : "4fb8581401d146d26e0d16d40b261695a0d15b81c87db2ef021b71fc9cc77adc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-stand-cases",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-case-says-what-it-tests",
+    "fingerprint" : "7ebe7a11901b521490255930e47e91d4972a4419bd34e5e77f264457d201b769"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-stand-runner",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-bench-runs-the-cases-and-models-it-is-given",
+    "fingerprint" : "804b1e1bcd54e96949af01773716eb25c37ab4c6fbcf8a4fba615665eced07f1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-85-sarif",
+    "kind" : "specifies",
+    "to" : "check#requirement:findings-are-reported-as-sarif",
+    "fingerprint" : "dccdb6c4f283d9bd9a35675fe7858c379cfce145da060abcdf2e1567a92bf8d4"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-86-hidden",
+    "kind" : "specifies",
+    "to" : "check#requirement:an-instructing-comment-is-a-lint",
+    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-86-hidden",
+    "kind" : "specifies",
+    "to" : "check#requirement:entry-files-are-read-for-hidden-content",
+    "fingerprint" : "6ca6269000faf782a0f79a2c8edfffeffb3a23bd820e210f7bba6a485bceb5b0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-86-hidden",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-page-holds-an-invisible-character",
+    "fingerprint" : "c7685db50d28421c1be19ae9ad0dd518baab9accd9f456b4f7cfad5d8d644b12"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
+    "fingerprint" : "12e5bcc8e1bb685efc6c9a93804dc58088cd8c60f0c91ac65ce6384632db8c37"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:every-tool-and-parameter-is-described",
+    "fingerprint" : "82043aeb0ee0b80d0fe3e20643cb1e786621a031783689de0f4864aefdd65884"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+    "fingerprint" : "93a02898fbdc2093b668e76fee7b98233eb5048e8112afbde6bfd02e6be8de48"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-nav-variants",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+    "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-nav-variants",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+    "fingerprint" : "66e3f3c908093ef238da988fbb3ae43842a35784cae949af1f783cc845c16281"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-nav-variants",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-run-is-scored-per-case",
+    "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
+    "fingerprint" : "d4d13a63e3f7d6f7048e2bfd7548c35fd36062e5c2cfec119d18c3a3cb363cb8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "index#requirement:route-names-a-capability-s-best-requirements",
+    "fingerprint" : "3529ec49d8778f31ac011f889ea3618ba7b382189533d4041308c0630a873ff4"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-verb-serves-the-flat-index",
+    "fingerprint" : "700aa80be16ea964c484373eef143e0782139bc1d7fce61efb40d777121509ac"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
+    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
+    "fingerprint" : "12e5bcc8e1bb685efc6c9a93804dc58088cd8c60f0c91ac65ce6384632db8c37"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:every-tool-and-parameter-is-described",
+    "fingerprint" : "82043aeb0ee0b80d0fe3e20643cb1e786621a031783689de0f4864aefdd65884"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:hodos-serves-its-own-tree-in-the-gate",
+    "fingerprint" : "28f8b572cc89e20a7c923fe1756307f3f1f4a2f6f2d0e2337d28417f3d0a742a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:http-endpoints-are-guarded",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+    "fingerprint" : "93a02898fbdc2093b668e76fee7b98233eb5048e8112afbde6bfd02e6be8de48"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-proof",
+    "kind" : "specifies",
+    "to" : "cache#requirement:cached-runs-print-as-uncached-ones",
+    "fingerprint" : "f49b6a41fb8dc402a1a0c4a1f8c331e393c7c0e3c5367767e5fa218d9af2e613"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-run",
+    "kind" : "specifies",
+    "to" : "cache#requirement:a-run-is-keyed-by-its-reads",
+    "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-run",
+    "kind" : "specifies",
+    "to" : "cache#requirement:whole-runs-are-kept",
+    "fingerprint" : "daeb8802a693637cf4e4f01843568689f71a40b23fed35b2539b95c288559d0d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-store",
+    "kind" : "specifies",
+    "to" : "cache#requirement:an-entry-is-served-whole",
+    "fingerprint" : "6223039c1e842066daf45d7c63c6d20a708cd6d8dba66247016a2fd04ecccbb7"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-store",
+    "kind" : "specifies",
+    "to" : "cache#requirement:an-unused-entry-is-dropped",
+    "fingerprint" : "9c0b9db4812f59d85fc45a9252e715edf72fb5f1dd090377c6bb52d17ec9b314"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-store",
+    "kind" : "specifies",
+    "to" : "cache#requirement:declared-types-are-kept-per-file",
+    "fingerprint" : "c3d3c033d49b977f255a6fed2c83ffd84dde3ea4aab685f7a8486ee0bd35e3a6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-tool-key",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-changed-profile-makes-the-index-stale",
+    "fingerprint" : "62e266b54b88ed2b2798c072d6af40648ff3309a0fba803d0ddc89b465bd7ae0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-tool-key",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-83-flat-index-fits-its-cap",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-flat-index-fits-its-cap-by-cutting-its-longest-summaries",
+    "fingerprint" : "974e5fc7847adcf9d889e25d7a756d13726db245cf9e5fe39c102deb7f11438b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-83-flat-index-fits-its-cap",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-flat-index-is-one-line-per-requirement",
+    "fingerprint" : "340b70650b1e593885b29b85de67184646a0cb7fbfcf7296fc1af1aef22acb04"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-83-output-token-cap",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
+    "fingerprint" : "64ac8d35e537d2ddd63b492488e0a99d618871e08e12b519d8d7fd872af14466"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-anchors",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-cited-command-exists",
+    "fingerprint" : "12f7647bda108300ca3863dcce5af6f8726f96d10736c38724e839c7baaa5fd1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-anchors",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-requirement-id-the-code-names-is-defined",
+    "fingerprint" : "f05b758bea7472d0e0dd75fc5e4a581dfcb5c91e3600ed870a0f31afb5b99522"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-anchors",
+    "kind" : "specifies",
+    "to" : "profile#requirement:a-profile-names-the-ids-written-in-code",
+    "fingerprint" : "46a87d63b43bb0206c9a325896a9435aac7062760ec0f1eb6fe3e09cb4926c5c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-change",
+    "kind" : "specifies",
+    "to" : "cache#requirement:a-run-is-keyed-by-its-reads",
+    "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-change",
+    "kind" : "specifies",
+    "to" : "change#requirement:a-check-compares-with-the-revision-it-is-given",
+    "fingerprint" : "ce27b0ed0c097d078b0044e66c8da7cc9c3f1a47532b6b72bd836b654f102153"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-change",
+    "kind" : "specifies",
+    "to" : "change#requirement:a-requirement-and-its-code-move-together",
+    "fingerprint" : "cefffcb32c438e5a8b210157cbecf8b2fd1c3d4c227fe7ecf095b9b84a556282"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-change",
+    "kind" : "specifies",
+    "to" : "change#requirement:a-reviewed-link-turns-suspect-when-its-specification-changes",
+    "fingerprint" : "b35b4d1956c296a8708d2b0ffc6932988056d9d149d06fd212223b17994f36ce"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-change",
+    "kind" : "specifies",
+    "to" : "change#requirement:impact-names-what-a-change-reaches",
+    "fingerprint" : "2b7f98b17f195eb0ba1e8216ee5d77b45b1ff0783d94705bad31cf6ddab637c0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-gates",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-requirement-smell-is-a-lint",
+    "fingerprint" : "133d28b717a8a7991754fe78bd131678a4a4def0ede7d8e437288db2e2adfb81"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-gates",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-superseded-decision-is-cited",
+    "fingerprint" : "9e1ff4b10d2eef613a2191927e8a6759fe44987532c54bf8470532f06065b1b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-pair",
+    "kind" : "specifies",
+    "to" : "change#requirement:a-node-s-fingerprint-is-its-text",
+    "fingerprint" : "67989293eec59d2a9bfd5df65a8edf341813ce0ca9a613e6502289dffb71c811"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-pair",
+    "kind" : "specifies",
+    "to" : "change#requirement:a-revision-is-read-as-its-own-tree",
+    "fingerprint" : "04bd4c9a566d4a6cc711d8148a8cf7cbc380de24c7ef9bfb7eee18c002fd0b46"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-pair",
+    "kind" : "specifies",
+    "to" : "change#requirement:hodos-diff-lists-what-changed",
+    "fingerprint" : "0fe82e6a1a626dd7bda53a290dd02a3f3aec13bf9969b79bfff570ddb5b5057d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-pair",
+    "kind" : "specifies",
+    "to" : "change#requirement:two-revisions-are-compared-by-canonical-id",
+    "fingerprint" : "73ae667ef4220a35290654e686a915dadef51cd4064026e66458b82ea4a5c799"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-agents",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-pinned-linter-version-is-the-one-that-ran",
+    "fingerprint" : "db2ef01e07331bc96443c6d0411d114aec270046f38233528c2db457c7417151"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-agents",
+    "kind" : "specifies",
+    "to" : "check#requirement:agnix-runs-as-a-program-in-the-tree-s-root",
+    "fingerprint" : "e7f5243d364d65bf9fa50da8038455804e8f92b312386c727755dfd6a37cbad7"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-agents",
+    "kind" : "specifies",
+    "to" : "check#requirement:an-entry-file-linter-s-diagnostics-are-findings",
+    "fingerprint" : "921ac5897f7a984d1375c67e5eb1cbb1fd7c537953927594a401013a83501027"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-agents",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-linter-installed-gives-one-notice",
+    "fingerprint" : "28b5fb5698b0dba717fdd9c33e2ded74e21ee32cf67091a3aa130f4a6c85824e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-wiring",
+    "kind" : "specifies",
+    "to" : "cache#requirement:a-gate-reading-files-outside-the-sources-runs-live",
+    "fingerprint" : "d583f2dfcdd466b2d3c49bde6d4636b053b875b5a3f3bbec93b4cc4b889abfeb"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-wiring",
+    "kind" : "specifies",
+    "to" : "cache#requirement:whole-runs-are-kept",
+    "fingerprint" : "daeb8802a693637cf4e4f01843568689f71a40b23fed35b2539b95c288559d0d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-wiring",
+    "kind" : "specifies",
+    "to" : "check#requirement:a-recorded-linter-report-stands-in-for-a-run",
+    "fingerprint" : "e32bc19cd8724bb787e9468a93a0fe043185cd76965c2ef5a74c0398a432d46a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-hop-variants",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+    "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
+    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:hodos-serves-its-own-tree-in-the-gate",
+    "fingerprint" : "28f8b572cc89e20a7c923fe1756307f3f1f4a2f6f2d0e2337d28417f3d0a742a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:http-endpoints-are-guarded",
+    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+  }, {
+    "from" : "profile#requirement:a-column-header-matches-whatever-its-case",
+    "kind" : "mentions",
+    "to" : "#code:Columns",
+    "fingerprint" : "3722fa17fb9a4f541391f941354fb590d57181af5f9f364be9d2f171b37b0c4e"
+  }, {
+    "from" : "profile#requirement:a-field-table-maps-a-field-to-a-typed-edge",
+    "kind" : "mentions",
+    "to" : "#code:FieldTables",
+    "fingerprint" : "d6e16e09143192dca5a321ef92d7825a497ae3973527f9cdcee03e9567d4b3d5"
+  }, {
+    "from" : "profile#requirement:a-folder-scope-is-the-first-folder-below-its-prefix",
+    "kind" : "mentions",
+    "to" : "#code:ScopeIds",
+    "fingerprint" : "07b51c57dfd5aa70b14f37fd6e0c7e0a32cd07a26efe4f7c0ca52ec355a46da2"
+  }, {
+    "from" : "profile#requirement:a-format-is-a-profile-chosen-by-configuration",
+    "kind" : "mentions",
+    "to" : "#code:Profiles",
+    "fingerprint" : "86811755ea0ca54ac8229acaba761483d5719fc28aea1790db0309e7b12b3474"
+  }, {
+    "from" : "profile#requirement:a-heading-s-node-carries-its-heading-path",
+    "kind" : "mentions",
+    "to" : "#code:HeadingSelect",
+    "fingerprint" : "c3be844e0a7f02687217d0a154ecd7303fed87338867e5bd01fd2aa2864dd05d"
+  }, {
+    "from" : "profile#requirement:a-heading-s-node-spans-its-section",
+    "kind" : "mentions",
+    "to" : "#code:Placed",
+    "fingerprint" : "f108e1e574bcb69486a72127608ec19e353336ecdf6f7192ebf25e38027bba0c"
+  }, {
+    "from" : "profile#requirement:a-hook-s-edge-joins-two-nodes",
+    "kind" : "mentions",
+    "to" : "#code:TreeNodes",
+    "fingerprint" : "b47dcfc43613b93640724e93ecd174424be0fe357b4fbd2594ad6040bdc1c584"
+  }, {
+    "from" : "profile#requirement:a-manifest-declares-the-prefixes-and-ranges-a-file-owns",
+    "kind" : "mentions",
+    "to" : "#code:Manifest",
+    "fingerprint" : "d9b6e165faee8e53b70682aed8dbf0f06236be55bb0897cab87049062775cb03"
+  }, {
+    "from" : "profile#requirement:a-manifest-declares-the-prefixes-and-ranges-a-file-owns",
+    "kind" : "mentions",
+    "to" : "#code:Prefix",
+    "fingerprint" : "d9b6e165faee8e53b70682aed8dbf0f06236be55bb0897cab87049062775cb03"
+  }, {
+    "from" : "profile#requirement:a-manifest-declares-the-prefixes-and-ranges-a-file-owns",
+    "kind" : "mentions",
+    "to" : "#code:RangeOwners",
+    "fingerprint" : "d9b6e165faee8e53b70682aed8dbf0f06236be55bb0897cab87049062775cb03"
+  }, {
+    "from" : "profile#requirement:a-manifest-entry-is-a-prefix-or-a-mapping-with-one",
+    "kind" : "mentions",
+    "to" : "#code:Manifest",
+    "fingerprint" : "5c8c861196c6f9512ae53c01fbf52e18d772978872a28b880a515da441f36921"
+  }, {
+    "from" : "profile#requirement:a-manifest-prefix-is-declared-by-a-node-rule",
+    "kind" : "mentions",
+    "to" : "#code:Manifest",
+    "fingerprint" : "5e6aabcc92afb5fab724877e13e7bac5b2a2b063f52b5d12c99f8c2df2b9876e"
+  }, {
+    "from" : "profile#requirement:a-profile-gives-its-format-s-default-roots-and-exemptions",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "1840b717f5ef5a8634875ee0cfe7dc71a8282c8782d0dd82c19f4b5c950eae2f"
+  }, {
+    "from" : "profile#requirement:a-profile-gives-its-format-s-default-roots-and-exemptions",
+    "kind" : "mentions",
+    "to" : "#code:ProfileDefaults",
+    "fingerprint" : "1840b717f5ef5a8634875ee0cfe7dc71a8282c8782d0dd82c19f4b5c950eae2f"
+  }, {
+    "from" : "profile#requirement:a-profile-is-drafted-from-a-tree-and-nothing-is-written",
+    "kind" : "mentions",
+    "to" : "#code:Counts",
+    "fingerprint" : "2d046bc7267f7f0b97a2cf0f850c5bab67e218b7a240f3e226209cb842366b67"
+  }, {
+    "from" : "profile#requirement:a-profile-is-drafted-from-a-tree-and-nothing-is-written",
+    "kind" : "mentions",
+    "to" : "#code:Draft",
+    "fingerprint" : "2d046bc7267f7f0b97a2cf0f850c5bab67e218b7a240f3e226209cb842366b67"
+  }, {
+    "from" : "profile#requirement:a-profile-is-drafted-from-a-tree-and-nothing-is-written",
+    "kind" : "mentions",
+    "to" : "#code:ProfileSuggestCommand",
+    "fingerprint" : "2d046bc7267f7f0b97a2cf0f850c5bab67e218b7a240f3e226209cb842366b67"
+  }, {
+    "from" : "profile#requirement:a-profile-is-tested-against-fixtures",
+    "kind" : "mentions",
+    "to" : "#code:Fixtures",
+    "fingerprint" : "dc98fddc641a57cbbb3a9a0461c5d33df15c5b0faeb566c582263fc1a965e339"
+  }, {
+    "from" : "profile#requirement:a-profile-is-tested-against-fixtures",
+    "kind" : "mentions",
+    "to" : "#code:GraphYaml",
+    "fingerprint" : "dc98fddc641a57cbbb3a9a0461c5d33df15c5b0faeb566c582263fc1a965e339"
+  }, {
+    "from" : "profile#requirement:a-profile-is-tested-against-fixtures",
+    "kind" : "mentions",
+    "to" : "#code:ProfileTestCommand",
+    "fingerprint" : "dc98fddc641a57cbbb3a9a0461c5d33df15c5b0faeb566c582263fc1a965e339"
+  }, {
+    "from" : "profile#requirement:a-profile-is-validated-when-it-loads",
+    "kind" : "mentions",
+    "to" : "#code:ProfileLoader",
+    "fingerprint" : "007e27b539f9c3490647d42153597283150202b4f25583bd9aed14acfe7e9ac0"
+  }, {
+    "from" : "profile#requirement:a-profile-names-the-ids-written-in-code",
+    "kind" : "mentions",
+    "to" : "#code:CodeFacts",
+    "fingerprint" : "46a87d63b43bb0206c9a325896a9435aac7062760ec0f1eb6fe3e09cb4926c5c"
+  }, {
+    "from" : "profile#requirement:a-profile-names-the-ids-written-in-code",
+    "kind" : "mentions",
+    "to" : "#code:JavaMentions",
+    "fingerprint" : "46a87d63b43bb0206c9a325896a9435aac7062760ec0f1eb6fe3e09cb4926c5c"
+  }, {
+    "from" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+    "kind" : "mentions",
+    "to" : "#code:FieldRows",
+    "fingerprint" : "7e65ea4b0c2cda69f354fc5ff3ac8b7da199d1ad8dbb796e76b2f49a623e534e"
+  }, {
+    "from" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+    "kind" : "mentions",
+    "to" : "#code:FileNodes",
+    "fingerprint" : "7e65ea4b0c2cda69f354fc5ff3ac8b7da199d1ad8dbb796e76b2f49a623e534e"
+  }, {
+    "from" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+    "kind" : "mentions",
+    "to" : "#code:Links",
+    "fingerprint" : "7e65ea4b0c2cda69f354fc5ff3ac8b7da199d1ad8dbb796e76b2f49a623e534e"
+  }, {
+    "from" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+    "kind" : "mentions",
+    "to" : "#code:ProfileReader",
+    "fingerprint" : "7e65ea4b0c2cda69f354fc5ff3ac8b7da199d1ad8dbb796e76b2f49a623e534e"
+  }, {
+    "from" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+    "kind" : "mentions",
+    "to" : "#code:TreeNodes",
+    "fingerprint" : "7e65ea4b0c2cda69f354fc5ff3ac8b7da199d1ad8dbb796e76b2f49a623e534e"
+  }, {
+    "from" : "profile#requirement:a-profile-test-without-its-fixtures-is-a-usage-error",
+    "kind" : "mentions",
+    "to" : "#code:Fixtures",
+    "fingerprint" : "486e84c043363597a2edeeebc86014e39b7f5da60bf97ef72c9fabaca65aaa58"
+  }, {
+    "from" : "profile#requirement:a-rule-holds-only-the-keys-its-select-reads",
+    "kind" : "mentions",
+    "to" : "#code:SelectKeys",
+    "fingerprint" : "fcb205c814fd7f215f26e2f21c908cf804cd00264d2ff6fac691d16a2d60ae29"
+  }, {
+    "from" : "profile#requirement:a-rule-is-named-by-its-json-pointer",
+    "kind" : "mentions",
+    "to" : "#code:RuleCoverage",
+    "fingerprint" : "1f53e369ca0866ee0378ab6af4d906d2974950c05e3606dc251d648b00797a96"
+  }, {
+    "from" : "profile#requirement:a-scope-a-rule-names-is-declared",
+    "kind" : "mentions",
+    "to" : "#code:NamespaceChains",
+    "fingerprint" : "217e700d163c1fac17573a89ecff406b30092718609e60d2a18351815c615fa6"
+  }, {
+    "from" : "profile#requirement:a-scope-a-rule-names-is-declared",
+    "kind" : "mentions",
+    "to" : "#code:ScopeLint",
+    "fingerprint" : "217e700d163c1fac17573a89ecff406b30092718609e60d2a18351815c615fa6"
+  }, {
+    "from" : "profile#requirement:a-structure-no-rule-claims-is-reported",
+    "kind" : "mentions",
+    "to" : "#code:Built",
+    "fingerprint" : "8ddec1f4ca61d9d1cbc3c04d9c0805d374bf703f495ffe2b44d6596c165008d8"
+  }, {
+    "from" : "profile#requirement:a-structure-no-rule-claims-is-reported",
+    "kind" : "mentions",
+    "to" : "#code:Unmatched",
+    "fingerprint" : "8ddec1f4ca61d9d1cbc3c04d9c0805d374bf703f495ffe2b44d6596c165008d8"
+  }, {
+    "from" : "profile#requirement:a-symbolic-link-to-a-page-is-read-once",
+    "kind" : "mentions",
+    "to" : "#code:DirectoryTree",
+    "fingerprint" : "f7dd1eb7e0783cc34df71ec47b14e1fea38de1d1d62ed3131a69c2dfba978e5f"
+  }, {
+    "from" : "profile#requirement:an-ignore-rule-claims-a-heading-or-a-table",
+    "kind" : "mentions",
+    "to" : "#code:IgnoreLint",
+    "fingerprint" : "b24ab9eedfae44adf7ef4386ccc3480aa505b1ef3627785ecfe4cec35e63d552"
+  }, {
+    "from" : "profile#requirement:an-ignore-rule-claims-a-heading-or-a-table",
+    "kind" : "mentions",
+    "to" : "#code:Unmatched",
+    "fingerprint" : "b24ab9eedfae44adf7ef4386ccc3480aa505b1ef3627785ecfe4cec35e63d552"
+  }, {
+    "from" : "profile#requirement:an-ignore-rule-may-name-heading-levels-and-an-exception",
+    "kind" : "mentions",
+    "to" : "#code:Unmatched",
+    "fingerprint" : "0ddba51e157b0902b111794789cd3b9f292cb7bcc60a36f83555e609af37cb74"
+  }, {
+    "from" : "profile#requirement:an-openspec-rename-points-the-change-at-the-new-id",
+    "kind" : "mentions",
+    "to" : "#code:ChangeDeltas",
+    "fingerprint" : "36061f94596ea66eabfa5f53d8bb56e24d35df047422074d44da33921aafe51d"
+  }, {
+    "from" : "profile#requirement:an-openspec-scenario-s-clauses-are-read-from-its-lines",
+    "kind" : "mentions",
+    "to" : "#code:ScenarioClauses",
+    "fingerprint" : "1b78bd108310c0b3c2bf50a3ddaa6da892e82bbe44d38368b6f117944f3408a1"
+  }, {
+    "from" : "profile#requirement:every-user-pattern-runs-in-linear-time",
+    "kind" : "mentions",
+    "to" : "#code:ProfileLoader",
+    "fingerprint" : "597d4811ca854768ced20a2ed7cb5f9548b18f57c6ff2c2f83861fbc9cafdab8"
+  }, {
+    "from" : "profile#requirement:file-selectors-give-each-file-its-role",
+    "kind" : "mentions",
+    "to" : "#code:FileSelectors",
+    "fingerprint" : "3d612b87b14f0cf8d86f51f4efe2eab2665b5599e773317eede6d8c8a92ff56f"
+  }, {
+    "from" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "kind" : "mentions",
+    "to" : "#code:MentionScan",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "kind" : "mentions",
+    "to" : "#code:ReferencesGate",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+    "kind" : "mentions",
+    "to" : "#code:ScopeGraph",
+    "fingerprint" : "5fab6e457fa149996433cd9f80a6032cf73c9c34d8df8849bcfb83e8376e5193"
+  }, {
+    "from" : "profile#requirement:node-rules-turn-structure-into-nodes",
+    "kind" : "mentions",
+    "to" : "#code:NodeRules",
+    "fingerprint" : "991e0c8a7d3ae82d01e7dc0761c73f88cfa023ddf81d9603bbdbc48b86a9ff65"
+  }, {
+    "from" : "profile#requirement:openspec-ids-follow-the-capability-folder",
+    "kind" : "mentions",
+    "to" : "#code:OpenSpecProfile",
+    "fingerprint" : "2b49239097e207ee8c45343587884bd033981ca63d53a86ad650cbf2515baca4"
+  }, {
+    "from" : "profile#requirement:openspec-is-a-built-in-profile",
+    "kind" : "mentions",
+    "to" : "#code:CapabilityPurpose",
+    "fingerprint" : "9d55d9ee711b74169839ad42673a8be086136bb68892b7e288da468cce7db736"
+  }, {
+    "from" : "profile#requirement:openspec-is-a-built-in-profile",
+    "kind" : "mentions",
+    "to" : "#code:ChangeDeltas",
+    "fingerprint" : "9d55d9ee711b74169839ad42673a8be086136bb68892b7e288da468cce7db736"
+  }, {
+    "from" : "profile#requirement:openspec-is-a-built-in-profile",
+    "kind" : "mentions",
+    "to" : "#code:ScenarioClauses",
+    "fingerprint" : "9d55d9ee711b74169839ad42673a8be086136bb68892b7e288da468cce7db736"
+  }, {
+    "from" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+    "kind" : "mentions",
+    "to" : "#code:Declaration",
+    "fingerprint" : "a6500c3ca15497992f97a5000bdb4d6141a391d3f8833d80956912d7cd79e045"
+  }, {
+    "from" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+    "kind" : "mentions",
+    "to" : "#code:NodeRules",
+    "fingerprint" : "a6500c3ca15497992f97a5000bdb4d6141a391d3f8833d80956912d7cd79e045"
+  }, {
+    "from" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+    "kind" : "mentions",
+    "to" : "#code:Scopes",
+    "fingerprint" : "a6500c3ca15497992f97a5000bdb4d6141a391d3f8833d80956912d7cd79e045"
+  }, {
+    "from" : "profile#requirement:the-configuration-is-one-file-at-the-root-of-the-tree",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "ca83157482995a74a94101f364cb0d29e57a89d3eb4ad4723c3cbb3b5047f698"
+  }, {
+    "from" : "profile#requirement:the-openspec-profile-exempts-a-changelog-from-size",
+    "kind" : "mentions",
+    "to" : "#code:ProfileDefaults",
+    "fingerprint" : "d4bb086e643202dc4e0882ac4201bf13fef411b244b565bd29a6f149321cfe31"
+  }, {
+    "from" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+    "kind" : "mentions",
+    "to" : "#code:FileNodes",
+    "fingerprint" : "4426f2eafd4e724328fa09a450ef1cd9230437cbfcdc99999d9cd75940a55c37"
+  }, {
+    "from" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+    "kind" : "mentions",
+    "to" : "#code:Hook",
+    "fingerprint" : "4426f2eafd4e724328fa09a450ef1cd9230437cbfcdc99999d9cd75940a55c37"
+  }, {
+    "from" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+    "kind" : "mentions",
+    "to" : "#code:InstalledHooks",
+    "fingerprint" : "4426f2eafd4e724328fa09a450ef1cd9230437cbfcdc99999d9cd75940a55c37"
+  }, {
+    "from" : "proof#requirement:a-mutant-breaks-one-scenario",
+    "kind" : "mentions",
+    "to" : "#code:MutantFile",
+    "fingerprint" : "eb1319832938c88891d3cfc38a148dbe6e99f0c6a808176763313c1f2e55d10a"
+  }, {
+    "from" : "proof#requirement:a-mutant-breaks-one-scenario",
+    "kind" : "mentions",
+    "to" : "#code:Proof",
+    "fingerprint" : "eb1319832938c88891d3cfc38a148dbe6e99f0c6a808176763313c1f2e55d10a"
+  }, {
+    "from" : "proof#requirement:a-verdict-comes-from-the-configured-tests",
+    "kind" : "mentions",
+    "to" : "#code:CommandTestRun",
+    "fingerprint" : "b98e3c1a09ef71f7e226b055200b267bf7bb8a98efe682d8579c39061a819078"
+  }, {
+    "from" : "proof#requirement:proof-advises",
+    "kind" : "mentions",
+    "to" : "#code:ProofAcceptCommand",
+    "fingerprint" : "58baa59ce48e81c55b81ec8ba63b284557881f06bc294f880cac11771955e4b8"
+  }, {
+    "from" : "proof#requirement:proof-advises",
+    "kind" : "mentions",
+    "to" : "#code:ProofCommand",
+    "fingerprint" : "58baa59ce48e81c55b81ec8ba63b284557881f06bc294f880cac11771955e4b8"
+  }, {
+    "from" : "release#requirement:a-native-binary",
+    "kind" : "mentions",
+    "to" : "#code:HodosTest",
+    "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
+  }, {
+    "from" : "release#requirement:a-native-binary",
+    "kind" : "mentions",
+    "to" : "#code:NativeMetadataTest",
+    "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
+  }, {
+    "from" : "release#requirement:a-native-binary",
+    "kind" : "mentions",
+    "to" : "#code:WorkflowsTest",
+    "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
+  }, {
+    "from" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
+    "kind" : "mentions",
+    "to" : "#code:RulesGate",
+    "fingerprint" : "769a39c3fb29656ea16523305c2ba1c4d48e3b93b1b6e018fe12541ede8ac72f"
+  }, {
+    "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+    "kind" : "mentions",
+    "to" : "#code:FixTrailers",
+    "fingerprint" : "73b1c782a842898238a54563509073cf5dcf96a55c298730627683e05a3e6ab0"
+  }, {
+    "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+    "kind" : "mentions",
+    "to" : "#code:UncaughtLayer",
+    "fingerprint" : "73b1c782a842898238a54563509073cf5dcf96a55c298730627683e05a3e6ab0"
+  }, {
+    "from" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
+    "kind" : "mentions",
+    "to" : "#code:FlakyRegisterTest",
+    "fingerprint" : "c3a184dd01bc733ab500c4cf4c073d8cac4475f8267582051192f62e0c089c9e"
+  }, {
+    "from" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
+    "kind" : "mentions",
+    "to" : "#code:Reproduction",
+    "fingerprint" : "c3a184dd01bc733ab500c4cf4c073d8cac4475f8267582051192f62e0c089c9e"
+  } ]
+}

@@ -58,6 +58,17 @@ public final class JavaSymbols implements Symbols {
   }
 
   @Override
+  public Optional<String> text(String symbol) {
+    return declaration(symbol)
+        .map(span -> {
+          List<String> lines = texts().getOrDefault(span.file(), "").lines().toList();
+          int first = Math.clamp(span.firstLine() - 1L, 0, lines.size());
+          return String.join(
+              "\n", lines.subList(first, Math.clamp(span.lastLine(), first, lines.size())));
+        });
+  }
+
+  @Override
   public boolean matches(String glob) {
     return files.matches(glob);
   }

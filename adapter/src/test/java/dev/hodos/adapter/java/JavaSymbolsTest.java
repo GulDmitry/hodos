@@ -52,6 +52,26 @@ class JavaSymbolsTest {
             Optional.empty());
   }
 
+  @Test
+  void aSymbolsTextIsItsDeclaration() throws IOException {
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(
+        root.resolve("src/demo/Gate.java"),
+        """
+        package demo;
+
+        public interface Gate {
+          record Result(int n) {}
+        }
+        """);
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+
+    assertThat(List.of("Result", "Ghost"))
+        .map(symbols::text)
+        .containsExactly(Optional.of("  record Result(int n) {}"), Optional.empty());
+  }
+
   @ParameterizedTest
   @CsvSource({
     "LinksGate, true",

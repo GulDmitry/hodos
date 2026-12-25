@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 public final class CommandsGate implements Gate {
 
   private static final String ID = "commands";
-  private static final Set<String> SHELLS = Set.of("sh", "bash", "shell", "zsh", "console");
+  private final Set<String> shells = Set.of("sh", "bash", "shell", "zsh", "console");
 
   private final BuildTargets targets;
 
@@ -62,10 +62,10 @@ public final class CommandsGate implements Gate {
         .map(code -> new Cited(file, code.span().firstLine(), code.text()));
   }
 
-  private static Stream<Cited> fenced(String file, Block block) {
+  private Stream<Cited> fenced(String file, Block block) {
     return switch (block) {
       case ListItem item -> item.blocks().stream().flatMap(each -> fenced(file, each));
-      case FencedBlock fence when SHELLS.contains(fence.info().strip()) -> {
+      case FencedBlock fence when shells.contains(fence.info().strip()) -> {
         List<String> lines = fence.text().lines().toList();
         yield IntStream.range(0, lines.size())
             .mapToObj(

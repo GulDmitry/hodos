@@ -44,13 +44,14 @@ JVM's second, and checks every fixture as the JVM does ([measurements](docs/meas
 |---------|--------------|-------|
 | `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `hidden`, `agents`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `commands`, `anchors`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` and `smells` advisory; the rest planned |
 | `hodos diff` | Each requirement added, removed, changed or renamed between two revisions, by canonical id. | `<earlier> [<later>]`, `--format json` built |
+| `hodos impact` | The requirements, capabilities and pages that touched files or symbols reach, each with its reason. | `<path or symbol>...`, `--since <revision>`, `--format json` built |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
 | `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | built, advisory: its precision unmeasured |
 
-### `hodos check [<gate>] [<directory>] [--format json] [--freeze]`
+### `hodos check [<gate>] [<directory>] [--format json|sarif] [--freeze] [--since <revision>] [--stamp]`
 
 Reads every Markdown and YAML file under the directory but what the repository's `.gitignore` files leave out, through
 the profile `hodos.yml` names, and runs every gate, or the one named:
@@ -86,6 +87,8 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `copy` | a UI state a requirement names whose copy key a catalog of a configured locale lacks |
 | `rules` | a node breaking a SHACL shape of the files `rules` names, over the graph as RDF in `urn:hodos:graph:` |
 | `navigability` | a requirement two links or more below the index, an index page past its fan-out, one link text leading to two files; advisory, the exit code left alone, until set gating |
+| `drift` | a requirement reworded while the code it names stood still since `--since`, or the reverse; advisory unless `drift.gating`; a notice without `--since` |
+| `stamps` | a link stamped in `hodos-stamps.json` whose specification end changed since, a stamp whose link is gone; a notice without the file |
 
 ```text
 $ hodos check .
@@ -93,8 +96,10 @@ docs/rules/style.md:12: link `../decisions/0009-missing.md` reaches no file [lin
 docs/notes.md:1: document `docs/notes.md` is linked from no document a root reaches [reachable]
 ```
 
-`--format json` prints one JSON document of `findings`. `--freeze` writes every finding to `hodos-baseline.json`; later
-runs leave those out and report each entry no finding matches. A fact the profile does not give is said once on
+`--format json` prints one JSON document of `findings`, `--format sarif` one SARIF 2.1.0 log. `--freeze` writes every
+finding to `hodos-baseline.json`; later runs leave those out and report each entry no finding matches. `--since
+<revision>` writes that revision to `.hodos/revisions/<commit>/` and compares the tree with it. `--stamp` writes each
+reviewed link to `hodos-stamps.json`, sorted, so `stamps` reports one whose requirement changed since. A fact the profile does not give is said once on
 standard error.
 
 Every command reading a tree keeps what it may reuse in `.hodos/cache/`, git-ignored by itself: a repeated run over an
@@ -262,6 +267,7 @@ caps:                      # the index's caps; these are the defaults
   dense-nodes: 10           # the nearest nodes an embedding ranks into search; unmeasured
   index-tokens: 2000        # the cap of the index verb's answer; unmeasured
   route-requirements: 3     # the most requirement ids a route line names; unmeasured
+drift: {gating: false}     # true: drift findings fail the run
 navigability:              # the navigability lint; these are the defaults
   gating: false            # true: its findings fail the run
   fan-out: 50              # the most files and folders an index page links; unmeasured

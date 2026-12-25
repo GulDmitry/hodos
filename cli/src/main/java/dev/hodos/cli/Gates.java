@@ -94,6 +94,11 @@ final class Gates {
             + " one file; advisory unless set gating.");
     gates.put(
         "smells", "No requirement holds a vague word, an escape clause or an open list; advisory.");
+    gates.put(
+        "drift",
+        "A requirement and the code it names change together since `--since`; advisory unless set"
+            + " gating.");
+    gates.put("stamps", "No stamped link's specification end changed since it was stamped.");
     return gates;
   }
 
