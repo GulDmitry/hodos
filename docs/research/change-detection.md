@@ -22,7 +22,8 @@ commands, ids named in code, a semantic diff, review stamps, drift and SARIF. Pa
 
 - Smella reports requirement smells (vague words, escape clauses, open-ended lists) at a precision of 59 %, summarised
   in [peer-features](peer-features.md). Too low to gate: hodos reports smells as an advisory lint, kept only if its
-  `Vague` ablation shows a cost (unmeasured: the run on Claude Haiku is the next action of the task adding it).
+  `Vague` ablation shows a cost; on Claude Haiku it showed none
+  ([measured](../measurements.md#2026-12-25-the-vague-word-ablation-on-claude-haiku)).
 
 ## Cited commands
 

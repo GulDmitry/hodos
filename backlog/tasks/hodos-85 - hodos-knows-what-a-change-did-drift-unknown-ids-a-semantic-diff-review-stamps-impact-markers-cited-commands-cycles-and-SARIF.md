@@ -412,4 +412,8 @@ Next: the `vague-word` ablation on Claude Haiku through the Claude Code CLI driv
 `hodos nav ablate <cases> --defect vague-word --tree <copy of hodos with nav.arms [flat] and the Haiku model>
 --minutes <n>`; the threshold `stand/thresholds/vague-word.yml` (recall, rate 0.2, change -0.05) is written; the
 result goes to docs/measurements.md, and `smells` is removed with its default when no cost shows.
+Measured: the `vague-word` ablation on Haiku (docs/measurements.md, 2026-12-25): recall change +0.01 (SE 0.04) over 20
+hodos cases, three seeds, 120 runs, 0.40 USD; no cost shows, so by the plan `smells` and its default list are removed.
+Next (a code change, built in the feature phase): remove the `smells` gate, its default list, `.stand/smells/`, the
+scenario of the check spec and its tests, through an `openspec/changes/` folder; `Vague` stays as an injector.
 <!-- SECTION:NOTES:END -->

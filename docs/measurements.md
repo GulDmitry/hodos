@@ -10,6 +10,26 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 the vague-word ablation on Claude Haiku
+
+- `hodos nav ablate <the 20 hodos cases> --defect vague-word --tree hodos --minutes 40` from a copy of hodos's tree at
+  `8871e9c` whose `hodos.yml` names `nav.arms: [flat]`, `nav.seeds: 3` and `claude-cli` with `claude-haiku-5-5`; the
+  injection seed 1, a vague word added to a fifth of the requirements; the threshold of
+  [`stand/thresholds/vague-word.yml`](../stand/thresholds/vague-word.yml), recall, change −0.05, written before.
+- Error as in the [MCP surface's section](#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku): paired by
+  seed, averaged per case, standard error over cases.
+
+| measure | clean | injected | paired change (SE) |
+|---------|-------|----------|--------------------|
+| recall (18 cases with gold) | 0.80 | 0.81 | +0.01 (0.04) |
+| f1 | 0.62 | 0.63 | +0.01 (0.04) |
+| tokens read | 7937 | 7908 | −29 (34) |
+| hops | 0.3 | 0.5 | +0.2 (0.3) |
+
+- Cost: 120 runs, 3.06 M input and 0.18 M output tokens, 0.40 USD at list price; about 25 minutes, one process.
+- Led to: no cost shows; the change lies above the threshold, though its 95% interval still reaches −0.07, so a cost
+  of the threshold's size is not ruled out at 20 cases. By HODOS-85's plan the `smells` lint and its default list go.
+
 ## 2026-12-25 the MCP surface's experiments 1-4 and 6 on Claude Haiku
 
 - `hodos nav bench <cases> --tree hodos [--tree jagt] --parallel 4-6` from a copy of hodos's tree at `8871e9c` whose
