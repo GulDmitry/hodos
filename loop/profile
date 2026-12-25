@@ -61,8 +61,8 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    finish, commit what is green, append the next action to the task's notes, run `~/bin/hodos-loop --gate` in the background and
    wait for its notification (red: its new first task is worked, budget allowing), then ScheduleWakeup stop and
    `~/bin/hodos-loop --handoff` (the outer loop stops on 4, waits on 3). Exit 2: as the `--limits` header says.
-   Until refused: pace serial, one agent at a time, a commit after every step, so a refusal loses one step at most; on
-   STOP-REFUSED nothing runs: the watcher has frozen the work. PACE: `--context` prints `pace=`; "turbo", "balanced", "serial"
+   Until refused: one agent at a time, a commit after every step, so a refusal loses one step at most; on
+   STOP-REFUSED nothing runs: the watcher has frozen the work. PACE: `--context` prints `pace=`; "turbo" or "balanced"
    runs `--pace <name>`, say it, continue.
 4. NO IDLE TURN: on exit 0 a turn ends with work running (an agent, a gate) or at a hand-off.
 5. THE WALK: walk the open tasks in board order (`backlog task list --plain --exclude-status Done`), a task resuming at its notes'
