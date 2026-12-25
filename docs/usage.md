@@ -2,7 +2,7 @@
 
 [← README.md](../README.md)
 
-Every command of `hodos --help`, with its arguments, its output and its exit codes.
+Every command of `hodos --help`, with its arguments, its output and its exit codes. The README's [command table](../README.md#commands) groups them as the help does.
 
 | command | what it does | state |
 |---------|--------------|-------|
@@ -14,8 +14,25 @@ Every command of `hodos --help`, with its arguments, its output and its exit cod
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | built, advisory: its precision unmeasured |
+| `hodos index` | Compiles the tree into `.hodos/index.json` and prints one line per requirement. | built |
+| `hodos route` | Ranks the capabilities a task touches. | built |
+| `hodos search` | Ranks the nodes by BM25 over the query's words. | built |
+| `hodos open` | Prints one to five nodes as written. | built |
+| `hodos neighbours` | Lists the nodes one edge away. | built |
+| `hodos export` | Prints the index in the shape another tool reads: `llms-txt`. | built |
+| `hodos mcp` | Serves the verbs as read-only MCP tools over standard input and output. | built |
+| `hodos serve` | Serves the verbs over Streamable HTTP. | built |
+| `hodos source` | Keeps the git sources a server reads: `refresh`. | built |
+| `hodos profile` | Tests and suggests the profile a format is read through. | `profile test`, `profile suggest` built |
+| `hodos app-index` | Writes the app index of the tree and scores a results table of runs. | `app-index`, `app-index score` built |
+| `hodos org` | Reads an organization tree of stores. | `org coverage` built; more planned |
+| `hodos completion` | Prints the shell script that completes hodos. | `bash`, `zsh` built |
 
-## `hodos check [<gate>] [<directory>] [--format json|sarif] [--freeze] [--since <revision>] [--stamp]`
+## `hodos check`
+
+```text
+hodos check [<gate>] [<directory>] [--format json|sarif] [--freeze] [--since <revision>] [--stamp]
+```
 
 Reads every Markdown and YAML file under the directory but what the repository's `.gitignore` files leave out, through
 the profile `hodos.yml` names, and runs every gate, or the one named:
@@ -93,7 +110,11 @@ dependencies { hodos fileTree('../hodos/cli/build/install/hodos/lib') }
 Its inputs are every file of the project but what builds and hodos write, so an unchanged tree is up to date. Its report is
 `build/reports/hodos/check.txt`.
 
-## `hodos advise [<directory>] [--format json]`
+## `hodos advise`
+
+```text
+hodos advise [<directory>] [--format json]
+```
 
 Runs every gate, keeps the findings `hodos.yml` does not exempt, frozen ones included, and prints what would clear them;
 a gate's notice goes to standard error.
@@ -105,7 +126,12 @@ their own heading. It writes nothing and exits 0, or 2 when it could not run.
 | `split-node` | a page past its size budget divided at its parts, a node at its own sentences; requirements on shared lines given their own |
 | `flatten-index` | every requirement more than one link from the `index` page linked from it directly |
 
-## `hodos proof [<directory>]` and `hodos proof accept <scenario> [<directory>]`
+## `hodos proof`
+
+```text
+hodos proof [<directory>]
+hodos proof accept <scenario> [<directory>]
+```
 
 For each scenario whose requirement names a code symbol, asks the model of the key `model` for a diff in git's format
 breaking it. It runs `proof.command` on a temporary copy with the diff applied and reads the JUnit XML reports written.
@@ -113,12 +139,20 @@ It prints each verdict with its mutant and failed tests, writes the mutants to `
 test fails before any mutant. `accept` stores a scenario's last mutant in `hodos-proof/`, replayed without a model while
 the scenario's text is unchanged.
 
-## `hodos review [<directory>] [--format json]`
+## `hodos review`
+
+```text
+hodos review [<directory>] [--format json]
+```
 
 Prints each finding `hodos check` reports, each followed by the recommendations of `hodos advise` that clear it, then the
 recommendations clearing none. It analyses nothing of its own and exits as `hodos check`.
 
-## `hodos profile test <name> [<directory>] [--coverage]`
+## `hodos profile test`
+
+```text
+hodos profile test <name> [<directory>] [--coverage]
+```
 
 Builds each folder under the profile's `fixtures/` and compares its graph with the folder's `expected.graph.yml`. A
 profile is found in `profiles/<name>/` beside `hodos.yml`, else among the built-in ones.
@@ -132,7 +166,11 @@ rule `/mentions/1` is fired by no fixture
 Exit 0 when every fixture equals its expected graph, 1 naming each missing or extra node, edge and diagnostic, 2 when the
 profile cannot load. `--coverage` lists each rule no fixture fires, by its JSON Pointer into the profile.
 
-## `hodos profile suggest [<directory>]`
+## `hodos profile suggest`
+
+```text
+hodos profile suggest [<directory>]
+```
 
 Counts the id shapes, table headers, heading numbering and first-line headers of a tree's Markdown and prints a draft
 profile, each rule ending with its count; kinds and roles are guesses to edit. It writes nothing; exit 0.
@@ -144,7 +182,12 @@ A custom format, worked: [`examples/profiles/custom/`](../examples/profiles/cust
 requirement rows, decision field tables, change files with local ids and a glossary, and plants four defects in its
 fixture; `hodos profile test custom examples --coverage` runs it.
 
-## `hodos index [<directory>]` and `hodos export llms-txt [<directory>]`
+## `hodos index` and `hodos export llms-txt`
+
+```text
+hodos index [<directory>]
+hodos export llms-txt [<directory>]
+```
 
 `hodos index` compiles the tree into `.hodos/index.json`, the same bytes on every rebuild, and prints the flat index:
 one line per requirement, its id and its first `SHALL` or `MUST` sentence prefixed by its capability.
@@ -173,6 +216,52 @@ words, each with its best requirement ids. `search` ranks nodes by BM25 and list
 glossary alias is searched as its term. `open` prints one to five nodes as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
 kind and its direction. An unknown id exits 2. An answer past its cap ends with `continuation: <id>`; `--continue <id>` prints
 the rest, and exits 2 when the index changed since.
+
+## `hodos diff` and `hodos impact`
+
+```text
+hodos diff <earlier> [<later>] [--tree <directory>] [--format json]
+hodos impact [<path or symbol>...] [--since <revision>] [--tree <directory>] [--format json]
+```
+
+`diff` lists each requirement added, removed, changed or renamed between two revisions by its canonical id; the working
+tree is the later revision when it is left out. `impact` lists the requirements, capabilities and pages that touched
+files or code symbols reach, each with its reason; `--since` adds every path differing between that revision and the
+working tree. Both exit 0, or 2 when they could not run.
+
+## `hodos nav`
+
+```text
+hodos nav run <cases> [--arm <arm>] [--cases <ids>] [--tree <directory>] [--format json]
+hodos nav draft | bench | score | ablate
+```
+
+`run` scores each case under one arm (`raw`, `own`, `flat`, `search`, `neighbours` or `oracle`; default `flat`) and
+prints the totals. `draft` writes a draft case for each archived change, `bench` runs every case under every configured
+arm and seed with each arm's paired difference to the first, `score` scores stored transcripts with no model call, and
+`ablate` injects one defect class and prints the paired change against a threshold written before. Each subcommand's
+arguments: `hodos nav <subcommand> --help`.
+
+## `hodos app-index`
+
+```text
+hodos app-index [<directory>] [--out <dir>]
+hodos app-index score <results> --ceiling <tokens> [--private]
+```
+
+Writes the app index: a task line and a card per requirement naming an API operation or a UI state, each step with its
+effect. `--out` names the folder, `app-index.path` of `hodos.yml` when left out. hodos calls nothing and runs no agent.
+`score` reads a results table of runs and prints each arm's pass rate, tokens and steps, and the paired difference to the
+first arm; `--private` prints totals only.
+
+## `hodos org`
+
+```text
+hodos org coverage <gold> [--tree <directory>] [--private]
+```
+
+Reads an organization tree of stores. `coverage` scores how much of a hand-labelled written specification the generated
+facts cover; `<gold>` is a TSV with the columns `id`, `class` and `facts`, and `--private` prints totals only.
 
 ## `hodos mcp`
 
@@ -207,3 +296,22 @@ without it. An `Origin` other than the bound host gets 403.
 
 `hodos source refresh <git URL> --ref <ref>` fetches and serves the ref's new commit; a running server answers from it at
 its next call. A webhook runs it; no timer does.
+
+## Help, colour and `hodos completion`
+
+`hodos` alone, `hodos --help` and `hodos help [<command>]` print the commands by group; `hodos <command> --help` prints
+one command. A wrong argument prints the message, the nearest valid word when one is close, and a hint to the command's
+help, and exits 2.
+
+| colour is | when |
+|-----------|------|
+| on | `--color always`, or `FORCE_COLOR` or `CLICOLOR_FORCE` is set and not empty |
+| off | `--color never`, or `NO_COLOR` is set and not empty, or `TERM` is `dumb` |
+| the terminal's | `--color auto`, the default, and none of the variables decides |
+
+`--color` is read first, then `NO_COLOR`, then `FORCE_COLOR` and `CLICOLOR_FORCE`, then `TERM`. `--format json` and
+`--format sarif` carry no escape whatever the colour.
+
+`hodos completion bash` and `hodos completion zsh` print a script that completes the commands, the gates under
+`check` and the options. Source it from the shell's startup file; the distribution holds the same scripts, see
+[installation](installation.md#completion). Another shell exits 2.

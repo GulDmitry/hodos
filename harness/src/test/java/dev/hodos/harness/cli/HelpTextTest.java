@@ -29,6 +29,16 @@ class HelpTextTest {
   }
 
   @Test
+  void whenTheTerminalIs80ColumnsThenNoLinePassesItAndOptionDescriptionsStartAtOneColumn() {
+    String text = new HelpText(Map.of("COLUMNS", "80")).text(Ansi.OFF);
+
+    assertThat(text.lines()).allSatisfy(line -> assertThat(line.length()).isLessThanOrEqualTo(80));
+    assertThat(text)
+        .contains("  --version                       prints the version and exits 0")
+        .contains("  -p, --pace [pace]               prints or sets a running loop's pace");
+  }
+
+  @Test
   void whenColumnsIsNoNumberThenTheWidthIs120() {
     String text = new HelpText(Map.of("COLUMNS", "wide")).text(Ansi.OFF);
 

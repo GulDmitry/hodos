@@ -25,7 +25,20 @@ gh attestation verify hodos-linux-x64 --repo GulDmitry/hodos
 
 To build from source or compile the native binary, see [`docs/installation.md`](docs/installation.md).
 
-## Key features
+## A first session
+
+1. Install: unzip a release, or `./gradlew :cli:installDist`, and put `bin/hodos` on your path; `hodos --version` prints the version.
+2. Run `hodos check .` in the folder that holds the specification: exit 0 is no finding, 1 is one finding per line.
+3. Read a finding: the file, the line, what is wrong and the gate that reports it.
+   ```text
+   openspec/specs/demo/spec.md:10: link `missing.md` reaches no file [links]
+   ```
+4. Keep today's findings and fail on a new one: `hodos check --freeze .` writes `hodos-baseline.json` and prints no finding.
+5. Serve the specification to an agent: `hodos mcp --tree .` speaks MCP on standard input and output and prints nothing else.
+
+What each step takes: [`docs/usage.md`](docs/usage.md); the keys of `hodos.yml`: [`docs/configuration.md`](docs/configuration.md).
+In CI, run the Gradle plugin or `--format sarif`; worked trees are in [`examples/`](examples/profiles/custom/profile.yml).
+Shell completion and colour: [`docs/usage.md`](docs/usage.md#help-colour-and-hodos-completion).
 
 ```mermaid
 flowchart LR
@@ -38,16 +51,34 @@ flowchart LR
   mcp --> agent
 ```
 
-- Gates that find a broken link, an unreachable page, an oversized node, a leak, a symbol no code declares.
-- Gates across layers: states, operations, fields, enums and UI copy against the specification.
-- A baseline: freeze today's findings, fail on a new one.
-- Format profiles: OpenSpec built in, any other format described as data.
-- A compiled index and four verbs that find a requirement under a token cap.
-- An MCP server that serves those verbs to an agent, over a folder or a git URL.
-- `hodos nav`: a model's walk through the specification, scored on recall, precision, tokens and hops.
-- `hodos advise`: the restructurings that would clear the most findings; it edits nothing.
+## Commands
 
-All of them, with their state: [`docs/features.md`](docs/features.md).
+`hodos --help` lists them by group; each row links to its section.
+
+| group | command | example | section |
+|-------|---------|---------|---------|
+| Check | `check` | `hodos check .` | [usage](docs/usage.md#hodos-check) |
+| Check | `review` | `hodos review .` | [usage](docs/usage.md#hodos-review) |
+| Check | `advise` | `hodos advise .` | [usage](docs/usage.md#hodos-advise) |
+| Check | `diff` | `hodos diff main` | [usage](docs/usage.md#hodos-diff-and-hodos-impact) |
+| Check | `impact` | `hodos impact --since main` | [usage](docs/usage.md#hodos-diff-and-hodos-impact) |
+| Find | `index` | `hodos index .` | [usage](docs/usage.md#hodos-index-and-hodos-export-llms-txt) |
+| Find | `route` | `hodos route "<task>"` | [usage](docs/usage.md#hodos-route-hodos-search-hodos-open-and-hodos-neighbours) |
+| Find | `search` | `hodos search "<words>"` | [usage](docs/usage.md#hodos-route-hodos-search-hodos-open-and-hodos-neighbours) |
+| Find | `open` | `hodos open "<id>"` | [usage](docs/usage.md#hodos-route-hodos-search-hodos-open-and-hodos-neighbours) |
+| Find | `neighbours` | `hodos neighbours "<id>"` | [usage](docs/usage.md#hodos-route-hodos-search-hodos-open-and-hodos-neighbours) |
+| Find | `export` | `hodos export llms-txt .` | [usage](docs/usage.md#hodos-index-and-hodos-export-llms-txt) |
+| Serve | `mcp` | `hodos mcp --tree .` | [usage](docs/usage.md#hodos-mcp) |
+| Serve | `serve` | `hodos serve --tree specs=.` | [usage](docs/usage.md#hodos-serve-and-hodos-source-refresh) |
+| Serve | `source` | `hodos source refresh <git URL>` | [usage](docs/usage.md#hodos-serve-and-hodos-source-refresh) |
+| Measure | `nav` | `hodos nav run cases` | [usage](docs/usage.md#hodos-nav) |
+| Measure | `proof` | `hodos proof .` | [usage](docs/usage.md#hodos-proof) |
+| Format | `profile` | `hodos profile suggest .` | [usage](docs/usage.md#hodos-profile-test) |
+| Format | `app-index` | `hodos app-index .` | [usage](docs/usage.md#hodos-app-index) |
+| Format | `org` | `hodos org coverage gold.tsv` | [usage](docs/usage.md#hodos-org) |
+| Install | `completion` | `source <(hodos completion bash)` | [usage](docs/usage.md#help-colour-and-hodos-completion) |
+
+What is built and what is planned: [`docs/features.md`](docs/features.md).
 
 ## The gates, and you
 
@@ -57,17 +88,6 @@ All of them, with their state: [`docs/features.md`](docs/features.md).
 | Gives the same findings for the same tree | The baseline: it freezes only when you pass `--freeze` |
 | Names the restructuring that would clear a finding | Whether to apply it |
 | Asks a model only in `nav`, `proof` and `check meaning` | The decision: a model check advises until its precision is measured |
-
-## First run
-
-1. Run `hodos check .` in the folder that holds the specification. Exit 0 is no finding, 1 is a finding per line.
-2. Read a finding: the file, the line, what is wrong and the gate that reports it.
-   ```text
-   docs/rules/style.md:12: link `../decisions/0009-missing.md` reaches no file [links]
-   ```
-3. Add a `hodos.yml` for what the defaults do not fit, and `hodos check --freeze .` to keep today's findings as a baseline:
-   [`docs/configuration.md`](docs/configuration.md).
-4. Run it in CI: the Gradle plugin or `--format sarif`, as [`docs/usage.md`](docs/usage.md) shows. Worked trees are in [`examples/`](examples/profiles/custom/profile.yml).
 
 ## How hodos is tested
 

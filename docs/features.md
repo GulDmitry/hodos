@@ -22,6 +22,9 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | `hodos nav`: a small model walks the specification by links, scored on recall, precision, tokens and hops | built | [nav](../openspec/specs/nav/spec.md) |
 | `hodos advise` and `hodos review`: the restructurings that clear the most findings; two kinds built | advisory | [advise](../openspec/specs/advise/spec.md) |
 | `hodos proof`: a model's code mutant says whether each scenario is pinned | advisory | [proof](../openspec/specs/proof/spec.md) |
+| `hodos --help` by group, an error that names its fix, colour by terminal and variables, progress on a slow run | built | [research](research/cli-usability.md) |
+| `hodos completion bash\|zsh`: a script completing the commands, the gates and the options, shipped in the distribution | built | [research](research/cli-usability.md) |
+| A web interface | deferred: [recommendation](research/cli-usability.md#a-web-interface), reopened by two requests from distinct users to read findings or the index with neither a terminal nor an editor | [research](research/cli-usability.md#a-web-interface) |
 | The distribution zip, and a native binary for Linux and macOS | built, the native binary experimental | [release](../openspec/specs/release/spec.md) |
 | The change workflow of hodos itself: a change per behaviour, a postmortem per fix | built | [spec-changes](../openspec/specs/spec-changes/spec.md) |
 
