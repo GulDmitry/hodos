@@ -36,3 +36,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0021 — hodos keeps pure results between runs](0021-hodos-keeps-pure-results-between-runs.md)
 - [0022 — An external linter is a program behind a port](0022-an-external-linter-is-a-program-behind-a-port.md)
 - [0023 — The MCP server speaks HTTP and both eras](0023-the-mcp-server-speaks-http-and-both-eras.md)
+- [0024 — Test tags still wait for OpenSpec](0024-test-tags-still-wait-for-openspec.md)

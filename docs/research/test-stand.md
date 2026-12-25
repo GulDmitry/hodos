@@ -57,7 +57,7 @@ where real models run, and what does hodos take from it.
 | Anthropic, "Demystifying evals for AI agents", published 2026-01-09; not cited by jagt | Deterministic graders where possible; several trials per task; a reference solution proves a task solvable. Cases where the behaviour must not occur; each trial from a clean environment; 20 to 50 tasks from real failures is a start; read the transcripts | primary, read 2026-12-23 |
 | Claude Code CLI reference, `--max-budget-usd` (jagt decision 0048) | Stops a print-mode run once estimated spend reaches the amount; the estimate is client-side and spend can pass the cap | primary, read 2026-12-23 |
 | arcmutate git integration (jagt decision 0125) | Analysing only code changed between two git refs needs a licence | primary, read 2026-12-23 |
-| arcmutate history plugin (jagt decision 0139) | Incremental analysis is paid | unverified: page not read |
+| arcmutate history plugin (jagt decision 0139) | Incremental analysis is paid | confirmed: `+arcmutate_history` needs a licence, docs.arcmutate.com, 2026-12-25 |
 | GitHub Actions `schedule` event (jagt `docs/rules/testing-suites.md`) | A scheduled run can be delayed under load or dropped, and runs the default branch's latest commit | primary, read 2026-12-23 |
 | arXiv 2411.00640, the source of [`retrieval`](retrieval.md#hodos-nav-evaluation)'s variance rule | Abstract: formulas for analysing eval data, differences between two models and planning an experiment; the clustered standard error is in the body | primary abstract; body unread |
 

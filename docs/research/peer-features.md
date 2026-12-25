@@ -33,13 +33,13 @@ What hodos has or plans is its [specs](../../openspec/specs/README.md); a featur
 | Review stamp: a content fingerprint stored at review; a changed item is unreviewed; a link keeps its parent's fingerprint and turns suspect when the parent changes | [Doorstop](https://github.com/doorstop-dev/doorstop/blob/develop/docs/reference/item.md), SHA-256 over text, references and link ids; [its validation list](https://github.com/doorstop-dev/doorstop/blob/develop/docs/cli/validation.md); [OpenFastTrace](https://github.com/itsallcode/openfasttrace/blob/main/doc/user_guide/reference/reference.md): a raised revision voids every link to the item | V; suspect links in Jama, Polarion and ReqView U, their pages gave 404 or were not read | high: a requirement reworded after its test was linked is what proof cannot see | D |
 | Code names a requirement: an id in a comment or test name, scoped to a file, class, function or range; an id no spec defines is a finding | StrictDoc relation markers, function-aware for Python, C, C++, Rust, Ada; OpenFastTrace coded tags; [spec-drift](https://github.com/SaintsLuis/spec-drift) orphan | V; StrictDoc calls it experimental | high: hodos checks spec to code only; the source roots are already read | D |
 | Every cited command or build target exists | planlint G004 and G011 | V | high: an agent runs the commands a spec names; same shape as the symbols gate | D |
-| Agent entry files against each tool's rules: line and byte limits, files a tool never loads, broken imports, skill front matter | [agnix](https://github.com/agent-sh/agnix), 788 rules, v0.66.2; [AsItIs agent tools](https://github.com/Katta041/asitis-agent-tools), v0.4.16; [agents-md](https://github.com/rumpl/agents-md) | V | high: these files are roots hodos reads; limits are profile data; agnix may be called instead | D |
+| Agent entry files against each tool's rules: line and byte limits, files a tool never loads, broken imports, skill front matter | [agnix](https://github.com/agent-sh/agnix), 789 rules, v0.67.0; [AsItIs agent tools](https://github.com/Katta041/asitis-agent-tools), v0.4.16; [agents-md](https://github.com/rumpl/agents-md) | V | high: these files are roots hodos reads; limits are profile data; agnix may be called instead | D |
 | Hidden content: an HTML comment that reads as an instruction, invisible and bidirectional characters, hidden text | AsItIs agent tools | V | high: the agent reads what the reviewer does not see | D |
 | Cycles over every link kind | Doorstop "cycle of item links"; StrictDoc circular parent references; [ArchUnit](https://www.archunit.org/userguide/html/000_Index.html) slices free of cycles | V | high: one pass over the graph; hodos reports cycles of supersession only | D |
 | Coverage chain by artefact kind: an item declares which kinds must cover it; covered, uncovered, duplicate, per kind | OpenFastTrace, covered shallow and Needs; [Reqflow](https://goeb.github.io/reqflow/) stat with a non-zero exit below 100%; Doorstop child-document checks | V; OpenFastTrace deep coverage U, not seen in the pages read | medium: a user shape can say it; no built-in report | D |
 | A declared thing nothing cites: an invariant, a decision, a reference definition | planlint G006 and G009; [markdownlint](https://github.com/DavidAnson/markdownlint) MD053 | V | medium: reachable covers documents, not terms or decisions | D |
 | Task coverage: every requirement has a task and every task a requirement | planlint H002 and H003; Spec Kit analyze pass E, by a model | V | medium: an OpenSpec change holds a task list; ids are needed first | D or M |
-| Test results on a requirement: read a JUnit report; a cited stage has a fresh passing witness | StrictDoc test report integration; planlint W001 and W002 | V; StrictDoc calls it experimental | medium: the next step after proof links a scenario to a test | D |
+| Test results on a requirement: read a JUnit report; a cited stage has a fresh passing witness | StrictDoc test report integration; planlint W001 and W002; [speccov](https://github.com/hajymuhammetatayew/speccov), 2026-12-25: Go tests marked with a Spec Kit or OpenSpec requirement id, run, one status per requirement | V; StrictDoc calls it experimental | medium: the next step after proof links a scenario to a test | D |
 | A waiver states its reason | planlint G007 | V | medium: hodos asks this of its own suppressions, not of a baseline entry | D |
 | A run that checked nothing says so | planlint G010 and the action status "indeterminate" | V | medium: hodos gives the notice for a missing source root only | D |
 | External URLs answer, with a cache and archive suggestions | [lychee](https://github.com/lycheeverse/lychee), v0.24.2 | V | low: the network makes a gate differ between runs; lychee runs beside hodos | N |
@@ -90,6 +90,35 @@ What hodos has or plans is its [specs](../../openspec/specs/README.md); a featur
 | Suppression by a comment in the page | markdownlint | V | low: a comment is text the agent reads | D |
 | An HTML report, a matrix screen | OpenFastTrace; StrictDoc; Reqflow; jQAssistant | V | low: an agent reads JSON | D |
 | Rule packages fetched by name or URL | Vale packages; Spectral rulesets; buf check plugins | V | low until two users share a profile | D |
+
+## Capability by peer
+
+Refresh gate 5, 2026-12-25. Each cell is what the peer's own page claims; hodos measured none of them.
+
+| hodos capability | peers that have it, and how | the difference |
+|---|---|---|
+| `links`, `anchors` | markdownlint MD051 and MD053; lychee, remote; [md-kb-guard](https://github.com/Elaistra/md-kb-guard), 2026-12-25: offline links and anchors, a dead-link baseline | one graph for every gate |
+| `references`, `symbols`, `fields`, `operations` | StrictDoc and OpenFastTrace markers; spec-drift; Specmatic, oasdiff against a contract | spec to code over a resolved graph |
+| `reachable` | none found | |
+| `index`, `shape`, `structure` | OpenSpec `validate --strict`; planlint's OpenSpec rules | any format through a profile |
+| `duplicates`, `outcomes`, `states`, `enums`, `copy` | Spec Kit analyze and Kiro, by a model; VeriSpec, by a model | deterministic |
+| `terms`, `meaning`, `smells`, `markers` | Vale vocabularies and rules | over typed nodes, not prose alone |
+| `supersession`, `cycles` | Doorstop and StrictDoc cycles | |
+| `size`, `lines`, `agents`, `hidden` | agnix load limits; AsItIs agent tools budget and hidden content | agnix is called, not rebuilt ([0022](../decisions/0022-an-external-linter-is-a-program-behind-a-port.md)) |
+| `commands` | planlint G004 and G011 | |
+| `removed` | oasdiff and buf breaking, per contract | across the requirement and its layers |
+| `leaks`, `rules`, `navigability` | jQAssistant and ArchUnit constraints, for code | |
+| frozen findings | ArchUnit `FreezingArchRule`; md-kb-guard baseline | a stale entry is a finding |
+| `search`, `open`, `neighbours`, `route`, `hodos mcp` | Context7, DeepWiki, GitMCP, Mintlify, ReadMe: pages or chunks over MCP | requirement nodes, typed hops, a token cap |
+| `hodos export llms-txt` | the llms.txt convention; [llms-txt-lint](https://github.com/mghdotco/llms-txt-lint), 2026-12-25, lints one | |
+| `nav` | Tessl: a task with and without a skill | arms paired over seeds |
+| `advise` | agnix and textlint fixes; Tessl review | edits nothing |
+| `proof` | speccov, StrictDoc and OpenFastTrace coverage by tagged tests | mutation: a tag alone proves nothing |
+
+Upstream, OpenSpec would let each workflow define what can be referenced and ship scenario coverage as the default
+workflow's commands (issues 900 and 2458, read 2026-12-25); [0024](../decisions/0024-test-tags-still-wait-for-openspec.md)
+watches it. [belaypin](https://github.com/OleksiyAntonov/belaypin), 2026-12-24, generates a traceability matrix and checks
+version and changelog: low fit, a generated matrix is a second copy.
 
 ## What hodos has that the peers read here lack
 

@@ -10,11 +10,12 @@ Research checked 2026-12-23. "unverified" = not confirmed on a primary page.
 | DMN analysis arXiv 1603.07466 | Overlap and missing-rule detection on tables as hyper-rectangles | primary abstract |
 | PassionNet arXiv 2412.01657 | Pairwise conflict F1 0.61–0.97, needs labelled pairs; optimistic CV | primary |
 | VeriSpec arXiv 2610.01847 | LLM verifier on a 405-rule NL spec: 38.5% precision, $11.12 per validated inconsistency | primary |
-| SAT-LLM (ASE 2024) | LLM → SMT conflicts; P 1.00 R 0.83 | unverified (secondary) |
+| SAT-LLM, ASE 2024 NIER, [10.1145/3691620.3695302](https://doi.org/10.1145/3691620.3695302) | LLM → SMT conflicts; P 1.00 R 0.83 F1 0.91 against GPT-4's 0.85, 0.31, 0.46, on one set of 45 requirements and 12 conflict sets | primary full text, 2026-12-25 |
 | arXiv 2605.29442 (20,574 agent sessions) | Causes: instruction-following failure 36.49%, underspecified/ambiguous/inconsistent instruction 15.36%; 44.10% of misread-intent episodes underspecified | primary |
 | arXiv 2611.05094 | An orchestrator judging its own checks is the weak point | primary abstract |
 | Fucci et al. arXiv 2206.04462 | Hand-kept requirement→test links absent in practice | primary abstract |
-| arXiv 2608.25202 (SDD in practice) | Specs and code diverge; 63% of 266 repos one spec author | unverified |
+| arXiv 2608.25202 v5 (SDD in practice) | Most participants report code and spec diverged, by implementation drift or spec decay; in 63% of 266 repos one person ever touched a spec; 98.3% of 36,888 spec files have one author | primary full text, 2026-12-25 |
+| Spec decay arXiv 2612.40537 (257 OpenSpec repositories) | A model jury linking scenarios to tests found later contradictions: scenario-test 10.1% of 2,258 pairs, scenario-code 7.7% of 981 scenarios (Python, TypeScript), none in Java; 61% and 53% real by a manual check of 143; 69.8% left the scenario unchanged. It asks tools to link scenarios to tests | primary abstract, 2026-12-25 |
 | Atlas migrate lint; Spectral; oasdiff; buf breaking; Specmatic; ArchUnit 1.5.1 FreezingArchRule; Jena SHACL ShaclValidator; Sphinx-Needs 9.4.0 | Good single-layer linters; none joins requirements text | primary |
 
 ## Consequences

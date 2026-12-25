@@ -1,6 +1,6 @@
 # Retrieval structure from Markdown specs
 
-Research checked 2026-12-23. "snippet" = seen only in search excerpts; "unverified" = not confirmed on a primary page.
+Research checked 2026-12-23; the evidence rows from the Cursor blog down re-read 2026-12-25. "snippet" = seen only in search excerpts; "unverified" = not confirmed on a primary page.
 
 ## Evidence
 
@@ -11,13 +11,13 @@ Research checked 2026-12-23. "snippet" = seen only in search excerpts; "unverifi
 | Anthropic skills best practices | Body <500 lines; references one level deep (nested files get partial reads); TOC for files >100 lines; one term per concept; descriptive names | primary |
 | ContextBench arXiv 2602.05892 | 1,136 tasks; line precision 0.20–0.32; minimal agent = heavy scaffolds; retrieved gold often unused (drop up to 0.435) | primary |
 | Agent Retrieval Bench arXiv 2607.24882 | No retrieval family dominates; RepoMap best yield at 8K budget; 27–35% samples miss every gold file; no-gold and wrong-repo controls | primary abstract |
-| Cursor semsearch blog 2025-11-06 | Semantic search +12.5% avg accuracy; grep+semantic best | snippet, vendor |
-| Claude Code (author post 2026-02-01) | Dropped RAG + vector DB for agentic search (staleness, privacy, reliability) | snippet |
-| AGENTS.md study arXiv 2602.11988 | Context files do not raise success, +20% cost; overviews do not help; named tools get used | snippet |
-| Vercel eval 2026-01 | 8 KB docs index in AGENTS.md 100% vs skills 79% vs 53% baseline | snippet |
-| Anthropic contextual retrieval 2024-09 | 50–100 token context prefix per chunk: top-20 miss 5.7→3.7%; +BM25 2.9%; +reranker 1.9% | snippet |
-| Chroma context rot 2025-07-14 | Reliability falls with length; close distractors hurt most | snippet |
-| RAPTOR, HippoRAG 2, GraphRAG vs RAG (2502.11371, 2506.05690) | Graphs help multi-hop, plain RAG single-hop | snippet |
+| [Cursor semsearch blog](https://cursor.com/blog/semsearch) 2025-11-06 | Semantic search +12.5% avg accuracy (6.5–23.5% by model) on Cursor's own benchmark; grep+semantic best | primary, vendor |
+| Claude Code (author post 2026-02-01, x.com status 2017824286489383315) | Dropped RAG + a local vector DB for agentic search: works better, simpler; no security, privacy, staleness or reliability issues | snippet: the page answered 402, its text from the search result of that URL, tried 2026-12-25 |
+| AGENTS.md study arXiv 2602.11988 v3 | Context files do not generally raise success, cost over 20% more; overviews do not help (section 4.3); a tool named gets used more (appendix A.2) | primary |
+| [Vercel eval](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals) 2026-01-27 | 8 KB docs index in AGENTS.md 100%; a skill 53% by default, 79% with explicit instructions to use it; 53% baseline | primary, vendor |
+| [Anthropic contextual retrieval](https://www.anthropic.com/news/contextual-retrieval) 2024-09-19 | 50–100 token context prefix per chunk: top-20 miss 5.7→3.7%; +BM25 2.9%; +reranker 1.9% | primary |
+| [Chroma context rot](https://www.trychroma.com/research/context-rot) 2025-07-14 | Reliability falls with length; one distractor already hurts, unevenly; lower needle-question similarity hurts more. Not stated: that close distractors hurt most | primary |
+| RAPTOR, HippoRAG 2, GraphRAG vs RAG (2502.11371, 2506.05690) | 2502.11371: RAG better single-hop, GraphRAG multi-hop, neither dominates; 2506.05690's abstract: GraphRAG often trails plain RAG; RAPTOR gains on multi-step reasoning | primary abstracts and 2502.11371 full text |
 
 ## Design consequences
 
