@@ -7,6 +7,7 @@ import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
@@ -23,6 +24,7 @@ class DriftGateTest {
 
   private final CanonicalId charge = new CanonicalId("pay#requirement:charge");
   private final Span span = new Span("specs/pay/spec.md", 1, 2);
+  private final Node requirementNode = new Node(charge, NodeKind.REQUIREMENT, "spec", span);
   private final Edge namesLedger =
       new Edge(
           charge, EdgeKind.MENTIONS, new CanonicalId("#code:Ledger"), span, "Ledger", "Ledger");
@@ -44,28 +46,9 @@ class DriftGateTest {
       })
   void aRequirementIsDriftWhenItsTextOrItsNamedCodeMovedWithoutTheOther(
       String situation, String was, String is, String codeWas, String codeIs, String message) {
-    Revision earlier =
-        new Revision(
-            new FakeSpecTree(
-                new TestGraphBuilder()
-                    .node(charge, NodeKind.REQUIREMENT, span)
-                    .edge(namesLedger)
-                    .build(),
-                Set.of(),
-                Set.of(NodeKind.REQUIREMENT),
-                Map.of(),
-                Map.of(span.file(), "### Requirement: Charge\nThe system SHALL " + was + ".\n")),
-            new FakeSymbols(Map.of("Ledger", codeWas)));
-    FakeSpecTree later =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(charge, NodeKind.REQUIREMENT, span)
-                .edge(namesLedger)
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL " + is + ".\n"));
+    TestRevisionBuilder requirement = new TestRevisionBuilder(requirementNode, namesLedger);
+    Revision earlier = requirement.revision(was, Map.of("Ledger", codeWas));
+    FakeSpecTree later = requirement.tree(is);
 
     GateResult result =
         new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", codeIs)), false)
@@ -98,22 +81,10 @@ class DriftGateTest {
             "Ledger",
             resolved,
             new TreeMap<>());
-    Revision earlier =
-        new Revision(
-            new FakeSpecTree(
-                new TestGraphBuilder().node(charge, kind, span).edge(mention).build(),
-                Set.of(),
-                Set.of(NodeKind.REQUIREMENT),
-                Map.of(),
-                Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge.\n")),
-            new FakeSymbols(Map.of()));
-    FakeSpecTree later =
-        new FakeSpecTree(
-            new TestGraphBuilder().node(charge, kind, span).edge(mention).build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL bill.\n"));
+    TestRevisionBuilder requirement =
+        new TestRevisionBuilder(new Node(charge, kind, "spec", span), mention);
+    Revision earlier = requirement.revision("charge", Map.of());
+    FakeSpecTree later = requirement.tree("bill");
 
     assertThat(
             new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of()), false)
@@ -128,16 +99,7 @@ class DriftGateTest {
         new Revision(
             new FakeSpecTree(new TestGraphBuilder().build(), Set.of()),
             new FakeSymbols(Map.of("Ledger", "post()")));
-    FakeSpecTree later =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(charge, NodeKind.REQUIREMENT, span)
-                .edge(namesLedger)
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge.\n"));
+    FakeSpecTree later = new TestRevisionBuilder(requirementNode, namesLedger).tree("charge");
 
     assertThat(
             new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", "post(c)")), false)
@@ -161,28 +123,9 @@ class DriftGateTest {
 
   @Test
   void driftSetGatingFailsTheRun() {
-    Revision earlier =
-        new Revision(
-            new FakeSpecTree(
-                new TestGraphBuilder()
-                    .node(charge, NodeKind.REQUIREMENT, span)
-                    .edge(namesLedger)
-                    .build(),
-                Set.of(),
-                Set.of(NodeKind.REQUIREMENT),
-                Map.of(),
-                Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge.\n")),
-            new FakeSymbols(Map.of("Ledger", "post()")));
-    FakeSpecTree later =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(charge, NodeKind.REQUIREMENT, span)
-                .edge(namesLedger)
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL bill.\n"));
+    TestRevisionBuilder requirement = new TestRevisionBuilder(requirementNode, namesLedger);
+    Revision earlier = requirement.revision("charge", Map.of("Ledger", "post()"));
+    FakeSpecTree later = requirement.tree("bill");
 
     assertThat(
             new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", "post()")), true)

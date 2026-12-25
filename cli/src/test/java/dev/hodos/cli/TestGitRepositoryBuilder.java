@@ -33,4 +33,11 @@ final class TestGitRepositoryBuilder {
       git.commit().setMessage(file).setAuthor(AUTHOR).setCommitter(AUTHOR).setSign(false).call();
     }
   }
+
+  void commitAll(String message) throws GitAPIException {
+    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
+      git.add().addFilepattern(".").call();
+      git.commit().setMessage(message).setAuthor(AUTHOR).setCommitter(AUTHOR).setSign(false).call();
+    }
+  }
 }

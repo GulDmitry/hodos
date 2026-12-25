@@ -20,6 +20,17 @@ final class TestTreeBuilder {
     this.root = root;
   }
 
+  Path specNamingLedger(String page) throws IOException {
+    Path spec = root.resolve("openspec/specs/pay/spec.md");
+    Files.createDirectories(spec.getParent());
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(spec, page);
+    Files.writeString(root.resolve("src/demo/Ledger.java"), "package demo;\n\nclass Ledger {}\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src]}\n");
+    Files.writeString(root.resolve(".gitignore"), ".hodos/\n");
+    return spec;
+  }
+
   Path stand(String fixture) throws IOException, URISyntaxException {
     Path source =
         Path.of(Objects.requireNonNull(getClass().getResource("/.stand/" + fixture)).toURI());

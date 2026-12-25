@@ -5,8 +5,10 @@ import dev.hodos.harness.port.Ports;
 import dev.hodos.harness.state.StateDir;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.verb.Terminal;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import picocli.CommandLine.Help.Ansi;
@@ -23,6 +25,12 @@ public final class TestContextBuilder {
 
   public TestContextBuilder ports(Ports ports) {
     this.ports = ports;
+    return this;
+  }
+
+  public TestContextBuilder state(String name, String text) throws IOException {
+    Files.createDirectories(repository.resolve("local/loop"));
+    Files.writeString(repository.resolve("local/loop").resolve(name), text);
     return this;
   }
 

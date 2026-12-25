@@ -6,10 +6,6 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.lib.PersonIdent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -37,20 +33,8 @@ class ChangeGatesTest {
 
   @Test
   void checkDriftSinceARevisionReportsTheRewordedRequirement() throws Exception {
-    Path spec = root.resolve("openspec/specs/pay/spec.md");
-    Files.createDirectories(spec.getParent());
-    Files.createDirectories(root.resolve("src/demo"));
-    Files.writeString(spec, page);
-    Files.writeString(root.resolve("src/demo/Ledger.java"), "package demo;\n\nclass Ledger {}\n");
-    Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src]}\n");
-    Files.writeString(root.resolve(".gitignore"), ".hodos/\n");
-    PersonIdent author =
-        new PersonIdent(
-            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
-    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
-      git.add().addFilepattern(".").call();
-      git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
-    }
+    Path spec = new TestTreeBuilder(root).specNamingLedger(page);
+    new TestGitRepositoryBuilder(root).commitAll("a");
     Files.writeString(spec, page.replace("pay through", "pay once through"));
     StringWriter out = new StringWriter();
 
@@ -69,12 +53,7 @@ class ChangeGatesTest {
 
   @Test
   void aSuspectLinkIsReportedUntilItIsStampedAgain() throws Exception {
-    Path spec = root.resolve("openspec/specs/pay/spec.md");
-    Files.createDirectories(spec.getParent());
-    Files.createDirectories(root.resolve("src/demo"));
-    Files.writeString(spec, page);
-    Files.writeString(root.resolve("src/demo/Ledger.java"), "package demo;\n\nclass Ledger {}\n");
-    Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src]}\n");
+    Path spec = new TestTreeBuilder(root).specNamingLedger(page);
     CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(new StringWriter()));
     hodos.execute("check", root.toString(), "--stamp", "--no-cache");
     Files.writeString(spec, page.replace("pay through", "pay once through"));

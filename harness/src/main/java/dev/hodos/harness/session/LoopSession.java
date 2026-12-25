@@ -1,5 +1,7 @@
 package dev.hodos.harness.session;
 
+import dev.hodos.harness.board.ClosedTasks;
+import dev.hodos.harness.board.Closure;
 import dev.hodos.harness.port.Program;
 import dev.hodos.harness.process.ProcessTree;
 import dev.hodos.harness.verb.Loop;
@@ -12,6 +14,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -57,6 +60,18 @@ final class LoopSession {
   List<String> busy() {
     return Stream.concat(loop.runningWork().running().stream(), loop.agents().live().stream())
         .toList();
+  }
+
+  // The tasks the session finished are closed; one that cannot be closed refuses the verb.
+  OptionalInt closeFinished(String verb) {
+    Closure closure = new ClosedTasks(loop.context()).close();
+    if (closure.failure().isPresent()) {
+      return OptionalInt.of(refuse(verb, Refusals.doneOpen(closure), 1));
+    }
+    if (!closure.ids().isEmpty()) {
+      tell(verb, "closed " + String.join(",", closure.ids()) + ".");
+    }
+    return OptionalInt.empty();
   }
 
   // Detached and delayed, so the tool call that ran the verb returns before its session ends.

@@ -1,11 +1,10 @@
 package dev.hodos.harness.session;
 
-import dev.hodos.harness.board.ClosedTasks;
-import dev.hodos.harness.board.Closure;
 import dev.hodos.harness.verb.Loop;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Parameters;
@@ -49,12 +48,9 @@ public final class HandoffVerb implements Callable<Integer> {
     if (!busy.isEmpty()) {
       return session.refuse(VERB, Refusals.running(busy), 1);
     }
-    Closure closure = new ClosedTasks(loop.context()).close();
-    if (closure.failure().isPresent()) {
-      return session.refuse(VERB, Refusals.doneOpen(closure), 1);
-    }
-    if (!closure.ids().isEmpty()) {
-      session.tell(VERB, "closed " + String.join(",", closure.ids()) + ".");
+    OptionalInt refused = session.closeFinished(VERB);
+    if (refused.isPresent()) {
+      return refused.getAsInt();
     }
     session.stamp("handoff");
     String pending =

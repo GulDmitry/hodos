@@ -19,6 +19,10 @@ public final class Prose {
     return written(tree).flatMap(List::stream).filter(Link.class::isInstance).map(Link.class::cast);
   }
 
+  public static Stream<Text> texts(DocumentTree tree) {
+    return of(tree).flatMap(List::stream).filter(Text.class::isInstance).map(Text.class::cast);
+  }
+
   private static Stream<List<Inline>> written(DocumentTree tree) {
     return tree.blocks().stream().flatMap(Prose::written);
   }

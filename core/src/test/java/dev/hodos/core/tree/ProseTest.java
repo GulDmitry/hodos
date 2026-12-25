@@ -33,4 +33,25 @@ class ProseTest {
                             line)))))
         .containsExactly(passage, heading, item, cell);
   }
+
+  @Test
+  void textsAreTheWordsOfPassagesLinkLabelsHeadingsAndItemsButNotFencedBlocks() {
+    Span line = new Span("a.md", 1, 1);
+    Text passage = new Text("See ", line);
+    Text heading = new Text("Title", line);
+    Text item = new Text("item", line);
+    Text label = new Text("p", line);
+
+    assertThat(
+            Prose.texts(
+                new DocumentTree(
+                    "a.md",
+                    Optional.empty(),
+                    List.of(
+                        new Passage(List.of(passage, new Link("p.md", List.of(label), line)), line),
+                        new Heading(2, List.of(heading), line),
+                        new ListItem(List.of(new Passage(List.of(item), line)), line),
+                        new FencedBlock("md", "code", line)))))
+        .containsExactly(passage, label, heading, item);
+  }
 }

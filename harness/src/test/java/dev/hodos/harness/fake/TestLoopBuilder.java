@@ -12,6 +12,7 @@ import dev.hodos.harness.seam.Room;
 import dev.hodos.harness.seam.RunningWork;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.verb.Loop;
+import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.List;
@@ -41,6 +42,11 @@ public final class TestLoopBuilder {
 
   public TestLoopBuilder ports(Ports ports) {
     context.ports(ports);
+    return this;
+  }
+
+  public TestLoopBuilder state(String name, String text) throws IOException {
+    context.state(name, text);
     return this;
   }
 

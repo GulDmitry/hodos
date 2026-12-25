@@ -6,10 +6,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.lib.PersonIdent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -47,19 +44,13 @@ class DiffCommandTest {
     Path spec = root.resolve("openspec/specs/pay/spec.md");
     Files.createDirectories(spec.getParent());
     Files.writeString(spec, page);
-    PersonIdent author =
-        new PersonIdent(
-            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
-    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
-      git.add().addFilepattern(".").call();
-      git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
-      Files.writeString(
-          spec,
-          page.replace("pay by card.", "pay by card or by invoice.")
-              .replace("A user is refunded", "A user cancels"));
-      git.add().addFilepattern(".").call();
-      git.commit().setMessage("b").setAuthor(author).setCommitter(author).setSign(false).call();
-    }
+    TestGitRepositoryBuilder repository = new TestGitRepositoryBuilder(root);
+    repository.commitAll("a");
+    Files.writeString(
+        spec,
+        page.replace("pay by card.", "pay by card or by invoice.")
+            .replace("A user is refunded", "A user cancels"));
+    repository.commitAll("b");
     StringWriter out = new StringWriter();
 
     int exit =
@@ -82,13 +73,7 @@ class DiffCommandTest {
     Path spec = root.resolve("openspec/specs/pay/spec.md");
     Files.createDirectories(spec.getParent());
     Files.writeString(spec, page);
-    PersonIdent author =
-        new PersonIdent(
-            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
-    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
-      git.add().addFilepattern(".").call();
-      git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
-    }
+    new TestGitRepositoryBuilder(root).commitAll("a");
     Files.writeString(spec, page.replace("pay by card.", "pay by card or by invoice."));
     StringWriter out = new StringWriter();
 

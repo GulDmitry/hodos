@@ -5,10 +5,12 @@ import dev.hodos.harness.port.Board;
 import dev.hodos.harness.port.Machine;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.Ports;
+import dev.hodos.harness.port.ProcessRow;
 import dev.hodos.harness.port.Programs;
 import dev.hodos.harness.port.Repo;
 import dev.hodos.harness.port.Usage;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -101,6 +103,12 @@ public final class TestPortsBuilder {
             ports.pause(),
             ports.clock());
     return this;
+  }
+
+  public TestPortsBuilder loopProcesses(ProcessRow... below) {
+    List<ProcessRow> rows = new ArrayList<>(List.of(new ProcessRow(4242, 1, "bash", "", "")));
+    rows.addAll(List.of(below));
+    return machine(new FakeMachine(new FakeMachine.Readings("", "", 0, rows)));
   }
 
   public TestPortsBuilder clock(FakeClock clock) {

@@ -7,10 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.lib.PersonIdent;
-import org.eclipse.jgit.revwalk.RevCommit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,20 +20,12 @@ class GitRevisionsTest {
     Files.createDirectories(root.resolve("tree/specs"));
     Files.writeString(root.resolve("tree/specs/a.md"), "first\n");
     Files.writeString(root.resolve("outside.md"), "outside\n");
-    PersonIdent author =
-        new PersonIdent(
-            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
-    RevCommit first;
-    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
-      git.add().addFilepattern(".").call();
-      first =
-          git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
-    }
+    String first = new TestGitRepositoryBuilder(root).commitAll("a");
     Files.writeString(root.resolve("tree/specs/a.md"), "edited\n");
 
-    Path written = new GitRevisions(root.resolve("tree")).tree(first.getName());
+    Path written = new GitRevisions(root.resolve("tree")).tree(first);
 
-    assertThat(written).isEqualTo(root.resolve("tree/.hodos/revisions/" + first.getName()));
+    assertThat(written).isEqualTo(root.resolve("tree/.hodos/revisions/" + first));
     assertThat(written.resolve("specs/a.md")).hasContent("first");
     assertThat(written.resolve("outside.md")).doesNotExist();
   }
@@ -44,13 +33,7 @@ class GitRevisionsTest {
   @Test
   void aRevisionAlreadyWrittenIsNotWrittenAgain() throws Exception {
     Files.writeString(root.resolve("a.md"), "first\n");
-    PersonIdent author =
-        new PersonIdent(
-            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
-    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
-      git.add().addFilepattern("a.md").call();
-      git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
-    }
+    new TestGitRepositoryBuilder(root).commitAll("a");
     GitRevisions revisions = new GitRevisions(root);
     Path written = revisions.tree("HEAD");
     FileTime stamp = FileTime.from(Instant.parse("2026-01-11T00:00:00Z"));
@@ -84,18 +67,12 @@ class GitRevisionsTest {
       Files.writeString(root.resolve("tree/" + name + ".md"), "first\n");
     }
     Files.writeString(root.resolve("tree/.gitignore"), "*.log\n");
-    PersonIdent author =
-        new PersonIdent(
-            "A", "a@example.org", Instant.parse("2026-01-10T00:00:00Z"), ZoneOffset.UTC);
-    try (Git git = Git.init().setDirectory(root.toFile()).call()) {
-      git.add().addFilepattern(".").call();
-      git.commit().setMessage("a").setAuthor(author).setCommitter(author).setSign(false).call();
-      Files.writeString(root.resolve("tree/committed.md"), "second\n");
-      git.add().addFilepattern(".").call();
-      git.commit().setMessage("b").setAuthor(author).setCommitter(author).setSign(false).call();
-      Files.writeString(root.resolve("tree/staged.md"), "second\n");
-      git.add().addFilepattern("tree/staged.md").call();
-    }
+    TestGitRepositoryBuilder repository = new TestGitRepositoryBuilder(root);
+    repository.commitAll("a");
+    Files.writeString(root.resolve("tree/committed.md"), "second\n");
+    repository.commitAll("b");
+    Files.writeString(root.resolve("tree/staged.md"), "second\n");
+    repository.stage("tree/staged.md");
     Files.writeString(root.resolve("tree/unstaged.md"), "second\n");
     Files.writeString(root.resolve("tree/untracked.md"), "new\n");
     Files.writeString(root.resolve("tree/run.log"), "ignored\n");

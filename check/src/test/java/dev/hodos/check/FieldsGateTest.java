@@ -131,45 +131,7 @@ class FieldsGateTest {
   @Test
   void oneFieldWithTwoTypeFamiliesIsReportedNamingBothSources() {
     FakeSpecTree tree =
-        new FakeSpecTree(
-            new Graph(
-                List.of(
-                    new FieldFact(
-                            "schema",
-                            "orders",
-                            "total",
-                            Optional.of(TypeFamily.DECIMAL),
-                            true,
-                            new Span("db/V1__orders.sql", 4, 4))
-                        .node(),
-                    new FieldFact(
-                            "entity",
-                            "orders",
-                            "total",
-                            Optional.of(TypeFamily.TEXT),
-                            true,
-                            new Span("src/Order.java", 14, 14))
-                        .node()),
-                List.of(
-                    new Edge(
-                        new CanonicalId("orders#requirement:totals"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:schema:orders.total"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.total",
-                        "orders.total"),
-                    new Edge(
-                        new CanonicalId("orders#requirement:totals"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:entity:orders.total"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.total",
-                        "orders.total")),
-                List.of()),
-            Set.of(),
-            Set.of(NodeKind.FIELD),
-            Map.of(),
-            Map.of("specs/orders/spec.md", "# orders\nAn order SHALL keep its `orders.total`.\n"));
+        new TestFieldsTreeBuilder().totalInSchemaAndEntity(Optional.of(TypeFamily.TEXT));
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
@@ -261,46 +223,7 @@ class FieldsGateTest {
 
   @Test
   void fieldTypedInTheSchemaAndUntypedInTheEntityIsNotReported() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new Graph(
-                List.of(
-                    new FieldFact(
-                            "schema",
-                            "orders",
-                            "total",
-                            Optional.of(TypeFamily.DECIMAL),
-                            true,
-                            new Span("db/V1__orders.sql", 4, 4))
-                        .node(),
-                    new FieldFact(
-                            "entity",
-                            "orders",
-                            "total",
-                            Optional.empty(),
-                            true,
-                            new Span("src/Order.java", 14, 14))
-                        .node()),
-                List.of(
-                    new Edge(
-                        new CanonicalId("orders#requirement:totals"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:schema:orders.total"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.total",
-                        "orders.total"),
-                    new Edge(
-                        new CanonicalId("orders#requirement:totals"),
-                        EdgeKind.SPECIFIES,
-                        new CanonicalId("#field:entity:orders.total"),
-                        new Span("specs/orders/spec.md", 2, 2),
-                        "orders.total",
-                        "orders.total")),
-                List.of()),
-            Set.of(),
-            Set.of(NodeKind.FIELD),
-            Map.of(),
-            Map.of("specs/orders/spec.md", "# orders\nAn order SHALL keep its `orders.total`.\n"));
+    FakeSpecTree tree = new TestFieldsTreeBuilder().totalInSchemaAndEntity(Optional.empty());
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }

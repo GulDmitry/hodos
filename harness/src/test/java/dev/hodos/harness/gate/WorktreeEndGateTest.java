@@ -12,7 +12,6 @@ import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.Program;
 import dev.hodos.harness.seam.BudgetReading;
 import java.io.StringWriter;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,13 +28,12 @@ class WorktreeEndGateTest {
 
   @Test
   void whenNothingWasCommittedSinceTheLoopsStartThenGateRunsNothingAndExits0() throws Exception {
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/start"), "abc123\n");
     FakeScriptedPrograms programs = new FakeScriptedPrograms(Map.of(), clock, Duration.ZERO);
 
     int exit =
         new WorktreeEndGate(
                 new TestContextBuilder(repository)
+                    .state("start", "abc123\n")
                     .ports(
                         new TestPortsBuilder()
                             .programs(programs)
@@ -53,8 +51,6 @@ class WorktreeEndGateTest {
   @Test
   void whenGateRunsThenTheSuitesRunInADetachedWorktreeOfHeadRemovedBeforeTheRunAndAfterARed()
       throws Exception {
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/start"), "0ld5tart\n");
     String tree = repository.resolve(".claude/worktrees/end-gate").toString();
     FakeScriptedPrograms programs =
         new FakeScriptedPrograms(
@@ -65,6 +61,7 @@ class WorktreeEndGateTest {
     int exit =
         new WorktreeEndGate(
                 new TestContextBuilder(repository)
+                    .state("start", "0ld5tart\n")
                     .ports(
                         new TestPortsBuilder()
                             .programs(programs)

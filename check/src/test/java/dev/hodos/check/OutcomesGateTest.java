@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class OutcomesGateTest {
 
@@ -102,8 +104,17 @@ class OutcomesGateTest {
                             + " `paid`"))));
   }
 
-  @Test
-  void differingTriggersReportNothing() {
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "differing triggers report nothing | pay#requirement:settle/a-cancel | the buyer cancels"
+            + " | the order becomes `closed`",
+        "then negating a state sets no state and reports nothing | pay#requirement:settle/twice"
+            + " | the buyer pays | the order is not `closed`"
+      })
+  void twoScenariosThatDoNotSetOneEntityToTwoStatesInOneSituationReportNothing(
+      String situation, String second, String when, String then) {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestMachineBuilder()
@@ -116,44 +127,17 @@ class OutcomesGateTest {
                     new Span("pay/spec.md", 7, 10),
                     Map.of("when", "the buyer pays", "then", "the order becomes `paid`"))
                 .node(
-                    new CanonicalId("pay#requirement:settle/a-cancel"),
+                    new CanonicalId(second),
                     NodeKind.SCENARIO,
                     new Span("pay/spec.md", 12, 15),
-                    Map.of("when", "the buyer cancels", "then", "the order becomes `closed`"))
+                    Map.of("when", when, "then", then))
                 .build(),
             Set.of(),
             Set.of(NodeKind.STATE, NodeKind.SCENARIO),
             Map.of(),
             Map.of());
 
-    assertThat(gate.run(tree)).isEqualTo(GateResult.of(List.of()));
-  }
-
-  @Test
-  void thenNegatingAStateSetsNoStateAndReportsNothing() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestMachineBuilder()
-                .state("order", "paid", "", 4)
-                .state("order", "closed", "terminal", 5)
-                .graph()
-                .node(
-                    new CanonicalId("pay#requirement:settle/by-card"),
-                    NodeKind.SCENARIO,
-                    new Span("pay/spec.md", 7, 10),
-                    Map.of("when", "the buyer pays", "then", "the order becomes `paid`"))
-                .node(
-                    new CanonicalId("pay#requirement:settle/twice"),
-                    NodeKind.SCENARIO,
-                    new Span("pay/spec.md", 12, 15),
-                    Map.of("when", "the buyer pays", "then", "the order is not `closed`"))
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.STATE, NodeKind.SCENARIO),
-            Map.of(),
-            Map.of());
-
-    assertThat(gate.run(tree)).isEqualTo(GateResult.of(List.of()));
+    assertThat(gate.run(tree)).as(situation).isEqualTo(GateResult.of(List.of()));
   }
 
   @Test

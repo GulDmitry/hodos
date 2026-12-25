@@ -3,17 +3,14 @@ package dev.hodos.harness.session;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeClock;
-import dev.hodos.harness.fake.FakeMachine;
 import dev.hodos.harness.fake.FakeScriptedPrograms;
 import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.ProcessRow;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,19 +22,12 @@ class DoneVerbTest {
 
   @Test
   void whenWorkStillRunsThenDoneExits1AndListsIt() throws Exception {
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/pid"), "4242\n");
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
+            .state("pid", "4242\n")
             .budget("budget STOP spent", 4)
             .running("4300 gradlew gate")
-            .ports(
-                new TestPortsBuilder()
-                    .machine(
-                        new FakeMachine(
-                            new FakeMachine.Readings(
-                                "", "", 0, List.of(new ProcessRow(4242, 1, "bash", "", "")))))
-                    .build());
+            .ports(new TestPortsBuilder().loopProcesses().build());
 
     int exit = new CommandLine(new DoneVerb(loop.build())).execute();
 
@@ -47,18 +37,11 @@ class DoneVerbTest {
 
   @Test
   void whenDoneRunsAndTheBudgetIsNotSpentThenExit1() throws Exception {
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/pid"), "4242\n");
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
+            .state("pid", "4242\n")
             .budget("budget 10/50", 0)
-            .ports(
-                new TestPortsBuilder()
-                    .machine(
-                        new FakeMachine(
-                            new FakeMachine.Readings(
-                                "", "", 0, List.of(new ProcessRow(4242, 1, "bash", "", "")))))
-                    .build());
+            .ports(new TestPortsBuilder().loopProcesses().build());
 
     int exit = new CommandLine(new DoneVerb(loop.build())).execute();
 
@@ -68,8 +51,6 @@ class DoneVerbTest {
 
   @Test
   void whenDoneOwnerRunsWithBudgetLeftThenExit0AndInProgressTasksAreSetToDo() throws Exception {
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/pid"), "4242\n");
     FakeScriptedPrograms programs =
         new FakeScriptedPrograms(
             Map.of(
@@ -79,20 +60,12 @@ class DoneVerbTest {
             Duration.ZERO);
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
+            .state("pid", "4242\n")
             .budget("budget 10/50", 0)
             .ports(
                 new TestPortsBuilder()
                     .programs(programs)
-                    .machine(
-                        new FakeMachine(
-                            new FakeMachine.Readings(
-                                "",
-                                "",
-                                0,
-                                List.of(
-                                    new ProcessRow(4242, 1, "bash", "", ""),
-                                    new ProcessRow(
-                                        4243, 4242, "claude --session-id s-1", "", "")))))
+                    .loopProcesses(new ProcessRow(4243, 4242, "claude --session-id s-1", "", ""))
                     .build());
 
     int exit = new CommandLine(new DoneVerb(loop.build())).execute("--owner");

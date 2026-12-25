@@ -14,7 +14,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
@@ -30,10 +29,8 @@ class ServeCommandTest {
 
   @Test
   void theSameToolsAnswerOverStandardInputAndOverHttp() throws Exception {
-    Files.createDirectories(root.resolve("openspec/specs/check"));
-    Files.writeString(
-        root.resolve("openspec/specs/check/spec.md"),
-        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    TestServeBuilder builder = new TestServeBuilder(root);
+    ServeCommand serve = builder.serve();
     String call =
         """
         {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"open",\
@@ -46,19 +43,14 @@ class ServeCommandTest {
     McpCommand mcp = Objects.requireNonNull(hodos.getSubcommands().get("mcp")).getCommand();
     StringWriter stdio = new StringWriter();
     mcp.server().serve(new StringReader(call), stdio);
-    CommandLine served = Hodos.commandLine();
-    served.parseArgs("serve", "--tree", "specs=" + root, "--port", "0");
-    ServeCommand serve = Objects.requireNonNull(served.getSubcommands().get("serve")).getCommand();
 
     try (HttpEndpoints endpoints = serve.endpoints(Optional.empty());
         HttpClient client = HttpClient.newHttpClient()) {
       URI base = endpoints.start();
       HttpResponse<String> response =
           client.send(
-              HttpRequest.newBuilder(base.resolve("/specs/mcp"))
-                  .header("Content-Type", "application/json")
-                  .header("Accept", "application/json, text/event-stream")
-                  .header("MCP-Protocol-Version", "2026-07-28")
+              builder
+                  .jsonRequest(base, "2026-07-28")
                   .header("Mcp-Method", "tools/call")
                   .header("Mcp-Name", "open")
                   .POST(BodyPublishers.ofString(call))
@@ -75,13 +67,7 @@ class ServeCommandTest {
   @ParameterizedTest
   @CsvSource({"2026-07-28", "2025-06-18"})
   void requestByGetOrDeleteIsRefusedWith405InEitherEra(String version) throws Exception {
-    Files.createDirectories(root.resolve("openspec/specs/check"));
-    Files.writeString(
-        root.resolve("openspec/specs/check/spec.md"),
-        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
-    CommandLine served = Hodos.commandLine();
-    served.parseArgs("serve", "--tree", "specs=" + root, "--port", "0");
-    ServeCommand serve = Objects.requireNonNull(served.getSubcommands().get("serve")).getCommand();
+    ServeCommand serve = new TestServeBuilder(root).serve();
 
     try (HttpEndpoints endpoints = serve.endpoints(Optional.empty());
         HttpClient client = HttpClient.newHttpClient()) {
@@ -108,23 +94,16 @@ class ServeCommandTest {
 
   @Test
   void anOlderClientOverHttpGetsTheSameTool() throws Exception {
-    Files.createDirectories(root.resolve("openspec/specs/check"));
-    Files.writeString(
-        root.resolve("openspec/specs/check/spec.md"),
-        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
-    CommandLine served = Hodos.commandLine();
-    served.parseArgs("serve", "--tree", "specs=" + root, "--port", "0");
-    ServeCommand serve = Objects.requireNonNull(served.getSubcommands().get("serve")).getCommand();
+    TestServeBuilder builder = new TestServeBuilder(root);
+    ServeCommand serve = builder.serve();
 
     try (HttpEndpoints endpoints = serve.endpoints(Optional.empty());
         HttpClient client = HttpClient.newHttpClient()) {
       URI base = endpoints.start();
       HttpResponse<String> response =
           client.send(
-              HttpRequest.newBuilder(base.resolve("/specs/mcp"))
-                  .header("Content-Type", "application/json")
-                  .header("Accept", "application/json, text/event-stream")
-                  .header("MCP-Protocol-Version", "2025-06-18")
+              builder
+                  .jsonRequest(base, "2025-06-18")
                   .POST(
                       BodyPublishers.ofString(
                           """

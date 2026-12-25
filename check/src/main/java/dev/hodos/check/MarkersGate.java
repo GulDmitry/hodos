@@ -46,10 +46,7 @@ public final class MarkersGate implements Gate {
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
             .flatMap(node -> tree.document(node.span().file()).stream())
-            .flatMap(Prose::of)
-            .flatMap(List::stream)
-            .filter(Text.class::isInstance)
-            .map(Text.class::cast)
+            .flatMap(Prose::texts)
             .flatMap(text -> found(text, marker, nodes))
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
