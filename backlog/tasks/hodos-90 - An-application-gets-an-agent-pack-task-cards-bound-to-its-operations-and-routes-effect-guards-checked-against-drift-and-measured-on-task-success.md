@@ -193,4 +193,9 @@ Plan fixed, step 8: the findings are of the gate `app-index`, told apart by thei
 Plan fixed, step 10: `Catalog` and `ToolServer` take a value record `OptIns` (check, app index) instead of a fourth parameter (`CollaboratorsTest`), `Serving` a record `Switched`; the cards are read by `AppIndexTasks` in `cli`. `checkAppIndexOverATreeWhoseApiLostAnOperationExitsOneNamingTheCard` is the stand row `.stand/app-index/dangling`, run by `HodosTest`.
 Open for the closing: `hodos.yml` `governs` for `app-index` (`core/appindex/**`, `adapter/appindex/**`, `check/AppIndexGate.java`, `cli/AppIndex*.java`), the `openspec/specs/README.md` row, the change archived.
 Done: Stream 2 (steps 8-10), the commit after 8ad53d1 on this branch; stream 3 and the closing remain.
+Plan fixed, step 11: a results row is the core record `core/nav/TaskRun`, since `adapter` does not see `nav`; `AppIndexScore` refuses fewer than three seeds of a task in an arm, or one task, arm and seed twice, with a `CaseException` (the command maps it to exit 2); `totals()` is the `--private` print, `text()` adds one line a task; the results file is TSV with a fixed header, read by a tab split (TSV allows no tab inside a field), no CSV library added.
+Measure later: the public AppWorld pilot (10 dev tasks, 2 arms, 3 seeds, Qwen3.5-9B) scored by `hodos app-index score`, decides criterion 5's public row.
+Measure later: the private DEV run (8 tasks, 2 arms, 3 seeds) scored with `--private`, decides criterion 5's private aggregate.
+Open for stream 3: `cli/AppIndexScoreCommand.java` and its tests, `score` registered in `AppIndexCommand`.
+Done: Stream 3 step 11 (AppIndexScore, AppIndexResults), the commit adding them; steps 12-17 and `AppIndexScoreCommand` remain.
 <!-- SECTION:NOTES:END -->
