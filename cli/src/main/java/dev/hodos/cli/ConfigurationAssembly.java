@@ -101,6 +101,9 @@ final class ConfigurationAssembly {
     SourceCode code = read.layers().code();
     TreeFiles files = new TreeFiles(root);
     sources.putAll(symbols.texts());
+    if (!read.org().mounts().isEmpty()) {
+      sources.putAll(new MountedTree(tree, root, read.org()).texts(CodeFactLayers.EXTENSIONS));
+    }
     sources.putAll(files.governed(code.governs().values().stream().flatMap(List::stream).toList()));
     sources.putAll(files.texts(read.layers().openapi()));
     sources.putAll(files.texts(read.layers().migrations()));

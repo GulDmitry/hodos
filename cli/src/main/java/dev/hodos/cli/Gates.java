@@ -1,19 +1,30 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
+import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.adapter.org.ScipInputs;
 import dev.hodos.adapter.profile.ProfileReader;
+import dev.hodos.adapter.scip.ScipIndex;
 import dev.hodos.adapter.targets.TextTargets;
 import dev.hodos.check.AnchorsGate;
 import dev.hodos.check.AppIndexGate;
+import dev.hodos.check.ArchitectureDriftGate;
 import dev.hodos.check.CommandsGate;
+import dev.hodos.check.CorrespondenceGate;
+import dev.hodos.check.EvidenceGate;
+import dev.hodos.check.GeneratedGate;
+import dev.hodos.check.LayerSeparationGate;
 import dev.hodos.check.NavigabilityGate;
 import dev.hodos.check.OutcomesGate;
+import dev.hodos.check.PatternsGate;
 import dev.hodos.check.StatesGate;
 import dev.hodos.check.SymbolsGate;
 import dev.hodos.core.appindex.AppIndexCompiler;
 import dev.hodos.core.appindex.Effects;
 import dev.hodos.core.config.Configuration;
+import dev.hodos.core.config.OrgSettings;
 import dev.hodos.core.gate.Gate;
+import dev.hodos.core.org.render.Limits;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,6 +97,25 @@ final class Gates {
         "A requirement and the code it names change together since `--since`; advisory unless set"
             + " gating.");
     gates.put("stamps", "No stamped link's specification end changed since it was stamped.");
+    gates.put(
+        "generated",
+        "Every committed generated page equals the render of this tree and was not edited.");
+    gates.put(
+        "correspondence",
+        "Every code container has a mount, every mount an owner, every instance a container.");
+    gates.put(
+        "architecture",
+        "The model's relationships and the calls between containers agree; advisory unless set"
+            + " gating.");
+    gates.put(
+        "layers",
+        "No business requirement names an instance, environment, host or queue; advisory unless"
+            + " set gating.");
+    gates.put(
+        "evidence",
+        "No requirement is an unaccepted draft, and every fact a drafted one cites exists.");
+    gates.put(
+        "patterns", "A requirement statement follows an EARS pattern; advisory unless set gating.");
     return gates;
   }
 
@@ -111,6 +141,21 @@ final class Gates {
                 new AppIndexCompiler(new Effects(configuration.appIndex())),
                 configuration.appIndex().path() + "/" + AppIndexFolder.JSON));
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
+    OrgSettings org = configuration.org();
+    all.put(
+        "generated",
+        () ->
+            new GeneratedGate(
+                Limits.of(configuration),
+                ScipIndex.references(
+                    ScipInputs.of(
+                        new TreeFiles(root).bytes(configuration.layers().scip()), org.mounts())),
+                org.out().orElse(OrgGenerateCommand.DEFAULT_OUT)));
+    all.put("correspondence", () -> new CorrespondenceGate(org.contexts()));
+    all.put("architecture", () -> new ArchitectureDriftGate(org.isGating("architecture")));
+    all.put("layers", () -> new LayerSeparationGate(org.isGating("layers")));
+    all.put("evidence", EvidenceGate::new);
+    all.put("patterns", () -> new PatternsGate(org.isGating("patterns")));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

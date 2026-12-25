@@ -225,7 +225,9 @@ class ConfigurationReaderTest {
         value = {
           "'org: {mounts: {web: {module: x}}}' | key `org.mounts.web.path` holds no folder",
           "'org: {ignore: [''a[b'']}' | key `org.ignore` holds `a[b`, no glob: Missing ']",
-          "'org: {model: '' ''}' | key `org.model` holds no text"
+          "'org: {model: '' ''}' | key `org.model` holds no text",
+          "'org: {gating: [generated]}' | key `org.gating` names `generated`, none of"
+              + " [architecture, layers, patterns]"
         })
     void organizationKeyWithoutItsFolderGlobOrTextExitsTwoNamingIt(String text, String problem)
         throws IOException {
@@ -299,6 +301,7 @@ class ConfigurationReaderTest {
             contexts: {ordering: ['cart-*']}
             out: org
             ignore: ['**/legacy/**']
+            gating: [layers]
           """);
 
       Configuration read =

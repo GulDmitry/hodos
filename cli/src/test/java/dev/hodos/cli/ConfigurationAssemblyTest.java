@@ -17,6 +17,28 @@ class ConfigurationAssemblyTest {
 
   @TempDir private Path root;
 
+  @Test
+  void sourcesOfAnOrganizationHoldTheCodeOfItsMountsSoACachedRunNeverOutlivesAnEdit()
+      throws IOException {
+    Files.writeString(
+        root.resolve("hodos.yml"), "org:\n  mounts: {api: {path: code/api, module: Shop/Api}}\n");
+    Files.createDirectories(root.resolve("code/api"));
+    Files.writeString(root.resolve("code/api/A.java"), "class A {}\n");
+    ConfigurationAssembly assembly = new ConfigurationAssembly();
+    var configuration = assembly.configuration(root);
+    var files = assembly.tree(root, assembly.reader(root, configuration));
+
+    assertThat(
+            assembly
+                .sources(
+                    root,
+                    configuration,
+                    files,
+                    assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()))
+                .keySet())
+        .contains("api/A.java");
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"notes.yml", "hodos.yml"})
   void aTreeWithoutConfigurationFileOrNamingTheProfileOpenspecRunsTheGateOnItsDefaults(String file)

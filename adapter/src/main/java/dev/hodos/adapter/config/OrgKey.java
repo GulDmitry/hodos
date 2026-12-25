@@ -18,7 +18,10 @@ record OrgKey(
     @Nullable Map<String, MountKey> mounts,
     @Nullable Map<String, List<String>> contexts,
     @Nullable String out,
-    @Nullable List<String> ignore) {
+    @Nullable List<String> ignore,
+    @Nullable List<String> gating) {
+
+  static final List<String> ADVISORY = List.of("architecture", "layers", "patterns");
 
   OrgSettings read(Path file) {
     blank(model, "org.model", file);
@@ -34,8 +37,16 @@ record OrgKey(
             .sorted(Map.Entry.comparingByKey())
             .map(entry -> new Context(entry.getKey(), Store.BUSINESS, entry.getValue()))
             .toList();
+    List<String> gated = Optional.ofNullable(gating).orElse(List.of());
+    gated.stream()
+        .filter(gate -> !ADVISORY.contains(gate))
+        .findFirst()
+        .ifPresent(gate -> {
+          throw new ConfigurationException(
+              file + ": key `org.gating` names `" + gate + "`, none of " + ADVISORY);
+        });
     return new OrgSettings(
-        Optional.ofNullable(model), mounted, contextual, Optional.ofNullable(out), ignored);
+        Optional.ofNullable(model), mounted, contextual, Optional.ofNullable(out), ignored, gated);
   }
 
   private static void blank(@Nullable String value, String key, Path file) {

@@ -144,6 +144,7 @@ final class TestConfigurationBuilder {
                 List.of(new Mount("shop-web", "../shop-web", Optional.of("web"), Optional.empty())),
                 List.of(new Context("ordering", Store.BUSINESS, List.of("cart-*"))),
                 Optional.of("org"),
-                List.of("**/legacy/**"))));
+                List.of("**/legacy/**"),
+                List.of("layers"))));
   }
 }

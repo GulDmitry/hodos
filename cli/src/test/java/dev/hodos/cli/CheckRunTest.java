@@ -134,6 +134,22 @@ class CheckRunTest {
   }
 
   @Test
+  void checkOverAnOrganizationWhoseCodeLostAnOperationExitsOneNamingThePage()
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("generated/stale-page");
+    StringWriter out = new StringWriter();
+
+    int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("check", tree.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .contains(
+            "organization/business/checkout/general/facts.md:1: generated-stale: fact"
+                + " `#operation:spring:POST /orders` is no longer read from the code; run `hodos"
+                + " org generate` [generated]");
+  }
+
+  @Test
   void everyFileOfPlantedTreeIsNeededForItsFinding() throws IOException, URISyntaxException {
     Path stand = Path.of(Objects.requireNonNull(getClass().getResource("/.stand")).toURI());
     List<Path> trees;

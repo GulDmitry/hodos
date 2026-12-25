@@ -1,0 +1,6 @@
+index: README.md
+org:
+  model: model/workspace.json
+  out: organization
+  mounts:
+    shop-api: {path: code/shop-api, module: Shop/Api}

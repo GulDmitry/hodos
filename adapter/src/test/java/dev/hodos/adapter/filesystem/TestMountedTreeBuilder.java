@@ -24,7 +24,7 @@ final class TestMountedTreeBuilder {
     return new MountedTree(
         new DirectoryTree(store, new Profiles().reader("openspec", store)),
         store,
-        new OrgSettings(Optional.empty(), mounts, List.of(), Optional.empty(), ignore));
+        new OrgSettings(Optional.empty(), mounts, List.of(), Optional.empty(), ignore, List.of()));
   }
 
   Mount mount(String id, String path) {

@@ -94,7 +94,7 @@ public final class CallFacts implements LayerSource {
                 + source.field()
                 + " "
                 + text.orElse(written)
-                + " @"
+                + " in "
                 + span.file()
                 + ":"
                 + span.firstLine()),

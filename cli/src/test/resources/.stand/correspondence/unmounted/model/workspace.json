@@ -1,0 +1,16 @@
+{
+  "name": "Acme Shop",
+  "model": {
+    "softwareSystems": [
+      {
+        "id": "1",
+        "name": "Shop",
+        "description": "Sells goods to buyers.",
+        "containers": [
+          {"id": "2", "name": "Api", "technology": "Java, Spring Boot", "group": "Checkout"},
+          {"id": "3", "name": "Web", "technology": "TypeScript, Angular", "group": "Checkout"}
+        ]
+      }
+    ]
+  }
+}

@@ -34,6 +34,13 @@ class CallFactsTest {
   }
 
   @Test
+  void aCallFactIdNamesItsFileWithNoAtSignSoNoMarkdownReaderTakesItForAnImport() {
+    assertThat(read("A.java", "class A { void one() { restClient.get().uri(\"/x\"); } }"))
+        .singleElement()
+        .satisfies(node -> assertThat(node.id().value()).doesNotContain("@"));
+  }
+
+  @Test
   void aFeignInterfaceIsARequestAndServesNothing() {
     SpringFacts spring =
         new SpringFacts(

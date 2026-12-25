@@ -2,7 +2,6 @@ package dev.hodos.core.org.render;
 
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
-import dev.hodos.core.org.Calls;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -25,7 +24,7 @@ public final class OrgPages {
   }
 
   public Generated generate(Graph read, Fragment references) {
-    Fragment calls = Calls.join(read.edges(), Surfaces.of(read, new Homes(read)));
+    Fragment calls = CallEdges.of(read);
     Graph graph =
         new Graph(
             read.nodes(),

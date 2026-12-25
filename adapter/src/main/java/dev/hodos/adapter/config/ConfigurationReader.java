@@ -110,7 +110,7 @@ public final class ConfigurationReader {
                 .orElseGet(() -> new AppIndexKey(null, null, null))
                 .read(file),
             Optional.ofNullable(keys.sections().org())
-                .orElseGet(() -> new OrgKey(null, null, null, null, null))
+                .orElseGet(() -> new OrgKey(null, null, null, null, null, null))
                 .read(file)));
   }
 
