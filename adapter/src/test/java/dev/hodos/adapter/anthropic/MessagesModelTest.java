@@ -24,10 +24,12 @@ class MessagesModelTest {
   private final ModelSettings hosted =
       new ModelSettings(
           "anthropic-messages",
-          URI.create("https://api.example.com/v1"),
+          Optional.of(URI.create("https://api.example.com/v1")),
           "abc-small",
           false,
-          Optional.of("ABC_KEY"));
+          Optional.of("ABC_KEY"),
+          Optional.empty(),
+          Optional.empty());
   private final Conversation asked =
       new Conversation("Find.", List.of(new Prompt("Which rule holds?")), List.of());
 

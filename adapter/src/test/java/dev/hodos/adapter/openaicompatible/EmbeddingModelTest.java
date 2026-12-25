@@ -21,10 +21,12 @@ class EmbeddingModelTest {
   private final ModelSettings hosted =
       new ModelSettings(
           "openai-compatible",
-          URI.create("https://abc.invalid/v1/"),
+          Optional.of(URI.create("https://abc.invalid/v1/")),
           "abc-embed",
           false,
-          Optional.of("ABC_KEY"));
+          Optional.of("ABC_KEY"),
+          Optional.empty(),
+          Optional.empty());
 
   @Test
   void textIsSentToTheConfiguredModelAndItsVectorReturned() {

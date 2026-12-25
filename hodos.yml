@@ -46,7 +46,7 @@ code:
     nav: ['nav/**', 'adapter/src/main/java/dev/hodos/adapter/http/**',
           'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
           'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',
-          'adapter/src/main/java/dev/hodos/adapter/model/**']
+          'adapter/src/main/java/dev/hodos/adapter/model/**', 'adapter/src/main/java/dev/hodos/adapter/claudecli/**']
     advise: ['advise/**', 'core/src/main/java/dev/hodos/core/advise/**', 'cli/src/main/java/dev/hodos/cli/Advise*.java',
              'adapter/src/main/java/dev/hodos/adapter/json/AdviceJson.java']
     proof: ['proof/**', 'core/src/main/java/dev/hodos/core/port/TestRun.java', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
@@ -66,6 +66,8 @@ code:
     - { word: ServiceLoader, reason: a type of the JDK and of no source root }
 
 navigability: {gating: true}
+# hodos's own model runs: Claude Haiku through the Claude Code CLI and its login; README.md holds the local endpoint.
+model: {driver: claude-cli, name: claude-haiku-5-5}
 rules: [openspec/rules/*.ttl]
 # agnix is pinned so a run without it, or with another release, fails rather than skips; CI installs this release.
 agents: {version: 0.66.2}

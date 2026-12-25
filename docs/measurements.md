@@ -10,6 +10,25 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 the first nav run on Claude Haiku through the Claude Code CLI
+
+- `hodos nav run stand/cases --cases hodos-crawler-export,hodos-glossary-shared-alias --arm flat` on `449a27c` plus
+  this section's commit; `hodos.yml` names `claude-cli` with `claude-haiku-5-5`, Claude Code 2.1.352, one seed.
+
+| measure | value |
+|---------|-------|
+| recall, precision, f1 (2 cases with gold) | 1.00, 0.42, 0.58 |
+| tokens read, hops, wrong-tool calls | 15798, 0, 0 |
+| endings | 2 answered |
+| model tokens per call, input / output (thinking) | 14909 / 912 (753) and 14907 / 842 (714) |
+| list cost per call, wall time of the run | 0.0023 and 0.0021 USD; 26 s |
+
+- A first run, with one schema property per parameter and no description, answered `answer` with its text under
+  `continue` and printed the asked list as prose: 7555 output tokens, a hop limit, recall 0. Each property now names
+  the tools taking it, and the system prompt asks for the object alone.
+- Led to: `claude-cli` is hodos's configured model
+  ([0026](decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)); two cases measure no arm.
+
 ## 2026-12-25 drift precision over one change
 
 - `hodos check drift . --since HEAD` over hodos at `13bc70f` plus the working tree of the commit adding this section,

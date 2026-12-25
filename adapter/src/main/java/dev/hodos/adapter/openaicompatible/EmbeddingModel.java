@@ -27,7 +27,9 @@ public final class EmbeddingModel implements Embedder {
     endpoint =
         new ModelEndpoint(
             http,
-            URI.create(settings.endpoint().toString().replaceFirst("/+$", "") + "/embeddings"),
+            URI.create(
+                settings.endpoint().orElseThrow().toString().replaceFirst("/+$", "")
+                    + "/embeddings"),
             access.key());
     name = settings.name();
     within = access.within();

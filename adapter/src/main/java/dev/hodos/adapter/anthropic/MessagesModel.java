@@ -24,7 +24,8 @@ public final class MessagesModel implements Model {
     endpoint =
         new ModelEndpoint(
             http,
-            URI.create(settings.endpoint().toString().replaceFirst("/+$", "") + "/messages"),
+            URI.create(
+                settings.endpoint().orElseThrow().toString().replaceFirst("/+$", "") + "/messages"),
             Optional.of(key));
     name = settings.name();
     headers =

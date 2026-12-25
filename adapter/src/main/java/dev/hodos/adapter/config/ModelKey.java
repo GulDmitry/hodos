@@ -14,16 +14,19 @@ record ModelKey(
     @Nullable String endpoint,
     @Nullable String name,
     @Nullable Boolean local,
-    @Nullable String keyVariable) {
+    @Nullable String keyVariable,
+    @Nullable String command,
+    @Nullable String keychain) {
 
   ModelSettings read(Path file, String under) {
-    String address = value(endpoint, under + ".endpoint", file);
     return new ModelSettings(
         value(driver, under + ".driver", file),
-        address(address, under, file),
+        Optional.ofNullable(endpoint).map(address -> address(address, under, file)),
         value(name, under + ".name", file),
         Boolean.TRUE.equals(local),
-        Optional.ofNullable(keyVariable));
+        Optional.ofNullable(keyVariable),
+        Optional.ofNullable(command),
+        Optional.ofNullable(keychain));
   }
 
   private static URI address(String address, String under, Path file) {

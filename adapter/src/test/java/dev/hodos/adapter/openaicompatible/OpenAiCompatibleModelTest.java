@@ -31,9 +31,11 @@ class OpenAiCompatibleModelTest {
   private final ModelSettings local =
       new ModelSettings(
           "openai-compatible",
-          URI.create("http://localhost:11434/v1/"),
+          Optional.of(URI.create("http://localhost:11434/v1/")),
           "qwen3:8b",
           true,
+          Optional.empty(),
+          Optional.empty(),
           Optional.empty());
   private final Conversation asked =
       new Conversation("Find.", List.of(new Prompt("Which rule holds?")), List.of());

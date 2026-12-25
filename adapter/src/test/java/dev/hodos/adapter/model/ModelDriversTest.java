@@ -48,10 +48,12 @@ class ModelDriversTest {
                 .model(
                     new ModelSettings(
                         driver,
-                        URI.create("https://abc.invalid/v1"),
+                        Optional.of(URI.create("https://abc.invalid/v1")),
                         "abc-small",
                         false,
-                        Optional.of("ABC_KEY")))
+                        Optional.of("ABC_KEY"),
+                        Optional.empty(),
+                        Optional.empty()))
                 .build())
         .orElseThrow()
         .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(500));
@@ -65,11 +67,15 @@ class ModelDriversTest {
       delimiter = '|',
       value = {
         "chat-two | false | https | ABC_KEY | false | key `model.driver` names `chat-two`, not"
-            + " one hodos has; it has: anthropic-messages, openai-compatible",
+            + " one hodos has; it has: claude-cli, anthropic-messages, openai-compatible",
+        "claude-cli | true | '' | '' | false | the driver `claude-cli` is hosted, and the key"
+            + " `model.local` marks it local",
+        "openai-compatible | false | '' | ABC_KEY | false | the key `model.endpoint` holds no value,"
+            + " and the driver `openai-compatible` reaches its model over http",
         "anthropic-messages | true | https | ABC_KEY | false | the driver `anthropic-messages` is"
             + " hosted, and the key `model.local` marks it local",
         "anthropic-messages | false | https | ABC_KEY | true | the key `corpus.private` marks the"
-            + " corpus private, and the key `model.local` does not mark the model local",
+            + " corpus private, and the key `model.local` does not mark the model local, nor is it `claude-cli`",
         "openai-compatible | false | http | ABC_KEY | false | the key `model.endpoint` holds"
             + " `http://abc.invalid/v1`, and a model not marked local is reached only over https",
         "openai-compatible | false | https | ABC_UNSET | false | the key `model.key-variable`"
@@ -98,10 +104,14 @@ class ModelDriversTest {
             .model(
                 new ModelSettings(
                     driver,
-                    URI.create(scheme + "://abc.invalid/v1"),
+                    Optional.of(scheme)
+                        .filter(name -> !name.isEmpty())
+                        .map(name -> URI.create(name + "://abc.invalid/v1")),
                     "abc-small",
                     local,
-                    Optional.of(variable).filter(name -> !name.isEmpty())))
+                    Optional.of(variable).filter(name -> !name.isEmpty()),
+                    Optional.empty(),
+                    Optional.empty()))
             .privateCorpus(privateCorpus)
             .build();
 
@@ -126,9 +136,11 @@ class ModelDriversTest {
                 .model(
                     new ModelSettings(
                         "openai-compatible",
-                        URI.create("http://localhost:11434/v1"),
+                        Optional.of(URI.create("http://localhost:11434/v1")),
                         "qwen3:8b",
                         true,
+                        Optional.empty(),
+                        Optional.empty(),
                         Optional.empty()))
                 .privateCorpus(true)
                 .build())
@@ -136,6 +148,50 @@ class ModelDriversTest {
         .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(500));
 
     assertThat(sent).containsExactly(Map.of("Content-Type", "application/json"));
+  }
+
+  @Test
+  void privateCorpusWithTheClaudeCliDriverIsGivenItsModel() {
+    ModelDrivers drivers = new ModelDrivers(Map.of(), new FakeHttp(new HttpAnswer(200, "{}")));
+    Navigation navigation =
+        new TestNavigationBuilder()
+            .model(
+                new ModelSettings(
+                    "claude-cli",
+                    Optional.empty(),
+                    "claude-abc",
+                    false,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty()))
+            .privateCorpus(true)
+            .build();
+
+    assertThat(drivers.model(navigation)).isPresent();
+  }
+
+  @Test
+  void commandKeyUnderAnHttpDriverIsRefusedNamingBothKeysAndTheDriver() {
+    ModelDrivers drivers =
+        new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
+    Navigation navigation =
+        new TestNavigationBuilder()
+            .model(
+                new ModelSettings(
+                    "openai-compatible",
+                    Optional.of(URI.create("https://abc.invalid/v1")),
+                    "abc-small",
+                    false,
+                    Optional.of("ABC_KEY"),
+                    Optional.of("claude"),
+                    Optional.empty()))
+            .build();
+
+    assertThatThrownBy(() -> drivers.model(navigation))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessage(
+            "the keys `model.command` and `model.keychain` belong to the driver `claude-cli`, and"
+                + " `model.driver` names `openai-compatible`");
   }
 
   @Test
@@ -147,10 +203,12 @@ class ModelDriversTest {
             .embedding(
                 new ModelSettings(
                     "anthropic-messages",
-                    URI.create("https://abc.invalid/v1"),
+                    Optional.of(URI.create("https://abc.invalid/v1")),
                     "abc-embed",
                     false,
-                    Optional.of("ABC_KEY")))
+                    Optional.of("ABC_KEY"),
+                    Optional.empty(),
+                    Optional.empty()))
             .build();
 
     assertThatThrownBy(() -> drivers.embedder(navigation))
@@ -169,10 +227,12 @@ class ModelDriversTest {
             .embedding(
                 new ModelSettings(
                     "openai-compatible",
-                    URI.create("https://abc.invalid/v1"),
+                    Optional.of(URI.create("https://abc.invalid/v1")),
                     "abc-embed",
                     false,
-                    Optional.of("ABC_KEY")))
+                    Optional.of("ABC_KEY"),
+                    Optional.empty(),
+                    Optional.empty()))
             .privateCorpus(true)
             .build();
 
@@ -180,6 +240,6 @@ class ModelDriversTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             "the key `corpus.private` marks the corpus private, and the key `embedding.local` does"
-                + " not mark the model local");
+                + " not mark the model local, nor is it `claude-cli`");
   }
 }

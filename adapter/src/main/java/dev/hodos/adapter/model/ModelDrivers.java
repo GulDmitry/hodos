@@ -1,6 +1,7 @@
 package dev.hodos.adapter.model;
 
 import dev.hodos.adapter.anthropic.MessagesModel;
+import dev.hodos.adapter.claudecli.ClaudeCliModel;
 import dev.hodos.adapter.http.Http;
 import dev.hodos.adapter.openaicompatible.EmbeddingModel;
 import dev.hodos.adapter.openaicompatible.OpenAiCompatibleModel;
@@ -9,6 +10,7 @@ import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.Model;
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -18,12 +20,13 @@ public final class ModelDrivers {
 
   private static final String CHAT = "openai-compatible";
   private static final String MESSAGES = "anthropic-messages";
+  private static final String CLAUDE_CLI = "claude-cli";
   private static final String MODEL = "model";
   private static final String EMBEDDING = "embedding";
 
   private final Map<String, String> environment;
   private final Http http;
-  private final List<String> drivers = List.of(MESSAGES, CHAT);
+  private final List<String> drivers = List.of(CLAUDE_CLI, MESSAGES, CHAT);
 
   public ModelDrivers(Map<String, String> environment, Http http) {
     this.environment = Map.copyOf(environment);
@@ -36,6 +39,9 @@ public final class ModelDrivers {
 
   private Model model(ModelSettings settings, boolean privateCorpus) {
     refuse(settings, MODEL, drivers);
+    if (CLAUDE_CLI.equals(settings.driver())) {
+      return new ClaudeCliModel(settings, lookup(settings));
+    }
     refuseSending(settings, MODEL, privateCorpus);
     Optional<String> key = key(settings, MODEL);
     return MESSAGES.equals(settings.driver())
@@ -67,30 +73,68 @@ public final class ModelDrivers {
               + "`, not one hodos has; it has: "
               + String.join(", ", known));
     }
-    if (MESSAGES.equals(settings.driver()) && settings.local()) {
+    boolean cli = CLAUDE_CLI.equals(settings.driver());
+    if ((MESSAGES.equals(settings.driver()) || cli) && settings.local()) {
       throw new ConfigurationException(
           "the driver `"
-              + MESSAGES
+              + settings.driver()
               + "` is hosted, and the key `"
               + under
               + ".local` marks it local");
     }
+    if (!cli && (settings.command().isPresent() || settings.keychain().isPresent())) {
+      throw new ConfigurationException(
+          "the keys `"
+              + under
+              + ".command` and `"
+              + under
+              + ".keychain` belong to the driver `"
+              + CLAUDE_CLI
+              + "`, and `"
+              + under
+              + ".driver` names `"
+              + settings.driver()
+              + "`");
+    }
+  }
+
+  private static List<String> lookup(ModelSettings settings) {
+    return settings
+        .keychain()
+        .map(item -> List.of("security", "find-generic-password", "-s", item, "-w"))
+        .orElse(List.of());
   }
 
   private static void refuseSending(ModelSettings settings, String under, boolean privateCorpus) {
-    if (!settings.local() && !"https".equals(settings.endpoint().getScheme())) {
+    URI endpoint =
+        settings
+            .endpoint()
+            .orElseThrow(() ->
+                new ConfigurationException(
+                    "the key `"
+                        + under
+                        + ".endpoint` holds no value, and the driver `"
+                        + settings.driver()
+                        + "` reaches its model over http"));
+    if (!settings.local() && !"https".equals(endpoint.getScheme())) {
       throw new ConfigurationException(
           "the key `"
               + under
               + ".endpoint` holds `"
-              + settings.endpoint()
+              + endpoint
               + "`, and a model not marked local is reached only over https");
     }
+    refusePrivate(settings, under, privateCorpus);
+  }
+
+  private static void refusePrivate(ModelSettings settings, String under, boolean privateCorpus) {
     if (privateCorpus && !settings.local()) {
       throw new ConfigurationException(
           "the key `corpus.private` marks the corpus private, and the key `"
               + under
-              + ".local` does not mark the model local");
+              + ".local` does not mark the model local, nor is it `"
+              + CLAUDE_CLI
+              + "`");
     }
   }
 

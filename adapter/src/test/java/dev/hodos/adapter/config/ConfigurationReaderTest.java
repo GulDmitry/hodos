@@ -321,7 +321,6 @@ class ConfigurationReaderTest {
         "'meaning: {floor: 0}' | key `meaning.floor` holds no number above 0 and at most 1",
         "'meaning: {floor: 1.5}' | key `meaning.floor` holds no number above 0 and at most 1",
         "'model: {endpoint: ''http://a/v1'', name: m}' | key `model.driver` holds no value",
-        "'model: {driver: d, name: m}' | key `model.endpoint` holds no value",
         "'model: {driver: d, endpoint: ''http://a/v1''}' | key `model.name` holds no value",
         "'model: {driver: d, endpoint: ''a b'', name: m}' | key `model.endpoint` holds `a b`, no"
             + " http or https address",

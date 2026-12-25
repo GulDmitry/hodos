@@ -1,0 +1,156 @@
+package dev.hodos.adapter.claudecli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import dev.hodos.core.nav.Conversation;
+import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.nav.ToolCall;
+import dev.hodos.core.nav.ToolDefinition;
+import dev.hodos.core.nav.ToolResult;
+import dev.hodos.core.nav.Turn;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ClaudeCliModelTest {
+
+  private static final Conversation OPENING =
+      new Conversation(
+          "Find the requirements.",
+          List.of(
+              new Prompt("Fix the links."),
+              new Turn("", List.of(new ToolCall("call-1", "open", Map.of("link", "a.md"))), 0, 0),
+              new ToolResult("call-1", "# A")),
+          List.of(
+              new ToolDefinition("open", "Opens a link.", List.of("link")),
+              new ToolDefinition("answer", "Ends the run.", List.of("ids"))));
+
+  @TempDir Path folder;
+
+  @Test
+  void schemaAnswerNamingAToolIsReturnedAsTheRunsNextStepWithItsTokens() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    Turn turn =
+        new ClaudeCliModel(
+                fake.settings(
+                    fake.answering(
+                        "{\"is_error\":false,\"structured_output\":{\"tool\":\"answer\",\"ids\":\"links-1\"},"
+                            + "\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":1000,"
+                            + "\"cache_read_input_tokens\":500,\"output_tokens\":40}}",
+                        0,
+                        0)),
+                List.of())
+            .next(OPENING, Duration.ofSeconds(20));
+
+    assertThat(turn)
+        .isEqualTo(
+            new Turn(
+                "", List.of(new ToolCall("call-2", "answer", Map.of("ids", "links-1"))), 1502, 40));
+  }
+
+  @Test
+  void everyCallIsOneToolLessPrintCallOfTheConfiguredModelAnsweringItsSchemaWithNoMcpServer()
+      throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    new ClaudeCliModel(
+            fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
+            List.of())
+        .next(OPENING, Duration.ofSeconds(20));
+
+    assertThat(fake.arguments())
+        .containsSubsequence("-p", "--model", "claude-abc")
+        .containsSubsequence(
+            "--json-schema",
+            "{\"type\":\"object\",\"properties\":{\"tool\":{\"type\":\"string\",\"description\":"
+                + "\"of open, answer\"},\"link\":{\"type\":\"string\",\"description\":\"of open\"},"
+                + "\"ids\":{\"type\":\"string\",\"description\":\"of answer\"}},\"required\":[\"tool\"],"
+                + "\"additionalProperties\":false}")
+        .containsSubsequence("--tools", "", "--permission-mode", "dontAsk")
+        .containsSubsequence("--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}");
+  }
+
+  @Test
+  void conversationIsSentAsLabelledLinesAndTheToolsAsKeyValueLinesOfTheSystemPrompt()
+      throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    new ClaudeCliModel(
+            fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
+            List.of())
+        .next(OPENING, Duration.ofSeconds(20));
+
+    assertThat(fake.read("stdin"))
+        .isEqualTo("task: Fix the links.\nyou: tool=open link=a.md\nresult: # A");
+    assertThat(fake.arguments())
+        .containsSubsequence(
+            "--system-prompt",
+            "Find the requirements.",
+            "Reply with the JSON object alone, no prose; a tool call names one tool.",
+            "tool=open params=link desc=Opens a link.",
+            "tool=answer params=ids desc=Ends the run.");
+  }
+
+  @Test
+  void conversationWithoutToolsReturnsTheTextItsSchemaAsksFor() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    Turn turn =
+        new ClaudeCliModel(
+                fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
+                List.of())
+            .next(
+                new Conversation("Judge.", List.of(new Prompt("A and B.")), List.of()),
+                Duration.ofSeconds(20));
+
+    assertThat(turn).isEqualTo(new Turn("same", List.of(), 0, 0));
+  }
+
+  @Test
+  void keychainValueReachesOnlyTheChildEnvironmentAndNoFailureMessage() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    ClaudeCliModel model =
+        new ClaudeCliModel(
+            fake.settings(
+                fake.answering(
+                    "{\"is_error\":true,\"subtype\":\"error\",\"result\":\"refused tok-abc-42\"}",
+                    1,
+                    0)),
+            List.of(fake.printing("tok-abc-42").toString()));
+
+    assertThatThrownBy(() -> model.next(OPENING, Duration.ofSeconds(20)))
+        .isInstanceOf(ModelException.class)
+        .hasMessageContaining("exited 1")
+        .hasMessageNotContaining("tok-abc-42");
+    assertThat(fake.read("env")).isEqualTo("token=tok-abc-42 cap=4096");
+  }
+
+  @Test
+  void proseWithoutTheObjectItsSchemaAsksForFailsNamingTheCli() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    Path claude = fake.answering("{\"is_error\":false,\"result\":\"I would open a.md.\"}", 0, 0);
+    ClaudeCliModel model = new ClaudeCliModel(fake.settings(claude), List.of());
+
+    assertThatThrownBy(() -> model.next(OPENING, Duration.ofSeconds(20)))
+        .isInstanceOf(ModelException.class)
+        .hasMessageStartingWith(
+            "the Claude CLI `" + claude + "` answered no object its schema asks for");
+  }
+
+  @Test
+  void callPastTheTimeLeftFailsNamingTheLimit() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    ClaudeCliModel model = new ClaudeCliModel(fake.settings(fake.answering("{}", 0, 5)), List.of());
+
+    assertThatThrownBy(() -> model.next(OPENING, Duration.ofSeconds(1)))
+        .isInstanceOf(ModelException.class)
+        .hasMessageEndingWith("gave no answer within 1 s");
+  }
+}

@@ -303,11 +303,13 @@ nav:                       # the limits of one nav run; these are the defaults, 
   price: { input: 3, output: 15 }  # per million tokens, positive; no default, the cost is then unknown
   ceiling: { call: 0.5, run: 20 }  # the spend that ends nav bench, positive; no default
 model:                     # the model every arm but the oracle calls; none by default
-  driver: openai-compatible        # or anthropic-messages, which is never local
-  endpoint: http://localhost:11434/v1
+  driver: openai-compatible        # or anthropic-messages or claude-cli, neither ever local
+  endpoint: http://localhost:11434/v1  # needed by the http drivers alone
   name: qwen3:8b
   local: true                      # default false
-  key-variable: ABC_API_KEY        # the environment variable holding the key; needed when not local
+  key-variable: ABC_API_KEY        # the environment variable holding the key; needed when not local, but by claude-cli
+  # command: claude                # claude-cli alone: the CLI, default `claude`, logged in by its own login
+  # keychain: abc-claude-token     # claude-cli alone: a keychain item whose value the CLI gets as its OAuth token
 embedding:                 # the model search ranks by vector too, its keys those of `model`; none by default
   driver: openai-compatible        # the only driver with embeddings
   endpoint: http://localhost:11434/v1

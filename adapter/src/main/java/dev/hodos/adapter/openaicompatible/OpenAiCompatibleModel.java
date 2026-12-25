@@ -24,7 +24,8 @@ public final class OpenAiCompatibleModel implements Model {
         new ModelEndpoint(
             http,
             URI.create(
-                settings.endpoint().toString().replaceFirst("/+$", "") + "/chat/completions"),
+                settings.endpoint().orElseThrow().toString().replaceFirst("/+$", "")
+                    + "/chat/completions"),
             key);
     name = settings.name();
     headers.put("Content-Type", "application/json");

@@ -80,16 +80,20 @@ class NavKeysTest {
                 Optional.of(
                     new ModelSettings(
                         "openai-compatible",
-                        URI.create("http://localhost:11434/v1"),
+                        Optional.of(URI.create("http://localhost:11434/v1")),
                         "qwen3:8b",
                         true,
-                        Optional.of("ABC_KEY"))),
+                        Optional.of("ABC_KEY"),
+                        Optional.empty(),
+                        Optional.empty())),
                 Optional.of(
                     new ModelSettings(
                         "openai-compatible",
-                        URI.create("http://localhost:11434/v1"),
+                        Optional.of(URI.create("http://localhost:11434/v1")),
                         "nomic-embed-text",
                         true,
+                        Optional.empty(),
+                        Optional.empty(),
                         Optional.empty())),
                 true,
                 List.of(ArmSpec.of(Arm.FLAT), ArmSpec.of(Arm.ORACLE)),
