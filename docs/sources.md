@@ -64,6 +64,17 @@ Cadence: every refresh. Releases: `gh api repos/<repo>/releases/latest --jq .tag
 | Salsa | incremental computation by memoized queries, under rust-analyzer | [`salsa-rs/salsa`](https://github.com/salsa-rs/salsa), <https://salsa-rs.github.io/salsa/> | a memo kept on disk between processes; durability | salsa-v0.29.0 | 2026-12-24 |
 | Bazel | a build tool with an action cache and a content-addressed store | [`bazelbuild/bazel`](https://github.com/bazelbuild/bazel), <https://bazel.build/remote/caching> | what its action key holds; its known stale cases | 9.4.0 | 2026-12-24 |
 | TypeScript | a compiler keeping its project graph between builds | [`microsoft/TypeScript`](https://github.com/microsoft/TypeScript), <https://www.typescriptlang.org/tsconfig/> | what `.tsbuildinfo` holds and when it is refused | v7.1.2 | 2026-12-24 |
+| Arazzo | the OpenAPI Initiative's workflow format | [`OAI/Arazzo-Specification`](https://github.com/OAI/Arazzo-Specification), <https://spec.openapis.org/arazzo/latest.html> | a field for effects, confirmation or agents; the shape a task card exports to | 1.1.0 | 2026-12-25 |
+| Arazzo engine | a runner and a generator of Arazzo workflows | [`jentic/arazzo-engine`](https://github.com/jentic/arazzo-engine) | workflows generated from OpenAPI; any check of a workflow against its API | arazzo_runner/v0.9.2 | 2026-12-25 |
+| Agent Skills | the `SKILL.md` folder format | [`agentskills/agentskills`](https://github.com/agentskills/agentskills), <https://agentskills.io/specification> | limits and load levels a pack export must fit | no release; pushed 2026-11-04 | 2026-12-25 |
+| AGENTS.md | a context-file convention for coding agents | <https://agents.md/> | scope moving from building code to operating a product | no version | 2026-12-25 |
+| WebMCP | a browser draft: a page registers tools for an agent | <https://webmachinelearning.github.io/webmcp/> | effect hints, confirmation, task-level tools; leaving draft | Draft Community Group Report 2026-12-24 | 2026-12-25, first 100k characters |
+| Speakeasy MCP | an MCP server generated from OpenAPI | <https://www.speakeasy.com/docs/standalone-mcp/build-server> | task-level tools or a drift check arriving in a generator | unknown | 2026-12-25 |
+| Playwright MCP | a browser driven through accessibility snapshots | [`microsoft/playwright-mcp`](https://github.com/microsoft/playwright-mcp) | the page representation a tester arm uses | v0.0.88 | 2026-12-25 |
+| Schemathesis | property-based API tests from OpenAPI | [`schemathesis/schemathesis`](https://github.com/schemathesis/schemathesis) | the tester baseline; stateful checks; result format | v4.36.5 | 2026-12-25 |
+| EvoMaster | search-based API test generation | [`WebFuzzing/EvoMaster`](https://github.com/WebFuzzing/EvoMaster) | a second tester baseline | v6.3.0 | 2026-12-25 |
+| AppWorld | apps, APIs and tasks with state-based checks | [`StonyBrookNLP/appworld`](https://github.com/StonyBrookNLP/appworld) | the first experiment's environment: licence, local run, task format | v0.1.3.post1 | 2026-12-25 |
+| Respector | OpenAPI from static analysis of Java services | [`nntzuekai/Respector`](https://github.com/nntzuekai/Respector) | its precision and recall tables; frameworks covered | 22 commits, no release | 2026-12-25 |
 
 ## Research
 
@@ -85,6 +96,9 @@ spaces as `+`, quotes as `%22`. New listings by category: <https://arxiv.org/lis
 | code-agent benchmarks | `(cat:cs.SE OR cat:cs.IR) AND (all:ContextBench OR all:"Agent Retrieval Bench" OR all:"SWE-bench")` | [`retrieval`](research/retrieval.md#hodos-nav-evaluation) | 479 | 2026-12-23, count only |
 | agent context files | `(cat:cs.SE OR cat:cs.CL) AND (all:"AGENTS.md" OR all:"context files") AND all:agents` | [`retrieval`](research/retrieval.md) | 37 | 2026-12-23, count only |
 | mutation testing with models | `cat:cs.SE AND all:"mutation testing" AND (all:LLM OR all:"language model")` | [0010](decisions/0010-a-model-check-advises-until-its-precision-is-measured.md), `proof` | 47 | 2026-12-23, count only |
+| app documentation for agents | `(cat:cs.SE OR cat:cs.CL OR cat:cs.AI) AND (all:"agent skills" OR all:"tool documentation" OR all:"tool descriptions") AND all:agents` | [`agent-packs`](research/agent-packs.md) | unchecked | unchecked |
+| agents as testers | `cat:cs.SE AND (all:"web testing" OR all:"REST API testing") AND (all:LLM OR all:agent)` | [`agent-packs`](research/agent-packs.md) | unchecked | unchecked |
+| spec recovery | `cat:cs.SE AND all:OpenAPI AND (all:inference OR all:generation) AND all:"source code"` | [`agent-packs`](research/agent-packs.md) | unchecked | unchecked |
 
 ### Venues
 
@@ -123,7 +137,7 @@ One call lists every current version: `https://export.arxiv.org/api/query?id_lis
 | arXiv [2607.04576](https://arxiv.org/abs/2607.04576) | Progressive Disclosure for LLM-Maintained Wiki Knowledge Bases: a Preregistered Ablation | [`retrieval`](research/retrieval.md) | v2 | 2026-12-23 |
 | arXiv [2602.05892](https://arxiv.org/abs/2602.05892) | ContextBench: A Benchmark for Context Retrieval in Coding Agents | [`retrieval`](research/retrieval.md), [0009](decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) | v3 | 2026-12-23 |
 | arXiv [2607.24882](https://arxiv.org/abs/2607.24882) | Agent Retrieval Bench: Evaluating Repository Context Retrieval for Coding Agents | [`retrieval`](research/retrieval.md) | v1 | 2026-12-23 |
-| arXiv [2602.11988](https://arxiv.org/abs/2602.11988) | Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents? | [`retrieval`](research/retrieval.md) | v3 | 2026-12-23 |
+| arXiv [2602.11988](https://arxiv.org/abs/2602.11988) | Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents? | [`retrieval`](research/retrieval.md), [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-23 |
 | arXiv [2411.00640](https://arxiv.org/abs/2411.00640) | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | [`retrieval`](research/retrieval.md#hodos-nav-evaluation) | v1 | 2026-12-23 |
 | arXiv [2502.11371](https://arxiv.org/abs/2502.11371) | RAG vs. GraphRAG: A Systematic Evaluation and Key Insights | [`retrieval`](research/retrieval.md) | v4 | 2026-12-23 |
 | arXiv [2506.05690](https://arxiv.org/abs/2506.05690) | When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation | [`retrieval`](research/retrieval.md) | v3 | 2026-12-23 |
@@ -143,6 +157,34 @@ One call lists every current version: `https://export.arxiv.org/api/query?id_lis
 | arXiv [2602.00933](https://arxiv.org/abs/2602.00933) | MCP-Atlas: A Large-Scale Benchmark for Tool-Use Competency with Real MCP Servers | [`mcp-surface`](research/mcp-surface.md) | v3 | 2026-12-24 |
 | arXiv [2505.03275](https://arxiv.org/abs/2505.03275) | RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation | [`mcp-surface`](research/mcp-surface.md) | v1 | 2026-12-24 |
 | arXiv [2612.17474](https://arxiv.org/abs/2612.17474) | Selective Tool-Context Calibration for MCP Agents | [`mcp-surface`](research/mcp-surface.md) | v1 | 2026-12-24 |
+| arXiv [2602.11224](https://arxiv.org/abs/2602.11224) | Agent-Diff: Benchmarking LLM Agents on Enterprise API Tasks via Code Execution with State-Diff-Based Evaluation | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2602.12670](https://arxiv.org/abs/2602.12670) | SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks | [`agent-packs`](research/agent-packs.md) | v4 | 2026-12-25 |
+| arXiv [2608.14036](https://arxiv.org/abs/2608.14036) | Demystifying Agent Skills: Why They Work-Until They Don't | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2606.15017](https://arxiv.org/abs/2606.15017) | Are Online Skill and Memory Modules Always Worth Their Tokens? A Budget-Constrained Study of Web Agents | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
+| arXiv [2604.03465](https://arxiv.org/abs/2604.03465) | The Tool Illusion: Rethinking Tool Use in Web Agents | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
+| arXiv [2602.14878](https://arxiv.org/abs/2602.14878) | Model Context Protocol (MCP) Tool Descriptions Are Smelly! | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2308.00675](https://arxiv.org/abs/2308.00675) | Tool Documentation Enables Zero-Shot Tool-Usage with Large Language Models | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2401.06201](https://arxiv.org/abs/2401.06201) | EASYTOOL: Enhancing LLM-based Agents with Concise Tool Instruction | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2409.07429](https://arxiv.org/abs/2409.07429) | Agent Workflow Memory | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2310.03720](https://arxiv.org/abs/2310.03720) | SteP: Stacked LLM Policies for Web Actions | [`agent-packs`](research/agent-packs.md) | v4 | 2026-12-25 |
+| arXiv [2410.16464](https://arxiv.org/abs/2410.16464) | Beyond Browsing: API-Based Web Agents | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2407.18901](https://arxiv.org/abs/2407.18901) | AppWorld: A Controllable World of Apps and People for Benchmarking Interactive Coding Agents | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2406.12045](https://arxiv.org/abs/2406.12045) | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2307.13854](https://arxiv.org/abs/2307.13854) | WebArena: A Realistic Web Environment for Building Autonomous Agents | [`agent-packs`](research/agent-packs.md) | v4 | 2026-12-25 |
+| arXiv [2404.07972](https://arxiv.org/abs/2404.07972) | OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
+| arXiv [2410.06703](https://arxiv.org/abs/2410.06703) | ST-WebAgentBench: A Benchmark for Evaluating Safety and Trustworthiness in Web Agents | [`agent-packs`](research/agent-packs.md) | v7 | 2026-12-25 |
+| arXiv [2406.13352](https://arxiv.org/abs/2406.13352) | AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2506.08837](https://arxiv.org/abs/2506.08837) | Design Patterns for Securing LLM Agents against Prompt Injections | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2601.12735](https://arxiv.org/abs/2601.12735) | OOPS: Automated generation of REST API specification via LLMs | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
+| arXiv [2611.36386](https://arxiv.org/abs/2611.36386) | OASIS: Static and Dynamic OpenAPI Specification Inference | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2606.27665](https://arxiv.org/abs/2606.27665) | LLM-Assisted Model-Based GUI Testing for Vue.js Web Applications | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2405.00393](https://arxiv.org/abs/2405.00393) | Unleashing the Power of LLM to Infer State Machine from the Protocol Implementation | [`agent-packs`](research/agent-packs.md) | unread | unchecked |
+| arXiv [2112.10328](https://arxiv.org/abs/2112.10328) | Deriving Semantics-Aware Fuzzers from Web API Schemas | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2204.08348](https://arxiv.org/abs/2204.08348) | Automated Test Generation for REST APIs: No Time to Rest Yet | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2411.07098](https://arxiv.org/abs/2411.07098) | A Multi-Agent Approach for REST API Testing with Semantic Graphs and LLM-Driven Inputs | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
+| arXiv [2501.08598](https://arxiv.org/abs/2501.08598) | LlamaRestTest: Effective REST API Testing with Small Language Models | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
+| arXiv [2602.11724](https://arxiv.org/abs/2602.11724) | WebTestPilot: Agentic End-to-End Web Testing against Natural Language Specification by Inferring Oracles with Symbolized GUI Elements | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
+| arXiv [2603.25226](https://arxiv.org/abs/2603.25226) | WebTestBench: Evaluating Computer-Use Agents towards End-to-End Automated Web Testing | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
 | Néron, Tolmach, Visser, ESOP 2015 | A Theory of Name Resolution | [`format-profiles`](research/format-profiles.md) | no arXiv id | unchecked |
 | SAT-LLM, ASE 2024 | requirement conflicts found by a model and an SMT solver | [`consistency`](research/consistency.md) | primary page not found yet | unchecked |
 

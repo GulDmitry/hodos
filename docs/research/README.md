@@ -16,3 +16,4 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`agent-files.md`](agent-files.md) | how the files an agent loads first are checked: an entry-file linter, invisible characters, comments that instruct |
 | [`native-image.md`](native-image.md) | whether a GraalVM native binary has a future after Oracle detached GraalVM from Java SE |
 | [`change-detection.md`](change-detection.md) | what a change broke between spec and code: markers, cycles, smells, cited commands, stamps, drift, SARIF |
+| [`agent-packs.md`](agent-packs.md) | whether a checked pack of task cards, states and guards lets a model operate and test an application: prior art, the gap, the experiment |
