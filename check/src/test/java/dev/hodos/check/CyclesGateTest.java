@@ -160,4 +160,9 @@ class CyclesGateTest {
 
     assertThat(gate.run(tree).findings()).hasSize(2);
   }
+
+  @Test
+  void theGateIsNamedCycles() {
+    assertThat(gate.id()).isEqualTo("cycles");
+  }
 }

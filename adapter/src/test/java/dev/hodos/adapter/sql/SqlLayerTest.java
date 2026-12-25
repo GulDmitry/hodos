@@ -151,6 +151,53 @@ class SqlLayerTest {
   }
 
   @Test
+  void columnIsFoundOnTheLinesOfItsOwnTableAndOnlyAPrimaryKeyOrSetNotNullMakesItRequired() {
+    SqlLayer layer =
+        new SqlLayer(
+            new TreeMap<>(
+                Map.of(
+                    "db/V1__orders.sql",
+                    """
+                    CREATE TABLE a (id INT);
+                    CREATE TABLE b (
+                      id INT,
+                      code VARCHAR(8) CHECK (channel IN ('shop', 'phone')),
+                      CONSTRAINT u UNIQUE (code),
+                      kind VARCHAR(8));\
+                    """,
+                    "db/V2__kind.sql",
+                    "ALTER TABLE b ALTER COLUMN kind SET NOT NULL;")));
+
+    assertThat(layer.facts().nodes())
+        .extracting(Node::id, Node::span, Node::fields)
+        .containsExactly(
+            tuple(
+                new CanonicalId("#field:schema:a.id"),
+                new Span("db/V1__orders.sql", 1, 1),
+                Map.of("type", "integer", "nullable", "true")),
+            tuple(
+                new CanonicalId("#field:schema:b.code"),
+                new Span("db/V1__orders.sql", 4, 4),
+                Map.of("type", "text", "nullable", "true")),
+            tuple(
+                new CanonicalId("#field:schema:b.id"),
+                new Span("db/V1__orders.sql", 3, 3),
+                Map.of("type", "integer", "nullable", "true")),
+            tuple(
+                new CanonicalId("#field:schema:b.kind"),
+                new Span("db/V1__orders.sql", 6, 6),
+                Map.of("type", "text", "nullable", "false")));
+  }
+
+  @Test
+  void migrationGivesTheFieldKind() {
+    assertThat(
+            new SqlLayer(new TreeMap<>(Map.of("db/V1__orders.sql", "CREATE TABLE a (id INT);")))
+                .kinds())
+        .containsExactly(NodeKind.FIELD);
+  }
+
+  @Test
   void noMigrationGivesNoKind() {
     assertThat(new SqlLayer(new TreeMap<>()).kinds()).isEmpty();
   }

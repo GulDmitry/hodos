@@ -216,10 +216,11 @@ class SizeGateTest {
             + " | Then a sentence runs on past … | 10",
         "'The reader runs on and on past\nnote: the budget.' | The reader runs on and on … | 10"
       })
-  void sentencePastWordBudgetNamesItsLineOpeningAndCount(String text, String opening, int words) {
+  void sentencePastWordBudgetIsReportedOnceNamingItsLineOpeningAndCount(
+      String text, String opening, int words) {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestGraphBuilder().document("a.md").build(),
+            new TestGraphBuilder().document("a.md", "intro", "usage").build(),
             Set.of(),
             Set.of(NodeKind.DOCUMENT),
             Map.of("a.md", new TestDocumentBuilder("a.md").passage(3, text).build()),

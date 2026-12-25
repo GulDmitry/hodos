@@ -57,4 +57,9 @@ class AnchorsGateTest {
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices()).hasSize(1);
   }
+
+  @Test
+  void theGateIsNamedAnchors() {
+    assertThat(new AnchorsGate(true).id()).isEqualTo("anchors");
+  }
 }

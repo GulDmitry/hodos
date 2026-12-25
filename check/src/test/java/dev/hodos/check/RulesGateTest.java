@@ -95,4 +95,9 @@ class RulesGateTest {
     assertThat(result).isEqualTo(GateResult.of(List.of()));
     assertThat(built).isEmpty();
   }
+
+  @Test
+  void theGateIsNamedRules() {
+    assertThat(new RulesGate(new TreeMap<>(), _ -> _ -> List.of()).id()).isEqualTo("rules");
+  }
 }

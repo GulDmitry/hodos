@@ -206,4 +206,23 @@ Next (step 7): 224 survivors and 99 uncovered mutants over core, check, adapter,
 Done: Stream 2 (steps 6-8), this commit; stream 3 (steps 9-10) changes no tracked file: blocked as above. Gate lines in
 `local/refresh/06.md` to `08.md`, `10.md` to `12.md`, `14.md` of the stream's worktree; the Technologies rows for step 13
 in `07.md`.
+Decided (step 7): equivalent mutants, no business case tells them apart: `Invisible.before` `at >= 0` (at index 0 only
+a variation selector is left, no emoji either way); the FIELD filter of `FieldsGate` and `EnumsGate` (a field-layer id
+is a FIELD node's alone); `EnumsGate`'s layer filter (a non-field target holds no values); `CopyGate`'s COPY_KEY filter
+(only a copy key carries a locale); `CommandsGate`'s DOCUMENT filter (`distinct()` folds a page read twice);
+`CommandTestRun.files`' regular-file filter (`isReport` drops a folder after it); `JunitReports`' secure-processing
+feature (with doctypes refused no entity reaches the parser); `HttpEndpoints`' `setPort` (a test binds port 0, as a
+fixed one may be taken); `PhysicalNames.quoted` `length > 1` and `Instructions`' name cut `>` (a one-quote name is no
+column; a 64-character name cut to 64 is itself); `JpaAnnotations.single`'s name filter (needs a second single-value
+annotation ending in STRING beside a bare `@Enumerated`).
+Decided (step 7): outside a module's own PIT run: `Program` and `CommandTestRun` deleting their temporary file or folder
+(the system temp folder, which no test may watch) and destroying descendants past the limit (a timing test);
+`EraSwitch` init and destroy, `HttpEndpoints`' async support, `serving` and `close`, `ToolServer.servlet`: a real
+`ToolServer` over HTTP, pinned by cli's serve test.
+Next (step 7): survivors still to read, largest first: core `CodeFacts`, `GraphDiff`, `Stamp`, `Stamps`, `LayerTree`,
+`FieldFact`, `Capped`, `FlatIndex`, `Instructions.of` budget boundary; adapter `MarkdownMutator`, `mcp/Catalog`,
+`AsyncApiLayer`, `cache/Runs`, `CacheFolder`, `TreeFiles`, `KeptTree`, `profile/node/Built`, `JavaMentions`,
+`GitRevisions`, `EntryFiles`; every `advise` and `proof` row; build-tools `ClassesDigest`; and the survivors of code
+newer than the list (`AppIndex*`, `JavaSymbols`, `JavaMembers`, `ClaudeCli*`, `AppIndexGate`, `AnchorsGate`).
+Done: step 7 in part (check, adapter, core business cases), this commit; the rest as Next (step 7) above.
 <!-- SECTION:NOTES:END -->

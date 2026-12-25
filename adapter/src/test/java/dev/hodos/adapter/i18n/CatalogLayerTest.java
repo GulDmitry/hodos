@@ -61,7 +61,7 @@ class CatalogLayerTest {
   }
 
   @Test
-  void propertiesCatalogGivesItsKeysInTheLocaleAfterTheBundleName() {
+  void propertiesCatalogGivesItsKeysAtTheirLinesInTheLocaleAfterTheBundleName() {
     CatalogLayer layer =
         new CatalogLayer(
             new TreeMap<>(
@@ -69,8 +69,11 @@ class CatalogLayerTest {
                     "src/messages_de_CH.properties",
                     """
                     # checkout
-                    checkout.failed = Zahlung fehlgeschlagen
+                    checkout.failed=Zahlung fehlgeschlagen
+                    checkout.paid.later: Später
                     checkout.paid: Bezahlt
+                    checkout.empty
+                    greeting\\:hi = Hallo
                     """)),
             new TreeMap<>());
 
@@ -78,13 +81,25 @@ class CatalogLayerTest {
         .extracting(Node::id, node -> node.span().firstLine(), Node::fields)
         .containsExactly(
             tuple(
+                new CanonicalId("#copy-key:de_CH/checkout.empty"),
+                5,
+                Map.of(Node.LOCALE, "de_CH", Node.KEY, "checkout.empty")),
+            tuple(
                 new CanonicalId("#copy-key:de_CH/checkout.failed"),
                 2,
                 Map.of(Node.LOCALE, "de_CH", Node.KEY, "checkout.failed")),
             tuple(
                 new CanonicalId("#copy-key:de_CH/checkout.paid"),
+                4,
+                Map.of(Node.LOCALE, "de_CH", Node.KEY, "checkout.paid")),
+            tuple(
+                new CanonicalId("#copy-key:de_CH/checkout.paid.later"),
                 3,
-                Map.of(Node.LOCALE, "de_CH", Node.KEY, "checkout.paid")));
+                Map.of(Node.LOCALE, "de_CH", Node.KEY, "checkout.paid.later")),
+            tuple(
+                new CanonicalId("#copy-key:de_CH/greeting:hi"),
+                1,
+                Map.of(Node.LOCALE, "de_CH", Node.KEY, "greeting:hi")));
   }
 
   @Test

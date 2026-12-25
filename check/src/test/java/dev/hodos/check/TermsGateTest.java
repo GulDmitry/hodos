@@ -20,10 +20,11 @@ class TermsGateTest {
   private final TermsGate gate = new TermsGate();
 
   @Test
-  void markedTermNoTermNodeCarriesNamesRequirementAndTerm() {
+  void markedTermNoTermNodeCarriesNamesRequirementAndTermBesideADiagnosticOfAnotherCode() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .diagnostic("broken-link", "settlement", new Span("pay/spec.md", 7, 7))
                 .node(
                     new CanonicalId("glossary.md#term:ledger"),
                     NodeKind.TERM,

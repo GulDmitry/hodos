@@ -141,4 +141,9 @@ class CommandsGateTest {
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices()).hasSize(1);
   }
+
+  @Test
+  void theGateIsNamedCommands() {
+    assertThat(gate.id()).isEqualTo("commands");
+  }
 }

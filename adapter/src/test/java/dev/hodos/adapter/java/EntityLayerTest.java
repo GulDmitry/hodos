@@ -6,7 +6,9 @@ import static org.assertj.core.api.Assertions.tuple;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -38,7 +40,7 @@ class EntityLayerTest {
                     }
                     """,
                     "src/Plain.java",
-                    "class Plain { private String name; }")));
+                    "@Embeddable class Plain { private String name; }")));
 
     assertThat(layer.facts().nodes())
         .extracting(Node::id, Node::span, Node::fields)
@@ -101,6 +103,11 @@ class EntityLayerTest {
                     class OrderLine {
                       private String unitPrice;
                       @Column(name = "skuCode") private String sku;
+                      private String sizeX;
+                      private String URLValue;
+                      private String pdfURL;
+                      private String line2Total;
+                      @Schema(name = "Weight") @Column(name = "weightGrams") private int weight;
                     }
                     """,
                     "src/Refund.java",
@@ -115,8 +122,13 @@ class EntityLayerTest {
     assertThat(layer.facts().nodes())
         .extracting(Node::id)
         .containsExactly(
+            new CanonicalId("#field:entity:order_line.line2_total"),
+            new CanonicalId("#field:entity:order_line.pdfurl"),
+            new CanonicalId("#field:entity:order_line.sizex"),
             new CanonicalId("#field:entity:order_line.sku_code"),
             new CanonicalId("#field:entity:order_line.unit_price"),
+            new CanonicalId("#field:entity:order_line.urlvalue"),
+            new CanonicalId("#field:entity:order_line.weight_grams"),
             new CanonicalId("#field:entity:refund_entry.reasoncode"));
   }
 
@@ -133,6 +145,7 @@ class EntityLayerTest {
                     class Order {
                       @Enumerated(EnumType.STRING) private Status status;
                       private Status previous;
+                      @Enumerated(EnumType.ORDINAL) private Status ranked;
                     }
                     """,
                     "src/Status.java",
@@ -145,18 +158,34 @@ class EntityLayerTest {
                 new CanonicalId("#field:entity:orders.previous"),
                 Map.of("type", "integer", "nullable", "true", "values", "OPEN\nPAID")),
             tuple(
+                new CanonicalId("#field:entity:orders.ranked"),
+                Map.of("type", "integer", "nullable", "true", "values", "OPEN\nPAID")),
+            tuple(
                 new CanonicalId("#field:entity:orders.status"),
                 Map.of("type", "text", "nullable", "true", "values", "OPEN\nPAID")));
   }
 
   @Test
-  void sourceThatDoesNotParseGivesParseDiagnosticNamingTheFile() {
+  void sourceThatDoesNotParseGivesParseDiagnosticNamingTheFileTheLineAndTheProblem() {
     EntityLayer layer =
         new EntityLayer(new TreeMap<>(Map.of("src/Order.java", "@Entity\nclass Order {\n  int")));
 
     assertThat(layer.facts().diagnostics())
-        .extracting(Diagnostic::code, diagnostic -> diagnostic.spans().getFirst().file())
-        .containsExactly(tuple("parse-error", "src/Order.java"));
+        .extracting(
+            Diagnostic::code,
+            diagnostic -> diagnostic.subject().startsWith("Parse error. Found <EOF>, expected"),
+            Diagnostic::spans)
+        .containsExactly(tuple("parse-error", true, List.of(new Span("src/Order.java", 3, 3))));
+  }
+
+  @Test
+  void entitySourceGivesTheFieldKind() {
+    assertThat(
+            new EntityLayer(
+                    new TreeMap<>(
+                        Map.of("src/Order.java", "@Entity class Order { private int id; }")))
+                .kinds())
+        .containsExactly(NodeKind.FIELD);
   }
 
   @Test

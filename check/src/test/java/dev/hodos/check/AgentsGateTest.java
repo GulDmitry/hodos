@@ -145,4 +145,14 @@ class AgentsGateTest {
                     Optional.empty())
                 .run(tree));
   }
+
+  @Test
+  void theGateIsNamedAgents() {
+    assertThat(
+            new AgentsGate(
+                    () -> new AgentLint.Answer("agnix", Optional.empty(), List.of()),
+                    Optional.empty())
+                .id())
+        .isEqualTo("agents");
+  }
 }

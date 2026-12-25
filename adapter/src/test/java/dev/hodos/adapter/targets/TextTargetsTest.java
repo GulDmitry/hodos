@@ -10,17 +10,21 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TextTargetsTest {
 
   @TempDir Path root;
 
-  @Test
-  void aMakeTargetIsARuleOfTheMakefile() throws IOException {
+  @ParameterizedTest
+  @ValueSource(strings = {"make", "gmake", "CC=clang make"})
+  void aMakeTargetIsARuleOfTheMakefile(String runner) throws IOException {
     Files.writeString(
         root.resolve("Makefile"), "CC := cc\n.PHONY: build\nbuild docs: deps\n\tcc -o app\n");
 
-    assertThat(new TextTargets(root, List.of()).named("make build release VERBOSE=1"))
+    assertThat(new TextTargets(root, List.of()).named(runner + " build \"\" release VERBOSE=1"))
         .containsExactly(new Target("build", true), new Target("release", false));
   }
 
@@ -50,18 +54,52 @@ class TextTargetsTest {
 
     assertThat(
             new TextTargets(root, List.of())
-                .named("cd demo && ./gradlew :cli:profileTest :web:profileTest :cli:help"))
+                .named(
+                    "cd demo && ./gradlew :cli:profileTest :web:profileTest :cli:help :profileTest"))
         .containsExactly(
             new Target(":cli:profileTest", true),
             new Target(":web:profileTest", false),
-            new Target(":cli:help", true));
+            new Target(":cli:help", true),
+            new Target(":profileTest", true));
   }
 
   @Test
   void anNpmScriptIsAKeyOfThePackageFilesScripts() throws IOException {
     Files.writeString(root.resolve("package.json"), "{\"scripts\": {\"lint\": \"eslint .\"}}");
 
-    assertThat(new TextTargets(root, List.of()).named("npm run lint; npm run e2e; npm install"))
+    assertThat(
+            new TextTargets(root, List.of())
+                .named("npm run lint; npm run e2e; npm install; npm run"))
         .containsExactly(new Target("lint", true), new Target("e2e", false));
+  }
+
+  @Test
+  void aTaskRegisteredUnderTheBuildOrAHiddenFolderIsNotDeclared() throws IOException {
+    Files.writeString(root.resolve("settings.gradle"), "rootProject.name = 'demo'\n");
+    Files.createDirectories(root.resolve("build/tmp"));
+    Files.writeString(root.resolve("build/tmp/copy.gradle"), "tasks.register('publish')\n");
+    Files.createDirectories(root.resolve(".gradle"));
+    Files.writeString(root.resolve(".gradle/init.gradle"), "tasks.register('deploy')\n");
+
+    assertThat(new TextTargets(root, List.of()).named("./gradlew publish deploy"))
+        .containsExactly(new Target("publish", false), new Target("deploy", false));
+  }
+
+  @Test
+  void aCommandRunInAnotherFolderOrByARunnerWhoseBuildFileIsMissingNamesNoTarget()
+      throws IOException {
+    Files.writeString(root.resolve("Makefile"), "build:\n\tcc -o app\n");
+
+    assertThat(new TextTargets(root, List.of()).named("make -C sub build; ./gradlew build"))
+        .isEmpty();
+  }
+
+  @ParameterizedTest
+  @CsvSource({"Makefile, true", "build.gradle, true", "package.json, true", "README.md, false"})
+  void aTreeHoldsABuildFileWhenAMakefileAGradleScriptOrAPackageFileStandsAtItsRoot(
+      String file, boolean holds) throws IOException {
+    Files.writeString(root.resolve(file), "\n");
+
+    assertThat(new TextTargets(root, List.of()).holdsBuildFile()).isEqualTo(holds);
   }
 }

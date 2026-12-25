@@ -26,6 +26,7 @@ class ModelCheckTest {
   private final FakeSpecTree tree =
       new FakeSpecTree(
           new TestGraphBuilder()
+              .node(new CanonicalId("cart#cart"), NodeKind.SECTION, new Span("cart/spec.md", 1, 4))
               .node(
                   new CanonicalId("cart#requirement:hold"),
                   NodeKind.REQUIREMENT,
@@ -85,14 +86,17 @@ class ModelCheckTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0, true", "1, false"})
-  void promptVersionOtherThanTheStoredOneRunsAsAdvisory(String stored, boolean advisory) {
+  @CsvSource({"m, 0, 0.95, true", "n, 1, 0.95, true", "m, 1, 0.9, false"})
+  void storedPrecisionOfAnotherModelOrPromptRunsAsAdvisoryAndOneAtTheFloorGates(
+      String model, String prompt, double precision, boolean advisory) {
     ModelCheck check =
         new ModelCheck(
             new FakeModel("contradiction: the cart holds what payment moves"),
             Duration.ofMinutes(10),
             new ModelCheck.Calibration(
-                "m", new Meaning(true, 0.9), List.of(new Precision("m", stored, 0.8, 0.95))));
+                "m",
+                new Meaning(true, 0.9),
+                List.of(new Precision(model, prompt, 0.8, precision))));
 
     assertThat(check.run(tree, List.of()).findings())
         .extracting(Finding::advisory)
@@ -122,8 +126,9 @@ class ModelCheckTest {
             """);
   }
 
-  @Test
-  void pairDuplicatesGateReportedIsNotSentToTheModel() {
+  @ParameterizedTest
+  @CsvSource({"duplicates, 1", "outcomes, 2"})
+  void pairDuplicatesOrOutcomesGateReportedIsNotSentToTheModel(String gate, int line) {
     FakeModel model = new FakeModel();
 
     new ModelCheck(
@@ -134,13 +139,84 @@ class ModelCheckTest {
             tree,
             List.of(
                 new Finding(
-                    "duplicates",
+                    gate,
                     "cart/spec.md",
-                    1,
+                    line,
                     "requirements `cart#requirement:hold`, `cart#requirement:pay` state the same"
                         + " clauses")));
 
     assertThat(model.asked()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "links | cart/spec.md | 1 | `cart#requirement:hold`, `cart#requirement:pay`",
+        "duplicates | other/spec.md | 1 | `cart#requirement:hold`, `cart#requirement:pay`",
+        "duplicates | cart/spec.md | 5 | `cart#requirement:hold`, `cart#requirement:pay`",
+        "duplicates | cart/spec.md | 1 | `cart#requirement:hold`"
+      })
+  void findingOfAnotherGateOrNotAtOneOfThePairNamingTheOtherStillSendsItToTheModel(
+      String gate, String path, int line, String named) {
+    FakeModel model = new FakeModel("none");
+
+    new ModelCheck(
+            model,
+            Duration.ofMinutes(10),
+            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+        .run(tree, List.of(new Finding(gate, path, line, "requirements " + named + " clash")));
+
+    assertThat(model.asked()).hasSize(1);
+  }
+
+  @Test
+  void requirementNamingTheNodesOfAnotherIsNotPairedWithItByThoseLinks() {
+    FakeSpecTree linked =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("a#requirement:hold"),
+                    NodeKind.REQUIREMENT,
+                    new Span("a/spec.md", 1, 2))
+                .node(
+                    new CanonicalId("a#requirement:pay"),
+                    NodeKind.REQUIREMENT,
+                    new Span("a/spec.md", 3, 4))
+                .node(
+                    new CanonicalId("a#scenario:paid"),
+                    NodeKind.SCENARIO,
+                    new Span("a/spec.md", 4, 4))
+                .mention("a#requirement:hold", 2, "a#requirement:pay")
+                .mention("a#requirement:hold", 2, "a#scenario:paid")
+                .mention("a#requirement:pay", 3, "a#scenario:paid")
+                .mention("a#scenario:paid", 4, "a#requirement:pay")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of("a/spec.md", "hold\nsees pay\npay\npaid\n"));
+    FakeModel model = new FakeModel("none");
+
+    new ModelCheck(
+            model,
+            Duration.ofMinutes(10),
+            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+        .run(linked, List.of());
+
+    assertThat(model.asked()).isEmpty();
+  }
+
+  @Test
+  void advisoryCheckNoticesThatItsFindingsLeaveTheExitCodeAlone() {
+    ModelCheck check =
+        new ModelCheck(
+            new FakeModel("none"),
+            Duration.ofMinutes(10),
+            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()));
+
+    assertThat(check.run(tree, List.of()).notices())
+        .containsExactly("the check `meaning` is advisory: its findings leave the exit code alone");
   }
 
   @Test

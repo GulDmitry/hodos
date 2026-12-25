@@ -64,6 +64,48 @@ class MarkersGateTest {
   }
 
   @Test
+  void aMarkerOnTheSecondLineOfATextIsReportedOnceInTheInnermostNodeHoldingThatLine() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("specs/pay.md")
+                .node(
+                    CanonicalId.declared("specs/pay.md", "Pricing"),
+                    NodeKind.SECTION,
+                    new Span("specs/pay.md", 1, 9))
+                .node(
+                    CanonicalId.declared("specs/pay.md", "R1"),
+                    NodeKind.REQUIREMENT,
+                    new Span("specs/pay.md", 6, 6))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT, NodeKind.SECTION, NodeKind.REQUIREMENT),
+            Map.of(
+                "specs/pay.md",
+                new DocumentTree(
+                    "specs/pay.md",
+                    Optional.empty(),
+                    List.of(
+                        new Passage(
+                            List.of(
+                                new Text(
+                                    "The refund limit\nis TBD for now.",
+                                    new Span("specs/pay.md", 5, 6))),
+                            new Span("specs/pay.md", 5, 6))))),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "markers",
+                "specs/pay.md",
+                6,
+                "marker `TBD` in `"
+                    + CanonicalId.declared("specs/pay.md", "R1").value()
+                    + "` is unresolved"));
+  }
+
+  @Test
   void aMarkerWrittenAsCodeIsNotReported() {
     FakeSpecTree tree =
         new FakeSpecTree(
@@ -120,5 +162,10 @@ class MarkersGateTest {
 
     assertThat(new MarkersGate(List.of()).run(tree).notices())
         .containsExactly("the profile declares no marker, so no page was read for one");
+  }
+
+  @Test
+  void theGateIsNamedMarkers() {
+    assertThat(gate.id()).isEqualTo("markers");
   }
 }

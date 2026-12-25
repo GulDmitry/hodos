@@ -2,6 +2,7 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.change.Stamps;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
@@ -78,6 +79,15 @@ class StampsGateTest {
   }
 
   @Test
+  void aLinkStampedOnTheTreeAsItStandsIsNotReported() {
+    StampsGate gate =
+        new StampsGate(
+            new FakeStampStore(Optional.of(List.copyOf(new Stamps().of(tree).keySet()))));
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void aLinkNeverStampedIsNotReported() {
     assertThat(new StampsGate(new FakeStampStore(Optional.of(List.of()))).run(tree).findings())
         .isEmpty();
@@ -90,5 +100,10 @@ class StampsGateTest {
             new GateResult(
                 List.of(),
                 List.of("no hodos-stamps.json, so no reviewed link was judged suspect")));
+  }
+
+  @Test
+  void theGateIsNamedStamps() {
+    assertThat(new StampsGate(new FakeStampStore(Optional.empty())).id()).isEqualTo("stamps");
   }
 }

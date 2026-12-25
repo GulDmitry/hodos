@@ -13,6 +13,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CommandTestRunTest {
 
@@ -83,12 +85,57 @@ class CommandTestRunTest {
   }
 
   @Test
-  void commandFailingWithoutAnyReportEndsNotCompiled() {
+  void commandReadingItsInputAndFailingWithoutAnyReportEndsNotCompiled() {
     assertThat(
-            new CommandTestRun(root, List.of("sh", "-c", "exit 1"), Duration.ofMinutes(1))
+            new CommandTestRun(root, List.of("sh", "-c", "cat; exit 1"), Duration.ofMinutes(1))
                 .run("")
                 .ending())
         .isEqualTo(TestRun.Ending.NOT_COMPILED);
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "<testsuite><testcase classname=\"A\" name=\"b()\"><error/></testcase></testsuite>"
+            + " | true",
+        "<testsuite><testcase classname=\"A\" name=\"b()\"><failure/></testcase></testsuite>"
+            + " | true",
+        "<testsuite><testcase classname=\"A\" name=\"b()\"/></testsuite> | false"
+      })
+  void testThatErrsOrFailsIsReadAsFailed(String report, boolean failed) throws IOException {
+    Files.writeString(root.resolve("report.xml"), report);
+
+    assertThat(
+            new CommandTestRun(
+                    root,
+                    List.of("sh", "-c", "mkdir -p out && cp report.xml out/TEST-A.xml"),
+                    Duration.ofMinutes(1))
+                .run("")
+                .tests())
+        .containsExactly(new TestRun.Result("A#b", failed));
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "out/TEST-A.xml | <!DOCTYPE t [<!ENTITY e 'x'>]><testsuite><testcase classname=\"A\""
+            + " name=\"b\"/></testsuite>",
+        "out/fixture.xml | <testsuite><testcase classname=\"A\" name=\"b\"/></testsuite>"
+      })
+  void reportHoldingADoctypeOrAFileNotNamedAsAReportIsNotRead(String file, String text)
+      throws IOException {
+    Files.writeString(root.resolve("report.xml"), text);
+
+    assertThat(
+            new CommandTestRun(
+                    root,
+                    List.of("sh", "-c", "mkdir -p out && cp report.xml " + file),
+                    Duration.ofMinutes(1))
+                .run("")
+                .tests())
+        .isEmpty();
   }
 
   @Test

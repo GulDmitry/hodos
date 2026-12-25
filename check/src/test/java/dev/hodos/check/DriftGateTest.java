@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -78,12 +79,29 @@ class DriftGateTest {
                 : List.of(new Finding("drift", span.file(), 1, message, true)));
   }
 
-  @Test
-  void aRequirementNamingNoCodeIsNotReported() {
+  @ParameterizedTest
+  @CsvSource({
+    "REQUIREMENT, pay#requirement:charge, #code:Ledger, false",
+    "REQUIREMENT, pay#requirement:refund, #code:Ledger, true",
+    "REQUIREMENT, pay#requirement:charge, #term:ledger, true",
+    "SECTION, pay#requirement:charge, #code:Ledger, true"
+  })
+  void aRewordedRequirementNamingNoResolvedCodeOfItsOwnOrASectionIsNotReported(
+      NodeKind kind, String from, String to, boolean resolved) {
+    Edge mention =
+        new Edge(
+            new CanonicalId(from),
+            EdgeKind.MENTIONS,
+            new CanonicalId(to),
+            span,
+            "Ledger",
+            "Ledger",
+            resolved,
+            new TreeMap<>());
     Revision earlier =
         new Revision(
             new FakeSpecTree(
-                new TestGraphBuilder().node(charge, NodeKind.REQUIREMENT, span).build(),
+                new TestGraphBuilder().node(charge, kind, span).edge(mention).build(),
                 Set.of(),
                 Set.of(NodeKind.REQUIREMENT),
                 Map.of(),
@@ -91,7 +109,7 @@ class DriftGateTest {
             new FakeSymbols(Map.of()));
     FakeSpecTree later =
         new FakeSpecTree(
-            new TestGraphBuilder().node(charge, NodeKind.REQUIREMENT, span).build(),
+            new TestGraphBuilder().node(charge, kind, span).edge(mention).build(),
             Set.of(),
             Set.of(NodeKind.REQUIREMENT),
             Map.of(),
@@ -172,5 +190,11 @@ class DriftGateTest {
                 .findings())
         .extracting(Finding::advisory)
         .containsExactly(false);
+  }
+
+  @Test
+  void theGateIsNamedDrift() {
+    assertThat(new DriftGate(Optional.empty(), new FakeSymbols(Map.of()), false).id())
+        .isEqualTo("drift");
   }
 }

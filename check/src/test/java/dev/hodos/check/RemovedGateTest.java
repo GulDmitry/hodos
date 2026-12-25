@@ -147,4 +147,43 @@ class RemovedGateTest {
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }
+
+  @Test
+  void operationOfARequirementAnotherOneMentionsReportsNothing() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestLayerBuilder()
+                .node("orders#requirement:orders-are-listed", NodeKind.REQUIREMENT)
+                .node(
+                    new Node(
+                        new CanonicalId("#operation:GET /orders"),
+                        NodeKind.OPERATION,
+                        "api",
+                        new Span("api/openapi.yaml", 8, 10)))
+                .edge(
+                    new Edge(
+                        new CanonicalId("orders#requirement:orders-are-paged"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("orders#requirement:orders-are-listed"),
+                        new Span("specs/orders/spec.md", 30, 30),
+                        "Orders are listed",
+                        "Orders are listed"))
+                .specifies(
+                    "orders#requirement:orders-are-listed",
+                    new Span("specs/orders/spec.md", 20, 20),
+                    "#operation:GET /orders",
+                    "GET /orders")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.OPERATION),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
+  void theGateIsNamedRemoved() {
+    assertThat(gate.id()).isEqualTo("removed");
+  }
 }

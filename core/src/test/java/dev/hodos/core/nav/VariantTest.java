@@ -3,8 +3,11 @@ package dev.hodos.core.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class VariantTest {
 
@@ -20,5 +23,19 @@ class VariantTest {
                 + " tree-argument OptionalInt.empty, plain OptionalInt.empty, route-ids"
                 + " OptionalInt.empty, open-many OptionalInt.empty, with-index OptionalInt.empty,"
                 + " instructed OptionalInt.empty, entry-line OptionalInt.empty");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "PLAIN, false, false, false",
+    "ROUTE_IDS, true, false, false",
+    "OPEN_MANY, false, true, false",
+    "WITH_INDEX, false, false, true",
+    "CAP_1000, true, true, true"
+  })
+  void plainServesNoHopSaverAndEachHopVariantServesItsOneAlone(
+      Variant variant, boolean routeIds, boolean manyIds, boolean index) {
+    assertThat(List.of(variant.routeIds(), variant.manyIds(), variant.index()))
+        .containsExactly(routeIds, manyIds, index);
   }
 }

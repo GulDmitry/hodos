@@ -29,4 +29,39 @@ class InstructionsTest {
         .hasSizeLessThanOrEqualTo(2000)
         .endsWith(" more: `route` finds the one a task touches.\n");
   }
+
+  @Test
+  void treeOfTwoCapabilitiesListsBothAfterThePreambleAndLeavesOutItsRequirements() {
+    String instructions =
+        new Instructions("shop")
+            .of(
+                new TestIndexBuilder()
+                    .capabilities(2, "Holds the cart.")
+                    .requirement("Hold", 3, "The cart holds orders.")
+                    .build());
+
+    assertThat(instructions.substring(instructions.indexOf("Capabilities:\n")))
+        .isEqualTo("Capabilities:\n- c1: Holds the cart.\n- c2: Holds the cart.\n");
+  }
+
+  @Test
+  void instructionsCutAtTheirBudgetCountTheCapabilitiesLeftOut() {
+    String instructions =
+        new Instructions("hodos")
+            .of(
+                new TestIndexBuilder()
+                    .capabilities(
+                        40, "Holds what a gate reads, what it reports and how a finding is cut.")
+                    .build());
+
+    assertThat(instructions).contains("\n- and 20 more: `route`");
+  }
+
+  @Test
+  void entryLineSendsTheAgentToTheSpecificationsRouteAndOpenTools() {
+    assertThat(new Instructions("shop").entryLine())
+        .isEqualTo(
+            "Before changing code, read the specification `shop` through its MCP tools: `route`"
+                + " names what a task touches, `open` reads it.\n");
+  }
 }

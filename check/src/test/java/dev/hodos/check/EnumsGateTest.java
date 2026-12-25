@@ -2,6 +2,9 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
@@ -19,7 +22,7 @@ class EnumsGateTest {
   private final EnumsGate gate = new EnumsGate();
 
   @Test
-  void threeValuesInTheSpecAndTwoInTheApiSchemaAreReportedNamingBothSourcesAndTheMissingValue() {
+  void valuesOfTheSpecAndTheApiSchemaDifferingAreReportedNamingBothSourcesMissingAndExtra() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestLayerBuilder()
@@ -30,7 +33,8 @@ class EnumsGateTest {
                     true,
                     new Span("api/openapi.yaml", 12, 12),
                     "open",
-                    "paid")
+                    "paid",
+                    "void")
                 .specifies(
                     "orders#requirement:status",
                     new Span("specs/orders/spec.md", 2, 2),
@@ -51,7 +55,7 @@ class EnumsGateTest {
                 "specs/orders/spec.md",
                 2,
                 "values of `Order.status` in `api/openapi.yaml` differ from"
-                    + " `specs/orders/spec.md`: `closed` missing"));
+                    + " `specs/orders/spec.md`: `closed` missing; `void` extra"));
   }
 
   @Test
@@ -199,5 +203,42 @@ class EnumsGateTest {
     assertThat(gate.run(tree).findings()).isEmpty();
     assertThat(gate.run(tree).notices())
         .containsExactly("no schema, entity or API schema was read, so no value set was checked");
+  }
+
+  @Test
+  void fieldARequirementMentionsWithoutSpecifyingIsNotCompared() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestLayerBuilder()
+                .textField(
+                    "api",
+                    "order",
+                    "status",
+                    true,
+                    new Span("api/openapi.yaml", 12, 12),
+                    "open",
+                    "paid")
+                .edge(
+                    new Edge(
+                        new CanonicalId("orders#requirement:status"),
+                        EdgeKind.MENTIONS,
+                        new CanonicalId("#field:api:order.status"),
+                        new Span("specs/orders/spec.md", 2, 2),
+                        "Order.status",
+                        "Order.status"))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.FIELD),
+            Map.of(),
+            Map.of(
+                "specs/orders/spec.md",
+                "# orders\nAn `Order.status` is one of `open`, `paid`, `closed`.\n"));
+
+    assertThat(gate.run(tree).findings()).isEmpty();
+  }
+
+  @Test
+  void theGateIsNamedEnums() {
+    assertThat(gate.id()).isEqualTo("enums");
   }
 }
