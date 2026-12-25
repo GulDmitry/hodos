@@ -9,8 +9,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 public final class HostMachine implements Machine {
 
@@ -43,14 +45,24 @@ public final class HostMachine implements Machine {
     }
   }
 
+  // ps lists every process with and without its environment, lsof every working directory: three
+  // calls, never one per process.
   @Override
   public List<ProcessRow> processes() {
-    return ProcessHandle.allProcesses()
-        .map(process ->
-            new ProcessRow(
-                process.pid(),
-                process.parent().map(ProcessHandle::pid).orElse(0L),
-                process.info().commandLine().orElse("")))
+    Map<Long, String> withEnvironment = byPid(List.of("ps", "-A", "-wwE", "-o", "pid=,command="));
+    Map<Long, String> directories = directories();
+    return byPid(List.of("ps", "-A", "-ww", "-o", "pid=,ppid=,command=")).entrySet().stream()
+        .map(entry -> {
+          String[] fields = entry.getValue().split("\\s+", 2);
+          String command = fields.length == 2 ? fields[1] : "";
+          String full = withEnvironment.getOrDefault(entry.getKey(), "");
+          return new ProcessRow(
+              entry.getKey(),
+              Long.parseLong(fields[0]),
+              command,
+              directories.getOrDefault(entry.getKey(), ""),
+              full.startsWith(command) ? full.substring(command.length()).strip() : "");
+        })
         .toList();
   }
 
@@ -69,6 +81,32 @@ public final class HostMachine implements Machine {
             "",
             Duration.ZERO),
         Path.of("/dev/null"));
+  }
+
+  // Each row `pid rest`, keyed by the pid; the rest keeps its spaces.
+  private Map<Long, String> byPid(List<String> command) {
+    Map<Long, String> rows = new TreeMap<>();
+    output(command)
+        .lines()
+        .map(String::strip)
+        .map(row -> row.split("\\s+", 2))
+        .filter(fields -> fields.length == 2 && fields[0].chars().allMatch(Character::isDigit))
+        .forEach(fields -> rows.put(Long.parseLong(fields[0]), fields[1]));
+    return rows;
+  }
+
+  // lsof's field output: a `p<pid>` line, then the `n<path>` of its working directory.
+  private Map<Long, String> directories() {
+    Map<Long, String> directories = new HashMap<>();
+    long pid = 0;
+    for (String line : output(List.of("lsof", "-nP", "-d", "cwd", "-Fn")).lines().toList()) {
+      if (line.startsWith("p")) {
+        pid = Long.parseLong(line.substring(1));
+      } else if (line.startsWith("n")) {
+        directories.put(pid, line.substring(1));
+      }
+    }
+    return directories;
   }
 
   private String output(List<String> command) {

@@ -1,14 +1,21 @@
 package dev.hodos.loop.fake;
 
+import dev.hodos.loop.agent.AgentRegistry;
 import dev.hodos.loop.port.Ports;
+import dev.hodos.loop.process.RunningBuilds;
+import dev.hodos.loop.seam.Agents;
 import dev.hodos.loop.seam.BudgetReading;
+import dev.hodos.loop.seam.Room;
+import dev.hodos.loop.seam.RunningWork;
+import dev.hodos.loop.verb.Context;
 import dev.hodos.loop.verb.Loop;
 import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
-// A Loop over a TestContextBuilder context, its seams answering fixed values, its terminal kept
-// for reading.
+// A Loop over a TestContextBuilder context, its terminal kept for reading. Its seams answer fixed
+// values; realWork() puts in the real agents and running work over the context.
 public final class TestLoopBuilder {
 
   private final TestContextBuilder context;
@@ -16,6 +23,8 @@ public final class TestLoopBuilder {
   private BudgetReading budget = new BudgetReading("budget 10/50 % weekly", 0);
   private List<String> running = List.of();
   private List<String> agents = List.of();
+  private Room room = spawned -> Optional.empty();
+  private boolean realWork;
 
   public TestLoopBuilder(Path repository) {
     this.context = new TestContextBuilder(repository);
@@ -41,11 +50,22 @@ public final class TestLoopBuilder {
     return this;
   }
 
+  public TestLoopBuilder room(Room given) {
+    room = given;
+    return this;
+  }
+
+  public TestLoopBuilder realWork() {
+    realWork = true;
+    return this;
+  }
+
   public Loop build() {
-    List<String> work = running;
-    List<String> live = agents;
-    return new Loop(
-        context.build(terminal), new FakeBudget(budget, budget), () -> work, () -> live, () -> 0);
+    Context built = context.build(terminal);
+    AgentRegistry registry = new AgentRegistry(built);
+    Agents live = realWork ? registry : new FakeAgents(agents);
+    RunningWork work = realWork ? new RunningBuilds(built, registry) : new FakeRunningWork(running);
+    return new Loop(built, new FakeBudget(budget, budget), work, live, () -> 0, room);
   }
 
   public String terminal() {

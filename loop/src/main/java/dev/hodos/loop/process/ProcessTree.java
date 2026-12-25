@@ -1,0 +1,51 @@
+package dev.hodos.loop.process;
+
+import dev.hodos.loop.port.ProcessRow;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+// The machine's processes as one listing, read once per question.
+public record ProcessTree(List<ProcessRow> rows) {
+
+  public ProcessTree {
+    rows = List.copyOf(rows);
+  }
+
+  public boolean alive(long pid) {
+    return rows.stream().anyMatch(row -> row.pid() == pid);
+  }
+
+  // The process and every process below it, parents before children.
+  public List<Long> below(long pid) {
+    if (!alive(pid)) {
+      return List.of();
+    }
+    List<Long> found = new ArrayList<>(List.of(pid));
+    for (int at = 0; at < found.size(); at++) {
+      long parent = found.get(at);
+      rows.stream()
+          .filter(row -> row.parent() == parent && !found.contains(row.pid()))
+          .forEach(row -> found.add(row.pid()));
+    }
+    return List.copyOf(found);
+  }
+
+  // Whether the ancestor is the process itself or a parent of a parent; a cycle ends the walk.
+  public boolean under(long pid, long ancestor) {
+    Map<Long, Long> parents = new HashMap<>();
+    rows.forEach(row -> parents.put(row.pid(), row.parent()));
+    Set<Long> seen = new HashSet<>();
+    long at = pid;
+    while (at > 1 && seen.add(at)) {
+      if (at == ancestor) {
+        return true;
+      }
+      at = parents.getOrDefault(at, 0L);
+    }
+    return false;
+  }
+}

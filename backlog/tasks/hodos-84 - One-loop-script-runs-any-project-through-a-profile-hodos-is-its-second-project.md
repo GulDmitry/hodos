@@ -297,4 +297,17 @@ delayed TERM of the loop's claude children). Seam left for Stream 6: `--context`
 handoff threshold and slot fields of today's line are Stream 2's, joined there; `run/Sessions` calls `LoopPrompt.write` and
 `first`.
 Done: Stream 3 (steps 8-11), the commit "The loop's session verbs run".
+Stream 5 built (plan fixes, why): `ProcessRow` carries the working directory and the environment, filled by `HostMachine`
+from two `ps` calls and one `lsof`, never one call per process; a detached process is one carrying `HODOS_LOOP_PID=<local/loop/pid>`
+that is not below the loop and belongs to no spawned agent, so an agent outlives its session; `Stopper` (TERM, CONT, 10 s, KILL
+what still lives) serves both seams; the seams grow `RunningWork.orphans()`, `stopDetached()`, `stopRunning()` and
+`Agents.processes()`, `stop()` for Stream 6's StopAll; a free slot is a new seam `seam/Room` on `verb/Loop`, stubbed in
+`launch/LaunchRoom` for Stream 2 to fill, since the pace's cap is theirs; an agent's exit code is not kept (the spawning verb's JVM
+is gone when it ends), so `--reports` says `finished`; `--issues` lets `gh` find the repository from the folder it runs in; the task's
+worktree is found by `agent/TaskWorktree` over `git worktree list --porcelain`, a second parse beside `gate/Worktrees.prune()`.
+Measure later: `HostMachine.processes()` wall time on the owner's Mac, 20 calls; decides whether `lsof` over all processes stays.
+For Stream 6: one `Repo.worktrees()` (the port, `GitRepo`, `FakeRepo`) replaces the parses of `git worktree list --porcelain` in
+`agent/TaskWorktree` and `gate/Worktrees.prune()`; not done in Stream 5, since `FakeRepo`'s new component touches Stream 4's tests.
+`fake/TestLoopBuilder` serves Streams 3 and 5: fixed seam answers by default, `realWork()` for the real agents and running work.
+Done: Stream 5 (steps 14-16), the commit "The loop's agents and processes run".
 <!-- SECTION:NOTES:END -->

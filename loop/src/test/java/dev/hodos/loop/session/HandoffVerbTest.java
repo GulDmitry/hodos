@@ -46,7 +46,7 @@ class HandoffVerbTest {
                     .machine(
                         new FakeMachine(
                             new FakeMachine.Readings(
-                                "", "", 0, List.of(new ProcessRow(4242, 1, "bash")))))
+                                "", "", 0, List.of(new ProcessRow(4242, 1, "bash", "", "")))))
                     .build());
 
     int exit = new CommandLine(new HandoffVerb(loop.build())).execute();
@@ -83,8 +83,9 @@ class HandoffVerbTest {
                                 "",
                                 0,
                                 List.of(
-                                    new ProcessRow(4242, 1, "bash"),
-                                    new ProcessRow(4243, 4242, "claude --session-id s-1")))))
+                                    new ProcessRow(4242, 1, "bash", "", ""),
+                                    new ProcessRow(
+                                        4243, 4242, "claude --session-id s-1", "", "")))))
                     .build());
 
     int exit = new CommandLine(new HandoffVerb(loop.build())).execute("what next?");
@@ -120,7 +121,7 @@ class HandoffVerbTest {
                     .machine(
                         new FakeMachine(
                             new FakeMachine.Readings(
-                                "", "", 0, List.of(new ProcessRow(4242, 1, "bash")))))
+                                "", "", 0, List.of(new ProcessRow(4242, 1, "bash", "", "")))))
                     .build());
 
     int exit = new CommandLine(new HandoffVerb(loop.build())).execute();

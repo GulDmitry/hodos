@@ -1,0 +1,45 @@
+package dev.hodos.loop.agent;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.loop.fake.FakeMachine;
+import dev.hodos.loop.fake.TestLoopBuilder;
+import dev.hodos.loop.fake.TestPortsBuilder;
+import dev.hodos.loop.port.ProcessRow;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AgentRegistryTest {
+
+  @TempDir Path repository;
+
+  @Test
+  void whenTheLoopEndsThenItsAgentsAreStoppedARestartKeepsThem() throws Exception {
+    Files.createDirectories(repository.resolve("local/loop/agents/ABC-7"));
+    Files.writeString(repository.resolve("local/loop/agents/ABC-7/pid"), "300\n");
+    FakeMachine machine =
+        new FakeMachine(
+            new FakeMachine.Readings(
+                "",
+                "",
+                Long.MAX_VALUE,
+                List.of(
+                    new ProcessRow(300, 1, "claude -p", "", ""),
+                    new ProcessRow(301, 300, "java GradleWrapperMain", "", ""))));
+    TestLoopBuilder builder =
+        new TestLoopBuilder(repository)
+            .ports(new TestPortsBuilder().machine(machine).build())
+            .realWork();
+
+    List<String> afterRestart = builder.build().agents().live();
+    List<Long> stopped = builder.build().agents().stop();
+
+    assertThat(afterRestart).containsExactly("ABC-7");
+    assertThat(stopped).containsExactly(300L, 301L);
+    assertThat(machine.signals())
+        .containsExactly("TERM 300", "TERM 301", "CONT 300", "CONT 301", "KILL 300", "KILL 301");
+  }
+}
