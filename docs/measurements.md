@@ -10,6 +10,81 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 JVM start of the loop verbs, against no bash baseline
+
+- Command: `harness/bin/hodos-loop --tick` and `harness/bin/hodos-loop --may-launch`, 21 calls each with the first
+  dropped, wall clock; all 42 exited 0. Commit `fd8e8fb`, an Apple-silicon laptop.
+- `--tick`: median 16.46 s, max 18.62 s, n = 20. `--may-launch`: median 1.23 s, max 1.51 s, n = 20.
+- Baseline: none. jagt's `jagt-loop` execs a jar verb, not a bash verb, so there is no bash script to compare with.
+- Led to: `--tick` is over the 1.5 s line. Note in HODOS-84 with the cheapest fix, a class-data archive for the JVM
+  start, built in phase 4; no code in phase 2. `--may-launch` stays in the JVM.
+
+## 2026-12-25 cost of `HostMachine.processes()`
+
+- Command: `HostMachine.processes()` through the production class, from a throwaway main under `local/measure/M5/`,
+  21 calls with the first dropped; 20 timed. Commit `fd8e8fb`, an Apple-silicon laptop.
+- Median 0.228 s, max 0.292 s, min 0.213 s.
+- Led to: under the 1 s line, so `lsof` over all processes stays. No code change.
+
+## 2026-12-25 per-gate time of `hodos check` over hodos and jagt
+
+- Command: `hodos check . --no-cache` for the full run, and `hodos check <gate> --no-cache .` for each gate, from the
+  build of commit `fd8e8fb`. hodos read at `fd8e8fb`; jagt, read-only, at its HEAD `86ca55ac8` (no corpus commit was
+  named for it).
+- Sample: 5 runs each. `meaning` is not timed: it asks the configured model, so it is not a deterministic gate.
+  jagt's `patterns` ran past 600 s in run 1 and was stopped; it was not repeated, so it has no time (n = 0).
+- Machine: an Apple-silicon laptop, with other agents' test JVMs running on it during the runs. Times are upper
+  bounds for a quiet machine.
+- Full run: hodos median 41.9 s, max 76.8 s; jagt median 18.1 s, max 48.3 s. Exit 1 (findings) in all 10 runs.
+- Under 2 s median: hodos 2 gates (`supersession`, `drift`); jagt 14 gates.
+- Exit 2 in every jagt run for `agents`: "agnix printed no report"; the external tool's output is missing, cause not
+  checked. Its time is listed but not a clean gate time.
+- Crash in every jagt run for `hidden`: an uncaught `UncheckedIOException` reading a file under `.claude/worktrees`, a
+  concurrent agent's copy inside jagt (exit 1). Cause not checked; not fixed here.
+
+| gate | hodos median / max s (n) | jagt median / max s (n) |
+|---|---|---|
+| patterns | 47.4 / 72.7 (5) | no time (n = 0) |
+| reachable | 16.3 / 29.2 (5) | 4.8 / 9.5 (5) |
+| size | 13.7 / 20.6 (5) | 4.5 / 21.9 (5) |
+| index | 13.6 / 25.4 (5) | 1.9 / 4.6 (5) |
+| removed | 11.4 / 28.2 (5) | 3.5 / 17.6 (5) |
+| lines | 11.2 / 16.9 (5) | 4.0 / 27.3 (5) |
+| duplicates | 11.2 / 27.0 (5) | 3.5 / 8.6 (5) |
+| leaks | 11.1 / 26.4 (5) | 1.3 / 2.3 (5) |
+| symbols | 11.0 / 15.4 (5) | 3.5 / 6.3 (5) |
+| terms | 11.0 / 16.9 (5) | 6.1 / 17.3 (5) |
+| rules | 10.7 / 23.6 (5) | 1.6 / 5.5 (5) |
+| structure | 10.3 / 20.8 (5) | 3.5 / 6.1 (5) |
+| references | 10.1 / 28.5 (5) | 3.9 / 6.9 (5) |
+| links | 9.9 / 18.9 (5) | 6.9 / 8.7 (5) |
+| shape | 9.9 / 26.4 (5) | 3.7 / 11.5 (5) |
+| navigability | 9.5 / 14.8 (5) | 4.5 / 33.2 (5) |
+| stamps | 9.5 / 13.8 (5) | 1.2 / 6.7 (5) |
+| hidden | 9.3 / 37.2 (5) | 22.1 / 42.2 (5) |
+| architecture | 9.1 / 11.8 (5) | 3.5 / 19.5 (5) |
+| generated | 9.0 / 11.8 (5) | 3.3 / 20.3 (5) |
+| correspondence | 9.0 / 11.3 (5) | 3.2 / 20.8 (5) |
+| commands | 8.8 / 16.0 (5) | 1.3 / 2.2 (5) |
+| layers | 8.7 / 10.9 (5) | 3.9 / 19.4 (5) |
+| evidence | 8.5 / 15.3 (5) | 3.7 / 18.4 (5) |
+| markers | 7.0 / 17.0 (5) | 4.0 / 6.4 (5) |
+| cycles | 6.5 / 17.5 (5) | 3.2 / 22.6 (5) |
+| agents | 2.7 / 6.3 (5) | 17.7 / 34.9 (5) |
+| operations | 2.4 / 2.9 (5) | 1.2 / 3.7 (5) |
+| states | 2.3 / 2.6 (5) | 1.3 / 2.7 (5) |
+| outcomes | 2.3 / 2.6 (5) | 1.4 / 2.7 (5) |
+| enums | 2.1 / 3.6 (5) | 1.2 / 4.3 (5) |
+| copy | 2.1 / 3.6 (5) | 1.2 / 5.8 (5) |
+| fields | 2.0 / 5.2 (5) | 1.3 / 5.0 (5) |
+| anchors | 2.0 / 2.9 (5) | 1.3 / 2.2 (5) |
+| drift | 1.8 / 3.3 (5) | 1.2 / 6.5 (5) |
+| supersession | 1.5 / 3.6 (5) | 1.8 / 5.8 (5) |
+
+- Led to: several gates in both repos are over 2 s median, so the two-second progress floor stays. The gates under
+  2 s are named above. Open for the owner: the `patterns` gate over jagt ran past 600 s; `hidden` crashes on jagt's
+  agent worktree files.
+
 ## 2026-12-25 tree-sitter binding: natives bundled or built by hodos
 
 - Two bindings compared by what Maven Central ships, checked 2026-12-25: `jtreesitter` 0.27.0 (FFM) ships no natives;
