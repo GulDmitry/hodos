@@ -82,7 +82,8 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    cleanup run at END; remove the worktrees. One feature, one commit (AGENTS.md).
 9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
    continues with what does not depend on it.
-10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down").
+10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down"),
+    in its last commit: `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
 11. HAND-OFF: after each committed step the HAND-OFF RULE decides.
 12. END: only when `--tick` exits 4 (`--done` refuses otherwise), or every task is Done and no draft is ready. Nothing may still
     run: run `~/bin/hodos-loop --gate` in the background and wait for it; red is worked first. Green: ScheduleWakeup stop, one reply
