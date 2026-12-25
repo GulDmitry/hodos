@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 
@@ -59,6 +62,31 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
   @Override
   public List<Mount> mounted() {
     return mounts;
+  }
+
+  /**
+   * The text of every kept file of a mount ending in one of the extensions, by its {@code
+   * mount/path}.
+   */
+  public SortedMap<String, String> texts(List<String> extensions) {
+    SortedMap<String, String> texts = new TreeMap<>();
+    places.forEach((id, place) -> {
+      try (Stream<Path> files = Files.walk(place.root())) {
+        files
+            .filter(Files::isRegularFile)
+            .filter(file -> extensions.stream().anyMatch(file.toString()::endsWith))
+            .filter(file -> kept(place, file))
+            .forEach(file ->
+                read(file)
+                    .ifPresent(text ->
+                        texts.put(
+                            id + "/" + place.root().relativize(file).toString().replace('\\', '/'),
+                            text)));
+      } catch (IOException e) {
+        throw new UncheckedIOException("Cannot read the mount " + id, e);
+      }
+    });
+    return texts;
   }
 
   @Override

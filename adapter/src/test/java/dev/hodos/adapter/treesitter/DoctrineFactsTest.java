@@ -1,0 +1,69 @@
+package dev.hodos.adapter.treesitter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.core.layer.FieldFact;
+import java.util.Map;
+import java.util.TreeMap;
+import org.junit.jupiter.api.Test;
+
+class DoctrineFactsTest {
+
+  @Test
+  void attributeEntityAndDocumentAreEntitiesOfTwoStores() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    #[ORM\\Entity]
+                    class Order {
+                        #[ORM\\Column(name: 'order_no', nullable: false)]
+                        private string $number;
+                    }
+                    #[ODM\\Document(collection: 'notes')]
+                    class Note {}
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#entity"))
+        .extracting(node -> node.id().value(), node -> node.fields().get("store"))
+        .containsExactly(
+            org.assertj.core.groups.Tuple.tuple("#entity:doctrine:Note", "odm"),
+            org.assertj.core.groups.Tuple.tuple("#entity:doctrine:Order", "orm"));
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#field"))
+        .singleElement()
+        .satisfies(node -> {
+          assertThat(node.id().value()).isEqualTo("#field:doctrine:order.order_no");
+          assertThat(node.fields())
+              .containsEntry("nullable", "false")
+              .containsEntry("type", "text");
+        });
+  }
+
+  @Test
+  void constantGroupWithOnePrefixIsAValueSet() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    class Order {
+                        const STATUS_OPEN = 'open';
+                        const STATUS_DONE = 'done';
+                        const LIMIT = 'x';
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .singleElement()
+        .satisfies(node -> assertThat(FieldFact.valuesOf(node)).containsExactly("open", "done"));
+  }
+}

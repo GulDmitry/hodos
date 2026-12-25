@@ -22,6 +22,10 @@ dependencies {
     implementation libs.jena.shacl
     implementation libs.protobuf.java
     implementation libs.structurizr.dsl
+    implementation libs.tree.sitter
+    implementation libs.tree.sitter.java
+    implementation libs.tree.sitter.php
+    implementation libs.tree.sitter.typescript
 }
 
 // A recorded ablation lives once, under docs/; the jar carries it at the same path (`MeasurementRecords`).

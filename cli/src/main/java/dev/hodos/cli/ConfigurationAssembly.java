@@ -18,15 +18,19 @@ import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.proto.ProtoLayer;
 import dev.hodos.adapter.sql.SqlLayer;
 import dev.hodos.adapter.structurizr.OrganizationLayer;
+import dev.hodos.adapter.treesitter.DeclaredSymbols;
+import dev.hodos.adapter.treesitter.TreeSitterQueries;
 import dev.hodos.core.code.CodeFacts;
 import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.layer.LayerTree;
+import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.Mutator;
 import dev.hodos.core.port.SpecTree;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.SortedMap;
@@ -64,11 +68,16 @@ final class ConfigurationAssembly {
             new CodeTree(
                 new KeptTree(tree),
                 new CodeFacts(
-                    symbols, read.layers().code(), symbols.mentions(tree.codeMentions()))));
+                    new LanguageSymbols(
+                        symbols,
+                        new DeclaredSymbols(
+                            root, read.layers().code().sources(), new TreeSitterQueries())),
+                    read.layers().code(),
+                    symbols.mentions(tree.codeMentions()))));
     TreeFiles files = new TreeFiles(root);
     MountedTree mounted = new MountedTree(code, root, read.org());
-    return new LayerTree(
-        mounted,
+    List<LayerSource> layers = new ArrayList<>(CodeFactLayers.of(mounted));
+    layers.addAll(
         List.of(
             new OpenApiLayer(files.texts(read.layers().openapi())),
             new SqlLayer(files.texts(read.layers().migrations())),
@@ -79,6 +88,7 @@ final class ConfigurationAssembly {
                 files.texts(read.layers().copy().catalogs()), read.layers().copy().concepts()),
             new RouteInventory(files.texts(read.layers().copy().routes())),
             OrganizationLayer.of(root, read.org(), mounted.mounted())));
+    return new LayerTree(mounted, layers);
   }
 
   SortedMap<String, String> sources(

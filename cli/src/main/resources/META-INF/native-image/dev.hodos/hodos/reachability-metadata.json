@@ -106,6 +106,13 @@
     { "type": "dev.hodos.adapter.structurizr.Element", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.structurizr.WorkspaceLayer$Collected", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.targets.BuildDeclarations$Declared", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.AngularFacts$Route", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.DoctrineFacts$Entity", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.JpaFacts$Entity", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.PhpRoutes$Entry", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.QueryFile", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.QueryRun$Hit", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.SpringFacts$Prefix", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.advise.PlacedTable", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.check.CommandsGate$Cited", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.check.DuplicatesGate$Statement", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
@@ -254,6 +261,9 @@
     { "type": "dev.hodos.core.port.Introduced", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.port.Shapes$Violation", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.port.SourceMentions$SourceMention", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.port.SourceQueries$Capture", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.port.SourceQueries$Match", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.port.SourceQueries$Result", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.port.TestRun$Ending", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.port.TestRun$Report", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.port.TestRun$Result", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
@@ -313,6 +323,7 @@
     { "glob": "dev/hodos/adapter/profile/load/*.schema.json" },
     { "glob": "docs/measurements/advise/**" },
     { "glob": "META-INF/services/*" },
+    { "glob": "queries/**" },
     { "module": "java.base", "glob": "java/lang/uniName.dat" }
   ]
 }

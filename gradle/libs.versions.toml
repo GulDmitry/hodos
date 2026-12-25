@@ -35,6 +35,10 @@ snakeyaml-engine = "3.0.1"
 spotless = "8.11.0"
 structurizr = "6.2.4"
 swagger-parser = "2.1.49"
+tree-sitter = "0.26.6"
+tree-sitter-java = "0.23.5"
+tree-sitter-php = "0.24.2"
+tree-sitter-typescript = "0.23.2"
 
 [libraries]
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
@@ -72,3 +76,7 @@ snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version.ref = "s
 jena-shacl = { module = "org.apache.jena:jena-shacl", version.ref = "jena" }
 swagger-parser-v3 = { module = "io.swagger.parser.v3:swagger-parser-v3", version.ref = "swagger-parser" }
 spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
+tree-sitter = { module = "io.github.bonede:tree-sitter", version.ref = "tree-sitter" }
+tree-sitter-java = { module = "io.github.bonede:tree-sitter-java", version.ref = "tree-sitter-java" }
+tree-sitter-php = { module = "io.github.bonede:tree-sitter-php", version.ref = "tree-sitter-php" }
+tree-sitter-typescript = { module = "io.github.bonede:tree-sitter-typescript", version.ref = "tree-sitter-typescript" }

@@ -79,6 +79,7 @@ class RingsTest {
             "net.sf.jsqlparser..",
             "com.google.protobuf..",
             "com.structurizr..",
+            "org.treesitter..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",

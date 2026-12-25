@@ -10,6 +10,16 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 tree-sitter binding: natives bundled or built by hodos
+
+- Two bindings compared by what Maven Central ships, checked 2026-12-25: `jtreesitter` 0.27.0 (FFM) ships no natives;
+  `tree-sitter-ng` (`io.github.bonede`, MIT, JNI) ships them for five platforms (macOS and Linux on x86-64 and
+  aarch64, Windows x86-64) in each grammar jar.
+- `tree-sitter-ng` 0.26.6 with the Java 0.23.5, PHP 0.24.2 and TypeScript 0.23.2 grammars: four jars of 2.7 MB in all.
+  Two reads of one Java fixture gave equal captures on macOS aarch64 (`TreeSitterQueriesTest`); no second platform and
+  no `:cli:nativeCompile` was run.
+- Led to: `tree-sitter-ng` chosen in HODOS-91 stream 2; the second platform and the native build are open in that task.
+
 ## 2026-12-25 drift precision with code compared as the language prints it
 
 - The pair of [drift precision over one change](#2026-12-25-drift-precision-over-one-change), labelled the same:
