@@ -299,4 +299,12 @@ Stream 21, part done: the flat index redesign measured with `nav` on the local l
 Decided (owner 2026-12-25, superseding the 2026-12-24 local-llama decision): hodos's model runs use Claude Haiku (claude-haiku-5-5) through the Claude Code CLI on the owner's subscription, no API key; the local llama-server stays only as a second configuration. A driver claude-cli is built for it.
 Decided: claude-cli keeps nav's loop in hodos, each turn one tool-less `claude -p` call answering a `--json-schema` object (tool plus its parameters), not `hodos mcp` under the CLI's own loop, so hop, token and time limits, per-arm tools and wrong-tool counts stay hodos's and comparable across drivers; `--setting-sources ""`, not jagt's user sources, saves about 1400 input tokens a call. Source: decision 0026; the probe and smoke of docs/measurements.md 2026-12-25.
 Done: claude-cli driver (HODOS-83 part), in the commit adding this line.
+Stream 21 on Haiku (2026-12-25): the full nav rerun started, arms `flat`, `raw`, `search`, `neighbours`, `tools`,
+`oracle` over 20 hodos and 20 jagt cases (jagt at its corpus commit), three seeds, and was stopped at 86 of 720 runs when
+measurements moved after every feature; no number kept. `own` cannot run over jagt: a tree with no `hodos.yml` names no
+index. Haiku list price, read from the CLI's `costUSD`: 0.10 USD per million input tokens, 0.50 output.
+Measure later: the full nav rerun above, 720 runs, about 1.5 USD and 40 minutes at `--parallel 4`; decides the arm
+defaults of step 40 and the flat index redesign's open pair. Steps 37-40: step 37's precondition (every other task
+Done) does not hold; per-lint ablations need one threshold file per defect class and an arm that sees the defect
+(`own` for links and depth), about 120 runs each; step 39 runs on the private corpus and never from a measuring agent.
 <!-- SECTION:NOTES:END -->
