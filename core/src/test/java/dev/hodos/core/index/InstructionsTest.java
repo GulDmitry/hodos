@@ -64,4 +64,22 @@ class InstructionsTest {
             "Before changing code, read the specification `shop` through its MCP tools: `route`"
                 + " names what a task touches, `open` reads it.\n");
   }
+
+  @Test
+  void capabilityLineEndingExactlyAtTheBudgetIsListed() {
+    String instructions =
+        new Instructions("shop")
+            .of(new TestIndexBuilder().capabilities(1, "x".repeat(1530)).build());
+
+    assertThat(instructions).doesNotContain(" more: `route`").endsWith("x\n");
+  }
+
+  @Test
+  void capabilityLineOneCharacterOverTheBudgetIsLeftOut() {
+    String instructions =
+        new Instructions("shop")
+            .of(new TestIndexBuilder().capabilities(1, "x".repeat(1531)).build());
+
+    assertThat(instructions).contains("- and 1 more: `route`");
+  }
 }

@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.config.AppIndexSettings;
+import dev.hodos.core.graph.EdgeKind;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -106,5 +108,111 @@ class AppIndexCompilerTest {
     assertThat(index.cards().getFirst().states())
         .containsExactly("states.md#state:open", "states.md#state:paid");
     assertThat(index.cards().getFirst().preconditions()).containsExactly("the order is `open`");
+  }
+
+  @Test
+  void onlyARequirementsResolvedSpecifiesEdgeToAnOperationOrScreenGivesACard() {
+    AppIndex index =
+        compiler.compile(
+            new TestAppGraphBuilder()
+                .operation("POST /orders")
+                .state("order", "placed")
+                .section("Overview", 1)
+                .names(2, "#operation:POST /orders")
+                .requirement("A mention is no binding", 10, 20)
+                .edge(EdgeKind.MENTIONS, 11, "#operation:POST /orders", true)
+                .edge(EdgeKind.SPECIFIES, 12, "#operation:POST /orders", false)
+                .names(13, "states.md#state:placed")
+                .build());
+
+    assertThat(index.cards()).isEmpty();
+  }
+
+  @Test
+  void eachOperationTakesTheClausesOfTheScenarioNamingItAndNoScreenOfAnotherScenario() {
+    AppIndex index =
+        compiler.compile(
+            new TestAppGraphBuilder()
+                .operation("POST /orders")
+                .operation("POST /carts")
+                .screen("order-placed", "/orders/done")
+                .requirement("An order is placed", 10, 30)
+                .scenario(
+                    "a cart", 10, "the buyer is known", "the buyer opens a cart", "a cart exists")
+                .scenario("an order", 17, "", "the buyer places the cart", "the order is placed")
+                .scenario("a screen", 24, "the buyer is known", "the page is shown", "it says so")
+                .names(11, "#operation:POST /carts")
+                .names(18, "#operation:POST /orders")
+                .names(25, "#ui-state:order-placed")
+                .build());
+
+    assertThat(index.cards().getFirst().preconditions()).containsExactly("the buyer is known");
+    assertThat(index.cards().getFirst().steps())
+        .extracting(Step::target, Step::screen, Step::when, Step::then)
+        .containsExactly(
+            tuple("POST /carts", Optional.empty(), "the buyer opens a cart", "a cart exists"),
+            tuple(
+                "POST /orders",
+                Optional.empty(),
+                "the buyer places the cart",
+                "the order is placed"),
+            tuple("/orders/done", Optional.empty(), "the page is shown", "it says so"));
+  }
+
+  @Test
+  void operationAndScreenNamedOutsideAnyScenarioAreNotBoundTogether() {
+    AppIndex index =
+        compiler.compile(
+            new TestAppGraphBuilder()
+                .operation("POST /orders")
+                .screen("order-placed", "/orders/done")
+                .requirement("An order is placed", 10, 20)
+                .names(11, "#operation:POST /orders")
+                .names(12, "#ui-state:order-placed")
+                .build());
+
+    assertThat(index.cards().getFirst().steps())
+        .extracting(Step::target, Step::screen)
+        .containsExactly(
+            tuple("POST /orders", Optional.empty()), tuple("/orders/done", Optional.empty()));
+  }
+
+  @Test
+  void scenariosOnTheFirstAndLastLineOfARequirementBelongToItAndThoseOfAnotherDoNot() {
+    AppIndex index =
+        compiler.compile(
+            new TestAppGraphBuilder()
+                .operation("POST /orders")
+                .operation("POST /carts")
+                .requirement("An order is placed", 10, 20)
+                .scenario("first", 10, "one", "when one", "then one")
+                .scenario("last", 17, "two", "when two", "then two")
+                .names(11, "#operation:POST /orders")
+                .requirement("A cart is made", 30, 40)
+                .scenario("only", 32, "three", "when three", "then three")
+                .names(33, "#operation:POST /carts")
+                .build());
+
+    assertThat(index.cards())
+        .extracting(Card::id, Card::preconditions)
+        .containsExactly(
+            tuple("shop#requirement:a-cart-is-made", List.of("three")),
+            tuple("shop#requirement:an-order-is-placed", List.of("one", "two")));
+  }
+
+  @Test
+  void onlyAStateNodeTitledByAClauseCodeSpanIsListedAmongTheCardsStates() {
+    AppIndex index =
+        compiler.compile(
+            new TestAppGraphBuilder()
+                .operation("POST /orders")
+                .state("order", "placed")
+                .requirement("An order is placed", 10, 20)
+                .scenario("a placement", 12, "", "the buyer places it", "the order is `placed`")
+                .names(13, "#operation:POST /orders")
+                .requirement("placed", 30, 40)
+                .build());
+
+    assertThat(index.cards().getFirst().states()).containsExactly("states.md#state:placed");
   }
 }

@@ -9,3 +9,31 @@ dev.hodos.adapter.openapi.OpenApiLayer	options	VoidMethodCallMutator	resolving r
 dev.hodos.cli.NavBenchCommand	call	EmptyObjectReturnValsMutator	its exit 1 needs a SpendException, raised past a ceiling only by a priced model driver that no test may call, or a BenchException, a run past a hang guard of three minutes or more that a test may not wait for
 dev.hodos.cli.NavBenchCommand	benched	NegateConditionalsMutator	the negated condition differs only when an embedding model is configured, which no test may call
 dev.hodos.advise.OneSourceRecommender	lambda$recommend$0	BooleanTrueReturnValsMutator	every page of the graph has a document node, so a file holding other nodes without one is not a state a profile builds
+dev.hodos.check.Invisible	before	ConditionalsBoundaryMutator	at index 0 only a variation selector is left, no emoji either way
+dev.hodos.check.FieldsGate	lambda$run$0	BooleanTrueReturnValsMutator	a field-layer id is a FIELD node's alone
+dev.hodos.check.EnumsGate	lambda$run$0	BooleanTrueReturnValsMutator	a field-layer id is a FIELD node's alone
+dev.hodos.check.EnumsGate	lambda$run$3	BooleanTrueReturnValsMutator	a non-field target holds no values
+dev.hodos.check.CommandsGate	lambda$run$0	BooleanTrueReturnValsMutator	distinct() folds a page read twice
+dev.hodos.check.CopyGate	lambda$run$2	BooleanTrueReturnValsMutator	only a copy key carries a locale
+dev.hodos.adapter.process.CommandTestRun	run	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.CommandTestRun	delete	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.CommandTestRun	started	VoidMethodCallMutator	destroying descendants past the time limit needs a child outliving its parent, a timing test no test may run
+dev.hodos.adapter.process.CommandTestRun	lambda$files$0	BooleanTrueReturnValsMutator	isReport drops a folder after the regular-file filter
+dev.hodos.adapter.process.Program	started	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.Program	remove	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.Program	finished	VoidMethodCallMutator	destroying descendants past the time limit needs a child outliving its parent, a timing test no test may run
+dev.hodos.adapter.claudecli.ClaudeCliModel	run	VoidMethodCallMutator	three cleanups no test may watch: destroying descendants past the time limit, re-raising the interrupt flag, deleting the answer file in the system temp folder
+dev.hodos.adapter.process.JunitReports	<init>	VoidMethodCallMutator	with doctypes refused no entity reaches the parser, so secure processing changes no result
+dev.hodos.adapter.mcp.HttpEndpoints	<init>	VoidMethodCallMutator	a test binds port 0, as a fixed port may be taken
+dev.hodos.adapter.mcp.HttpEndpoints	lambda$new$1	VoidMethodCallMutator	async support is used by a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.HttpEndpoints	serving	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.HttpEndpoints	close	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.EraSwitch	init	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.EraSwitch	destroy	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.ToolServer	servlet	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.java.PhysicalNames	quoted	ConditionalsBoundaryMutator	a one-quote name is no column
+dev.hodos.adapter.java.JpaAnnotations	lambda$single$0	BooleanTrueReturnValsMutator	needs a second single-value annotation ending in STRING beside a bare @Enumerated
+dev.hodos.adapter.java.JavaSymbols	declaration	ConditionalsBoundaryMutator	a symbol starting with the member mark names no type either way
+dev.hodos.adapter.java.JavaSymbols	text	ConditionalsBoundaryMutator	a symbol starting with the member mark names no type either way
+dev.hodos.core.index.Instructions	<init>	ConditionalsBoundaryMutator	a 64-character name cut to 64 is itself
+dev.hodos.adapter.java.JavaMembers	lambda$type$3	BooleanTrueReturnValsMutator	of several types of one name the declared one is the first, which is also the first the parser finds

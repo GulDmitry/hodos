@@ -62,4 +62,25 @@ class AnchorsGateTest {
   void theGateIsNamedAnchors() {
     assertThat(new AnchorsGate(true).id()).isEqualTo("anchors");
   }
+
+  @Test
+  void anUnresolvedRealizesEdgeOfANodeThatIsNotCodeIsNotReported() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .edge(
+                    new Edge(
+                        CanonicalId.declared("specs/shop.md", "R1"),
+                        EdgeKind.REALIZES,
+                        CanonicalId.namespaced("", "id", "ABC-99"),
+                        new Span("specs/shop.md", 5, 5),
+                        "ABC-99",
+                        "ABC-99",
+                        false,
+                        new TreeMap<>()))
+                .build(),
+            Set.of());
+
+    assertThat(new AnchorsGate(true).run(tree).findings()).isEmpty();
+  }
 }

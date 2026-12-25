@@ -55,4 +55,33 @@ class CardTextTest {
     assertThat(part).startsWith("# An order is sent\n").contains("\ncontinuation: ");
     assertThat(part).doesNotContain("States:");
   }
+
+  @Test
+  void expectedLineIsTheLastNonBlankThenOfTheSteps() {
+    Step first = step("it is held");
+    Step second = step("it is sent");
+    Step blank = step("");
+
+    assertThat(
+            CardText.render(
+                new Card(
+                    "shop#requirement:x",
+                    "X",
+                    List.of(),
+                    List.of(first, second, blank),
+                    List.of())))
+        .contains("\nExpected: it is sent\n");
+  }
+
+  private static Step step(String then) {
+    return new Step(
+        Binding.OPERATION,
+        "#operation:POST /x",
+        "POST /x",
+        Optional.empty(),
+        Optional.empty(),
+        Effect.WRITE,
+        "",
+        then);
+  }
 }

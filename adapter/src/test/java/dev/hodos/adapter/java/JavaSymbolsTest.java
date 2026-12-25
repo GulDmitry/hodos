@@ -290,4 +290,72 @@ class JavaSymbolsTest {
         .containsExactly(Map.entry("src/main/java/Orders.java", "class Orders {}\n"));
     assertThat(symbols.declaration("Billing")).isEmpty();
   }
+
+  @Test
+  void textOfAnUnknownMemberOfAKnownTypeIsNone() throws IOException {
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(
+        root.resolve("src/demo/Pay.java"), "final class Pay { int post() { return 0; } }\n");
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+
+    assertThat(symbols.text("Pay#gone")).isEmpty();
+  }
+
+  @Test
+  void twoTypesOnOneLineEachHaveTheirOwnText() throws IOException {
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(
+        root.resolve("src/demo/Two.java"),
+        "final class First { int a() { return 1; } } final class Second { int b() { return 2; } }\n");
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+
+    assertThat(symbols.text("Second"))
+        .hasValueSatisfying(text -> assertThat(text).contains("b()").doesNotContain("a()"));
+  }
+
+  @Test
+  void textOfARecordComponentOrAnEnumConstantIsThatMemberAlone() throws IOException {
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(
+        root.resolve("src/demo/Pay.java"),
+        """
+        package demo;
+
+        final class Pay {
+          enum Kind { CARD, CASH }
+
+          record Receipt(int cents, String note) {}
+        }
+        """);
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of("src"), new DeclaredTypes(new NoCache(), "development"));
+
+    assertThat(List.of("Receipt#cents", "Kind#CASH", "Kind"))
+        .map(symbols::text)
+        .containsExactly(
+            Optional.of("int cents"),
+            Optional.of("CASH"),
+            Optional.of("enum Kind {\n}\nCARD\nCASH"));
+  }
+
+  @Test
+  void typeTheParserNoLongerFindsInItsFileIsHeldAsItsStoredLines() throws IOException {
+    Files.createDirectories(root.resolve("src/demo"));
+    Files.writeString(
+        root.resolve("src/demo/Gate.java"),
+        "package demo;\nfinal class Gate {}\nclass B {}\nend\n");
+    FakeCache cache = new FakeCache();
+    new JavaSymbols(root, List.of("src"), new DeclaredTypes(cache, "development"))
+        .declaration("Gate");
+    cache.write(cache.keys().getFirst(), "Ghost\t2\t3\nBeyond\t3\t9\n");
+    JavaSymbols symbols =
+        new JavaSymbols(root, List.of("src"), new DeclaredTypes(cache, "development"));
+
+    assertThat(List.of("Ghost", "Beyond"))
+        .map(symbols::text)
+        .containsExactly(
+            Optional.of("final class Gate {}\nclass B {}"), Optional.of("class B {}\nend"));
+  }
 }

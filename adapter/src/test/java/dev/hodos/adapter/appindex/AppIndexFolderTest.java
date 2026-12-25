@@ -70,4 +70,29 @@ class AppIndexFolderTest {
 
     assertThat(new AppIndexFolder(first).read()).contains(index);
   }
+
+  @Test
+  void aCardOfTheFolderIsReadByItsIdAndOneNeverWrittenIsNot() {
+    AppIndexFolder folder = new AppIndexFolder(first);
+    assertThat(folder.card("shop#requirement:an-order-is-placed")).isEmpty();
+    assertThat(folder.lines()).isEmpty();
+
+    folder.write(index);
+
+    assertThat(folder.card("shop#requirement:an-order-is-placed"))
+        .hasValueSatisfying(text -> assertThat(text).contains("An order is placed"));
+    assertThat(folder.card("shop#requirement:gone")).isEmpty();
+    assertThat(folder.lines()).hasValueSatisfying(text -> assertThat(text).isNotBlank());
+  }
+
+  @Test
+  void writingAnotherAppIndexLeavesNoCardOfTheEarlierOne() {
+    AppIndexFolder folder = new AppIndexFolder(first);
+    folder.write(index);
+
+    folder.write(new AppIndex(List.of()));
+
+    assertThat(first.resolve("cards").resolve("shop-requirement-an-order-is-placed.md"))
+        .doesNotExist();
+  }
 }

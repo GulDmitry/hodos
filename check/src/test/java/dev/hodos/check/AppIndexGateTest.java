@@ -191,4 +191,68 @@ class AppIndexGateTest {
     assertThat(result.notices())
         .containsExactly("no app index is stored at `" + file + "`, so none was checked");
   }
+
+  @Test
+  void storedStepNamingARemovedScreenIsReportedWithItsCard() {
+    GateResult result =
+        new AppIndexGate(
+                new FakeAppIndexStore(
+                    Optional.of(
+                        new AppIndex(
+                            List.of(
+                                new Card(
+                                    card,
+                                    "An order is placed",
+                                    List.of(),
+                                    List.of(
+                                        new Step(
+                                            Binding.OPERATION,
+                                            "#operation:POST /orders",
+                                            "POST /orders",
+                                            Optional.of("#ui-screen:checkout"),
+                                            Optional.empty(),
+                                            Effect.WRITE,
+                                            "",
+                                            "")),
+                                    List.of()))))),
+                compiler,
+                file)
+            .run(new FakeSpecTree(graph, Set.of()));
+
+    assertThat(result.findings())
+        .extracting(Finding::message)
+        .contains(
+            "card `" + card + "` names `#ui-screen:checkout`, which the tree no longer holds");
+  }
+
+  @Test
+  void storedCardWhoseRequirementIsGoneAndCompiledCardNotStoredAreReported() {
+    GateResult result =
+        new AppIndexGate(
+                new FakeAppIndexStore(
+                    Optional.of(
+                        new AppIndex(
+                            List.of(
+                                new Card(
+                                    "shop#requirement:removed",
+                                    "Removed",
+                                    List.of(),
+                                    List.of(),
+                                    List.of()))))),
+                compiler,
+                file)
+            .run(new FakeSpecTree(graph, Set.of()));
+
+    assertThat(result.findings())
+        .extracting(Finding::message)
+        .containsExactlyInAnyOrder(
+            "card `shop#requirement:removed` is gone from the tree",
+            "card `" + card + "` is missing from the stored app index");
+  }
+
+  @Test
+  void theGateIsNamedAppIndex() {
+    assertThat(new AppIndexGate(new FakeAppIndexStore(Optional.empty()), compiler, file).id())
+        .isEqualTo("app-index");
+  }
 }

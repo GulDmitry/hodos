@@ -58,4 +58,14 @@ class AppIndexResultsTest {
         .isInstanceOf(CaseException.class)
         .hasMessageContaining(reason);
   }
+
+  @Test
+  void rowWithZeroSeedTokensAndStepsIsRead() throws IOException {
+    Path file = root.resolve("results.tsv");
+    Files.writeString(
+        file, "case\tarm\tseed\tpassed\ttokens\tsteps\nabc-1\tstock\t0\tfalse\t0\t0\n");
+
+    assertThat(new AppIndexResults().read(file))
+        .containsExactly(new TaskRun("abc-1", "stock", 0, false, 0, 0));
+  }
 }

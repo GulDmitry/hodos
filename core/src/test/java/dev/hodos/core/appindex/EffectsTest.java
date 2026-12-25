@@ -42,4 +42,23 @@ class EffectsTest {
     assertThat(effect).isEqualTo(Effect.IRREVERSIBLE);
     assertThat(effect.confirmed()).isTrue();
   }
+
+  @Test
+  void readAndWriteNeedNoConfirmation() {
+    assertThat(Effect.READ.confirmed()).isFalse();
+    assertThat(Effect.WRITE.confirmed()).isFalse();
+  }
+
+  @Test
+  void operationUnderAnIrreversibleGlobIsIrreversibleAndOneBesideItIsNot() {
+    Effects effects =
+        new Effects(
+            new AppIndexSettings(
+                "app-index", List.of("POST /orders/*/send"), List.of("POST /orders/*/purge")));
+
+    assertThat(effects.of(Binding.OPERATION, "POST /orders/{id}/purge"))
+        .isEqualTo(Effect.IRREVERSIBLE);
+    assertThat(effects.of(Binding.OPERATION, "POST /orders/{id}/send")).isEqualTo(Effect.OUTWARD);
+    assertThat(effects.of(Binding.OPERATION, "POST /orders")).isEqualTo(Effect.WRITE);
+  }
 }

@@ -90,6 +90,32 @@ final class TestAppGraphBuilder {
     return this;
   }
 
+  TestAppGraphBuilder section(String title, int line) {
+    requirement = CanonicalId.namespaced("shop", "section", title);
+    nodes.add(
+        new Node(
+            requirement,
+            NodeKind.SECTION,
+            "spec",
+            new Span(FILE, line, line + 3),
+            new TreeMap<>(Map.of("title", title))));
+    return this;
+  }
+
+  TestAppGraphBuilder edge(EdgeKind kind, int line, String target, boolean resolved) {
+    edges.add(
+        new Edge(
+            requirement,
+            kind,
+            new CanonicalId(target),
+            new Span(FILE, line, line),
+            target,
+            target,
+            resolved,
+            new TreeMap<>()));
+    return this;
+  }
+
   Graph build() {
     return new Graph(nodes, edges, List.of());
   }

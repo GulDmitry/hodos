@@ -153,4 +153,40 @@ class ClaudeCliModelTest {
         .isInstanceOf(ModelException.class)
         .hasMessageEndingWith("gave no answer within 1 s");
   }
+
+  @Test
+  void turnsWithoutCallsAreSentAsYouLinesAndBlankOnesAreLeftOut() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    new ClaudeCliModel(
+            fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
+            List.of())
+        .next(
+            new Conversation(
+                "Judge.",
+                List.of(
+                    new Prompt("A and B."),
+                    new Turn("  ", List.of(), 0, 0),
+                    new Turn("B is better.", List.of(), 0, 0),
+                    new Prompt("Why?")),
+                List.of()),
+            Duration.ofSeconds(20));
+
+    assertThat(fake.read("stdin")).isEqualTo("task: A and B.\nyou: B is better.\ntask: Why?");
+  }
+
+  @Test
+  void failedCallNamesItsExitAndWhatTheCliReportedWithoutTheToken() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    ClaudeCliModel model =
+        new ClaudeCliModel(
+            fake.settings(
+                fake.answering(
+                    "{\"is_error\":true,\"subtype\":\"error\",\"result\":\"overloaded\"}", 1, 0)),
+            List.of());
+
+    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
+        .isInstanceOf(ModelException.class)
+        .hasMessageEndingWith("exited 1: error overloaded");
+  }
 }
