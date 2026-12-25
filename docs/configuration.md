@@ -44,6 +44,9 @@ layers:
   entities: ['src/**/*.java']      # the Java sources whose `@Entity` classes `fields` and `enums` read; none by default
   asyncapi: ['events/*.yaml']      # the AsyncAPI contracts whose channels `removed` reads; none by default
   proto: ['api/*.binpb']           # the protobuf descriptor sets whose rpcs `operations` reads; none by default
+  graphql: ['api/*.graphql']       # the GraphQL schemas whose query and mutation fields `operations` reads, enum values `enums` reads; none by default
+  processes: ['flows/*.bpmn']      # the BPMN processes and DMN decisions `states` reads; none by default
+  scip: ['*/index.scip']           # the SCIP indexes a pipeline wrote, whose cross-repository references join mounts; none by default, never run
   catalogs: ['i18n/*.json']        # the JSON or properties catalogs `copy` reads, locale from the file name; none by default
   routes: [ui/routes.yaml]         # the route inventory, route to state to copy key, `copy` reads; none by default
 rules: ['rules/*.ttl']             # the SHACL shape files `rules` runs; none by default

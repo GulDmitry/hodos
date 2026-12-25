@@ -81,6 +81,9 @@ final class TestConfigurationBuilder {
             List.of(),
             List.of(),
             List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
             new CopyLayers(List.of(), List.of(), List.of(), new TreeMap<>()),
             List.of()),
         new GateSettings(
@@ -118,6 +121,9 @@ final class TestConfigurationBuilder {
             List.of("src/**/*.java"),
             List.of("events/*.yaml"),
             List.of("api/*.binpb"),
+            List.of("api/*.graphql"),
+            List.of("flows/*.bpmn"),
+            List.of("index.scip"),
             new CopyLayers(
                 List.of("i18n/*.json"),
                 List.of("ui/routes.yaml"),

@@ -9,6 +9,9 @@ public record Layers(
     List<String> entities,
     List<String> asyncapi,
     List<String> proto,
+    List<String> graphql,
+    List<String> processes,
+    List<String> scip,
     CopyLayers copy,
     List<String> rules) {
 
@@ -18,6 +21,9 @@ public record Layers(
     entities = List.copyOf(entities);
     asyncapi = List.copyOf(asyncapi);
     proto = List.copyOf(proto);
+    graphql = List.copyOf(graphql);
+    processes = List.copyOf(processes);
+    scip = List.copyOf(scip);
     rules = List.copyOf(rules);
   }
 }

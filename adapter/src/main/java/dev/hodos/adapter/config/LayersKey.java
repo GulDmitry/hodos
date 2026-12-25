@@ -15,6 +15,9 @@ record LayersKey(
     @Nullable List<String> entities,
     @Nullable List<String> asyncapi,
     @Nullable List<String> proto,
+    @Nullable List<String> graphql,
+    @Nullable List<String> processes,
+    @Nullable List<String> scip,
     @Nullable List<String> catalogs,
     @Nullable List<String> routes) {
 
@@ -27,7 +30,8 @@ record LayersKey(
       Path file) {
     LayersKey read =
         Optional.ofNullable(layers)
-            .orElseGet(() -> new LayersKey(null, null, null, null, null, null, null));
+            .orElseGet(
+                () -> new LayersKey(null, null, null, null, null, null, null, null, null, null));
     return new Layers(
         Optional.ofNullable(code).orElseGet(() -> new CodeKey(null, null, null)).read(file),
         globs("layers.openapi", read.openapi, file),
@@ -35,6 +39,9 @@ record LayersKey(
         globs("layers.entities", read.entities, file),
         globs("layers.asyncapi", read.asyncapi, file),
         globs("layers.proto", read.proto, file),
+        globs("layers.graphql", read.graphql, file),
+        globs("layers.processes", read.processes, file),
+        globs("layers.scip", read.scip, file),
         new CopyLayers(
             globs("layers.catalogs", read.catalogs, file),
             globs("layers.routes", read.routes, file),

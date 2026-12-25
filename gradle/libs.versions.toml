@@ -9,6 +9,7 @@ errorprone = "2.52.0"
 errorprone-plugin = "5.2.0"
 google-java-format = "2.0.0"
 graalvm-buildtools = "1.1.21"
+graphql-java = "26.2"
 jackson = "3.3.1"
 jacoco = "0.8.16"
 javaparser = "3.29.0"
@@ -52,6 +53,7 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
 native-gradle-plugin = { module = "org.graalvm.buildtools:native-gradle-plugin", version.ref = "graalvm-buildtools" }
 javaparser-core = { module = "com.github.javaparser:javaparser-core", version.ref = "javaparser" }
+graphql-java = { module = "com.graphql-java:graphql-java", version.ref = "graphql-java" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }

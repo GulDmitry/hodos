@@ -26,6 +26,7 @@ dependencies {
     implementation libs.tree.sitter.java
     implementation libs.tree.sitter.php
     implementation libs.tree.sitter.typescript
+    implementation libs.graphql.java
 }
 
 // A recorded ablation lives once, under docs/; the jar carries it at the same path (`MeasurementRecords`).

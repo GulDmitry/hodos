@@ -131,7 +131,11 @@ public final class Ownership {
   }
 
   private static CanonicalId repositoryId(Mount mount) {
-    return CanonicalId.namespaced("", NodeKind.REPOSITORY.label(), mount.id());
+    return repositoryId(mount.id());
+  }
+
+  public static CanonicalId repositoryId(String mount) {
+    return CanonicalId.namespaced("", NodeKind.REPOSITORY.label(), mount);
   }
 
   private static Edge edge(CanonicalId from, EdgeKind kind, Node to) {

@@ -1,11 +1,13 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.asyncapi.AsyncApiLayer;
+import dev.hodos.adapter.bpmn.ProcessLayer;
 import dev.hodos.adapter.config.ConfigurationReader;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.KeptTree;
 import dev.hodos.adapter.filesystem.MountedTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.adapter.graphql.SdlLayer;
 import dev.hodos.adapter.i18n.CatalogLayer;
 import dev.hodos.adapter.i18n.RouteInventory;
 import dev.hodos.adapter.java.DeclaredTypes;
@@ -84,6 +86,8 @@ final class ConfigurationAssembly {
             new EntityLayer(files.texts(read.layers().entities())),
             new AsyncApiLayer(files.texts(read.layers().asyncapi())),
             new ProtoLayer(files.bytes(read.layers().proto())),
+            new SdlLayer(files.texts(read.layers().graphql())),
+            new ProcessLayer(files.texts(read.layers().processes())),
             new CatalogLayer(
                 files.texts(read.layers().copy().catalogs()), read.layers().copy().concepts()),
             new RouteInventory(files.texts(read.layers().copy().routes())),
@@ -102,6 +106,8 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().migrations()));
     sources.putAll(files.texts(read.layers().entities()));
     sources.putAll(files.texts(read.layers().asyncapi()));
+    sources.putAll(files.texts(read.layers().graphql()));
+    sources.putAll(files.texts(read.layers().processes()));
     sources.putAll(files.texts(read.layers().copy().catalogs()));
     sources.putAll(files.texts(read.layers().copy().routes()));
     sources.putAll(files.texts(read.layers().rules()));

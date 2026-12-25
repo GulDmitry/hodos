@@ -80,6 +80,7 @@ class RingsTest {
             "com.google.protobuf..",
             "com.structurizr..",
             "org.treesitter..",
+            "graphql..",
             "tools.jackson..",
             "com.fasterxml.jackson.annotation..",
             "java..",
