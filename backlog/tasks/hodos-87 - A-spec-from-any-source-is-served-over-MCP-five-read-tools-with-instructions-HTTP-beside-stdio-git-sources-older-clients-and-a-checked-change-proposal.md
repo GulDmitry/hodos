@@ -329,6 +329,14 @@ Next, on Claude Haiku through the Claude Code CLI driver (owner order: the local
   cases of each tree, three seeds: about 150 runs.
 - Then step 19 by their differences, criterion 6 closed, and the task removed.
 
-OPEN QUESTIONS: whether Haiku's subscription limits hold about 870 runs; whether a private git source needs a credential
-in v1.
+OPEN QUESTIONS: whether a private git source needs a credential in v1.
+
+Measured on Haiku (docs/measurements.md, 2026-12-25 experiments 1-4 and 6): 600 runs, 1.27 USD at list price.
+Step 19 applied: names stay bare, descriptions stay, the 2000 cap stays (each within error); the entry-file line wins
+recall, decided, and `README.md` gives it under `hodos mcp`; one endpoint per tree stays (a `tree` argument loses recall).
+The research note's lines link to the section. Decided unasked: error taken over cases (paired by seed), since the
+bench's repository-clustered error is unknown with one or two repositories.
+Measure later: experiment 5, arms `tools+plain`, `tools+route-ids`, `tools+open-many`, `tools+with-index` over the 20
+hodos cases, three seeds, 240 runs (stopped at 112 when measurements moved after every feature); decides whether
+`open` takes several ids, `route` returns ids and `index` is a tool. Then criterion 6 closes and the task is removed.
 <!-- SECTION:NOTES:END -->

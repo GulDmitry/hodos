@@ -10,6 +10,51 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 the MCP surface's experiments 1-4 and 6 on Claude Haiku
+
+- `hodos nav bench <cases> --tree hodos [--tree jagt] --parallel 4-6` from a copy of hodos's tree at `8871e9c` whose
+  `hodos.yml` names the experiment's `nav.arms`, `nav.seeds: 3`, `nav.time-limit: 600`, `nav.price: {input: 0.1,
+  output: 0.5}` and `claude-cli` with `claude-haiku-5-5`, Claude Code 2.1.352; jagt at `204f63c`.
+- The price is Haiku's list price as the CLI's own `costUSD` gives it (a probe call: 0.10 USD per million input
+  tokens, cache writes at twice that, reads at a tenth); hodos prices cache reads as fresh input, so costs are an upper bound.
+- Scored by `hodos nav score`; each difference is paired by seed, averaged per case, its standard error taken over cases
+  (recall and f1 over the cases with gold). A difference past twice its error is decided. The bench's own error is
+  clustered by repository and unknown with one or two.
+- Cases: experiments 1-4 all 20 hodos cases (2 control, 3 distractor, 2 single, 13 several); experiment 6 ten hodos and
+  ten jagt cases, two controls each.
+
+| experiment | arm, against its baseline | recall difference (SE) | f1 difference (SE) | tokens read difference (SE) |
+|------------|---------------------------|------------------------|--------------------|-----------------------------|
+| 1 names | `tools+prefixed` − `tools` | +0.04 (0.07) | +0.05 (0.07) | −300 (303) |
+| 2 descriptions | `tools+described-example` − `tools` | −0.19 (0.08) | −0.18 (0.08) | −393 (264) |
+| 3 caps | `tools+cap-1000` − `tools` (2000) | +0.03 (0.06) | +0.00 (0.06) | −262 (230) |
+| 3 caps | `tools+cap-4000` − `tools` (2000) | +0.04 (0.04) | +0.04 (0.05) | +210 (248) |
+| 4 instructions | `mixed+instructed` − `mixed` | +0.05 (0.06) | +0.05 (0.05) | +95 (168) |
+| 4 entry line | `mixed+entry-line` − `mixed` | +0.27 (0.09) | +0.26 (0.07) | +436 (146) |
+| 6 tree argument | `tools+tree-argument` − `tools` | −0.42 (0.10) | −0.40 (0.10) | +279 (230) |
+
+| arm | runs | recall | f1 | controls abstained | wrong-tool calls |
+|-----|------|--------|----|--------------------|------------------|
+| `tools` | 60 | 0.37 | 0.36 | 0.17 | 16 |
+| `tools+prefixed` | 60 | 0.41 | 0.42 | 0.50 | 6 |
+| `tools+described-example` | 60 | 0.18 | 0.18 | 0.50 | 17 |
+| `tools+cap-1000` / `tools+cap-4000` | 60 / 60 | 0.39 / 0.40 | 0.36 / 0.41 | 0.33 / 0.33 | 11 / 8 |
+| `mixed` / `mixed+instructed` / `mixed+entry-line` | 60 each | 0.16 / 0.21 / 0.44 | 0.16 / 0.21 / 0.42 | 0.17 each | 13 / 0 / 7 |
+| `tools` / `tools+tree-argument`, hodos and jagt | 60 / 60 | 0.51 / 0.09 | 0.48 / 0.08 | 0.25 / 0.33 | 11 / 17 |
+
+- Every run answered but one; Haiku answered from the task alone, no verb called, in about a third of runs.
+- Cost: 600 runs, 8.5 M input and 0.83 M output tokens, 1.27 USD at list price; about 30 minutes wall time.
+- Experiment 5 (`tools+plain`, `route-ids`, `open-many`, `with-index`) stopped at 112 of 240 runs when measurements moved
+  after every feature: no difference read.
+
+Led to:
+- Names stay the bare verbs: the prefix's difference lies within its error.
+- Descriptions stay as shipped (purpose and next call): the example costs recall, decided.
+- The 2000-token cap stays: neither 1000 nor 4000 moves recall or tokens past its error at 20 cases.
+- The entry-file line earns its place, decided; `README.md` gives it under `hodos mcp`. Server instructions show no
+  effect within error.
+- One endpoint per tree stays: a `tree` argument loses most recall, decided.
+
 ## 2026-12-25 the first nav run on Claude Haiku through the Claude Code CLI
 
 - `hodos nav run stand/cases --cases hodos-crawler-export,hodos-glossary-shared-alias --arm flat` on `449a27c` plus
