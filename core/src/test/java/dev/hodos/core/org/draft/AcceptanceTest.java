@@ -35,4 +35,18 @@ class AcceptanceTest {
   void requirementWithoutTheMarkerIsNotAccepted() {
     assertThat(Acceptance.accept(PAGE.replace("<!-- hodos:draft -->\n", ""), "List")).isEmpty();
   }
+
+  @Test
+  void acceptedFieldIsNamedByTheWordItsLayerGives() {
+    String page =
+        """
+        ### Requirement: Number
+        <!-- hodos:draft -->
+        <!-- hodos:cites `#field:schema:invoice.number` -->
+        The system SHALL number invoices.
+        """;
+
+    assertThat(Acceptance.accept(page, "number").orElseThrow())
+        .contains("Specifies: `invoice.number`\n");
+  }
 }

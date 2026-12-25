@@ -143,6 +143,38 @@ class OrgProfileTest {
   }
 
   @Test
+  void twoStoresHoldingOneCapabilityFolderNameGiveTwoCapabilitiesAndNoDuplicateId()
+      throws IOException {
+    String page =
+        """
+        # orders Specification
+
+        ## Purpose
+
+        Holds the order list.
+
+        ## Requirements
+
+        No requirement is written here yet.
+        """;
+    Files.writeString(root.resolve("README.md"), "# Shop\n");
+    Files.writeString(root.resolve("hodos.yml"), "index: README.md\norg: {}\n");
+    Files.createDirectories(root.resolve("organization/business/shop/orders"));
+    Files.createDirectories(root.resolve("organization/business/billing/orders"));
+    Files.writeString(root.resolve("organization/business/shop/orders/spec.md"), page);
+    Files.writeString(root.resolve("organization/business/billing/orders/spec.md"), page);
+
+    assertThat(tree(root).graph().nodes())
+        .filteredOn(node -> node.kind() == NodeKind.CAPABILITY)
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("shop#capability:orders", "billing#capability:orders");
+    assertThat(check(root, "duplicates")).doesNotContain("duplicate-id");
+    assertThat(tree(root).graph().diagnostics())
+        .extracting(diagnostic -> diagnostic.code())
+        .doesNotContain("duplicate-id");
+  }
+
+  @Test
   void exampleOrganizationHoldsItsPlantedFindingsAndNoOther() {
     assertThat(check(EXAMPLE).lines().filter(line -> line.matches(".*\\[[a-z]+\\]$")))
         .extracting(line -> line.substring(line.lastIndexOf('[')))

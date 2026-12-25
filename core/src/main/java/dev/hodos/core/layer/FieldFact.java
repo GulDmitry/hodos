@@ -82,6 +82,11 @@ public record FieldFact(
         .map(local -> local.substring(NAMESPACE.length(), local.indexOf(':', NAMESPACE.length())));
   }
 
+  public static Optional<String> word(CanonicalId id) {
+    return layer(id)
+        .map(layer -> id.local().orElseThrow().substring(NAMESPACE.length() + layer.length() + 1));
+  }
+
   private static CanonicalId id(String layer, String word) {
     return CanonicalId.namespaced(
         "", NodeKind.FIELD.label(), layer + ":" + word.toLowerCase(Locale.ROOT));

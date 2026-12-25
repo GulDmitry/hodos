@@ -1,5 +1,7 @@
 package dev.hodos.core.org.draft;
 
+import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.org.DraftMarkers;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +35,7 @@ public final class Acceptance {
         marker = at;
       }
       if (lines.get(at).startsWith("<!-- " + DraftMarkers.CITES)) {
-        CITED
-            .matcher(lines.get(at))
-            .results()
-            .forEach(found -> cited.add(KIND.matcher(found.group(1)).replaceFirst("")));
+        CITED.matcher(lines.get(at)).results().forEach(found -> cited.add(named(found.group(1))));
       }
     }
     if (marker < 0) {
@@ -46,6 +45,11 @@ public final class Acceptance {
         marker,
         "Specifies: " + String.join(" ", cited.stream().map(fact -> "`" + fact + "`").toList()));
     return Optional.of(String.join("\n", lines) + "\n");
+  }
+
+  private static String named(String fact) {
+    return FieldFact.word(new CanonicalId(fact))
+        .orElseGet(() -> KIND.matcher(fact).replaceFirst(""));
   }
 
   private static int heading(List<String> lines, String requirement) {

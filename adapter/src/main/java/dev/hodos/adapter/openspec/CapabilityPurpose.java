@@ -5,6 +5,7 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.index.StoreFolders;
 import dev.hodos.core.tree.Block;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Heading;
@@ -68,7 +69,7 @@ public final class CapabilityPurpose implements Hook {
     String folder = OpenSpecProfile.folder(capability.span().file(), 1);
     String name = folder.substring(folder.lastIndexOf('/') + 1);
     return new Node(
-        CanonicalId.namespaced(name, "capability", name),
+        CanonicalId.namespaced(StoreFolders.holding(folder).orElse(name), "capability", name),
         capability.kind(),
         capability.layer(),
         capability.span(),
