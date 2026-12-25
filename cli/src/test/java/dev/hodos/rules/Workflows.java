@@ -55,6 +55,8 @@ final class Workflows {
                 scalar(job.node(), "timeout-minutes").orElse(""),
                 upstream(job.where(), needs),
                 scalar(job.node(), "continue-on-error").orElse(""),
+                scalar(job.node(), "if").orElse(""),
+                scalars(job.node(), "permissions"),
                 stepNodes(job.node()).map(JobStep::of).toList()))
         .toList();
   }
@@ -154,6 +156,8 @@ final class Workflows {
       String timeoutMinutes,
       Set<String> upstream,
       String continueOnError,
+      String condition,
+      Map<String, String> permissions,
       List<JobStep> steps) {
 
     String where() {

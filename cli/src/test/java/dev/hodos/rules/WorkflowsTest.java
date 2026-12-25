@@ -117,4 +117,39 @@ class WorkflowsTest {
         .anySatisfy(
             step -> assertThat(step.run()).contains("gh release create").contains("assets/*"));
   }
+
+  @Test
+  void pagesJobDeploysOnlyOnPushToMainAfterTheGateJob() {
+    assertThat(workflows.jobs())
+        .filteredOn(job ->
+            job.steps().stream().anyMatch(step -> step.uses().startsWith("actions/deploy-pages@")))
+        .singleElement()
+        .satisfies(pages -> assertThat(pages.upstream()).contains("gate", "site"));
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "site".equals(job.id()))
+        .singleElement()
+        .satisfies(site -> {
+          assertThat(site.upstream()).contains("gate");
+          assertThat(site.condition())
+              .contains("github.event_name == 'push'")
+              .contains("github.ref == 'refs/heads/main'");
+        });
+  }
+
+  @Test
+  void siteArtifactIsTheSiteFolder() {
+    assertThat(workflows.jobs())
+        .flatExtracting(Workflows.Job::steps)
+        .filteredOn(step -> step.uses().startsWith("actions/upload-pages-artifact@"))
+        .singleElement()
+        .satisfies(step -> assertThat(step.with()).containsEntry("path", "site"));
+  }
+
+  @Test
+  void onlyThePagesJobsHoldPagesWritePermission() {
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "write".equals(job.permissions().get("pages")))
+        .extracting(Workflows.Job::id)
+        .containsExactlyInAnyOrder("site", "pages");
+  }
 }

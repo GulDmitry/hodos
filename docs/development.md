@@ -14,5 +14,6 @@ How hodos tests itself. Each part links to its home; nothing here restates it.
 | Test data budgets | a collection, parameter source or text block over its budget is a row of `gradle/test-data.tsv` with its reason | [`testing`](rules/testing.md) |
 | Measurements | every number hodos measured about itself, dated, newest first | [`measurements`](measurements.md) |
 | The refresh | the monthly and pre-release procedure | [`refresh`](refresh.md) |
+| The public page | main publishes `site/` to GitHub Pages after the gate | [`ci.yml`](../.github/workflows/ci.yml) |
 
 [Contributing](../CONTRIBUTING.md) lists the steps of a change.
