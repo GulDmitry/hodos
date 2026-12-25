@@ -184,4 +184,8 @@ Risks: a floor: the best model at publication solved about 49% of AppWorld's nor
 OPEN QUESTIONS: whether the task this one must precede should name it as a dependency; whether the pilot's ten tasks are enough for the owner or a longer run follows; which runner the spike keeps; whether the task's title and the note's file name move from "agent pack" to "app index".
 
 Chosen unasked (orchestrator): HODOS-88 depends on HODOS-90; the pilot size stands; the public pilot runs on the local llama-server through the nav model port, the private DEV run in a Claude session; the title says app index.
+Plan fixed, step 2: a scenario's code span gave no `specifies` edge (`OwnCode` leaves out nested nodes; the consistency spec said "its own lines"), so `LayerTree` also reads the code spans of a requirement's scenarios, the edge still from the requirement; the change carries the consistency delta.
+Plan fixed, step 5: one adapter class, `AppIndexFolder`, writes the folder and reads `app-index.json` as the `AppIndexStore`; no `AppIndexFile`. Step 6: the command is registered in `HodosCommand`, not `Hodos.java`.
+Plan fixed: the change stays open in the stream commits, so stream 3 adds its anchor; step 16 archives it.
+Chosen unasked (stream 1): preconditions are the scenarios' GIVEN, not WHEN (WHEN is the step's action); source order is line order, two edges on one line by node id (the graph sorts edges, no column kept); `app-index.path` defaults to `app-index`; a card's continuation key is the first 12 hex digits of its fingerprint.
 <!-- SECTION:NOTES:END -->

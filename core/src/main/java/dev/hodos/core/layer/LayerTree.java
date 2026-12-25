@@ -54,7 +54,8 @@ public final class LayerTree implements SpecTree {
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.REQUIREMENT)
             .flatMap(requirement ->
-                OwnCode.of(requirement, nodes, tree::document)
+                Stream.concat(Stream.of(requirement), scenarios(requirement, nodes))
+                    .flatMap(node -> OwnCode.of(node, nodes, tree::document))
                     .flatMap(code ->
                         configured.stream()
                             .flatMap(layer -> layer.named(code.text()).stream())
@@ -89,6 +90,16 @@ public final class LayerTree implements SpecTree {
   @Override
   public Optional<String> text(String path) {
     return tree.text(path);
+  }
+
+  private static Stream<Node> scenarios(Node requirement, List<Node> nodes) {
+    Span outer = requirement.span();
+    return nodes.stream()
+        .filter(node -> node.kind() == NodeKind.SCENARIO)
+        .filter(node -> node.span().file().equals(outer.file()))
+        .filter(node ->
+            outer.firstLine() <= node.span().firstLine()
+                && node.span().lastLine() <= outer.lastLine());
   }
 
   private static Edge specifies(Node requirement, Code code, CanonicalId id, boolean resolved) {

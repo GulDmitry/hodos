@@ -321,6 +321,41 @@ tasks.register('adviseOwn', JavaExec) {
     ownRun(it, 'advise', "hodos advise recommends over hodos's own tree", true, true)
 }
 
+// The synthetic shop's committed app index is what a rebuild writes, so a change of the app index shows in its diff.
+tasks.register('appIndexExample', JavaExec) {
+    group = 'verification'
+    description = 'Runs hodos app-index over examples/app-index/shop and fails when it differs from the committed one.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    def shop = rootProject.file('examples/app-index/shop')
+    def built = layout.buildDirectory.dir('app-index-example')
+    inputs.dir(shop).withPropertyName('shop').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(built).withPropertyName('built')
+    outputs.cacheIf { true }
+    argumentProviders.add({ ['app-index', shop.absolutePath, '--out', built.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+    doFirst { JavaExec run ->
+        built.get().asFile.deleteDir()
+        run.standardOutput = OutputStream.nullOutputStream()
+    }
+    doLast {
+        def committed = new File(shop, 'app-index')
+        def fresh = built.get().asFile
+        def names = { File root ->
+            root.exists() ? java.nio.file.Files.walk(root.toPath()).withCloseable { paths ->
+                paths.filter { java.nio.file.Files.isRegularFile(it) }.map { root.toPath().relativize(it).toString() }.toList()
+            } : []
+        }
+        def differing = (names(committed) + names(fresh)).unique().findAll { String name ->
+            def left = new File(committed, name)
+            def right = new File(fresh, name)
+            !left.exists() || !right.exists() || left.bytes != right.bytes
+        }
+        if (differing) {
+            throw new GradleException("examples/app-index/shop/app-index differs from a rebuild in: ${differing.join(', ')}; run hodos app-index over it")
+        }
+    }
+}
+
 // The server over hodos's own tree, fed a fixed request list: what an agent reads first stays inside its budget.
 tasks.register('mcpOwn', JavaExec) {
     description = 'Serves hodos\'s own tree over MCP with check on: instructions, descriptions and answers in their caps.'

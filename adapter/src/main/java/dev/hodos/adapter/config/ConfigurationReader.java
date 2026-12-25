@@ -46,6 +46,7 @@ public final class ConfigurationReader {
           new NavigationKeys(null, null, null, null, null, null),
           new WordingKeys(null, null),
           null,
+          null,
           null);
 
   private final StrictYaml yaml = new StrictYaml();
@@ -103,7 +104,10 @@ public final class ConfigurationReader {
         navigation(keys.navigation(), file),
         keys.wording().read(defaults.wording()),
         Optional.ofNullable(keys.commands()).orElseGet(() -> new CommandsKey(null)).read(file),
-        Optional.ofNullable(keys.drift()).orElseGet(() -> new DriftKey(null)).read());
+        Optional.ofNullable(keys.drift()).orElseGet(() -> new DriftKey(null)).read(),
+        Optional.ofNullable(keys.appIndex())
+            .orElseGet(() -> new AppIndexKey(null, null, null))
+            .read(file));
   }
 
   private static Navigation navigation(NavigationKeys keys, Path file) {
@@ -210,7 +214,8 @@ public final class ConfigurationReader {
       @JsonUnwrapped NavigationKeys navigation,
       @JsonUnwrapped WordingKeys wording,
       @Nullable CommandsKey commands,
-      @Nullable DriftKey drift) {}
+      @Nullable DriftKey drift,
+      @Nullable AppIndexKey appIndex) {}
 
   private record LayerKeys(
       @Nullable CodeKey code,

@@ -1,0 +1,56 @@
+package dev.hodos.core.appindex;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class TaskLinesTest {
+
+  @Test
+  void appIndexHoldsOneLineACardSortedById() {
+    Step read =
+        new Step(
+            Binding.OPERATION,
+            "#operation:GET /orders",
+            "GET /orders",
+            Optional.empty(),
+            Optional.empty(),
+            Effect.READ,
+            "",
+            "");
+    Step delete =
+        new Step(
+            Binding.OPERATION,
+            "#operation:DELETE /carts/{id}",
+            "DELETE /carts/{id}",
+            Optional.empty(),
+            Optional.empty(),
+            Effect.IRREVERSIBLE,
+            "",
+            "");
+
+    String lines =
+        TaskLines.render(
+            new AppIndex(
+                List.of(
+                    new Card(
+                        "shop#requirement:orders-are-listed",
+                        "Orders are listed",
+                        List.of(),
+                        List.of(read),
+                        List.of()),
+                    new Card(
+                        "shop#requirement:a-cart-is-dropped",
+                        "A cart is dropped",
+                        List.of(),
+                        List.of(read, delete),
+                        List.of()))));
+
+    assertThat(lines.lines())
+        .containsExactly(
+            "shop#requirement:a-cart-is-dropped · A cart is dropped · irreversible",
+            "shop#requirement:orders-are-listed · Orders are listed · read");
+  }
+}

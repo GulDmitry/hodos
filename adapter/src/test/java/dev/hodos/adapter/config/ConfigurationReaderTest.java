@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.AgentFiles;
+import dev.hodos.core.config.AppIndexSettings;
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Commands;
@@ -100,7 +101,8 @@ class ConfigurationReaderTest {
                 read.nav(),
                 read.wording(),
                 Commands.none(),
-                new Drift(false)));
+                new Drift(false),
+                AppIndexSettings.defaults()));
   }
 
   @Test
@@ -159,6 +161,7 @@ class ConfigurationReaderTest {
         commands:
           known: [{runner: gradle, target: test, reason: the java plugin registers it}]
         drift: {gating: true}
+        app-index: {path: build/app-index, outward: ['POST /orders/*/send'], irreversible: ['POST /orders/*/void']}
         """);
 
     Configuration read =
@@ -205,7 +208,11 @@ class ConfigurationReaderTest {
                     List.of(
                         new Commands.KnownTarget(
                             "gradle", "test", "the java plugin registers it"))),
-                new Drift(true)));
+                new Drift(true),
+                new AppIndexSettings(
+                    "build/app-index",
+                    List.of("POST /orders/*/send"),
+                    List.of("POST /orders/*/void"))));
   }
 
   @Test
@@ -235,6 +242,7 @@ class ConfigurationReaderTest {
         "'code: {governs: {check: [''a[b'']}}' | glob `a[b` of `code.governs.check` is no glob:"
             + " Missing ']",
         "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']",
+        "'app-index: {outward: [''a[b'']}' | key `app-index.outward` holds `a[b`, no glob: Missing ']",
         "exempt: [{path: notes.md, gates: [reachble], reason: old}] | exemption `notes.md` names"
             + " the gate `reachble`, not one hodos has; it has: links, reachable, size"
       })
@@ -292,8 +300,8 @@ class ConfigurationReaderTest {
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(
             root.resolve("hodos.yml")
-                + ": key `rots` is not one hodos knows; it knows: agents, caps, code, commands, corpus,"
-                + " drift, embedding, enums, exempt, hidden, index, layers, leak-terms, locales,"
+                + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code, commands,"
+                + " corpus, drift, embedding, enums, exempt, hidden, index, layers, leak-terms, locales,"
                 + " markers, meaning, model, nav, navigability, node-chars, page-lines, profile, proof,"
                 + " roots, rules, sentence-words, site-root, site-urls, smells");
   }

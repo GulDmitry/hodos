@@ -1,0 +1,22 @@
+openapi: 3.1.0
+info:
+  title: shop
+  version: 1.0.0
+paths:
+  /carts:
+    post:
+      summary: open a cart
+  /carts/{id}/items:
+    post:
+      summary: add an item to a cart
+  /orders:
+    get:
+      summary: list the orders
+    post:
+      summary: place an order from a cart
+  /orders/{id}:
+    delete:
+      summary: cancel an order
+  /orders/{id}/send:
+    post:
+      summary: send an order to its supplier

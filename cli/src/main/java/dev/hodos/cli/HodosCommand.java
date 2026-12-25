@@ -15,6 +15,7 @@ import picocli.CommandLine.Command;
       ReviewCommand.class,
       ProfileCommand.class,
       IndexCommand.class,
+      AppIndexCommand.class,
       RouteCommand.class,
       SearchCommand.class,
       OpenCommand.class,

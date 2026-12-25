@@ -25,7 +25,8 @@ import org.junit.jupiter.api.Test;
 class LayerTreeTest {
 
   @Test
-  void requirementNamingOperationsSpecifiesEachConfiguredLayerNamesResolvedOnlyWhenItHoldsIt() {
+  void
+      requirementOrItsScenarioNamingOperationsSpecifiesEachConfiguredLayerNamesResolvedOnlyWhenItHoldsIt() {
     Node held =
         new Node(
             new CanonicalId("#operation:GET /orders"),
@@ -41,7 +42,7 @@ class LayerTreeTest {
                             new CanonicalId("orders#requirement:list"),
                             NodeKind.REQUIREMENT,
                             "spec",
-                            new Span("specs/orders/spec.md", 1, 2)),
+                            new Span("specs/orders/spec.md", 1, 3)),
                         new Node(
                             new CanonicalId("orders#requirement:list/a-list"),
                             NodeKind.SCENARIO,
@@ -99,6 +100,13 @@ class LayerTreeTest {
                 EdgeKind.SPECIFIES,
                 held.id(),
                 new Span("specs/orders/spec.md", 2, 2),
+                "GET /orders",
+                "GET /orders"),
+            new Edge(
+                new CanonicalId("orders#requirement:list"),
+                EdgeKind.SPECIFIES,
+                held.id(),
+                new Span("specs/orders/spec.md", 3, 3),
                 "GET /orders",
                 "GET /orders"),
             new Edge(

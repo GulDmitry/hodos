@@ -14,6 +14,9 @@ exempt:
   - path: examples/profiles/*/fixtures/**
     gates: [reachable, structure, references, shape, duplicates, index]
     reason: an example profile's fixture is a tree in its own format, planting the defects its graph expects
+  - path: examples/app-index/**
+    gates: [reachable, structure, references, shape, duplicates, index, symbols]
+    reason: the synthetic shop is a tree hodos app-index reads, naming operations of its own API description
 code:
   sources: [core/src/main/java, check/src/main/java, nav/src/main/java, advise/src/main/java, proof/src/main/java,
             adapter/src/main/java, cli/src/main/java, build-tools/src/main/java, gradle-plugin/src/main/java,

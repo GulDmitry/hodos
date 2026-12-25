@@ -1,0 +1,5 @@
+/cart:
+  cart-empty: cart.empty
+/orders:
+  order-placed: orders.placed
+  order-sent: orders.sent

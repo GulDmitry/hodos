@@ -13,7 +13,8 @@ public record Configuration(
     Navigation nav,
     Wording wording,
     Commands commands,
-    Drift drift) {
+    Drift drift,
+    AppIndexSettings appIndex) {
 
   public Configuration {
     exempt = List.copyOf(exempt);
