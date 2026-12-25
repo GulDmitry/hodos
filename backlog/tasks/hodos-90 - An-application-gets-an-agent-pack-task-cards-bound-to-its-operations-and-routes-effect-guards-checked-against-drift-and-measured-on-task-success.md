@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-25T10:17:00Z'
+updated_date: '2026-12-25T10:21:00Z'
 labels:
   - pack
 dependencies: []
@@ -39,3 +40,9 @@ A spec for developers says how an application is built; an agent pack says what 
 - [ ] #7 git diff --cached names no user, employer, ticket, machine or home path
 - [ ] #8 One commit; every branch, log and temporary file this task created removed
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decided (owner): the working terms are "spec index" (today's flat index: how the application is built, for developers and coding agents) and "app index" (this task: what a user or tester can do, API first, UI as fallback).
+<!-- SECTION:NOTES:END -->
