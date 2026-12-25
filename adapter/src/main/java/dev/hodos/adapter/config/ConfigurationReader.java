@@ -44,7 +44,7 @@ public final class ConfigurationReader {
           null,
           new LayerKeys(null, null, null, null, null),
           new NavigationKeys(null, null, null, null, null, null),
-          new WordingKeys(null, null),
+          new WordingKeys(null),
           null,
           null,
           null);

@@ -102,7 +102,7 @@ Refresh gate 5, 2026-12-25. Each cell is what the peer's own page claims; hodos 
 | `reachable` | none found | |
 | `index`, `shape`, `structure` | OpenSpec `validate --strict`; planlint's OpenSpec rules | any format through a profile |
 | `duplicates`, `outcomes`, `states`, `enums`, `copy` | Spec Kit analyze and Kiro, by a model; VeriSpec, by a model | deterministic |
-| `terms`, `meaning`, `smells`, `markers` | Vale vocabularies and rules | over typed nodes, not prose alone |
+| `terms`, `meaning`, `markers` | Vale vocabularies and rules | over typed nodes, not prose alone |
 | `supersession`, `cycles` | Doorstop and StrictDoc cycles | |
 | `size`, `lines`, `agents`, `hidden` | agnix load limits; AsItIs agent tools budget and hidden content | agnix is called, not rebuilt ([0022](../decisions/0022-an-external-linter-is-a-program-behind-a-port.md)) |
 | `commands` | planlint G004 and G011 | |
@@ -140,7 +140,8 @@ Shared with one peer: agents-md also bans line citations and checks that an inde
 
 - Taken, in the [`change`](../../openspec/specs/change/spec.md) and [`consistency`](../../openspec/specs/consistency/spec.md)
   specs ([0025](../decisions/0025-a-change-is-two-graphs-compared-by-canonical-id.md)): drift, the semantic diff, impact,
-  review stamps, unresolved markers, cycles, cited commands, ids named in code and SARIF; smells stay an advisory lint.
+  review stamps, unresolved markers, cycles, cited commands, ids named in code and SARIF; smells dropped, as their
+  ablation showed no cost.
 - Every other row is a candidate for the owner, ranked by fit.
 - The tools called beside hodos, never rebuilt, stay Vale, lychee, cspell and the schema linters.
 - Unmeasured: every fit above; no candidate has a fixture or a `nav` experiment yet.

@@ -1,6 +1,6 @@
 # Change detection
 
-What peers check about a change between spec and code, and the gates hodos builds on it: markers, cycles, smells, cited
+What peers check about a change between spec and code, and the gates hodos builds on it: markers, cycles, cited
 commands, ids named in code, a semantic diff, review stamps, drift and SARIF. Pages read 2026-12-24 unless said.
 
 ## Markers
@@ -21,9 +21,9 @@ commands, ids named in code, a semantic diff, review stamps, drift and SARIF. Pa
 ## Smells
 
 - Smella reports requirement smells (vague words, escape clauses, open-ended lists) at a precision of 59 %, summarised
-  in [peer-features](peer-features.md). Too low to gate: hodos reports smells as an advisory lint, kept only if its
-  `Vague` ablation shows a cost; on Claude Haiku it showed none
-  ([measured](../measurements.md#2026-12-25-the-vague-word-ablation-on-claude-haiku)).
+  in [peer-features](peer-features.md). Too low to gate; an advisory lint was kept only if its `Vague` ablation showed
+  a cost. On Claude Haiku it showed none
+  ([measured](../measurements.md#2026-12-25-the-vague-word-ablation-on-claude-haiku)), so hodos ships no smells check.
 
 ## Cited commands
 

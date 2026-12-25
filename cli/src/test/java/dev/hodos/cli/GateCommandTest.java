@@ -263,9 +263,7 @@ class GateCommandTest {
     "navigability, ambiguous-text, 0",
     "navigability, deep, 0",
     "navigability, fan-out, 0",
-    "navigability, gating, 1",
-    "smells, clean, 0",
-    "smells, vague, 0"
+    "navigability, gating, 1"
   })
   void plantedDefectGivesExactlyItsFindingAndTheCleanTreeNone(String gate, String plant, int code)
       throws IOException, URISyntaxException {

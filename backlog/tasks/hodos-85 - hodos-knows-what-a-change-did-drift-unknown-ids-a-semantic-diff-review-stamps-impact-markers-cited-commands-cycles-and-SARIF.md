@@ -414,6 +414,7 @@ Next: the `vague-word` ablation on Claude Haiku through the Claude Code CLI driv
 result goes to docs/measurements.md, and `smells` is removed with its default when no cost shows.
 Measured: the `vague-word` ablation on Haiku (docs/measurements.md, 2026-12-25): recall change +0.01 (SE 0.04) over 20
 hodos cases, three seeds, 120 runs, 0.40 USD; no cost shows, so by the plan `smells` and its default list are removed.
-Next (a code change, built in the feature phase): remove the `smells` gate, its default list, `.stand/smells/`, the
-scenario of the check spec and its tests, through an `openspec/changes/` folder; `Vague` stays as an injector.
+Built: the `smells` gate, its key, default lists, schema entry, `.stand/smells/` and tests are removed; `Vague` stays as
+an injector with its threshold `stand/thresholds/vague-word.yml`, which the measurement cites.
+Spec phase: remove requirement "A requirement smell is a lint" from check, and its stamp in `hodos-stamps.json`
 <!-- SECTION:NOTES:END -->

@@ -23,7 +23,6 @@ import dev.hodos.check.ReferencesGate;
 import dev.hodos.check.ShapeGate;
 import dev.hodos.check.SiteRoutes;
 import dev.hodos.check.SizeGate;
-import dev.hodos.check.SmellsGate;
 import dev.hodos.check.StatesGate;
 import dev.hodos.check.StructureGate;
 import dev.hodos.check.SupersessionGate;
@@ -100,8 +99,6 @@ final class Gates {
         "A requirement is one link from the index, an index page within its fan-out, a link text"
             + " one file; advisory unless set gating.");
     gates.put(
-        "smells", "No requirement holds a vague word, an escape clause or an open list; advisory.");
-    gates.put(
         "drift",
         "A requirement and the code it names change together since `--since`; advisory unless set"
             + " gating.");
@@ -158,7 +155,6 @@ final class Gates {
                 new AppIndexCompiler(new Effects(configuration.appIndex())),
                 configuration.appIndex().path() + "/" + AppIndexFolder.JSON));
     all.put("navigability", () -> new NavigabilityGate(configuration.reach()));
-    all.put("smells", () -> new SmellsGate(configuration.wording().smells()));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

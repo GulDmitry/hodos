@@ -62,15 +62,7 @@ final class ProfileBinding {
                     exempt.path("gates").valueStream().map(JsonNode::asString).toList(),
                     exempt.path("reason").asString()))
             .toList(),
-        new Wording(
-            defaults.path("markers").valueStream().map(JsonNode::asString).toList(),
-            defaults.path("smells").properties().stream()
-                .collect(
-                    Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().valueStream().map(JsonNode::asString).toList(),
-                        (one, _) -> one,
-                        TreeMap::new))));
+        new Wording(defaults.path("markers").valueStream().map(JsonNode::asString).toList()));
   }
 
   private static FileSelector file(JsonNode file) {

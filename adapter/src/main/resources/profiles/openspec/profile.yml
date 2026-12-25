@@ -36,10 +36,6 @@ defaults:
   roots: ["**/README.md", "**/index.md", "**/CHANGELOG.md", "**/AGENTS.md", "**/SKILL.md", "**/SECURITY.md",
           "**/CONTRIBUTING.md", "**/CODE_OF_CONDUCT.md", "**/SUPPORT.md", "**/specs/*/spec.md", "**/changes/*/*.md"]
   markers: ["TBD", "TBC", "TODO", "???", "[NEEDS CLARIFICATION"]
-  smells:
-    vague word: ["appropriate", "adequate", "easy", "fast", "flexible", "intuitive", "quickly", "robust", "user-friendly"]
-    escape clause: ["as appropriate", "as far as possible", "if necessary", "if possible", "where possible"]
-    open-ended list: ["and so on", "etc.", "including but not limited to"]
   exempt:
     - { path: "**/changes/archive/**", reason: "an archived change is the record of a past delta, never edited" }
     - path: "**/CHANGELOG.md"

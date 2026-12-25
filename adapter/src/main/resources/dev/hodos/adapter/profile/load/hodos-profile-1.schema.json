@@ -26,10 +26,6 @@
       "properties": {
         "roots": { "type": "array", "items": { "$ref": "#/$defs/text" } },
         "markers": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
-        "smells": {
-          "type": "object",
-          "additionalProperties": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } }
-        },
         "exempt": {
           "type": "array",
           "items": {

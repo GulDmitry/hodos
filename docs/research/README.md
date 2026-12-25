@@ -15,5 +15,5 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`caching.md`](caching.md) | what hodos may keep between runs: each pure stage and its key, what is never kept, and the proof that a cached run equals an uncached one |
 | [`agent-files.md`](agent-files.md) | how the files an agent loads first are checked: an entry-file linter, invisible characters, comments that instruct |
 | [`native-image.md`](native-image.md) | whether a GraalVM native binary has a future after Oracle detached GraalVM from Java SE |
-| [`change-detection.md`](change-detection.md) | what a change broke between spec and code: markers, cycles, smells, cited commands, stamps, drift, SARIF |
+| [`change-detection.md`](change-detection.md) | what a change broke between spec and code: markers, cycles, cited commands, stamps, drift, SARIF |
 | [`agent-packs.md`](agent-packs.md) | whether a checked pack of task cards, states and guards lets a model operate and test an application: prior art, the gap, the experiment |

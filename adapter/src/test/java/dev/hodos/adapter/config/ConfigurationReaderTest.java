@@ -113,7 +113,6 @@ class ConfigurationReaderTest {
         new ConfigurationReader(new Profiles(), List.of("reachable", "size")).read(root);
 
     assertThat(read.wording().markers()).containsExactly("FIXME");
-    assertThat(read.wording().smells()).containsKey("vague word");
   }
 
   @Test
@@ -156,7 +155,6 @@ class ConfigurationReaderTest {
         navigability: {gating: true, fan-out: 12}
         hidden: {gating: true}
         markers: [TBD]
-        smells: {vague word: [fast]}
         agents: {version: 0.66.2, report: agnix.json}
         commands:
           known: [{runner: gradle, target: test, reason: the java plugin registers it}]
@@ -203,7 +201,7 @@ class ConfigurationReaderTest {
                         new TreeMap<>(Map.of("orders.status", "order.status"))),
                     List.of("rules/*.ttl")),
                 read.nav(),
-                new Wording(List.of("TBD"), new TreeMap<>(Map.of("vague word", List.of("fast")))),
+                new Wording(List.of("TBD")),
                 new Commands(
                     List.of(
                         new Commands.KnownTarget(
@@ -303,7 +301,7 @@ class ConfigurationReaderTest {
                 + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code, commands,"
                 + " corpus, drift, embedding, enums, exempt, hidden, index, layers, leak-terms, locales,"
                 + " markers, meaning, model, nav, navigability, node-chars, page-lines, profile, proof,"
-                + " roots, rules, sentence-words, site-root, site-urls, smells");
+                + " roots, rules, sentence-words, site-root, site-urls");
   }
 
   @ParameterizedTest

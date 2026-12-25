@@ -182,7 +182,7 @@ class ProfileLoaderTest {
         .hasToString(
             "ProfileDefaults[roots=[README.md, */index.md], exempt=[Exemption[path=**/archive/**,"
                 + " gates=[size], reason=an archive is never edited]],"
-                + " wording=Wording[markers=[], smells={}]]");
+                + " wording=Wording[markers=[]]]");
   }
 
   @Test
