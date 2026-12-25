@@ -103,7 +103,6 @@ org.commonmark:commonmark-ext-gfm-tables:0.32.0=mainPmdAuxClasspath,nativeImageC
 org.commonmark:commonmark-ext-yaml-front-matter:0.32.0=mainPmdAuxClasspath,nativeImageClasspath,nativeImageTestClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.commonmark:commonmark:0.29.0=annotationProcessor,testAnnotationProcessor
 org.commonmark:commonmark:0.32.0=mainPmdAuxClasspath,nativeImageClasspath,nativeImageTestClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
-org.eclipse.jgit:org.eclipse.jgit:8.0.0.202612020050-r=mainPmdAuxClasspath,nativeImageClasspath,nativeImageTestClasspath,runtimeClasspath,testCompileClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.16=mainPmdAuxClasspath,nativeImageClasspath,nativeImageTestClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.eclipse.jetty:jetty-http:12.1.16=mainPmdAuxClasspath,nativeImageClasspath,nativeImageTestClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath
 org.eclipse.jetty:jetty-io:12.1.16=mainPmdAuxClasspath,nativeImageClasspath,nativeImageTestClasspath,runtimeClasspath,testPmdAuxClasspath,testRuntimeClasspath

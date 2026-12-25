@@ -291,7 +291,7 @@ Stream 1 steps 5-7 decided unasked:
 - Tool descriptions are `Verb.description()`, also the verbs' command help and nav's `described-today` baseline.
 
 Stream 4 steps 15-17 and 20 decided unasked:
-- Stream 2's decision is 0022: HODOS-89 took 0021 first.
+- Stream 2's decision is 0023: HODOS-89 took 0021 and HODOS-86 0022 first.
 - No servlet type leaves `adapter`: `HttpEndpoints.serving` takes `ToolServer`s, `ToolServer.servlet()` builds the era
   switch over the SDK's two servlets; their own Origin check is off, `OriginFilter` judges it.
 - `Serving` builds a tree's server for `mcp` and `serve`; it asks the folder again on every call, so a refreshed git source
