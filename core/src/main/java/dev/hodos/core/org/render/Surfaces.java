@@ -8,6 +8,7 @@ import dev.hodos.core.org.Ownership;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -35,7 +36,9 @@ final class Surfaces {
           .repositoryOf(node.span().file())
           .ifPresent(repository -> {
             if (node.kind() == NodeKind.OPERATION) {
-              serves.computeIfAbsent(repository, _ -> new TreeSet<>()).add(Homes.name(node.id()));
+              served(node)
+                  .ifPresent(
+                      name -> serves.computeIfAbsent(repository, _ -> new TreeSet<>()).add(name));
             }
             call(node, REQUEST, requests, repository);
             call(node, PUBLISHES, publishes, repository);
@@ -55,6 +58,15 @@ final class Surfaces {
                 publishes.getOrDefault(repository, List.of()),
                 listens.getOrDefault(repository, Set.of())))
         .toList();
+  }
+
+  private static Optional<String> served(Node node) {
+    String verb = node.fields().get("verb");
+    String path = node.fields().get("path");
+    if (node.fields().containsKey("unresolved")) {
+      return Optional.empty();
+    }
+    return Optional.of(verb != null && path != null ? verb + " " + path : Homes.name(node.id()));
   }
 
   private static void call(

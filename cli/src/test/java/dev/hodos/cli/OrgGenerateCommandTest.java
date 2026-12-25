@@ -74,4 +74,113 @@ class OrgGenerateCommandTest {
     assertThat(Files.readString(root.resolve("organization/business/checkout/general/facts.md")))
         .contains("`#operation:GET /orders`");
   }
+
+  @Test
+  void twoMountsThatCallEachOtherOverHttpAreOneDependsOnLink() throws IOException {
+    Files.createDirectories(root.resolve("model"));
+    Files.createDirectories(root.resolve("code/shop/src"));
+    Files.createDirectories(root.resolve("code/billing/src"));
+    Files.writeString(
+        root.resolve("model/workspace.json"),
+        """
+        {"model": {"softwareSystems": [
+          {"id": "1", "name": "Shop", "containers": [
+            {"id": "2", "name": "ShopApi", "group": "Checkout",
+             "properties": {"repository": "git.example.org/acme/shop"}}]},
+          {"id": "3", "name": "Billing", "containers": [
+            {"id": "4", "name": "BillingApi", "group": "Invoicing",
+             "properties": {"repository": "git.example.org/acme/billing"}}]}]}}
+        """);
+    Files.writeString(
+        root.resolve("code/shop/src/Shop.java"),
+        """
+        class Shop {
+          void bill() { restClient.post().uri("/invoices").retrieve(); }
+        }
+        """);
+    Files.writeString(
+        root.resolve("code/billing/src/Invoices.java"),
+        """
+        @RestController
+        class Invoices {
+          @PostMapping("/invoices")
+          void create() {}
+        }
+        """);
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        index: README.md
+        org:
+          model: model/workspace.json
+          mounts:
+            shop: {path: code/shop, module: Shop/ShopApi}
+            billing: {path: code/billing, module: Billing/BillingApi}
+        """);
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .execute("org", "generate", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(
+            Files.readString(root.resolve("organization/infrastructure/shop/containers/facts.md")))
+        .contains(
+            "- `#container:Shop/ShopApi` depends on `#container:Billing/BillingApi`: POST /invoices");
+  }
+
+  @Test
+  void oneMountPublishingToAQueueAnotherListensOnIsOneConsumesLink() throws IOException {
+    Files.createDirectories(root.resolve("model"));
+    Files.createDirectories(root.resolve("code/shop/src"));
+    Files.createDirectories(root.resolve("code/billing/src"));
+    Files.writeString(
+        root.resolve("model/workspace.json"),
+        """
+        {"model": {"softwareSystems": [
+          {"id": "1", "name": "Shop", "containers": [
+            {"id": "2", "name": "ShopApi", "group": "Checkout",
+             "properties": {"repository": "git.example.org/acme/shop"}}]},
+          {"id": "3", "name": "Billing", "containers": [
+            {"id": "4", "name": "BillingApi", "group": "Invoicing",
+             "properties": {"repository": "git.example.org/acme/billing"}}]}]}}
+        """);
+    Files.writeString(
+        root.resolve("code/shop/src/Shop.java"),
+        """
+        class Shop {
+          void bill() { kafkaTemplate.send("invoices", "x"); }
+        }
+        """);
+    Files.writeString(
+        root.resolve("code/billing/src/Invoices.java"),
+        """
+        class Invoices {
+          @KafkaListener(topics = "invoices")
+          void on(String message) {}
+        }
+        """);
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        index: README.md
+        org:
+          model: model/workspace.json
+          mounts:
+            shop: {path: code/shop, module: Shop/ShopApi}
+            billing: {path: code/billing, module: Billing/BillingApi}
+        """);
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .execute("org", "generate", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(
+            Files.readString(
+                root.resolve("organization/infrastructure/billing/containers/facts.md")))
+        .contains("- `#container:Billing/BillingApi` consumes `#container:Shop/ShopApi`: invoices");
+  }
 }

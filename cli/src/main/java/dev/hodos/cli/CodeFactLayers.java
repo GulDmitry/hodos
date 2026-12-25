@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.MountedTree;
 import dev.hodos.adapter.treesitter.AngularFacts;
+import dev.hodos.adapter.treesitter.CallFacts;
 import dev.hodos.adapter.treesitter.DoctrineFacts;
 import dev.hodos.adapter.treesitter.JpaFacts;
 import dev.hodos.adapter.treesitter.PhpRoutes;
@@ -26,6 +27,7 @@ final class CodeFactLayers {
         new DoctrineFacts(queries, texts),
         new PhpRoutes(queries, texts),
         new AngularFacts(queries, texts),
+        new CallFacts(queries, texts),
         new QueryLayer(queries, texts, List.of("spring/components")));
   }
 }

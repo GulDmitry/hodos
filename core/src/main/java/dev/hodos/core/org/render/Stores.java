@@ -141,7 +141,8 @@ public final class Stores {
       Set<String> held = facts.stream().map(Fact::id).collect(Collectors.toSet());
       List<String> dependencies =
           graph.edges().stream()
-              .filter(edge -> edge.kind() == EdgeKind.DEPENDS_ON)
+              .filter(
+                  edge -> edge.kind() == EdgeKind.DEPENDS_ON || edge.kind() == EdgeKind.CONSUMES)
               .filter(edge ->
                   held.contains(reached.getOrDefault(edge.from().value(), edge.from().value())))
               .filter(edge ->
@@ -162,7 +163,7 @@ public final class Stores {
   private static String dependency(Edge edge, Map<String, String> reached) {
     return "`"
         + reached.getOrDefault(edge.from().value(), edge.from().value())
-        + "` depends on `"
+        + (edge.kind() == EdgeKind.CONSUMES ? "` consumes `" : "` depends on `")
         + reached.getOrDefault(edge.to().value(), edge.to().value())
         + "`"
         + (edge.text().isBlank() ? "" : ": " + edge.text());

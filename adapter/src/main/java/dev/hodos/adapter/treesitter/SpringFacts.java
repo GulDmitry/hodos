@@ -10,6 +10,7 @@ import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.SourceQueries.Capture;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -38,8 +39,9 @@ public final class SpringFacts implements LayerSource {
     Constants constants = new Constants(run, "java");
     List<Node> nodes = new ArrayList<>();
     List<Prefix> prefixes = prefixes(run, constants);
+    List<Prefix> clients = clients(run, constants);
     Map<String, String> permissions = permissions(run);
-    mappings(run, constants, prefixes, permissions, nodes);
+    mappings(run, constants, prefixes, clients, permissions, nodes);
     messages(run, constants, nodes);
     kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION, NodeKind.MESSAGE);
     facts = new Graph(nodes, List.of(), run.diagnostics());
@@ -71,6 +73,19 @@ public final class SpringFacts implements LayerSource {
         .toList();
   }
 
+  private static List<Prefix> clients(QueryRun run, Constants constants) {
+    return run.hits("java", "spring/feign").stream()
+        .map(hit ->
+            new Prefix(
+                hit.match().first("decl").orElseThrow().span(),
+                hit.match()
+                    .first("path")
+                    .map(path -> Literals.text(path.text(), constants.of(hit.file())))
+                    .orElse(Optional.of(""))))
+        .sorted(Comparator.comparing(prefix -> prefix.path().filter(String::isEmpty).isPresent()))
+        .toList();
+  }
+
   private static Map<String, String> permissions(QueryRun run) {
     Map<String, String> permissions = new LinkedHashMap<>();
     for (Hit hit : run.hits("java", "spring/security")) {
@@ -84,6 +99,7 @@ public final class SpringFacts implements LayerSource {
       QueryRun run,
       Constants constants,
       List<Prefix> prefixes,
+      List<Prefix> clients,
       Map<String, String> permissions,
       List<Node> nodes) {
     Map<String, List<Hit>> byMethod = new LinkedHashMap<>();
@@ -96,7 +112,15 @@ public final class SpringFacts implements LayerSource {
     }
     byMethod
         .values()
-        .forEach(group -> nodes.add(operation(group, constants, prefixes, permissions)));
+        .forEach(group -> {
+          Hit first = group.getFirst();
+          Span span = first.match().first("decl").orElseThrow().span();
+          Optional<Prefix> client = Within.innermost(clients, Prefix::span, span);
+          nodes.add(
+              client.isPresent()
+                  ? request(operation(group, constants, List.of(client.get()), permissions))
+                  : operation(group, constants, prefixes, permissions));
+        });
   }
 
   private static Node operation(
@@ -141,6 +165,24 @@ public final class SpringFacts implements LayerSource {
         id(NodeKind.OPERATION, verb + " " + full), NodeKind.OPERATION, LAYER, span, fields);
   }
 
+  private static Node request(Node operation) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("direction", CallFacts.REQUEST);
+    String call = operation.fields().get(VERB) + " " + operation.fields().get(PATH);
+    fields.put(ADDRESS, call);
+    if (operation.fields().containsKey(UNRESOLVED)) {
+      fields.put(UNRESOLVED, "true");
+    } else {
+      fields.put(CallFacts.REQUEST, call);
+    }
+    return new Node(
+        id(NodeKind.MESSAGE, call + " (client)"),
+        NodeKind.MESSAGE,
+        LAYER,
+        operation.span(),
+        fields);
+  }
+
   private static void messages(QueryRun run, Constants constants, List<Node> nodes) {
     for (Hit hit : run.hits("java", "spring/listeners")) {
       Capture address = hit.match().first("address").orElseThrow();
@@ -148,7 +190,12 @@ public final class SpringFacts implements LayerSource {
       Optional<String> name = Literals.text(address.text(), constants.of(hit.file()));
       SortedMap<String, String> fields = new TreeMap<>();
       fields.put("direction", listener ? "consume" : "emit");
-      name.ifPresentOrElse(text -> fields.put(ADDRESS, text), () -> fields.put(UNRESOLVED, "true"));
+      name.ifPresentOrElse(
+          text -> {
+            fields.put(ADDRESS, text);
+            fields.put(listener ? CallFacts.LISTENS : CallFacts.PUBLISHES, text);
+          },
+          () -> fields.put(UNRESOLVED, "true"));
       nodes.add(
           new Node(
               id(NodeKind.MESSAGE, name.orElse(address.text()) + (listener ? "" : " (send)")),
