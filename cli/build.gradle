@@ -385,6 +385,71 @@ tasks.register('appIndexExample', JavaExec) {
     }
 }
 
+// The synthetic organization's committed stores are what a rebuild writes; hodos check and advise find nothing in them.
+def orgExampleTree = rootProject.file('examples/org')
+def orgExampleBuilt = layout.buildDirectory.dir('org-example')
+tasks.register('orgExampleBuild', JavaExec) {
+    description = 'Runs hodos org generate over examples/org and fails when it differs from the committed stores.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    inputs.dir(orgExampleTree).withPropertyName('organization').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(orgExampleBuilt).withPropertyName('built')
+    outputs.cacheIf { true }
+    argumentProviders.add({ ['org', 'generate', orgExampleTree.absolutePath, '--out', orgExampleBuilt.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+    doFirst { JavaExec run ->
+        orgExampleBuilt.get().asFile.deleteDir()
+        run.standardOutput = OutputStream.nullOutputStream()
+    }
+    doLast {
+        def committed = new File(orgExampleTree, 'organization')
+        def fresh = orgExampleBuilt.get().asFile
+        def names = { File root ->
+            root.exists() ? java.nio.file.Files.walk(root.toPath()).withCloseable { paths ->
+                paths.filter { java.nio.file.Files.isRegularFile(it) }.map { root.toPath().relativize(it).toString() }.toList()
+            } : []
+        }
+        def differing = (names(committed) + names(fresh)).unique().findAll { String name ->
+            def left = new File(committed, name)
+            def right = new File(fresh, name)
+            !left.exists() || !right.exists() || left.bytes != right.bytes
+        }
+        if (differing) {
+            throw new GradleException("examples/org/organization differs from a rebuild in: ${differing.join(', ')}; run hodos org generate over it")
+        }
+    }
+}
+['check', 'advise'].each { String command ->
+    tasks.register("orgExample${command.capitalize()}", JavaExec) {
+        description = "Runs hodos ${command} over the stores of examples/org: any finding fails."
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = application.mainClass
+        dependsOn 'orgExampleBuild'
+        inputs.dir(orgExampleBuilt).withPropertyName('built').withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.file(layout.buildDirectory.file("reports/hodos/org-example-${command}.txt")).withPropertyName('report')
+        outputs.cacheIf { true }
+        ignoreExitValue = true
+        args([command, orgExampleBuilt.get().asFile.absolutePath])
+        def report = layout.buildDirectory.file("reports/hodos/org-example-${command}.txt")
+        doFirst { JavaExec run ->
+            def file = report.get().asFile
+            file.parentFile.mkdirs()
+            run.standardOutput = new FileOutputStream(file)
+        }
+        doLast { JavaExec run ->
+            run.standardOutput.close()
+            def printed = report.get().asFile.text
+            if (run.executionResult.get().exitValue != 0 || (command == 'advise' && printed)) {
+                throw new GradleException("hodos ${command} finds over the stores of examples/org:\n${printed}")
+            }
+        }
+    }
+}
+tasks.register('orgExample') {
+    group = 'verification'
+    description = 'Rebuilds the synthetic organization\'s stores and runs hodos check and advise over them.'
+    dependsOn 'orgExampleBuild', 'orgExampleCheck', 'orgExampleAdvise'
+}
+
 // The server over hodos's own tree, fed a fixed request list: what an agent reads first stays inside its budget.
 tasks.register('mcpOwn', JavaExec) {
     description = 'Serves hodos\'s own tree over MCP with check on: instructions, descriptions and answers in their caps.'

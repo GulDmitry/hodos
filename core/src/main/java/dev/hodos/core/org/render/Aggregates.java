@@ -1,0 +1,60 @@
+package dev.hodos.core.org.render;
+
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * The entity a fact belongs to: an entity is its own aggregate; any other fact names one in its
+ * {@code entity} field, by an edge to it, or as the part of a field's name before its last dot. A
+ * fact naming none has no aggregate.
+ */
+final class Aggregates {
+
+  static final String ENTITY = "entity";
+
+  private final Map<String, String> entities = new HashMap<>();
+  private final Map<String, Set<String>> adjacent = new HashMap<>();
+
+  Aggregates(Graph graph) {
+    graph.nodes().stream()
+        .filter(node -> node.kind() == NodeKind.ENTITY)
+        .forEach(node -> entities.put(node.id().value(), Homes.name(node.id())));
+    graph.edges().forEach(this::link);
+  }
+
+  private void link(Edge edge) {
+    if (entities.containsKey(edge.to().value())) {
+      adjacent.computeIfAbsent(edge.from().value(), _ -> new TreeSet<>()).add(edge.to().value());
+    }
+    if (entities.containsKey(edge.from().value())) {
+      adjacent.computeIfAbsent(edge.to().value(), _ -> new TreeSet<>()).add(edge.from().value());
+    }
+  }
+
+  String of(Node fact) {
+    if (fact.kind() == NodeKind.ENTITY) {
+      return Homes.name(fact.id());
+    }
+    String named = fact.fields().get(ENTITY);
+    if (named != null && !named.isBlank()) {
+      return named;
+    }
+    if (fact.kind() == NodeKind.FIELD) {
+      String name = Homes.name(fact.id());
+      int dot = name.lastIndexOf('.');
+      if (dot > 0) {
+        return name.substring(name.lastIndexOf(':', dot) + 1, dot);
+      }
+    }
+    return adjacent.getOrDefault(fact.id().value(), Set.of()).stream()
+        .findFirst()
+        .map(entities::get)
+        .orElse("");
+  }
+}

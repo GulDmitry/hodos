@@ -1,0 +1,77 @@
+package dev.hodos.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import picocli.CommandLine;
+
+class OrgGenerateCommandTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void treeWithNoModelAndNoMountWritesNothingAndSaysSo() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "index: README.md\n");
+    StringWriter err = new StringWriter();
+    CommandLine command = Hodos.commandLine().setErr(new PrintWriter(err));
+
+    int exit = command.execute("org", "generate", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(err.toString()).contains("nothing was written");
+    assertThat(root.resolve("organization")).doesNotExist();
+  }
+
+  @Test
+  void treeWithAModelAndAMountWritesOneStorePerContextAndAnIndexOverThem() throws IOException {
+    Files.createDirectories(root.resolve("model"));
+    Files.createDirectories(root.resolve("code/api"));
+    Files.writeString(
+        root.resolve("model/workspace.json"),
+        """
+        {"model": {"softwareSystems": [{"id": "1", "name": "Shop", "containers": [
+          {"id": "2", "name": "Api", "technology": "Spring Boot", "group": "Checkout",
+           "properties": {"repository": "git.example.org/acme/api"}}]}]}}
+        """);
+    Files.writeString(
+        root.resolve("code/api/openapi.yaml"),
+        """
+        openapi: 3.1.0
+        paths:
+          /orders:
+            get:
+              summary: list the orders
+        """);
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        index: README.md
+        layers:
+          openapi: [code/api/openapi.yaml]
+        org:
+          model: model/workspace.json
+          mounts:
+            api: {path: code/api, module: Shop/Api}
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("org", "generate", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).contains("pages written");
+    assertThat(Files.readString(root.resolve("organization/README.md")))
+        .contains("[business/checkout](business/checkout/README.md)")
+        .contains("[infrastructure/shop](infrastructure/shop/README.md)");
+    assertThat(Files.readString(root.resolve("organization/business/checkout/general/facts.md")))
+        .contains("`#operation:GET /orders`");
+  }
+}

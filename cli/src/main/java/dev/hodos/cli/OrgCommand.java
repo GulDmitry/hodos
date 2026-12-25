@@ -6,5 +6,5 @@ import picocli.CommandLine.Command;
     name = "org",
     description = "Reads an organization tree of stores.",
     mixinStandardHelpOptions = true,
-    subcommands = {OrgCoverageCommand.class})
+    subcommands = {OrgCoverageCommand.class, OrgGenerateCommand.class})
 final class OrgCommand {}

@@ -25,7 +25,7 @@ Every command of `hodos --help`, with its arguments, its output and its exit cod
 | `hodos source` | Keeps the git sources a server reads: `refresh`. | built |
 | `hodos profile` | Tests and suggests the profile a format is read through. | `profile test`, `profile suggest` built |
 | `hodos app-index` | Writes the app index of the tree and scores a results table of runs. | `app-index`, `app-index score` built |
-| `hodos org` | Reads an organization tree of stores. | `org coverage` built; more planned |
+| `hodos org` | Reads an organization tree of stores. | `org generate`, `org coverage` built; more planned |
 | `hodos completion` | Prints the shell script that completes hodos. | `bash`, `zsh` built |
 
 ## `hodos check`
@@ -257,10 +257,14 @@ first arm; `--private` prints totals only.
 ## `hodos org`
 
 ```text
+hodos org generate [<directory>] [--out <dir>]
 hodos org coverage <gold> [--tree <directory>] [--private]
 ```
 
-Reads an organization tree of stores. `coverage` scores how much of a hand-labelled written specification the generated
+Reads an organization tree of stores. `generate` writes one store a bounded context and a system from the facts of the
+mounted code, its committed SCIP indexes and the architecture model: fact pages and OpenSpec skeletons, no requirement
+text; `--out` names the folder, `org.out` of `hodos.yml` when left out, and a file with no generator header is never
+touched. `coverage` scores how much of a hand-labelled written specification the generated
 facts cover; `<gold>` is a TSV with the columns `id`, `class` and `facts`, and `--private` prints totals only.
 
 ## `hodos mcp`

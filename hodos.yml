@@ -17,6 +17,9 @@ exempt:
   - path: examples/app-index/**
     gates: [reachable, structure, references, shape, duplicates, index, symbols]
     reason: the synthetic shop is a tree hodos app-index reads, naming operations of its own API description
+  - path: examples/org/**
+    gates: [reachable, structure, references, shape, duplicates, index, symbols]
+    reason: the synthetic organization is a tree hodos org generate reads, its stores generated from invented code
 code:
   sources: [core/src/main/java, check/src/main/java, nav/src/main/java, advise/src/main/java, proof/src/main/java,
             adapter/src/main/java, cli/src/main/java, build-tools/src/main/java, gradle-plugin/src/main/java,
