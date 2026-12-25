@@ -371,7 +371,7 @@ tasks.register('appIndexExample', JavaExec) {
         def fresh = built.get().asFile
         def names = { File root ->
             root.exists() ? java.nio.file.Files.walk(root.toPath()).withCloseable { paths ->
-                paths.filter { java.nio.file.Files.isRegularFile(it) }.map { root.toPath().relativize(it).toString() }.toList()
+                paths.filter { java.nio.file.Files.isRegularFile(it) && it.fileName.toString() != 'draft.md' }.map { root.toPath().relativize(it).toString() }.toList()
             } : []
         }
         def differing = (names(committed) + names(fresh)).unique().findAll { String name ->
@@ -385,7 +385,7 @@ tasks.register('appIndexExample', JavaExec) {
     }
 }
 
-// The synthetic organization's committed stores are what a rebuild writes; hodos check and advise find nothing in them.
+// The synthetic organization's committed stores are what a rebuild writes, its hand-written draft.md pages apart; hodos check and advise find nothing in them.
 def orgExampleTree = rootProject.file('examples/org')
 def orgExampleBuilt = layout.buildDirectory.dir('org-example')
 tasks.register('orgExampleBuild', JavaExec) {
@@ -405,7 +405,7 @@ tasks.register('orgExampleBuild', JavaExec) {
         def fresh = orgExampleBuilt.get().asFile
         def names = { File root ->
             root.exists() ? java.nio.file.Files.walk(root.toPath()).withCloseable { paths ->
-                paths.filter { java.nio.file.Files.isRegularFile(it) }.map { root.toPath().relativize(it).toString() }.toList()
+                paths.filter { java.nio.file.Files.isRegularFile(it) && it.fileName.toString() != 'draft.md' }.map { root.toPath().relativize(it).toString() }.toList()
             } : []
         }
         def differing = (names(committed) + names(fresh)).unique().findAll { String name ->

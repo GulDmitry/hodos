@@ -52,10 +52,6 @@ class OrgAcceptCommandTest {
     Path capability = root.resolve("organization/business/shop/orders");
     Files.createDirectories(capability);
     Files.writeString(root.resolve("README.md"), "# Shop\n");
-    Files.createDirectories(root.resolve("profiles/orgdraft"));
-    try (var profile = getClass().getResourceAsStream("/org-draft/profile.yml")) {
-      Files.write(root.resolve("profiles/orgdraft/profile.yml"), profile.readAllBytes());
-    }
     Files.writeString(
         root.resolve("openapi.yaml"),
         """
@@ -69,7 +65,7 @@ class OrgAcceptCommandTest {
         """);
     Files.writeString(
         root.resolve("hodos.yml"),
-        "profile: orgdraft\nindex: README.md\nlayers:\n  openapi: [openapi.yaml]\n");
+        "index: README.md\norg: {}\nlayers:\n  openapi: [openapi.yaml]\n");
     Files.writeString(
         capability.resolve("draft.md"),
         """

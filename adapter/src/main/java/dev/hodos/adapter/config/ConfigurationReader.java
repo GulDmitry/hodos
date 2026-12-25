@@ -59,7 +59,12 @@ public final class ConfigurationReader {
   public Configuration read(Path root) {
     Path file = root.resolve(FILE);
     Keys keys = (Files.exists(file) ? parse(file) : Optional.<Keys>empty()).orElse(NONE);
-    String profile = Optional.ofNullable(keys.profile()).orElseGet(profiles::defaultName);
+    String profile =
+        Optional.ofNullable(keys.profile())
+            .orElseGet(() ->
+                keys.sections().org() == null
+                    ? profiles.defaultName()
+                    : profiles.organizationName());
     ProfileDefaults defaults =
         keys.reach().roots() == null
                 || keys.sections().exempt() == null

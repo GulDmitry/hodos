@@ -1,21 +1,26 @@
-profile: orgdraft
+profile: organization
 version: 1
 schema: hodos-profile/1
 files:
   - { id: change-delta, glob: "**/changes/**/specs/*/spec.md" }
   - { id: change, glob: "**/changes/**/proposal.md" }
-  - { id: spec, glob: "organization/**/draft.md" }
+  - { id: spec, glob: "**/specs/*/spec.md" }
+  - { id: spec, glob: "**/business/*/*/spec.md" }
+  - { id: draft, glob: "**/business/*/*/draft.md" }
+  - { id: spec, glob: "**/infrastructure/*/*/spec.md" }
+  - { id: draft, glob: "**/infrastructure/*/*/draft.md" }
   - { id: glossary, glob: "**/glossary.md" }
 ignore:
   - { glob: "**/profiles/*/fixtures/**" }
   - { heading: '.*', levels: [2], except: '^(ADDED|MODIFIED|REMOVED|RENAMED) Requirements$', in: spec }
+  - { heading: '.*', levels: [1, 2], in: draft }
   - { heading: '.*', in: change }
   - { table: '.*', in: change }
   - { heading: '.*', in: change-delta }
   - { heading: '.*', in: glossary }
 scopes:
   corpus: {}
-  capability: { parent: corpus, from: directory, under: [organization/business/shop/] }
+  capability: { parent: corpus, from: directory, under: [openspec/specs/, specs/, organization/business/, organization/infrastructure/] }
 namespaces:
   capability: { declared-in: capability, reach: corpus }
   requirement: { declared-in: capability, reach: corpus }
@@ -23,7 +28,9 @@ namespaces:
 nodes:
   - { kind: capability, in: spec, select: heading, levels: [1], pattern: '^(?P<id>.+)$', namespace: capability }
   - { kind: requirement, in: spec, select: heading, levels: [3], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
+  - { kind: requirement, in: draft, select: heading, levels: [3], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
   - { kind: scenario, in: spec, select: heading, levels: [4], pattern: '^Scenario:\s*(?P<title>.+)$' }
+  - { kind: scenario, in: draft, select: heading, levels: [4], pattern: '^Scenario:\s*(?P<title>.+)$' }
   - { kind: change, in: change, select: heading, levels: [1] }
   - kind: term
     in: glossary

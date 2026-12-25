@@ -18,11 +18,7 @@ class DraftChecksTest {
   @Test
   void draftLineCitingAFactTheGraphLacksIsRefusedNamingEvidence() throws IOException {
     Files.writeString(root.resolve("README.md"), "# Shop\n");
-    Files.createDirectories(root.resolve("profiles/orgdraft"));
-    try (var profile = getClass().getResourceAsStream("/org-draft/profile.yml")) {
-      Files.write(root.resolve("profiles/orgdraft/profile.yml"), profile.readAllBytes());
-    }
-    Files.writeString(root.resolve("hodos.yml"), "profile: orgdraft\nindex: README.md\n");
+    Files.writeString(root.resolve("hodos.yml"), "index: README.md\norg: {}\n");
     Configuration configuration = new ConfigurationAssembly().configuration(root);
     String page =
         """

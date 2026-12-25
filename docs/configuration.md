@@ -5,7 +5,7 @@
 `hodos.yml` at the root of the tree a run reads holds the values you set; without it every key has its default.
 
 ```yaml
-profile: openspec          # the format the tree is written in; the default
+profile: openspec          # the format the tree is written in; the default, or `organization` when `org` is set
 roots: [README.md]         # path globs reachability starts from; the profile's default
 site-root: .               # the folder a link starting `/` resolves from; such links are skipped without it
 site-urls: ['https://example.com/acme/blob/main/']   # the site's own base URLs; none by default

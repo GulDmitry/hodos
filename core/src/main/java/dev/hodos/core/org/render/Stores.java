@@ -155,7 +155,9 @@ public final class Stores {
           fitted(
               Slug.of(system),
               Store.INFRASTRUCTURE,
-              List.of(new Capability("containers", facts, List.of(), dependencies))));
+              List.of(
+                  new Capability(
+                      Slug.of(system) + "-containers", facts, List.of(), dependencies))));
     });
     return stores;
   }

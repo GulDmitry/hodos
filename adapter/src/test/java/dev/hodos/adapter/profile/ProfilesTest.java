@@ -52,7 +52,7 @@ class ProfilesTest {
   void aProfileHodosDoesNotHaveFailsNamingItAndTheProfilesItHas() {
     assertThatThrownBy(() -> new Profiles().reader("acme", root))
         .isInstanceOf(ConfigurationException.class)
-        .hasMessage("profile `acme` is not one hodos has; it has: openspec");
+        .hasMessage("profile `acme` is not one hodos has; it has: openspec, organization");
   }
 
   @Test
@@ -67,7 +67,7 @@ class ProfilesTest {
 
     assertThat(new Profiles().reader("acme", root).kinds()).contains(NodeKind.RULE);
     assertThatThrownBy(() -> new Profiles().reader("acem", root))
-        .hasMessage("profile `acem` is not one hodos has; it has: acme, openspec");
+        .hasMessage("profile `acem` is not one hodos has; it has: acme, openspec, organization");
   }
 
   @Test

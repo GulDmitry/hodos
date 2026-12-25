@@ -29,6 +29,16 @@ class ConfigurationReaderTest {
   }
 
   @Test
+  void theOrgKeyWithNoProfileChoosesTheOrganizationProfile() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "org: {}\n");
+
+    Configuration read =
+        new ConfigurationReader(new Profiles(), List.of("reachable", "size")).read(root);
+
+    assertThat(read.profile()).isEqualTo("organization");
+  }
+
+  @Test
   void theMarkersKeyReplacesTheProfilesList() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "markers: [FIXME]\n");
 

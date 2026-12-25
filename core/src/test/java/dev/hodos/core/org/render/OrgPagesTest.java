@@ -98,7 +98,7 @@ class OrgPagesTest {
     Generated generated = new OrgPages(limits.roomy()).generate(graph);
 
     assertThat(generated.pages())
-        .filteredOn(page -> page.path().equals("infrastructure/shop/containers/facts.md"))
+        .filteredOn(page -> page.path().equals("infrastructure/shop/shop-containers/facts.md"))
         .singleElement()
         .satisfies(page ->
             assertThat(page.body())

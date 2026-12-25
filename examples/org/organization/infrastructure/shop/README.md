@@ -3,4 +3,4 @@
 
 1 capabilities and 2 facts, read from code and contracts.
 
-- [containers](containers/spec.md): 2 facts: 2 container
+- [shop-containers](shop-containers/spec.md): 2 facts: 2 container

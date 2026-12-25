@@ -125,7 +125,8 @@ class OrgGenerateCommandTest {
 
     assertThat(exit).isZero();
     assertThat(
-            Files.readString(root.resolve("organization/infrastructure/shop/containers/facts.md")))
+            Files.readString(
+                root.resolve("organization/infrastructure/shop/shop-containers/facts.md")))
         .contains(
             "- `#container:Shop/ShopApi` depends on `#container:Billing/BillingApi`: POST /invoices");
   }
@@ -180,7 +181,7 @@ class OrgGenerateCommandTest {
     assertThat(exit).isZero();
     assertThat(
             Files.readString(
-                root.resolve("organization/infrastructure/billing/containers/facts.md")))
+                root.resolve("organization/infrastructure/billing/billing-containers/facts.md")))
         .contains("- `#container:Billing/BillingApi` consumes `#container:Shop/ShopApi`: invoices");
   }
 }

@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 public final class Profiles {
 
   private static final String OPENSPEC = "openspec";
+  private static final String ORGANIZATION = "organization";
   private static final String FOLDER = "profiles";
   private static final String PROFILE = "profile.yml";
 
@@ -29,6 +30,10 @@ public final class Profiles {
 
   public String defaultName() {
     return OPENSPEC;
+  }
+
+  public String organizationName() {
+    return ORGANIZATION;
   }
 
   public ProfileReader reader(String name, Path root) {
