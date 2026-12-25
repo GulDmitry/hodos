@@ -102,12 +102,12 @@ class IndexCommandTest {
   }
 
   @Test
-  void flatIndexPastItsCapExitsOneNamingSizeAndCap() throws IOException {
+  void idsAlonePastTheCapExitOneNamingSizeAndCap() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(
         root.resolve("openspec/specs/check/spec.md"),
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
-    Files.writeString(root.resolve("hodos.yml"), "caps: {flat-index-tokens: 10}\n");
+    Files.writeString(root.resolve("hodos.yml"), "caps: {flat-index-tokens: 5}\n");
     StringWriter out = new StringWriter();
     StringWriter err = new StringWriter();
     CommandLine hodos =
@@ -117,7 +117,7 @@ class IndexCommandTest {
 
     assertThat(exit).isOne();
     assertThat(out.toString()).isEmpty();
-    assertThat(err.toString()).isEqualTo("the flat index holds 13 tokens, over its cap of 10\n");
+    assertThat(err.toString()).isEqualTo("the flat index holds 6 tokens, over its cap of 5\n");
   }
 
   @Test
@@ -131,7 +131,7 @@ class IndexCommandTest {
     int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("index", root.toString());
 
     assertThat(exit).isZero();
-    assertThat(out.toString()).isEqualTo("check#requirement:gates check: A gate SHALL read.\n");
+    assertThat(out.toString()).isEqualTo("check#requirement:gates A gate SHALL read.\n");
   }
 
   @Test
@@ -148,7 +148,7 @@ class IndexCommandTest {
 
     Hodos.commandLine().setOut(new PrintWriter(out)).execute("index", root.toString());
 
-    assertThat(out.toString()).isEqualTo("check#requirement:gates check: A gate SHALL read.\n");
+    assertThat(out.toString()).isEqualTo("check#requirement:gates A gate SHALL read.\n");
   }
 
   @Test

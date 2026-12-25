@@ -10,6 +10,24 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 the flat index fits its cap by cutting its longest summaries
+
+- `hodos index .` over hodos's own tree, 176 requirements: before at `855112a`, a line the id and the capability-prefixed
+  summary at `caps.summary-chars: 185`; after at this section's commit, the prefix dropped and the fair cut of
+  [`index`](../openspec/specs/index/spec.md), summaries at the default 200 characters.
+
+| measure | before | after | after, cap 6000 |
+|---------|--------|-------|-----------------|
+| tokens (cap 8000) | 8000 | 7701 | 5832 |
+| summary characters | 21110 | 19916 | 12440 |
+| longest summary, characters | 192 | 197 | 78 |
+| ids alone, tokens | 2722 | 2722 | 2722 |
+
+- `hodos nav` recall, tokens and hops: not run; no local OpenAI-compatible server answered on 2026-12-25.
+- Led to: no spec is shortened for room and `caps.summary-chars` left hodos.yml; the ids alone fill the cap near 520
+  requirements of today's id length (estimate). Next: `./gradlew stand` with the `flat` arm on the local llama-server at
+  `855112a` and at this commit, recall, tokens and hops into this section.
+
 ## 2026-12-25 linters off the test path
 
 - Wall time of `./gradlew :core:test --rerun-tasks -q`, build cache as configured, one run each: before at `0aca460`,

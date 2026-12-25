@@ -15,8 +15,8 @@ class SummariesTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "Links resolve or fail. | check#requirement:links check: Links resolve.",
-        "Links resolve. | check#requirement:links check: A link resolves."
+        "Links resolve or fail. | check#requirement:links Links resolve.",
+        "Links resolve. | check#requirement:links A link resolves."
       })
   void generatedSummaryIsServedOnlyWhileItsRequirementIsUnchanged(String text, String line) {
     Index index = new TestIndexBuilder().requirement("Links", 1, "check: Links resolve.").build();

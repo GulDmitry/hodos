@@ -20,9 +20,9 @@ class FlatIndexTest {
 
     assertThat(flat.lines())
         .containsExactly(
-            "check#requirement:anchors-reach-headings check: An anchor SHALL reach a heading.",
-            "check#requirement:gates-read-trees check: A gate SHALL read its tree.",
-            "check#requirement:links-reach-files check: A link SHALL reach a file.");
+            "check#requirement:anchors-reach-headings An anchor SHALL reach a heading.",
+            "check#requirement:gates-read-trees A gate SHALL read its tree.",
+            "check#requirement:links-reach-files A link SHALL reach a file.");
   }
 
   @Test
@@ -40,14 +40,14 @@ class FlatIndexTest {
 
     assertThat(after.lines())
         .containsExactly(
-            "check#requirement:baselines-freeze check: A baseline SHALL freeze.",
+            "check#requirement:baselines-freeze A baseline SHALL freeze.",
             before.lines().toList().get(0),
             before.lines().toList().get(1));
   }
 
   @Test
-  void flatIndexPastItsCapNamesMeasuredSizeAndCap() {
-    FlatIndex flat = new FlatIndex(10);
+  void idsAlonePastTheCapNameTheirMeasuredSizeAndTheCap() {
+    FlatIndex flat = new FlatIndex(5);
 
     String rendered =
         flat.render(
@@ -55,7 +55,35 @@ class FlatIndexTest {
                 .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
                 .build());
 
-    assertThat(flat.over(rendered)).contains("the flat index holds 18 tokens, over its cap of 10");
-    assertThat(new FlatIndex(18).over(rendered)).isEmpty();
+    assertThat(rendered).isEqualTo("check#requirement:links-reach-files\n");
+    assertThat(flat.over(rendered)).contains("the flat index holds 9 tokens, over its cap of 5");
+    assertThat(new FlatIndex(9).over(rendered)).isEmpty();
+  }
+
+  @Test
+  void requirementAddedToFullIndexCutsOnlySummariesPastOneLength() {
+    FlatIndex flat = new FlatIndex(56);
+    TestIndexBuilder tree =
+        new TestIndexBuilder()
+            .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+            .requirement(
+                "Links reach files",
+                3,
+                "check: A link SHALL reach a file that the tree holds or the site serves.");
+
+    String rendered =
+        flat.render(
+            tree.requirement(
+                    "Anchors reach headings",
+                    9,
+                    "check: An anchor SHALL reach a heading in the page the link names.")
+                .build());
+
+    assertThat(rendered.lines())
+        .containsExactly(
+            "check#requirement:anchors-reach-headings An anchor SHALL reach a heading in the",
+            "check#requirement:gates-read-trees A gate SHALL read its tree.",
+            "check#requirement:links-reach-files A link SHALL reach a file that the tree");
+    assertThat(flat.over(rendered)).isEmpty();
   }
 }
