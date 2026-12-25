@@ -32,4 +32,4 @@ include 'build-tools'
 include 'gradle-plugin'
 
 // The work loop sits beside them too: it orchestrates sessions, no gate, and the distribution must not ship it.
-include 'loop'
+include 'harness'

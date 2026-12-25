@@ -34,6 +34,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 | [`docs/refresh.md`](docs/refresh.md) | the monthly and pre-release procedure: its gates in order, and what a finding becomes |
 | [`docs/measurements.md`](docs/measurements.md) | every number hodos measured about itself, dated, newest first, with what it led to |
 | `backlog/` | the roadmap: open tasks in order, each with its spec requirement |
+| `harness/` | the work loop that runs agent sessions on this repository: its launcher `harness/bin/hodos-loop`, its prompts, its code and tests |
 | [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | what a human installing or contributing needs |
 
 **A task continues what exists; a new decision is the owner's, and its record lands in the commit taking it.**
@@ -70,7 +71,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 - **A linter rule is on, or has one row in `gradle/linters.tsv`** naming its owner or its reason (`LintersTest`).
 - **A suppression names its reason on its own line**; zero is the target.
 - **Every dependency is locked and verified**: a version lives in `gradle/libs.versions.toml`, its lock and checksum beside the build.
-- **A script under `loop/bin/` carries the line `# hodos harness` first, after a shebang, never a line `# harness`**:
+- **A script under `harness/bin/` carries the line `# hodos harness` first, after a shebang, never a line `# harness`**:
   jagt's harness gate claims that line (`LoopScriptsTest`).
 - **English and UTC only**: no code reads the machine's locale or zone; the one clock is built in `cli`, passed in as the JDK's
   `InstantSource`, used only to measure a limit, never written into output.

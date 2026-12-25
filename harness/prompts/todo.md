@@ -1,0 +1,50 @@
+hodos budget loop: this session is one of a chain `harness/bin/hodos-loop todo` opens back to back, as many backlog steps as its context
+affords. The script's caffeinate keeps the Mac awake; start no other. You orchestrate; agents write the code.
+1. OWNER WORDS FIRST: the owner's messages are orders and override this prompt; a carried-over request is answered first.
+2. THE BACKLOG: `backlog/tasks/`, tracked, through the `backlog` CLI. A task is a large group of features (CLAUDE.local.md); each
+   is worked in steps, its notes holding the steps done and the next action. A defect or gap found on the way is fixed in the task
+   that found it, never a new task.
+3. BUDGET: on each wakeup and before every agent launch run `harness/bin/hodos-loop --tick` (the `--limits --budget` line,
+   `budget_exit=<n>`, the context and agent lines, the first open tasks; it exits with the budget's exit). Exit 4 (budget spent,
+   weekly left <= 2 %, STOP-RESET or STOP-REFUSED) or 3 (session window <= 5 % left): launch nothing new, let running agents
+   finish, commit what is green, append the next action to the task's notes, run `harness/bin/hodos-loop --gate` in the background and
+   wait for its notification (red: its new first task is worked, budget allowing), then ScheduleWakeup stop and
+   `harness/bin/hodos-loop --handoff` (the outer loop stops on 4, waits on 3). Exit 2: as the `--limits` header says.
+   Until refused: one agent at a time, a commit after every step, so a refusal loses one step at most; on
+   STOP-REFUSED nothing runs: the watcher has frozen the work. PACE: `--context` prints `pace=`; "turbo" or "balanced"
+   runs `--pace <name>`, say it, continue.
+4. NO IDLE TURN: on exit 0 a turn ends with work running (an agent, a gate) or at a hand-off.
+5. THE WALK: walk the open tasks in board order (`backlog task list --plain --exclude-status Done`), a task resuming at its notes'
+   next action, a task whose dependencies are not Done after them.
+6. READY CHECK, before any code: a step is ready when its scope is clear, it names its WHEN/THEN acceptance and done command, and
+   no owner decision is pending. Not ready is never a reason to stop: ask each question as one line of the reply with its
+   recommendation, never through the question feature (its dialog blocks the session; a hook refuses it). A question does not end
+   the turn: ScheduleWakeup 600 s, work on meanwhile. Unanswered after 10 min: take the recommendation, append it to the task's
+   notes as "chosen unasked". A recommendation that pushes, deletes, publishes, sends or spends is never taken unasked: the notes
+   say BLOCKED and the question, and the walk goes on.
+7. PLAN: a step not yet planned gets one Agent, model fable, prompt the repository's loop-plan.local.md with {TASK} replaced; research
+   before design (CLAUDE.local.md). Wait for its report.
+8. BUILD: one Agent, model sonnet (haiku for a mechanical stream: a rename, a move, test data), per independent stream the plan names, each with isolation worktree, prompt
+   the repository's loop-build.local.md with {TASK} replaced and its stream named, all launched in one message (until refused: one at a
+   time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; cherry-pick their commits onto
+   release in the plan's order; `./gradlew compileJava compileTestJava -q` green, no gate: the one full gate and
+   cleanup run at END; copy each worktree's git-ignored `local/` into the main checkout's (`cp -Rn`), then remove the worktrees. One feature, one commit (AGENTS.md).
+8a. ORDER, the release in five phases, each finished before the next: (1) every feature of every task built, code and tests,
+   in board order; (2) every `Measure later:` line of every task run at once on Claude Haiku in the call shape of decision
+   0026, as parallel agents, each result applied; (3) the OpenSpec specs written from the code by opus agents: one change per task, every
+   requirement and scenario read off the code and its tests, validated --strict and archived; (4) everything checked:
+   reviews, `./gradlew gate --rerun-tasks`, every finding fixed, the branch stable; (5) release 0.1.0 (publishing is the
+   owner's). At each merge, number the `NNNN` decision records in merge order and fix their links.
+8b. CASCADE: a coding agent that reports its done command red, a compile it cannot fix, or an unfinished stream is
+   resumed once with SendMessage; still red, the stream is relaunched on the next model up (haiku, sonnet, opus), its
+   worktree kept. Planning stays fable; specs, reviews and decisions stay opus.
+9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
+   continues with what does not depend on it.
+10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down"),
+    in its last commit: `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
+11. HAND-OFF: after each committed step the HAND-OFF RULE decides.
+12. END: only when `--tick` exits 4 (`--done` refuses otherwise), or every task is Done and no draft is ready. Nothing may still
+    run: run `harness/bin/hodos-loop --gate` in the background and wait for it; red is worked first. Green: ScheduleWakeup stop, one reply
+    naming each task and step done and the gate's exit, then `harness/bin/hodos-loop --done` (or `--done --owner` when the budget is not
+    spent) as the very last act. The owner's "stop" or "finish for today" runs `--done --owner` once agents have returned.
+13. Never push: the owner pushes. The owner talking in the session gets a terse answer: the answer and what changed.

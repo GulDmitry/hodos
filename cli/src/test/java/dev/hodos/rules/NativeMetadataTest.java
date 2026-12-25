@@ -39,7 +39,7 @@ class NativeMetadataTest {
             codeBase.mainClasses().stream()
                 .filter(type -> type.isRecord() || type.isEnum())
                 .map(JavaClass::getName)
-                .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle|loop)\\..*"))
+                .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle|harness)\\..*"))
                 .toList());
   }
 }

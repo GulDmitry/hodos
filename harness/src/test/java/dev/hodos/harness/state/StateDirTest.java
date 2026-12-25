@@ -1,0 +1,120 @@
+package dev.hodos.harness.state;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.harness.fake.TestLauncherBuilder;
+import dev.hodos.harness.fake.TestLauncherBuilder.Ran;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+// The launcher and the question guard read the folder StateDir keeps, so their cases are pinned
+// here.
+class StateDirTest {
+
+  @TempDir Path repository;
+
+  @Test
+  void whenTheStateFolderIsAbsentThenItIsCreatedUnderLocalLoopOfTheRepository() {
+    StateDir state = StateDir.open(repository);
+
+    assertThat(state.folder()).isEqualTo(repository.resolve("local/loop")).isDirectory();
+  }
+
+  @Test
+  void whenTheDistributionIsMissingThenTheLauncherBuildsItWithLoopInstallDist() throws Exception {
+    TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
+
+    launcher.run("hodos-loop", "", "--tick");
+
+    assertThat(launcher.calls("gradlew"))
+        .isEqualTo("-p " + repository + " -q :harness:installDist\n");
+  }
+
+  @Test
+  void whenAModeStartsThenItRunsFromACopyOfTheJarsInLocalLoopAndADeadLoopsCopyGoes()
+      throws Exception {
+    TestLauncherBuilder launcher =
+        new TestLauncherBuilder(repository).distribution().state("lib.999999/hodos-loop.jar", "");
+
+    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+    assertThat(ran.exit()).isZero();
+    assertThat(launcher.calls("fake/java"))
+        .matches(
+            """
+            -Dhodos.loop.repository=\\S+ -cp \\S+/local/loop/lib\\.\\d+/\\* dev.hodos.harness.Main todo 20
+            hodos-loop.jar
+            """);
+    assertThat(repository.resolve("local/loop/lib.999999")).doesNotExist();
+  }
+
+  @Test
+  void whenTheJvmEndsUnexpectedlyThenTheLauncherStartsItAgainAtMost3TimesIn60MinKeepingAgents() {
+    TestLauncherBuilder launcher =
+        new TestLauncherBuilder(repository).distribution().javaExits("1\n143\n1\n1\n");
+
+    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+    assertThat(ran.exit()).isEqualTo(1);
+    assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("Main todo 20")))
+        .hasSize(4);
+    assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("--stop-all")))
+        .hasSize(1);
+    assertThat(ran.err())
+        .contains("status 143; restarting, 2 of 3 in 60 min", "restart limit reached");
+    assertThat(repository.resolve("local/loop/restarting")).exists();
+    assertThat(repository.resolve("local/loop/loop.log")).content().contains("restart limit");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, 130})
+  void whenTheOwnersCtrlCOrABudgetStopEndsItThenNoRestart(int exit) {
+    TestLauncherBuilder launcher =
+        new TestLauncherBuilder(repository).distribution().javaExits(exit + "\n");
+
+    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+    assertThat(ran.exit()).isEqualTo(exit);
+    assertThat(launcher.calls("fake/java").lines().filter(line -> line.contains("Main ")))
+        .hasSize(1);
+    assertThat(repository.resolve("local/loop/restarting")).doesNotExist();
+  }
+
+  @Test
+  void whenAVerbRunsWhileALoopLivesThenItUsesThatLoopsCopy() throws Exception {
+    long live = ProcessHandle.current().pid();
+    TestLauncherBuilder launcher =
+        new TestLauncherBuilder(repository)
+            .distribution()
+            .state("pid", live + "\n")
+            .state("lib." + live + "/hodos-loop.jar", "");
+
+    launcher.run("hodos-loop", "", "--tick");
+
+    assertThat(launcher.calls("fake/java"))
+        .contains(
+            "-cp " + repository + "/local/loop/lib." + live + "/* dev.hodos.harness.Main --tick\n");
+  }
+
+  @Test
+  void whenTheHookReadsTheLoopsSessionIdThenItRefusesWithExit2() {
+    TestLauncherBuilder launcher = new TestLauncherBuilder(repository).state("session", "abc-1\n");
+
+    Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-1\"}");
+
+    assertThat(ran.exit()).isEqualTo(2);
+    assertThat(ran.err()).startsWith("Refused: the question dialog blocks the loop");
+  }
+
+  @Test
+  void whenTheHookReadsAnotherSessionIdThenItPasses() {
+    TestLauncherBuilder launcher = new TestLauncherBuilder(repository).state("session", "abc-1\n");
+
+    Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-2\"}");
+
+    assertThat(ran).isEqualTo(new Ran(0, "", ""));
+  }
+}

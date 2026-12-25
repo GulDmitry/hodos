@@ -198,12 +198,12 @@ afterEvaluate {
             include '.github/workflows/*.yaml'
             include '*/src/test/resources/**'
             include '*/src/**/*.java'
-            include 'loop/**'
+            include 'harness/**'
             include 'stand/**'
             include 'examples/**'
             include 'openspec/specs/**'
             include 'AGENTS.md'
-            exclude 'loop/build/**'
+            exclude 'harness/build/**'
         }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty 'hodos.checked', checked.join(';')
         systemProperty 'hodos.verification', verification.join(';')

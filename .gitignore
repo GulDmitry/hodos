@@ -1,7 +1,7 @@
 build/
 .gradle/
 bin/
-!/loop/bin/
+!/harness/bin/
 .idea/
 .vscode/
 *.iml

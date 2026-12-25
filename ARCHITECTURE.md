@@ -59,14 +59,14 @@ cli ──► check ──► core
 - `gradle-plugin` sits beside them too: the plugin `dev.hodos` runs the distribution its build's configuration `hodos`
   resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
   ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
-- `loop` sits beside them too: hodos's own work loop, agent sessions back to back on a budget, started by
-  `loop/bin/hodos-loop`, which restarts its JVM after an unexpected end; its state is the git-ignored `local/loop/`. It sees
+- `harness` sits beside them too: hodos's own work loop, agent sessions back to back on a budget, started by
+  `harness/bin/hodos-loop`, which restarts its JVM after an unexpected end; its state is the git-ignored `local/loop/`. It sees
   no ring, no ring sees it, and `cli` does not ship it ([0028](docs/decisions/0028-the-loop-is-a-module-beside-the-rings.md)).
 - A library belongs to one ring. commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser and JGit's ignore and
   attribute rules and clones belong to `adapter`; so do the MCP Java SDK with its Reactor, Jetty serving its servlets,
   swagger-parser with its Jackson 2, JSqlParser and Jena SHACL.
   So does the JDK's XML parser, reading JUnit reports. Picocli and the SLF4J no-op binding, which
-  silences their logs, belong to `cli`; `loop` holds its own picocli and Jackson.
+  silences their logs, belong to `cli`; `harness` holds its own picocli and Jackson.
 
 ## Where a new thing goes
 
@@ -82,7 +82,7 @@ cli ──► check ──► core
 | what a Gradle build runs | `gradle-plugin/`, the task's inputs and outputs declared so an unchanged tree is up to date |
 | a build check with cases to test | a class in `build-tools/`; its wiring alone in `build-logic/` ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)) |
 | a linter rule turned off | its row in `gradle/linters.tsv` |
-| a step of the work loop: a verb, a session step, a port | a class in `loop/`, its package by stream (`run` the outer loop); prompts in `loop/prompts/`, settings in `loop/loop.properties`, a script's marker in [`AGENTS.md`](AGENTS.md#code) |
+| a step of the work loop: a verb, a session step, a port | a class in `harness/`, its package by stream (`run` the outer loop); prompts in `harness/prompts/`, settings in `harness/loop.properties`, a script's marker in [`AGENTS.md`](AGENTS.md#code) |
 | an architectural decision | the next record in [`docs/decisions/`](docs/decisions/README.md) |
 
 ## The build

@@ -148,11 +148,11 @@ class RingsTest {
   void whenAClassOfTheLoopIsReadThenItDependsOnNoRingAndNoRingDependsOnIt() {
     classes()
         .that()
-        .resideInAPackage("dev.hodos.loop..")
+        .resideInAPackage("dev.hodos.harness..")
         .should()
         .onlyDependOnClassesThat()
         .resideInAnyPackage(
-            "dev.hodos.loop..",
+            "dev.hodos.harness..",
             "picocli..",
             "tools.jackson..",
             "java..",
@@ -163,10 +163,10 @@ class RingsTest {
         .check(classes);
     noClasses()
         .that()
-        .resideOutsideOfPackage("dev.hodos.loop..")
+        .resideOutsideOfPackage("dev.hodos.harness..")
         .should()
         .dependOnClassesThat()
-        .resideInAPackage("dev.hodos.loop..")
+        .resideInAPackage("dev.hodos.harness..")
         .check(classes);
   }
 

@@ -15,17 +15,17 @@ Accepted 2026-12-25.
 
 ## Decision
 
-- The loop is the Gradle module `loop`, package `dev.hodos.loop`, built by `hodos.conventions`; it sees no ring and no
-  ring sees it (`RingsTest`). `cli` does not ship it; `:loop:installDist` builds it.
-- It reaches the world through ports in `dev.hodos.loop.port` (programs, the agent, git, the backlog, the usage report,
+- The loop is the Gradle module `harness`, package `dev.hodos.harness`, built by `hodos.conventions`; it sees no ring and no
+  ring sees it (`RingsTest`). `cli` does not ship it; `:harness:installDist` builds it.
+- It reaches the world through ports in `dev.hodos.harness.port` (programs, the agent, git, the backlog, the usage report,
   the machine, a pause), each with a fake under its tests; the clock is the JDK's `InstantSource`, built in `Main`.
-- Its settings are `loop/loop.properties`, its state the git-ignored `local/loop/`; nothing is read from or written to
+- Its settings are `harness/loop.properties`, its state the git-ignored `local/loop/`; nothing is read from or written to
   the home bin or a home dot-folder of its own.
-- The launcher `loop/bin/hodos-loop` is shell and supervises the JVM: Java cannot tell the owner's INT from a TERM without
+- The launcher `harness/bin/hodos-loop` is shell and supervises the JVM: Java cannot tell the owner's INT from a TERM without
   `sun.misc.Signal`, whose internal-API warning no annotation suppresses under `-Werror` (javac 25.0.4, run 2026-12-25).
 - A mode runs from its own copy of the jars, `local/loop/lib.<pid>`; a verb runs from the live loop's copy, else from
   the distribution.
-- The question hook `loop/bin/question-guard` stays shell: a hook must not pay a JVM start.
+- The question hook `harness/bin/question-guard` stays shell: a hook must not pay a JVM start.
 - Picocli parses the command line; each verb is its own class built from one `Loop` record, so work on one verb never
   edits the list of verbs.
 
