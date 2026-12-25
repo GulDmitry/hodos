@@ -64,4 +64,33 @@ class DeclareLocalScopeRecommenderTest {
                 .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
         .isEmpty();
   }
+
+  @Test
+  void prefixWhoseFilesDeclareDistinctIdsIsNotAdvisedPrivate() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .node("changes/a.md", "T1", NodeKind.SECTION, 2, 3)
+            .node("changes/a.md", "overview", NodeKind.SECTION, 4, 5)
+            .node("changes/b.md", "T2", NodeKind.SECTION, 2, 3);
+
+    assertThat(
+            new DeclareLocalScopeRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .isEmpty();
+  }
+
+  @Test
+  void idsOneFileMentionsInAnotherOnlyThroughAnUnresolvedMentionAreAdvisedPrivatePrefix() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .numbered("changes/a.md", "T", NodeKind.SECTION, 2, 2)
+            .numbered("changes/b.md", "T", NodeKind.SECTION, 2, 2)
+            .edge("changes/b.md", EdgeKind.MENTIONS, "changes/a.md#T1", false);
+
+    assertThat(
+            new DeclareLocalScopeRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .extracting(Recommendation::kind)
+        .containsExactly("declare-local-scope");
+  }
 }

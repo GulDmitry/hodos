@@ -2,6 +2,7 @@ package dev.hodos.advise;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.advise.Recommendation;
 import dev.hodos.core.graph.NodeKind;
 import java.util.List;
 import java.util.Map;
@@ -50,5 +51,34 @@ class TypedFieldRecommenderTest {
             new TypedFieldRecommender()
                 .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
         .isEmpty();
+  }
+
+  @Test
+  void fieldCitingOneIdAmongThreeWordsIsAdvisedAnIdList() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .node("specs/a.md", "R3", NodeKind.REQUIREMENT, 2, 3)
+            .fielded("d.md", "D1", NodeKind.DECISION, Map.of("Applied in", "R3 is gone"));
+
+    assertThat(
+            new TypedFieldRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .extracting(Recommendation::targets)
+        .containsExactly(List.of("d.md#D1"));
+  }
+
+  @Test
+  void wordNamingASectionWithoutANumberedIdIsProseNotACitedId() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .node("specs/a.md", "R3", NodeKind.REQUIREMENT, 2, 3)
+            .node("specs/a.md", "purpose", NodeKind.SECTION, 4, 5)
+            .fielded("d.md", "D1", NodeKind.DECISION, Map.of("Applied in", "R3 purpose"));
+
+    assertThat(
+            new TypedFieldRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .extracting(Recommendation::targets)
+        .containsExactly(List.of("d.md#D1"));
   }
 }

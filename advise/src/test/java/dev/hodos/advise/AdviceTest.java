@@ -172,7 +172,8 @@ class AdviceTest {
   @ParameterizedTest
   @CsvSource({
     "0.03, 0.03, 'paired change 0.030, standard error 0.030'",
-    "-0.02, 0.03, 'paired change -0.020, standard error 0.030'"
+    "-0.02, 0.03, 'paired change -0.020, standard error 0.030'",
+    "-0.03, 0.03, 'paired change -0.030, standard error 0.030'"
   })
   void kindRecordedWithChangeWithinItsErrorIsPrintedMeasuredWithNoEffect(
       double change, double error, String figures) {

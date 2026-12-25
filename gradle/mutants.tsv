@@ -8,3 +8,4 @@ dev.hodos.adapter.http.JdkHttp	reason	EmptyObjectReturnValsMutator	JdkHttp forwa
 dev.hodos.adapter.openapi.OpenApiLayer	options	VoidMethodCallMutator	resolving reads the files and URLs a $ref names, which no test may reach; a $ref inside its own file gives the same operations either way, as OpenApiLayer looks it up itself
 dev.hodos.cli.NavBenchCommand	call	EmptyObjectReturnValsMutator	its exit 1 needs a SpendException, raised past a ceiling only by a priced model driver that no test may call, or a BenchException, a run past a hang guard of three minutes or more that a test may not wait for
 dev.hodos.cli.NavBenchCommand	benched	NegateConditionalsMutator	the negated condition differs only when an embedding model is configured, which no test may call
+dev.hodos.advise.OneSourceRecommender	lambda$recommend$0	BooleanTrueReturnValsMutator	every page of the graph has a document node, so a file holding other nodes without one is not a state a profile builds

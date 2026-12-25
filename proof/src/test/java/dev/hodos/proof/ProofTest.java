@@ -205,4 +205,121 @@ class ProofTest {
         .hasMessageContaining(named);
     assertThat(model.asked()).isEmpty();
   }
+
+  private static final String SPEC =
+      """
+      ### Requirement: Hold
+      #### Scenario: Holding
+      - **THEN** the cart holds it
+      #### Scenario: Other
+      - **THEN** more
+      """;
+
+  @Test
+  void scenarioIsMutatedOnlyInTheCodeItsRequirementMentionsOutsideTestFiles() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node("cart/spec.md#requirement:hold", NodeKind.REQUIREMENT, "cart/spec.md", 1, 5)
+                .node("cart/spec.md#scenario:holding", NodeKind.SCENARIO, "cart/spec.md", 2, 3)
+                .node("other/spec.md#requirement:wide", NodeKind.REQUIREMENT, "other/spec.md", 2, 9)
+                .node("cart/spec.md#requirement:ship", NodeKind.REQUIREMENT, "cart/spec.md", 6, 8)
+                .node("#code:Cart", NodeKind.CODE_SYMBOL, "src/Cart.java", 1, 3)
+                .node("#code:Ship", NodeKind.CODE_SYMBOL, "src/Ship.java", 1, 3)
+                .node("#code:Other", NodeKind.CODE_SYMBOL, "src/Other.java", 1, 3)
+                .node("#code:Helper", NodeKind.CODE_SYMBOL, "src/CartTest.java", 1, 3)
+                .node("cart/notes.md#intro", NodeKind.SECTION, "cart/notes.md", 1, 3)
+                .node("CartTest#holds", NodeKind.TEST, "src/CartTest.java", 1, 1)
+                .edge("cart/spec.md#requirement:hold", EdgeKind.MENTIONS, "#code:Cart")
+                .edge("cart/spec.md#requirement:hold", EdgeKind.MENTIONS, "#code:Helper")
+                .edge("cart/spec.md#requirement:hold", EdgeKind.MENTIONS, "cart/notes.md#intro")
+                .edge("cart/spec.md#requirement:hold", EdgeKind.LINKS, "#code:Other")
+                .edge("cart/spec.md#requirement:ship", EdgeKind.MENTIONS, "#code:Ship")
+                .build(),
+            Map.of(
+                "cart/spec.md", SPEC,
+                "src/Cart.java", "class Cart {}\n",
+                "src/Ship.java", "class Ship {}\n",
+                "src/Other.java", "class Other {}\n",
+                "src/CartTest.java", "class CartTest {}\n",
+                "cart/notes.md", "notes\n"));
+    FakeModel model = new FakeModel("survives");
+    Report green = new Report(Ending.RAN, List.of(new TestRun.Result("CartTest#holds", false)));
+
+    Proof.Result result =
+        new Proof(
+                model,
+                new FakeTestRun(
+                    Map.of("survives", List.of("src/Cart.java")),
+                    Map.of("", green, "survives", green)),
+                Duration.ofMinutes(10))
+            .run(tree, List.of());
+
+    assertThat(result.judged())
+        .singleElement()
+        .extracting(Proof.Judged::verdict, Proof.Judged::why)
+        .containsExactly(Verdict.UNPINNED, "no test fails");
+    assertThat(model.asked())
+        .singleElement()
+        .asString()
+        .contains("File `src/Cart.java`")
+        .doesNotContain("Ship.java", "Other.java", "CartTest.java", "notes.md");
+  }
+
+  @Test
+  void scenarioOfARequirementStartingOnTheSameLineIsMutatedAndTheInnermostRequirementIsRead() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    "cart/spec.md#requirement:a-outer", NodeKind.REQUIREMENT, "cart/spec.md", 1, 9)
+                .node(
+                    "cart/spec.md#requirement:b-inner", NodeKind.REQUIREMENT, "cart/spec.md", 2, 5)
+                .node("cart/spec.md#scenario:holding", NodeKind.SCENARIO, "cart/spec.md", 2, 5)
+                .node("#code:Cart", NodeKind.CODE_SYMBOL, "src/Cart.java", 1, 3)
+                .edge("cart/spec.md#requirement:b-inner", EdgeKind.MENTIONS, "#code:Cart")
+                .build(),
+            Map.of("cart/spec.md", SPEC, "src/Cart.java", "class Cart {}\n"));
+    Report green = new Report(Ending.RAN, List.of());
+
+    Proof.Result result =
+        new Proof(
+                new FakeModel("survives"),
+                new FakeTestRun(
+                    Map.of("survives", List.of("src/Cart.java")),
+                    Map.of("", green, "survives", green)),
+                Duration.ofMinutes(10))
+            .run(tree, List.of());
+
+    assertThat(result.judged()).hasSize(1);
+  }
+
+  @Test
+  void testThatOnlyMentionsAScenarioDoesNotPinIt() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node("cart/spec.md#requirement:hold", NodeKind.REQUIREMENT, "cart/spec.md", 1, 5)
+                .node("cart/spec.md#scenario:holding", NodeKind.SCENARIO, "cart/spec.md", 2, 3)
+                .node("#code:Cart", NodeKind.CODE_SYMBOL, "src/Cart.java", 1, 3)
+                .edge("cart/spec.md#requirement:hold", EdgeKind.MENTIONS, "#code:Cart")
+                .edge("CartTest#reads", EdgeKind.MENTIONS, "cart/spec.md#scenario:holding")
+                .build(),
+            Map.of("cart/spec.md", SPEC, "src/Cart.java", "class Cart {}\n"));
+    Report failing = new Report(Ending.RAN, List.of(new TestRun.Result("CartTest#reads", true)));
+
+    Proof.Result result =
+        new Proof(
+                new FakeModel("mutant"),
+                new FakeTestRun(
+                    Map.of("mutant", List.of("src/Cart.java")),
+                    Map.of("", new Report(Ending.RAN, List.of()), "mutant", failing)),
+                Duration.ofMinutes(10))
+            .run(tree, List.of());
+
+    assertThat(result.judged())
+        .singleElement()
+        .extracting(Proof.Judged::verdict)
+        .isEqualTo(Verdict.MISLINKED);
+  }
 }

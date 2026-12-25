@@ -41,4 +41,20 @@ class MoveToOwnerRecommenderTest {
                     + " `specs/owner.md`, the file owning their range"));
     assertThat(advised).flatExtracting(Recommendation::clears).hasSize(5);
   }
+
+  @Test
+  void idOutsideItsRangesFileReportedByAnotherGateGivesNoRecommendation() {
+    List<Finding> findings =
+        List.of(
+            new Finding(
+                "links",
+                "specs/other.md",
+                31,
+                "id `R31 is owned by specs/owner.md` is declared outside the file owning its range"));
+
+    assertThat(
+            new MoveToOwnerRecommender()
+                .recommend(new FakeSpecTree(new TestGraphBuilder().build(), Map.of()), findings))
+        .isEmpty();
+  }
 }

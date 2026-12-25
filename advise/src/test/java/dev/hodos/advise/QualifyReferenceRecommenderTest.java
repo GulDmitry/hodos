@@ -149,6 +149,11 @@ class QualifyReferenceRecommenderTest {
     Graph graph =
         new Graph(
             List.of(
+                new Node(
+                    new CanonicalId("0-billing/01-overview.md"),
+                    NodeKind.DOCUMENT,
+                    "spec",
+                    new Span("billing/01-overview.md", 1, 30)),
                 new Node(new CanonicalId("billing#section:2"), NodeKind.SECTION, "spec", billing),
                 new Node(
                     new CanonicalId("shipping#section:2"), NodeKind.SECTION, "spec", shipping)),
@@ -185,5 +190,83 @@ class QualifyReferenceRecommenderTest {
                 "write each of the 2 mentions of `§2` in `glossary.md` as the one it means:"
                     + " `Ledger §2` for `billing/01-overview.md`,"
                     + " `shipping §2` for `shipping/01-overview.md`"));
+  }
+
+  @Test
+  void mentionsOfOneSharedIdInTwoFilesAreAdvisedOneRecommendationPerFile() {
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .document("decisions/d1.md", 5)
+            .document("decisions/d2.md", 5)
+            .node("billing/spec.md", "§7", NodeKind.SECTION, 2, 3)
+            .node("shipping/spec.md", "§7", NodeKind.SECTION, 2, 3)
+            .written("decisions/d1.md", 2, EdgeKind.MENTIONS, "billing/spec.md#§7", "§7")
+            .written("decisions/d2.md", 2, EdgeKind.MENTIONS, "billing/spec.md#§7", "§7");
+
+    assertThat(
+            new QualifyReferenceRecommender()
+                .recommend(new FakeSpecTree(graph.build(), Map.of()), List.of()))
+        .extracting(Recommendation::targets)
+        .containsExactly(
+            List.of("decisions/d1.md", "billing/spec.md#§7"),
+            List.of("decisions/d2.md", "billing/spec.md#§7"));
+  }
+
+  @Test
+  void ambiguityDiagnosticsOfAnotherCodeOrOfAResolvedOrQualifiedMentionAreAdvisedNothing() {
+    Span billing = new Span("billing/01-overview.md", 11, 17);
+    Span shipping = new Span("shipping/01-overview.md", 10, 12);
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(new CanonicalId("billing#section:2"), NodeKind.SECTION, "spec", billing),
+                new Node(
+                    new CanonicalId("shipping#section:2"), NodeKind.SECTION, "spec", shipping)),
+            List.of(
+                new Edge(
+                    new CanonicalId("#term:fee"),
+                    EdgeKind.MENTIONS,
+                    new CanonicalId("#section:2"),
+                    new Span("glossary.md", 4, 4),
+                    "2",
+                    "§2",
+                    false,
+                    new TreeMap<>()),
+                new Edge(
+                    new CanonicalId("#term:fee"),
+                    EdgeKind.MENTIONS,
+                    new CanonicalId("billing#section:2"),
+                    new Span("glossary.md", 5, 5),
+                    "2",
+                    "Ledger §2",
+                    true,
+                    new TreeMap<>()),
+                new Edge(
+                    new CanonicalId("#term:fee"),
+                    EdgeKind.MENTIONS,
+                    new CanonicalId("#section:2"),
+                    new Span("glossary.md", 6, 6),
+                    "2",
+                    "Ledger §2",
+                    false,
+                    new TreeMap<>())),
+            List.of(
+                new Diagnostic(
+                    "unresolved-reference",
+                    "2",
+                    List.of(new Span("glossary.md", 4, 4), billing, shipping)),
+                new Diagnostic(
+                    "ambiguous-reference",
+                    "2",
+                    List.of(new Span("glossary.md", 5, 5), billing, shipping)),
+                new Diagnostic(
+                    "ambiguous-reference",
+                    "2",
+                    List.of(new Span("glossary.md", 6, 6), billing, shipping))));
+
+    assertThat(
+            new QualifyReferenceRecommender()
+                .recommend(new FakeSpecTree(graph, Map.of()), List.of()))
+        .isEmpty();
   }
 }

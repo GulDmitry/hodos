@@ -265,6 +265,9 @@ class SplitNodeRecommenderTest {
                 .node("shared.md", "R1", NodeKind.REQUIREMENT, 3, 3)
                 .node("shared.md", "R2", NodeKind.REQUIREMENT, 3, 3)
                 .node("shared.md", "R3", NodeKind.REQUIREMENT, 4, 900)
+                .document("touching.md", 900)
+                .node("touching.md", "R1", NodeKind.REQUIREMENT, 2, 400)
+                .node("touching.md", "R2", NodeKind.REQUIREMENT, 400, 900)
                 .document("overlap.md", 900)
                 .node("overlap.md", "R1", NodeKind.REQUIREMENT, 2, 500)
                 .node("overlap.md", "R2", NodeKind.REQUIREMENT, 400, 900)
@@ -288,11 +291,17 @@ class SplitNodeRecommenderTest {
                 new Finding("size", "none.md", 1, "page `none.md` holds 900 lines, over 500"),
                 new Finding("size", "shared.md", 1, "page `shared.md` holds 900 lines, over 500"),
                 new Finding(
+                    "size", "touching.md", 1, "page `touching.md` holds 900 lines, over 500"),
+                new Finding(
                     "size", "overlap.md", 1, "page `overlap.md` holds 900 lines, over 500")));
 
     assertThat(advised)
         .extracting(Recommendation::targets)
-        .doesNotContain(List.of("none.md"), List.of("shared.md"), List.of("overlap.md"));
+        .doesNotContain(
+            List.of("none.md"),
+            List.of("shared.md"),
+            List.of("touching.md"),
+            List.of("overlap.md"));
   }
 
   @Test
@@ -371,5 +380,28 @@ class SplitNodeRecommenderTest {
                 new Finding("size", "a.md", 2, "requirement `a.md#R1` holds 1500 characters")));
 
     assertThat(advised).isEmpty();
+  }
+
+  @Test
+  void oversizedPageReportedByAnotherGateIsAdvisedNoSplit() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("decisions.md", 801)
+                .node("decisions.md", "decisions", NodeKind.SECTION, 1, 801)
+                .numbered("decisions.md", "D", NodeKind.DECISION, 40, 20)
+                .build(),
+            Map.of());
+
+    assertThat(
+            recommender.recommend(
+                tree,
+                List.of(
+                    new Finding(
+                        "links",
+                        "decisions.md",
+                        1,
+                        "page `decisions.md` holds 801 lines, over its budget of 500"))))
+        .isEmpty();
   }
 }
