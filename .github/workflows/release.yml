@@ -85,8 +85,9 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  # Experimental: the JVM distribution is the deliverable, the binaries can go at any time (decision 0020).
   native:
-    name: native (${{ matrix.target }})
+    name: native, experimental (${{ matrix.target }})
     needs: gate
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30

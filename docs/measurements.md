@@ -10,6 +10,24 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-25 the native binary against the JVM distribution
+
+- `GRAALVM_HOME=<GraalVM CE 25.6.5.1> ./gradlew :cli:nativeCompile :cli:nativeSmokeTest` on `5c688ff` plus this
+  section's commit, an Apple M4; the JVM distribution started by `cli/build/install/hodos/bin/hodos` on OpenJDK 25.0.4.
+- Start time: `hodos --version`, one warm-up, then the median of 10 runs.
+
+| measure | native | JVM |
+|---------|--------|-----|
+| build | 4 min 54 s to generate the image (`nativeCompile`, 5 min 35 s in all) | `installDist`, seconds |
+| size | 75.9 MiB, one file | 35 MiB of jars, plus a JDK 25 |
+| start, `--version` | 31 ms (min 24) | 1154 ms (min 1008) |
+| `nativeSmokeTest` | 108 of 108 cases equal the JVM's output and exit code | the reference |
+
+Led to: the binary stays, experimental
+([0020](decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)); before it, the image was a
+shared library (the plugin's default where `java-library` is applied), and JavaParser and Caffeine needed reflection
+metadata under `cli/src/main/resources/META-INF/native-image/`.
+
 ## 2026-12-25 the MCP surface's experiment 1 piloted on a local model, blocked
 
 - `hodos nav bench stand/cases --cases <two hodos cases> --parallel 2` from a copy of hodos's tree whose `nav.arms` are

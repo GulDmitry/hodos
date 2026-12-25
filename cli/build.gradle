@@ -79,6 +79,8 @@ graalvmNative {
         main {
             imageName = 'hodos'
             mainClass = application.mainClass
+            // The plugin builds a shared library by default wherever `java-library` is applied, as hodos.conventions does.
+            sharedLibrary = false
         }
     }
 }

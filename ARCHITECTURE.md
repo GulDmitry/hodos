@@ -129,7 +129,8 @@ cli ──► check ──► core
 - `cyclonedxBom` writes the SBOM of what ships; `checkLicences` fails on a licence outside `build-logic/allowed-licences.txt`.
 - `.tool-versions` names the Java version the toolchain uses.
 - The distribution is a JVM application ([0007](docs/decisions/0007-the-cli-ships-on-the-jvm-first.md)); `:cli:nativeCompile`
-  (`org.graalvm.buildtools.native`, GraalVM from `GRAALVM_HOME`) builds it as a binary too, its reflection from picocli's
+  (`org.graalvm.buildtools.native`, GraalVM from `GRAALVM_HOME`) builds it as an experimental binary too
+  ([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)), its reflection from picocli's
   annotation processor, the reachability metadata repository and `cli/src/main/resources/META-INF/native-image/`
   (`NativeMetadataTest`). `:cli:nativeSmokeTest` (group `build`, outside `gate`) runs the `native`-tagged tests: the
   binary against the JVM distribution over every gate fixture.

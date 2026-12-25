@@ -1,0 +1,5 @@
+{
+  "reflection": [
+    { "type": "com.github.javaparser.ast.body.FieldDeclaration", "fields": [{ "name": "variables" }] }
+  ]
+}

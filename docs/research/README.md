@@ -14,4 +14,5 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`mcp-surface.md`](mcp-surface.md) | what the MCP server should offer an agent: tools, names, caps, instructions; one spec source for many sessions; a change proposed through the server |
 | [`caching.md`](caching.md) | what hodos may keep between runs: each pure stage and its key, what is never kept, and the proof that a cached run equals an uncached one |
 | [`agent-files.md`](agent-files.md) | how the files an agent loads first are checked: an entry-file linter, invisible characters, comments that instruct |
+| [`native-image.md`](native-image.md) | whether a GraalVM native binary has a future after Oracle detached GraalVM from Java SE |
 | [`change-detection.md`](change-detection.md) | what a change broke between spec and code: markers, cycles, smells, cited commands, stamps, drift, SARIF |

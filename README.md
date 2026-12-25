@@ -14,7 +14,8 @@ of the gates is in [`docs/measurements.md`](docs/measurements.md). The roadmap i
 ## Install a release
 
 From the first release on, each [release](https://github.com/GulDmitry/hodos/releases) holds the distribution zip (JDK 25
-needed), a binary for Linux x64, Linux arm64 and macOS arm64 (no Java needed), the SBOM and `SHA256SUMS`. Check a download:
+needed), an experimental binary for Linux x64, Linux arm64 and macOS arm64 (no Java needed, may be dropped), the SBOM
+and `SHA256SUMS`. Check a download:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -33,8 +34,9 @@ cli/build/install/hodos/bin/hodos --help
 ```
 
 With a GraalVM JDK 25 as `GRAALVM_HOME`, `./gradlew :cli:nativeCompile` builds `cli/build/native/nativeCompile/hodos`, a
-binary that needs no Java; `./gradlew :cli:nativeSmokeTest` compares it with the JVM build. Not yet verified locally: CI's
-`native` job builds it.
+binary that needs no Java; `./gradlew :cli:nativeSmokeTest` compares it with the JVM build. The binary is experimental
+and may be dropped: on macOS arm64 it builds in about five minutes, weighs 76 MiB, starts in about 30 ms against the
+JVM's second, and checks every fixture as the JVM does ([measurements](docs/measurements.md)).
 
 ## The commands
 

@@ -1,7 +1,7 @@
 # release Specification
 
 ## Purpose
-Holds the native binary and the release; read it before changing either.
+Holds the native binary, experimental beside the JVM distribution, and the release; read it before changing either.
 
 ## Requirements
 
