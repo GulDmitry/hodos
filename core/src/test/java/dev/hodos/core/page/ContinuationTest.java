@@ -1,4 +1,4 @@
-package dev.hodos.core.index;
+package dev.hodos.core.page;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -70,7 +70,7 @@ class ContinuationTest {
   void continuationAfterIndexChangeSaysSoAndNamesNoPartialResult() {
     Continuation asked = new Continuation("search", List.of("gate", ""), 40, "ab");
 
-    assertThat(asked.refused(Verb.SEARCH, "cd"))
+    assertThat(asked.refused("search", true, "cd"))
         .contains("the index changed since this continuation id was given; ask again without it");
   }
 
@@ -78,7 +78,7 @@ class ContinuationTest {
   void continuationOfAnotherVerbIsRefusedNamingBoth() {
     Continuation asked = new Continuation("open", List.of("check#requirement:gates"), 40, "ab");
 
-    assertThat(asked.refused(Verb.SEARCH, "ab"))
+    assertThat(asked.refused("search", true, "ab"))
         .contains("continuation id belongs to `open`, not to `search`");
   }
 
@@ -94,7 +94,7 @@ class ContinuationTest {
   void continuationWithOtherArgumentCountIsRefused() {
     Continuation asked = new Continuation("open", List.of(), 0, "ab");
 
-    assertThat(asked.refused(Verb.OPEN, "ab")).isPresent();
+    assertThat(asked.refused("open", false, "ab")).isPresent();
   }
 
   @Test

@@ -5,6 +5,8 @@ import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.UnknownKindException;
 import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.page.Capped;
+import dev.hodos.core.page.Continuation;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -37,7 +39,7 @@ public final class Verbs {
       return Answer.refused("`" + continued.get() + "` is no continuation id");
     }
     Continuation asked = decoded.orElseGet(() -> new Continuation(label, given, 0, hash));
-    Optional<String> refused = asked.refused(verb, hash);
+    Optional<String> refused = asked.refused(label, verb.takes(asked.arguments().size()), hash);
     if (refused.isPresent()) {
       return Answer.refused(refused.get());
     }

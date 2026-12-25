@@ -1,9 +1,10 @@
-package dev.hodos.harness.state;
+package dev.hodos.harness.run;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.TestLauncherBuilder;
 import dev.hodos.harness.fake.TestLauncherBuilder.Ran;
+import dev.hodos.harness.state.StateDir;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

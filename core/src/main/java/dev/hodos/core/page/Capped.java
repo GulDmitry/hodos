@@ -1,4 +1,4 @@
-package dev.hodos.core.index;
+package dev.hodos.core.page;
 
 public final class Capped {
 
@@ -24,7 +24,7 @@ public final class Capped {
     return answer.substring(offset, end) + line(asked.at(end).id());
   }
 
-  static boolean cut(String part) {
+  public static boolean cut(String part) {
     int next = part.lastIndexOf(NEXT);
     return next >= 0 && part.endsWith("\n") && next == part.lastIndexOf('\n', part.length() - 2);
   }

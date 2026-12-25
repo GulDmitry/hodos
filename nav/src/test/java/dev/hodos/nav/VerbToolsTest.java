@@ -3,7 +3,6 @@ package dev.hodos.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.hodos.core.index.Tokens;
 import dev.hodos.core.index.Verb;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.ArmSpec;
@@ -11,6 +10,7 @@ import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
 import dev.hodos.core.nav.Variant;
+import dev.hodos.core.page.Tokens;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;

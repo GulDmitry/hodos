@@ -1,5 +1,7 @@
 package dev.hodos.core.index;
 
+import dev.hodos.core.page.Capped;
+
 public final class Steering {
 
   public Answer steered(Verb verb, Answer answer) {

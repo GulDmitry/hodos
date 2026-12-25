@@ -46,7 +46,7 @@ cli ──► check ──► core
 
 | module | holds | may see |
 |--------|-------|---------|
-| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), a layer's facts in it (`layer/`), the document tree (`tree/`), the profile (`profile/`), the navigation case, turn and score (`nav/`), the advice kind (`advise/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
+| `core` | the finding (`model/`), the configuration (`config/`), the graph (`graph/`), a layer's facts in it (`layer/`), the document tree (`tree/`), the profile (`profile/`), the navigation case, turn and score (`nav/`), the token count and the capped, continued answer (`page/`), the advice kind (`advise/`), the ports (`port/`), the kinds' interfaces (`gate/`) | the JDK, JSpecify |
 | `check` | the gates | `core` |
 | `nav` | the navigation run and its scorer | `core` |
 | `advise` | the recommenders ([0017](docs/decisions/0017-advise-is-a-ring-that-sees-core-alone.md)) | `core` |

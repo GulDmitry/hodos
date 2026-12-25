@@ -27,7 +27,8 @@ import picocli.CommandLine.Spec;
     description =
         "Writes the app index: a task line and a card per requirement naming an API operation or"
             + " a UI state, each step with its effect; hodos calls nothing.",
-    mixinStandardHelpOptions = true)
+    mixinStandardHelpOptions = true,
+    subcommands = AppIndexScoreCommand.class)
 final class AppIndexCommand implements Callable<Integer> {
 
   @Parameters(

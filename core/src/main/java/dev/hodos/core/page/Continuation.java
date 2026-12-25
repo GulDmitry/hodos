@@ -1,4 +1,4 @@
-package dev.hodos.core.index;
+package dev.hodos.core.page;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -19,10 +19,9 @@ public record Continuation(String verb, List<String> arguments, int offset, Stri
     return new Continuation(verb, arguments, next, index);
   }
 
-  public Optional<String> refused(Verb asked, String now) {
-    if (!verb.equals(asked.label()) || !asked.takes(arguments.size())) {
-      return Optional.of(
-          "continuation id belongs to `" + verb + "`, not to `" + asked.label() + "`");
+  public Optional<String> refused(String label, boolean takesArguments, String now) {
+    if (!verb.equals(label) || !takesArguments) {
+      return Optional.of("continuation id belongs to `" + verb + "`, not to `" + label + "`");
     }
     return index.equals(now)
         ? Optional.empty()

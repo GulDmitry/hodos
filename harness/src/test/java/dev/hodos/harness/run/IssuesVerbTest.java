@@ -1,7 +1,8 @@
-package dev.hodos.harness.agent;
+package dev.hodos.harness.run;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.harness.agent.IssuesVerb;
 import dev.hodos.harness.fake.FakePrograms;
 import dev.hodos.harness.fake.TestLoopBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;

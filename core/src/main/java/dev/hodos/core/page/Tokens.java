@@ -1,4 +1,4 @@
-package dev.hodos.core.index;
+package dev.hodos.core.page;
 
 public final class Tokens {
 
@@ -10,7 +10,7 @@ public final class Tokens {
     return Math.ceilDiv(text.length(), DIVISOR);
   }
 
-  static int chars(int tokens) {
+  public static int chars(int tokens) {
     return tokens * DIVISOR;
   }
 }

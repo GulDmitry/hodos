@@ -1,7 +1,6 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.config.NavLimits;
-import dev.hodos.core.index.Tokens;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Conversation;
@@ -17,6 +16,7 @@ import dev.hodos.core.nav.ToolResult;
 import dev.hodos.core.nav.Transcript;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.nav.Usage;
+import dev.hodos.core.page.Tokens;
 import dev.hodos.core.port.Model;
 import java.time.Duration;
 import java.time.Instant;

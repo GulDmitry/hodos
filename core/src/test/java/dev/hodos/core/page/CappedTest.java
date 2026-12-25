@@ -1,4 +1,4 @@
-package dev.hodos.core.index;
+package dev.hodos.core.page;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

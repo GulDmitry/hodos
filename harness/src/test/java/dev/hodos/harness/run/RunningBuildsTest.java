@@ -1,4 +1,4 @@
-package dev.hodos.harness.process;
+package dev.hodos.harness.run;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

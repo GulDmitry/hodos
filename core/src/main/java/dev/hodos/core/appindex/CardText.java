@@ -1,7 +1,7 @@
 package dev.hodos.core.appindex;
 
-import dev.hodos.core.index.Capped;
-import dev.hodos.core.index.Continuation;
+import dev.hodos.core.page.Capped;
+import dev.hodos.core.page.Continuation;
 import java.util.List;
 import java.util.stream.IntStream;
 

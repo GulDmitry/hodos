@@ -1,6 +1,6 @@
 package dev.hodos.core.appindex;
 
-import dev.hodos.core.index.Tokens;
+import dev.hodos.core.page.Tokens;
 import java.util.stream.Collectors;
 
 public final class TaskLines {

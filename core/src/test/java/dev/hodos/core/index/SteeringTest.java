@@ -2,6 +2,8 @@ package dev.hodos.core.index;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.page.Capped;
+import dev.hodos.core.page.Continuation;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
