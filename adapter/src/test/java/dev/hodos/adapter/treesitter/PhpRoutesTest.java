@@ -82,4 +82,49 @@ class PhpRoutesTest {
         .extracting(node -> node.id().value())
         .containsExactly("#operation:php:GET /api/orders");
   }
+
+  @Test
+  void childRoutesOfARouteFileReturningItsParentKeepTheParentPath() {
+    PhpRoutes routes =
+        new PhpRoutes(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "config/route.a.config.php",
+                    """
+                    <?php
+                    return [
+                      'type' => 'Literal',
+                      'options' => ['route' => '/orders'],
+                      'child_routes' => [
+                        'save' => [
+                          'type' => 'Literal',
+                          'options' => ['route' => '/save'],
+                        ],
+                      ],
+                    ];
+                    """,
+                    "config/route.b.config.php",
+                    """
+                    <?php
+                    return [
+                      'type' => 'Literal',
+                      'options' => ['route' => '/offers'],
+                      'child_routes' => [
+                        'save' => [
+                          'type' => 'Literal',
+                          'options' => ['route' => '/save'],
+                        ],
+                      ],
+                    ];
+                    """)));
+
+    assertThat(routes.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder(
+            "#operation:php:ANY /orders",
+            "#operation:php:ANY /orders/save",
+            "#operation:php:ANY /offers",
+            "#operation:php:ANY /offers/save");
+  }
 }

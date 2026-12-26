@@ -35,16 +35,17 @@ public final class SpringFacts implements LayerSource {
   private final Graph facts;
 
   public SpringFacts(SourceQueries queries, SortedMap<String, String> sources) {
-    QueryRun run = new QueryRun(queries, sources);
-    Constants constants = new Constants(run, "java");
-    List<Node> nodes = new ArrayList<>();
-    List<Prefix> prefixes = prefixes(run, constants);
-    List<Prefix> clients = clients(run, constants);
-    Map<String, String> permissions = permissions(run);
-    mappings(run, constants, prefixes, clients, permissions, nodes);
-    messages(run, constants, nodes);
-    kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION, NodeKind.MESSAGE);
-    facts = new Graph(nodes, List.of(), run.diagnostics());
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      Constants constants = new Constants(run, "java");
+      List<Node> nodes = new ArrayList<>();
+      List<Prefix> prefixes = prefixes(run, constants);
+      List<Prefix> clients = clients(run, constants);
+      Map<String, String> permissions = permissions(run);
+      mappings(run, constants, prefixes, clients, permissions, nodes);
+      messages(run, constants, nodes);
+      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION, NodeKind.MESSAGE);
+      facts = new Graph(nodes, List.of(), run.diagnostics());
+    }
   }
 
   @Override

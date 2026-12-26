@@ -43,16 +43,17 @@ public final class CallFacts implements LayerSource {
   private final Graph facts;
 
   public CallFacts(SourceQueries queries, SortedMap<String, String> sources) {
-    QueryRun run = new QueryRun(queries, sources);
-    Constants constants = new Constants(run, "java");
-    List<Node> nodes = new ArrayList<>();
-    for (Source source : SOURCES) {
-      for (Hit hit : run.hits(source.language(), source.query())) {
-        nodes.add(node(source, hit, constants));
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      Constants constants = new Constants(run, "java");
+      List<Node> nodes = new ArrayList<>();
+      for (Source source : SOURCES) {
+        for (Hit hit : run.hits(source.language(), source.query())) {
+          nodes.add(node(source, hit, constants));
+        }
       }
+      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.MESSAGE);
+      facts = new Graph(nodes, List.of(), run.diagnostics());
     }
-    kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.MESSAGE);
-    facts = new Graph(nodes, List.of(), run.diagnostics());
   }
 
   @Override

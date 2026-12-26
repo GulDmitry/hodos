@@ -58,9 +58,20 @@ class JpaFactsTest {
     TreeSitterQueries real = new TreeSitterQueries();
     List<String> runs = new ArrayList<>();
     SourceQueries counting =
-        (language, query, file, text) -> {
-          runs.add(query);
-          return real.run(language, query, file, text);
+        (language, file, text) -> {
+          SourceQueries.Parsed parsed = real.parse(language, file, text);
+          return new SourceQueries.Parsed() {
+            @Override
+            public SourceQueries.Result run(String query) {
+              runs.add(query);
+              return parsed.run(query);
+            }
+
+            @Override
+            public void close() {
+              parsed.close();
+            }
+          };
         };
     StringBuilder source = new StringBuilder();
     for (int index = 0; index < 30; index++) {

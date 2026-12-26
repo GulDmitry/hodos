@@ -150,4 +150,39 @@ class AngularFactsTest {
         .extracting(node -> node.id().value())
         .containsExactly("#screen:angular:/lazy");
   }
+
+  @Test
+  void routesOfTwoFilesWithPathsNoConstantResolvesAreTwoScreens() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "a/a.routes.ts",
+                    "export const routes: Routes = [\n  { path: A_PATH },\n];\n",
+                    "b/b.routes.ts",
+                    "export const routes: Routes = [\n  { path: B_PATH },\n];\n")));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .doesNotHaveDuplicates()
+        .hasSize(2);
+  }
+
+  @Test
+  void routeShapedObjectInASpecFileIsNoScreen() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/orders.component.spec.ts",
+                    "const route = { path: 'orders' };\n",
+                    "app/app.routes.ts",
+                    "export const routes: Routes = [\n  { path: 'home' },\n];\n")));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactly("#screen:angular:/home");
+  }
 }

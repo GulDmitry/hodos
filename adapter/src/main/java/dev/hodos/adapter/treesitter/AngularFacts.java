@@ -36,16 +36,17 @@ public final class AngularFacts implements LayerSource {
   private final Set<String> tables = new TreeSet<>();
 
   public AngularFacts(SourceQueries queries, SortedMap<String, String> sources) {
-    QueryRun run = new QueryRun(queries, sources);
-    ImportedConstants imported = new ImportedConstants(run, sources);
-    List<Route> routes = routes(run, imported);
-    List<Node> nodes = new ArrayList<>();
-    for (Route route : routes) {
-      screen(route, routes).ifPresent(nodes::add);
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      ImportedConstants imported = new ImportedConstants(run, sources);
+      List<Route> routes = routes(run, imported);
+      List<Node> nodes = new ArrayList<>();
+      for (Route route : routes) {
+        screen(route, routes).ifPresent(nodes::add);
+      }
+      nodes.addAll(valueSets(run));
+      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.SCREEN, NodeKind.FIELD);
+      facts = new Graph(nodes, List.of(), run.diagnostics());
     }
-    nodes.addAll(valueSets(run));
-    kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.SCREEN, NodeKind.FIELD);
-    facts = new Graph(nodes, List.of(), run.diagnostics());
   }
 
   @Override
@@ -83,6 +84,9 @@ public final class AngularFacts implements LayerSource {
     }
     List<Route> routes = new ArrayList<>();
     for (Hit hit : run.hits("typescript", "angular/routes")) {
+      if (hit.file().endsWith(".spec.ts")) {
+        continue;
+      }
       Span span = hit.match().first("route").orElseThrow().span();
       String written = hit.match().first("path").orElseThrow().text();
       Optional<String> path =
@@ -138,7 +142,10 @@ public final class AngularFacts implements LayerSource {
             CanonicalId.namespaced(
                 "",
                 NodeKind.SCREEN.label(),
-                LAYER + ":" + full + (resolved ? "" : "@" + route.span().firstLine())),
+                LAYER
+                    + ":"
+                    + full
+                    + (resolved ? "" : "@" + route.file() + ":" + route.span().firstLine())),
             NodeKind.SCREEN,
             LAYER,
             route.span(),

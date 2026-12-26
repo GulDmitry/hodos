@@ -69,7 +69,7 @@ public final class Stores {
     return new Planned(all, unhomed);
   }
 
-  private static List<StorePlan> linked(List<StorePlan> stores, Map<String, List<Fact>> named) {
+  private List<StorePlan> linked(List<StorePlan> stores, Map<String, List<Fact>> named) {
     Map<String, Capability.Link> homes = new HashMap<>();
     stores.forEach(store ->
         store
@@ -92,11 +92,7 @@ public final class Stores {
         result.add(
             withLinks(store, Optional.ofNullable(links.remove(origin(store))).orElse(List.of()))));
     links.forEach((context, found) ->
-        result.add(
-            new StorePlan(
-                context,
-                Store.BUSINESS,
-                List.of(new Capability(CapabilityPlan.GENERAL, List.of(), found)))));
+        result.add(new StorePlan(context, Store.BUSINESS, capabilities.named(found))));
     return result;
   }
 
@@ -104,15 +100,12 @@ public final class Stores {
     return store.name().replaceAll("-\\d+$", "");
   }
 
-  private static StorePlan withLinks(StorePlan store, List<Capability.Link> found) {
+  private StorePlan withLinks(StorePlan store, List<Capability.Link> found) {
     if (found.isEmpty() || store.capabilities().isEmpty()) {
       return store;
     }
     List<Capability> caps = new ArrayList<>(store.capabilities());
-    Capability first = caps.getFirst();
-    List<Capability.Link> all = new ArrayList<>(first.links());
-    all.addAll(found);
-    caps.set(0, new Capability(first.name(), first.facts(), all));
+    caps.addAll(capabilities.named(found));
     return new StorePlan(store.name(), store.kind(), caps);
   }
 

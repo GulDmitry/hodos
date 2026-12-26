@@ -35,49 +35,50 @@ public final class DoctrineFacts implements LayerSource {
   private final Set<String> tables = new TreeSet<>();
 
   public DoctrineFacts(SourceQueries queries, SortedMap<String, String> sources) {
-    QueryRun run = new QueryRun(queries, sources);
-    List<Node> nodes = new ArrayList<>();
-    List<Entity> entities = new ArrayList<>();
-    for (Hit hit : run.hits("php", "doctrine/entities")) {
-      Entity entity =
-          new Entity(
-              hit.match().first("class").orElseThrow().text(),
-              hit.match().first("decl").orElseThrow().span());
-      entities.add(entity);
-      tables.add(entity.name().toLowerCase(Locale.ROOT));
-      SortedMap<String, String> fields = new TreeMap<>();
-      fields.put(STORE, hit.match().first("store").orElseThrow().text().toLowerCase(Locale.ROOT));
-      nodes.add(
-          new Node(
-              CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
-              NodeKind.ENTITY,
-              LAYER,
-              entity.span(),
-              fields));
-    }
-    Map<String, Map<String, String>> columns = columns(run);
-    for (Hit hit : run.hits("php", "doctrine/fields")) {
-      Span span = hit.match().first("decl").orElseThrow().span();
-      Optional<Entity> owner = Within.innermost(entities, Entity::span, span);
-      if (owner.isPresent()) {
-        String field = hit.match().first("field").orElseThrow().text();
-        Map<String, String> column =
-            columns.getOrDefault(span.file() + ":" + span.firstLine(), Map.of());
-        String type = hit.match().first("type").map(each -> each.text()).orElse("");
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      List<Node> nodes = new ArrayList<>();
+      List<Entity> entities = new ArrayList<>();
+      for (Hit hit : run.hits("php", "doctrine/entities")) {
+        Entity entity =
+            new Entity(
+                hit.match().first("class").orElseThrow().text(),
+                hit.match().first("decl").orElseThrow().span());
+        entities.add(entity);
+        tables.add(entity.name().toLowerCase(Locale.ROOT));
+        SortedMap<String, String> fields = new TreeMap<>();
+        fields.put(STORE, hit.match().first("store").orElseThrow().text().toLowerCase(Locale.ROOT));
         nodes.add(
-            new FieldFact(
-                    LAYER,
-                    owner.get().name(),
-                    column.getOrDefault("name", field),
-                    family(type),
-                    !"false".equals(column.get("nullable")),
-                    span)
-                .node());
+            new Node(
+                CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
+                NodeKind.ENTITY,
+                LAYER,
+                entity.span(),
+                fields));
       }
+      Map<String, Map<String, String>> columns = columns(run);
+      for (Hit hit : run.hits("php", "doctrine/fields")) {
+        Span span = hit.match().first("decl").orElseThrow().span();
+        Optional<Entity> owner = Within.innermost(entities, Entity::span, span);
+        if (owner.isPresent()) {
+          String field = hit.match().first("field").orElseThrow().text();
+          Map<String, String> column =
+              columns.getOrDefault(span.file() + ":" + span.firstLine(), Map.of());
+          String type = hit.match().first("type").map(each -> each.text()).orElse("");
+          nodes.add(
+              new FieldFact(
+                      LAYER,
+                      owner.get().name(),
+                      column.getOrDefault("name", field),
+                      family(type),
+                      !"false".equals(column.get("nullable")),
+                      span)
+                  .node());
+        }
+      }
+      merge(nodes, valueSets(run));
+      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
+      facts = new Graph(nodes, List.of(), run.diagnostics());
     }
-    nodes.addAll(valueSets(run));
-    kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
-    facts = new Graph(nodes, List.of(), run.diagnostics());
   }
 
   @Override
@@ -93,6 +94,25 @@ public final class DoctrineFacts implements LayerSource {
   @Override
   public Optional<CanonicalId> named(String word) {
     return FieldFact.named(LAYER, tables, word);
+  }
+
+  private static void merge(List<Node> nodes, List<Node> sets) {
+    for (Node set : sets) {
+      int held = -1;
+      for (int at = 0; at < nodes.size(); at++) {
+        if (nodes.get(at).id().equals(set.id())) {
+          held = at;
+        }
+      }
+      if (held < 0) {
+        nodes.add(set);
+      } else {
+        Node field = nodes.get(held);
+        SortedMap<String, String> fields = new TreeMap<>(field.fields());
+        fields.put(FieldFact.VALUES, set.fields().get(FieldFact.VALUES));
+        nodes.set(held, new Node(field.id(), field.kind(), field.layer(), field.span(), fields));
+      }
+    }
   }
 
   private static Map<String, Map<String, String>> columns(QueryRun run) {

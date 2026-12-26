@@ -32,12 +32,35 @@ public final class TreeSitterQueries implements SourceQueries {
   private final Map<String, TSQuery> compiled = new HashMap<>();
 
   @Override
-  public Result run(String language, String query, String file, String source) {
+  public Parsed parse(String language, String file, String source) {
     String text = "php".equals(language) ? visibilityFirst(source) : source;
     TSLanguage grammar = grammar(language);
+    TSTree tree;
     try (TSParser parser = new TSParser()) {
       parser.setLanguage(grammar);
-      TSTree tree = parser.parseString(null, text);
+      tree = parser.parseString(null, text);
+    }
+    return new Read(language, grammar, tree, text, file);
+  }
+
+  private final class Read implements Parsed {
+
+    private final String language;
+    private final TSLanguage grammar;
+    private final TSTree tree;
+    private final String text;
+    private final String file;
+
+    Read(String language, TSLanguage grammar, TSTree tree, String text, String file) {
+      this.language = language;
+      this.grammar = grammar;
+      this.tree = tree;
+      this.text = text;
+      this.file = file;
+    }
+
+    @Override
+    public Result run(String query) {
       TSNode root = tree.getRootNode();
       if (root.hasError()) {
         int line = firstError(root).getStartPoint().getRow() + 1;
@@ -45,6 +68,11 @@ public final class TreeSitterQueries implements SourceQueries {
       }
       return new Result(
           matches(compiled(language, grammar, query), root, text, file), Optional.empty());
+    }
+
+    @Override
+    public void close() {
+      tree.close();
     }
   }
 

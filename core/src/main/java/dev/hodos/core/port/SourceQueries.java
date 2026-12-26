@@ -8,11 +8,27 @@ import java.util.Optional;
  * The syntax of one source file, as a named query over it reads it: the query is data kept beside
  * the program, named {@code <stack>/<name>}, and the language is the one it is written for. The
  * same text and query give equal matches. A file that does not parse is {@link Result#parseError},
- * never a partial answer. A capture holds the text of its node and the lines it covers.
+ * never a partial answer. A capture holds the text of its node and the lines it covers. {@link
+ * #parse} reads a file once; every query run on the returned {@link Parsed} shares that read, and
+ * closing it frees it.
  */
 public interface SourceQueries {
 
-  Result run(String language, String query, String file, String text);
+  Parsed parse(String language, String file, String text);
+
+  default Result run(String language, String query, String file, String text) {
+    try (Parsed parsed = parse(language, file, text)) {
+      return parsed.run(query);
+    }
+  }
+
+  interface Parsed extends AutoCloseable {
+
+    Result run(String query);
+
+    @Override
+    void close();
+  }
 
   record Capture(String name, String text, Span span) {}
 

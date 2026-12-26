@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 final class CapabilityPlan {
 
   static final String GENERAL = "general";
+  static final String NAMED = "named-elsewhere";
   private static final int FLOOR_SHARE = 4;
 
   private final int pageLines;
@@ -48,6 +49,37 @@ final class CapabilityPlan {
     }
     chunks.add(of(chunkName(name, chunks.size()), current));
     return chunks;
+  }
+
+  List<Capability> named(List<Capability.Link> links) {
+    List<Capability.Link> sorted =
+        links.stream()
+            .sorted(
+                Comparator.comparing(Capability.Link::store)
+                    .thenComparing(Capability.Link::capability)
+                    .thenComparing(Capability.Link::fact))
+            .toList();
+    List<Capability> pages = new ArrayList<>();
+    List<Capability.Link> current = new ArrayList<>();
+    for (Capability.Link link : sorted) {
+      boolean newHome = !current.isEmpty() && !sameHome(current.getLast(), link);
+      current.add(link);
+      if (newHome && page.lines(linked(NAMED, current)) > pageLines) {
+        current.removeLast();
+        pages.add(linked(chunkName(NAMED, pages.size()), current));
+        current = new ArrayList<>(List.of(link));
+      }
+    }
+    pages.add(linked(chunkName(NAMED, pages.size()), current));
+    return pages;
+  }
+
+  private static boolean sameHome(Capability.Link left, Capability.Link right) {
+    return left.store().equals(right.store()) && left.capability().equals(right.capability());
+  }
+
+  private static Capability linked(String name, List<Capability.Link> links) {
+    return new Capability(name, List.of(), links);
   }
 
   private List<Capability> joined(List<Capability> parts) {

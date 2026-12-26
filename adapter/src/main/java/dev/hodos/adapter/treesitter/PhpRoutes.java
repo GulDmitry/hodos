@@ -30,12 +30,13 @@ public final class PhpRoutes implements LayerSource {
   private final Graph facts;
 
   public PhpRoutes(SourceQueries queries, SortedMap<String, String> sources) {
-    QueryRun run = new QueryRun(queries, sources);
-    List<Node> nodes = new ArrayList<>();
-    attributes(run, nodes);
-    nested(run, nodes);
-    kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION);
-    facts = new Graph(nodes, List.of(), run.diagnostics());
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      List<Node> nodes = new ArrayList<>();
+      attributes(run, nodes);
+      nested(run, nodes);
+      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.OPERATION);
+      facts = new Graph(nodes, List.of(), run.diagnostics());
+    }
   }
 
   @Override

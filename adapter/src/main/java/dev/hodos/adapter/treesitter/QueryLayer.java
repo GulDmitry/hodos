@@ -24,22 +24,23 @@ public final class QueryLayer implements LayerSource {
 
   public QueryLayer(
       SourceQueries queries, SortedMap<String, String> sources, List<String> queryNames) {
-    QueryRun run = new QueryRun(queries, sources);
-    List<Node> nodes = new ArrayList<>();
-    List<QueryFile> files =
-        queryNames.stream()
-            .map(name -> QueryFile.parse(name, TreeSitterQueries.source(name)))
-            .toList();
-    for (QueryFile file : files) {
-      for (Hit hit : run.hits(file.language(), file.name())) {
-        node(file, hit).ifPresent(nodes::add);
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      List<Node> nodes = new ArrayList<>();
+      List<QueryFile> files =
+          queryNames.stream()
+              .map(name -> QueryFile.parse(name, TreeSitterQueries.source(name)))
+              .toList();
+      for (QueryFile file : files) {
+        for (Hit hit : run.hits(file.language(), file.name())) {
+          node(file, hit).ifPresent(nodes::add);
+        }
       }
+      kinds =
+          sources.isEmpty()
+              ? Set.of()
+              : files.stream().map(QueryFile::kind).collect(Collectors.toSet());
+      facts = new Graph(nodes, List.of(), run.diagnostics());
     }
-    kinds =
-        sources.isEmpty()
-            ? Set.of()
-            : files.stream().map(QueryFile::kind).collect(Collectors.toSet());
-    facts = new Graph(nodes, List.of(), run.diagnostics());
   }
 
   @Override

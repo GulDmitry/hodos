@@ -66,4 +66,32 @@ class DoctrineFactsTest {
         .singleElement()
         .satisfies(node -> assertThat(FieldFact.valuesOf(node)).containsExactly("open", "done"));
   }
+
+  @Test
+  void constantGroupNamedLikeAPersistedFieldIsTheValuesOfThatField() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    #[ODM\\Document(collection: 'orders')]
+                    class Order {
+                        const STATUS_OPEN = 'open';
+                        const STATUS_DONE = 'done';
+                        #[ODM\\Field(type: 'string')]
+                        protected $status;
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#field"))
+        .singleElement()
+        .satisfies(node -> {
+          assertThat(node.id().value()).isEqualTo("#field:doctrine:order.status");
+          assertThat(FieldFact.valuesOf(node)).containsExactly("open", "done");
+        });
+  }
 }

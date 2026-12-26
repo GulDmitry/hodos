@@ -7,7 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.TreeMap;
 
 /** The reference page of one capability: a table a fact kind, a row a fact, sorted by id. */
 final class FactPage {
@@ -42,27 +42,25 @@ final class FactPage {
     }
     if (!capability.links().isEmpty()) {
       page.append("\n## Named in other contexts\n\n");
-      page.append(
-          capability.links().stream()
-              .map(link ->
-                  "- `"
-                      + link.fact()
-                      + "` is homed in ["
-                      + link.store()
-                      + "/"
-                      + link.capability()
-                      + "](../../../"
-                      + link.store()
-                      + "/"
-                      + link.capability()
-                      + "/facts.md)\n")
-              .collect(Collectors.joining()));
+      Map<String, Integer> homes = new TreeMap<>();
+      capability
+          .links()
+          .forEach(link -> homes.merge(link.store() + "/" + link.capability(), 1, Integer::sum));
+      homes.forEach((home, count) ->
+          page.append("- ")
+              .append(count)
+              .append(count == 1 ? " fact is homed in [" : " facts are homed in [")
+              .append(home)
+              .append("](../../../")
+              .append(home)
+              .append("/facts.md)\n"));
     }
     return page.toString();
   }
 
+  // The written file also holds the generated mark line.
   int lines(Capability capability) {
-    return (int) render(capability).lines().count();
+    return (int) render(capability).lines().count() + 1;
   }
 
   private String row(Fact fact) {

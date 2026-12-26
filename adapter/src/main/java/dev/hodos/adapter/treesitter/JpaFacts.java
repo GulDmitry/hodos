@@ -32,36 +32,37 @@ public final class JpaFacts implements LayerSource {
   private final Set<String> tables = new TreeSet<>();
 
   public JpaFacts(SourceQueries queries, SortedMap<String, String> sources) {
-    QueryRun run = new QueryRun(queries, sources);
-    Constants constants = new Constants(run, "java");
-    Map<String, List<String>> enums = enums(run);
-    List<Node> nodes = new ArrayList<>();
-    enums.forEach((name, values) -> {
-      tables.add(name);
-      nodes.add(
-          new FieldFact(
-                  LAYER,
-                  name,
-                  "value",
-                  Optional.of(TypeFamily.TEXT),
-                  false,
-                  enumSpan(run, name),
-                  values)
-              .node());
-    });
-    List<Entity> entities = entities(run);
-    entities.forEach(entity -> {
-      tables.add(entity.name().toLowerCase(java.util.Locale.ROOT));
-      nodes.add(
-          new Node(
-              CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
-              NodeKind.ENTITY,
-              LAYER,
-              entity.span()));
-    });
-    nodes.addAll(fields(run, constants, entities, enums));
-    kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
-    facts = new Graph(nodes, List.of(), run.diagnostics());
+    try (QueryRun run = new QueryRun(queries, sources)) {
+      Constants constants = new Constants(run, "java");
+      Map<String, List<String>> enums = enums(run);
+      List<Node> nodes = new ArrayList<>();
+      enums.forEach((name, values) -> {
+        tables.add(name);
+        nodes.add(
+            new FieldFact(
+                    LAYER,
+                    name,
+                    "value",
+                    Optional.of(TypeFamily.TEXT),
+                    false,
+                    enumSpan(run, name),
+                    values)
+                .node());
+      });
+      List<Entity> entities = entities(run);
+      entities.forEach(entity -> {
+        tables.add(entity.name().toLowerCase(java.util.Locale.ROOT));
+        nodes.add(
+            new Node(
+                CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
+                NodeKind.ENTITY,
+                LAYER,
+                entity.span()));
+      });
+      nodes.addAll(fields(run, constants, entities, enums));
+      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
+      facts = new Graph(nodes, List.of(), run.diagnostics());
+    }
   }
 
   @Override

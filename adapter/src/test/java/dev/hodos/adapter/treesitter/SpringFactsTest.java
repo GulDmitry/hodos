@@ -2,6 +2,9 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.port.SourceQueries;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -107,5 +110,25 @@ class SpringFactsTest {
           assertThat(node.id().value()).isEqualTo("#message:spring:orders.in");
           assertThat(node.fields()).containsEntry("direction", "consume");
         });
+  }
+
+  @Test
+  void severalQueriesOfOneLanguageReadOneFileWithOneParse() {
+    TreeSitterQueries real = new TreeSitterQueries();
+    List<String> parsed = new ArrayList<>();
+    SourceQueries counting =
+        (language, file, text) -> {
+          parsed.add(file);
+          return real.parse(language, file, text);
+        };
+
+    new SpringFacts(
+        counting,
+        new TreeMap<>(
+            Map.of(
+                "A.java",
+                "@RequestMapping(\"/orders\")\nclass A {\n  @GetMapping(\"/{id}\")\n  void one() {}\n}\n")));
+
+    assertThat(parsed).containsExactly("A.java");
   }
 }
