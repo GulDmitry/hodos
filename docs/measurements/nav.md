@@ -140,6 +140,8 @@ Led to:
 | `tools` / `tools+tree-argument`, hodos and jagt | 60 / 60 | 0.51 / 0.09 | 0.48 / 0.08 | 0.25 / 0.33 | 11 / 17 |
 
 - Every run answered but one; Haiku answered from the task alone, no verb called, in about a third of runs.
+- Limit: experiments 1-4 and 6 ran without the steering line on a cut or empty answer, which the shipped server adds;
+  the `tools` and `mixed` arms now add it, and the rerun on Haiku is open.
 - Cost: 600 runs, 8.5 M input and 0.83 M output tokens, 1.27 USD at list price; about 30 minutes wall time.
 - Experiment 5 stopped at 112 of 240 runs when measurements moved after every feature: no difference read; rerun in full in
   [2026-12-26](#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7).

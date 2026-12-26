@@ -29,6 +29,10 @@ public final class GitSource {
     this.cache = cache;
   }
 
+  public boolean holds(String url, String ref) {
+    return Files.exists(pathOf(url, ref).resolve(POINTER));
+  }
+
   public Path served(String url, String ref) {
     Path folder = folderOf(url, ref);
     Path pointer = folder.resolve(POINTER);
@@ -102,16 +106,22 @@ public final class GitSource {
   }
 
   private Path folderOf(String url, String ref) {
+    try {
+      return Files.createDirectories(pathOf(url, ref));
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot create the cache " + cache, e);
+    }
+  }
+
+  private Path pathOf(String url, String ref) {
     String algorithm = "SHA-256";
     try {
       byte[] hash =
           MessageDigest.getInstance(algorithm)
               .digest((url + "\n" + ref).getBytes(StandardCharsets.UTF_8));
-      return Files.createDirectories(cache.resolve(HexFormat.of().formatHex(hash, 0, 8)));
+      return cache.resolve(HexFormat.of().formatHex(hash, 0, 8));
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException("This JDK lacks " + algorithm, e);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot create the cache " + cache, e);
     }
   }
 }

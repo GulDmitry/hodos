@@ -455,33 +455,11 @@ tasks.register('orgExample') {
 tasks.register('mcpOwn', JavaExec) {
     description = 'Serves hodos\'s own tree over MCP with check on: instructions, descriptions and answers in their caps.'
     ownRun(it, 'mcp', "hodos mcp fails over hodos's own tree", false, true)
+    mainClass = 'dev.hodos.cli.McpOwn'
     args = ['mcp'] + uncached + ['--tree', '.', '--name', 'hodos', '--check']
     def requests = file('src/own/mcp-requests.jsonl')
     inputs.file(requests).withPropertyName('requests').withPathSensitivity(PathSensitivity.RELATIVE)
     doFirst { JavaExec run -> run.standardInput = new FileInputStream(requests) }
-    def report = layout.buildDirectory.file('reports/hodos/mcp.txt')
-    doLast {
-        def answers = report.get().asFile.readLines().collect { new groovy.json.JsonSlurper().parseText(it) }
-        def failures = []
-        def instructions = answers.find { it.id == 1 }?.result?.instructions ?: ''
-        if (!instructions || instructions.length() > 2000) {
-            failures << "the instructions hold ${instructions.length()} characters, not 1 to 2000"
-        }
-        (answers.find { it.id == 2 }?.result?.tools ?: []).findAll { it.description.length() > 600 }.each {
-            failures << "the tool `${it.name}` has a description of ${it.description.length()} characters, past 600"
-        }
-        def index = answers.find { it.id == 3 }?.result
-        if (!index || index.isError) {
-            failures << "the tool `index` refused: ${index?.content}"
-        }
-        def check = answers.find { it.id == 4 }?.result
-        if (!check || check.isError || check.content[0].text != 'No finding.\n') {
-            failures << "the tool `check` finds:\n${check?.content?.getAt(0)?.text}"
-        }
-        if (failures) {
-            throw new GradleException("hodos mcp over hodos's own tree:\n" + failures.join('\n'))
-        }
-    }
 }
 
 // -Pminutes the expected minutes of each model; -Pcases, -Pmodels (folders of stand/models) and -Ptrees (corpus folders) comma lists.

@@ -91,6 +91,23 @@ class VerbToolsTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"TOOLS", "MIXED"})
+  void aCutAnswerOfTheToolsAndMixedArmsEndsWithTheSteeringLine(Arm arm) {
+    ArmTools tools =
+        new ArmTools(
+            ArmSpec.of(arm),
+            List.of(
+                new TestCorpusBuilder()
+                    .page("specs/long.md", "word ".repeat(2000) + "\n" + "word ".repeat(2000))
+                    .corpus(Optional.empty(), 8000)));
+
+    String text =
+        tools.answer(new ToolCall("c1", "open", Map.of("id", "specs/long.md")), Set.of()).text();
+
+    assertThat(text).contains("\ncontinuation: ").contains("Cut at the cap: call `open`");
+  }
+
+  @ParameterizedTest
   @CsvSource(
       delimiter = '|',
       value = {

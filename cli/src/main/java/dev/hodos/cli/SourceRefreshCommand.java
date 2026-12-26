@@ -32,6 +32,11 @@ final class SourceRefreshCommand implements Callable<Integer> {
         throw new ParameterException(
             spec.commandLine(), "`" + url + "` is a folder: it is read as it is, never refreshed");
       }
+      sources
+          .unserved(url)
+          .ifPresent(refusal -> {
+            throw new ParameterException(spec.commandLine(), refusal);
+          });
       spec.commandLine().getOut().println(url + " " + sources.refreshed(url).getFileName());
     }
     return 0;

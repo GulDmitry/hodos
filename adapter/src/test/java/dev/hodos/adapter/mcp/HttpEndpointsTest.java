@@ -65,6 +65,29 @@ class HttpEndpointsTest {
   }
 
   @Test
+  void aRequestFromTheBoundHostReachesTheServlet() throws Exception {
+    try (HttpEndpoints endpoints =
+            new HttpEndpoints(
+                Map.of("specs", new FakeServlet("answered")),
+                new Binding(
+                    InetAddress.getLoopbackAddress().getHostAddress(), 0, Optional.empty()));
+        HttpClient client = HttpClient.newHttpClient()) {
+      URI base = endpoints.start();
+
+      HttpResponse<String> response =
+          client.send(
+              HttpRequest.newBuilder(base.resolve("/specs/mcp"))
+                  .header("Origin", "http://" + base.getHost() + ":" + base.getPort())
+                  .POST(BodyPublishers.ofString("{}"))
+                  .build(),
+              BodyHandlers.ofString());
+
+      assertThat(response.statusCode()).isEqualTo(200);
+      assertThat(response.body()).isEqualTo("answered");
+    }
+  }
+
+  @Test
   void twoTreesAnswerOnTwoPaths() throws Exception {
     try (HttpEndpoints endpoints =
             new HttpEndpoints(

@@ -51,13 +51,17 @@ final class Catalog {
                       .filter(id -> !id.isEmpty())));
     }
     if (tasking.isPresent() && Definition.TASK.equals(name)) {
+      List<String> ids = ids(arguments.get(Definition.ID));
       return Optional.of(
-          tasking
-              .get()
-              .task(
-                  ids(arguments.get(Definition.ID)),
-                  Optional.of(text(arguments.get(Definition.CONTINUE)))
-                      .filter(id -> !id.isEmpty())));
+          ids.size() > Definition.MOST_CARDS
+              ? Answer.refused(
+                  "`task` takes at most " + Definition.MOST_CARDS + " of `id`, not " + ids.size())
+              : tasking
+                  .get()
+                  .task(
+                      ids,
+                      Optional.of(text(arguments.get(Definition.CONTINUE)))
+                          .filter(id -> !id.isEmpty())));
     }
     return Arrays.stream(Verb.values())
         .filter(verb -> verb.label().equals(name))
@@ -105,7 +109,7 @@ final class Catalog {
 
   private static List<String> ids(@Nullable Object value) {
     return value instanceof List<?> values
-        ? values.stream().map(Catalog::text).limit(Definition.MOST_CARDS).toList()
+        ? values.stream().map(Catalog::text).toList()
         : List.of(text(value));
   }
 

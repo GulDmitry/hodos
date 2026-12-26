@@ -57,12 +57,18 @@ SHALL be left as it is (`Steering`).
 
 ### Requirement: The check tool is opt-in and no tool writes
 The tool `check` SHALL be served only when switched on. `hodos mcp --check` SHALL add it as a sixth tool, answering the
-findings inside a file, a node or a folder as `hodos check` prints them (`Catalog`, `Judging`, `McpJudging`); a scope
-leaving the tree SHALL be refused. A scope with no finding SHALL answer `No finding.`; one that is no file, folder or
+findings inside a file, a node or a folder as `hodos check` prints them, the scope `.` being the whole tree
+(`Catalog`, `Judging`, `McpJudging`); a scope leaving the tree SHALL be refused. A scope with no finding SHALL answer `No finding.`; one that is no file, folder or
 node id SHALL be refused naming it. No tool call SHALL change a file of the tree, `.hodos/` aside.
 #### Scenario: A change folder with a broken link
 - **WHEN** `check` is called over a change folder holding one broken link
 - **THEN** the answer is that one finding
+#### Scenario: The whole tree
+- **WHEN** `check` is called over `.` and the tree holds one broken link
+- **THEN** the answer is that one finding
+#### Scenario: A node id
+- **WHEN** `check` is called over a node id and the file holds a finding inside its span and another outside it
+- **THEN** the answer is the finding inside its span
 #### Scenario: A scope with no finding
 - **WHEN** `check` is called over a file whose links all reach
 - **THEN** the answer is `No finding.`
@@ -91,13 +97,13 @@ header SHALL, the modern server answering 2026-07-28 alone.
 ### Requirement: HTTP endpoints are guarded
 A tree SHALL be served over HTTP behind guards. Its endpoint SHALL be `/<name>/mcp` on Streamable HTTP, bound to
 127.0.0.1 unless a host is given. A request
-without the bearer token, when one is set, SHALL get 401 with `WWW-Authenticate: Bearer`; an `Origin` that is not the
+without the bearer token, when one is set, SHALL get 401 with `WWW-Authenticate: Bearer`; an Origin header that is not the
 bound host SHALL get 403; a `GET` or `DELETE` SHALL get 405 (`HttpEndpoints`, `BearerFilter`, `OriginFilter`, `EraSwitch`).
 #### Scenario: No token
 - **WHEN** a request to a server holding a token carries none
 - **THEN** the answer is 401 with `WWW-Authenticate: Bearer`
 #### Scenario: Another origin
-- **WHEN** a request carries the `Origin` `http://attacker.example`
+- **WHEN** a request carries an Origin header of `http://attacker.example`
 - **THEN** the answer is 403
 #### Scenario: A GET or a DELETE
 - **WHEN** a request of either era is a `GET` or a `DELETE`
@@ -125,8 +131,6 @@ SHALL be refused naming it (`GitSource`, `Source`).
 `hodos serve` SHALL serve trees over HTTP (`ServeCommand`). Each `--tree <name>=<folder or git URL>` SHALL get an
 endpoint, the token read from `HODOS_MCP_TOKEN`; a host that is not loopback with no token SHALL exit 2 naming the
 variable. A name holding other than letters, digits, `.`, `_` or `-` SHALL exit 2 naming it and those characters.
-`hodos source refresh` SHALL move a git source's pointer (`SourceRefreshCommand`), and the next call SHALL answer from
-the new revision (`Serving`).
 #### Scenario: Both transports
 - **WHEN** the same tool call goes over standard input and over HTTP
 - **THEN** both answers are equal
@@ -136,9 +140,18 @@ the new revision (`Serving`).
 #### Scenario: A tree name holding a space
 - **WHEN** `hodos serve --tree "my specs=<folder>"` runs
 - **THEN** it exits 2 naming the characters a name may hold
+
+
+### Requirement: A refresh moves the pointer of a source a server serves
+`hodos source refresh` SHALL move a git source's pointer (`SourceRefreshCommand`), and the next call SHALL answer from
+the new revision (`Serving`). A refresh whose cache holds no source for the URL and `--ref` SHALL exit 2 naming both
+(`SourceOptions`).
 #### Scenario: A refreshed revision
 - **WHEN** a server on a git ref is asked a search, the ref gains a commit and `hodos source refresh` runs
 - **THEN** the next search answers from the new commit
+#### Scenario: A refresh of a ref no server serves
+- **WHEN** `hodos source refresh` runs with a `--ref` the cache holds no source for
+- **THEN** it exits 2 naming the URL and the ref
 
 ### Requirement: hodos serves its own tree in the gate
 The gate SHALL serve hodos's own tree. `./gradlew gate` SHALL serve it with `check` on, fed a fixed request list
@@ -166,10 +179,13 @@ nothing. Without the switch neither SHALL be listed.
 ### Requirement: The app index tools refuse what they cannot answer
 Switched on over a tree with no stored app index, the server SHALL refuse to start naming it (`Serving`). `task` SHALL
 refuse an id the app index holds no card for, naming it; `tasks` SHALL refuse a continuation id of another verb or of
-task lines since changed (`AppIndexTasks`).
+task lines since changed (`AppIndexTasks`). `task` SHALL refuse more than five ids, naming the limit (`Catalog`).
 #### Scenario: An unknown card
 - **WHEN** `task` is called with an id the app index holds no card for
 - **THEN** the call is refused naming the id and `tasks`
+#### Scenario: Six card ids
+- **WHEN** `task` is called with six ids
+- **THEN** the call is refused naming the limit of five
 #### Scenario: Task lines changed since the continuation
 - **WHEN** `tasks` is continued after the task lines were written again with other cards
 - **THEN** the call is refused asking to call again without the continuation id

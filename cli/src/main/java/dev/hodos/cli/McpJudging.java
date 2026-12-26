@@ -50,10 +50,10 @@ final class McpJudging implements Judging {
   }
 
   private static Optional<Predicate<Finding>> inside(GateRun run, Path root, String scope) {
-    String path = scope.replaceFirst("^\\./", "").replaceFirst("/+$", "");
+    String path = Path.of(scope).normalize().toString();
     if (Files.exists(root.resolve(path))) {
-      return Optional.of(
-          finding -> finding.path().equals(path) || finding.path().startsWith(path + "/"));
+      return Optional.of(finding ->
+          path.isEmpty() || finding.path().equals(path) || finding.path().startsWith(path + "/"));
     }
     return run.tree().graph().nodes().stream()
         .filter(node -> node.id().value().equals(scope))

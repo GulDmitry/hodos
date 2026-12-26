@@ -183,7 +183,8 @@ class ArmToolsTest {
       value = {
         "HYBRID | 'check#requirement:anchors-resolve requirement check:"
             + " check#requirement:anchors-resolve\n'",
-        "SEARCH | ''"
+        "SEARCH | 'Nothing matched. Call `route` with the task in other words, or `index` for"
+            + " every requirement.\n'"
       })
   void onlyTheHybridArmSearchListsNodeMatchedOnlyByItsVector(Arm arm, String listed) {
     Corpus corpus =

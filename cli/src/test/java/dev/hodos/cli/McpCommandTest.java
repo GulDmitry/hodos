@@ -173,6 +173,75 @@ class McpCommandTest {
   }
 
   @Test
+  void checkOverTheWholeTreeWithBrokenLinkReturnsThatFinding() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(root.resolve("README.md"), "# Tree\n\nSee [the gates](missing.md).\n");
+    CommandLine hodos = Hodos.commandLine();
+    hodos.parseArgs("mcp", "--tree", root.toString(), "--check");
+    StringWriter out = new StringWriter();
+
+    Objects.requireNonNull(hodos.getSubcommands().get("mcp"))
+        .<McpCommand>getCommand()
+        .server()
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check",\
+                "arguments":{"scope":"."},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString())
+        .contains(
+            "\"text\":\"README.md:3: link `missing.md` reaches no file [links]\\n",
+            "\"isError\":false");
+  }
+
+  @Test
+  void checkOverNodeIdReturnsOnlyTheFindingsInsideItsSpan() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        """
+        # check Specification
+
+        ## Purpose
+
+        See [the outside](outside.md).
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL read [the inside](inside.md).
+        """);
+    CommandLine hodos = Hodos.commandLine();
+    hodos.parseArgs("mcp", "--tree", root.toString(), "--check");
+    StringWriter out = new StringWriter();
+
+    Objects.requireNonNull(hodos.getSubcommands().get("mcp"))
+        .<McpCommand>getCommand()
+        .server()
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check",\
+                "arguments":{"scope":"check#requirement:gates"},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString())
+        .contains("inside.md` reaches no file [links]\\n\"", "\"isError\":false")
+        .doesNotContain("outside.md");
+  }
+
+  @Test
   void checkOverFileWithNoFindingAnswersNoFinding() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(

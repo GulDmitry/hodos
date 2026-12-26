@@ -8,6 +8,7 @@ import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Reading;
+import dev.hodos.core.index.Steering;
 import dev.hodos.core.index.Verb;
 import dev.hodos.core.index.Verbs;
 import dev.hodos.core.nav.Arm;
@@ -162,14 +163,17 @@ final class VerbTools {
                 .toList()
             : verb.parameters().stream().map(name -> Pages.argument(call, name)).toList();
     Answer answer =
-        new Verbs(
-                tree.index(),
-                new Reading(tree.tree(), dense),
-                spec.serves(Variant::routeIds) ? caps : caps.routeRequirementsAt(0))
-            .answer(
+        new Steering()
+            .steered(
                 verb,
-                given,
-                Optional.of(Pages.argument(call, CONTINUE)).filter(id -> !id.isEmpty()));
+                new Verbs(
+                        tree.index(),
+                        new Reading(tree.tree(), dense),
+                        spec.serves(Variant::routeIds) ? caps : caps.routeRequirementsAt(0))
+                    .answer(
+                        verb,
+                        given,
+                        Optional.of(Pages.argument(call, CONTINUE)).filter(id -> !id.isEmpty())));
     List<String> opened = verb == Verb.OPEN && answer.refusal().isEmpty() ? given : List.of();
     return new ToolAnswer(answer.text(), answer.refusal(), opened, Optional.empty());
   }
