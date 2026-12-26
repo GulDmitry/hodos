@@ -32,6 +32,33 @@ class StoreArmTest {
             "billing#requirement:rule", "claims#requirement:rule", "gateway#requirement:rule");
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "TWO_LAYERS,business,billing#requirement:rule claims#requirement:rule",
+    "TWO_LAYERS,infrastructure,gateway#requirement:rule",
+    "PER_CONTEXT,business/billing,billing#requirement:rule",
+    "PER_CONTEXT,business/claims,claims#requirement:rule"
+  })
+  void eachIndexOfAnArmHoldsOnlyTheRequirementsOfItsOwnStores(
+      StoreArm arm, String name, String ids) {
+    Corpus whole =
+        new TestCorpusBuilder()
+            .rule("business/billing/spec.md", "billing#requirement:rule")
+            .rule("business/claims/spec.md", "claims#requirement:rule")
+            .rule("infrastructure/gateway/spec.md", "gateway#requirement:rule")
+            .corpus(Optional.empty(), 8000);
+
+    Corpus held =
+        arm.indexes(whole).stream()
+            .filter(corpus -> corpus.name().endsWith("/" + name))
+            .findFirst()
+            .orElseThrow();
+
+    assertThat(held.index().nodes().stream().map(IndexNode::id))
+        .filteredOn(id -> id.contains("#requirement:"))
+        .containsExactlyInAnyOrder(ids.split(" "));
+  }
+
   @Test
   void armOverATreeWithOneStoreIsRefusedNamingIt() {
     Corpus whole =
