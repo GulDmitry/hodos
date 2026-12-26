@@ -9,21 +9,21 @@
       "confirm" : true,
       "effect" : "irreversible",
       "node" : "#operation:DELETE /orders/{id}",
+      "then" : "`GET /orders` no longer lists it",
+      "when" : "the buyer cancels it with `DELETE /orders/{id}`",
       "route" : "",
       "screen" : "",
-      "target" : "DELETE /orders/{id}",
-      "then" : "`GET /orders` no longer lists it",
-      "when" : "the buyer cancels it with `DELETE /orders/{id}`"
+      "target" : "DELETE /orders/{id}"
     }, {
       "binding" : "operation",
       "confirm" : false,
       "effect" : "read",
       "node" : "#operation:GET /orders",
+      "then" : "`GET /orders` no longer lists it",
+      "when" : "the buyer cancels it with `DELETE /orders/{id}`",
       "route" : "",
       "screen" : "",
-      "target" : "GET /orders",
-      "then" : "`GET /orders` no longer lists it",
-      "when" : "the buyer cancels it with `DELETE /orders/{id}`"
+      "target" : "GET /orders"
     } ],
     "title" : "A buyer cancels an order"
   }, {
@@ -36,41 +36,41 @@
       "confirm" : false,
       "effect" : "write",
       "node" : "#operation:POST /carts",
+      "then" : "the cart is empty",
+      "when" : "the buyer opens a cart with `POST /carts`",
       "route" : "",
       "screen" : "",
-      "target" : "POST /carts",
-      "then" : "the cart is empty",
-      "when" : "the buyer opens a cart with `POST /carts`"
+      "target" : "POST /carts"
     }, {
       "binding" : "operation",
       "confirm" : false,
       "effect" : "write",
       "node" : "#operation:POST /carts/{id}/items",
+      "then" : "the cart holds the item",
+      "when" : "the buyer adds an item with `POST /carts/{id}/items`",
       "route" : "",
       "screen" : "",
-      "target" : "POST /carts/{id}/items",
-      "then" : "the cart holds the item",
-      "when" : "the buyer adds an item with `POST /carts/{id}/items`"
+      "target" : "POST /carts/{id}/items"
     }, {
       "binding" : "operation",
       "confirm" : false,
       "effect" : "write",
       "node" : "#operation:POST /orders",
+      "then" : "the order is listed by `GET /orders` and the page shows `order-placed`",
+      "when" : "the buyer places the order with `POST /orders`",
       "route" : "/orders",
       "screen" : "#ui-state:order-placed",
-      "target" : "POST /orders",
-      "then" : "the order is listed by `GET /orders` and the page shows `order-placed`",
-      "when" : "the buyer places the order with `POST /orders`"
+      "target" : "POST /orders"
     }, {
       "binding" : "operation",
       "confirm" : false,
       "effect" : "read",
       "node" : "#operation:GET /orders",
+      "then" : "the order is listed by `GET /orders` and the page shows `order-placed`",
+      "when" : "the buyer places the order with `POST /orders`",
       "route" : "/orders",
       "screen" : "#ui-state:order-placed",
-      "target" : "GET /orders",
-      "then" : "the order is listed by `GET /orders` and the page shows `order-placed`",
-      "when" : "the buyer places the order with `POST /orders`"
+      "target" : "GET /orders"
     } ],
     "title" : "A buyer places an order"
   }, {
@@ -83,11 +83,11 @@
       "confirm" : true,
       "effect" : "outward",
       "node" : "#operation:POST /orders/{id}/send",
+      "then" : "the page shows `order-sent`",
+      "when" : "the buyer sends it with `POST /orders/{id}/send`",
       "route" : "/orders",
       "screen" : "#ui-state:order-sent",
-      "target" : "POST /orders/{id}/send",
-      "then" : "the page shows `order-sent`",
-      "when" : "the buyer sends it with `POST /orders/{id}/send`"
+      "target" : "POST /orders/{id}/send"
     } ],
     "title" : "A buyer sends an order to its supplier"
   }, {
@@ -100,11 +100,11 @@
       "confirm" : false,
       "effect" : "write",
       "node" : "#ui-state:cart-empty",
+      "then" : "the page shows `cart-empty`",
+      "when" : "the buyer opens the cart page holding no item",
       "route" : "",
       "screen" : "",
-      "target" : "/cart",
-      "then" : "the page shows `cart-empty`",
-      "when" : "the buyer opens the cart page holding no item"
+      "target" : "/cart"
     } ],
     "title" : "An empty cart says so"
   } ]

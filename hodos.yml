@@ -15,8 +15,8 @@ exempt:
     gates: [reachable, structure, references, shape, duplicates, index]
     reason: an example profile's fixture is a tree in its own format, planting the defects its graph expects
   - path: examples/app-index/**
-    gates: [reachable, structure, references, shape, duplicates, index, symbols]
-    reason: the synthetic shop is a tree hodos app-index reads, naming operations of its own API description
+    gates: [reachable, navigability, structure, references, shape, duplicates, index, symbols]
+    reason: the synthetic shop is a tree hodos app-index reads, naming operations of its own API description, outside hodos's index
   - path: examples/org/**
     gates: [reachable, structure, references, shape, duplicates, index, symbols]
     reason: the synthetic organization is a tree hodos org generate reads, its stores generated from invented code
