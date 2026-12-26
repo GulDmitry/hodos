@@ -155,7 +155,7 @@ class ContextVerbTest {
                                 "git status --porcelain",
                                 new Outcome(
                                     0,
-                                    " M backlog/tasks/abc-1 - one.md\n?? backlog/tasks/abc-2.md\n",
+                                    " M \"backlog/tasks/abc-1 - one.md\"\n?? backlog/tasks/abc-2.md\n",
                                     "",
                                     false)),
                             new FakeClock(Instant.EPOCH),

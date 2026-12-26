@@ -61,6 +61,7 @@ final class ContextLine {
 
   // The loop never commits backlog/, so an edit there never holds a hand-off back.
   private static boolean committedNever(String line) {
-    return line.substring(Math.min(3, line.length())).startsWith("backlog/");
+    String path = line.substring(Math.min(3, line.length()));
+    return path.startsWith("backlog/") || path.startsWith("\"backlog/");
   }
 }
