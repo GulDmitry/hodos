@@ -53,6 +53,32 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - Led to: HODOS-91 notes get both Apply lines; the decision "one parse serves all queries" stands on the 10 % share; the
   split rule is not yet confirmed for a real organization.
 
+### Rerun after b5f6754 (query compiled once per language, hits memoised; unresolved route id carries its line)
+
+- Commit `b5f6754`, same config, same load caveat. `time hodos org generate`, one mount at a time, cold, cap 600 s; then all 11.
+
+| run | before | after |
+|---|---|---|
+| single-page application | timed out at 600 s | 51 s, 2 stores of 58 files, 232 KB |
+| Java monolith | timed out at 600 s | 91 s, same store shape |
+| Java service of 70k lines | timed out at 600 s | 87 s, same store shape |
+| PHP monolith | timed out at 600 s | stopped at 472 s, exit 2: one PHP file does not parse, no store |
+| all 11 mounts | timed out at 1800 s | stopped at 613 s, exit 2, the same PHP file, no store |
+| `check` over the single-page application tree | crashed on a duplicate screen id | crashed after 83 s on a duplicate screen id `#screen:angular:/` (two routes of one routes file, one line each), no findings |
+
+- Three of the four timeouts are gone (6 to 12 times faster than the cap). The PHP monolith now ends in a parse refusal
+  and not a timeout, so the all-mount run no longer reaches a store either; no JFR was taken, so the parse/query share after
+  the fix is unmeasured.
+- PHP defect: the grammar rejects the modifier order `readonly private` on a promoted constructor property (PHP 8.1 syntax);
+  22 files of the monolith use some `readonly <visibility>` order. One unparsable file fails the whole command.
+- Check defect: the fix keys a route by its line only for unresolved paths; the crash now comes from the path `/`
+  (a redirect route and a component route on it, both resolved).
+- Led to: HODOS-91 notes get two Apply lines: `a PHP promoted property accepts readonly before or after its visibility`, synthetic fixture WHEN a
+  PHP file declares `readonly private` THEN it parses; `a route node id is unique per route`, synthetic fixture WHEN one
+  routes file holds two routes with path `/` THEN `hodos check` lists both and does not fail. `generate` should also report an
+  unparsable file as a finding and go on, unmeasured whether that is the owner's choice. The PHP monolith's time and the
+  all-mount total stay open until both land.
+
 ## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
 
 - Command: `hodos org draft <capability> --tree <copy of examples/org>` for the 4 capabilities `checkout`, `invoice`,
