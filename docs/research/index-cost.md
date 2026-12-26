@@ -124,7 +124,7 @@ Each is one `nav` arm over the same tree, cases and seeds as `flat`. A shape is 
 
 ## The experiments that settle it
 
-Stage 0 ran on two of the five corpora
+Stage 0 ran on the five corpora, in Haiku's tokens and characters, not the local model's
 ([measurement](../measurements.md#2026-12-26-the-size-of-each-index-shape-and-the-share-of-gold-in-the-top-k-lines)): the
 shortlist's k stays 20, and `flat+shortlist-expanded` runs in stage B. Stages A to E are not run. Sizes in runs; cost at the
 list price of the

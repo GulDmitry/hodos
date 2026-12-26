@@ -111,58 +111,73 @@ Led to:
 
 ## 2026-12-26 the size of each index shape, and the share of gold in the top k lines
 
+- Its stand: [`stand/measurements/2026-12-26-index-shape-sizes/`](../stand/measurements/2026-12-26-index-shape-sizes/).
 - `hodos index --shape <shape> <tree>` for the five shapes the command knows, and `hodos nav ceiling stand/cases/<corpus> --tree
-  <tree> --k 5,10,20,40`, on hodos at `943f8dd` and jagt at the commit [`stand/corpora.yml`](../stand/corpora.yml) names (a
-  `git archive`, with a `hodos.yml` raising `flat-index-tokens`, see below). No model is called by hodos. The tokens of each
-  index file are one `claude -p --model haiku --output-format json` call each. The file is standard input; the usage's three
-  input counts are summed. The same call with an empty prompt is subtracted (48862 tokens, the harness's own prefix). The cost
-  was about 0.12 USD. The sizes, the ceiling and the rerun script are in the folder
-  [`index-shape-sizes`](../stand/measurements/2026-12-26-index-shape-sizes/run.sh).
-- **Not measured**: the local model's tokens, since no llama-server answered on this machine; OpenSpec, nita-webapp and
-  undatum, since none is checked out locally and none was cloned. So 2 of the note's 5 corpora, 36 of its 51 cases with gold.
-  Characters stand where the local count is missing.
+  <tree> --k 5,10,20,40`, on all five corpora: hodos at `2664b15`, each other tree a `git archive` of the commit
+  [`stand/corpora.yml`](../stand/corpora.yml) names, with a `hodos.yml` raising `flat-index-tokens` (see below). The three
+  public trees other than jagt were cloned under `local/corpora/`, never tracked. No model is called by hodos. The tokens of
+  each index file are one `claude -p --model haiku --output-format json` call each, the file as standard input: the three input
+  counts of the usage's first iteration are summed (a later turn re-reads the prompt: a first run summing every turn gave
+  up to 8 times the count where the model answered an id list with tool calls). The prompt `.` is subtracted, 44242 tokens, the
+  harness's own prefix. This run replaces the first run's counts, which summed all turns. About 0.3 USD (estimate).
+- **Not measured**: the local model's tokens, since no llama-server answered on this machine; characters stand where its count
+  is missing. Stage E waits for the server.
 - The shapes `flat+index-4000`, `flat+shortlist`, `flat+two-level`, `flat+generated` and `flat+shortlist-expanded` have no
   `--shape`; the first is `full` at half the cap, the others are built in the arm.
 
 | corpus | shape | lines | characters | Haiku tokens |
 |--------|-------|-------|------------|--------------|
-| hodos | full | 204 | 31458 | 12336 |
-| hodos | ids | 204 | 12368 | 6005 |
-| hodos | grouped | 219 | 31614 | 13152 |
-| hodos | terms | 204 | 31810 | 13430 |
-| hodos | capability-prefix | 204 | 31222 | 12870 |
-| jagt | full | 642 | 127278 | 50294 |
-| jagt | ids | 642 | 42443 | 18424 |
-| jagt | grouped | 700 | 112829 | 45024 |
-| jagt | terms | 642 | 113937 | 46283 |
-| jagt | capability-prefix | 642 | 135548 | 53344 |
+| hodos | full | 205 | 31304 | 12274 |
+| hodos | ids | 205 | 12421 | 5407 |
+| hodos | grouped | 220 | 31664 | 12500 |
+| hodos | terms | 205 | 31743 | 12797 |
+| hodos | capability-prefix | 205 | 31187 | 12231 |
+| jagt | full | 642 | 127278 | 49671 |
+| jagt | ids | 642 | 42443 | 18422 |
+| jagt | grouped | 700 | 112829 | 44401 |
+| jagt | terms | 642 | 113937 | 45660 |
+| jagt | capability-prefix | 642 | 135548 | 52721 |
+| OpenSpec | full | 354 | 62316 | 21322 |
+| OpenSpec | ids | 354 | 20949 | 8368 |
+| OpenSpec | grouped | 403 | 53446 | 17778 |
+| OpenSpec | terms | 354 | 55509 | 19351 |
+| OpenSpec | capability-prefix | 354 | 68233 | 23861 |
+| nita-webapp | full | 153 | 31051 | 11333 |
+| nita-webapp | ids | 153 | 9150 | 3668 |
+| nita-webapp | grouped | 184 | 27509 | 10004 |
+| nita-webapp | terms | 153 | 28093 | 10423 |
+| nita-webapp | capability-prefix | 153 | 33510 | 12298 |
+| undatum | full | 260 | 48442 | 14804 |
+| undatum | ids | 260 | 13456 | 5011 |
+| undatum | grouped | 287 | 42000 | 13983 |
+| undatum | terms | 260 | 44382 | 15042 |
+| undatum | capability-prefix | 260 | 52484 | 17625 |
 
 | corpus | k=5 | k=10 | k=20 | k=40 |
 |--------|-----|------|------|------|
 | hodos | 2 of 18 | 5 of 18 | 6 of 18 | 11 of 18 |
 | jagt | 9 of 18 | 10 of 18 | 13 of 18 | 14 of 18 |
+| OpenSpec | 1 of 5 | 1 of 5 | 2 of 5 | 2 of 5 |
+| nita-webapp | 2 of 5 | 3 of 5 | 3 of 5 | 4 of 5 |
+| undatum | 2 of 5 | 3 of 5 | 3 of 5 | 3 of 5 |
 
-- A case counts when all its gold lies in the top k requirement lines of BM25 over the task's words; 18 of each corpus's 20
-  cases hold gold.
-- **Corrected the same day**: the first run ranked every node kind, so documents and code symbols took places of the top k
-  (hodos 2, 2, 2, 2 of 18; jagt 5, 9, 9, 9). `nav ceiling` now ranks requirements alone, the lines of the flat index; the
-  gold ids already matched the ranked ids, so the cause was the kinds, not the id form.
-- Only `ids` is smaller than `full` (49% on hodos, 37% on jagt).
-- `grouped` and `terms` are within 10% of `full`; `grouped` and `terms` are larger on hodos.
-- `capability-prefix` is 4 to 6% above `full` on jagt: the prefix shape does not save.
-- jagt's ids alone hold 10611 tokens by the cap's count (42443 characters at four a token), over the default 8000.
-- With the default, `hodos index` prints "the flat index holds 10611 tokens, over its cap of 8000" and nothing for `full`,
-  `ids`, `terms` and `capability-prefix`. That is the index spec's rule: the cap fails when the ids alone pass it, and the
-  shapes without a summary or with a longer name have the same ids. It is not a defect. `grouped` strips the capability from
-  each id, so its ids fit and it printed 29588 characters with the default cap, 112829 with the raised one.
+- A case counts when all its gold lies in the top k requirement lines of BM25 over the task's words; 51 of the 59 cases hold gold
+  (18, 18, 5, 5, 5).
+- The first run ranked every node kind; `nav ceiling` now ranks requirements alone, the lines of the flat index.
+- Only `ids` is smaller than `full`: by 56% on hodos, 63% on jagt, 61% on OpenSpec, 68% on nita-webapp, 66% on undatum.
+- `grouped` and `terms` are within 17% of `full` (`grouped` 2% above it on hodos). `capability-prefix` is 6 to 19% above
+  `full` on four corpora and level on hodos: the prefix shape does not save.
+- jagt's ids alone hold 10611 tokens by the cap's count (42443 characters at four a token), over the default 8000; OpenSpec's hold
+  5237, under it. The cap fails when the ids alone pass it, as the index spec says: not a defect. `grouped` strips the
+  capability from each id, so its ids fit.
 
 Led to:
-- The shortlist's k stays 20: the ceiling rises with k on both corpora (hodos 6 of 18 at 20 and 11 at 40, jagt 13 and 14), so
-  10 loses gold; whether 40 pays for its lines is a stage A arm.
-- `flat+shortlist-expanded` runs in stage B: the plain shortlist at 20 reaches all gold in 6 of 18 cases on hodos and 13 of 18 on
-  jagt, which leaves room for a ranking over generated queries. Its own ceiling is unmeasured: it needs queries that
-  `hodos index --write` has not yet kept.
-- Stage A runs `ids` against `full`; `grouped`, `terms` and `capability-prefix` save under 10% in tokens, so a stage A result
+- The shortlist's k stays 20: the ceiling at 20 is above the ceiling at 10 on hodos, jagt and OpenSpec; whether 40 pays for its
+  lines is no stage A arm (the note's shortlist is 20).
+- `flat+shortlist-expanded` runs in stage B: the plain shortlist at 20 reaches all gold in 6 of 18 cases on hodos, 13 of 18 on
+  jagt and 8 of 15 on the other three, which leaves room for a ranking over generated queries. Its own ceiling is unmeasured: it
+  needs queries that `hodos index --write` has not yet kept.
+- Stage A runs `ids` against `full`; `grouped`, `terms` and `capability-prefix` save under 17% in tokens, so a stage A result
   must beat that to matter.
 
 ## 2026-12-26 a requirement's concern by word lists, against 30 hand labels, and the flat index business-only
