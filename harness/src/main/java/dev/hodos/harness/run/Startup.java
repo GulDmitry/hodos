@@ -11,6 +11,7 @@ import dev.hodos.harness.state.StateDir;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.verb.Terminal;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 // A loop's start: on its branch only; a fresh loop sets its start commit, pace and budget, a
@@ -71,17 +72,23 @@ final class Startup {
     return 0;
   }
 
-  // The session's question hook, named by the repository's path: no tracked file holds it.
+  // The session's hooks, named by the repository's path: no tracked file holds them.
   private String settings() {
     JsonMapper mapper = JsonMapper.builder().build();
+    ObjectNode root = mapper.createObjectNode();
+    ArrayNode hooks = root.putObject("hooks").putArray("PreToolUse");
+    hooks.add(hook(mapper, "AskUserQuestion", "question-guard"));
+    hooks.add(hook(mapper, "Bash", "commit-guard"));
+    return mapper.writeValueAsString(root);
+  }
+
+  private ObjectNode hook(JsonMapper mapper, String tool, String script) {
     ObjectNode hook = mapper.createObjectNode();
     hook.put("type", "command");
-    hook.put("command", context.repository().resolve("harness/bin/question-guard").toString());
+    hook.put("command", context.repository().resolve("harness/bin").resolve(script).toString());
     ObjectNode matcher = mapper.createObjectNode();
-    matcher.put("matcher", "AskUserQuestion");
+    matcher.put("matcher", tool);
     matcher.putArray("hooks").add(hook);
-    ObjectNode root = mapper.createObjectNode();
-    root.putObject("hooks").putArray("PreToolUse").add(matcher);
-    return mapper.writeValueAsString(root);
+    return matcher;
   }
 }

@@ -1,0 +1,20 @@
+#!/bin/sh
+# hodos harness
+# The loop's PreToolUse hook on Bash `git commit`: refused (exit 2) when a line the staged diff adds holds a term of
+# leak-terms.local.txt (one term a line, git-ignored, beside harness/); a Claude hook, never a git hook.
+terms="$(cd "$(dirname "$0")/../.." && pwd)/leak-terms.local.txt"
+input=$(cat)
+command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
+printf '%s' "$command" | grep -Eq '(^|[^[:alnum:]_-])git ([^;&|]* )?commit( |$)' || exit 0
+[ -s "$terms" ] || exit 0
+folder=$(printf '%s' "$input" | jq -r '.cwd // empty')
+[ -n "$folder" ] && cd "$folder" || exit 0
+found=$(git diff --cached -U0 | awk '
+  NR == FNR { if ($0 != "" && $0 !~ /^#/) { n++; term[n] = tolower($0) }; next }
+  /^\+\+\+ / { file = substr($0, 7); next }
+  /^\+/ { line = tolower(substr($0, 2)); for (i = 1; i <= n; i++) if (index(line, term[i])) print file ": " term[i] }
+' "$terms" - | sort -u)
+[ -z "$found" ] && exit 0
+echo "Refused: the staged diff holds a leak term (file: term); remove it, stage again, commit again." >&2
+echo "$found" >&2
+exit 2

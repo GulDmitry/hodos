@@ -61,7 +61,10 @@ class StartupTest {
     assertThat(repository.resolve("local/loop/budget.json")).content().contains("\"budget\":20");
     assertThat(repository.resolve("local/loop/settings.json"))
         .content()
-        .contains("\"command\":\"" + repository.resolve("harness/bin/question-guard") + "\"");
+        .contains(
+            "\"command\":\"" + repository.resolve("harness/bin/question-guard") + "\"",
+            "\"matcher\":\"Bash\"",
+            "\"command\":\"" + repository.resolve("harness/bin/commit-guard") + "\"");
     assertThat(repository.resolve("local/loop/prompt.md")).content().contains("TODO", "HANDOFF");
   }
 

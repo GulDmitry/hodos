@@ -40,7 +40,7 @@ public final class TestLauncherBuilder {
         mv "$0.exits.next" "$0.exits"
         exit "$code"
         """);
-    for (String name : List.of("hodos-loop", "question-guard")) {
+    for (String name : List.of("hodos-loop", "question-guard", "commit-guard")) {
       copy(Path.of("bin", name), root.resolve("harness/bin").resolve(name));
     }
   }

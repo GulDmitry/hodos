@@ -67,8 +67,8 @@ class TickVerbTest {
         .startsWith(
             "budget STOP spent 50/50",
             "budget_exit=4",
-            "context=70000 grown=0 idle_min=0 running=0 launch=allow pace=balanced handoff=85000"
-                + " spawned=5 slots=10")
+            "context=70000 grown=0 idle_min=0 running=0 launch=allow pace=balanced handoff_at=85000"
+                + " spawned=5 slots=10 handoff=stay reason=agent")
         .contains("agent 5", "  [LOW] ABC-5 - five")
         .doesNotContain("  [LOW] ABC-6 - six");
   }

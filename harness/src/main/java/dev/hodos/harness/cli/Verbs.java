@@ -7,6 +7,7 @@ import dev.hodos.harness.budget.LimitsVerb;
 import dev.hodos.harness.budget.RefusedVerb;
 import dev.hodos.harness.gate.CommitGateVerb;
 import dev.hodos.harness.gate.GateVerb;
+import dev.hodos.harness.gate.MergeVerb;
 import dev.hodos.harness.launch.FreeSlotsVerb;
 import dev.hodos.harness.launch.MayLaunchVerb;
 import dev.hodos.harness.launch.PaceVerb;
@@ -50,6 +51,7 @@ final class Verbs {
           new HandoffVerb(loop),
           new GateVerb(loop),
           new CommitGateVerb(loop),
+          new MergeVerb(loop),
           new DoneVerb(loop),
           new ContextVerb(loop),
           new TickVerb(loop),

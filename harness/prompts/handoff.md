@@ -1,8 +1,8 @@
 HAND-OFF RULE (both modes). A piece is finished when its work is committed or its answer given, and no agent runs. Run
 `harness/bin/hodos-loop --tick` once (the budget line and `budget_exit=<n>`, `context=<tokens> grown=<tokens> idle_min=<minutes> ...`,
 the agents, the first 5 open tasks; it exits with the budget's exit) when a piece finishes, and as the first act on every new owner
-message. Hand off when: (1) a piece is finished and grown > handoff (`--context` prints it; a fresh session rewrites its whole
-first turn into the cache, so below that growth staying is cheaper); or (2) on a new owner message, idle_min > 60, the previous
+message. Hand off when: (1) a piece is finished and the tick says `handoff=now` (grown past `handoff_at`, no agent, clean tree; `handoff=stay reason=<r>`
+otherwise; a fresh session rewrites its whole first turn into the cache, so below that growth staying is cheaper); or (2) on a new owner message, idle_min > 60, the previous
 piece is finished and the message does not build on it; or (3) the owner says `next`, once what is green is committed. Otherwise
 stay. A piece the owner already answered a question on is not finished. Before a hand-off: progress, decisions and the next action
 in the task's notes or the commit, then one reply naming every open piece and where it continues, ScheduleWakeup stop if a loop

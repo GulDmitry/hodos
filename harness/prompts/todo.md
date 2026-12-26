@@ -32,15 +32,16 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    before design (CLAUDE.local.md). Wait for its report.
 8. BUILD: one Agent, model sonnet (haiku for a mechanical stream: a rename, a move, test data), per independent stream the plan names, each with isolation worktree, prompt
    the repository's loop-build.local.md with {TASK} replaced and its stream named, all launched in one message (until refused: one at a
-   time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; cherry-pick their commits onto
-   release in the plan's order; `./gradlew compileJava compileTestJava -q` green, no gate: the one full gate and
-   cleanup run at END; copy each worktree's git-ignored `local/` into the main checkout's (`cp -Rn`), then remove the worktrees.
+   time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; `harness/bin/hodos-loop --merge <branch>...` in the plan's
+   order: it cherry-picks, numbers the `NNNN` decision records and fixes their links, copies each worktree's git-ignored
+   `local/`, removes the worktrees and compiles; a conflict exits 1 naming branch and paths, the earlier picks stay. No gate:
+   the one full gate and cleanup run at END.
 8a. ORDER, the release in five phases, each finished before the next: (1) every feature of every task built, code and tests,
    in board order; (2) every `Measure later:` line of every task run at once on Claude Haiku in the call shape of decision
    0026, as parallel agents, each result applied; (3) the OpenSpec specs written from the code by opus agents: one change per task, every
    requirement and scenario read off the code and its tests, validated --strict and archived; (4) everything checked:
    reviews, `./gradlew gate --rerun-tasks`, every finding fixed, the branch stable; (5) release 0.1.0 (publishing is the
-   owner's). At each merge, number the `NNNN` decision records in merge order and fix their links.
+   owner's).
 8b. CASCADE: a coding agent that reports its done command red, a compile it cannot fix, or an unfinished stream is
    resumed once with SendMessage; still red, the stream is relaunched on the next model up (haiku, sonnet, opus), its
    worktree kept. Planning stays fable; specs, reviews and decisions stay opus.
