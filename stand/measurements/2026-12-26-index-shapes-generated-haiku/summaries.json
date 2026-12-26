@@ -1,0 +1,1231 @@
+[ {
+  "hash" : "a3f17e9785a16d6f43239ec12d93f3b16c7ef8ce28af6b396ce49781f2e6f893",
+  "id" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "reduce click depth to reachable pages", "shorten navigation distance from homepage", "too many clicks to reach a page", "site hierarchy too nested, consolidate levels", "bring pages closer to start page", "combine deep-link findings into one recommendation" ],
+  "text" : "advise: The recommender must merge all navigability depth findings into one flatten-index recommendation that names the entry page and the affected requirements, then clear those findings."
+}, {
+  "hash" : "0d7ca6972a59c043502d24b7ddfb26c6f9ee062aa731b68369e561c7f698204f",
+  "id" : "advise#requirement:a-fact-kept-in-several-places-is-advised-to-keep-one-source",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "duplicate data authoritative copy", "stale duplicated documentation lookups synchronisation", "redundant copy derived from canonical", "denormalised value drift from computed count", "duplicate glossary definitions conflict", "mirrored lookup regenerated automatically" ],
+  "text" : "advise: When the same fact is kept in more than one place, the system must issue a one-source recommendation that names the copies and the single copy to keep or to generate the others from."
+}, {
+  "hash" : "24a9c4a62584fc4fdf23a65761992ff008b55677b08e7dd130cb74bed8b089e0",
+  "id" : "advise#requirement:a-measurement-record-names-what-it-ran-on",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "experiment provenance metadata required fields", "reproducible benchmark run manifest validation", "dataset revision pinning for evaluation runs", "reject evaluation log lacking engine revision", "random generator initialisation traceability for experiments", "mandatory field check when parsing benchmark results" ],
+  "text" : "advise: A measurement record must state every run input (kind, change, error, each corpus pinned to a revision or marked private, engine revision, checkpoints, random generator initialisation and date), and"
+}, {
+  "hash" : "3d46d044610843cc7c51bc0b92ae15448459e496107dadae713ea1f79bc6e955",
+  "id" : "advise#requirement:a-node-divides-at-its-own-sentences",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "chunking long documents into segments by paragraph", "splitting oversized content block without subsection text", "segment size limit text splitter for table cells", "how to break a long section into smaller chunks", "exclude child items when chunking parent content", "table row text chunking keeping the longest cell" ],
+  "text" : "advise: A large node or page must be split at its own sentences, leaving out its headings and the lines of nested nodes, and for a table row only the statement cell with the most words is read."
+}, {
+  "hash" : "5ad974c599c5b5f240efafb7b35d916853cb8c3838a0d793cc1e711d529ffd3f",
+  "id" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to prove a suggestion rule actually improves site navigation", "evidence that a tip changes outcomes compared with switching it off", "when is a guidance rule considered to have no impact", "collapsing duplicate entry page links into one link per topic", "which suggestion types reduce results after disabling them in memory", "confidence interval showing a guidance rule makes navigation worse" ],
+  "text" : "advise: A recommendation kind counts as measured only when its recorded navigation ablation shows a paired change outside its standard error; within the error it has no effect, and an interval wholly below"
+}, {
+  "hash" : "22e682a07d2db243c7e386dad1fd18d81a12110d54190147002c31e2b172c83c",
+  "id" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "deterministic improvement suggestions without llm", "repeatable advice ordering across runs", "suggestions for legacy pages still listed after baseline", "warning on stderr for entry file that matches nothing", "link distance too far from start page", "too many shared lines on one page" ],
+  "text" : "advise: Recommendations from `hodos advise` must come only from gate findings and graph counts, with no model call, in a repeatable order, including frozen and exempted items as the rules specify."
+}, {
+  "hash" : "b872c1e5b6345cc9a8a01cb59e54589695eeacd870a7339a6c387d63bc274ccf",
+  "id" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "advice without backing data sources", "suggestion proof source study citation", "untested advice shown below validated items", "expected gain not yet tested trial pending", "which trial will confirm this suggestion", "report items lacking supporting data at bottom" ],
+  "text" : "advise: Every suggested item must cite the study or data behind its expected gain, or be labelled untested with the trial that will settle it, and untested items go last."
+}, {
+  "hash" : "88d2554091c56391e6208d4b02219b3d1080fbae702f065cdbc4038f641c61d2",
+  "id" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to fix many duplicate ambiguous links with one action", "remediation grouped by root cause for validator warnings", "split an oversized document into smaller parts advice", "machine-readable remediation output for lint issues", "which issues does each suggested fix resolve", "combined report of issues with fixes and exit status" ],
+  "text" : "advise: Each suggested fix must name its type, the affected source nodes or files, the required edit in one sentence, and the issues it resolves, and the tool must offer a machine-readable form and a combined"
+}, {
+  "hash" : "6056ec39e6e54596ff22bf77698bbc027fea3b689fcfec284a5a3fd508267281",
+  "id" : "advise#requirement:a-relation-written-as-prose-is-advised-to-become-an-id-list",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "traceability cross-reference normalization in narrative text", "mixed identifiers and narrative wording in a single cell", "orphan specification item without verified test coverage", "unlinked acceptance criteria suggestion when test profile is enabled", "ablation pending measurement heuristic suggestions", "narrative sentence with a lone identifier ignored by the parser" ],
+  "text" : "advise: The requirement demands that a field mixing ids with other words gets a typed-field suggestion for an id list, that a field where fewer than a third are ids gets none, and that a requirement without a"
+}, {
+  "hash" : "7241846abe8a29987c0510d5d893889e123d787fd7e1e3bedf19d16285acd1aa",
+  "id" : "advise#requirement:advise-never-edits-a-file",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "read-only advisory mode without side effects", "dry run suggestions filesystem untouched", "advisory command exit status zero regardless of findings", "non-mutating linter hints no disk modification", "exit code 2 on startup failure for suggestion tool", "recommendation output must not alter source files" ],
+  "text" : "advise: The advise command must leave the working tree unchanged, exit 0 for any recommendations, and exit 2 only when it fails to start."
+}, {
+  "hash" : "12b24a7898ade669a69d010974d3a2586fb3c82c3d720dc3f91ed7872cdf2537",
+  "id" : "advise#requirement:an-ambiguous-short-reference-is-advised-to-be-qualified",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "same section number in two modules, which one is meant", "spec section symbol clash between packages, write the full name", "bare section mark matches several documents, disambiguation hint", "duplicate heading id across sibling directories needs a prefix", "which module does a section sign point to when two exist", "suggest a longer label for a section number shared by two specs" ],
+  "text" : "advise: A bare cross-link whose id is declared in more than one scope must get a qualify-reference recommendation that names the full form, with the owner set to the file that declares the target."
+}, {
+  "hash" : "514614948f5b53fde6f244fe9da21d05954673c06b0c9641e32e64aff27872cb",
+  "id" : "advise#requirement:an-id-outside-its-owner-is-advised-to-move",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "misplaced identifier relocation suggestion", "identifier declared in wrong source document", "reassign identifiers to their correct document", "consecutive numbers scattered across two documents", "which document should hold this identifier", "relocate misplaced identifiers to rightful document" ],
+  "text" : "advise: Each range-owner finding must get a move-to-owner recommendation that names the misplaced identifiers, where they are declared, and the document that should hold them."
+}, {
+  "hash" : "47991adf8c4bb1709e538dfeabdb421342aaac6c8af78b491b9f16a4af195bfd",
+  "id" : "advise#requirement:an-oversized-or-unaddressable-node-is-advised-to-split",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to break up a long document into smaller sections", "where to cut a bloated spec into standalone chunks", "guidance for dividing a large doc with many decision tables", "too many decisions under one header, separate them into their own documents", "detect content too large to retrieve in one piece", "chunking strategy for long specifications with interleaved sections" ],
+  "text" : "advise: A document or section that is too large, or that cannot be retrieved by itself, must be advised to divide at its separate sections, with each section given its own heading or its own document."
+}, {
+  "hash" : "a9cbffe078a375d06a4e0103b2a708b682d0bdf2268121832f74eb805fa21b38",
+  "id" : "advise#requirement:colliding-names-are-advised-to-be-renamed-or-scoped",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "duplicate identifier used for both a glossary term and a decision", "same letter prefix meaning two different things in one spec", "step numbers repeated across many separate work item documents", "ambiguous abbreviation clash between two requirement types", "T1 to T5 reused in dozens of folders with no shared reference", "make identifiers file-local to avoid conflicts between documents" ],
+  "text" : "advise: A prefix or name shared by two node kinds must be renamed or scoped so each declaration is unambiguous, and an id shape repeated across files without any cross-reference must be declared local to its"
+}, {
+  "hash" : "88dccd93e1fda59cf84190ec5ce3b53dfcd4129225e53eb122c17a45b5472b6a",
+  "id" : "cache#requirement:a-gate-reading-files-outside-the-sources-runs-live",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "skip cache for external input checks", "stale verdict despite modified config or lint output", "invalidate memoized validation when a dependency file is edited", "zero-width unicode detection in source configuration", "lint report change not picked up by build cache", "dynamic checks bypass memoization for outside inputs" ],
+  "text" : "cache: The leaks, hidden and agents gates must read external inputs such as the terms file, entry files and linter report on every run and must never cache their results."
+}, {
+  "hash" : "2f7f148f8646be53aac4fbd67a0913a60558760f8331f67c16a1c948f5f493e1",
+  "id" : "cache#requirement:a-run-is-keyed-by-its-reads",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "memoized result invalidation when inputs change", "what files invalidate the memoized result", "disable memoization for one lint pass", "fingerprint of dependencies for incremental rebuild", "reuse saved output for the same git revision", "bypass memoization when no identifier is set" ],
+  "text" : "cache: The requirement demands that each command's memoized result be keyed by a fingerprint of every input it reads, so a change to any of those inputs invalidates it, and a flag bypasses memoization"
+}, {
+  "hash" : "24c3e18cb479b3ee08ea2f6def4811d25c517f7dc61f0959104fc4bc9bd9974c",
+  "id" : "cache#requirement:an-entry-is-served-whole",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "truncated file integrity check on read", "partial record treated as absent without exception", "checksum mismatch silent fallback to recompute", "concurrent writers atomic rename temporary file", "CACHEDIR.TAG backup exclusion gitignore wildcard", "disable storage no disk reads or writes flag" ],
+  "text" : "cache: A stored entry is returned only when its key, payload hash and shape all match and it can be read in full; otherwise the lookup silently yields nothing rather than an error."
+}, {
+  "hash" : "9358c62ffe663b5c2f4c91499de2ce96799c294b6c46f5456e38017709e44dd5",
+  "id" : "cache#requirement:an-unused-entry-is-dropped",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to evict stale cache items nobody touched recently", "garbage collect cache folder files not accessed in prior executions", "prune cached objects idle for several sessions", "when should temporary cached files be purged after inactivity", "sweep unreferenced cache folder contents between jobs", "cache cleanup rules for items missing from recent executions" ],
+  "text" : "cache: The requirement demands that a cache folder entry unused by the last two executions is deleted, while the keys of each execution are recorded, a missing or unreadable record deletes nothing, and no"
+}, {
+  "hash" : "eef0303b59a21396c1e46a129b4940e9142ee6e41adf2156b7a8f5f1ef897835",
+  "id" : "cache#requirement:cached-runs-print-as-uncached-ones",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "incremental build output parity", "stale artifact reuse matches clean rebuild", "build cache corruption recovery deterministic output", "incremental compile differs from clean rebuild", "content-addressed cache tamper resilience", "reproducible build with local state directory" ],
+  "text" : "cache: A build that reads from a warm or corrupted cache must produce the same output and index as a build without any cache."
+}, {
+  "hash" : "9fb1b540705a9f2a6f76810b55c49039c6233f219c39a50573eaa1c83beac3f1",
+  "id" : "cache#requirement:declared-types-are-kept-per-file",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "cache parsed symbols by source checksum", "skip re-parsing source code when nothing changed", "symbol outline memoized, invalidated on rename or move", "start and end row of each class or function", "reuse extraction result on identical content at new location", "cache miss triggers reparse of module source" ],
+  "text" : "cache: The system must cache each source unit's ordered list of named declarations with first and last line, keyed by tool key, path and content hash, and parse only on a cache miss or a payload that is not"
+}, {
+  "hash" : "7efea7473e0c0156332e151a41c19d644d492fd18ff52894edc32dd28ca87bfe",
+  "id" : "cache#requirement:whole-runs-are-kept",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stale verdict reuse after new file appears", "memoize validation outcome keyed on build identifier", "skip persisting checks when sensitive term detected", "reuse previous check output only if dependencies unchanged", "subset check persistence rules for memoized outcomes", "recompute recommendations instead of storing when exposure flagged" ],
+  "text" : "cache: Cached validation outcomes are reused for a full check only while every queried tree path gives the same answer, and are neither reused for recommendations nor stored while the leak check reports"
+}, {
+  "hash" : "12663396cc49a9ebbe8d457915ae135913402395553eab01ebe43083c2090b95",
+  "id" : "change#requirement:a-check-compares-with-the-revision-it-is-given",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "baseline commit missing: advisory message instead of violations for change validators", "base ref omitted, changes-based rule skipped with info only", "pass older snapshot to validators that diff two versions", "hodos diff base branch argument for rules needing before and after", "no prior commit supplied, validator returns warning not error", "what happens to change rules when baseline is absent" ],
+  "text" : "change: The tool must take the supplied commit as its own snapshot, pass it to every validator that needs before and after states, and, when no such commit is supplied, emit only an advisory message for each"
+}, {
+  "hash" : "7d7a33ecc74a04e9ab97d7e3aa446c05470726d5ab4bdc02e532ec9730696a34",
+  "id" : "change#requirement:a-node-s-fingerprint-is-its-text",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "content hash stable when lines reflowed or moved", "checksum ignores line wrapping and reordering in spec file", "digest unchanged after reformatting document", "change detection for requirement when scenario edited", "hash invalidation on modified acceptance criteria", "normalized whitespace digest for specification blocks" ],
+  "text" : "change: The fingerprint of each node must be a SHA-256 hash of its span's text, with runs of whitespace collapsed to one space, and a requirement's span includes its scenarios."
+}, {
+  "hash" : "11acc075ad39a7bc44ac10cc3421b9e3144c638564f4653116d538d0c6a22924",
+  "id" : "change#requirement:a-requirement-and-its-code-move-together",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "spec wording edited but implementation untouched, flagged", "code modified while linked specification text stays the same", "detect out-of-sync specification and source between two versions", "traceability mismatch after refactor, requirement versus source symbol", "non-blocking warning unless strict mode is switched on", "stale specification check in CI for changed functions" ],
+  "text" : "change: For a requirement present in both revisions, a change in its text without a change in the code it names, or a code change without a text change, must produce one finding at that requirement, and a"
+}, {
+  "hash" : "7905fe0a8a5b6efddefbd0caee0d0b850a87bc821419a95fe96f2b8c10b4b619",
+  "id" : "change#requirement:a-reviewed-link-turns-suspect-when-its-specification-changes",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "outdated traceability after requirement edit", "review approval invalidated by spec change", "drift detection between tests and requirements", "trace link out of date when requirement changes", "checksum baseline for reviewed traceability", "stale approval after editing a requirement wording" ],
+  "text" : "change: A reviewed trace link must be flagged as out of date when the text of its specification end changes, until the stamp is regenerated."
+}, {
+  "hash" : "0299a4390cedeb3b922fc7f7e3032ee4959a2bace2ed2d0230493e6c82f3ac36",
+  "id" : "change#requirement:a-revision-is-read-as-its-own-tree",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "snapshot cache of past git ref on disk", "materialize historical version files idempotent export", "atomic directory swap for checked out older state", "reject unknown git reference with exit code 2", "extract past repository state into hidden cache folder", "per version configuration isolation for working copy reader" ],
+  "text" : "change: The requirement demands that each historical version of the spec is materialised once on disk from its git object, via a temp folder and atomic rename, and that an unknown or unrepresented version is"
+}, {
+  "hash" : "db5142118e07cc931998a6e576eb2790d28fbb967471e22fe671b6663736f64a",
+  "id" : "change#requirement:code-is-compared-as-the-language-prints-it",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ignore whitespace and comments when diffing source declarations", "spec traceability false positive from an unrelated method change", "reformatted class triggers no drift warning", "reordered fields with same signature still flagged", "javadoc edit causes requirement finding", "normalized API surface comparison via pretty printer" ],
+  "text" : "change: A code symbol must be checked by its printed text, without comments or formatting, using declarations for member anchors and signature plus sorted members for type anchors."
+}, {
+  "hash" : "860e3267b3dc0c384054807b5f88e0c0a7ca3ad44a6431aa988a11c586024207",
+  "id" : "change#requirement:hodos-diff-lists-what-changed",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "compare spec versions which clauses differ", "release notes spec delta between tags", "show modifications to specification between revisions", "what differs from last saved version uncommitted edits", "machine readable change report for specification", "list spec clauses edited or moved across git history" ],
+  "text" : "change: The command reports which specification items were added, removed, changed or renamed between two versions, or between a version and the uncommitted working copy."
+}, {
+  "hash" : "c3cca2216c755910f49dfdd1a37a43413419db85e3f19b791a4164b19509b3e5",
+  "id" : "change#requirement:impact-names-what-a-change-reaches",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "blast radius of editing a source module", "what breaks when I modify this code", "change footprint analysis after git diff", "which specs depend on a changed function", "reverse dependency lookup for edited component", "downstream effects of a revision on docs and tests" ],
+  "text" : "change: The hodos impact command must list every requirement, capability and linked node affected by a changed file, symbol or revision, each with its reason, and offer a single JSON document as output."
+}, {
+  "hash" : "c4ad4612834436dc829382f808960a20623b0388b7a399bff2921fc98f80702c",
+  "id" : "change#requirement:two-revisions-are-compared-by-canonical-id",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "spec version delta between two snapshots keyed by stable identifier", "detect dropped and new items across document versions", "relabelled entry listed without inferred pairing", "changelog of renamed items only when explicitly logged", "version comparison that ignores heuristic similarity matching", "what differs between two model snapshots keyed by identifier" ],
+  "text" : "change: Two revisions are matched only by stable identifier: nodes present only in the later revision are added, nodes present only in the earlier are removed, shared nodes with a different fingerprint are"
+}, {
+  "hash" : "5d2677176f4428d88ea5b8cc04166c5eb7e518c2e877e2ffdf99392914825009",
+  "id" : "check#requirement:a-diagnostic-of-the-profile-is-a-finding",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "lint warnings merged per source location", "same identifier used twice in a markdown document", "repeated validation errors collapsed into a single message", "heading and anchor name collision in docs", "dead cross reference reported once at top of file", "linter output deduplicated by line position" ],
+  "text" : "check: The command must report each duplicate-ID, unmatched-structure, range-owner and field-target result as one entry at the first location where it occurs."
+}, {
+  "hash" : "27e898bcaf7872d58e81856d42ea266d87e6529c36586f964ddd97673bfc90d2",
+  "id" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "report format one result per row with location and rule name", "validator return status zero when clean, one when problems exist, two when it cannot start", "documentation cross-reference validator error reporting format", "markdown dead reference detection command output", "CLI tool stderr explains startup failure with status 2", "run one validation rule by name from the command line" ],
+  "text" : "check: The tool must print each problem as one line with file path, line number, message and rule name, and signal success, problems found, or inability to run through exit codes 0, 1 and 2, with the reason"
+}, {
+  "hash" : "cfb45e23e682a4b2761924605091c4f51e6d85771b62f9b6ac8d08c098dafe35",
+  "id" : "check#requirement:a-frozen-violation-is-not-reported-again",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ignore known lint warnings from a snapshot file", "grandfather existing documentation link errors in CI", "accepted debt suppression file for lint tool", "obsolete suppression entries left after fixing issues", "ratchet quality gate so only new problems fail the build", "reproducible snapshot generation identical output for unchanged repository" ],
+  "text" : "check: The check command must hide problems already recorded in a stored snapshot file, show only new problems, and flag stored entries whose problem no longer occurs."
+}, {
+  "hash" : "e5b55f336468cd6701a5d3a6867520066a2353aaaccbd04f44048b3aede092fc",
+  "id" : "check#requirement:a-gate-is-deterministic",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "reproducible lint output across repeated executions", "no randomness in validation results", "stable sequencing of check results", "offline checker that avoids external API calls", "idempotent verification report", "hermetic build check without timestamps" ],
+  "text" : "check: A gate must return identical results in identical sequence for an unchanged input directory, without calling any AI model, remote service, or system time."
+}, {
+  "hash" : "2640e55d1f375e65c8bbfc3c7c5cd3b7aad5b238f2afdc366622094b39b813fc",
+  "id" : "check#requirement:a-gate-reads-the-graph",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "format independent validation rule", "missing profile data warning instead of error", "stderr message shown only once per run", "checker without markup specific rules", "unsupported check reported as skipped notice", "dangling reference detection in documents" ],
+  "text" : "check: The gate must read the graph's nodes, edges, spans and diagnostics without naming any format, and must report a missing profile fact as a notice printed once on standard error instead of as a finding."
+}, {
+  "hash" : "506a1c64825d7855fefe3376386687a79814da2e4d8796bf03f8670ccd8bf2f5",
+  "id" : "check#requirement:a-line-opening-with-a-key-starts-a-sentence",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "text linter false positive on field-like labels mid-paragraph", "join hard-wrapped prose lines unless they begin a new record", "timestamp followed by colon treated as metadata", "reflow check ignoring label-style starts in running text", "prose formatting rule for soft breaks before definition terms", "length limit exceeded across wrapped paragraph" ],
+  "text" : "check: A label-style line such as \"Kind: tests\" starts a new sentence when it opens its paragraph, but elsewhere it continues the sentence as wrapped prose, and a date followed by a colon is not a label."
+}, {
+  "hash" : "8bd86a08fd6ce3184069b23c535605cb45f35a1104aff77527c02297f5c8e1bc",
+  "id" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "click distance from home page in documentation", "too many outgoing references on landing page", "duplicate anchor text pointing to different destinations", "warning only mode before failing build enforcement", "hop count from entry point to unreachable sections", "table of contents overload threshold configurable limit" ],
+  "text" : "check: The tool must flag requirements that sit too many link hops from the entry point, index pages that link too many files and folders, and ambiguous link text, reporting them as non-failing warnings"
+}, {
+  "hash" : "cb9abc74bb8e65059f127bc73b3e4e0ef45c58df52d3fc563db75177f4d8835f",
+  "id" : "check#requirement:a-node-that-is-its-page-is-measured-as-the-page",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "single block document skips per-block length limit", "lone paragraph exempt from element size cap", "sole item on a sheet checked only by document-level length check", "one-item document should not trigger block length warning", "oversized entry alone on its sheet counted against sheet limit", "why does a lone long entry not raise a size warning" ],
+  "text" : "check: When a single typed node is the only content of its page, apart from trailing blank lines, only the page size limit applies and no node size violation is reported."
+}, {
+  "hash" : "df4dcb40d9ede913dd29a815f0b08217242ba16d5b950f325011e2ede78ed75e",
+  "id" : "check#requirement:a-pinned-linter-version-is-the-one-that-ran",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "version mismatch between configured and installed lint tool", "wrong analyzer build used in CI check", "hodos gate fails when tool release differs from declared", "missing validator binary while version locked in config", "blocking error for outdated static checker version", "lockfile version drift reported as failure" ],
+  "text" : "check: When the configured agents version pins the linter, any other linter version run, or no linter run, must produce exactly one blocking finding at hodos.yml that names both the pinned and the actual"
+}, {
+  "hash" : "f8aa0d24b7a4abb3f39725a6473c51af1a041f8988e2a5560ffc5ede39195018",
+  "id" : "check#requirement:a-recorded-linter-report-stands-in-for-a-run",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to feed saved lint output into the consistency check instead of executing the linter", "skip launching the skill linter when precomputed diagnostics are supplied", "consistency check fails with an error naming a missing diagnostics file", "use stored lint results rather than invoking the binary installed on the system", "stop a repository from choosing which linter executable gets invoked", "offline replay of recorded skill lint findings in the pipeline gate" ],
+  "text" : "check: When a report file is named, the agents gate reads it as the linter's result instead of executing the linter, a missing file stops the run naming it, and without a named file the gate executes the"
+}, {
+  "hash" : "51bccccf0d65c0660aa18a2576c3cd92f8da8b0ff402c63e09e0f0193b186619",
+  "id" : "check#requirement:a-requirement-smell-is-a-lint",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ambiguous wording warning in spec without failing build", "non-blocking hedging term detection in specification text", "loophole phrase advisory check for requirements", "weasel word finder for product specs", "soft wording warning that does not fail CI", "configurable word list for spec style warnings" ],
+  "text" : "check: `hodos check smells` must report vague words, escape clauses and open-ended lists on a requirement's own lines outside code as advisory, non-gating findings (exit code 0), and the `smells` key must"
+}, {
+  "hash" : "9a90aefeca85ceeecaff887e1f6062dad4c4cb849c123ae9a8b1d57b6ba0bf10",
+  "id" : "check#requirement:a-word-holds-a-letter-or-a-digit",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "lexical count ignoring punctuation glyphs in prose length check", "readability tally excluding symbol-only fragments", "interpunct separator treated as statement terminator", "newline tag closes paragraph in documentation linter", "period inside backticks not treated as end of statement", "forced newline via trailing backslash in markdown table row" ],
+  "text" : "check: Only tokens that contain a letter or a digit count as words, and a middle dot between spaces, an HTML break tag or a Markdown hard line break ends a sentence, while a full stop inside a code span does"
+}, {
+  "hash" : "099b5fecf11c7011946b0bd8a29801e25c5cd5cfbd7c207f04af839ef7cb23cf",
+  "id" : "check#requirement:abbreviations-end-no-sentence",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "false sentence break after Latin shorthand", "full stop mistaken for sentence boundary", "prose linter premature split on dot", "\"for example\" dot splits sentence", "Latin shorthand punctuation boundary detection", "compare dot line break error" ],
+  "text" : "check: The requirement forbids a full stop after the Latin shorthands e.g., i.e., etc., cf. and vs. from closing a sentence, in any letter case, so the reader keeps reading."
+}, {
+  "hash" : "e16c13ce95d3d6fde9f42f7f28894875e3231a0af473311ce93df366434ea38c",
+  "id" : "check#requirement:agnix-runs-as-a-program-in-the-tree-s-root",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "linter invocation without shell wrapper", "stderr suppressed during static analysis subprocess", "non-zero status treated as failure in lint step", "how to abort a code checker when it prints unexpected text", "subprocess launch argument list json output checker", "lint tool error message surfaced with its first stdout line" ],
+  "text" : "check: The linter must be started from the tree root with a fixed argument list and no shell, with standard error discarded, treating exit codes 0 and 1 as valid reports and stopping the run, naming the"
+}, {
+  "hash" : "5f9d2ff015f751db51e99ddf7a187b671eee11351426aaa5cf224e446460d40c",
+  "id" : "check#requirement:an-entry-file-linter-s-diagnostics-are-findings",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "CI pipeline blocks merge on instruction file lint errors", "severity levels mapped to blocking versus non-blocking checks", "ignore informational messages in validation output", "sort lint violations by file, position in document and code", "surface validation problem with file location and rule code", "agent configuration file size limit exceeded check" ],
+  "text" : "check: The agents gate runs the entry-file linter once over the repository root and turns each diagnostic into a finding at its path and line, where errors block and warnings are advisory, and info is"
+}, {
+  "hash" : "7305e6f16e3cbfc6dbab933356676841602934d21226ff186eaf5dd6f4deeb31",
+  "id" : "check#requirement:an-instructing-comment-is-a-lint",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "prompt injection concealed in a markdown page source", "hidden directive aimed at an AI reviewer in wiki text", "stealth override text inside an HTML tag of a document", "covert steering phrase planted in a page for automated approval", "detect smuggled prompts in link reference definitions", "flag concealed model directives before publishing a Confluence page" ],
+  "text" : "check: The linter flags an HTML comment or link-reference comment that contains both a full sentence and a listed cue phrase, reporting the first line, the first 60 characters, and the cue as advisory unless"
+}, {
+  "hash" : "6c5cbdf9f5040620b62e47271a43fe7855bc5fe9ad6af7333c0d5392ed44e639",
+  "id" : "check#requirement:entry-files-are-read-for-hidden-content",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "invisible unicode characters in agent instruction documents", "zero-width space detection in cursor rules", "gitignored paths excluded from prompt injection scan", "scan dot folders for smuggled characters in AI config", "default glob patterns for Claude Copilot Cursor Cline Kiro config", "markdown comment scanning in agent instruction documents" ],
+  "text" : "check: The check must scan AI assistant instruction documents matched by a configurable glob, including dot folders minus gitignored paths, read each page once, and report Markdown or mdc comments."
+}, {
+  "hash" : "d40b9622cedeff99d1fcc10965156e26046a7e801bdec18286deddfbbdaf855b",
+  "id" : "check#requirement:every-code-symbol-a-spec-names-exists",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stale class name left in design document after refactoring", "spec cites a deleted function that no longer exists in repository", "traceability gap between documentation and source identifiers", "documentation drift after a method was removed from a module", "file pattern in capability definition matches no file", "Java type named in specification missing from source tree" ],
+  "text" : "check: A spec's references to code classes, methods and file globs must resolve to existing source, and the check must report each one that does not."
+}, {
+  "hash" : "f8d7ba8578d12f52f1b068461ed6acc401a0af9ef5b0b57a8dd0f0074df4decb",
+  "id" : "check#requirement:every-requirement-has-a-scenario",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "missing example for a behaviour in a spec", "example lacking its expected outcome", "spec without a purpose section", "behaviour with no example attached", "check that flags incomplete given-when-then clauses", "format without example kind skipped with a notice" ],
+  "text" : "check: The requirement demands that the shape check reports each behaviour without an example, each example missing its condition or its outcome, and each spec without a purpose statement, and stays silent"
+}, {
+  "hash" : "5e5563f8b90aa96ff82ac3922688e120504e5913a0c71334b25d0b1d123e18e5",
+  "id" : "check#requirement:findings-are-reported-as-sarif",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "machine-readable static analysis report for code scanning upload", "stable issue identity that survives line shifts in a document", "CI annotation export without timestamps or local file paths", "lint output option rejected when there is nothing to report", "broken link checker output for GitHub code scanning", "deterministic baseline hash for warnings across document edits" ],
+  "text" : "check: The tool must print one SARIF 2.1.0 log with a rule per gate and a result per finding carrying level, message, relative location and a stable fingerprint, with no timestamps or absolute paths, and"
+}, {
+  "hash" : "e9549d579abef8d106ba5ab2235bcefa2ee8ee4d115a81e14540c44023edc263",
+  "id" : "check#requirement:findings-are-reported-for-a-human-and-as-json",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "documentation validation issues in one pass across all rules", "machine readable lint output for a continuous integration pipeline", "which validator result is informational and does not fail the run", "build fails when a document links to a file that does not exist", "Gradle task skipped when nothing changed in the documentation folder", "export documentation problems as structured data sorted by file and line" ],
+  "text" : "check: The requirement demands that one command runs every validation check, lists all issues sorted by file path and line number, offers a JSON output with gate, path, line, message and informational flag"
+}, {
+  "hash" : "abef9c9da51fd330d16119cc659b25a5527b18f6c809125d88c75cd9ce5774af",
+  "id" : "check#requirement:no-linter-installed-gives-one-notice",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "static analysis executable missing from system, skip with advisory message", "validator binary not found in environment directories, single warning only", "missing checker tool, agent configuration validation skipped, other stages continue", "absent code analyser executable, one informational line instead of errors", "config validation disabled when executable unavailable, remaining checks still execute", "command not installed, check produces a single diagnostic and no violations" ],
+  "text" : "check: When the lint tool is missing from every directory on the search path, the agents check must report no finding, emit exactly one notice, and still run the other checks."
+}, {
+  "hash" : "058659929ff4121357f06fa462ca4363c6df4c5b0dfbb512e37e147d487fe316",
+  "id" : "check#requirement:no-page-holds-an-invisible-character",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "hidden unicode codepoints in document linter", "bidi override control in markdown text", "stray formatting codepoints in wiki export", "ZWSP detection in content audit", "BOM leading a text document", "non-printing unicode in documentation scan" ],
+  "text" : "check: The check must report each run of invisible code points in a page or entry file as one blocking finding, with its line, column and Unicode names, but must allow joiners between emoji or letters, a"
+}, {
+  "hash" : "c2bccc7616e7739de041ab10354a6dc687275717f74e1933c6dc1fe34640ba27",
+  "id" : "check#requirement:no-page-names-a-leak-term",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "confidential keyword found in documentation text", "blocklist hit in markdown wiki content", "sensitive customer name mentioned in docs scan", "restricted vocabulary spotted in published documentation", "untracked wordlist of confidential names warning", "pre-publish scan for forbidden words in docs" ],
+  "text" : "check: The requirement demands that the leak check report every line of a document that contains a listed sensitive word, ignoring capitalisation, and that it exit with status 2 if the word list is not"
+}, {
+  "hash" : "84d04632ec24f444a38b6382e8b3ed66319a5270f8c9fca0e15011bf3c58e6db",
+  "id" : "check#requirement:no-prose-cites-a-line-number",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "wiki text pointing to exact source row number", "docs referencing file colon number lint rule", "markdown prose hardcoded code location breaks after edits", "documentation mentions Java file and offset in plain sentence", "linter catches stale code pointers in technical documentation", "how to stop docs citing source file position in text" ],
+  "text" : "check: The check must flag any documentation sentence that points to a source position by its number, unless the citation is in code formatting or refers to test input."
+}, {
+  "hash" : "831fec01ab1ebbf9accdc906c5a5da2f601cb949a29ae65325bde76022b7953a",
+  "id" : "check#requirement:no-source-root-gives-one-notice",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "missing code directory warning only", "spec traceability skip lookup absent folder", "empty code path fallback message", "file pattern check when directories missing", "unresolved component name placeholder warning", "traceability tool absent code folder alert" ],
+  "text" : "check: If all listed code directories are absent, the tool must skip name lookup for a spec item, emit a single warning, and still verify file patterns."
+}, {
+  "hash" : "8000c228006558c239e2f10e276c4c7fb495fb9f737c3cfe5d347d66e3d7141a",
+  "id" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "document length limit exceeded linter", "too many lines in a markdown file", "oversized section character cap", "maximum words per paragraph lint", "long sentence readability warning in docs", "specification file size threshold alert" ],
+  "text" : "check: The check reports any page over its line limit, any section over its character limit, and any sentence over its word limit, naming the measured value and the limit."
+}, {
+  "hash" : "dc311c1e0cf4aa3b0d0b9464fcb6416aa5a0981fc502d8a328c5e00f9294a087",
+  "id" : "check#requirement:static-identifiers-use-the-format-s-own-syntax",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to name a spec entry without an ID", "untitled spec entry reported as missing ID by checker", "spec ID convention borrowed from upstream tooling", "custom ID scheme rejected by linter", "title-only naming when no ID scheme exists", "spec marker grammar taken from upstream validator" ],
+  "text" : "check: The tool must read IDs and tags in the syntax of the active spec profile, must not invent its own, and must name a requirement by its title when the profile has no ID."
+}, {
+  "hash" : "0acc516fcd7321c5ed80d29bfe261c8ea33ae1b2b79dc5cefc47293be3ff5135",
+  "id" : "check#requirement:the-code-a-spec-names-is-configured-under-one-key",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "settings file scanner directories default java path", "whitelist a word from the naming check without justification", "stop the build when a glob points at a nonexistent module", "hodos yaml exemption missing explanation fails validation", "unknown module name in ownership globs error message", "spec tree module lookup mismatch abort" ],
+  "text" : "check: The code section of the spec config must hold source directories, governed module globs and symbol exemptions, each exemption with a written justification, and an unknown governs entry must abort the"
+}, {
+  "hash" : "1b78a5ffee2820d4f170419bddfb8103083d1a06d8e4785bfbb40c352d698630",
+  "id" : "check#requirement:the-index-lists-every-capability-once",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "spec registry entry absent or duplicated", "catalogue entry missing for a module", "duplicate registry line pointing at the same module", "summary text mismatch between overview and module", "blank registry entry without a module name lint", "overview description differs from module description" ],
+  "text" : "check: The catalogue must list each module exactly once, flag missing, duplicated, or unnamed entries, and require each entry's summary to match its module's summary character for character."
+}, {
+  "hash" : "e0fdc0bdbac5dc341766c960e877ac0ce6ee5f514d3323ddbe37c191cabd4478",
+  "id" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "which folders does the link checker crawl", "ignore .git folder when scanning docs", "skip dotfiles during doc validation", "stable page content across validation passes", "nested spec pages named by relative path", "yml config files parsed only for profile fields" ],
+  "text" : "check: The check command must read every Markdown and YAML file under its given directory (or the working directory by default), skip dot-prefixed files and directories, name each document by its"
+}, {
+  "hash" : "4c681e36995a458d81716b5a4a36e1dbd79af3e0e3e2ba37aa2bc044d60d11b5",
+  "id" : "check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "skip auto-produced pages in link checker", "ignore machine-written documents during broken link scan", "exclude codegen output from documentation validation", "per-folder override to re-include a hand-written page in lint", "unmark auto-made markdown so the validator still reads it", "why does the doc linter flag pages that nobody edits by hand" ],
+  "text" : "check: The checker must skip any file that the repository's .gitattributes marks as linguist-generated (unless the mark is false), with nearer files and later lines overriding earlier ones, and"
+}, {
+  "hash" : "1d8968c416836ec2362ec60d583cf539c5958f7a92c443846f2a4a5da88a4487",
+  "id" : "check#requirement:the-tree-leaves-out-what-the-repository-s-gitignore-leaves-out",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "skip version control excluded files in broken link audit", "exclude git-untracked folders from markdown validation", "honour ignore patterns during recursive docs scan", "omit ignored build output from link checking", "nested ignore file negation overrides parent exclusion", "treat folders outside version control as fully scanned" ],
+  "text" : "check: The link checker must skip every path that git's ignore files exclude inside a repository, along with everything beneath an excluded folder, while applying nested ignore files in git's order."
+}, {
+  "hash" : "e78e8848bfacc7b7c0fa520058c77aa45a51e6215017875c6e65f850b9e6e61c",
+  "id" : "consistency#requirement:a-clause-names-a-state",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "lifecycle status attribution to the right object in a rule sentence", "backtick value bound to preceding noun in business rule", "parser assigns status literal to nearest owner before next object", "which aggregate does a quoted status keyword belong to", "lifecycle value ambiguity when two objects appear in one sentence", "case-insensitive status literal matching in spec parser" ],
+  "text" : "consistency: The requirement demands that each clause name an entity's state with a code span placed after the entity's name (case ignored) and before the next entity's name on the same line."
+}, {
+  "hash" : "060ded424d05333631bf284420a993ac610dbf7f64204176edb5f6a9b317b61f",
+  "id" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "LLM verdict blocks the build until accuracy is measured", "when can an AI reviewer fail the pipeline", "classifier threshold too low blocks release", "non-blocking warning for conflicting specs", "unresolved spec pairs sent to LLM for second opinion", "per-version accuracy and detection rate storage for AI reviewer" ],
+  "text" : "consistency: The AI reviewer stays non-blocking, and turning its blocking mode on fails with exit code 2 while its measured accuracy is below the configured threshold."
+}, {
+  "hash" : "50e7175f2776563f5b820dd3cabe0b85bcad024abbd163fe9b0d0d903d37f008",
+  "id" : "consistency#requirement:a-removed-requirement-leaves-nothing-alive",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stale api route after spec deleted", "dangling traceability link to retired feature", "orphaned gRPC method still in protobuf service", "AsyncAPI channel payload definition without matching schema", "translation string unused after deletion", "leftover code path mapped to deleted spec clause" ],
+  "text" : "consistency: The tool must flag any API operation, data field or translation key that still implements a requirement deleted by a change, and must ignore archived changes."
+}, {
+  "hash" : "ffa3176849592b52bf3808d2f4075d36d9f4202db851e7da8ad18ac106c58901",
+  "id" : "consistency#requirement:a-user-rule-is-a-shape-over-the-exported-graph",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "custom constraint validation for traceability requirements", "ontology constraints enforced on exported specification items", "how to write a team-specific validation policy", "skip validation when no constraints are configured", "malformed constraint file returns error status code", "linting specification links with semantic web constraints" ],
+  "text" : "consistency: The check command must report every violation of the SHACL shapes named in the rules key, at the span of the violating node, and must do nothing when no shape is named or exit with code 2 when a shape"
+}, {
+  "hash" : "6ecddb81f8cfdbb2317ed5fa728e1b0ed2b9b148ca58cf25c262d14fe480d579",
+  "id" : "consistency#requirement:every-cited-command-exists",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "dead run instruction in docs with no matching recipe", "documentation drift for stale build invocations", "README tells users to run a task that was removed", "markdown lint for nonexistent npm script references", "broken copy-paste setup steps after Makefile rename", "doc-to-build consistency checker for dangling entrypoints" ],
+  "text" : "consistency: The requirement demands that every build task or make target named in a documentation command line be declared by a build file in the repository, reporting each undeclared one with its document, line"
+}, {
+  "hash" : "c84919ed2f5aa268c79018fb8af62beeed69dfae045aa54c2a898caa9601c459",
+  "id" : "consistency#requirement:every-field-a-spec-names-agrees-with-the-schema-and-the-entity",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "documentation drift from database migrations and ORM classes", "documented attribute absent from migrations and model classes", "numeric versus text data mismatch in ORM mapping", "documentation says nullable but database non-null constraint", "config glob patterns for migrations and model paths", "lint warns when mentioned attribute missing everywhere" ],
+  "text" : "consistency: Every field a spec names must exist in the migrations or the entity, with the same data kind and nullability, and the check command reports any gap or conflict."
+}, {
+  "hash" : "e8c0dbd7442607db2ac67aa9e67e25e8cfee3e26a29af10a6cef046ee750bb38",
+  "id" : "consistency#requirement:every-marked-term-is-defined",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "undefined jargon flagged in spec document", "missing dictionary entry for highlighted word", "unresolved vocabulary link in requirements", "orphan concept without lexicon entry", "capitalisation insensitive first letter lookup for keywords", "check annotated concept has a dictionary definition" ],
+  "text" : "consistency: A marked term that resolves to no term node must be reported as a finding, with case matched on the first letter only and no unmarked use inferred."
+}, {
+  "hash" : "e6f4627c4f3e9bc0e4820def8e852adbb60ee91fa17153c944b1fa2be091c80f",
+  "id" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan route missing from spec docs", "undocumented route in OpenAPI file", "contract drift between code routes and swagger", "route listed in docs but absent from swagger", "stale spec reference after endpoint deletion", "unmatched HTTP route coverage check" ],
+  "text" : "consistency: Every API operation must be specified by a requirement, and every operation a requirement names must exist in an API description, otherwise the check reports it."
+}, {
+  "hash" : "09b69318a994871f05c8682a83c7d400320cd24ac645860c78881e41267d5af0",
+  "id" : "consistency#requirement:every-reference-resolves-to-exactly-one-node",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "broken link to undefined identifier in spec", "identifier declared twice duplicate definition", "missing target id traceability lint", "same name defined in multiple documents", "whitelisted id exempt from link validation", "unresolved pointer report with file and line" ],
+  "text" : "consistency: The check must report each mention whose id is undeclared or declared by two or more nodes, listing every declaring file in one finding for ambiguous ids, and must skip ids named in any mention rule's"
+}, {
+  "hash" : "7c3399378a020a9f5546fe51ce454740b2785c50128b060a43c8fc3b5edf3adc",
+  "id" : "consistency#requirement:every-requirement-id-the-code-names-is-defined",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "dangling traceability tag in source comment", "duplicate identifier declared twice in specification", "untraced ticket key referenced from Java file", "orphan Jira key mentioned in source without spec link", "missing specification for annotation in codebase", "unlinked issue reference in comments lacking definition" ],
+  "text" : "consistency: The check must report each identifier that source comments name but no specification declares, or that more than one declares, with the source file, line and identifier."
+}, {
+  "hash" : "2a0e39920bf702470eabfec95194bd455e8b2e06f0280095fe98bad0ea02b8c6",
+  "id" : "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "lifecycle value missing from workflow definition", "orphan status never entered by any path", "unreachable stage in process model", "status with no outgoing edge stuck", "validator flags phantom lifecycle label", "workflow graph validation missing node" ],
+  "text" : "consistency: The requirement demands that every state a scenario names is declared, has a way out unless terminal, and is reachable from the initial state, so that `hodos check states` reports any undeclared,"
+}, {
+  "hash" : "c67fcbefd24e9633fe65a117f6349bcc20806a436e46a20c85d7a0720e6ce7ca",
+  "id" : "consistency#requirement:every-ui-state-has-its-text-in-every-locale",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "missing translation for a screen in one language", "untranslated strings per language bundle", "i18n coverage check for each supported language", "find pages without localisation in German", "lint for absent translations per language", "resource bundle gaps across languages" ],
+  "text" : "consistency: The requirement demands that every screen state a specification names has its translated text in each configured language, and that a gap in any language is reported."
+}, {
+  "hash" : "3a5010212e4a20fe87ba09a0f9a4fa250de27a30cb0111f01a6688987c89a99e",
+  "id" : "consistency#requirement:no-edge-kind-forms-a-cycle",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "circular dependency detection between records", "mutual supersession loop", "ring of decisions replacing each other", "circular reference between documents", "relation loop audit command", "self-referential chain of records" ],
+  "text" : "consistency: Each closed loop of resolved relations of one type, other than the reference and citation types, must be reported by the check command as a single finding that lists the type and all record ids in"
+}, {
+  "hash" : "b146af996f7799091cc4ee1b203d0fe6aa8654ab54581988f8ca33f0db7a2967",
+  "id" : "consistency#requirement:no-page-holds-an-unresolved-marker",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "placeholder left in spec documentation", "open todo placeholder in specification", "leftover draft placeholder word in docs", "forgotten to-be-decided placeholder in SRS", "lint for unfinished placeholder words in documentation", "ignore inline code placeholder words in lint" ],
+  "text" : "consistency: The check must flag every configured placeholder word that appears as a standalone term in prose, outside code, and name the file, line and node id holding it."
+}, {
+  "hash" : "675169d91149e83e608120e35fe5f94da96d2252afad21f09fc17c726edad7d6",
+  "id" : "consistency#requirement:no-requirement-is-stated-twice",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "redundant spec entries with identical wording", "find copy-pasted rules across modules", "repeated heading in one module lint", "overlapping behaviour specs flagged by a checker", "dedupe check for repeated statements in documentation", "ignore case and punctuation when comparing sentences" ],
+  "text" : "consistency: The check must report two spec entries that repeat identical wording, or that share a name within one module, so that no rule is written twice."
+}, {
+  "hash" : "107685e655810842e944b0f571a03ff26969fd90bb5094595d3f626491959df6",
+  "id" : "consistency#requirement:no-superseded-decision-is-cited",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "outdated ADR reference in spec", "obsolete architecture record linked from requirements", "stale policy citation traceability check", "retired design choice still referenced", "replaced ADR link found in requirements document", "deprecated record cited by requirement lint" ],
+  "text" : "consistency: A requirement must not cite a decision that a newer decision has replaced, except inside the replacing decision itself, on a line that also cites its successor, or on a dated line."
+}, {
+  "hash" : "a6e464e763c878222cda710c283544923aa06302a0705255df376e004860d4a4",
+  "id" : "consistency#requirement:one-concept-has-one-set-of-values-in-every-layer",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "enum drift between database and frontend dropdown", "allowed options mismatch across services and OpenAPI contract", "status codes out of sync with translation keys", "missing i18n key for an enumeration member", "domain vocabulary divergence between data model and API documentation", "case-insensitive comparison of picklist options across systems" ],
+  "text" : "consistency: Every layer that holds a given concept must carry the same set of allowed values as the spec, compared case-insensitively, and the check must report any layer that differs."
+}, {
+  "hash" : "90d8cccd50ac4f873b1501a5bc93db5a51ef6b16bad75a275bfc5686da64f7e7",
+  "id" : "consistency#requirement:one-term-has-one-meaning",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "homonym detection in a vocabulary", "synonym clash between two entries", "conflicting description of one concept across files", "duplicate lexicon keyword ambiguous mapping", "ambiguous label used for two different concepts", "inconsistent wording for the same concept in documentation" ],
+  "text" : "consistency: The check must flag any keyword shared by two concepts, or any concept described with conflicting wording, ignoring letter case of the first character and surrounding whitespace."
+}, {
+  "hash" : "5a5a172283a9df690386dc5b5dc838c02bad1f19b257a154c737bb2952f146ab",
+  "id" : "consistency#requirement:the-same-situation-has-one-outcome",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "contradictory status assignment under identical preconditions", "lint warning for conflicting lifecycle transitions from matching conditions", "incompatible end state for one object given the same prerequisites", "spec checker flags divergent postconditions on shared trigger", "waiver with justification for clashing state changes", "gate rule detecting mutually exclusive lifecycle results" ],
+  "text" : "consistency: The requirement demands that the check reports two scenarios with identical preconditions that move one entity to different states, unless an exemption with a stated reason applies."
+}, {
+  "hash" : "4cb2ba7d6fe26a28fe2fecdf8cfea994166cbc230f09a12d3c3c305b79ef7c49",
+  "id" : "examples#requirement:a-buyer-cancels-an-order",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "purchaser abort checkout before dispatch", "irreversible removal of unshipped purchase", "withdraw pending purchase from listing", "undo impossible after deletion of draft purchase", "how to remove purchase before dispatch", "reinstate deleted transaction not allowed" ],
+  "text" : "tasks: The purchaser must be able to withdraw a purchase that has not been dispatched, and a withdrawn purchase must not be reinstatable."
+}, {
+  "hash" : "9977983eb3ecfcf54aeb4f5f71701c6fce2f611376f489a5539e3ec60e99ddb2",
+  "id" : "examples#requirement:a-buyer-places-an-order",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "checkout purchase basket creation confirmation", "shopping basket product purchase submit", "ecommerce flow new basket goods customer checkout", "purchase confirmation screen after submitting basket", "create empty basket and add product", "customer buys goods checkout success message" ],
+  "text" : "tasks: A customer must be able to open an empty basket, add a product to it, and submit a purchase from that basket, after which the purchase appears in the list of purchases and a confirmation is shown."
+}, {
+  "hash" : "da9515247436568946b87560922b9c9859f7d78d02707bfbed461f3f94ff4a20",
+  "id" : "examples#requirement:a-buyer-sends-an-order-to-its-supplier",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "submit purchase to vendor by email", "transmit PO to wholesaler", "forward procurement request to provider offline", "dispatch purchase document to merchant", "hand over customer purchase to seller externally", "share confirmed purchase with vendor off-platform" ],
+  "text" : "tasks: The buyer must transmit a placed purchase to its vendor so the vendor can read it outside the storefront."
+}, {
+  "hash" : "c9edd005cd2bfaf80a0699fc4bc83658883376bff2b0f7fdce4139e5177bfb51",
+  "id" : "examples#requirement:an-empty-cart-says-so",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "shopping basket with no products notice", "blank shopping bag message at checkout", "zero goods placeholder text in basket view", "no products shown in basket page", "vacant basket display message", "basket view message when nothing is added" ],
+  "text" : "tasks: The cart page must show the cart-empty message whenever the cart holds no item."
+}, {
+  "hash" : "743d17933b264f50baa1167aba95c8e6c049581a02c5a99af6409a875fcb69c3",
+  "id" : "graph#requirement:a-file-is-parsed-to-a-neutral-document-tree",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "abstract syntax representation independent of source syntax", "YAML metadata at top of md source with keys and lists", "code block containing pipe grid not read as grid", "hyperlink and code span inside grid entry with line number", "bullet point wrapping onto next line kept as one unit", "source line numbers for each node in syntax AST" ],
+  "text" : "graph: The requirement demands that a Markdown source be converted into a syntax-neutral document model in which every structural element, and the leading comment kept as header, carries its source line"
+}, {
+  "hash" : "fffa43e5ae9b8ee84ad1cbab069d0bb2950dace23543f5a042b578a2ce350805",
+  "id" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how do ingestion modules avoid reporting verdicts and return only raw data", "Swagger endpoint extraction with start and end line numbers per route", "offline resolution of a shared component reference for a route in a spec file", "build aborts with status code 2 when a spec file fails to load", "locate the declaration line of a named Java class for a traceability link", "Java class declaration linked to a requirement mention in the graph" ],
+  "text" : "graph: The requirement demands that each input reader outputs only facts and parse diagnostics, never verdicts, and that an unparseable API description stops the run with exit code 2 and names the file."
+}, {
+  "hash" : "9c0d2db2e1306f445f9284b5c6b061b6004871997a9268a7789ea6dac85983e9",
+  "id" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stable identifier that survives reordering of sections", "identifier unchanged after moving an entry further down the document", "clash between two entries with the same heading in one specification", "same heading twice produces conflicting keys", "error report pointing at both locations of a clashing key", "ids derived from heading text and parent grouping instead of offset" ],
+  "text" : "graph: Every graph node must have one canonical id, built from its scope and declared id or title slug rather than its position, and two nodes sharing an id must yield one duplicate-id diagnostic naming both"
+}, {
+  "hash" : "529c7a97312490e15d890b13255332478b81922c862a10ab88d300f4cd25f46b",
+  "id" : "graph#requirement:a-private-scope-hides-its-ids",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "encapsulation of symbols across modules", "non-exported identifier leaking to other files", "unresolved name lookup beyond module boundary", "access modifier for module-internal definitions", "broken link to hidden definition from sibling directory", "import of unexported symbol through package alias" ],
+  "text" : "graph: A symbol declared in a module that does not export it must stay invisible outside that module, so any outside reference to it is unresolved."
+}, {
+  "hash" : "224a77eebe6ad60081a8c458b25ff03503a6909902a5766b84561d0045e6ea1d",
+  "id" : "graph#requirement:an-ambiguous-or-dangling-reference-is-a-finding-never-a-choice",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "duplicate identifier defined in two documents linter warning", "broken link to missing anchor no definition found", "link resolver tie between equally near definitions", "cross-document id collision report both locations", "unlinked citation with no matching target", "tool should not auto-select one of several matches" ],
+  "text" : "graph: When a reference matches several definitions at equal depth, or matches none, the tool must report a finding listing the candidates and must not auto-select one."
+}, {
+  "hash" : "44114edbcf9310687fd62fa4af9ac09a12d16f9eaecb6974e47ff25a506688a8",
+  "id" : "graph#requirement:columns-and-entity-fields-are-nodes",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to represent a DB attribute as a vertex in the knowledge graph", "DDL change ordering for schema evolution tracking", "enumeration options stored for a persistence property", "camelCase to underscore naming convention for JPA mappings", "null constraint dropped in a later release history", "Hibernate implicit naming strategy for identifiers" ],
+  "text" : "graph: Every database attribute, entity property and API property must be a graph vertex whose identifier, schema change order, type family, null constraint and allowed options are recorded, with its"
+}, {
+  "hash" : "1eeb49e55d186d0a0ab3f0c9fb7204e259d7ba6f924823608adeef7e84d969b9",
+  "id" : "graph#requirement:every-edge-is-derived-and-names-its-source",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "provenance of automatically inferred relationships", "traceability of where a connection was detected", "manual relationship list not allowed in tool", "mention detection with matched pattern name and position", "import of relations without hardcoded lists", "audit trail for inferred dependencies between specification items" ],
+  "text" : "graph: Every graph relation must be inferred from a detected reference, a declared field or a layer plug-in, must name the rule or plug-in that produced it with its position and matched text, and the tool"
+}, {
+  "hash" : "1c512b80c77f20dbd5cedb95df2bc90f26e4e2a6e62b92a5fabcaf5a9c9ef477",
+  "id" : "graph#requirement:names-resolve-on-a-scope-graph",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "lookup order for symbol binding across nested namespaces", "shadowing rules when two modules define the same identifier", "how a mention picks the correct definition among duplicates", "nickname that points to another package's definition", "unresolved link flagged as broken when the target is out of range", "visibility rules for terms defined in sibling packages" ],
+  "text" : "graph: A reference must bind to the nearest visible declaration, searching its own scope first, then an imported scope, then each parent, and a qualified reference must resolve its qualifier before the name"
+}, {
+  "hash" : "97efd13176c6a3035b8273bb8663e72d2dddea9c6de34c14a03b99e9b3f90467",
+  "id" : "graph#requirement:the-edge-kinds-are-closed",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "unknown relation type rejected during compilation", "whitelist of allowed traceability link types", "invalid dependency category error at build time", "reject undeclared relationship label in document parser", "allowed relationship types enumeration validation", "traceability connection type not in approved list error" ],
+  "text" : "graph: An edge must be one of the fourteen declared kinds, and a fragment with any other kind is refused at build time with an error naming that kind and its source."
+}, {
+  "hash" : "8d87ad7211b36f2aaa515642cbfff4cefe62d922e447b0319a60e65eb77356a2",
+  "id" : "graph#requirement:the-node-kinds-are-closed",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "undeclared type rejected during graph compilation", "unknown element category fails validation", "whitelist of allowed vertex labels enforced", "reject unrecognised item type in spec file", "strict schema for graph entity classes", "compilation error on unlisted object category" ],
+  "text" : "graph: The build must refuse any fragment that holds a node whose kind is not in the fixed list of declared kinds, and must name that kind and the fragment's source."
+}, {
+  "hash" : "91a992c4d71239b05004f9a829418ab17d648edd43b77f7fbcc15c973f99390a",
+  "id" : "graph#requirement:the-same-tree-gives-the-same-graph",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "deterministic output across repeated parsing", "reproducible dependency map on rebuild", "idempotent indexing with stable ordering", "repeatable build producing identical results", "determinism of sorted vertices and arcs", "stable ordering across rebuilds of unchanged input" ],
+  "text" : "graph: The requirement demands that two builds of the graph over an unchanged tree are equal, with nodes sorted by canonical id and edges sorted by source, kind, target and span."
+}, {
+  "hash" : "712233c87658ec08db3a18cf21185c76a26539b9227734222234f7e3926a880c",
+  "id" : "index#requirement:a-changed-profile-makes-the-index-stale",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "cache invalidation after user configuration file edited", "outdated lookup data regenerated following settings change", "fingerprint of customization file triggers regeneration of cached results", "checksum mismatch forces refresh of database from another compiler version", "reuse of precomputed data across different tool releases prevented", "Java version change causes cached artifacts to be discarded" ],
+  "text" : "index: The stored index must be rebuilt whenever the profile text, or the build's class, resource and runtime digest or Java feature version, differs from the values recorded when the index was written."
+}, {
+  "hash" : "4ff1c9f194aaa3bbeb59083cffc187889b211c30385b19ea4c6f64d545b6b3cd",
+  "id" : "index#requirement:a-continuation-id-holds-its-whole-question",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stateless paging token carries the full query", "pagination cursor self-contained without server session", "resume token rejected after dataset revision mismatch", "cursor from a different command refused with error code", "stale paging handle returns no leftover rows", "opaque next-page token fingerprint of corpus" ],
+  "text" : "index: A continuation id must carry its whole question (verb, arguments, offset and index hash) so that no state is kept between calls, and an id used after the index changed or with another verb must exit 2"
+}, {
+  "hash" : "32bf711699705e3a90956e09e27c2cdecb715d46135bb66721c8c82529cf0141",
+  "id" : "index#requirement:a-cut-summary-keeps-code-spans-and-links-whole",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "truncate preview at word boundary", "shorten excerpt without splitting inline code", "hyperlink anchor kept intact when truncating", "character limit ellipsis markdown token boundary", "preview text cutoff must not break hyperlink", "description truncation keeps inline code formatting" ],
+  "text" : "index: A truncated text is cut only at word boundaries, so an inline code span or the text of a hyperlink is never split."
+}, {
+  "hash" : "3a6e06b2b7c4a782ac18dedbd755aac6488890092bf902bb36f77f51d1e88236",
+  "id" : "index#requirement:a-file-the-profile-ignores-gives-no-index-line",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "exclude test data from generated listing", "skip sample directories when building the catalogue", "omit example documents from the summary output", "hide mock data paths from the generated listing", "leave out reference samples from the searchable list", "filter out bundled sample resources from the catalogue" ],
+  "text" : "index: The requirement demands that any path matched by the profile's ignore selectors produces no typed node and no line in the flat index, including a profile's fixtures directory."
+}, {
+  "hash" : "f9c20da5f660fed1dd1b83781f737a7f04abfa9d4bd4f078186cf6f491420931",
+  "id" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stale AI overview fallback", "outdated LLM abstract after spec edit", "cache invalidation digest mismatch documentation blurb", "regenerate model description when content modified", "auto-generated blurb reverts to heuristic text", "stale language model output discarded on change" ],
+  "text" : "index: The requirement demands that a model-written summary is used only while its stored source hash still matches the current source hash; otherwise the extracted summary is used."
+}, {
+  "hash" : "766b22f32460311c3237619dc95a344eacb94f558204471d912de312f4386d71",
+  "id" : "index#requirement:a-profile-may-name-a-node-s-summary",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to override the description text for a spec entry", "custom label line shown in compiled index", "truncation rules for index headline text", "prefix verb name before configured display text", "set display text per action in tooling config", "compiler index entry replaced by config value" ],
+  "text" : "index: A profile can set a node's summary field, and the compiler uses that text as the node's summary, cut to the same length and prefixed with the capability name for requirements."
+}, {
+  "hash" : "2d6a62e87ae7ba4553dd664dbff28215e3fdfafcb99bccf1da6a4b1d64a115ce",
+  "id" : "index#requirement:a-search-word-is-a-run-of-letters-or-digits",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "tokenizer splits on non-alphanumeric characters", "full-text index term normalisation and case folding", "search hit display fallback when summary is missing", "nested child content excluded from parent index entry", "which spec section matches a keyword in a Gherkin example", "alphanumeric token boundaries in search index" ],
+  "text" : "index: The requirement demands that search tokens are maximal runs of letters or digits, lower-cased under the root locale, with a node's own indexed text excluding its nested children, and result lines"
+}, {
+  "hash" : "98527a104b150fc25db4fa189e62494b7b24865e03ddc6f3164da5d8f358db73",
+  "id" : "index#requirement:a-summary-is-extracted-never-generated",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "deterministic one-line digest of a spec clause without AI", "truncate obligation text to a character limit on a word boundary", "headline for a spec item when no obligation keyword exists", "offline label generation for specification entries, no LLM", "short overview of a specification clause pulled from its text", "limit preview length of a spec entry while keeping whole words" ],
+  "text" : "index: A summary is the first sentence containing SHALL or MUST in a requirement's text, prefixed by its capability and cut at a word boundary to the character cap, falling back to the prefixed title when no"
+}, {
+  "hash" : "486240729f00a6fc9c75c261309dbbc9d799eac5bd495613ee19aacef0214eb0",
+  "id" : "index#requirement:a-synonym-expands-a-query-never-an-id",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "search by nickname returns same hits as canonical label", "alternate name finds the main entry", "reject alternate name used as identifier", "error message should mention the canonical entry when a pseudonym is passed as key", "multiple comma separated alternative labels for one entry", "wrong identifier type rejected with status 2" ],
+  "text" : "index: A search by a term's label or any of its alternative names must return the same results as the canonical entry, and an alternative name must be rejected as an identifier with an error that names the"
+}, {
+  "hash" : "96c3cfaeff887c82bac33b8cb6e8a0c8e3d363e67c619002cc064088e0a8969f",
+  "id" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "semantic retrieval opt-in default off", "skip remote API call when no provider is set", "precomputed numeric representation with checksum to avoid re-encoding", "merge keyword and semantic result lists", "reject similarity comparison when dimensions mismatch", "incremental recompute of only the changed item's representation" ],
+  "text" : "index: Search calls an embedding model only when the configuration names one, stores each node's vector with the model name and text hash, and fuses BM25 with cosine ranking by reciprocal rank (constant 60)"
+}, {
+  "hash" : "73169eebe217f553467505d6efab5ddb0ede4207351a0308c01ebe05f2bec9bd",
+  "id" : "index#requirement:every-answer-stays-under-its-token-cap",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "truncate long output into pages", "split oversized reply across several messages", "fetch next page of results", "limit response length per command", "reject zero or negative max length setting", "paginate large query results" ],
+  "text" : "index: Each verb must cut its answer at a line border once it passes its configured size cap, and give a continuation id so the rest can be fetched, and must exit 2 when a cap is zero or negative."
+}, {
+  "hash" : "f056ad3f41d2704111901dcf0ed9621e0890deadc445904ee6a24e013e6538ba",
+  "id" : "index#requirement:neighbours-follow-typed-edges",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "graph adjacency lookup for a single vertex", "linked items filtered by relationship type", "which records connect to this item", "traverse relation from a node in both directions", "unknown identifier error code two", "hop connections with sort order and relationship label" ],
+  "text" : "index: The command `hodos neighbours <id>` must list each node one typed edge away, sorted by kind then id, showing edge kind, direction (out or in) and node id, omitting edges whose other end is missing,"
+}, {
+  "hash" : "5b8d1e25e1d4ac4f9e67cb72435af090f506e9fc53b8c066838ac455e56aa33a",
+  "id" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "show spec clause text by identifier", "print several spec items side by side unchanged", "fetch clause and its acceptance examples as written", "too many identifiers passed to a command error", "cat spec section without reformatting or trimming", "unknown identifier error when looking up a spec entry" ],
+  "text" : "index: The command SHALL print one to five spec entries exactly as written, in the order given, and SHALL exit 2 for more than five or for an unknown identifier."
+}, {
+  "hash" : "4877071fa5b611ab2c719195ac851e05b869b7f16c89119bd2832c856d9c4645",
+  "id" : "index#requirement:route-names-a-capability-s-best-requirements",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "which clauses to surface for a search phrase", "keyword relevance ordering of spec entries", "limit how many matching sections a lookup returns", "top ranked specification items per module", "default cap on suggested items when measurement is missing", "retrieval tie breaking by document position" ],
+  "text" : "index: The requirement demands that each route line lists up to a configured maximum (default three) of the capability's most relevant requirement ids, ranked by BM25 score over the task words and then by"
+}, {
+  "hash" : "5eab4d206efd0d6e237631d23804e13c5d6ebdfebb3008f6378258efe5e24c59",
+  "id" : "index#requirement:route-names-the-capabilities-a-task-touches",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "which module owns this edited source file", "impact of a ticket on subsystems", "map changed file to owning component", "top N subsystems for a change request", "limit number of results for feature lookup", "file path to responsible module mapping" ],
+  "text" : "index: The command must rank a task's capabilities first by governs globs that match a named path, then by BM25 search over the task's words, and return at most caps.route-capabilities results (default 5)."
+}, {
+  "hash" : "d203513c5dfc32f2f3bf9e46dc52232af66ba07a89d4c5ce84a36f202399a8be",
+  "id" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "relevance scoring weighted by field importance", "probabilistic ranking with term frequency and document length normalisation", "inverted index postings used to score results", "tf-idf alternative to ranking in the knowledge base", "restrict hits to one type of record", "deterministic order when relevance scores are identical" ],
+  "text" : "index: The requirement demands that hodos search orders matching nodes by BM25 relevance over weighted title, summary, body and code anchor fields, using Lucene default parameters, breaking ties by canonical"
+}, {
+  "hash" : "ed1c90eed3073fa33142a95fb2d1a1f811712ff6eb2b924b5eb1e6bf5d5993ae",
+  "id" : "index#requirement:the-flat-index-fits-its-cap-by-cutting-its-longest-summaries",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "truncate long descriptions to stay within maximum size limit", "shorten overflowing entries while keeping short ones intact", "trim text at a boundary without breaking inline code", "budget overflow when adding an item to a full catalog", "clipping rules for long notes in a size-constrained listing", "ellipsis truncation of oversized entries under a configurable budget" ],
+  "text" : "index: The flat index must stay within its token cap by shortening only its longest summaries to one common maximum length, cutting them between words and keeping a code span whole or dropping it as one"
+}, {
+  "hash" : "b6f72f02793b1a7a286e475e9e3ee035b6c5108922d02cc38178921bf3667a8a",
+  "id" : "index#requirement:the-flat-index-is-exported-as-llms-txt",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "AI crawler readable site map generation from specification files", "language model friendly markdown catalogue publishing", "deterministic regeneration of agent-readable documentation file", "publish specs for LLM consumption in plain markdown", "avoid stale cache when generating machine-readable catalogue", "idempotent markdown documentation generation for AI assistants" ],
+  "text" : "index: The command hodos export llms-txt must print the flat index as an llms.txt file, with a title, a summary line, and one section of link lines (one per requirement, each giving its title, path with"
+}, {
+  "hash" : "f3dafa46ff767f2e9e83a9676c72ed15699fd81bd7d80ff723fb60718d96352f",
+  "id" : "index#requirement:the-flat-index-is-one-line-per-requirement",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "spec catalogue condensed to one row per item", "sorted overview of spec items with short descriptions and no nesting", "size budget for a summary listing measured in LLM tokens", "command that prints the summary table and rejects oversized output", "build gate that generates the summary for the repository itself", "how many characters per token estimate rounded up" ],
+  "text" : "index: The flat index SHALL list each requirement on one line holding its sorted canonical id and summary, and `hodos index` SHALL fail with the measured size and cap when the ids alone exceed the token cap."
+}, {
+  "hash" : "058a0d0efa0148becdd78cb8008603a3797ea84bceb0d00e60d007e4d5607c3c",
+  "id" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "deterministic build output reproducible across runs", "same bytes from repeated builds of unchanged sources", "stale cache invalidation when source checksum changes", "reproducible artifact independent of machine and working directory", "timestamp free build metadata with source checksums", "regenerate cache when an edited source file is detected" ],
+  "text" : "index: The compiled lookup file must be produced deterministically, so that rebuilding it from an unchanged source tree yields identical bytes, and it must be regenerated whenever a recorded source checksum"
+}, {
+  "hash" : "deceda25a59d7fcc15bafb5cb2a24e31fea3dcede3343b09c4e481300c33a930",
+  "id" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "stale cache rebuild after new class appears", "unrecognised config key validation failure status code", "fingerprint of Java sources as rebuild trigger", "which spec items mention a given class name", "file pattern expansion recorded in build metadata", "traceability database from source tree and config" ],
+  "text" : "index: The index must be built from the same graph that `hodos check` reads, include code-symbol nodes, `governs` edges, and hashes of Java files and glob matches, and must exit 2 on an unknown `governs`"
+}, {
+  "hash" : "b69acffeb4e60ad72dbd504221283107c2e077bcccb2a0f29623362ba593dcdd",
+  "id" : "index#requirement:the-index-verb-serves-the-flat-index",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "table of contents size limit with pagination", "list every command without parameters, length-capped", "hodos catalogue output truncated with resume identifier", "overview of all available operations, overflow handling", "full command reference dump, budget limit, next-page id", "summary listing of commands exceeding maximum size" ],
+  "text" : "index: The index command must return the complete flat list of verbs with no arguments except a continuation, truncated at the caps.index-tokens limit (2000 by default, unmeasured) and printed in full by"
+}, {
+  "hash" : "2281d8ab39e965e8093962567c0e73a46d0e6879fd9ee3ef41691e6c9643e563",
+  "id" : "links#requirement:a-link-reaches-what-its-host-serves",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "broken relative target directory index missing", "directory listing dead reference false positive", "static site mirror lint skip remote address", "docs folder no index file validator warning", "hosted wiki absolute address local file mapping", "markdown cross reference checker ignores published base path" ],
+  "text" : "links: A folder link without an index file, and a URL under a configured site base, must resolve to the files the host actually serves, and the link checker must not test such URLs as local links."
+}, {
+  "hash" : "61b561a4b1c67313469a08ed8237a36ace9099f990e17490cdc3143298037d53",
+  "id" : "links#requirement:a-link-starting-with-a-slash-is-a-site-route",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "absolute path reference skipped when base directory unset", "root-relative URL ignored by checker without config setting", "markdown file matching leading path, duplicate name warning", "broken reference false positive docusaurus mkdocs", "ambiguous filename match across multiple folders", "unresolved absolute path not flagged as missing file" ],
+  "text" : "links: A leading-slash reference is resolved against the configured base folder, is skipped when none is set, and matches a single file only when that match is unambiguous."
+}, {
+  "hash" : "83c6f5a435a954b375cffa00e6b7c4c9824643c123e84ba204915a727d19ba17",
+  "id" : "links#requirement:a-path-written-as-code-reaches-the-document-it-names",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan markdown file cited in backticks but never referenced", "inline code filename counted as reference to unreferenced note", "wildcard directory pattern matching unreferenced notes", "trailing slash directory resolves to index file or every child file", "relative filename in inline code treated as cross-reference", "placeholder segment matches any subdirectory when checking dangling references" ],
+  "text" : "links: A file location written as inline code must count as a reference, so the note it names is not reported as orphaned."
+}, {
+  "hash" : "4045ef2faf0787b401dd192315843c12627135028118817883d3b0f5ba5d9c5f",
+  "id" : "links#requirement:a-root-is-a-path-glob",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "wildcard pattern with no matching files warning", "file pattern that selects nothing, report once", "stale include pattern empty result alert", "unmatched entry point in spec folders", "orphan spec file glob exclusion", "dead selector warning for unlinked specifications" ],
+  "text" : "links: Each root must be a path glob that matches at least one document in the tree, and a root that matches none must produce exactly one notice."
+}, {
+  "hash" : "ed4ff08efa060552e2e1047b581e6c6e6cf89126d0932516a0c16b3157b0c698",
+  "id" : "links#requirement:a-url-template-is-no-relative-link",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "markdown checker skips external web addresses containing variables", "ignore square bracket tokens in hyperlink during link validation", "broken local file false positive on remote git hosting path", "bracketed placeholder in hyperlink not flagged as missing file", "skip non-standard addresses in markdown link validator", "lint hyperlinks pointing to other servers with template tokens" ],
+  "text" : "links: Links whose target has a scheme or host must not be checked as relative file paths, even when the target is a template with a bracketed placeholder."
+}, {
+  "hash" : "26028b459392b3598848f2b381e56e117ed31b6b57749f2908c136e6012a0316",
+  "id" : "links#requirement:every-anchor-reaches-a-heading",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "broken fragment identifier in markdown cross-reference", "dangling section jump target validation", "GitHub-style slug generation duplicate heading suffix", "internal hyperlink target missing from page", "explicit HTML id attribute check in docs", "table of contents jump points unresolved after rename" ],
+  "text" : "links: The link checker must report each relative link whose fragment matches no heading slug or explicit id in the document it points to, with heading slugs built the way code hosts build them."
+}, {
+  "hash" : "1245adbce1e902f6212775fc1985ca6ccd04e2a71bdfb5d58286eb4d4504d532",
+  "id" : "links#requirement:every-document-is-reachable-from-a-root",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "unlinked markdown file detection from index page", "isolated spec file not cited from entry point", "dangling pages missing inbound references in docs tree", "lint for files that no index or table of contents includes", "exclude pattern for unreferenced files in hodos config", "entry point configuration with default start page and per-path exemption reason" ],
+  "text" : "links: The requirement demands that the hodos reachable check report every markdown file that no chain of links or mentions from an entry point reaches, and that a folder link counts as reaching its README."
+}, {
+  "hash" : "2fb5ca97dfe1d445c915fba96f4bfbc51b7f2d8232d31d1ac29ff534f182ab15",
+  "id" : "links#requirement:every-relative-link-reaches-a-file",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "broken markdown cross-reference detection", "dead hyperlink target in docs linter", "unresolved path in embedded picture verification", "hodos broken internal reference", "markdown lint nonexistent local target", "check docs for dangling href paths" ],
+  "text" : "links: The check must flag each local markdown target or embedded picture path that resolves to no existing document or folder, and must skip web addresses, mail addresses, site routes, and code spans."
+}, {
+  "hash" : "5994057518a84ae0682429a0547a0371c49484cafc4c958051706977745dc366",
+  "id" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "symlink to latest revision of remote repository dependency", "frozen revision that never updates on sync", "unknown version selector error during repository checkout", "atomic swap of current symlink after dependency update", "lockfile hash pinning for remote dependency checkout", "rejecting a nonexistent version tag with a clear error message" ],
+  "text" : "mcp: A source given as a folder or a remote repository with a version selector must resolve to one revision, be checked out in its own directory, and be served through a pointer that is swapped atomically"
+}, {
+  "hash" : "9ea85fb648695e949357f4aea92227f8f1eaa859e7ec4e1531d2ea62440601e3",
+  "id" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "backward compatibility fallback for prior spec revision", "dual-stack routing by protocol release on stdio", "old client negotiation path when no modern version is offered", "compat handler for previous release without version header", "which handler answers HTTP calls that omit the revision field", "prior-era client receives identical capabilities after handshake" ],
+  "text" : "mcp: Older-revision clients must receive the same instructions and tools from the legacy server, chosen by the initialize revision over stdio or by the version header over HTTP."
+}, {
+  "hash" : "76eb7586618768fd1ec50eee3ed1680b4eee5ead702a27b9c30034dfc245f698",
+  "id" : "mcp#requirement:every-tool-and-parameter-is-described",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "api method help text for every argument", "mandatory arguments marked in schema", "identifier list limited to one through five entries", "allowed values for node type field", "tool summary character limit 600", "endpoint documentation completeness check" ],
+  "text" : "mcp: Every tool and each of its parameters must carry a description, the tool description must state purpose, usage timing, return value and next call in under 600 characters, and required parameters must"
+}, {
+  "hash" : "462432345cb484e4e30ed71ce25f80a4fe1e658d9915947cc6e538defb05a29c",
+  "id" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "mcp server stdio and http parity", "bearer credential missing on non-localhost bind exit code", "pin git commit update repository reference", "tool response identical across channels", "non-loopback binding without credential fails startup", "reindex after new commit on branch" ],
+  "text" : "mcp: The requirement demands that each tree is served over HTTP with a token from HODOS_MCP_TOKEN, that a non-loopback host without a token exits with code 2, and that a git source refresh moves the"
+}, {
+  "hash" : "90da0746a1573a06e3a7b121cadd00006febeeb0603a156d2e3cd85030fa7c96",
+  "id" : "mcp#requirement:hodos-serves-its-own-tree-in-the-gate",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "mcp self-hosting validation", "tool description character limit", "server instructions size cap", "MCP server own catalog quality gate", "over-long tool metadata failure", "index refusal and lint finding build check" ],
+  "text" : "mcp: The gate must run hodos's own MCP tool tree with checks on and fail when instructions exceed 2000 characters, a tool description exceeds 600 characters, the index is refused, or a check finding is"
+}, {
+  "hash" : "e8e04da4a654e5fc8415f1dc9d2609175dc52272a140e1a61f537b703c602b3d",
+  "id" : "mcp#requirement:http-endpoints-are-guarded",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "loopback-only MCP server authentication", "unauthorized request rejected authorization header", "cross-site request blocked CORS origin check", "method not allowed read-only MCP endpoint", "unauthenticated access denied local MCP server", "multiple MCP servers separate route per name" ],
+  "text" : "mcp: Each HTTP-served tree must sit on its own /<name>/mcp Streamable HTTP route, bind to loopback by default, and reject requests that lack the bearer token, come from a foreign Origin, or use GET or"
+}, {
+  "hash" : "93ac7c17277451c588854efa5e2b18a1c25cec6e2663107917635c0e7b711af1",
+  "id" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "read-only linter diagnostics without side effects", "lint server disabled by default feature flag", "path traversal outside project root rejected", "model context protocol server optional lint flag", "non-mutating validation with no workspace modifications", "dry-run diagnostics leave workspace byte-identical" ],
+  "text" : "mcp: The requirement demands that the diagnostics endpoint stays disabled unless explicitly enabled, reports findings for a given path without modifying any project content outside the metadata directory,"
+}, {
+  "hash" : "4f0f6d8f5b90e3f12988deb69b5aec096c5b669be9f3bbb2e6e18dbb503345af",
+  "id" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "assistant integration endpoint with fixed read-only function catalogue", "model context protocol stateless discovery handshake and capability listing", "terminal output identical to agent response apart from advisory note", "truncated response with continuation token when payload exceeds limit", "unregistered function call rejected with invalid parameters error", "dated protocol revision one JSON message per line over stdio" ],
+  "text" : "mcp: The MCP server must offer exactly five read-only tools, listed in the fixed order index, route, search, open, neighbours, return the same result as the matching CLI command apart from an advisory"
+}, {
+  "hash" : "4fd4f5e8a09a798dfe8726b7adf14afc156ec9ac3fb7d8d8ed4d169cde759c98",
+  "id" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "MCP initialize response description length limit", "truncated output pagination hint for next request", "zero hits message suggests follow-up command", "auto-generated usage text from project directory name", "tool reply passed through unchanged below size threshold", "agent onboarding text for MCP connection, max 2000 bytes" ],
+  "text" : "mcp: Discovery must return generated instructions of at most 2000 characters that name the tree and list its capabilities, and must cut, flag or pass through tool answers according to their length."
+}, {
+  "hash" : "39fe20590b81f181e187edafa72f24c6bfcd2e6332f8e7803835534a4373a789",
+  "id" : "nav#requirement:a-bench-is-replayable-and-bounded",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "replay recorded session grade offline without language model", "budget limit for token expenses halts an evaluation early", "estimate total duration and abort when it exceeds triple the plan", "unknown pricing leaves expense undetermined in evaluation output", "ordering of results by test item, then variant, then repetition", "reject zero duration or zero parallelism flag at command line" ],
+  "text" : "nav: The requirement demands that a benchmark keeps every recorded session and each run's duration, token count and price, grades stored sessions offline without a language model, orders its results,"
+}, {
+  "hash" : "063550b5b3979c7dc120070970b4888bf558f43d2cf257691b5ac2a8de77b2ba",
+  "id" : "nav#requirement:a-bench-runs-the-cases-and-models-it-is-given",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "filter evaluation run to selected test scenarios by identifier", "compare two LLM configurations against the same test suite", "execute only picked evaluation tasks by ID and reject unknown IDs", "separate output files per configuration directory in evaluation runs", "pricing override per configuration in an LLM evaluation harness", "exit code 2 for unrecognised test case identifier" ],
+  "text" : "nav: The requirement demands that the benchmark command run only the chosen test cases and, for each configuration directory, run every case once with that directory's LLM and pricing settings, writing its"
+}, {
+  "hash" : "a57f1b30a553f01bd1fc7fccf896f588aa3091491221dad33ce05795165a4ecd",
+  "id" : "nav#requirement:a-bench-s-configuration-is-checked-before-it-runs",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "validate evaluation settings at startup and reject duplicate strategy entries", "misconfiguration error names the setting before a benchmark execution begins", "batch fetch of several identifiers in one call counts each as retrieved", "system prompt prepended to agent context before the first task", "cost threshold must be a positive number, checked at startup", "suffix modifier unsupported for tool-less mode halts the evaluation before model calls" ],
+  "text" : "nav: The requirement demands that a benchmark's configuration is validated before any run starts: the default arm list, duplicate or empty arms, non-positive price or ceiling values, and unknown or"
+}, {
+  "hash" : "9db8c1fd5aabea0eb62904cc7b3ef797ac9e35a6ab7ae2b31bbac245af320597",
+  "id" : "nav#requirement:a-case-names-a-task-and-its-gold-requirements",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "benchmark item format expected answer key", "evaluation dataset validation dangling reference before inference", "negative test sample with no expected answer marked", "ground truth identifiers missing from specification abort pipeline", "LLM evaluation harness fixture schema validation", "test scenario definition without expected outcome flagged" ],
+  "text" : "nav: The requirement demands that each evaluation case be a structured definition with an id, a one-sentence task and the expected requirement identifiers, that a case with no expected identifiers be"
+}, {
+  "hash" : "dcf569374cb685ee955d50534bb3931a1770653ac860373bbfb5b69dd288bf94",
+  "id" : "nav#requirement:a-case-says-what-it-tests",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "benchmark item purpose label with expected requirement or missing spec gap", "evaluation example category single multi-requirement negative or control", "unpublished eval sample default status until explicitly released", "validation error when eval entry lacks target requirement and gap", "spreadsheet stand-in entry ignored by the runner for reference only", "corpus and commit pinned on an evaluation question" ],
+  "text" : "nav: A case must state its purpose, either the hodos requirement it checks or the gap the specification has, and must be classed as single, several, distractor or control, staying a draft unless marked"
+}, {
+  "hash" : "ec9cb447003594a5fd5fb1a08ab41734e0bc122bc0ec03781c2588288887b6d6",
+  "id" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "reproducible fault planting with deterministic randomness", "same random number generator input produces identical output twice", "synthetic error insertion into wiki pages before an LLM run", "test fixture corruption that repeats exactly across runs", "knowledge base sabotage for repeatable evaluation benchmark", "dead references and stub pages planted for navigation ablation" ],
+  "text" : "nav: An injection must change, in memory, a seeded share of one defect class's nodes in each corpus, so that the same seed always yields an identical corpus."
+}, {
+  "hash" : "6ff0933b69d0cafcde3638ff7622fbd5d498f2792c8a015d53460651df9490a2",
+  "id" : "nav#requirement:a-lint-is-judged-by-an-ablation",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to verify a rule catches real problems by seeding faults into a dataset", "measuring a checker's effect by planting mistakes in documents before evaluation", "pre-registered pass criteria for validating a checker with planted mistakes", "mutation testing of a quality check with accuracy delta and per-run spend", "retrieval component must rely only on uncontaminated source embeddings", "seeded mutation testing of a validator with accuracy gain and budget tracking" ],
+  "text" : "nav: The requirement demands that a lint be judged by benchmarking each clean corpus against itself with one injected defect class, reporting each arm's paired change with its clustered error, tokens and"
+}, {
+  "hash" : "17bde018a71e5f7110ba8d37d2b8e3cfc2a2809a2ab9beddd0a9bd541d4cbe14",
+  "id" : "nav#requirement:a-measurement-names-what-it-ran-on",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "reproducibility checklist for evaluation results", "benchmark run provenance and source revision", "which LLM version produced these eval numbers", "random seed and dataset version for experiment results", "experiment metadata: code revision, model identifiers, date", "withhold evaluation results lacking source revision before release" ],
+  "text" : "nav: A published benchmark result must state the exact source revision of each dataset or that the dataset is private, plus the code revision, model versions, random seed values and run date."
+}, {
+  "hash" : "ec4bf01ecd171723ce7dc1f49521f8a50e992b12a368a51e833dd86908a65d4f",
+  "id" : "nav#requirement:a-model-answers-through-the-claude-code-cli-at-least-cost",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "headless CLI call without tool access returning structured output", "macOS credential store secret exposed only in subprocess environment", "password leaking into error output or log files during CLI invocation", "cheapest way to query an LLM through terminal print mode", "fails when reply is plain text instead of the required structure", "agent orchestration loop kept in host code while CLI handles inference" ],
+  "text" : "nav: The claude-cli driver must make each turn one tool-less claude -p call whose answer is the schema-defined object, and must pass the keychain item value only into the CLI environment, never into files,"
+}, {
+  "hash" : "72769587f653c2c5d0a6208765c554454e9f56d6079ba18a28969916d207798a",
+  "id" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "max_tokens cap for LLM responses", "limit generated token count per completion", "token ceiling on inference output", "stop endless generation from on-premise language model", "single completion size constant shared by all providers", "max_tokens setting passed to agent subprocess" ],
+  "text" : "nav: Every model call must request at most 4096 output tokens, using one shared constant for all drivers that is passed to the CLI, so that a single long reply cannot exhaust the context of an on-premise"
+}, {
+  "hash" : "810329b5152fb9f8125cd3281090a7371786bff84a93544d036cbedac1af9f20",
+  "id" : "nav#requirement:a-model-is-called-through-a-port",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "LLM abstraction layer for provider swapping", "AI inference server on-premise routing", "secret read from env not logged or persisted", "reject startup when LLM settings are missing", "plaintext http blocked for hosted AI API", "single gateway for all LLM requests" ],
+  "text" : "nav: Every AI call must pass through one abstraction layer, with the provider chosen by a config key and its credential read only from an environment variable, never stored or logged."
+}, {
+  "hash" : "38a472659009bf562f49c40e45a7a18eb2531cd9ef6b371e337eb065bbf34d34",
+  "id" : "nav#requirement:a-private-corpus-stays-on-the-machine",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "confidential dataset data residency cloud LLM block", "sensitive documents must not leave workstation third-party AI", "on-premise inference for confidential files, external API forbidden", "data sovereignty for sensitive documents, AI vendor restriction", "aggregate counts only summary, no document identifiers for sensitive data", "sensitive data egress prevention with offline LLM sidecar" ],
+  "text" : "nav: The requirement demands that a confidential dataset is sent only to an on-machine AI engine or to Claude via the claude-cli driver, never to another cloud AI vendor, and that its summary holds"
+}, {
+  "hash" : "e3f39751129b1bf689c0e6d9e80660724ffd6ba31ec3fb3dc9432318dc794659",
+  "id" : "nav#requirement:a-run-ends-within-its-limits-and-says-which-ending",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to make an agent halt after too many page visits", "navigation agent exceeded max pages gives up with no score", "LLM provider error recorded as cause in benchmark result", "LLM response overdue timeout counted as miss without second attempt", "maximum input size for text read by agent before skipping", "benchmark outcome categories for navigation agent sessions" ],
+  "text" : "nav: Each navigation session must halt at its configured page-visit, input-size or duration cap and record exactly one result: answered, hop limit, token limit, failure with cause, or timeout."
+}, {
+  "hash" : "43f88459aa479a0d1a9157a3d62b708ca1d78c3808fb869917d3b2c512cf00ce",
+  "id" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ablation harness limiting an LLM agent to a subset of retrieval functions per experiment condition", "benchmark agent fabricated file path rejected because it was never reached through a previously fetched document", "experiment restricts agent step count and blocks calls to functions outside its condition", "traversal experiment comparing grep only against hierarchical navigation without full-text lookup", "gold-standard baseline answer supplied in place of the agent in navigation evaluation", "truncated document response with token budget and continuation handle" ],
+  "text" : "nav: The navigation run must give the model a case's assignment and only the functions of its assigned experimental condition, refusing any document path or function outside that condition."
+}, {
+  "hash" : "5525bed4fde974f6cc714a997511ce1dcaf6deed801900fb92024d6195d3771c",
+  "id" : "nav#requirement:a-run-is-scored-per-case",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to measure accuracy of an LLM agent answer without using an LLM grader", "benchmark metric for retrieval agent steps taken before reaching first correct document", "percentage of visited graph nodes that are relevant ground truth", "abstention check for unanswerable questions in navigation benchmark", "counting invalid function invocations when a function rejects arguments", "deterministic evaluation harness table output per query with averages" ],
+  "text" : "nav: Each test case gets a deterministic, non-LLM score for answer overlap with the gold set, retrieval cost, path length and invalid function invocations, and the command prints one row per case plus"
+}, {
+  "hash" : "a11812db084bb284bfce9878af225ee7e9df6a44e2192461e4ad44caeb3fdb96",
+  "id" : "nav#requirement:arms-are-compared-by-paired-differences",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to compare treatments across multiple projects with matched test items", "minimum number of random replicates for an evaluation experiment", "baseline variant comparison for code navigation evaluation with confidence intervals", "A/B test statistical significance grouped by project with small sample warning", "evaluation harness reference configuration for an unseen project as baseline", "variance estimation robust to correlation within projects in model benchmark" ],
+  "text" : "nav: The benchmark must evaluate every test item under each configured variant with at least three random replicates, and report each variant's averages and its matched difference from the first variant,"
+}, {
+  "hash" : "95322441cfcd2a4dd458fea9c810e321eb7ca0e56a4ca6a93252ffccc9601f5d",
+  "id" : "nav#requirement:cases-are-drafted-from-archived-changes",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "auto-generate unreviewed benchmark stubs from finished spec deltas", "bootstrap evaluation entries from completed modifications to specification items", "gold set from changed spec items excluding removed ones", "skip existing benchmark files when regenerating fixtures", "pre-change revision baseline for generated evaluation entries", "strip item titles from proposal text in benchmark generation" ],
+  "text" : "nav: The drafting command writes one unreviewed benchmark case for each completed specification change that added, modified or renamed a specification item, with the task text stripped of item titles, the"
+}, {
+  "hash" : "5655de2f667ca0fe47ae76a7fe03b3ab1c2c068b258941d282eb13d81b3084fa",
+  "id" : "nav#requirement:the-ceiling-ranks-requirements-alone",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "recall cutoff spec items only", "evaluation metric excluding non-spec hits", "retrieval benchmark hit rate for specifications", "how recall at k is measured for specs", "navigation benchmark success when target lands in first results", "why other document hits push the answer out of top results" ],
+  "text" : "nav: The ceiling check must count a case as found when its gold requirement appears within the top k lexical hits of the flat index, ignoring documents, sections and code symbols."
+}, {
+  "hash" : "efe094fc82159b58af60b5372da9843bb6f1f8810702989dcbda5e1e9ef61b34",
+  "id" : "profile#requirement:a-column-header-matches-whatever-its-case",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ignore capitalisation in table heading names", "letter casing tolerant field lookup", "uppercase lowercase variants of table title row", "CSV field name lookup independent of spelling", "node identifier taken from first cell of each row", "heading name insensitive to capitalisation" ],
+  "text" : "profile: The requirement demands that a named column is recognised whatever the capitalisation of its heading text."
+}, {
+  "hash" : "bf43843d5880b82a522c7a447f9b8e8e3c5c15b6fc68e453af98678b7d9fee5d",
+  "id" : "profile#requirement:a-field-table-maps-a-field-to-a-typed-edge",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to connect spreadsheet column references to relationship records with metadata", "reject cross-type references in tabular input and report a warning", "link a replaced-by item to the older item in a traceability graph", "ordering rule stored as a relation property without affecting lookup outcome", "parse several comma-separated reference codes into separate relationships", "spreadsheet cell to graph relation mapping with allowed target categories" ],
+  "text" : "profile: Each id in a named field of a field table becomes an edge of the rule's kind, limited to its target kinds, carrying the declared attributes as data that does not change resolution, and an id of the"
+}, {
+  "hash" : "524d0a92ea3fe38975deb664aca6a0fbd23a39f62134d1cc6d6ac6849b463e4a",
+  "id" : "profile#requirement:a-file-a-program-opens-is-exempt-from-reach",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan asset not flagged as unused", "dead file false positive loaded by code", "unlinked sample data skipped by dead-file check", "example input ignored by unreferenced detection", "spec tool suppresses warnings for sample inputs", "why are my data files reported as orphaned" ],
+  "text" : "profile: The openspec profile must exclude from the reachability check every file that a test, a program or a schema opens, such as files under fixtures folders, src/*/resources and schema templates, so that"
+}, {
+  "hash" : "913977be88a54a173ec5138b27438aac73f3ab2333db66e6a405a706b29ecb2b",
+  "id" : "profile#requirement:a-folder-scope-is-the-first-folder-below-its-prefix",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "which subdirectory name becomes the group for a spec document", "capability name taken from nested openspec specs subdirectory", "how to group documents by their second-level subdirectory", "assign module label from the segment after the spec base", "top-level segment fallback when no configured base matches", "grouping rule for markdown specs by capability subdirectory" ],
+  "text" : "profile: A directory-based scope must be the first subdirectory beneath the matching base prefix of the document path, or otherwise the first subdirectory under the root of the repository."
+}, {
+  "hash" : "bbd10541d504289dc44c37583a48eecc8ea7903c2217e5a355cbde8256f0d48f",
+  "id" : "profile#requirement:a-format-is-a-profile-chosen-by-configuration",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "choose parser ruleset by config key instead of directory layout", "unknown preset name error lists the available presets", "custom ruleset folder next to settings file overrides bundled ones", "add my own template beside the config and select it by name", "declare schema and version of a ruleset file", "why does the tool ignore folder names when picking a format" ],
+  "text" : "profile: A format must be a YAML profile that declares its schema, version, files, node rules, scopes, namespaces and mentions, is selected only by the configuration key, is never inferred from a folder or"
+}, {
+  "hash" : "c9c4eb0865bcf6829cf477b5d8d9d2279e9d167058d4db42f5314186d079b85e",
+  "id" : "profile#requirement:a-heading-s-node-carries-its-heading-path",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "section breadcrumb trail for each parsed item", "ancestor titles chain stored on extracted element", "outline hierarchy string of nested titles", "how to get parent section names for a captured item", "nested title lineage with arrow separator", "document structure location saved on extracted chunk" ],
+  "text" : "profile: Each node that a heading rule builds must carry a path field listing the heading texts from the top ancestor down to its own, joined by \" > \"."
+}, {
+  "hash" : "3201c6f5c5dda314f07804f2e862f9dc74af2094a9ccdee63806c88797a919ca",
+  "id" : "profile#requirement:a-heading-s-node-spans-its-section",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how far does a section block extend before the next equal-rank title", "outline parser section boundary end detection", "chapter scope ends at sibling header", "markdown structure extent until following title of same or higher rank", "element range covers body content until next major divider", "tree node end offset for table under title" ],
+  "text" : "profile: A heading or field-table node must cover all content under its heading, up to the next heading of the same or a higher level."
+}, {
+  "hash" : "374ba322917249d15e99c7c663ea0576c4f0225378af0d2fbc3a3d8d44c457ab",
+  "id" : "profile#requirement:a-hook-s-edge-joins-two-nodes",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan connection pointing to missing vertex from plugin", "broken link in graph lint diagnostic", "unknown endpoint id in extension output", "introduced entry gives no warning when target absent", "stale pointer to missing vertex in graph output", "model-introduced vertex suppresses unresolved edge error" ],
+  "text" : "profile: An edge that a hook returns, whose from or to names no tree node, must be reported as unresolved with one dangling-reference diagnostic, unless its declares attribute is true, in which case it names a"
+}, {
+  "hash" : "8f8cf215ad90436a63ae289be1ecbad5af093c59529764858f219b92929de2d0",
+  "id" : "profile#requirement:a-manifest-declares-the-prefixes-and-ranges-a-file-owns",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "which document is allowed to define an identifier series for a folder", "stray requirement number placed in the wrong spec file", "config file that assigns requirement ID blocks to documents", "lint error when an identifier appears in a file that does not own it", "folder-scoped numbering rules for spec identifiers using a config pointer", "numeric comparison of requirement IDs with different digit lengths" ],
+  "text" : "profile: A manifest file must supply each namespace's prefixes and id ranges through a JSON Pointer, and an id declared outside its owning file must produce one range-owner finding naming the id and both"
+}, {
+  "hash" : "e49c24668bb244ece3dcf3fd2392207c19feea2e265bddfce2c3851b5b98e6aa",
+  "id" : "profile#requirement:a-manifest-entry-is-a-prefix-or-a-mapping-with-one",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "invalid config list item rejected with error showing the offending value", "malformed import map element raises load error identifying the bad element", "unrecognised key in path list causes parse failure with the value in the message", "validation of routing table row structure during deserialization", "wrong type of lookup record in configuration produces named error", "bad namespace declaration missing required key triggers read exception" ],
+  "text" : "profile: Each manifest item must be either a prefix or a mapping that holds a prefix key, and any other item must make reading fail with an error that names that item."
+}, {
+  "hash" : "e677ad78c803c2d4b284390d0306423205bc73852559f063b6ef6b6aa64a6268",
+  "id" : "profile#requirement:a-manifest-prefix-is-declared-by-a-node-rule",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan identifier letter with no matching template in spec import", "unmatched series code causes error during specification parsing", "undefined numbering letter rejected when importing spec bundle", "validate that every spec series letter has a generator rule", "spec import error for letter lacking a corresponding schema entry", "fixed-width serial format for specification item codes" ],
+  "text" : "profile: Every prefix named in a manifest must be matched by at least one node rule in the same namespace, or loading fails and names the unmatched prefix."
+}, {
+  "hash" : "1c68dba1c90cad88bcb4f9f839b3abc344dbab0f772b760a47702dae81e40e0b",
+  "id" : "profile#requirement:a-profile-gives-its-format-s-default-roots-and-exemptions",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "default starting points for orphan document detection", "skip archived change folders in link checking", "which files count as seeds for graph traversal per framework", "override default entry documents from config file", "spec folder discovery without manual listing", "ignore finished change records in validation pass" ],
+  "text" : "profile: The requirement demands that each profile supplies default starting documents and skipped paths for its format, that the configuration file can override them, and that OpenSpec specs, active changes"
+}, {
+  "hash" : "f5d7f1a736f5d1eb77d2646e318c14e01f3a2bf30819bfbeceeb69e55951dfa5",
+  "id" : "profile#requirement:a-profile-is-drafted-from-a-tree-and-nothing-is-written",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "read-only preview of inferred document schema", "non-destructive guess at spec structure from sample docs", "dry-run detection of requirement identifiers in tables", "auto-generate parsing rules without touching source files", "inspect document conventions and report hit frequencies", "side-effect-free template inference for specification trees" ],
+  "text" : "profile: The command reads a tree's Markdown, counts matching ID, table, heading and first-line patterns, prints a draft profile with those hit counts, and leaves all files unchanged."
+}, {
+  "hash" : "46665ac3c0c390464adbdb90e8649762f08e300d56d56dff65d25ec5cbfc6ae1",
+  "id" : "profile#requirement:a-profile-is-tested-against-fixtures",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "golden output regression check for a ruleset after a config change", "snapshot diff of pipeline output against baseline expectations", "detect dropped or altered entries in parser output", "which validation entries never trigger in any test case", "dead ruleset entries report for coverage gaps", "baseline comparison that prints only differences and fails the build" ],
+  "text" : "profile: The command builds each test case folder, diffs the result against its expected file, exits 1 naming each missing, extra or changed item, and with the coverage option lists every ruleset entry that no"
+}, {
+  "hash" : "900e180752c1e18ab11b609de55eb9552f5e60f0a9b717b84b0b93b488b0be9b",
+  "id" : "profile#requirement:a-profile-is-validated-when-it-loads",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "unrecognised attribute rejected at startup config error", "typo in config field parser refuses file", "regex capture missing from link pattern check", "undefined folder alias reference in config", "unregistered scope prefix mismatch detection", "fail fast on invalid manifest version" ],
+  "text" : "profile: The loader must reject a profile at load time, naming the refused item and its file, when it holds an unrecognised field, an unknown type, an unread capture, a regex link without its identifier"
+}, {
+  "hash" : "f16a01ce77a0f721f6bff4cfb3882ea274f91229312581d4ecd2c04a3dd6d727",
+  "id" : "profile#requirement:a-profile-names-the-ids-written-in-code",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "traceability link from source file to spec item by key", "ticket key cited in class docstring linked to specification", "ambiguous identifier skipped when several specs declare it", "regex scan of implementation files for issue keys", "back-link from implementing class to tracked work item", "how to map annotated keys in sources to graph relationships" ],
+  "text" : "profile: A profile may declare patterns for identifiers, and each match in the source roots becomes a realizes edge from the enclosing type to the one node declaring that identifier, created only when exactly"
+}, {
+  "hash" : "e8134d7a11b8f288fd6e2e326bd15910428f6f50a9088422f938af5b9e9eda14",
+  "id" : "profile#requirement:a-profile-reads-a-tree-in-one-pass-of-stages",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ordered parsing pipeline for a repository before building the dependency index", "markdown documentation kept isolated from configuration data", "table row reference suppressed when a typed property already relates the two items", "cross-folder name resolution to a named item in another package", "sequencing of extraction passes for workspace source code", "ignore duplicate references inside structured lists when a typed link exists" ],
+  "text" : "profile: The requirement demands that a tree be read through its profile in one fixed stage order, that markdown page data stay separate from profile data, and that a mention on a field-table row produce no"
+}, {
+  "hash" : "7cb081a1ab393a2cc3d7cad1c6cececd0f5120cfdd954581355e56ee942978a9",
+  "id" : "profile#requirement:a-profile-test-without-its-fixtures-is-a-usage-error",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "CLI returns status two when golden file absent", "test case directory lacks baseline snapshot, error message shows location", "usage failure code two for incomplete test input directory", "missing golden output aborts run with file location printed", "input sample without reference result exits non-zero", "config validation rejects test case lacking reference file" ],
+  "text" : "profile: The test command must exit with code 2 and print the missing path when a profile has no test-case directory or a test case lacks its reference output file."
+}, {
+  "hash" : "206d5d3c628c9132db8720ab0dab825748247245d377d28aee653619598de5ed",
+  "id" : "profile#requirement:a-rule-holds-only-the-keys-its-select-reads",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "unused attribute in table row config", "extra field validation error for selector", "unexpected property in node definition", "strict config schema rejects superfluous setting", "table-row pattern option not allowed", "selector ignores unknown field load error" ],
+  "text" : "profile: A node rule or id entry that its select does not read must make loading fail, and the error must name that entry and the select (SelectKeys)."
+}, {
+  "hash" : "eac6d4f82f6729055e01b789f7fe82b8ef7f4635519c586127c4c92c6531f647",
+  "id" : "profile#requirement:a-rule-is-named-by-its-json-pointer",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "unexercised schema attribute in sample data", "which declared attribute no example populates", "dead configuration path in test fixtures", "validation clause never triggered by test input", "untriggered entity property report for specification", "address of each unexercised constraint in a test suite" ],
+  "text" : "profile: Each rule is identified by its JSON Pointer path, and it counts as exercised only when the matching built node, field edge, or mention text occurs."
+}, {
+  "hash" : "215ed539cc587d55f57dc4a5410a1162c85d3f88625159912155bb9d293ccda6",
+  "id" : "profile#requirement:a-scope-a-rule-names-is-declared",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "undefined layer reference startup error", "dangling hierarchy link validation message", "config references unknown level at load time", "circular inheritance detection in configuration tree", "missing origin path for nested tier", "profile validation error naming unresolved identifier" ],
+  "text" : "profile: Loading fails with a named error when a scope that a rule refers to, or a reach, from, or namespace link, points at an undeclared scope, a broken hierarchy, or a role outside its allowed chain."
+}, {
+  "hash" : "4106387fc6038d16d0f63bee04589095c7f865d6ebef7dc9a45188f6b81326d0",
+  "id" : "profile#requirement:a-structure-no-rule-claims-is-reported",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan section lint warning", "unrecognized markdown block no validator matches", "stray header schema coverage report", "uncovered section spec linter finding", "which headings escape validation rules", "table column layout without matching rule" ],
+  "text" : "profile: A heading or table that no node rule or ignore rule claims must produce exactly one unmatched-structure diagnostic on its first line, naming the heading text or the header cells joined by \" | \"."
+}, {
+  "hash" : "7ad04b7c691dfa16b93ea2e50fc1d2438e22dcc9c22315d5c31fe22d623f0a91",
+  "id" : "profile#requirement:a-symbolic-link-to-a-page-is-read-once",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "duplicate lint warnings from aliased agent instruction documents", "skip alias documents when checking instruction length limits", "double counting of soft-linked markdown in documentation linter", "avoid reporting the same violation twice through an alias", "deduplicate resolved paths in repository content scanner", "alias document flagged separately from its real source" ],
+  "text" : "profile: The checker must treat an in-repository alias that points to another in-repository document as a reference to that document, so the document is scanned once and the alias produces no separate finding."
+}, {
+  "hash" : "4d951aea71b49732d0efe56925c625c3969df5e66d6774b452139ef12dad7d84",
+  "id" : "profile#requirement:an-entry-file-found-by-its-name-is-a-root",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "orphan page flagged as unlinked false positive", "default-named markdown exempt from dead document check", "repository health files skipped by link analysis", "which standard filenames count as starting points for crawling", "unlinked index or changelog wrongly reported as orphan", "automatic exemption of conventional docs from orphan detection" ],
+  "text" : "profile: The openspec profile must treat each folder's conventionally named entry file as a root, so that reachability checks do not report it as orphaned when nothing links to it."
+}, {
+  "hash" : "b1ebcc12d70c36a865a6d009aebdb3cb651a707e6346090dc5cf4cc3ae8a90b8",
+  "id" : "profile#requirement:an-ignore-rule-claims-a-heading-or-a-table",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "suppress lint findings for section titles matching a regex", "exclude a column-header grid from validation warnings", "silence checks on the Why section of an OpenSpec spec file", "skip validation of delta sections in change proposals", "config error when an exclusion references an unknown document type", "exemption for a matrix with owner and team columns" ],
+  "text" : "profile: The requirement demands that an ignore rule suppresses every section title matching its pattern and every grid whose joined column headers match, for the role it names or for all roles, and that an"
+}, {
+  "hash" : "ef21303124d1615367fa7ef9fc54792f5da3016a4492f49e5cd36117dd78443d",
+  "id" : "profile#requirement:an-ignore-rule-may-name-heading-levels-and-an-exception",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "skip section titles at certain markdown depths", "exclude a title from structure validation", "hierarchy depth filter for allowed titles in spec parts", "carve out a named title from a wildcard section skip", "which document depth does the structure lint leave alone", "structure check false positive for an allowed section title" ],
+  "text" : "profile: A heading ignore rule with levels claims only headings at those depths, and a rule with an except pattern claims no heading that the pattern matches."
+}, {
+  "hash" : "493b64e6f10f1277f1e8f874eacdea476292e2a9a3a4e7c4dc1e4957fe9c0d04",
+  "id" : "profile#requirement:an-openspec-rename-points-the-change-at-the-new-id",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "how to relabel a spec item while keeping its history", "old name linked to new heading in a proposal's delta", "dependency graph keeps the previous name as an alias", "unpaired old name without a new name yields no traceability link", "spec proposal supersedes earlier heading traceability", "moved item name recorded in graph for impact analysis" ],
+  "text" : "profile: The requirement demands that a FROM/TO rename pair in a proposal's delta spec links the proposal to the new name and records the old name on that link, and that an unpaired FROM yields no link."
+}, {
+  "hash" : "59b5f8e09654c71f9cc9a059e1f59e3fcff237440f7df380bb2a66634d763ece",
+  "id" : "profile#requirement:an-openspec-scenario-s-clauses-are-read-from-its-lines",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "split a spec step line into parts at each keyword", "keyword inside inline code is not treated as a separator", "parse Gherkin-style steps from bullet points into structured fields", "keep backticks when extracting inline code from a rule step", "multiple conditions on one bullet become separate entries", "how an OpenSpec parser reads bullet steps" ],
+  "text" : "profile: The parser SHALL read each GIVEN, WHEN or THEN line into its own field, start a new clause at each WHEN, THEN or AND keyword inside a line except within code spans, and keep the backticks of code"
+}, {
+  "hash" : "b08cc26b2c8cf972cdc40dd878a2bb731660cb9a4b9d146b706a14c41195910c",
+  "id" : "profile#requirement:every-user-pattern-runs-in-linear-time",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "regex engine refuses unsupported syntax at startup", "safe regex without backtracking for matching rules", "reject back-references in detection expressions on import", "guaranteed linear matching complexity regex validation", "ReDoS protection for custom detection expressions", "invalid expression error message lists the offending rule" ],
+  "text" : "profile: Every mention pattern in a profile must compile under RE2/J, and a pattern that RE2/J rejects must stop the profile from loading and name that pattern."
+}, {
+  "hash" : "f360efbe1a6e8cc0a20a9b1ddfc445f72b35826d0bae62d6f37e2c57808bf3c0",
+  "id" : "profile#requirement:file-selectors-give-each-file-its-role",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "classify documents by filename wildcard and leading annotation regex", "first-hit precedence for categorising sources in a hierarchy", "skip directories from the parse hierarchy when a double-star exclusion applies", "top-level anchored double-star wildcard in folder hierarchy", "capture groups from opening annotation as element properties", "unassigned documents produce no element in the model" ],
+  "text" : "profile: A file takes the role of the first selector whose glob and header pattern both match it, and a file that matches no selector, or that an ignore rule excludes, produces no node."
+}, {
+  "hash" : "192d94cf1956911b503542c2bfaae72ea32457831a9075e1184c5c8f835642cc",
+  "id" : "profile#requirement:mentions-are-patterns-mapped-to-a-namespace-and-an-edge-kind",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "cross-reference extraction skipping fenced blocks and inline backticks", "duplicate identifier linking per document with ranges like R5-R7 expanded", "dangling reference validation against a whitelist", "substring false positive token boundary check in identifier parsing", "regex named capture timestamp attached to a link", "constant time symbol table lookup by scope and key" ],
+  "text" : "profile: The requirement demands that inline identifier references in prose (outside code) become one typed link per id, including every id in a range, that each reference resolves or appears on an allowlist,"
+}, {
+  "hash" : "d28dc4aaec0efc4db1b193ac193e6093808fef2c507dbe661d44f53b70019abd",
+  "id" : "profile#requirement:node-rules-turn-structure-into-nodes",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "parse markdown sections into typed records keyed by cell values", "map document outline to entities using regular expressions on headings", "extract items from markdown tables and bullet lists as structured objects", "skip table lines whose identifier cell is a placeholder such as n/a", "derive an entity name from heading text when no explicit identifier exists", "configure extraction schema for markdown documents by column label or position" ],
+  "text" : "profile: A node rule must turn the selected structure of one file role (headings, table rows, field tables, front matter, list items or fenced blocks) into nodes of the declared kind, each with an id and"
+}, {
+  "hash" : "212640b94a774c1ecda203797995b90b3e26047feb107cb06b80f656e7891df8",
+  "id" : "profile#requirement:openspec-ids-follow-the-capability-folder",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "naming convention for spec element identifiers", "how is a nested item's key composed from its parent path", "hierarchical key format for specification entries", "kebab-case key derived from the heading text in a spec file", "what string identifies a spec entry in the tool", "unique key from parent directory plus lowercase name" ],
+  "text" : "profile: Each spec element must get an identifier built from its parent path and its own kebab-case name, in fixed formats for capabilities, requirements, sub-items and change folders."
+}, {
+  "hash" : "d348b1095963df0148749a4f55a28d5ae922327f819796665e543bc5441eccfc",
+  "id" : "profile#requirement:openspec-is-a-built-in-profile",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "built-in template for spec-driven folder layouts", "map markdown headings to graph nodes regardless of title wording", "spec file titled with plain words instead of an identifier", "archived change edits one requirement and adds another, linked in graph", "proposal file lacking a title still creates a change node", "scenario conditions and outcomes split into separate fields" ],
+  "text" : "profile: The built-in openspec profile must turn each spec into a capability node with its purpose, requirements and scenarios, and each change folder with a proposal into a change node linked to the"
+}, {
+  "hash" : "8732bc3544cb3fb6e9dd77e0ac298e42076bdc6737b5bfe71db6a6250a6f6e8e",
+  "id" : "profile#requirement:scopes-and-namespaces-say-where-an-id-lives-and-how-far-it-reaches",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "which boundary limits where a name is visible across documents", "how to make a section number unique within a directory", "why two pages with the same heading number raise a conflict", "where a glossary term can also be written with a synonym", "keeping an internal document set from being exported", "full path rule for a referenceable item in a given namespace" ],
+  "text" : "profile: Each identifier must state the scope where it is declared and the scope it reaches, and its canonical form must combine both with the namespace and id."
+}, {
+  "hash" : "0b8a8386729c0bac6cc1f776e7c947490cb3854cf0c6e7ebd42613642f26cdfe",
+  "id" : "profile#requirement:the-configuration-is-one-file-at-the-root-of-the-tree",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "hodos settings lookup limited to project top folder, ancestor folders ignored", "built-in fallback values when yaml settings absent or blank", "reject misspelled option name in hodos yaml with exit code 2", "duplicate option in yaml settings causes build failure", "top-level yaml list instead of key-value map error", "option without value in settings yaml exit status 2" ],
+  "text" : "profile: The tool reads its single settings file only from the top folder of the project tree, never from parent folders, uses built-in defaults when that file is missing or empty, and exits with code 2 naming"
+}, {
+  "hash" : "85fd559c0f4d03168e15a79766941d52276a553ec973fcdfbc00cb4d218704bc",
+  "id" : "profile#requirement:the-openspec-profile-exempts-a-changelog-from-size",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "skip file length check for release notes", "ignore word count limit on version history log", "why is my release notes file flagged as too big", "disable line limit for auto-generated history document", "spec-driven workflow excludes release log from length lint", "no size warning for long generated release history" ],
+  "text" : "profile: The openspec profile must exclude every CHANGELOG.md from the size check, so a long or generated changelog produces no size report."
+}, {
+  "hash" : "c0a2f61ec90bf6a429db013f9a7add680646fe4ddfdc4f992ada9f9bc8d8109d",
+  "id" : "profile#requirement:the-openspec-profile-reads-a-glossary",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "import vocabulary entries from markdown spreadsheet into knowledge graph", "how to map wordlist lines to graph nodes without warnings", "synonym list ingestion header case insensitive", "markdown word list parser reports no errors for header", "dictionary file import creates nodes for each entry", "spec-driven documentation parser maps synonyms and descriptions" ],
+  "text" : "profile: The profile must turn each row of a glossary Markdown table into one graph node with its Term, Aliases and Definition mapped to id/title, aliases and definition, matching headers in any case and"
+}, {
+  "hash" : "ab9de9a90cb3ef10eabc96a6c6b3d17c93dca1f4cb0e3efeda649221bb6e2b34",
+  "id" : "profile#requirement:what-a-profile-cannot-express-is-a-named-hook",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "plugin missing at startup should fail and name the plugin", "extension not found error in declarative config", "classpath discovery of custom processors per template", "limit number of plugins in the default template", "replace heading nodes with custom node kinds", "declarative config with no branching logic or loops" ],
+  "text" : "profile: A profile must list each Java hook it needs by name under hooks, loading must fail naming any listed hook that is not installed, each hook receives a file and its built nodes and returns the file's"
+}, {
+  "hash" : "53cf1cbf10a08bd3e3cbb71e913bce2534f80bc34f9b4ab49ee012da95fc8fff",
+  "id" : "proof#requirement:a-mutant-breaks-one-scenario",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "automated fault seeding for each behaviour specification item", "generated code patch limited to source files with spec and fixture edits rejected", "replay cached fault injection patch offline without new generation", "spec-linked module sabotage check that refuses edits to verification files", "unanchored spec items skipped by AI patch generation and counted separately", "cached fault patch reuse keyed on spec text hash" ],
+  "text" : "proof: Each specification scenario that names a resolved code anchor gets one generated fault patch that breaks only that scenario, limited to the anchored source files, while unanchored scenarios are"
+}, {
+  "hash" : "f089bb939fceed2a58a337cee77acb4f34ca3d6066343a872fc13816ae443da2",
+  "id" : "proof#requirement:a-verdict-comes-from-the-configured-tests",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "mutation analysis result classification per feature coverage link", "how to detect a weak check that never catches a code change", "does the analysis stop before any change if the unchanged repository is already red", "timeout treated as an undecided outcome in mutation analysis", "injected fault caught by a check that belongs to a different feature", "broken baseline build aborts the pipeline before any model is called" ],
+  "text" : "proof: The requirement demands that each injected-fault check gets a classification from the configured build command, based on which feature-tagged checks fail, and that a failing baseline aborts the run"
+}, {
+  "hash" : "a3fcece399a6e89319bfbc746bb2179a87eb13bfe3787e21608103c2fd902280",
+  "id" : "proof#requirement:proof-advises",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "non-blocking mutation testing report exit code", "keep mutation survivor out of CI failure", "promote surviving mutation to regression fixture", "mutation testing advisory mode no build break", "pin equivalent mutation as known baseline", "mutation results only touch dedicated output directory" ],
+  "text" : "proof: The requirement demands that the proof command always exits 0 when it runs, prints each verdict with its mutant and failing tests, writes only to its own output folder, and lets an accepted mutant be"
+}, {
+  "hash" : "2e6075329b1f16cb56e1e40007485327ac34a24b852e6f2784ceb82b9a6441c9",
+  "id" : "release#requirement:a-native-binary",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "ahead-of-time compiled executable matches Java build output on conformance inputs", "GraalVM image parity with interpreted runtime exit status", "compiled image missing class or resource at startup", "GraalVM metadata registration for Java classes and sealed types", "publish signed artifacts to draft GitHub page after version push", "stop pipeline when dependency scan reports CVE in bill of materials" ],
+  "text" : "release: The compiled executable must match the JVM build's output and exit code on all test inputs, load its config bundle without missing metadata, and publish a tagged draft release only after the test gate"
+}, {
+  "hash" : "6309aa42f1a4956aa45fa6ae13bc78d193d4dcb1c3e3c15641610767dc908556",
+  "id" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "pull request must include a completed spec record for each feature", "CI fails when a feature branch leaves an unfinished proposal folder", "which commits are exempt from recording feature history", "dependency upgrade without a feature record exemption", "merge gate for traceability of each feature task", "audit trail of shipped behaviour in version history" ],
+  "text" : "spec-changes: The requirement demands that every commit altering hodos behaviour carries a strictly validated, task-named OpenSpec change folder in the archive with its spec delta merged, while build, docs and"
+}, {
+  "hash" : "62d1ca2e404c13e95b6bb7374fb79c3d2100b151e25bf5b35560156cc6a91091",
+  "id" : "spec-changes#requirement:a-built-requirement-names-its-code-anchor",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "spec clause traceability to implementing code component", "how to link a specification statement to its source file", "distinguish implemented versus pending specification items in docs", "documentation citation of the component that realises a rule", "update spec wording once the feature ships with identifier reference", "mapping from specification paragraph to codebase implementation" ],
+  "text" : "spec-changes: A built requirement must cite, in backticks, the class or task that enforces it, while a planned requirement cites none and a task that delivers it names that requirement."
+}, {
+  "hash" : "382aa5bceb3d3e0f069e2182564923a4bd901f2e08d4b4952be708e90cdd472c",
+  "id" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "bug root cause recorded in git footer", "why did the defect slip past our checks metadata", "incident retrospective required before merging hotfix", "recurring defect category blocked by automated check", "CI rejects bug-correction change lacking root-cause annotation", "escaped defect category must be enforced by static analysis or unit test" ],
+  "text" : "spec-changes: A bug-correction commit must record its root-cause class, the layer that failed to catch it and the mechanism that prevents recurrence, and a class repeated within 14 days must be prevented by a unit"
+}, {
+  "hash" : "16b97f27e3f6050d5dd7578215fbe880c9aa8f9da15f952282220227d4d00536",
+  "id" : "spec-changes#requirement:a-fixed-bug-names-its-case",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "traceability of an error correction to a specification case", "commit message tag for existing or new specification case", "failing unit test written before the patch", "incident review attached to a code patch", "gradle or CI pipeline change exempt from spec case", "observed behaviour recorded as given when then" ],
+  "text" : "spec-changes: An error correction must be recorded as a WHEN/THEN from observed behaviour, traced to an existing or new specification case (or none for build-file changes), with its commit citing that case, a test"
+}, {
+  "hash" : "b441c944ccf2ab1a8ae99b5cb03741ef070eaae23398dd9730914994dab8911b",
+  "id" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "intermittent spec rerun cap and time limit", "nondeterministic check with untraced failure logged in tracking sheet", "sporadic case skip annotation linked to issue ticket", "how to handle an unstable spec without known root cause", "ignore marker policy for recurring unstable spec tied to defect id", "stop-the-clock budget for repeated class executions" ],
+  "text" : "spec-changes: A non-deterministic test must be rerun within a fixed run count and time limit, and if its cause stays unknown it must be logged with every register column filled, then skipped only under an"
+}, {
+  "hash" : "f490ffee047d8bac04be4afef5bc4c06ff26966f3320757ef8dc609b058cbaef",
+  "id" : "spec-changes#requirement:a-task-names-the-requirement-it-continues",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "work item traceability to specification section", "backlog ticket missing link to design record", "implementation blocked until parent clause is cited", "story without reference to architecture decision", "module-level reference insufficient for development start", "development gate for unlinked engineering ticket" ],
+  "text" : "spec-changes: A work item must cite the specific requirement or design decision it extends, and stays unbuilt while it cites only a broader module."
+}, {
+  "hash" : "4e5f877ab1621dbd11ad4d3d741f4f54d67c530c08a1655bb523c07d4b5c6df3",
+  "id" : "spec-changes#requirement:one-entry-point-leads-to-every-part-by-links",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "navigation from agent instructions to the specification directory", "dead references in project documentation fail the build", "table of contents for every module with its purpose statement", "new module registered in the catalogue within the same change", "traceability chain from overview down to code symbols", "automated check that doc files point to existing paths" ],
+  "text" : "spec-changes: The requirement demands that AGENTS.md leads through one index file to every spec, requirement, decision and symbol by chained links, with one index row per capability and a ./gradlew gate that runs"
+}, {
+  "hash" : "dd69e5d8df5f2b9075212a9c7d7e74d69b33ded621d4ccd9c216a4730829a300",
+  "id" : "spec-changes#requirement:the-specs-validate-strictly",
+  "model" : "claude-haiku-5-5",
+  "queries" : [ "openspec lint failure on requirement missing acceptance scenario", "build pipeline blocks malformed change proposal", "CI check rejects incomplete specification document", "disable openspec telemetry during gradle build", "gradle gate fails on invalid openspec change", "requirement without scenario breaks the build" ],
+  "text" : "spec-changes: The build gate must fail whenever the OpenSpec strict validator rejects any spec or open change, and the validator must run with telemetry turned off."
+} ]

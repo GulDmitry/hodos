@@ -1,0 +1,7 @@
+# Overlay of the stage B config; every other key is the tree's own hodos.yml at the commit the section names.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+nav:
+  arms: [flat+generated, flat+shortlist-expanded]
+  seeds: 3
+  time-limit: 600
+  price: { input: 0.1, output: 0.5 }

@@ -240,6 +240,47 @@ Led to:
 - Stage C waits for its labels and stage D is not run; stage E waits for a local server that is not shared.
 - Open: why the several-requirement class loses recall under every cut shape while the single class does not.
 
+## 2026-12-26 generated lines and generated queries on Claude Haiku, stage B of the index cost note
+
+- Its stand: [`stand/measurements/2026-12-26-index-shapes-generated-haiku/`](../stand/measurements/2026-12-26-index-shapes-generated-haiku/).
+- The same bench, tree, cases, seeds, model and scoring as [stage A](#2026-12-26-the-index-shapes-on-claude-haiku-stage-a-of-the-index-cost-note),
+  with two arms of 60 runs each; `flat` is stage A's, the tree being the same. Before it, one `hodos index --write` on the tree:
+  205 model calls on Haiku kept a line and queries for each of the 205 requirements in `summaries.json`, tracked in the stand
+  folder. The writing pass is the one model call outside `nav` that [0026](decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)
+  allows; its cost was not read, the note estimates 0.05 USD.
+- `flat+generated` lists the kept line in place of the extracted sentence; `flat+shortlist-expanded` ranks the top 20 over
+  postings that hold the kept queries, with `search` and `open`.
+
+| arm | runs | recall | f1 | tokens read | billed | hops | cost USD |
+|---|---|---|---|---|---|---|---|
+| `flat` (stage A) | 60 | 0.85 | 0.67 | 7966 | 13471 | 0.32 | 0.19 |
+| `flat+generated` | 60 | 0.83 | 0.69 | 7963 | 15461 | 0.48 | 0.20 |
+| `flat+shortlist-expanded` | 60 | 0.75 | 0.67 | 1702 | 6788 | 0.82 | 0.12 |
+| `flat+shortlist` (stage A) | 60 | 0.67 | 0.62 | 1773 | 7454 | 0.88 | 0.13 |
+
+| arm, against `flat` | recall (SE) | f1 (SE) | tokens read (SE) | billed (SE) | hops (SE) |
+|---|---|---|---|---|---|
+| `flat+generated` | -0.01 (0.05) | +0.02 (0.05) | -4 (44) | +1990 (2436) | +0.17 (0.16) |
+| `flat+shortlist-expanded` | -0.10 (0.04) | -0.00 (0.04) | -6264 (161) | -6683 (1669) | +0.50 (0.16) |
+| `flat+shortlist-expanded`, against `flat+shortlist` | +0.08 (0.05) | +0.05 (0.04) | | -667 (1276) | -0.07 (0.18) |
+
+- **Per class** (recall, tokens read; single, several, distractor): `flat+generated` 1.00/7815, 0.77/8002, 1.00/7948;
+  `flat+shortlist-expanded` 1.00/1348, 0.65/1779, 1.00/1191; `flat` 1.00/8024, 0.79/7984, 1.00/7852. The loss is in the
+  several-requirement class again.
+- **Go rule**: neither passes. `flat+generated` saves no billed token (+1990, SE 2436) and holds recall and f1 level: a generated
+  line is no better than the extracted one. `flat+shortlist-expanded` saves billed tokens past 2 SE (6683, 4.0 SE), but
+  its recall is lower by 0.10 (SE 0.04, 2.5 SE) and misses the margin of -0.05 chosen for the point estimate. Against the plain
+  shortlist the queries add 0.08 recall (1.7 SE), under 2 SE.
+- Cost: 120 runs, 0.32 USD at the stand's price (estimate).
+
+Led to:
+- `flat` stays the default; neither generated arm is a candidate. The queries recover about half of the shortlist's recall loss and
+  not the rest, so the ranking over the task's words is the limit, as stage 0's ceiling said.
+- The summaries file stays git-ignored in a default tree, as decided: stage B did not pass.
+- Stage D is not run: no shape passed stage A or B. Stage C waits for the concern labels of open question 3, and stage E for a
+  local server that is not shared.
+- The seven shapes and two generated arms stay as `nav` variants; no configuration key ships.
+
 ## 2026-12-26 a requirement's concern by word lists, against 30 hand labels, and the flat index business-only
 
 - `python3 stand/measurements/2026-12-26-concern-shares/concerns.py --hodos cli/build/install/hodos/bin/hodos --labels
