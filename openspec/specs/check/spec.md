@@ -424,16 +424,6 @@ The default globs SHALL be the prose files of agnix's file table (`docs/research
 - **WHEN** `.gitignore` holds `.claude/` and `.claude/notes.md` holds a zero-width space
 - **THEN** nothing is reported
 
-### Requirement: A requirement smell is a lint
-`hodos check smells` SHALL report a vague word, an escape clause or an open-ended list on a requirement's own lines
-outside code as an advisory finding, never gating (`SmellsGate`). The key `smells` SHALL replace the profile's lists.
-#### Scenario: A vague word
-- **WHEN** a requirement says the answer comes `quickly`
-- **THEN** one advisory finding names the word and the exit code is 0
-#### Scenario: A smell word in a scenario
-- **WHEN** only a scenario of the requirement holds the word
-- **THEN** nothing is reported
-
 ### Requirement: An entry-file linter's diagnostics are findings
 The `agents` gate SHALL run the entry-file linter once over the tree's root and report each diagnostic as one finding
 `<message> (<linter> <rule>)` at its path and line (`AgentsGate`). An error SHALL be gating, a warning advisory, and

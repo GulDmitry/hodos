@@ -240,6 +240,11 @@
     "to" : "#code:ImpactCommand",
     "fingerprint" : "2b7f98b17f195eb0ba1e8216ee5d77b45b1ff0783d94705bad31cf6ddab637c0"
   }, {
+    "from" : "change#requirement:the-paths-touched-since-a-revision",
+    "kind" : "mentions",
+    "to" : "#code:GitRevisions",
+    "fingerprint" : "d351fa1ca2088b0c6653c4285840b84d0d316d1cc93fdbe283726ab66c0f9471"
+  }, {
     "from" : "change#requirement:two-revisions-are-compared-by-canonical-id",
     "kind" : "mentions",
     "to" : "#code:GraphDiff",
@@ -393,17 +398,17 @@
     "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
     "kind" : "mentions",
     "to" : "#code:CodeFacts",
-    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+    "fingerprint" : "a86d4ed68ccd53c90dcb2e8b2e6e4da53864d312a0b212d577e574ac37675046"
   }, {
     "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
     "kind" : "mentions",
     "to" : "#code:JavaSymbols",
-    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+    "fingerprint" : "a86d4ed68ccd53c90dcb2e8b2e6e4da53864d312a0b212d577e574ac37675046"
   }, {
     "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
     "kind" : "mentions",
     "to" : "#code:SymbolsGate",
-    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+    "fingerprint" : "a86d4ed68ccd53c90dcb2e8b2e6e4da53864d312a0b212d577e574ac37675046"
   }, {
     "from" : "check#requirement:every-requirement-has-a-scenario",
     "kind" : "mentions",
@@ -529,6 +534,16 @@
     "kind" : "mentions",
     "to" : "#code:GitIgnore",
     "fingerprint" : "c8bada6220255c96290694ae693b84d1518c7ee0bb0fde538733e8735133a860"
+  }, {
+    "from" : "consistency#requirement:a-build-target-is-declared-as-its-build-file-reads",
+    "kind" : "mentions",
+    "to" : "#code:BuildDeclarations",
+    "fingerprint" : "41e531f7e000c7dd19e30b5f90c92eec298b43305cf1c61f2cd649601f2c843d"
+  }, {
+    "from" : "consistency#requirement:a-build-target-is-declared-as-its-build-file-reads",
+    "kind" : "mentions",
+    "to" : "#code:TextTargets",
+    "fingerprint" : "41e531f7e000c7dd19e30b5f90c92eec298b43305cf1c61f2cd649601f2c843d"
   }, {
     "from" : "consistency#requirement:a-clause-names-a-state",
     "kind" : "mentions",
@@ -1373,22 +1388,22 @@
     "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "kind" : "mentions",
     "to" : "#code:Injection",
-    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
   }, {
     "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "kind" : "mentions",
     "to" : "#code:Injectors",
-    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
   }, {
     "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "kind" : "mentions",
     "to" : "#code:MutatedTree",
-    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
   }, {
     "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "kind" : "mentions",
     "to" : "#code:Mutator",
-    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
   }, {
     "from" : "nav#requirement:a-lint-is-judged-by-an-ablation",
     "kind" : "mentions",
@@ -1753,7 +1768,7 @@
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-29",
     "kind" : "specifies",
     "to" : "check#requirement:every-code-symbol-a-spec-names-exists",
-    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+    "fingerprint" : "a86d4ed68ccd53c90dcb2e8b2e6e4da53864d312a0b212d577e574ac37675046"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-29",
     "kind" : "specifies",
@@ -1938,7 +1953,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
     "kind" : "specifies",
     "to" : "check#requirement:every-code-symbol-a-spec-names-exists",
-    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+    "fingerprint" : "a86d4ed68ccd53c90dcb2e8b2e6e4da53864d312a0b212d577e574ac37675046"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
     "kind" : "specifies",
@@ -2128,7 +2143,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-49-ablate",
     "kind" : "specifies",
     "to" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
-    "fingerprint" : "7d6199455a3f444cd24edd9bf9a08aabb2b8a5b44b543420b905d421edccc218"
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-49-ablate",
     "kind" : "specifies",
@@ -2513,7 +2528,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-private-corpus",
     "kind" : "specifies",
     "to" : "check#requirement:every-code-symbol-a-spec-names-exists",
-    "fingerprint" : "455db1c21be42a5d837d497eb5ee5d53e7e8f80a9222be37f9f3e9360c6714fb"
+    "fingerprint" : "a86d4ed68ccd53c90dcb2e8b2e6e4da53864d312a0b212d577e574ac37675046"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-private-corpus",
     "kind" : "specifies",
@@ -2762,11 +2777,6 @@
   }, {
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-gates",
     "kind" : "specifies",
-    "to" : "check#requirement:a-requirement-smell-is-a-lint",
-    "fingerprint" : "133d28b717a8a7991754fe78bd131678a4a4def0ede7d8e437288db2e2adfb81"
-  }, {
-    "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-gates",
-    "kind" : "specifies",
     "to" : "consistency#requirement:no-superseded-decision-is-cited",
     "fingerprint" : "9e1ff4b10d2eef613a2191927e8a6759fe44987532c54bf8470532f06065b1b8"
   }, {
@@ -2849,6 +2859,21 @@
     "kind" : "specifies",
     "to" : "mcp#requirement:http-endpoints-are-guarded",
     "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-85-specs-from-code",
+    "kind" : "specifies",
+    "to" : "change#requirement:the-paths-touched-since-a-revision",
+    "fingerprint" : "d351fa1ca2088b0c6653c4285840b84d0d316d1cc93fdbe283726ab66c0f9471"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-85-specs-from-code",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:a-build-target-is-declared-as-its-build-file-reads",
+    "fingerprint" : "41e531f7e000c7dd19e30b5f90c92eec298b43305cf1c61f2cd649601f2c843d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-85-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
     "kind" : "specifies",
