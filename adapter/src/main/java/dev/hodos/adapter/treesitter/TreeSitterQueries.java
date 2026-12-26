@@ -7,7 +7,9 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.treesitter.TSLanguage;
 import org.treesitter.TSNode;
@@ -23,6 +25,8 @@ import org.treesitter.TreeSitterTypescript;
 
 public final class TreeSitterQueries implements SourceQueries {
 
+  private final Map<String, TSQuery> compiled = new HashMap<>();
+
   @Override
   public Result run(String language, String query, String file, String text) {
     TSLanguage grammar = grammar(language);
@@ -34,16 +38,20 @@ public final class TreeSitterQueries implements SourceQueries {
         int line = firstError(root).getStartPoint().getRow() + 1;
         return new Result(List.of(), Optional.of(new Span(file, line, line)));
       }
-      return new Result(matches(grammar, query, root, text, file), Optional.empty());
+      return new Result(
+          matches(compiled(language, grammar, query), root, text, file), Optional.empty());
     }
   }
 
-  private static List<Match> matches(
-      TSLanguage grammar, String name, TSNode root, String text, String file) {
+  private TSQuery compiled(String language, TSLanguage grammar, String name) {
+    return compiled.computeIfAbsent(
+        language + ":" + name, key -> new TSQuery(grammar, source(name)));
+  }
+
+  private static List<Match> matches(TSQuery query, TSNode root, String text, String file) {
     byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
     List<Match> matches = new ArrayList<>();
-    try (TSQuery query = new TSQuery(grammar, source(name));
-        TSQueryCursor cursor = new TSQueryCursor()) {
+    try (TSQueryCursor cursor = new TSQueryCursor()) {
       cursor.exec(query, root, text);
       TSQueryMatch found = new TSQueryMatch();
       while (cursor.nextMatch(found)) {

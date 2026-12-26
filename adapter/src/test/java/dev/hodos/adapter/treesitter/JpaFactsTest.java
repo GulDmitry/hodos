@@ -3,6 +3,9 @@ package dev.hodos.adapter.treesitter;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.layer.FieldFact;
+import dev.hodos.core.port.SourceQueries;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -48,5 +51,25 @@ class JpaFactsTest {
     assertThat(facts.facts().nodes())
         .singleElement()
         .satisfies(node -> assertThat(FieldFact.valuesOf(node)).containsExactly("OPEN", "CLOSED"));
+  }
+
+  @Test
+  void fileHoldingThirtyEnumsIsQueriedAConstantNumberOfTimes() {
+    TreeSitterQueries real = new TreeSitterQueries();
+    List<String> runs = new ArrayList<>();
+    SourceQueries counting =
+        (language, query, file, text) -> {
+          runs.add(query);
+          return real.run(language, query, file, text);
+        };
+    StringBuilder source = new StringBuilder();
+    for (int index = 0; index < 30; index++) {
+      source.append("enum Kind").append(index).append(" { A, B }\n");
+    }
+
+    JpaFacts facts = new JpaFacts(counting, new TreeMap<>(Map.of("Kinds.java", source.toString())));
+
+    assertThat(facts.facts().nodes()).hasSize(30);
+    assertThat(runs).hasSizeLessThanOrEqualTo(5);
   }
 }

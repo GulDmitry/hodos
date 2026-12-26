@@ -6,7 +6,9 @@ import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.SourceQueries.Match;
 import dev.hodos.core.port.SourceQueries.Result;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeSet;
@@ -19,6 +21,7 @@ final class QueryRun {
   private final SortedMap<String, String> sources;
   private final List<Diagnostic> diagnostics = new ArrayList<>();
   private final Set<String> unreadable = new TreeSet<>();
+  private final Map<String, List<Hit>> done = new HashMap<>();
 
   QueryRun(SourceQueries queries, SortedMap<String, String> sources) {
     this.queries = queries;
@@ -26,6 +29,10 @@ final class QueryRun {
   }
 
   List<Hit> hits(String language, String query) {
+    return done.computeIfAbsent(language + ":" + query, key -> run(language, query));
+  }
+
+  private List<Hit> run(String language, String query) {
     List<Hit> hits = new ArrayList<>();
     sources.forEach((file, text) -> {
       if (file.endsWith(extension(language))) {

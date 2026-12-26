@@ -129,7 +129,10 @@ public final class AngularFacts implements LayerSource {
       fields.put("unresolved", "true");
     }
     return new Node(
-        CanonicalId.namespaced("", NodeKind.SCREEN.label(), LAYER + ":" + full),
+        CanonicalId.namespaced(
+            "",
+            NodeKind.SCREEN.label(),
+            LAYER + ":" + full + (resolved ? "" : "@" + route.span().firstLine())),
         NodeKind.SCREEN,
         LAYER,
         route.span(),

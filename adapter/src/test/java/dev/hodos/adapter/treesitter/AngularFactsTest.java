@@ -98,4 +98,26 @@ class AngularFactsTest {
     assertThat(facts.facts().nodes().getFirst().fields())
         .containsEntry("lazy", "app/lazy/lazy.routes.ts");
   }
+
+  @Test
+  void twoRoutesWithUnresolvedPathsStayTwoScreens() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/app.routes.ts",
+                    """
+                    export const routes: Routes = [
+                      { path: UNKNOWN_ONE },
+                      { path: UNKNOWN_TWO },
+                    ];
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#screen"))
+        .extracting(node -> node.id().value())
+        .doesNotHaveDuplicates()
+        .hasSize(2);
+  }
 }
