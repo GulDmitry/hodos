@@ -99,6 +99,37 @@ class DraftsTest {
   }
 
   @Test
+  void bodyNamingAnOperationNoCitedFactHoldsIsRefusedByTheCitationGateBeforeTheJudge() {
+    String answer =
+        requirement(
+                "Kept",
+                "The system SHALL list orders at `GET /orders`.",
+                "`#operation:GET /orders`")
+            + requirement(
+                "Invented",
+                "The system SHALL cancel an order at `DELETE /orders`.",
+                "`#operation:GET /orders`");
+    List<String> judged = new ArrayList<>();
+    DraftJudge recording =
+        page -> {
+          judged.add(page);
+          return List.of();
+        };
+
+    Drafts.Result result = new Drafts(answering(answer), recording).draft(REQUEST);
+
+    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Kept");
+    assertThat(result.refused())
+        .singleElement()
+        .satisfies(refusal -> {
+          assertThat(refusal.requirement()).isEqualTo("Invented");
+          assertThat(refusal.gate()).isEqualTo("citation");
+          assertThat(refusal.text()).contains("`DELETE /orders`");
+        });
+    assertThat(judged).singleElement().asString().contains("Kept").doesNotContain("Invented");
+  }
+
+  @Test
   void findingRefusesOnlyTheRequirementWhoseLinesHoldIt() {
     String answer =
         requirement("First", "The system SHALL list orders.", "`op:get-orders`")

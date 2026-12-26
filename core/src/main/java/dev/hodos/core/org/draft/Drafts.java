@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 
 /**
  * Asks the model for requirements and keeps those the gates, through the {@link DraftJudge}, do not
- * report; each refusal names its gate. A kept requirement carries the draft marker until a person
- * accepts it.
+ * report, and first those naming an identifier none of their cited facts holds; each refusal names
+ * its gate. A kept requirement carries the draft marker until a person accepts it.
  */
 public final class Drafts {
 
@@ -71,11 +71,24 @@ public final class Drafts {
                     .next(new Conversation(SYSTEM, List.of(new Prompt(prompt)), List.of()), WITHIN)
                     .text())
             .collect(Collectors.joining("\n"));
-    List<Requirement> parsed =
-        BLOCKS.splitAsStream(answer).filter(Drafts::isBlock).map(Drafts::parse).toList();
+    List<Requirement> parsed = new ArrayList<>();
+    List<Refusal> refused = new ArrayList<>();
+    BLOCKS
+        .splitAsStream(answer)
+        .filter(Drafts::isBlock)
+        .map(Drafts::parse)
+        .forEach(requirement ->
+            Citations.uncited(requirement)
+                .ifPresentOrElse(
+                    named ->
+                        refused.add(
+                            new Refusal(
+                                requirement.name(),
+                                Citations.GATE,
+                                "the body names `" + named + "`, no fact it cites")),
+                    () -> parsed.add(requirement)));
     List<Finding> findings = judge.judge(render(request.capability(), parsed, false));
     List<Requirement> kept = new ArrayList<>();
-    List<Refusal> refused = new ArrayList<>();
     for (int at = 0; at < parsed.size(); at++) {
       int first = firstLine(parsed, at);
       int last = at + 1 < parsed.size() ? firstLine(parsed, at + 1) - 1 : Integer.MAX_VALUE;
