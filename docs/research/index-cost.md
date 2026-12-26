@@ -10,7 +10,7 @@ and smallest at equal recall? Where does text a model wrote once pay? Does the a
 ## Verdict
 
 **No shape passed the go rule on Claude Haiku: `flat` stays the default, and every shape stays a `nav` arm**
-([decision](../decisions/NNNN-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)). Stage C waits for its concern labels,
+([decision](../decisions/0029-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)). Stage C waits for its concern labels,
 stage E for a local model server that is not shared, and stage D was not needed: it confirms only a shape that passed.
 
 - **Only the ids shrink the listing.** Across the five corpora `ids` is 56 to 69 % smaller than `flat`; `grouped` and `terms`

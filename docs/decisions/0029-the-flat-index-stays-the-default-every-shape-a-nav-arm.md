@@ -1,4 +1,4 @@
-# NNNN — The flat index stays the default; every shape is a nav arm
+# 0029 — The flat index stays the default; every shape is a nav arm
 
 [← decisions](README.md) · rule: [`index`](../../openspec/specs/index/spec.md) · evidence: [`index-cost`](../research/index-cost.md#verdict) · keeps [0009](0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) and [0027](0027-the-flat-index-holds-without-the-close-distractor-claim.md)
 
