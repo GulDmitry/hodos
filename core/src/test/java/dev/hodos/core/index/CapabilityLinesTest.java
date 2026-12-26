@@ -1,0 +1,41 @@
+package dev.hodos.core.index;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class CapabilityLinesTest {
+
+  private static Index tree() {
+    return new TestIndexBuilder()
+        .capabilities(2, "purpose")
+        .requirement("Links reach files", 3, "c1: A link SHALL reach a file.")
+        .build();
+  }
+
+  @Test
+  void twoCapabilitiesGiveTwoLinesOfNameAndPurpose() {
+    assertThat(new CapabilityLines(tree(), new FlatIndex(8000)).all().lines())
+        .containsExactly("c1 purpose", "c2 purpose");
+  }
+
+  @Test
+  void askedCapabilityGivesItsRequirementsLinesAndNoOthers() {
+    Index index =
+        new TestIndexBuilder()
+            .capability("check", "specs/check/spec.md", "")
+            .capability("graph", "specs/graph/spec.md", "")
+            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+            .build();
+
+    assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("graph").text()).isEmpty();
+    assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("check").text())
+        .isEqualTo("check#requirement:links-reach-files A link SHALL reach a file.\n");
+  }
+
+  @Test
+  void unknownCapabilityIsRefusedByName() {
+    assertThat(new CapabilityLines(tree(), new FlatIndex(8000)).of("zebra").refusal())
+        .contains("no capability is named `zebra`");
+  }
+}

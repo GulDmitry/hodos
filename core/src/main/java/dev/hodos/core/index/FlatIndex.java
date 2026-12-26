@@ -8,29 +8,54 @@ import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public final class FlatIndex {
 
   private static final int LINE_MARKS = 2;
 
   private final int cap;
+  private final IndexShape shape;
 
   public FlatIndex(int cap) {
+    this(cap, IndexShape.FULL);
+  }
+
+  public FlatIndex(int cap, IndexShape shape) {
     this.cap = cap;
+    this.shape = shape;
   }
 
   public String render(Index index) {
     List<IndexNode> requirements =
         index.nodes().stream().filter(node -> node.kind() == NodeKind.REQUIREMENT).toList();
-    List<Prose> summaries = requirements.stream().map(FlatIndex::unprefixed).toList();
+    List<Prose> summaries = requirements.stream().map(shape::prose).toList();
     int budget =
         Tokens.chars(cap)
-            - requirements.stream().mapToInt(node -> node.id().length() + LINE_MARKS).sum();
+            - requirements.stream().mapToInt(node -> shape.name(node).length() + LINE_MARKS).sum()
+            - headings(requirements).stream().mapToInt(String::length).sum();
     Summary cut = new Summary(level(summaries, budget));
-    return IntStream.range(0, requirements.size())
-        .mapToObj(at -> line(requirements.get(at).id(), cut.cut(summaries.get(at)).orElse("")))
-        .collect(Collectors.joining());
+    StringBuilder rendered = new StringBuilder();
+    String heading = null;
+    for (int at = 0; at < requirements.size(); at++) {
+      IndexNode node = requirements.get(at);
+      String capability = shape.capability(node);
+      if (shape.grouped() && !capability.equals(heading)) {
+        heading = capability;
+        rendered.append(heading(capability));
+      }
+      rendered.append(line(shape.name(node), cut.cut(summaries.get(at)).orElse("")));
+    }
+    return rendered.toString();
+  }
+
+  private List<String> headings(List<IndexNode> requirements) {
+    return shape.grouped()
+        ? requirements.stream().map(shape::capability).distinct().map(FlatIndex::heading).toList()
+        : List.of();
+  }
+
+  private static String heading(String capability) {
+    return "## " + capability + "\n";
   }
 
   /** One flat index a store, each under its own cap; empty for a tree of fewer than two stores. */
@@ -74,13 +99,6 @@ public final class FlatIndex {
     return tokens > cap
         ? Optional.of("the flat index holds " + tokens + " tokens, over its cap of " + cap)
         : Optional.empty();
-  }
-
-  private static Prose unprefixed(IndexNode node) {
-    int hash = node.id().indexOf('#');
-    String prefix = Summary.prefixed(hash < 0 ? "" : node.id().substring(0, hash));
-    String summary = node.summary();
-    return Prose.of(summary.startsWith(prefix) ? summary.substring(prefix.length()) : summary);
   }
 
   private static int level(List<Prose> summaries, int budget) {

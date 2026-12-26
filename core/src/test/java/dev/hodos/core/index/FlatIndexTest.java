@@ -131,4 +131,68 @@ class FlatIndexTest {
     assertThat(flat.stores(index)).isEmpty();
     assertThat(flat.renderAll(index)).isEqualTo(flat.render(index));
   }
+
+  private static TestIndexBuilder twoCapabilities() {
+    return new TestIndexBuilder()
+        .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.");
+  }
+
+  @Test
+  void idsShapeGivesOneLineOfIdAlonePerRequirement() {
+    Index index =
+        twoCapabilities()
+            .requirement("Anchors reach headings", 9, "check: An anchor SHALL reach a heading.")
+            .build();
+
+    assertThat(new FlatIndex(8000, IndexShape.IDS).render(index).lines())
+        .containsExactly(
+            "check#requirement:anchors-reach-headings",
+            "check#requirement:gates-read-trees",
+            "check#requirement:links-reach-files");
+  }
+
+  @Test
+  void groupedShapeNamesTheCapabilityOnceAndStartsEachLineWithItsSlug() {
+    Index index = twoCapabilities().build();
+
+    assertThat(new FlatIndex(8000, IndexShape.GROUPED).render(index).lines())
+        .containsExactly(
+            "## check",
+            "gates-read-trees A gate SHALL read its tree.",
+            "links-reach-files A link SHALL reach a file.");
+  }
+
+  @Test
+  void termsShapeDropsSummaryWordsThatRepeatTheIdAndKeepsCodeSpansWhole() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement(
+                "Links reach files", 3, "check: A link SHALL reach files in `docs/a b.md` today.")
+            .build();
+
+    assertThat(new FlatIndex(8000, IndexShape.TERMS).render(index).lines())
+        .containsExactly(
+            "check#requirement:links-reach-files A link SHALL in `docs/a b.md` today.");
+  }
+
+  @Test
+  void capabilityPrefixShapeStartsEachSummaryWithItsCapabilityAndAColon() {
+    Index index = twoCapabilities().build();
+
+    assertThat(new FlatIndex(8000, IndexShape.CAPABILITY_PREFIX).render(index).lines())
+        .containsExactly(
+            "check#requirement:gates-read-trees check: A gate SHALL read its tree.",
+            "check#requirement:links-reach-files check: A link SHALL reach a file.");
+  }
+
+  @Test
+  void shapedIndexBuiltTwiceIsEqualByteForByte() {
+    for (IndexShape shape : IndexShape.values()) {
+      FlatIndex flat = new FlatIndex(8000, shape);
+
+      assertThat(flat.render(twoCapabilities().build()))
+          .isEqualTo(flat.render(twoCapabilities().build()));
+    }
+  }
 }
