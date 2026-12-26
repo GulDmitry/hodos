@@ -32,5 +32,5 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 | capability | Purpose |
 |------------|---------|
 | [loop](loop/spec.md) | Holds hodos's own work loop under `harness/`: its launcher, hooks, modes, budget, sessions, gates and agents; read it before changing the loop. |
-| [release](release/spec.md) | Holds the native binary, experimental beside the JVM distribution, and the release; read it before changing either. |
+| [release](release/spec.md) | Holds the native binary, experimental beside the JVM distribution, the release and the public pages; read it before changing one. |
 | [spec-changes](spec-changes/spec.md) | Holds how a behaviour change lands in these specs and what a task must name; read it before changing a spec. |
