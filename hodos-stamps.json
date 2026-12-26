@@ -373,22 +373,22 @@
     "from" : "check#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:Comments",
-    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
   }, {
     "from" : "check#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:Cues",
-    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
   }, {
     "from" : "check#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:Hidden",
-    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
   }, {
     "from" : "check#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:HiddenGate",
-    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
   }, {
     "from" : "check#requirement:entry-files-are-read-for-hidden-content",
     "kind" : "mentions",
@@ -457,23 +457,28 @@
   }, {
     "from" : "check#requirement:no-linter-installed-gives-one-notice",
     "kind" : "mentions",
+    "to" : "#code:AgentsAssembly",
+    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
+  }, {
+    "from" : "check#requirement:no-linter-installed-gives-one-notice",
+    "kind" : "mentions",
     "to" : "#code:AgentsGate",
-    "fingerprint" : "28b5fb5698b0dba717fdd9c33e2ded74e21ee32cf67091a3aa130f4a6c85824e"
+    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
   }, {
     "from" : "check#requirement:no-linter-installed-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:Program",
-    "fingerprint" : "28b5fb5698b0dba717fdd9c33e2ded74e21ee32cf67091a3aa130f4a6c85824e"
+    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
   }, {
     "from" : "check#requirement:no-page-holds-an-invisible-character",
     "kind" : "mentions",
     "to" : "#code:HiddenGate",
-    "fingerprint" : "c7685db50d28421c1be19ae9ad0dd518baab9accd9f456b4f7cfad5d8d644b12"
+    "fingerprint" : "b7f75e97f76e40e7af780bc107023254802fb1294857867feba1c38476fbc249"
   }, {
     "from" : "check#requirement:no-page-holds-an-invisible-character",
     "kind" : "mentions",
     "to" : "#code:Invisible",
-    "fingerprint" : "c7685db50d28421c1be19ae9ad0dd518baab9accd9f456b4f7cfad5d8d644b12"
+    "fingerprint" : "b7f75e97f76e40e7af780bc107023254802fb1294857867feba1c38476fbc249"
   }, {
     "from" : "check#requirement:no-page-names-a-leak-term",
     "kind" : "mentions",
@@ -2568,7 +2573,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-86-hidden",
     "kind" : "specifies",
     "to" : "check#requirement:an-instructing-comment-is-a-lint",
-    "fingerprint" : "4c0c79769adc09a738c65db007a8640e31dec63a89a3dd512ce215277afb2849"
+    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-86-hidden",
     "kind" : "specifies",
@@ -2578,7 +2583,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-86-hidden",
     "kind" : "specifies",
     "to" : "check#requirement:no-page-holds-an-invisible-character",
-    "fingerprint" : "c7685db50d28421c1be19ae9ad0dd518baab9accd9f456b4f7cfad5d8d644b12"
+    "fingerprint" : "b7f75e97f76e40e7af780bc107023254802fb1294857867feba1c38476fbc249"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
     "kind" : "specifies",
@@ -2818,7 +2823,7 @@
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-agents",
     "kind" : "specifies",
     "to" : "check#requirement:no-linter-installed-gives-one-notice",
-    "fingerprint" : "28b5fb5698b0dba717fdd9c33e2ded74e21ee32cf67091a3aa130f4a6c85824e"
+    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-86-wiring",
     "kind" : "specifies",
@@ -2874,6 +2879,21 @@
     "kind" : "specifies",
     "to" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-86-specs-from-code",
+    "kind" : "specifies",
+    "to" : "check#requirement:an-instructing-comment-is-a-lint",
+    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-86-specs-from-code",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-linter-installed-gives-one-notice",
+    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-86-specs-from-code",
+    "kind" : "specifies",
+    "to" : "check#requirement:no-page-holds-an-invisible-character",
+    "fingerprint" : "b7f75e97f76e40e7af780bc107023254802fb1294857867feba1c38476fbc249"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
     "kind" : "specifies",
