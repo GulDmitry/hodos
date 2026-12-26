@@ -60,6 +60,45 @@ class DraftsTest {
   }
 
   @Test
+  void factPagePastTheTokenCapIsAskedInPartsAndEveryPartsLinesAreDrafted() {
+    String filler = " " + "x".repeat(400);
+    DraftRequest oversized =
+        new DraftRequest(
+            "orders",
+            "- `op:a`"
+                + filler
+                + "\n- `op:b`"
+                + filler
+                + "\n- `op:c`"
+                + filler
+                + "\n- `op:d`"
+                + filler,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            300);
+    List<Integer> asked = new ArrayList<>();
+    Model sequence =
+        (_, _) -> {
+          asked.add(asked.size());
+          return new Turn(
+              requirement("Part" + asked.size(), "The system SHALL list orders.", "`op:a`"),
+              List.of(),
+              0,
+              0);
+        };
+
+    Drafts.Result result =
+        new Drafts(sequence, reporting("evidence", "op:missing")).draft(oversized);
+
+    assertThat(asked).hasSize(2);
+    assertThat(result.kept())
+        .extracting(Drafts.Requirement::name)
+        .containsExactly("Part1", "Part2");
+  }
+
+  @Test
   void findingRefusesOnlyTheRequirementWhoseLinesHoldIt() {
     String answer =
         requirement("First", "The system SHALL list orders.", "`op:get-orders`")

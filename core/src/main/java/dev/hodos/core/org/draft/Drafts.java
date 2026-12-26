@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Asks the model for requirements and keeps those the gates, through the {@link DraftJudge}, do not
@@ -64,10 +65,12 @@ public final class Drafts {
 
   public Result draft(DraftRequest request) {
     String answer =
-        model
-            .next(
-                new Conversation(SYSTEM, List.of(new Prompt(request.prompt())), List.of()), WITHIN)
-            .text();
+        request.prompts().stream()
+            .map(prompt ->
+                model
+                    .next(new Conversation(SYSTEM, List.of(new Prompt(prompt)), List.of()), WITHIN)
+                    .text())
+            .collect(Collectors.joining("\n"));
     List<Requirement> parsed =
         BLOCKS.splitAsStream(answer).filter(Drafts::isBlock).map(Drafts::parse).toList();
     List<Finding> findings = judge.judge(render(request.capability(), parsed, false));

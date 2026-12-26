@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * What the model is shown about one capability: its fact page, the descriptions the model of the
  * architecture gives, its copy keys, its test names and the glossary of its context. The prompt is
- * cut at the token cap, counted as four characters a token (an estimate).
+ * kept at the token cap, counted as four characters a token (an estimate): a fact page past it is
+ * read in parts of whole lines, one prompt each.
  */
 public record DraftRequest(
     String capability,
@@ -39,17 +40,42 @@ public record DraftRequest(
     glossary = List.copyOf(glossary);
   }
 
-  public String prompt() {
+  public List<String> prompts() {
+    int room = Math.max(0, tokenCap * CHARS_PER_TOKEN - SHAPE.length() - 1);
+    int fixed = text("").length();
+    List<String> pages =
+        text(factPage).length() <= room || fixed >= room ? List.of(factPage) : parts(room - fixed);
+    return pages.stream().map(page -> cut(text(page), room) + "\n\n" + SHAPE).toList();
+  }
+
+  private String text(String page) {
     List<String> parts = new ArrayList<>();
     parts.add("Capability: " + capability);
-    parts.add("Fact page:\n" + factPage);
+    parts.add("Fact page:\n" + page);
     section(parts, "Descriptions", descriptions);
     section(parts, "Copy keys", copyKeys);
     section(parts, "Test names", testNames);
     section(parts, "Glossary", glossary);
-    String text = String.join("\n\n", parts);
-    int room = Math.max(0, tokenCap * CHARS_PER_TOKEN - SHAPE.length() - 1);
-    return (text.length() > room ? text.substring(0, room) : text) + "\n\n" + SHAPE;
+    return String.join("\n\n", parts);
+  }
+
+  private List<String> parts(int budget) {
+    List<String> parts = new ArrayList<>();
+    StringBuilder part = new StringBuilder();
+    for (String line : factPage.lines().toList()) {
+      String kept = cut(line, budget);
+      if (part.length() > 0 && part.length() + 1 + kept.length() > budget) {
+        parts.add(part.toString());
+        part.setLength(0);
+      }
+      part.append(part.length() > 0 ? "\n" : "").append(kept);
+    }
+    parts.add(part.toString());
+    return parts;
+  }
+
+  private static String cut(String text, int room) {
+    return text.length() > room ? text.substring(0, room) : text;
   }
 
   private static void section(List<String> parts, String title, List<String> lines) {
