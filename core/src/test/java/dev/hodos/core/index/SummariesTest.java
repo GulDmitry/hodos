@@ -3,8 +3,10 @@ package dev.hodos.core.index;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.NodeKind;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -48,5 +50,61 @@ class SummariesTest {
     Index served = new Summaries(List.of()).served(index, tree);
 
     assertThat(served).isEqualTo(index);
+  }
+
+  @Test
+  void keptQueryWordOfARequirementRanksThatRequirementFirst() {
+    Index index =
+        new TestIndexBuilder()
+            .node("check#requirement:gates", NodeKind.REQUIREMENT, "Gates", "A heading slug.")
+            .node("check#requirement:links", NodeKind.REQUIREMENT, "Links", "An anchor resolves.")
+            .build();
+    Summaries summaries =
+        new Summaries(
+            List.of(
+                GeneratedSummary.of(
+                    "check#requirement:links",
+                    "Links resolve.\n",
+                    "check: A link resolves.",
+                    List.of("zebra crossing"),
+                    "haiku")));
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/a/spec.md", "Links resolve.\n"));
+
+    List<String> found =
+        new Search(summaries.expanded(index, tree), Dense.off()).ranked("zebra", Optional.empty());
+
+    assertThat(found).containsExactly("check#requirement:links");
+  }
+
+  @Test
+  void queriesOfARequirementWhoseTextChangedAfterTheyWereWrittenAreNotSearched() {
+    Index index =
+        new TestIndexBuilder()
+            .node("check#requirement:gates", NodeKind.REQUIREMENT, "Gates", "A heading slug.")
+            .node("check#requirement:links", NodeKind.REQUIREMENT, "Links", "An anchor resolves.")
+            .build();
+    Summaries summaries =
+        new Summaries(
+            List.of(
+                GeneratedSummary.of(
+                    "check#requirement:links",
+                    "Links resolve.\n",
+                    "check: A link resolves.",
+                    List.of("zebra crossing"),
+                    "haiku")));
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/a/spec.md", "Links changed.\n"));
+
+    List<String> found =
+        new Search(summaries.expanded(index, tree), Dense.off()).ranked("zebra", Optional.empty());
+
+    assertThat(found).isEmpty();
   }
 }

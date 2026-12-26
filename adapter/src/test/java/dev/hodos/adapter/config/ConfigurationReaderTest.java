@@ -97,7 +97,7 @@ class ConfigurationReaderTest {
           .hasMessage(
               root.resolve("hodos.yml")
                   + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
-                  + " commands, corpus, drift, embedding, enums, exempt, hidden, index, layers,"
+                  + " commands, corpus, drift, embedding, enums, exempt, hidden, index, index-summaries, layers,"
                   + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
                   + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"
                   + " site-urls");

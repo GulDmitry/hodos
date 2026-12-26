@@ -1,6 +1,7 @@
 package dev.hodos.core.index;
 
 import dev.hodos.core.port.SpecTree;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,6 +16,10 @@ public final class Summaries {
   public Summaries(List<GeneratedSummary> generated) {
     this.generated =
         generated.stream().collect(Collectors.toMap(GeneratedSummary::id, Function.identity()));
+  }
+
+  public List<GeneratedSummary> kept() {
+    return generated.values().stream().sorted(Comparator.comparing(GeneratedSummary::id)).toList();
   }
 
   public Index served(Index index, SpecTree tree) {
@@ -36,7 +41,7 @@ public final class Summaries {
         .forEach(node ->
             Optional.ofNullable(generated.get(node.id()))
                 .filter(summary -> summary.freshFor(open.answer(node)))
-                .ifPresent(summary -> fresh.put(node.id(), summary.text())));
+                .ifPresent(summary -> fresh.put(node.id(), summary.searched())));
     return new Index(
         index.nodes(),
         index.edges(),

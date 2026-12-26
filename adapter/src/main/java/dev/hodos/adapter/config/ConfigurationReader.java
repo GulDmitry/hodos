@@ -38,7 +38,7 @@ public final class ConfigurationReader {
   private static final Keys NONE =
       new Keys(
           null,
-          new ReachKeys(null, null, null, null, null),
+          new ReachKeys(null, null, null, null, null, null),
           new BudgetKeys(null, null, null),
           new DisclosureKeys(null, null, null),
           new LayerKeys(null, null, null, null, null),
@@ -87,7 +87,8 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.reach().index()).orElse(List.of()),
             Optional.ofNullable(keys.reach().navigability())
                 .orElseGet(() -> new NavigabilityKey(null, null))
-                .read(file)),
+                .read(file),
+            summaries(keys.reach().indexSummaries(), file)),
         Optional.ofNullable(keys.sections().exempt())
             .map(written -> written.stream().map(exemption -> exemption.read(file, gates)).toList())
             .orElse(defaults.exempt()),
@@ -118,6 +119,13 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.sections().org())
                 .orElseGet(() -> new OrgKey(null, null, null, null, null, null))
                 .read(file)));
+  }
+
+  private static String summaries(@Nullable String written, Path file) {
+    if (written != null && written.isBlank()) {
+      throw new ConfigurationException(file + ": key `index-summaries` holds no path");
+    }
+    return Optional.ofNullable(written).orElse(Reach.SUMMARIES);
   }
 
   private static Navigation navigation(NavigationKeys keys, Path file) {
@@ -255,7 +263,8 @@ public final class ConfigurationReader {
       @Nullable List<String> siteUrls,
       @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
           @Nullable List<String> index,
-      @Nullable NavigabilityKey navigability) {}
+      @Nullable NavigabilityKey navigability,
+      @Nullable String indexSummaries) {}
 
   private record BudgetKeys(
       @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}

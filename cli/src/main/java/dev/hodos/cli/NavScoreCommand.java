@@ -2,6 +2,8 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.adapter.nav.TranscriptFile;
+import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
@@ -11,11 +13,15 @@ import dev.hodos.nav.Scorer;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
@@ -35,6 +41,14 @@ final class NavScoreCommand implements Callable<Integer> {
       description = "The directory of the transcripts: every `*.json` file under it.")
   private Path transcripts;
 
+  @Option(
+      names = "--model",
+      paramLabel = "<directory>",
+      description =
+          "The folder whose hodos.yml holds the cache weights the billed tokens use; none weighs"
+              + " every input token once.")
+  private @Nullable Path model;
+
   @Spec private CommandSpec spec;
 
   @Override
@@ -44,22 +58,41 @@ final class NavScoreCommand implements Callable<Integer> {
           new CaseReader()
               .read(cases).stream().collect(Collectors.toMap(Case::id, Function.identity()));
       Scorer scorer = new Scorer();
+      Map<Path, Transcript> read = new TranscriptFile().read(transcripts);
       Report report =
           new Report(
-              new TranscriptFile()
-                  .read(transcripts).entrySet().stream()
-                      .map(stored -> {
-                        Transcript transcript = stored.getValue();
-                        return scorer.score(
-                            Bench.asRun(asked(byId, transcript), corpus(stored.getKey())),
-                            transcript);
-                      })
-                      .toList());
+              read.entrySet().stream()
+                  .map(stored -> {
+                    Transcript transcript = stored.getValue();
+                    return scorer.score(
+                        Bench.asRun(asked(byId, transcript), corpus(stored.getKey())), transcript);
+                  })
+                  .toList());
       spec.commandLine().getOut().printf("%s", report.text());
-    } catch (CaseException e) {
+      Spending spending = model == null ? none() : weights(model);
+      Map<String, Double> billed = new TreeMap<>();
+      read.values()
+          .forEach(transcript ->
+              billed.merge(
+                  transcript.spec().label(), scorer.billed(transcript, spending), Double::sum));
+      billed.forEach(
+          (arm, tokens) -> spec.commandLine().getOut().printf("%s: %.0f billed\n", arm, tokens));
+    } catch (CaseException | ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;
+  }
+
+  private static Spending none() {
+    return new Spending(
+        OptionalDouble.empty(),
+        OptionalDouble.empty(),
+        OptionalDouble.empty(),
+        OptionalDouble.empty());
+  }
+
+  private static Spending weights(Path folder) {
+    return new ConfigurationAssembly().configuration(folder).nav().spending();
   }
 
   private static String corpus(Path file) {

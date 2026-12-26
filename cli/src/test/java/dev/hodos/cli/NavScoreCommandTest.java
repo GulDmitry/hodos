@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -63,6 +64,59 @@ class NavScoreCommandTest {
     assertThat(score.toString())
         .contains("totals: 3 with gold, recall 1.00, precision 1.00, f1 1.00;");
     assertThat(Files.readAllLines(root.resolve("stand/runs.log"))).hasSize(3);
+  }
+
+  @Test
+  void storedTranscriptsOfAnArmAreReportedAsTheBilledInputTokensTheBenchReports()
+      throws IOException {
+    Files.createDirectories(root.resolve("one/openspec/specs/check"));
+    Files.writeString(root.resolve("one/hodos.yml"), "nav: {arms: [oracle]}\n");
+    Files.writeString(
+        root.resolve("one/openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: What does a gate do?
+        gold: ['check#requirement:gates']
+        class: single
+        owes: nav#cases
+        corpus: one
+        """);
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute(
+            "nav",
+            "bench",
+            root.resolve("cases").toString(),
+            "--tree",
+            root.resolve("one").toString(),
+            "--minutes",
+            "1",
+            "--out",
+            root.resolve("stand").toString());
+    try (Stream<Path> stored = Files.walk(root.resolve("stand/transcripts"))) {
+      for (Path file : stored.filter(path -> path.toString().endsWith(".json")).toList()) {
+        Files.writeString(
+            file,
+            Files.readString(file).replaceAll("\"inputTokens\"\\s*:\\s*0", "\"inputTokens\": 100"));
+      }
+    }
+    StringWriter score = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(score))
+            .execute(
+                "nav",
+                "score",
+                root.resolve("cases").toString(),
+                root.resolve("stand/transcripts").toString());
+
+    assertThat(exit).isZero();
+    assertThat(score.toString()).endsWith("oracle: 300 billed\n");
   }
 
   @Test

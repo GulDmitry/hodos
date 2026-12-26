@@ -18,6 +18,7 @@ node-chars: 1200
 sentence-words: 40
 leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
 index: openspec/specs/README.md    # the page, glob or list of pages listing every capability, one a store in an organization tree; none by default
+index-summaries: .hodos/summaries.json   # where `hodos index --write` keeps a model-written line and queries a requirement; point it at a tracked path to share them
 caps:                      # the index's caps; these are the defaults
   summary-chars: 200
   flat-index-tokens: 8000

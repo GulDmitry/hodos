@@ -1,6 +1,7 @@
 package dev.hodos.adapter.index;
 
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Reach;
 import dev.hodos.core.index.GeneratedSummary;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,7 +20,20 @@ public final class SummariesFile {
   private final Path file;
 
   public SummariesFile(Path root) {
-    file = root.resolve(".hodos").resolve("summaries.json");
+    this(root, Reach.SUMMARIES);
+  }
+
+  public SummariesFile(Path root, String relative) {
+    file = root.resolve(relative);
+  }
+
+  public void write(List<GeneratedSummary> summaries) {
+    try {
+      Files.createDirectories(file.getParent());
+      Files.writeString(file, mapper.writeValueAsString(summaries) + "\n");
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot write " + file, e);
+    }
   }
 
   public List<GeneratedSummary> read() {

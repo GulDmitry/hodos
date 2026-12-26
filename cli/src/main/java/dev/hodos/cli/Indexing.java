@@ -65,7 +65,8 @@ final class Indexing {
               rebuild);
       Optional<Embedder> embedder =
           new ModelDrivers(System.getenv(), new JdkHttp()).embedder(configuration.nav());
-      Summaries summaries = new Summaries(new SummariesFile(root).read());
+      Summaries summaries =
+          new Summaries(new SummariesFile(root, configuration.reach().summaries()).read());
       return new Indexed(
           configuration,
           new Reading(
@@ -74,7 +75,7 @@ final class Indexing {
                   embedder
                       .map(each -> dense(new Ranked(root, configuration, compiled, tree), each))
                       .orElseGet(Dense::off)),
-          summaries.served(compiled, tree),
+          summaries.expanded(summaries.served(compiled, tree), tree),
           summaries,
           compiled);
     } catch (ConfigurationException | ProfileException e) {

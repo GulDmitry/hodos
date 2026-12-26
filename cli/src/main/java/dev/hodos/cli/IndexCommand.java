@@ -39,6 +39,15 @@ final class IndexCommand implements Callable<Integer> {
           "How the printed index reads: ${COMPLETION-CANDIDATES}. Default: ${DEFAULT-VALUE}.")
   private IndexShape shape = IndexShape.FULL;
 
+  @Option(
+      names = "--write",
+      description =
+          "Asks the model for a line and queries of each requirement that has none kept or whose"
+              + " text changed, keeps them in the file the key `index-summaries` names, and prints"
+              + " no index. It is the one call to a model outside nav, proof and the advisory"
+              + " check; no gate runs it.")
+  private boolean write;
+
   @Mixin private final CacheOptions options = new CacheOptions();
 
   @Spec private CommandSpec spec;
@@ -47,6 +56,11 @@ final class IndexCommand implements Callable<Integer> {
   public Integer call() {
     CacheAssembly cache = CacheAssembly.of(root, options);
     Indexing.Indexed indexed = new Indexing(spec).index(root, true, cache);
+    if (write) {
+      int exit = new IndexWrite(spec, root).run(indexed);
+      cache.finish();
+      return exit;
+    }
     FlatIndex flat = new FlatIndex(indexed.configuration().caps().flatIndexTokens(), shape);
     String rendered = flat.renderAll(indexed.index());
     Optional<String> over = flat.overAny(indexed.index());

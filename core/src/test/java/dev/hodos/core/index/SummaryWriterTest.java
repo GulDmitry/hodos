@@ -1,0 +1,123 @@
+package dev.hodos.core.index;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.core.graph.Graph;
+import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Model;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+
+class SummaryWriterTest {
+
+  private static final String SPEC = "A\na\na\na\na\nB\nb\nb\nb\nb\n";
+  private static final String CHANGED = "A\na\na\na\na\nB\nb\nb\nb\nchanged\n";
+  private static final Graph NONE = new Graph(List.of(), List.of(), List.of());
+
+  @Test
+  void secondRunOverAnUnchangedTreeCallsNoModelAndKeepsTheEntries() {
+    AtomicInteger calls = new AtomicInteger();
+    Model model =
+        (conversation, within) -> {
+          calls.incrementAndGet();
+          return new Turn("check: Gates read.\n- gate reading\n2) tree access", List.of(), 1, 1);
+        };
+    SummaryWriter writer =
+        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Gates", 1, "check: Gates.")
+            .requirement("Links", 6, "check: Links.")
+            .build();
+    FakeSpecTree tree = new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC));
+    SummaryWriter.Written first = writer.write(index, tree, List.of());
+    calls.set(0);
+
+    SummaryWriter.Written second = writer.write(index, tree, first.entries());
+
+    assertThat(calls).hasValue(0);
+    assertThat(second.entries()).isEqualTo(first.entries());
+  }
+
+  @Test
+  void oneChangedRequirementMakesOneCall() {
+    AtomicInteger calls = new AtomicInteger();
+    Model model =
+        (conversation, within) -> {
+          calls.incrementAndGet();
+          return new Turn("check: Gates read.", List.of(), 1, 1);
+        };
+    SummaryWriter writer =
+        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Gates", 1, "check: Gates.")
+            .requirement("Links", 6, "check: Links.")
+            .build();
+    SummaryWriter.Written first =
+        writer.write(
+            index,
+            new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC)),
+            List.of());
+    calls.set(0);
+
+    SummaryWriter.Written second =
+        writer.write(
+            index,
+            new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", CHANGED)),
+            first.entries());
+
+    assertThat(calls).hasValue(1);
+    assertThat(second.entries()).hasSize(2);
+  }
+
+  @Test
+  void answerLineAndQueriesAreKeptWithTheModelNameAndCapabilityPrefix() {
+    Model model =
+        (conversation, within) ->
+            new Turn("A gate reads the tree.\n- gate reading\n2) tree access", List.of(), 1, 1);
+    SummaryWriter writer =
+        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+    Index index = new TestIndexBuilder().requirement("Gates", 1, "check: Gates.").build();
+    FakeSpecTree tree = new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC));
+
+    GeneratedSummary kept = writer.write(index, tree, List.of()).entries().getFirst();
+
+    assertThat(kept)
+        .isEqualTo(
+            GeneratedSummary.of(
+                "check#requirement:gates",
+                "A\na\na\na\na\n",
+                "check: A gate reads the tree.",
+                List.of("gate reading", "tree access"),
+                "haiku"));
+  }
+
+  @Test
+  void modelThatFailsStopsTheCallsAndNamesTheRequirement() {
+    AtomicInteger calls = new AtomicInteger();
+    Model model =
+        (conversation, within) -> {
+          calls.incrementAndGet();
+          throw new ModelException("no answer");
+        };
+    SummaryWriter writer =
+        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Gates", 1, "check: Gates.")
+            .requirement("Links", 6, "check: Links.")
+            .build();
+    FakeSpecTree tree = new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC));
+
+    SummaryWriter.Written written = writer.write(index, tree, List.of());
+
+    assertThat(calls).hasValue(1);
+    assertThat(written.failure()).hasValue("check#requirement:gates: no answer");
+    assertThat(written.entries()).isEmpty();
+  }
+}

@@ -8,11 +8,23 @@ public record Reach(
     Optional<String> siteRoot,
     List<String> siteUrls,
     List<String> index,
-    Navigability navigability) {
+    Navigability navigability,
+    String summaries) {
+
+  public static final String SUMMARIES = ".hodos/summaries.json";
 
   public Reach {
     roots = List.copyOf(roots);
     siteUrls = List.copyOf(siteUrls);
     index = List.copyOf(index);
+  }
+
+  public Reach(
+      List<String> roots,
+      Optional<String> siteRoot,
+      List<String> siteUrls,
+      List<String> index,
+      Navigability navigability) {
+    this(roots, siteRoot, siteUrls, index, navigability, SUMMARIES);
   }
 }

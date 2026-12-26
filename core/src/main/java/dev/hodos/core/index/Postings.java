@@ -36,7 +36,8 @@ public record Postings(
   }
 
   Postings plus(Map<String, String> texts) {
-    SortedMap<String, SortedMap<String, Integer>> grown = new TreeMap<>(words);
+    SortedMap<String, SortedMap<String, Integer>> grown = new TreeMap<>();
+    words.forEach((word, nodes) -> grown.put(word, new TreeMap<>(nodes)));
     SortedMap<String, SortedMap<String, Integer>> own = new TreeMap<>();
     SortedMap<String, Integer> longer = new TreeMap<>(lengths);
     texts.forEach((id, text) -> add(own, longer, id, text, SUMMARY));
