@@ -46,9 +46,11 @@ class SummariesFileTest {
       delimiter = '|',
       value = {
         "{\"id\": 1} | holds no list of generated summaries",
-        "[{\"id\": \"a\", \"hash\": \"h\", \"text\": \"A.\", \"queries\": [], \"model\": \"m\"}, {\"id\": \"a\", \"hash\": \"h\","
+        "[{\"id\": \"a\", \"hash\": \"h\", \"text\": \"A.\", \"queries\": [],"
+            + " \"model\": \"m\"}, {\"id\": \"a\", \"hash\": \"h\","
             + " \"text\": \"B.\", \"queries\": [], \"model\": \"m\"}] | holds `a` twice",
-        "[{\"id\": \"a\", \"hash\": \"h\", \"text\": \"A.\\nB.\", \"queries\": [], \"model\": \"m\"}] | holds a summary of `a` over"
+        "[{\"id\": \"a\", \"hash\": \"h\", \"text\": \"A.\\nB.\", \"queries\": [],"
+            + " \"model\": \"m\"}] | holds a summary of `a` over"
             + " more than one line"
       })
   void summariesFileNoFlatIndexCanServeFailsNamingWhy(String stored, String reason)

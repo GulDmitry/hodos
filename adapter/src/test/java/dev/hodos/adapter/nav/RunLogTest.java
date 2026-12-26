@@ -71,6 +71,7 @@ class RunLogTest {
 
     assertThat(Files.readAllLines(root.resolve("stand/runs.log")))
         .containsExactly(
-            "one\tabc-1\tflat\tseed 2\thop limit\t7 s\t1000 in\t100 out\t0.0255\t2000 cache-written\t5000 cache-read");
+            "one\tabc-1\tflat\tseed 2\thop limit\t7 s\t1000 in\t100 out\t0.0255"
+                + "\t2000 cache-written\t5000 cache-read");
   }
 }

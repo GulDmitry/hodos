@@ -97,10 +97,10 @@ class ConfigurationReaderTest {
           .hasMessage(
               root.resolve("hodos.yml")
                   + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
-                  + " commands, corpus, drift, embedding, enums, exempt, hidden, index, index-summaries, layers,"
-                  + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
-                  + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"
-                  + " site-urls");
+                  + " commands, corpus, drift, embedding, enums, exempt, hidden, index,"
+                  + " index-summaries, layers, leak-terms, locales, markers, meaning, model, nav,"
+                  + " navigability, node-chars, org, page-lines, profile, proof, roots, rules,"
+                  + " sentence-words, site-root, site-urls");
     }
 
     @ParameterizedTest
@@ -238,7 +238,8 @@ class ConfigurationReaderTest {
           "'org: {mounts: {web: {module: x}}}' | key `org.mounts.web.path` holds no folder",
           "'org: {ignore: [''a[b'']}' | key `org.ignore` holds `a[b`, no glob: Missing ']",
           "'org: {model: '' ''}' | key `org.model` holds no text",
-          "'org: {mounts: {web: {path: x, reason: '' ''}}}' | key `org.mounts.web.reason` holds no text",
+          "'org: {mounts: {web: {path: x, reason: '' ''}}}'"
+              + " | key `org.mounts.web.reason` holds no text",
           "'org: {gating: [generated]}' | key `org.gating` names `generated`, none of"
               + " [architecture, layers, patterns]"
         })

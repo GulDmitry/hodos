@@ -34,9 +34,8 @@ class ClaudeCliModelTest {
   @TempDir private Path folder;
 
   @Test
-  void
-      schemaAnswerNamingOneToolIsReturnedAsTheRunsNextStepWithFreshCacheWrittenAndCacheReadTokensApart()
-          throws IOException {
+  void schemaAnswerNamingOneToolIsTheRunsNextStepWithFreshCacheWrittenAndCacheReadTokensApart()
+      throws IOException {
     FakeClaude fake = new FakeClaude(folder);
 
     Turn turn =
