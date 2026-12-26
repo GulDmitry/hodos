@@ -2,51 +2,22 @@ package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.adapter.filesystem.DirectoryTree;
-import dev.hodos.core.config.Configuration;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import picocli.CommandLine;
 
-class OrgProfileTest {
-
-  private static final Path EXAMPLE = Path.of(System.getProperty("hodos.root"), "examples/org");
+class OrgCommandTest {
 
   @TempDir private Path root;
 
-  private static SpecTree tree(Path directory) {
-    ConfigurationAssembly assembly = new ConfigurationAssembly();
-    Configuration configuration = assembly.configuration(directory);
-    DirectoryTree files = assembly.tree(directory, assembly.reader(directory, configuration));
-    return assembly.coded(
-        directory,
-        configuration,
-        files,
-        assembly.symbols(directory, configuration, CacheAssembly.off().declaredTypes()));
-  }
-
-  private static String check(Path directory, String... gates) {
-    StringWriter out = new StringWriter();
-    CommandLine command = Hodos.commandLine().setOut(new PrintWriter(out));
-    String[] arguments = new String[gates.length + 2];
-    arguments[0] = "check";
-    System.arraycopy(gates, 0, arguments, 1, gates.length);
-    arguments[arguments.length - 1] = directory.toString();
-    command.execute(arguments);
-    return out.toString();
-  }
-
   @Test
   void checkOverTheExampleOrganizationReadsItsStoresAndItsDraftsAsRequirements() {
-    SpecTree tree = tree(EXAMPLE);
+    SpecTree tree = new TestOrgTreeBuilder(TestOrgTreeBuilder.EXAMPLE).tree();
 
     assertThat(tree.graph().nodes())
         .filteredOn(node -> node.kind() == NodeKind.CAPABILITY)
@@ -60,7 +31,7 @@ class OrgProfileTest {
         .contains(
             "organization/business/checkout/checkout/draft.md",
             "organization/business/billing/invoice/draft.md");
-    assertThat(check(EXAMPLE, "evidence"))
+    assertThat(new TestOrgTreeBuilder(TestOrgTreeBuilder.EXAMPLE).check("evidence"))
         .contains(
             "organization/business/checkout/checkout/draft.md:12: the requirement is an unaccepted draft");
   }
@@ -79,9 +50,10 @@ class OrgProfileTest {
           asyncapi: [events.yaml]
         """);
     Files.copy(
-        EXAMPLE.resolve("code/shop-api/process/checkout.bpmn"), root.resolve("checkout.bpmn"));
+        TestOrgTreeBuilder.EXAMPLE.resolve("code/shop-api/process/checkout.bpmn"),
+        root.resolve("checkout.bpmn"));
     Files.copy(
-        EXAMPLE.resolve("code/billing-invoicing/db/001_invoice.sql"),
+        TestOrgTreeBuilder.EXAMPLE.resolve("code/billing-invoicing/db/001_invoice.sql"),
         root.resolve("001_invoice.sql"));
     Files.writeString(
         root.resolve("events.yaml"),
@@ -103,7 +75,7 @@ class OrgProfileTest {
         Specifies: `process:checkout` `invoice.number` `orders.created`
         """);
 
-    assertThat(tree(root).graph().edges())
+    assertThat(new TestOrgTreeBuilder(root).tree().graph().edges())
         .filteredOn(edge -> edge.kind() == EdgeKind.SPECIFIES)
         .extracting(edge -> edge.to().value())
         .containsExactlyInAnyOrder(
@@ -138,7 +110,7 @@ class OrgProfileTest {
     Files.writeString(
         root.resolve("organization/business/billing/invoices/spec.md"), page.formatted("invoices"));
 
-    assertThat(check(root, "duplicates"))
+    assertThat(new TestOrgTreeBuilder(root).check("duplicates"))
         .contains("organization/business/billing/invoices/spec.md:9: requirements");
   }
 
@@ -164,19 +136,23 @@ class OrgProfileTest {
     Files.writeString(root.resolve("organization/business/shop/orders/spec.md"), page);
     Files.writeString(root.resolve("organization/business/billing/orders/spec.md"), page);
 
-    assertThat(tree(root).graph().nodes())
+    assertThat(new TestOrgTreeBuilder(root).tree().graph().nodes())
         .filteredOn(node -> node.kind() == NodeKind.CAPABILITY)
         .extracting(node -> node.id().value())
         .containsExactlyInAnyOrder("shop#capability:orders", "billing#capability:orders");
-    assertThat(check(root, "duplicates")).doesNotContain("duplicate-id");
-    assertThat(tree(root).graph().diagnostics())
+    assertThat(new TestOrgTreeBuilder(root).check("duplicates")).doesNotContain("duplicate-id");
+    assertThat(new TestOrgTreeBuilder(root).tree().graph().diagnostics())
         .extracting(diagnostic -> diagnostic.code())
         .doesNotContain("duplicate-id");
   }
 
   @Test
   void exampleOrganizationHoldsItsPlantedFindingsAndNoOther() {
-    assertThat(check(EXAMPLE).lines().filter(line -> line.matches(".*\\[[a-z]+\\]$")))
+    assertThat(
+            new TestOrgTreeBuilder(TestOrgTreeBuilder.EXAMPLE)
+                .check()
+                .lines()
+                .filter(line -> line.matches(".*\\[[a-z]+\\]$")))
         .extracting(line -> line.substring(line.lastIndexOf('[')))
         .containsExactlyInAnyOrder("[correspondence]", "[duplicates]", "[evidence]");
   }
