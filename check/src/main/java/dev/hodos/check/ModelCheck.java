@@ -15,12 +15,15 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public final class ModelCheck {
 
   public static final String ID = "meaning";
   public static final String PROMPT = "1";
+  private static final String SHALL_NOT = "SHALL NOT";
+  private static final Pattern SENTENCE = Pattern.compile("[.\\n]");
   private static final String SYSTEM =
       "You compare two requirements of one specification. Answer in one line: `contradiction:`"
           + " and why, when both cannot hold at once; `duplicate:` and why, when both state the"
@@ -96,17 +99,29 @@ public final class ModelCheck {
   }
 
   private static Optional<Verdict> decided(String first, String second) {
-    return negated(first) != negated(second) && affirmed(first) && affirmed(second)
-        ? Optional.of(new Verdict(true, "one says SHALL, the other SHALL NOT, on the same targets"))
+    return negated(first) != negated(second)
+            && affirmed(first)
+            && affirmed(second)
+            && clause(first).equals(clause(second))
+        ? Optional.of(
+            new Verdict(true, "one says SHALL, the other SHALL NOT, on the same clause", true))
         : Optional.empty();
   }
 
   private static boolean negated(String body) {
-    return body.contains("SHALL NOT");
+    return body.contains(SHALL_NOT);
   }
 
   private static boolean affirmed(String body) {
     return body.contains("SHALL");
+  }
+
+  private static String clause(String body) {
+    String after =
+        negated(body)
+            ? body.substring(body.indexOf(SHALL_NOT) + SHALL_NOT.length())
+            : body.substring(body.indexOf("SHALL") + "SHALL".length());
+    return SENTENCE.split(after, 2)[0].replaceAll("\\s+", " ").strip();
   }
 
   private Optional<Verdict> ask(String first, String second) {
@@ -124,9 +139,11 @@ public final class ModelCheck {
     String why = line.substring(line.indexOf(':') + 1).strip();
     String kind = line.toLowerCase(Locale.ROOT);
     if (kind.startsWith("contradiction")) {
-      return Optional.of(new Verdict(true, why));
+      return Optional.of(new Verdict(true, why, false));
     }
-    return kind.startsWith("duplicate") ? Optional.of(new Verdict(false, why)) : Optional.empty();
+    return kind.startsWith("duplicate")
+        ? Optional.of(new Verdict(false, why, false))
+        : Optional.empty();
   }
 
   private static String body(SpecTree tree, Node requirement) {
@@ -156,7 +173,7 @@ public final class ModelCheck {
                     pair.second().id().value(),
                     verdict.contradiction() ? "contradict" : "state the same rule",
                     verdict.why()));
-    return gating ? finding : finding.asAdvisory();
+    return gating && !verdict.rule() ? finding : finding.asAdvisory();
   }
 
   public record Calibration(String model, Meaning meaning, List<Precision> stored) {
@@ -168,5 +185,5 @@ public final class ModelCheck {
 
   public record Recall(int found, int seeded) {}
 
-  private record Verdict(boolean contradiction, String why) {}
+  private record Verdict(boolean contradiction, String why, boolean rule) {}
 }
