@@ -10,6 +10,49 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 `hodos org generate`, the gates and `advise` over a private custom-format corpus (M10, M20, M24)
+
+- Commit `29d2a2c`; built with `./gradlew :cli:installDist`. Commands: `hodos org generate`, `hodos check`, `hodos advise` and
+  `hodos index` over a local `hodos.yml` with `org.model` (the committed architecture-model export), `org.mounts` and
+  `org.contexts`. No model call; the corpus was read by hodos and by Claude only.
+- Corpus: a private custom-format corpus, 11 code repositories mounted (2 monoliths, 2 single-page applications, 7 services and
+  libraries), 11 of 31 top-level folders; the model export names 50 containers. Generated files, dependency
+  folders, test-data folders, local configuration, credential and document files are left out by `org.ignore`.
+- Times are single runs on a shared Mac whose load was not controlled; three cold runs of one config spread 252 to 511 s.
+
+| run | outcome |
+|---|---|
+| all 11 mounts, `org generate` cold | timed out at the 1800 s cap, no store written |
+| one mount at a time, cap 600 s | 7 finished: 2, 6, 14, 35, 82, 110, 227 s; 4 timed out (the PHP monolith, the Java monolith, one single-page application, one Java service of 70k lines) |
+| the 7 finished mounts, 3 cold runs | 276, 252, 511 s (an earlier config without contexts: 487, 282, 457 s) |
+| `check` over the 7 mounts | crashed after 304 s, see below; over 6 mounts 471 s |
+| `advise` / `index` over the 6-mount tree | 366 s / 204 s |
+
+- Store: 6 mounts generate 2 stores, 67 files, 54 KB: business 3 contexts, 9 files, 23 KB; infrastructure 19 folders,
+  57 files, 31 KB. 26 facts belong to no context. Without `org.contexts` and a module on each mount no container gets a context or
+  an owner, so the business store is empty: 155 facts on no page.
+- Budgets on the 6-mount tree: longest page 73 lines against `page-lines` 500; largest fan-out 19 against 50; flat index
+  0 tokens against 8,000, because a generated store holds no requirement (index: 429 nodes, 592 edges, 0 requirements).
+  So the split rule held on a small slice; the 4 large mounts never finished, so it is unmeasured for them.
+- Findings of `check` over 6 mounts, 286: `size` 76 (75 are the model's own descriptions over `node-chars` 1200, 1 is a
+  generated operation node of 1,289 characters), `operations` 71 (no requirement specifies the operation), `cycles` 57
+  (2 advisory), `architecture` 31 (all advisory; relationships whose code side is not mounted), `correspondence` 25
+  (containers holding code with no mount), `index` 22, `generated` 4. `advise`: 21 `intent-coverage` items.
+- M20 parse share, from a JFR over the 3 runs of the 7 mounts (native-method and execution samples): tree-sitter parse
+  9.4 to 10.6 %, tree-sitter query 85.4 to 88.6 %, the rest under 2 %. Parse stays under the 20 % line, so a parse is not
+  cached per file; the cost is the queries. M21 per-file mean and p95: unmeasured, no per-file timer was added.
+- Cause of the timeouts, read from one thread dump: a query is compiled and run for each enum of a file
+  (`JpaFacts.enumSpan` through `QueryRun.hits`); unverified that this is the whole of the 87 %.
+- M24: 0 contexts with a `-2` store, 0 findings of `enums`, `fields` or `duplicates`. Weak: no `org.layers` were set, so
+  those gates read no data; the count holds for 3 business contexts only.
+- Defect: with the single-page application mounted `hodos check` fails with a duplicate key on `#screen:angular:...` for two
+  routes whose paths are unresolved constants in one file.
+- Apply, none done here: `a query is compiled once per language and run once per file`, synthetic fixture WHEN a Java file
+  holds 30 enums THEN the generator makes a constant number of query runs; `a route node id carries its line`, synthetic
+  fixture WHEN one Angular routes file holds two routes with unresolved paths THEN `hodos check` lists both and does not fail.
+- Led to: HODOS-91 notes get both Apply lines; the decision "one parse serves all queries" stands on the 10 % share; the
+  split rule is not yet confirmed for a real organization.
+
 ## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
 
 - Command: `hodos org draft <capability> --tree <copy of examples/org>` for the 4 capabilities `checkout`, `invoice`,
