@@ -16,8 +16,8 @@ Supersedes the native-image and package-manager part of [0007](0007-the-cli-ship
 
 ## Decision
 
-- The JVM distribution is the deliverable. The native binaries are experimental and can be removed at any time: Oracle
-  left Native Image out of its Java SE products after GraalVM for JDK 24 and moved startup work to OpenJDK's Project
+- The JVM distribution is the deliverable. The native binaries are experimental and can be removed at any time.
+  Oracle left Native Image out of its Java SE products after GraalVM for JDK 24 and moved startup work to OpenJDK's Project
   Leyden ([native image research](../research/native-image.md), unverified at the source, checked 2026-12-25).
 - A release is GitHub release assets only: the distribution zip, a native binary for Linux x64, Linux arm64 and macOS
   arm64, the CycloneDX SBOM, `SHA256SUMS`, and the Sigstore bundles of the build provenance and the SBOM attestation.
