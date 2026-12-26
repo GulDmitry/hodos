@@ -15,13 +15,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 class IndexWriteTest {
 
-  private static final String REQUIREMENT = "### Requirement: Gates\nA gate SHALL read.\n";
-
   @TempDir private Path root;
 
   @Test
   void writeWithNoModelConfiguredExitsTwoNamingTheKeyModelAndWritesNoFile() throws IOException {
-    tree();
+    new TestIndexTreeBuilder(root).write();
     StringWriter err = new StringWriter();
 
     int exit =
@@ -37,7 +35,7 @@ class IndexWriteTest {
   @Test
   void writeOverAnUnchangedTreeWithKeptEntriesCallsNoModelAndKeepsTheFileBytes()
       throws IOException {
-    tree();
+    new TestIndexTreeBuilder(root).write();
     Files.writeString(
         root.resolve("hodos.yml"),
         "index-summaries: kept/summaries.json\n"
@@ -48,7 +46,7 @@ class IndexWriteTest {
             List.of(
                 GeneratedSummary.of(
                     "check#requirement:gates",
-                    REQUIREMENT,
+                    TestIndexTreeBuilder.REQUIREMENT,
                     "check: A gate reads.",
                     List.of("gate reading"),
                     "m")));
@@ -67,13 +65,13 @@ class IndexWriteTest {
 
   @Test
   void indexTwiceWithAKeptFileCallsNoModelAndPrintsEqualBytes() throws IOException {
-    tree();
+    new TestIndexTreeBuilder(root).write();
     new SummariesFile(root, ".hodos/summaries.json")
         .write(
             List.of(
                 GeneratedSummary.of(
                     "check#requirement:gates",
-                    REQUIREMENT,
+                    TestIndexTreeBuilder.REQUIREMENT,
                     "check: A gate reads.",
                     List.of("gate reading"),
                     "m")));
@@ -88,12 +86,5 @@ class IndexWriteTest {
     assertThat(exit).isZero();
     assertThat(second.toString()).isEqualTo(first.toString()).contains("gates A gate reads.");
     assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isEqualTo(file);
-  }
-
-  private void tree() throws IOException {
-    Files.createDirectories(root.resolve("openspec/specs/check"));
-    Files.writeString(
-        root.resolve("openspec/specs/check/spec.md"),
-        "# check Specification\n\n## Requirements\n\n" + REQUIREMENT);
   }
 }
