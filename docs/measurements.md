@@ -10,6 +10,41 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 the MCP surface's experiment 5, fewer hops, on Claude Haiku (M7)
+
+- `hodos nav bench stand/cases/hodos --tree . --parallel 4` from a copy of hodos's tree at `5cdfd86` whose `hodos.yml`
+  names `nav.arms: [tools+plain, tools+route-ids, tools+open-many, tools+with-index]`, `nav.seeds: 3`,
+  `nav.time-limit: 600`, the price and `claude-cli` as the [experiments 1-4 section](#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku);
+  scored by `hodos nav score`, error as there: paired by seed, averaged per case, standard error over the 20 cases.
+- The 112 stored runs of 2026-12-25 are not reused: they cover 10 of 20 cases and come from a tree 41 code commits older.
+  All 240 runs are new; the arms are those of the research note's experiment 5 ([`mcp-surface`](research/mcp-surface.md)).
+
+| arm, against `tools+plain` | recall (SE) | f1 (SE) | tokens read (SE) | hops (SE) |
+|----------------------------|-------------|---------|------------------|-----------|
+| `tools+route-ids` | -0.04 (0.07) | -0.04 (0.07) | -824 (161) | -1.10 (0.64) |
+| `tools+open-many` | -0.02 (0.07) | -0.00 (0.07) | +307 (294) | -0.32 (0.50) |
+| `tools+with-index` | +0.04 (0.08) | +0.01 (0.08) | +475 (391) | -1.97 (0.49) |
+
+| arm | runs | recall | f1 | tokens read | hops | hop-limit endings |
+|-----|------|--------|----|-------------|------|-------------------|
+| `tools+plain` | 60 | 0.32 | 0.32 | 1291 | 4.3 | 7 |
+| `tools+route-ids` | 60 | 0.27 | 0.28 | 467 | 3.2 | 7 |
+| `tools+open-many` | 60 | 0.30 | 0.31 | 1598 | 4.0 | 3 |
+| `tools+with-index` | 60 | 0.36 | 0.33 | 1766 | 2.4 | 1 |
+
+- Recall and f1 over the 18 cases with gold; tokens and hops over all 20.
+- Cost: 240 runs, 6.05 M input and 0.63 M output tokens, 0.92 USD at list price; about 35 minutes. No run failed in the
+  model; 18 ended at the hop limit. A first bench over the wrong case folder (267 runs, no gold) is discarded.
+- Answers by the 2 SE rule: route ids save tokens (824 less, past 5 SE), hops within error, recall not worse within
+  its error; several ids in `open` save neither tokens nor hops within error; the `index` tool saves hops (1.97 fewer,
+  past 4 SE), tokens and recall within error.
+
+Led to:
+- `route` keeps its ids and `index` stays a tool: each saves past 2 SE with recall not worse within its error.
+- `open` with several ids saves nothing within error, so by the rule the simpler surface wins. Removing it changes a
+  shipped verb: owner question, the default stays as shipped.
+- HODOS-87 criterion 6 closes for experiment 5; the research note's experiment 5 line links here.
+
 ## 2026-12-26 fact precision and recall, client-call false positives, `layers` and `architecture` precision, organization coverage (M11, M12, M22, M23)
 
 - Commit `f4ab2cd`, checked 2026-12-26. Tree: `hodos org generate` over all 11 mounts of a private custom-format corpus, then
@@ -445,8 +480,8 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 
 - Every run answered but one; Haiku answered from the task alone, no verb called, in about a third of runs.
 - Cost: 600 runs, 8.5 M input and 0.83 M output tokens, 1.27 USD at list price; about 30 minutes wall time.
-- Experiment 5 (`tools+plain`, `route-ids`, `open-many`, `with-index`) stopped at 112 of 240 runs when measurements moved
-  after every feature: no difference read.
+- Experiment 5 stopped at 112 of 240 runs when measurements moved after every feature: no difference read; rerun in full in
+  [2026-12-26](#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7).
 
 Led to:
 - Names stay the bare verbs: the prefix's difference lies within its error.

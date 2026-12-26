@@ -254,7 +254,7 @@ Each row is one arm against the arm above it, paired by case, three seeds, the s
 | 2 | descriptions | today's; purpose and next call; with an example | recall, hops, tokens read |
 | 3 | caps | 1,000; 2,000; 4,000 tokens | tokens read at equal recall, continuations asked |
 | 4 | being called at all | raw files and text search beside the tools: no hint; instructions; an entry-file line | share of runs that call a hodos tool, tokens |
-| 5 | fewer hops | today's; `spec_route` with ids; `spec_open` with several ids; `spec_index` | hops, share of opened nodes that are gold |
+| 5 | fewer hops | today's; `spec_route` with ids; `spec_open` with several ids; `spec_index` | hops, share of opened nodes that are gold; measured in [measurements](../measurements.md#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7) |
 | 6 | several trees | two corpora: an endpoint each; one endpoint with a `tree` argument | wrong-tree answers on the wrong-repository controls |
 
 Experiment 4 needs a mixed arm `nav` lacks: the raw-file tools and the index tools in one run. Experiments 1 and 2
