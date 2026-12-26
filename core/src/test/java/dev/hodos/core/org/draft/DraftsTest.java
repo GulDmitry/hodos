@@ -2,7 +2,6 @@ package dev.hodos.core.org.draft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.DraftJudge;
 import dev.hodos.core.port.Model;
@@ -12,43 +11,16 @@ import org.junit.jupiter.api.Test;
 
 class DraftsTest {
 
-  private static final DraftRequest REQUEST =
-      new DraftRequest(
-          "orders", "| `op:get-orders` |", List.of(), List.of(), List.of(), List.of(), 500);
-
-  private static Model answering(String text) {
-    return (_, _) -> new Turn(text, List.of(), 0, 0);
-  }
-
-  private static String requirement(String name, String sentence, String cites) {
-    return "### Requirement: "
-        + name
-        + "\n"
-        + sentence
-        + "\nCites: "
-        + cites
-        + "\n\n#### Scenario: listed\n- **WHEN** a client asks\n- **THEN** the orders return\n";
-  }
-
-  private static DraftJudge reporting(String gate, String word) {
-    return page -> {
-      List<Finding> found = new ArrayList<>();
-      String[] lines = page.split("\n", -1);
-      for (int at = 0; at < lines.length; at++) {
-        if (lines[at].contains(word)) {
-          found.add(new Finding(gate, "draft.md", at + 1, "the line holds " + word));
-        }
-      }
-      return found;
-    };
-  }
-
   @Test
   void draftCitingAFactTheGraphLacksIsRefusedNamingTheGate() {
-    String answer = requirement("List", "The system SHALL list orders.", "`op:missing`");
+    String answer =
+        new TestDraftBuilder()
+            .requirement("List", "The system SHALL list orders.", "`op:missing`")
+            .build();
 
     Drafts.Result result =
-        new Drafts(answering(answer), reporting("evidence", "op:missing")).draft(REQUEST);
+        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "op:missing"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept()).isEmpty();
     assertThat(result.refused())
@@ -83,14 +55,16 @@ class DraftsTest {
         (_, _) -> {
           asked.add(asked.size());
           return new Turn(
-              requirement("Part" + asked.size(), "The system SHALL list orders.", "`op:a`"),
+              new TestDraftBuilder()
+                  .requirement("Part" + asked.size(), "The system SHALL list orders.", "`op:a`")
+                  .build(),
               List.of(),
               0,
               0);
         };
 
     Drafts.Result result =
-        new Drafts(sequence, reporting("evidence", "op:missing")).draft(oversized);
+        new Drafts(sequence, new FakeReport("evidence", "op:missing")).draft(oversized);
 
     assertThat(asked).hasSize(2);
     assertThat(result.kept())
@@ -101,14 +75,16 @@ class DraftsTest {
   @Test
   void bodyNamingAnOperationNoCitedFactHoldsIsRefusedByTheCitationGateBeforeTheJudge() {
     String answer =
-        requirement(
+        new TestDraftBuilder()
+            .requirement(
                 "Kept",
                 "The system SHALL list orders at `GET /orders`.",
                 "`#operation:GET /orders`")
-            + requirement(
+            .requirement(
                 "Invented",
                 "The system SHALL cancel an order at `DELETE /orders`.",
-                "`#operation:GET /orders`");
+                "`#operation:GET /orders`")
+            .build();
     List<String> judged = new ArrayList<>();
     DraftJudge recording =
         page -> {
@@ -116,7 +92,8 @@ class DraftsTest {
           return List.of();
         };
 
-    Drafts.Result result = new Drafts(answering(answer), recording).draft(REQUEST);
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), recording).draft(new TestDraftBuilder().request());
 
     assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Kept");
     assertThat(result.refused())
@@ -132,12 +109,15 @@ class DraftsTest {
   @Test
   void findingRefusesOnlyTheRequirementWhoseLinesHoldIt() {
     String answer =
-        requirement("First", "The system SHALL list orders.", "`op:get-orders`")
-            + requirement("Second", "The system SHALL count orders.", "`op:missing`")
-            + requirement("Third", "The system SHALL show orders.", "`op:get-orders`");
+        new TestDraftBuilder()
+            .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
+            .requirement("Second", "The system SHALL count orders.", "`op:missing`")
+            .requirement("Third", "The system SHALL show orders.", "`op:get-orders`")
+            .build();
 
     Drafts.Result result =
-        new Drafts(answering(answer), reporting("evidence", "op:missing")).draft(REQUEST);
+        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "op:missing"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept())
         .extracting(Drafts.Requirement::name)
@@ -147,7 +127,10 @@ class DraftsTest {
 
   @Test
   void acceptedDraftIsWrittenBesideTheFactPageUnderTheMarker() {
-    String answer = requirement("List", "The system SHALL list orders.", "`op:get-orders`");
+    String answer =
+        new TestDraftBuilder()
+            .requirement("List", "The system SHALL list orders.", "`op:get-orders`")
+            .build();
     List<String> judged = new ArrayList<>();
     DraftJudge judge =
         page -> {
@@ -155,7 +138,8 @@ class DraftsTest {
           return List.of();
         };
 
-    Drafts.Result result = new Drafts(answering(answer), judge).draft(REQUEST);
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), judge).draft(new TestDraftBuilder().request());
 
     assertThat(result.page("orders"))
         .contains(
@@ -166,10 +150,14 @@ class DraftsTest {
 
   @Test
   void draftRestatingAnExistingRequirementIsRefusedNamingItsGate() {
-    String answer = requirement("List Orders", "The system SHALL list orders.", "`op:get-orders`");
+    String answer =
+        new TestDraftBuilder()
+            .requirement("List Orders", "The system SHALL list orders.", "`op:get-orders`")
+            .build();
 
     Drafts.Result result =
-        new Drafts(answering(answer), reporting("duplicates", "List Orders")).draft(REQUEST);
+        new Drafts(new FakeAnswer(answer), new FakeReport("duplicates", "List Orders"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.refused())
         .singleElement()

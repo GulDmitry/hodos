@@ -5,12 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.SourceQueries.Result;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
@@ -56,29 +53,7 @@ class TreeSitterQueriesTest {
 
   @Test
   void fileWithoutTheAnchorOfAQueryIsNotQueriedYetStillReportedWhenItDoesNotParse() {
-    TreeSitterQueries real = new TreeSitterQueries();
-    List<String> runs = new ArrayList<>();
-    SourceQueries counting =
-        (language, file, text) -> {
-          SourceQueries.Parsed parsed = real.parse(language, file, text);
-          return new SourceQueries.Parsed() {
-            @Override
-            public Result run(String query) {
-              runs.add(file);
-              return parsed.run(query);
-            }
-
-            @Override
-            public Optional<Span> parseError() {
-              return parsed.parseError();
-            }
-
-            @Override
-            public void close() {
-              parsed.close();
-            }
-          };
-        };
+    FakeCountingQueries counting = new FakeCountingQueries();
     TreeMap<String, String> sources =
         new TreeMap<>(
             Map.of(
@@ -93,7 +68,7 @@ class TreeSitterQueriesTest {
           .isEqualTo(new Diagnostic("unparsed-source", "C.php", List.of(new Span("C.php", 2, 2))));
     }
 
-    assertThat(runs).containsExactly("A.php");
+    assertThat(counting.queriedFiles).containsExactly("A.php");
   }
 
   @Test

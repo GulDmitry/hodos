@@ -6,24 +6,24 @@ import org.junit.jupiter.api.Test;
 
 class AcceptanceTest {
 
-  private static final String PAGE =
-      """
-      # orders draft requirements
-
-      ### Requirement: List
-      <!-- hodos:draft -->
-      <!-- hodos:cites `op:get-orders` `op:post-orders` -->
-      The system SHALL list orders.
-
-      ### Requirement: Other
-      <!-- hodos:draft -->
-      <!-- hodos:cites `op:get-orders` -->
-      The system SHALL do more.
-      """;
-
   @Test
   void acceptRemovesTheMarkerAndStampsItsLinks() {
-    String accepted = Acceptance.accept(PAGE, "list").orElseThrow();
+    String page =
+        """
+        # orders draft requirements
+
+        ### Requirement: List
+        <!-- hodos:draft -->
+        <!-- hodos:cites `op:get-orders` `op:post-orders` -->
+        The system SHALL list orders.
+
+        ### Requirement: Other
+        <!-- hodos:draft -->
+        <!-- hodos:cites `op:get-orders` -->
+        The system SHALL do more.
+        """;
+
+    String accepted = Acceptance.accept(page, "list").orElseThrow();
 
     assertThat(accepted)
         .contains("### Requirement: List\nSpecifies: `op:get-orders` `op:post-orders`\n")
@@ -33,7 +33,14 @@ class AcceptanceTest {
 
   @Test
   void requirementWithoutTheMarkerIsNotAccepted() {
-    assertThat(Acceptance.accept(PAGE.replace("<!-- hodos:draft -->\n", ""), "List")).isEmpty();
+    String page =
+        """
+        ### Requirement: List
+        <!-- hodos:cites `op:get-orders` -->
+        The system SHALL list orders.
+        """;
+
+    assertThat(Acceptance.accept(page, "List")).isEmpty();
   }
 
   @Test

@@ -36,6 +36,11 @@ public final class SharedReads implements SourceQueries, AutoCloseable {
   }
 
   @Override
+  public Result run(String language, String query, String file, String text) {
+    return parse(language, file, text).run(query);
+  }
+
+  @Override
   public void close() {
     held.values().forEach(each -> each.parsed.close());
     held.clear();

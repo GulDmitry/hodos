@@ -2,30 +2,27 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.graph.Node;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class CallFactsTest {
 
-  private static List<Node> read(String file, String source) {
-    return new CallFacts(new TreeSitterQueries(), new TreeMap<>(Map.of(file, source)))
-        .facts()
-        .nodes();
-  }
-
   @Test
   void aRestClientChainAgainstAPathIsARequestWithItsVerb() {
     assertThat(
-            read(
-                "A.java",
-                """
-                class A {
-                  void one() { restClient.get().uri("/invoices/{id}", 1).retrieve(); }
-                }
-                """))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "A.java",
+                            """
+                            class A {
+                              void one() { restClient.get().uri("/invoices/{id}", 1).retrieve(); }
+                            }
+                            """)))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node ->
             assertThat(node.fields())
@@ -35,7 +32,14 @@ class CallFactsTest {
 
   @Test
   void aCallFactIdNamesItsFileWithNoAtSignSoNoMarkdownReaderTakesItForAnImport() {
-    assertThat(read("A.java", "class A { void one() { restClient.get().uri(\"/x\"); } }"))
+    assertThat(
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "A.java", "class A { void one() { restClient.get().uri(\"/x\"); } }")))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node -> assertThat(node.id().value()).doesNotContain("@"));
   }
@@ -67,14 +71,19 @@ class CallFactsTest {
   @Test
   void aTemplateSendAndAListenerOnTheSameQueueAreFactsOfThatQueue() {
     assertThat(
-            read(
-                "A.java",
-                """
-                class A {
-                  static final String QUEUE = "orders";
-                  void one() { kafkaTemplate.send(QUEUE, "x"); }
-                }
-                """))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "A.java",
+                            """
+                            class A {
+                              static final String QUEUE = "orders";
+                              void one() { kafkaTemplate.send(QUEUE, "x"); }
+                            }
+                            """)))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node -> assertThat(node.fields()).containsEntry("publishes", "orders"));
     SpringFacts spring =
@@ -96,7 +105,15 @@ class CallFactsTest {
 
   @Test
   void aClientPathHeldByAConstantOfAnotherFileIsUnresolvedNeverGuessed() {
-    assertThat(read("A.java", "class A { void one() { webClient.post().uri(Other.PATH); } }"))
+    assertThat(
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "A.java",
+                            "class A { void one() { webClient.post().uri(Other.PATH); } }")))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node ->
             assertThat(node.fields())
@@ -107,9 +124,14 @@ class CallFactsTest {
   @Test
   void anAngularHttpCallWithATemplateStringIsARequestWithAParameter() {
     assertThat(
-            read(
-                "a.service.ts",
-                "class S { one(id: string) { return this.http.get<X>(`/api/orders/${id}`); } }"))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "a.service.ts",
+                            "class S { one(id: string) { return this.http.get<X>(`/api/orders/${id}`); } }")))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(
             node -> assertThat(node.fields()).containsEntry("request", "GET /api/orders/{}"));
@@ -118,7 +140,14 @@ class CallFactsTest {
   @Test
   void anAngularCallWithABaseUrlInFrontIsUnresolved() {
     assertThat(
-            read("a.service.ts", "class S { one() { return this.http.get(`${this.base}/x`); } }"))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "a.service.ts",
+                            "class S { one() { return this.http.get(`${this.base}/x`); } }")))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node -> assertThat(node.fields()).containsEntry("unresolved", "true"));
   }
@@ -126,17 +155,22 @@ class CallFactsTest {
   @Test
   void aPhpClientRequestWithAFullUrlKeepsOnlyTheVerbAndThePath() {
     assertThat(
-            read(
-                "A.php",
-                """
-                <?php
-                class A {
-                  function one() {
-                    $this->client->request('POST', 'https://billing.internal/invoices');
-                    $this->guzzleClient->get('/ping');
-                  }
-                }
-                """))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "A.php",
+                            """
+                            <?php
+                            class A {
+                              function one() {
+                                $this->client->request('POST', 'https://billing.internal/invoices');
+                                $this->guzzleClient->get('/ping');
+                              }
+                            }
+                            """)))
+                .facts()
+                .nodes())
         .extracting(node -> node.fields().get("request"))
         .containsExactlyInAnyOrder("POST /invoices", "GET /ping");
   }
@@ -144,26 +178,36 @@ class CallFactsTest {
   @Test
   void aMessengerHandlerListensToItsMessageAndADispatchPublishesIt() {
     assertThat(
-            read(
-                "H.php",
-                """
-                <?php
-                #[AsMessageHandler]
-                class H {
-                  public function __invoke(OrderPlaced $message) {}
-                }
-                """))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "H.php",
+                            """
+                            <?php
+                            #[AsMessageHandler]
+                            class H {
+                              public function __invoke(OrderPlaced $message) {}
+                            }
+                            """)))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node -> assertThat(node.fields()).containsEntry("listens", "OrderPlaced"));
     assertThat(
-            read(
-                "P.php",
-                """
-                <?php
-                class P {
-                  function one() { $this->bus->dispatch(new OrderPlaced(1)); }
-                }
-                """))
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "P.php",
+                            """
+                            <?php
+                            class P {
+                              function one() { $this->bus->dispatch(new OrderPlaced(1)); }
+                            }
+                            """)))
+                .facts()
+                .nodes())
         .singleElement()
         .satisfies(node -> assertThat(node.fields()).containsEntry("publishes", "OrderPlaced"));
   }

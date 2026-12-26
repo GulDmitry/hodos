@@ -3,9 +3,6 @@ package dev.hodos.adapter.treesitter;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.layer.FieldFact;
-import dev.hodos.core.port.SourceQueries;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -127,24 +124,7 @@ class JpaFactsTest {
 
   @Test
   void fileHoldingThirtyEnumsIsQueriedAConstantNumberOfTimes() {
-    TreeSitterQueries real = new TreeSitterQueries();
-    List<String> runs = new ArrayList<>();
-    SourceQueries counting =
-        (language, file, text) -> {
-          SourceQueries.Parsed parsed = real.parse(language, file, text);
-          return new SourceQueries.Parsed() {
-            @Override
-            public SourceQueries.Result run(String query) {
-              runs.add(query);
-              return parsed.run(query);
-            }
-
-            @Override
-            public void close() {
-              parsed.close();
-            }
-          };
-        };
+    FakeCountingQueries counting = new FakeCountingQueries();
     StringBuilder source = new StringBuilder();
     for (int index = 0; index < 30; index++) {
       source.append("enum Kind").append(index).append(" { A, B }\n");
@@ -153,7 +133,7 @@ class JpaFactsTest {
     JpaFacts facts = new JpaFacts(counting, new TreeMap<>(Map.of("Kinds.java", source.toString())));
 
     assertThat(facts.facts().nodes()).hasSize(30);
-    assertThat(runs).hasSizeLessThanOrEqualTo(8);
+    assertThat(counting.queries).hasSizeLessThanOrEqualTo(8);
   }
 
   @Test

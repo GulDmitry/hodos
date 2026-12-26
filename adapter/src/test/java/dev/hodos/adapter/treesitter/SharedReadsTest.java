@@ -2,8 +2,6 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.port.SourceQueries;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -13,13 +11,7 @@ class SharedReadsTest {
 
   @Test
   void threeLayersOverFourFilesParseEachFileOnce() {
-    TreeSitterQueries real = new TreeSitterQueries();
-    List<String> parses = new ArrayList<>();
-    SourceQueries counting =
-        (language, file, text) -> {
-          parses.add(file);
-          return real.parse(language, file, text);
-        };
+    FakeCountingQueries counting = new FakeCountingQueries();
     TreeMap<String, String> sources =
         new TreeMap<>(
             Map.of(
@@ -34,29 +26,12 @@ class SharedReadsTest {
       new QueryLayer(shared, sources, List.of("spring/components"));
     }
 
-    assertThat(parses).hasSize(4);
+    assertThat(counting.parsedFiles).hasSize(4);
   }
 
   @Test
   void sameQueryOnTheSameFileRunsOnceAcrossLayers() {
-    TreeSitterQueries real = new TreeSitterQueries();
-    List<String> runs = new ArrayList<>();
-    SourceQueries counting =
-        (language, file, text) -> {
-          SourceQueries.Parsed parsed = real.parse(language, file, text);
-          return new SourceQueries.Parsed() {
-            @Override
-            public SourceQueries.Result run(String query) {
-              runs.add(query);
-              return parsed.run(query);
-            }
-
-            @Override
-            public void close() {
-              parsed.close();
-            }
-          };
-        };
+    FakeCountingQueries counting = new FakeCountingQueries();
     TreeMap<String, String> sources = new TreeMap<>(Map.of("A.java", "class A {}\n"));
 
     try (SharedReads shared = new SharedReads(counting)) {
@@ -65,6 +40,6 @@ class SharedReadsTest {
       new CallFacts(shared, sources);
     }
 
-    assertThat(runs).filteredOn("java/constants"::equals).hasSize(1);
+    assertThat(counting.queries).filteredOn("java/constants"::equals).hasSize(1);
   }
 }

@@ -21,8 +21,6 @@ record OrgKey(
     @Nullable List<String> ignore,
     @Nullable List<String> gating) {
 
-  static final List<String> ADVISORY = List.of("architecture", "layers", "patterns");
-
   OrgSettings read(Path file) {
     blank(model, "org.model", file);
     blank(out, "org.out", file);
@@ -37,13 +35,14 @@ record OrgKey(
             .sorted(Map.Entry.comparingByKey())
             .map(entry -> new Context(entry.getKey(), Store.BUSINESS, entry.getValue()))
             .toList();
+    List<String> advisory = List.of("architecture", "layers", "patterns");
     List<String> gated = Optional.ofNullable(gating).orElse(List.of());
     gated.stream()
-        .filter(gate -> !ADVISORY.contains(gate))
+        .filter(gate -> !advisory.contains(gate))
         .findFirst()
         .ifPresent(gate -> {
           throw new ConfigurationException(
-              file + ": key `org.gating` names `" + gate + "`, none of " + ADVISORY);
+              file + ": key `org.gating` names `" + gate + "`, none of " + advisory);
         });
     return new OrgSettings(
         Optional.ofNullable(model), mounted, contextual, Optional.ofNullable(out), ignored, gated);

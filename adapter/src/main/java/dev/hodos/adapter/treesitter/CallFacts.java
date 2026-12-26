@@ -28,16 +28,42 @@ public final class CallFacts implements LayerSource {
   private static final Pattern HOST = Pattern.compile("^[a-z][a-z0-9+.-]*://[^/]*");
   private static final Pattern SUBSTITUTION = Pattern.compile("\\$\\{[^}]*}|\\{\\$[^}]*}|\\$\\w+");
 
-  private record Source(String language, String query, String field, boolean bare) {}
+  private enum Source {
+    SPRING_CLIENTS("java", "spring/clients", REQUEST, false),
+    TYPESCRIPT_HTTP("typescript", "typescript/http-calls", REQUEST, false),
+    PHP_HTTP("php", "php/http-calls", REQUEST, false),
+    SPRING_TEMPLATES("java", "spring/templates", PUBLISHES, false),
+    PHP_DISPATCH("php", "php/messenger-dispatch", PUBLISHES, true),
+    PHP_HANDLERS("php", "php/messenger-handlers", LISTENS, true);
 
-  private static final List<Source> SOURCES =
-      List.of(
-          new Source("java", "spring/clients", REQUEST, false),
-          new Source("typescript", "typescript/http-calls", REQUEST, false),
-          new Source("php", "php/http-calls", REQUEST, false),
-          new Source("java", "spring/templates", PUBLISHES, false),
-          new Source("php", "php/messenger-dispatch", PUBLISHES, true),
-          new Source("php", "php/messenger-handlers", LISTENS, true));
+    private final String language;
+    private final String query;
+    private final String field;
+    private final boolean bare;
+
+    Source(String language, String query, String field, boolean bare) {
+      this.language = language;
+      this.query = query;
+      this.field = field;
+      this.bare = bare;
+    }
+
+    String language() {
+      return language;
+    }
+
+    String query() {
+      return query;
+    }
+
+    String field() {
+      return field;
+    }
+
+    boolean bare() {
+      return bare;
+    }
+  }
 
   private final Set<NodeKind> kinds;
   private final Graph facts;
@@ -46,7 +72,7 @@ public final class CallFacts implements LayerSource {
     try (QueryRun run = new QueryRun(queries, sources)) {
       Constants constants = new Constants(run, "java");
       List<Node> nodes = new ArrayList<>();
-      for (Source source : SOURCES) {
+      for (Source source : Source.values()) {
         for (Hit hit : run.hits(source.language(), source.query())) {
           nodes.add(node(source, hit, constants));
         }

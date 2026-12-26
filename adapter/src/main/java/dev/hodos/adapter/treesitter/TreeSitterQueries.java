@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.treesitter.TSLanguage;
 import org.treesitter.TSNode;
@@ -40,23 +41,21 @@ public final class TreeSitterQueries implements SourceQueries {
       parser.setLanguage(grammar);
       tree = parser.parseString(null, text);
     }
-    return new Read(language, grammar, tree, text, file);
+    return new Read(new Source(file, text), tree, name -> compiled(language, grammar, name));
   }
 
-  private final class Read implements Parsed {
+  private record Source(String file, String text) {}
 
-    private final String language;
-    private final TSLanguage grammar;
+  private static final class Read implements Parsed {
+
+    private final Source source;
     private final TSTree tree;
-    private final String text;
-    private final String file;
+    private final Function<String, TSQuery> queries;
 
-    Read(String language, TSLanguage grammar, TSTree tree, String text, String file) {
-      this.language = language;
-      this.grammar = grammar;
+    Read(Source source, TSTree tree, Function<String, TSQuery> queries) {
+      this.source = source;
       this.tree = tree;
-      this.text = text;
-      this.file = file;
+      this.queries = queries;
     }
 
     @Override
@@ -66,7 +65,7 @@ public final class TreeSitterQueries implements SourceQueries {
         return Optional.empty();
       }
       int line = firstError(root).getStartPoint().getRow() + 1;
-      return Optional.of(new Span(file, line, line));
+      return Optional.of(new Span(source.file(), line, line));
     }
 
     @Override
@@ -76,7 +75,7 @@ public final class TreeSitterQueries implements SourceQueries {
         return new Result(List.of(), error);
       }
       return new Result(
-          matches(compiled(language, grammar, query), tree.getRootNode(), text, file),
+          matches(queries.apply(query), tree.getRootNode(), source.text(), source.file()),
           Optional.empty());
     }
 
