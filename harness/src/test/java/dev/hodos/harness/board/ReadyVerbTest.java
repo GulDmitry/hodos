@@ -40,6 +40,27 @@ class ReadyVerbTest {
   }
 
   @Test
+  void whenAStepNamesAHarnessScriptThenItIsACommandAndAHomeBinOneIsNot() throws Exception {
+    Files.createDirectories(repository.resolve("backlog/tasks"));
+    Files.writeString(
+        repository.resolve("backlog/tasks/abc-7 - t.md"),
+        """
+        <!-- SECTION:PLAN:BEGIN -->
+        1. Files `a`. WHEN x THEN y. Run `harness/bin/tool`.
+        2. Files `b`. WHEN x THEN y. Run `~/bin/tool`.
+        <!-- SECTION:PLAN:END -->
+        <!-- SECTION:NOTES:BEGIN -->
+        <!-- SECTION:NOTES:END -->
+        """);
+    TestLoopBuilder loop = new TestLoopBuilder(repository);
+
+    int exit = new CommandLine(new ReadyVerb(loop.build())).execute("ABC-7");
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(loop.terminal()).contains("not ready: step 2: no command").doesNotContain("step 1");
+  }
+
+  @Test
   void whenEveryStepIsCompleteAndNoLineIsBlockedThenExitIsZeroAndTheNotesAreCompacted()
       throws Exception {
     Path file = repository.resolve("backlog/tasks/abc-7 - t.md");

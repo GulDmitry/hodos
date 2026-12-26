@@ -10,7 +10,7 @@ public final class Readiness {
 
   private static final Pattern STEP = Pattern.compile("^(\\d+)\\. .*");
   private static final Pattern COMMAND =
-      Pattern.compile("(`\\./gradlew |`~/bin/|(?i:check|done)[^:\\n]*:\\s*`)");
+      Pattern.compile("(`\\./gradlew |`harness/bin/|(?i:check|done)[^:\\n]*:\\s*`)");
 
   public List<String> findings(List<String> plan, List<String> notes) {
     List<String> found = new ArrayList<>();

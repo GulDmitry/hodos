@@ -111,6 +111,7 @@ public final class SpawnVerb implements Callable<Integer> {
 
   private List<String> flags() {
     List<String> flags = new ArrayList<>(loop.context().config().sessionFlags());
+    flags.addAll(List.of("--settings", loop.context().state().file("settings.json").toString()));
     if (!model.isEmpty()) {
       flags.addAll(List.of("--model", model));
     }

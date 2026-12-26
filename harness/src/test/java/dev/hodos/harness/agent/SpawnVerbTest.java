@@ -67,6 +67,8 @@ class SpawnVerbTest {
     assertThat(agent.prompts().getFirst())
         .startsWith("Build the loop.")
         .contains("backlog task edit ABC-7 --append-notes");
+    assertThat(agent.headlessFlags().getFirst())
+        .containsSequence("--settings", repository.resolve("local/loop/settings.json").toString());
     assertThat(loop.agents().live()).containsExactly("ABC-7");
     assertThat(loop.runningWork().stopDetached()).isEmpty();
   }

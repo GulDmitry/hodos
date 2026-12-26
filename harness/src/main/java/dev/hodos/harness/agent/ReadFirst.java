@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -91,6 +92,6 @@ final class ReadFirst {
 
   private static String segment(String part) {
     int dot = part.lastIndexOf('.');
-    return (dot > 0 ? part.substring(0, dot) : part).toLowerCase(java.util.Locale.ROOT);
+    return (dot > 0 ? part.substring(0, dot) : part).toLowerCase(Locale.ROOT);
   }
 }
