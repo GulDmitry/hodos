@@ -9,23 +9,33 @@ and smallest at equal recall? Where does text a model wrote once pay? Does the a
 
 ## Verdict
 
-**Nothing found measures what one line of a specification index should hold. hodos measures it: six deterministic shapes, two
-uses of model-written text and the written concern filter, each one `nav` arm against today's `flat`.**
+**No shape passed the go rule on Claude Haiku: `flat` stays the default, and every shape stays a `nav` arm**
+([decision](../decisions/NNNN-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)). Stage C waits for its concern labels,
+stage E for a local model server that is not shared, and stage D was not needed: it confirms only a shape that passed.
 
-- **The listing is the whole cost.** In the `flat` arm nearly every token read is the index; what the model opens after is small
-  ([measurement](../measurements.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1)). The ids alone are about a third of it
-  ([measurement](../measurements.md#2026-12-25-the-flat-index-fits-its-cap-by-cutting-its-longest-summaries)).
-- **An index the model must ask for is not read.** hodos's `tools` arm reads a fraction of the tokens and loses over half the
-  recall; Haiku answered with no verb called in about a third of runs
-  ([measurement](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)). Vercel saw the same of a
-  skill. So a smaller shape must still arrive unasked.
-- **A byte-identical index is what a prompt cache needs.** A cached prefix is billed at a tenth; a shortlist built per task is
-  never a shared prefix. Tokens read and tokens billed are two scores, and hodos records only the first.
-- **Model-written text has evidence for search, mixed evidence for a listing.** Generated queries added to a lexical index raise
-  its ranking and cost no listing token. Generated descriptions help in two studies and add nothing in two others.
-- **The open pair of the last bench is confounded.** The old index and today's were read from two commits of the tree, so the
-  token difference mixes the line's shape with the requirements listed (this note's reading of that section). One arm on one
-  tree separates them.
+- **Only the ids shrink the listing.** Across the five corpora `ids` is 56 to 69 % smaller than `flat`; `grouped` and `terms`
+  are within 15 %, and the old index's line is level on hodos and larger on the four others
+  ([stage 0](../measurements.md#2026-12-26-the-size-of-each-index-shape-and-the-share-of-gold-in-the-top-k-lines)).
+- **The open pair of the last bench was the tree, not the line.** On one tree the old line reads 13 tokens fewer than `flat`
+  (SE 54), at recall +0.04 (SE 0.02)
+  ([stage A](../measurements.md#2026-12-26-the-index-shapes-on-claude-haiku-stage-a-of-the-index-cost-note)).
+- **Cutting the listing cuts the bill by under half as much.** The index is about 8 k of a run's 13 k billed tokens: `flat+ids`
+  reads 4738 fewer and bills 2274 fewer (SE 2185), at recall -0.14 (SE 0.06) (stage A).
+- **Only a ranking cuts the bill past its error, and it loses recall.** `flat+shortlist` bills 6017 fewer (SE 1361) at recall
+  -0.18 (SE 0.06) (stage A). With kept generated queries in its postings it bills 6683 fewer (SE 1669) at recall -0.10 (SE 0.04),
+  below the -0.05 margin
+  ([stage B](../measurements.md#2026-12-26-generated-lines-and-generated-queries-on-claude-haiku-stage-b-of-the-index-cost-note)).
+  At k 20 BM25 holds all gold for 6 of hodos's 18 cases (stage 0): the ranking over the task's words is the limit.
+- **A generated line in the listing gains nothing.** `flat+generated` holds recall (-0.01, SE 0.05) and bills 1990 more
+  (SE 2436) (stage B), so the default index stays extractive.
+- **An index the model must ask for is read less.** `flat+two-level` loses 0.35 recall (SE 0.09) for 1.75 more hops (stage A),
+  as the `tools` arm lost over half
+  ([measurement](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)); Vercel saw the same of a
+  skill (section 1).
+- **The loss sits in questions needing several requirements.** That class carries the loss of every cut shape; why is
+  unmeasured (stages A and B).
+- **Unverified**: whether the same holds on a model with another tokenizer, and on the four other corpora; both are stages
+  this verdict did not run.
 
 ## 1. What an always-loaded index costs
 
@@ -44,8 +54,8 @@ uses of model-written text and the written concern filter, each one `nav` arm ag
 What follows:
 
 - The cost of an index is three numbers: tokens in context, tokens billed with the cache, and tokens under the reader's own
-  tokenizer. hodos counts four characters a token ([`index`](../../openspec/specs/index/spec.md), unmeasured) and prices a cache
-  read as fresh input, so it has the first only.
+  tokenizer. hodos counts four characters a token ([`index`](../../openspec/specs/index/spec.md), unmeasured) and `nav` reports
+  billed tokens at configured cache weights; the reader's own count is taken by hand, as in stage 0.
 - Peers shrink a listing by dropping what repeats (Vercel's folder written once before its files) and by ranking to a budget
   (Aider). Neither reports recall before and after.
 - A trained compressor is a model in the build. A rule that drops words is not, and no source measures one on identifiers.
@@ -124,10 +134,7 @@ Each is one `nav` arm over the same tree, cases and seeds as `flat`. A shape is 
 
 ## The experiments that settle it
 
-Stage 0 ran on the five corpora, in Haiku's tokens and characters, not the local model's
-([measurement](../measurements.md#2026-12-26-the-size-of-each-index-shape-and-the-share-of-gold-in-the-top-k-lines)): the
-shortlist's k stays 20, and `flat+shortlist-expanded` runs in stage B. Stage A ran ([measurement](../measurements.md#2026-12-26-the-index-shapes-on-claude-haiku-stage-a-of-the-index-cost-note)): no shape passed the go rule, so `flat` stays and stage D is not run. Stage B ran ([measurement](../measurements.md#2026-12-26-generated-lines-and-generated-queries-on-claude-haiku-stage-b-of-the-index-cost-note)): neither generated arm passed. Stage C waits for its labels and stage E for the local server. Sizes in runs; cost at the
-list price of the
+Stages 0, A and B ran; their results are the Verdict. Sizes in runs; cost at the list price of the
 [last bench](../measurements.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1), every figure an estimate.
 
 | stage | what | model | runs | cost |
@@ -143,7 +150,7 @@ list price of the
 - **Scores**: recall, f1, tokens read, tokens billed (fresh, cache-written and cache-read apart), hops; paired by seed, error
   over cases, each case class apart.
 - **Go**: a shape becomes the default when it saves billed tokens past 2 SE in stage A and in stage D, and recall and f1 are
-  not lower past 2 SE in either. Where two pass, the one with fewer tokens.
+  not lower past 2 SE in either, recall's point estimate not below -0.05. Where two pass, the one with fewer tokens.
 - **Unverified before stage D**: whether the largest corpus's ids alone fit the cap; if not, its baseline is the `tools` arm
   with the `index` verb.
 

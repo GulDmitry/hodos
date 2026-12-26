@@ -21,6 +21,7 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | The compiled index and `route`, `search`, `open`, `neighbours`, `export llms-txt` | built | [index](../openspec/specs/index/spec.md) |
 | `hodos mcp` and `hodos serve`: the verbs as read-only MCP tools | built | [mcp](../openspec/specs/mcp/spec.md) |
 | `hodos nav`: a small model walks the specification by links, scored on recall, precision, tokens and hops | built | [nav](../openspec/specs/nav/spec.md) |
+| Index shapes as `nav` arms: ids, grouped, terms, half cap, old line, shortlist, two-level, generated line and queries, concern filter; none passed the go rule, `flat` stays the default | built, a `nav` variant only | [index-cost](research/index-cost.md#verdict) |
 | `hodos advise` and `hodos review`: the restructurings that clear the most findings; two kinds built | advisory | [advise](../openspec/specs/advise/spec.md) |
 | `hodos proof`: a model's code mutant says whether each scenario is pinned | advisory | [proof](../openspec/specs/proof/spec.md) |
 | `hodos --help` by group, an error that names its fix, colour by terminal and variables, progress on a slow run | built | [research](research/cli-usability.md) |
