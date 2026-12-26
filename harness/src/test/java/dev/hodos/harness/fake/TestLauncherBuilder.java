@@ -61,6 +61,11 @@ public final class TestLauncherBuilder {
     return this;
   }
 
+  public String hookInput(String command) {
+    return "{\"cwd\":\"%s\",\"tool_input\":{\"command\":\"%s\"}}"
+        .formatted(root, command.replace("\"", "\\\""));
+  }
+
   public Path root() {
     return root;
   }

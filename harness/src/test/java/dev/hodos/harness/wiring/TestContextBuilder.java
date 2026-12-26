@@ -1,7 +1,10 @@
 package dev.hodos.harness.wiring;
 
 import dev.hodos.harness.config.LoopConfig;
+import dev.hodos.harness.fake.FakeClock;
+import dev.hodos.harness.fake.TestCodexbarBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
+import dev.hodos.harness.host.HostPrograms;
 import dev.hodos.harness.port.Ports;
 import dev.hodos.harness.state.StateDir;
 import dev.hodos.harness.verb.Context;
@@ -12,6 +15,8 @@ import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import picocli.CommandLine.Help.Ansi;
 
 // A context over a repository folder; out and err both go to the one writer a test reads.
@@ -26,6 +31,23 @@ public final class TestContextBuilder {
 
   public TestContextBuilder ports(Ports ports) {
     this.ports = ports;
+    return this;
+  }
+
+  public TestContextBuilder hostPrograms() {
+    ports = new TestPortsBuilder().programs(new HostPrograms()).build();
+    return this;
+  }
+
+  public TestContextBuilder countedUsage(FakeClock clock, AtomicInteger reads) {
+    ports =
+        new TestPortsBuilder()
+            .clock(clock)
+            .usage(() -> {
+              reads.incrementAndGet();
+              return Optional.of(new TestCodexbarBuilder().build());
+            })
+            .build();
     return this;
   }
 
