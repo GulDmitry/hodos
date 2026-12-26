@@ -1,7 +1,6 @@
 package dev.hodos.adapter.index;
 
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.config.Reach;
 import dev.hodos.core.index.GeneratedSummary;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -18,10 +17,6 @@ public final class SummariesFile {
 
   private final JsonMapper mapper = IndexJson.mapper();
   private final Path file;
-
-  public SummariesFile(Path root) {
-    this(root, Reach.SUMMARIES);
-  }
 
   public SummariesFile(Path root, String relative) {
     file = root.resolve(relative);

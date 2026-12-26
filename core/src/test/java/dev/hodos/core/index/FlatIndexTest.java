@@ -132,16 +132,11 @@ class FlatIndexTest {
     assertThat(flat.renderAll(index)).isEqualTo(flat.render(index));
   }
 
-  private static TestIndexBuilder twoCapabilities() {
-    return new TestIndexBuilder()
-        .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.");
-  }
-
   @Test
   void idsShapeGivesOneLineOfIdAlonePerRequirement() {
     Index index =
-        twoCapabilities()
+        new TestIndexBuilder()
+            .linkAndGateRequirements()
             .requirement("Anchors reach headings", 9, "check: An anchor SHALL reach a heading.")
             .build();
 
@@ -154,7 +149,7 @@ class FlatIndexTest {
 
   @Test
   void groupedShapeWritesTheIdPrefixOnceAndStartsEachLineWithTheSlugThatCompletesIt() {
-    Index index = twoCapabilities().build();
+    Index index = new TestIndexBuilder().linkAndGateRequirements().build();
 
     assertThat(new FlatIndex(8000, IndexShape.GROUPED).render(index).lines())
         .containsExactly(
@@ -178,7 +173,7 @@ class FlatIndexTest {
 
   @Test
   void capabilityPrefixShapeStartsEachSummaryWithItsCapabilityAndAColon() {
-    Index index = twoCapabilities().build();
+    Index index = new TestIndexBuilder().linkAndGateRequirements().build();
 
     assertThat(new FlatIndex(8000, IndexShape.CAPABILITY_PREFIX).render(index).lines())
         .containsExactly(
@@ -191,8 +186,8 @@ class FlatIndexTest {
     for (IndexShape shape : IndexShape.values()) {
       FlatIndex flat = new FlatIndex(8000, shape);
 
-      assertThat(flat.render(twoCapabilities().build()))
-          .isEqualTo(flat.render(twoCapabilities().build()));
+      assertThat(flat.render(new TestIndexBuilder().linkAndGateRequirements().build()))
+          .isEqualTo(flat.render(new TestIndexBuilder().linkAndGateRequirements().build()));
     }
   }
 }

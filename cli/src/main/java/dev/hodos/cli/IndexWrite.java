@@ -31,9 +31,10 @@ final class IndexWrite {
     SummaryWriter.Written written =
         new SummaryWriter(
                 model,
-                configuration.nav().model().orElseThrow().name(),
                 new Summary(configuration.caps().summaryChars()),
-                Duration.ofSeconds(configuration.nav().limits().seconds()))
+                new SummaryWriter.Asking(
+                    configuration.nav().model().orElseThrow().name(),
+                    Duration.ofSeconds(configuration.nav().limits().seconds())))
             .write(indexed.extracted(), indexed.tree(), file.read());
     file.write(written.entries());
     spec.commandLine()

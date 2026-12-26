@@ -6,16 +6,15 @@ import org.junit.jupiter.api.Test;
 
 class CapabilityLinesTest {
 
-  private static Index tree() {
-    return new TestIndexBuilder()
-        .capabilities(2, "purpose")
-        .requirement("Links reach files", 3, "c1: A link SHALL reach a file.")
-        .build();
-  }
-
   @Test
   void twoCapabilitiesGiveTwoLinesOfNameAndPurpose() {
-    assertThat(new CapabilityLines(tree(), new FlatIndex(8000)).all().lines())
+    Index index =
+        new TestIndexBuilder()
+            .capabilities(2, "purpose")
+            .requirement("Links reach files", 3, "c1: A link SHALL reach a file.")
+            .build();
+
+    assertThat(new CapabilityLines(index, new FlatIndex(8000)).all().lines())
         .containsExactly("c1 purpose", "c2 purpose");
   }
 
@@ -35,7 +34,13 @@ class CapabilityLinesTest {
 
   @Test
   void unknownCapabilityIsRefusedByName() {
-    assertThat(new CapabilityLines(tree(), new FlatIndex(8000)).of("zebra").refusal())
+    Index index =
+        new TestIndexBuilder()
+            .capabilities(2, "purpose")
+            .requirement("Links reach files", 3, "c1: A link SHALL reach a file.")
+            .build();
+
+    assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("zebra").refusal())
         .contains("no capability is named `zebra`");
   }
 

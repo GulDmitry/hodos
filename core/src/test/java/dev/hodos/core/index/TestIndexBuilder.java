@@ -21,6 +21,11 @@ final class TestIndexBuilder {
   private final List<IndexEdge> edges = new ArrayList<>();
   private final List<Route> routes = new ArrayList<>();
 
+  TestIndexBuilder linkAndGateRequirements() {
+    return requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.");
+  }
+
   TestIndexBuilder requirement(String title, int line, String summary) {
     return requirement("specs/check/spec.md", title, line, summary);
   }

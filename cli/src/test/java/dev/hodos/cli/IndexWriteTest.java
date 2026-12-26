@@ -68,7 +68,7 @@ class IndexWriteTest {
   @Test
   void indexTwiceWithAKeptFileCallsNoModelAndPrintsEqualBytes() throws IOException {
     tree();
-    new SummariesFile(root)
+    new SummariesFile(root, ".hodos/summaries.json")
         .write(
             List.of(
                 GeneratedSummary.of(

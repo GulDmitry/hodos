@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.GeneratedSummary;
-import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Open;
 import dev.hodos.core.index.Vector;
 import dev.hodos.core.index.Vectors;
@@ -20,7 +19,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -245,26 +243,26 @@ class ArmToolsTest {
 
   @Test
   void idsVariantGivesTheIdsAloneAndListsOpen() {
-    ArmTools tools = flat(Variant.IDS, new TestCorpusBuilder());
+    ArmTools tools = new TestCorpusBuilder().flatArm(Variant.IDS);
 
     assertThat(tools.context("any task"))
         .isEqualTo("check#requirement:anchors-resolve\ncheck#requirement:links-resolve\n");
-    assertThat(names(tools)).isEqualTo("open");
+    assertThat(tools.tools()).extracting(ToolDefinition::name).containsExactly("open");
   }
 
   @Test
   void shortlistVariantGivesTheLinesRankedForTheTaskAndListsSearchAndOpen() {
-    ArmTools tools = flat(Variant.SHORTLIST, new TestCorpusBuilder());
+    ArmTools tools = new TestCorpusBuilder().flatArm(Variant.SHORTLIST);
 
     assertThat(tools.context("which anchors").lines())
         .hasSize(1)
         .allSatisfy(line -> assertThat(line).startsWith("check#requirement:anchors-resolve "));
-    assertThat(names(tools)).isEqualTo("open search");
+    assertThat(tools.tools()).extracting(ToolDefinition::name).containsExactly("open", "search");
   }
 
   @Test
   void twoLevelVariantAnswersACapabilitysLinesToIndexCalledWithIt() {
-    ArmTools tools = flat(Variant.TWO_LEVEL, new TestCorpusBuilder().capability("check"));
+    ArmTools tools = new TestCorpusBuilder().capability("check").flatArm(Variant.TWO_LEVEL);
 
     ToolAnswer answer =
         tools.answer(new ToolCall("c1", "index", Map.of("capability", "check")), Set.of());
@@ -272,7 +270,7 @@ class ArmToolsTest {
     assertThat(answer.text().lines())
         .allSatisfy(line -> assertThat(line).startsWith("check#requirement:"))
         .hasSize(2);
-    assertThat(names(tools)).isEqualTo("open index");
+    assertThat(tools.tools()).extracting(ToolDefinition::name).containsExactly("open", "index");
   }
 
   @Test
@@ -292,12 +290,10 @@ class ArmToolsTest {
   @Test
   void concernVariantGivesTheLinesOfTheIdsTheFileNames() {
     ArmTools tools =
-        flat(
-            Variant.CONCERN,
-            new TestCorpusBuilder()
-                .requirement("check#requirement:gates-read", "Gates read", 5, 6)
-                .concerns(
-                    Set.of("check#requirement:links-resolve", "check#requirement:gates-read")));
+        new TestCorpusBuilder()
+            .requirement("check#requirement:gates-read", "Gates read", 5, 6)
+            .concerns(Set.of("check#requirement:links-resolve", "check#requirement:gates-read"))
+            .flatArm(Variant.CONCERN);
 
     assertThat(tools.context("").lines())
         .extracting(line -> line.substring(0, line.indexOf(' ')))
@@ -308,7 +304,7 @@ class ArmToolsTest {
   void concernFileNamingAnIdNoNodeCarriesStopsTheBenchNamingIt() {
     TestCorpusBuilder corpus = new TestCorpusBuilder().concerns(Set.of("check#requirement:nope"));
 
-    assertThatThrownBy(() -> flat(Variant.CONCERN, corpus))
+    assertThatThrownBy(() -> corpus.flatArm(Variant.CONCERN))
         .isInstanceOf(CaseException.class)
         .hasMessage(
             "the key `nav.concern-ids` names `check#requirement:nope`, which no node of the tree"
@@ -317,7 +313,7 @@ class ArmToolsTest {
 
   @Test
   void concernArmWhoseKeyNamesNoFileStopsTheBenchNamingTheKey() {
-    assertThatThrownBy(() -> flat(Variant.CONCERN, new TestCorpusBuilder()))
+    assertThatThrownBy(() -> new TestCorpusBuilder().flatArm(Variant.CONCERN))
         .isInstanceOf(CaseException.class)
         .hasMessage(
             "the arm `flat+concern` reads the concern ids from the key `nav.concern-ids`, which"
@@ -326,7 +322,7 @@ class ArmToolsTest {
 
   @Test
   void generatedVariantWithNoFreshKeptLineGivesTheFlatContext() {
-    ArmTools plain = flat(Variant.GENERATED, new TestCorpusBuilder());
+    ArmTools plain = new TestCorpusBuilder().flatArm(Variant.GENERATED);
 
     assertThat(plain.context(""))
         .isEqualTo(
@@ -340,30 +336,12 @@ class ArmToolsTest {
   void generatedVariantGivesAFreshKeptLineInPlaceOfTheExtractedOne() {
     TestCorpusBuilder builder = new TestCorpusBuilder();
     String id = "check#requirement:links-resolve";
-    String source = new Open(builder.tree()).answer(indexNode(builder, id));
+    String source = new Open(builder.tree()).answer(builder.node(id));
     ArmTools tools =
-        flat(
-            Variant.GENERATED,
-            builder.generated(
-                List.of(GeneratedSummary.of(id, source, "Open when a link breaks."))));
+        builder
+            .generated(List.of(GeneratedSummary.of(id, source, "Open when a link breaks.")))
+            .flatArm(Variant.GENERATED);
 
     assertThat(tools.context("")).contains(id + " Open when a link breaks.\n");
-  }
-
-  private static IndexNode indexNode(TestCorpusBuilder builder, String id) {
-    return builder.corpus(Optional.empty(), 8000).index().nodes().stream()
-        .filter(node -> node.id().equals(id))
-        .findFirst()
-        .orElseThrow();
-  }
-
-  private static ArmTools flat(Variant variant, TestCorpusBuilder builder) {
-    return new ArmTools(
-        new ArmSpec(Arm.FLAT, Optional.of(variant)),
-        List.of(builder.corpus(Optional.empty(), 8000)));
-  }
-
-  private static String names(ArmTools tools) {
-    return tools.tools().stream().map(ToolDefinition::name).collect(Collectors.joining(" "));
   }
 }

@@ -14,10 +14,6 @@ import org.junit.jupiter.api.Test;
 
 class SummaryWriterTest {
 
-  private static final String SPEC = "A\na\na\na\na\nB\nb\nb\nb\nb\n";
-  private static final String CHANGED = "A\na\na\na\na\nB\nb\nb\nb\nchanged\n";
-  private static final Graph NONE = new Graph(List.of(), List.of(), List.of());
-
   @Test
   void secondRunOverAnUnchangedTreeCallsNoModelAndKeepsTheEntries() {
     AtomicInteger calls = new AtomicInteger();
@@ -27,13 +23,18 @@ class SummaryWriterTest {
           return new Turn("check: Gates read.\n- gate reading\n2) tree access", List.of(), 1, 1);
         };
     SummaryWriter writer =
-        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+        new SummaryWriter(
+            model, new Summary(200), new SummaryWriter.Asking("haiku", Duration.ofSeconds(1)));
     Index index =
         new TestIndexBuilder()
             .requirement("Gates", 1, "check: Gates.")
             .requirement("Links", 6, "check: Links.")
             .build();
-    FakeSpecTree tree = new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC));
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nb\n"));
     SummaryWriter.Written first = writer.write(index, tree, List.of());
     calls.set(0);
 
@@ -52,7 +53,8 @@ class SummaryWriterTest {
           return new Turn("check: Gates read.", List.of(), 1, 1);
         };
     SummaryWriter writer =
-        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+        new SummaryWriter(
+            model, new Summary(200), new SummaryWriter.Asking("haiku", Duration.ofSeconds(1)));
     Index index =
         new TestIndexBuilder()
             .requirement("Gates", 1, "check: Gates.")
@@ -61,14 +63,20 @@ class SummaryWriterTest {
     SummaryWriter.Written first =
         writer.write(
             index,
-            new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC)),
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()),
+                Map.of(),
+                Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nb\n")),
             List.of());
     calls.set(0);
 
     SummaryWriter.Written second =
         writer.write(
             index,
-            new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", CHANGED)),
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()),
+                Map.of(),
+                Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nchanged\n")),
             first.entries());
 
     assertThat(calls).hasValue(1);
@@ -81,9 +89,14 @@ class SummaryWriterTest {
         (conversation, within) ->
             new Turn("A gate reads the tree.\n- gate reading\n2) tree access", List.of(), 1, 1);
     SummaryWriter writer =
-        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+        new SummaryWriter(
+            model, new Summary(200), new SummaryWriter.Asking("haiku", Duration.ofSeconds(1)));
     Index index = new TestIndexBuilder().requirement("Gates", 1, "check: Gates.").build();
-    FakeSpecTree tree = new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC));
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nb\n"));
 
     GeneratedSummary kept = writer.write(index, tree, List.of()).entries().getFirst();
 
@@ -106,13 +119,18 @@ class SummaryWriterTest {
           throw new ModelException("no answer");
         };
     SummaryWriter writer =
-        new SummaryWriter(model, "haiku", new Summary(200), Duration.ofSeconds(1));
+        new SummaryWriter(
+            model, new Summary(200), new SummaryWriter.Asking("haiku", Duration.ofSeconds(1)));
     Index index =
         new TestIndexBuilder()
             .requirement("Gates", 1, "check: Gates.")
             .requirement("Links", 6, "check: Links.")
             .build();
-    FakeSpecTree tree = new FakeSpecTree(NONE, Map.of(), Map.of("specs/check/spec.md", SPEC));
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nb\n"));
 
     SummaryWriter.Written written = writer.write(index, tree, List.of());
 

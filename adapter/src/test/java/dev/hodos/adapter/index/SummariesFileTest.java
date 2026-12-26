@@ -26,7 +26,7 @@ class SummariesFileTest {
         "[{\"id\": \"check#requirement:links\", \"hash\": \"h1\", \"text\": \"check: A link"
             + " resolves.\", \"queries\": [\"zebra\"], \"model\": \"haiku\"}]");
 
-    assertThat(new SummariesFile(root).read())
+    assertThat(new SummariesFile(root, ".hodos/summaries.json").read())
         .containsExactly(
             new GeneratedSummary(
                 "check#requirement:links",
@@ -38,7 +38,7 @@ class SummariesFileTest {
 
   @Test
   void noSummariesFileReadsAsNoGeneratedSummary() {
-    assertThat(new SummariesFile(root).read()).isEmpty();
+    assertThat(new SummariesFile(root, ".hodos/summaries.json").read()).isEmpty();
   }
 
   @ParameterizedTest
@@ -56,7 +56,7 @@ class SummariesFileTest {
     Files.createDirectories(root.resolve(".hodos"));
     Files.writeString(root.resolve(".hodos/summaries.json"), stored);
 
-    assertThatThrownBy(() -> new SummariesFile(root).read())
+    assertThatThrownBy(() -> new SummariesFile(root, ".hodos/summaries.json").read())
         .isInstanceOf(ConfigurationException.class)
         .hasMessage(root.resolve(".hodos/summaries.json") + " " + reason);
   }

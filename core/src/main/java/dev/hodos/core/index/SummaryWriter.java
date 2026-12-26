@@ -29,15 +29,13 @@ public final class SummaryWriter {
           + " using words the requirement text does not hold. Nothing else.";
 
   private final Model model;
-  private final String name;
   private final Summary summary;
-  private final Duration within;
+  private final Asking asking;
 
-  public SummaryWriter(Model model, String name, Summary summary, Duration within) {
+  public SummaryWriter(Model model, Summary summary, Asking asking) {
     this.model = model;
-    this.name = name;
     this.summary = summary;
-    this.within = within;
+    this.asking = asking;
   }
 
   public Written write(Index index, SpecTree tree, List<GeneratedSummary> kept) {
@@ -71,7 +69,7 @@ public final class SummaryWriter {
             .next(
                 new Conversation(
                     SYSTEM, List.of(new Prompt(node.title() + "\n\n" + source)), List.of()),
-                within)
+                asking.within())
             .text();
     List<String> lines = answer.lines().map(String::strip).filter(line -> !line.isEmpty()).toList();
     Matcher prefix = PREFIX.matcher(node.summary());
@@ -84,12 +82,14 @@ public final class SummaryWriter {
             .map(line -> LIST_MARK.matcher(line).replaceFirst(""))
             .limit(QUERIES)
             .toList();
-    return GeneratedSummary.of(node.id(), source, text, queries, name);
+    return GeneratedSummary.of(node.id(), source, text, queries, asking.name());
   }
 
   private static boolean requirement(IndexNode node) {
     return node.kind() == NodeKind.REQUIREMENT;
   }
+
+  public record Asking(String name, Duration within) {}
 
   public record Written(List<GeneratedSummary> entries, int calls, Optional<String> failure) {
 

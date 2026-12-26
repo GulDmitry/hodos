@@ -13,8 +13,12 @@ import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.GeneratedSummary;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.IndexMeta;
+import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Summaries;
 import dev.hodos.core.index.Summary;
+import dev.hodos.core.nav.Arm;
+import dev.hodos.core.nav.ArmSpec;
+import dev.hodos.core.nav.Variant;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Heading;
@@ -154,6 +158,18 @@ final class TestCorpusBuilder {
 
   SpecTree tree() {
     return new FakeSpecTree(new Graph(nodes, edges, List.of()), texts, documents);
+  }
+
+  ArmTools flatArm(Variant variant) {
+    return new ArmTools(
+        new ArmSpec(Arm.FLAT, Optional.of(variant)), List.of(corpus(Optional.empty(), 8000)));
+  }
+
+  IndexNode node(String id) {
+    return corpus(Optional.empty(), 8000).index().nodes().stream()
+        .filter(each -> each.id().equals(id))
+        .findFirst()
+        .orElseThrow();
   }
 
   Corpus corpus(Optional<String> indexPage, int flatIndexTokens) {
