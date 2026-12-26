@@ -84,6 +84,18 @@ embedding:                 # the model search ranks by vector too, its keys thos
   endpoint: http://localhost:11434/v1
   name: nomic-embed-text
   local: true
+org:                       # an organization tree; its presence makes `organization` the default profile
+  model: workspace.json            # the architecture model's export; none by default
+  mounts:                          # the repositories mounted into the tree, by id; none by default
+    web:
+      path: ../web                 # the folder holding the mount; required
+      module: ui                   # the module inside it; none by default
+      reason: the customer front end   # why it is mounted; none by default
+  contexts:                        # a business context to the globs of its facts; none by default
+    billing: ['billing/**']
+  out: organization                # the folder `org generate` writes the stores to; the default
+  ignore: ['**/vendor/**']         # globs a mount's scan leaves out; none by default
+  gating: [layers]                 # the advisory gates whose findings fail the run: architecture, layers, patterns; none by default
 corpus:
   private: false           # true: only a model marked local is called
 ```
