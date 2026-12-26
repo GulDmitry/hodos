@@ -1183,12 +1183,12 @@
     "from" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
     "kind" : "mentions",
     "to" : "#code:GitSource",
-    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+    "fingerprint" : "25bab820420e1107bcde9e5428697615a1cd3aae6cdf4cd7e69c02325984947b"
   }, {
     "from" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
     "kind" : "mentions",
     "to" : "#code:Source",
-    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+    "fingerprint" : "25bab820420e1107bcde9e5428697615a1cd3aae6cdf4cd7e69c02325984947b"
   }, {
     "from" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
     "kind" : "mentions",
@@ -1218,57 +1218,57 @@
     "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
     "kind" : "mentions",
     "to" : "#code:ServeCommand",
-    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
   }, {
     "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
     "kind" : "mentions",
     "to" : "#code:Serving",
-    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
   }, {
     "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
     "kind" : "mentions",
     "to" : "#code:SourceRefreshCommand",
-    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
   }, {
     "from" : "mcp#requirement:http-endpoints-are-guarded",
     "kind" : "mentions",
     "to" : "#code:BearerFilter",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
   }, {
     "from" : "mcp#requirement:http-endpoints-are-guarded",
     "kind" : "mentions",
     "to" : "#code:EraSwitch",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
   }, {
     "from" : "mcp#requirement:http-endpoints-are-guarded",
     "kind" : "mentions",
     "to" : "#code:HttpEndpoints",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
   }, {
     "from" : "mcp#requirement:http-endpoints-are-guarded",
     "kind" : "mentions",
     "to" : "#code:Origin",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
   }, {
     "from" : "mcp#requirement:http-endpoints-are-guarded",
     "kind" : "mentions",
     "to" : "#code:OriginFilter",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
   }, {
     "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
     "kind" : "mentions",
     "to" : "#code:Catalog",
-    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+    "fingerprint" : "6731d21b362fe41e14cd7bf16623dfdd0b8149f68cd4b15c8d14724f3e8bdff4"
   }, {
     "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
     "kind" : "mentions",
     "to" : "#code:Judging",
-    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+    "fingerprint" : "6731d21b362fe41e14cd7bf16623dfdd0b8149f68cd4b15c8d14724f3e8bdff4"
   }, {
     "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
     "kind" : "mentions",
     "to" : "#code:McpJudging",
-    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+    "fingerprint" : "6731d21b362fe41e14cd7bf16623dfdd0b8149f68cd4b15c8d14724f3e8bdff4"
   }, {
     "from" : "mcp#requirement:the-mcp-server-serves-the-five-verbs",
     "kind" : "mentions",
@@ -1293,17 +1293,17 @@
     "from" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
     "kind" : "mentions",
     "to" : "#code:Instructions",
-    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+    "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
     "from" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
     "kind" : "mentions",
     "to" : "#code:McpCommand",
-    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+    "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
     "from" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
     "kind" : "mentions",
     "to" : "#code:Steering",
-    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+    "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
     "from" : "nav#requirement:a-bench-is-replayable-and-bounded",
     "kind" : "mentions",
@@ -2578,7 +2578,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
     "kind" : "specifies",
     "to" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
-    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+    "fingerprint" : "6731d21b362fe41e14cd7bf16623dfdd0b8149f68cd4b15c8d14724f3e8bdff4"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
     "kind" : "specifies",
@@ -2588,7 +2588,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-described-tools",
     "kind" : "specifies",
     "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
-    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+    "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-nav-variants",
     "kind" : "specifies",
@@ -2623,7 +2623,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
     "to" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
-    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+    "fingerprint" : "25bab820420e1107bcde9e5428697615a1cd3aae6cdf4cd7e69c02325984947b"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
@@ -2638,7 +2638,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
     "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
-    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
@@ -2648,12 +2648,12 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
     "to" : "mcp#requirement:http-endpoints-are-guarded",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
     "to" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
-    "fingerprint" : "b41e84e932db9ed5fd492af8ce45e909e2a81542e738e4462731ff13af557cd9"
+    "fingerprint" : "6731d21b362fe41e14cd7bf16623dfdd0b8149f68cd4b15c8d14724f3e8bdff4"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
@@ -2663,7 +2663,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
     "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
-    "fingerprint" : "eaa08af4b9022cb56671bb09871a7855e466ad64abf99a42537ae5b0f0dfa233"
+    "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-89-proof",
     "kind" : "specifies",
@@ -2833,12 +2833,12 @@
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
     "kind" : "specifies",
     "to" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
-    "fingerprint" : "4c105342ba57812bd65947062a14bf4ca06e4a483e4d1be92f9ffd01fcda257f"
+    "fingerprint" : "25bab820420e1107bcde9e5428697615a1cd3aae6cdf4cd7e69c02325984947b"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
     "kind" : "specifies",
     "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
-    "fingerprint" : "6b85818da3cf7f1d6dbaac6f52cf848c060268fb6dbcbb4a15abef6d651fc721"
+    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
     "kind" : "specifies",
@@ -2848,7 +2848,32 @@
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
     "kind" : "specifies",
     "to" : "mcp#requirement:http-endpoints-are-guarded",
-    "fingerprint" : "557517b2cf908aa07c3388ee7c5ea57faf386f574ebddddd325719c4cfca3d2e"
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
+    "fingerprint" : "25bab820420e1107bcde9e5428697615a1cd3aae6cdf4cd7e69c02325984947b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
+    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:http-endpoints-are-guarded",
+    "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
+    "fingerprint" : "6731d21b362fe41e14cd7bf16623dfdd0b8149f68cd4b15c8d14724f3e8bdff4"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
+    "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
     "from" : "profile#requirement:a-column-header-matches-whatever-its-case",
     "kind" : "mentions",

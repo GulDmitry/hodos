@@ -173,6 +173,63 @@ class McpCommandTest {
   }
 
   @Test
+  void checkOverFileWithNoFindingAnswersNoFinding() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.writeString(
+        root.resolve("README.md"), "# Tree\n\n[check](openspec/specs/check/spec.md)\n");
+    CommandLine hodos = Hodos.commandLine();
+    hodos.parseArgs("mcp", "--tree", root.toString(), "--check");
+    StringWriter out = new StringWriter();
+
+    Objects.requireNonNull(hodos.getSubcommands().get("mcp"))
+        .<McpCommand>getCommand()
+        .server()
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check",\
+                "arguments":{"scope":"README.md"},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString()).contains("\"text\":\"No finding.\\n\"", "\"isError\":false");
+  }
+
+  @Test
+  void checkOverScopeThatIsNoFileFolderOrNodeIdIsRefusedNamingIt() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    CommandLine hodos = Hodos.commandLine();
+    hodos.parseArgs("mcp", "--tree", root.toString(), "--check");
+    StringWriter out = new StringWriter();
+
+    Objects.requireNonNull(hodos.getSubcommands().get("mcp"))
+        .<McpCommand>getCommand()
+        .server()
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check",\
+                "arguments":{"scope":"cart#requirement:checkout"},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString())
+        .contains(
+            "\"text\":\"`cart#requirement:checkout` is no file, folder or node id of the tree\"",
+            "\"isError\":true");
+  }
+
+  @Test
   void noToolCallChangesFileOfTheTree() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(

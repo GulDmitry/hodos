@@ -132,4 +132,18 @@ class ServeCommandTest {
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains("HODOS_MCP_TOKEN");
   }
+
+  @Test
+  void treeNameHoldingSpaceExitsWith2NamingTheCharactersAllowed() {
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("serve", "--tree", "my specs=" + root);
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString())
+        .contains("A tree's name is letters, digits, `.`, `_` or `-`: my specs");
+  }
 }
