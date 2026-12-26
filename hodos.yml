@@ -28,9 +28,14 @@ code:
             harness/src/test/java]
   governs:
     check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java',
-            'gradle-plugin/src/**', 'adapter/src/main/java/dev/hodos/adapter/agnix/**',
-            'adapter/src/main/java/dev/hodos/adapter/process/Program.java', 'cli/src/main/java/dev/hodos/cli/AgentsAssembly.java',
-            'adapter/src/main/java/dev/hodos/adapter/targets/**', 'core/src/main/java/dev/hodos/core/port/BuildTargets.java']
+            'gradle-plugin/src/**', 'adapter/src/main/java/dev/hodos/adapter/targets/**',
+            'core/src/main/java/dev/hodos/core/port/BuildTargets.java']
+    agent-files: ['check/src/main/java/dev/hodos/check/HiddenGate.java', 'check/src/main/java/dev/hodos/check/Invisible.java',
+                  'check/src/main/java/dev/hodos/check/Cues.java', 'check/src/main/java/dev/hodos/check/AgentsGate.java',
+                  'adapter/src/main/java/dev/hodos/adapter/markdown/Comments.java',
+                  'adapter/src/main/java/dev/hodos/adapter/filesystem/EntryFiles.java',
+                  'adapter/src/main/java/dev/hodos/adapter/agnix/**', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
+                  'core/src/main/java/dev/hodos/core/config/Hidden.java', 'cli/src/main/java/dev/hodos/cli/AgentsAssembly.java']
     links: ['check/src/main/java/dev/hodos/check/LinksGate.java', 'check/src/main/java/dev/hodos/check/ReachableGate.java',
             'check/src/main/java/dev/hodos/check/SiteRoutes.java', 'check/src/main/java/dev/hodos/check/PathMentions.java',
             'adapter/src/main/java/dev/hodos/adapter/markdown/HeadingSlugs.java',

@@ -89,8 +89,8 @@ and keeps the cache as its local state (`HodosPlugin`).
 - **THEN** the run prints what the uncached run prints
 
 ### Requirement: A gate reading files outside the sources runs live
-`leaks`, `hidden` and `agents` read files outside the tree's sources: the terms file, the entry files, the linter's
-result. Each SHALL run on every run and never be kept (`CachedGates`).
+`leaks`, `hidden` and `agents` SHALL run on every run and never be kept, as each reads a file outside the tree's
+sources: the terms file, an entry file, the linter's result (`CachedGates`).
 #### Scenario: An entry file or a linter report changed
 - **WHEN** an entry file gains an invisible character, or the recorded linter report gains an error, after a warm run
 - **THEN** its finding is reported

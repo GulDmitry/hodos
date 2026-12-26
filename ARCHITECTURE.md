@@ -75,7 +75,7 @@ cli ──► check ──► core
 
 | you add | it goes |
 |---------|---------|
-| a gate | a class in `check/` implementing `Gate`, its id and description in `cli/Gates`, a requirement in the [`check`](openspec/specs/check/spec.md) spec, a clean and a planted-defect tree per defect class under `cli/src/test/resources/.stand/`, a dot folder so hodos's own run skips the plants |
+| a gate | a class in `check/` implementing `Gate`, its id and description in `cli/Gates`, a requirement in its [spec](openspec/specs/README.md), a clean and a planted-defect tree per defect class under `cli/src/test/resources/.stand/`, a dot folder so hodos's own run skips the plants |
 | a fact a gate needs from a document | a node, edge or diagnostic of the graph, emitted by the format in `adapter/` |
 | a specification format | a package in `adapter/`, chosen by configuration; no other ring learns its name |
 | a model vendor | a driver in `adapter/<vendor>/` behind the model port ([0004](docs/decisions/0004-model-calls-go-through-a-port.md)) |

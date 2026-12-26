@@ -1,6 +1,6 @@
 # 0022 — An external linter is a program behind a port
 
-[← decisions](README.md) · rule: [`check`](../../openspec/specs/check/spec.md) · evidence: [agent files](../research/agent-files.md) · map: [`ARCHITECTURE.md`](../../ARCHITECTURE.md) · on [0004](0004-model-calls-go-through-a-port.md), [0012](0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)
+[← decisions](README.md) · rule: [`agent-files`](../../openspec/specs/agent-files/spec.md) · evidence: [agent files](../research/agent-files.md) · map: [`ARCHITECTURE.md`](../../ARCHITECTURE.md) · on [0004](0004-model-calls-go-through-a-port.md), [0012](0012-the-configuration-is-one-file-at-the-root-of-the-tree.md)
 
 ## Status
 
