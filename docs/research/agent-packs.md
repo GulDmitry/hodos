@@ -156,6 +156,17 @@ Preregistered: the pack arm beats raw OpenAPI and the budget-matched arm by 10 p
 policy does not fall. Cards are written by hand for this run: it tests whether a correct pack helps before anyone builds the
 generator. A second run swaps in generated cards and reports the difference.
 
+## What the AppWorld pilot leaves unmeasured
+
+Pilot of 2026-12-26 ([measurement](../measurements.md#2026-12-26-appworld-pilot-the-apps-api-docs-against-hodoss-task-cards-on-claude-haiku-m8)):
+5 dev tasks of difficulty 1, one small model, 3 unseeded samples, cards one a route. No verdict under the error.
+
+- Unmeasured: the preregistered 10-point gain of the pack, on 30 tasks, with a frontier model; the budget-matched arm with
+  extra steps; hand-curated cards (the cards here are mechanical, one operation each, so they carry the effect class and
+  no workflow); the tester half; the policy-completion metric; tasks of difficulty 2 and 3, where 4 of 5 tasks here were
+  already a floor.
+- The comparison held the prefix length equal; it did not hold the answer of the model to a seed.
+
 ## What makes it not worth building
 
 - No gain over the budget-matched arm (2606.15017), or a gain on the frontier model only where the model needs no help.

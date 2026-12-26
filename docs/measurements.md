@@ -13,6 +13,35 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 AppWorld pilot: the app's API docs against hodos's task cards, on Claude Haiku (M8)
+
+- Its stand: [`stand/measurements/2026-12-26-appworld-pilot/`](../stand/measurements/2026-12-26-appworld-pilot/).
+- Command: `run.sh`, then `hodos app-index score results.tsv --ceiling 250000`. Commit `278cfb2`. AppWorld 0.1.3
+  (installed by `uv` on Python 3.11), its evaluator decides pass. Model Claude Haiku (`claude-haiku-5-5`) through the
+  `claude -p` shape of 0026; the runner holds the loop: 10 steps and 250000 tokens at most a run for both arms.
+- Corpus: AppWorld's public dev split, 5 tasks of difficulty 1 (3 on spotify, 1 on venmo, 1 on file_system), chosen by difficulty and app before any run; task ids in `tasks-dev.txt`; AppWorld's data is third-party and
+  untracked. Both arms get the task's app, picked from AppWorld's metadata, so the pilot measures within an app.
+- Arms: `code` (the app's API descriptions, then its parameters and response shapes, cut at an entry); `app-index` (the
+  cards `hodos app-index` wrote from one requirement a route of the app's OpenAPI document). Each arm's prefix is held to
+  the same length within one entry (29826 against 29883 characters for spotify, 18030 against 18439 for venmo, 8860 against
+  9318 for file_system), and AppWorld's `show_api_doc` is open to both. Equal token budget: the same prefix length,
+  step cap and ceiling; no run passed the ceiling. No seed: the 3 seeds are 3 samples. 30 runs.
+- Go/no-go: 1 train task, both arms passed. A first pass of the 5 dev tasks failed every run because the runner prompt let
+  the model answer an action task with a summary; the prompt was fixed and the 30 runs repeated. The first `code` arm
+  also ran with a prefix half the cards' length, was held to an equal one and run again.
+
+| arm | passed | runs | tokens a run | steps a run |
+|---|---|---|---|---|
+| code | 0.20 | 15 | 102043 | 7.6 |
+| app-index | 0.13 | 15 | 89517 | 6.3 |
+
+- Difference code - app-index: +0.07, clustered error 0.07, 95 % from -0.12 to 0.25 over 5 clusters. A pilot, no verdict
+  under the error. Per task, passes of 3 (code vs app-index): one task 3 vs 2, four tasks 0 vs 0: a floor, 4 of 5 tasks
+  unsolved by both arms.
+- The pack arm did not beat the API docs by the 10 points preregistered in
+  [`agent-packs`](research/agent-packs.md#the-smallest-experiment); under this error it is not shown to differ.
+- Led to: [`agent-packs`](research/agent-packs.md#what-the-appworld-pilot-leaves-unmeasured) says what stays unmeasured.
+
 ## 2026-12-26 the store arms on a private custom-format corpus (S9)
 
 - Its stand: [`stand/measurements/2026-12-26-store-arms-private/`](../stand/measurements/2026-12-26-store-arms-private/): the
