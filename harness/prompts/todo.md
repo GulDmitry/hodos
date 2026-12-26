@@ -15,7 +15,9 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    wait for its notification (red: its new first task is worked, budget allowing), then ScheduleWakeup stop and
    `harness/bin/hodos-loop --handoff` (the outer loop stops on 4, waits on 3). Exit 2: as the `--limits` header says.
    Until refused: one agent at a time, a fixup commit after every step (AGENTS.md "Git"); on
-   STOP-REFUSED nothing runs: the watcher has frozen the work. PACE: `--context` prints `pace=`; "turbo" or "balanced"
+   STOP-REFUSED nothing runs: the watcher has frozen the work. RESUMABLE: from weekly 95 % used, start only a step that a refusal can
+   cut and a rerun continues: its progress lands on disk or in a fixup commit as it goes and a rerun skips what is done; a run
+   that would restart from zero waits for the weekly reset. PACE: `--context` prints `pace=`; "turbo" or "balanced"
    runs `--pace <name>`, say it, continue.
 4. NO IDLE TURN: on exit 0 a turn ends with work running (an agent, a gate) or at a hand-off.
 5. THE WALK: walk the open tasks in board order (`backlog task list --plain --exclude-status Done`), a task resuming at its notes'
