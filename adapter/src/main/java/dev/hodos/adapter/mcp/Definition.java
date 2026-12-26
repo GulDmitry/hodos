@@ -72,7 +72,8 @@ record Definition(String name, String description, Map<String, Object> schema) {
         "Returns task cards by id as their files hold them: preconditions, then numbered steps,"
             + " each naming its API operation or, where none covers it, its UI route, its effect"
             + " and a `confirm: human` mark where a person must agree first, then the step's WHEN"
-            + " and THEN. hodos calls nothing. A card past the cap is cut and ends with a continuation id. Next: call each step's operation yourself.",
+            + " and THEN. hodos calls nothing. A card past the cap is cut and ends with a"
+            + " continuation id. Next: call each step's operation yourself.",
         schema(
             Map.of(
                 ID, id, CONTINUE, described(STRING, "The continuation id a cut answer ends with.")),
