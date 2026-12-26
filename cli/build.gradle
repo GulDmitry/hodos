@@ -25,11 +25,6 @@ dependencies {
     testImplementation libs.jgit
 }
 
-// StandardErrorProbe calls libc's isatty through the foreign linker, a restricted method: every JVM here allows it.
-def nativeAccess = '--enable-native-access=ALL-UNNAMED'
-tasks.withType(JavaExec).configureEach { jvmArgs nativeAccess }
-tasks.withType(Test).configureEach { jvmArgs nativeAccess }
-
 application {
     mainClass = 'dev.hodos.cli.Hodos'
     applicationName = 'hodos'

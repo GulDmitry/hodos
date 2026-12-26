@@ -130,7 +130,12 @@ tasks.named('jacocoTestCoverageVerification') {
     }
 }
 
+// tree-sitter-ng loads its library through the foreign linker, a restricted method: every JVM here allows it.
+ext.nativeAccess = '--enable-native-access=ALL-UNNAMED'
+tasks.withType(JavaExec).configureEach { jvmArgs nativeAccess }
+
 tasks.withType(Test).configureEach {
+    jvmArgs nativeAccess
     useJUnitPlatform()
     systemProperty 'jqwik.tries.default', providers.gradleProperty('jqwikTries').getOrElse('50')
 }
@@ -156,5 +161,5 @@ pitest {
     threads = Runtime.runtime.availableProcessors().intdiv(2)
     outputFormats = ['HTML', 'XML']
     timestampedReports = false
-    jvmArgs = ['-Djqwik.tries.default=100']
+    jvmArgs = ['-Djqwik.tries.default=100', nativeAccess]
 }
