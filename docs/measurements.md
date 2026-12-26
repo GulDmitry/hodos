@@ -13,6 +13,40 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 the store arms on a private custom-format corpus (S9)
+
+- Its stand: [`stand/measurements/2026-12-26-store-arms-private/`](../stand/measurements/2026-12-26-store-arms-private/): the
+  configuration shape and the script, no runs file (private corpus).
+- The corpus: a private custom-format corpus, read as an organization tree of 19 infrastructure stores and 17 business
+  stores, run with the CLI at `b1c3006`; its model file sits in the tree. The generated stores hold no requirement text, so a flat
+  index had nothing to list: a first pilot gave the model an index of store names only, and it answered nothing. `hodos
+  org draft` (Haiku through `claude-cli`) then drafted 1 to 10 requirements a store for the 19 infrastructure stores, 67 in
+  all; the business stores were not drafted: the `evidence` gate refused every line over their facts, with or without the
+  mounts (6 refused of 6 on one capability), so the cases and the bench cover the infrastructure layer only.
+- 20 cases, each one drafted requirement as gold, from the answer index of the written specification and the model's
+  relationships; 9 of the first 20 drafts were dropped for a gold that is no node of the generated stores (the business
+  facts, which are page rows), and replaced.
+- `hodos nav bench <cases> --tree <tree> --parallel 4` with `nav.arms: [one-index, two-layers]`, `nav.seeds: 3`, Claude
+  Haiku (`claude-haiku-5-5`) through `claude-cli`, scored by `hodos nav score`; mean per case first, standard error over the
+  20 cases; the difference is paired by case. The pilot (1 case, 6 runs) is not counted.
+- 120 runs, 0 model failures, 0 hop-limit endings, 5 wrong-tool calls; `per-context` was not run: `two-layers` does not beat
+  `one-index` by more than 2 SE on recall or f1.
+
+| arm | runs | recall (SE) | precision (SE) | f1 (SE) | tokens read (SE) | hops (SE) |
+|-----|------|-------------|----------------|---------|------------------|-----------|
+| `one-index` | 60 | 1.00 (0.00) | 0.93 (0.04) | 0.95 (0.03) | 2881 (12) | 0.15 (0.06) |
+| `two-layers` | 60 | 1.00 (0.00) | 0.94 (0.04) | 0.95 (0.03) | 2885 (11) | 0.05 (0.03) |
+| `two-layers` against `one-index` | | 0.00 (0.00) | +0.00 (0.02) | +0.00 (0.01) | +4 (10) | -0.10 (0.07) |
+
+- Cost: 120 runs, 0.19 USD at list price (billed tokens, cache weights as the other Haiku sections): 13.2 k a run for
+  `one-index`, 12.1 k for `two-layers`.
+- Answers: both arms find every gold (recall 1.00, a ceiling); the stores' flat indexes are about 2.9 k tokens whole, so
+  slicing saves nothing the model reads. The 20 cases cannot separate the arms.
+
+Led to:
+- The first decision of HODOS-91, one index over two layers, stands: `two-layers` is not better past 2 SE.
+- The measurement is weak on the business layer: it needs drafts over its facts first, an open item of HODOS-91.
+
 ## 2026-12-26 the size of each index shape, and the share of gold in the top k lines
 
 - `hodos index --shape <shape> <tree>` for the five shapes the command knows, and `hodos nav ceiling stand/cases/<corpus> --tree

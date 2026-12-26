@@ -1,0 +1,13 @@
+# The shape of the organization tree's configuration the store arms ran under; the tree itself is private.
+profile: organization
+index: README.md
+model: {driver: claude-cli, name: claude-haiku-5-5}
+corpus: {private: true}
+nav:
+  arms: [one-index, two-layers]   # the second stage adds per-context
+  seeds: 3
+  time-limit: 600
+  price: { input: 0.1, output: 0.5 }
+org:
+  model: model.json
+  out: .
