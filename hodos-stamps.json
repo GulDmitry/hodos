@@ -2833,7 +2833,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-follow-ups",
     "kind" : "specifies",
     "to" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
-    "fingerprint" : "769a39c3fb29656ea16523305c2ba1c4d48e3b93b1b6e018fe12541ede8ac72f"
+    "fingerprint" : "c76cd8555eac99edb5386d31ef9cdf757392ddda1747480c894d614a3a52d9fa"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-hard-break",
     "kind" : "specifies",
@@ -4233,7 +4233,7 @@
     "from" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
     "kind" : "mentions",
     "to" : "#code:RulesGate",
-    "fingerprint" : "769a39c3fb29656ea16523305c2ba1c4d48e3b93b1b6e018fe12541ede8ac72f"
+    "fingerprint" : "c76cd8555eac99edb5386d31ef9cdf757392ddda1747480c894d614a3a52d9fa"
   }, {
     "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
     "kind" : "mentions",
