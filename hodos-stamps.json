@@ -1478,17 +1478,17 @@
     "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
     "kind" : "mentions",
     "to" : "#code:ServeCommand",
-    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+    "fingerprint" : "d7c3ae06b353a48c45ffbf5ea81ea38f8cb5330f8218fc5bf470cfe024bbe56d"
   }, {
     "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
     "kind" : "mentions",
     "to" : "#code:Serving",
-    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+    "fingerprint" : "d7c3ae06b353a48c45ffbf5ea81ea38f8cb5330f8218fc5bf470cfe024bbe56d"
   }, {
     "from" : "mcp#requirement:hodos-serve-answers-over-both-transports",
     "kind" : "mentions",
     "to" : "#code:SourceRefreshCommand",
-    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+    "fingerprint" : "d7c3ae06b353a48c45ffbf5ea81ea38f8cb5330f8218fc5bf470cfe024bbe56d"
   }, {
     "from" : "mcp#requirement:http-endpoints-are-guarded",
     "kind" : "mentions",
@@ -3008,7 +3008,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
     "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
-    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+    "fingerprint" : "d7c3ae06b353a48c45ffbf5ea81ea38f8cb5330f8218fc5bf470cfe024bbe56d"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-87-serve-a-spec-over-mcp",
     "kind" : "specifies",
@@ -3178,7 +3178,7 @@
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
     "kind" : "specifies",
     "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
-    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+    "fingerprint" : "d7c3ae06b353a48c45ffbf5ea81ea38f8cb5330f8218fc5bf470cfe024bbe56d"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-87-serve-and-sources",
     "kind" : "specifies",
@@ -3253,7 +3253,7 @@
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
     "kind" : "specifies",
     "to" : "mcp#requirement:hodos-serve-answers-over-both-transports",
-    "fingerprint" : "80c479f519bc8139f78ed0c0809555278148a526edb2c39b1b1569aecc925383"
+    "fingerprint" : "d7c3ae06b353a48c45ffbf5ea81ea38f8cb5330f8218fc5bf470cfe024bbe56d"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-87-specs-from-code",
     "kind" : "specifies",

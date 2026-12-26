@@ -124,7 +124,7 @@ SHALL be refused naming it (`GitSource`, `Source`).
 ### Requirement: hodos serve answers over both transports
 `hodos serve` SHALL serve trees over HTTP (`ServeCommand`). Each `--tree <name>=<folder or git URL>` SHALL get an
 endpoint, the token read from `HODOS_MCP_TOKEN`; a host that is not loopback with no token SHALL exit 2 naming the
-variable, and a name holding other than letters, digits, `.`, `_` or `-` SHALL exit 2 naming them.
+variable. A name holding other than letters, digits, `.`, `_` or `-` SHALL exit 2 naming it and those characters.
 `hodos source refresh` SHALL move a git source's pointer (`SourceRefreshCommand`), and the next call SHALL answer from
 the new revision (`Serving`).
 #### Scenario: Both transports
