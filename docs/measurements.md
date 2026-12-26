@@ -79,6 +79,39 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
   unparsable file as a finding and go on, unmeasured whether that is the owner's choice. The PHP monolith's time and the
   all-mount total stay open until both land.
 
+### Rerun after 136256a (PHP `readonly <visibility>` parses; an unparsable file is a notice; a duplicate id is a finding)
+
+- Commit `136256a`, same config, same load caveat. `org generate` cold, cap 600 s for the PHP monolith alone, 1800 s for all
+  11 mounts (one JFR, `profile` settings); then `check`, `advise` and `index` over the generated tree, SPA mounted.
+
+| run | before (b5f6754) | after |
+|---|---|---|
+| PHP monolith, `org generate` | stopped at 472 s, exit 2, no store | exit 0, 509 s, 2 stores, 121 files, 8,708 KB; 1 `unparsed-source` notice |
+| all 11 mounts, `org generate` | stopped at 613 s, exit 2, no store | exit 0, 539 s (with JFR), same store shape: 121 files, 8,700 KB; 1 `unparsed-source` notice |
+| `check` over the tree | crashed after 83 s | exit 1 (findings), 433 s, 2,230 findings |
+| `advise` / `index` | unmeasured | 926 s / 449 s, both exit 0 |
+
+- Store: business 63 files, 8,472 KB; infrastructure 57 files, 228 KB. 16 of the 23 `facts.md` pages of the business store are
+  byte-identical, 500,671 bytes and 2,889 lines each, one "Named in other contexts" list; the other pages are 4 to 90 KB. No
+  `size` or page-length finding names them: the `lines` gate reads citations, not page length. Budgets: longest page 2,889
+  lines against `page-lines` 500; largest fan-out 2,890 edges from one node against 50; flat index 0 tokens against 8,000
+  (index: 6,907 nodes, 93,822 edges, 0 requirements). A page of 500 KB is about 125k tokens (estimate, 4 characters a token).
+- Findings of `check` by gate: `operations` 1,480, `structure` 246 (all `duplicate-id`: an id declared twice, 59 of them a
+  `#screen:angular:` route), `size` 245, `lines` 122, `cycles` 55, `index` 47, `enums` 19, `correspondence` 16. No crash.
+  `advise`: 71 items (`split-node` 37, `intent-coverage` 31, `typed-field` 2, `split-by-aggregate` 1).
+- M24: 19 findings of `enums` (values of one enum differ between two mounts); 0 of `fields` and `duplicates`. Still weak: no
+  `org.layers` set.
+- M20 parse share, from one JFR of the all-mount run (24,288 native-method and execution samples): tree-sitter parse 59 %,
+  tree-sitter query 35 %, the rest 6 % (file walk, regex, string decoding, each under 2 %). Before the fix of b5f6754 the split was 10 / 87 %:
+  the query cost is gone and the parse is now the bulk.
+- The notice names one PHP file that still does not parse; the cause is unread.
+- Led to: HODOS-91 notes get three items, no code change here: (1) parse is 59 % of generate time, over the 20 % line, so a
+  parse cached per file or a cheaper file filter is the next lever; (2) the business store is 8.5 MB because one list of
+  names in other contexts is repeated in 16 pages of 500 KB, 2,889 lines, far over `page-lines` 500 and the fan-out budget,
+  with no gate that reports it; (3) `check` 433 s, `advise` 926 s and `index` 449 s over 6,907 nodes and 93,822 edges are
+  slow for a tree of 121 files. The PHP monolith and the all-mount run now finish, so the split rule is measured on a
+  large organization and fails the page-size budget.
+
 ## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
 
 - Command: `hodos org draft <capability> --tree <copy of examples/org>` for the 4 capabilities `checkout`, `invoice`,
