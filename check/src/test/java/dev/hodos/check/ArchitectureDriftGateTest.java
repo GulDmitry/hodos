@@ -4,15 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
-import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ArchitectureDriftGateTest {
 
   @Test
   void callBetweenContainersWithNoRelationshipIsAnAdvisoryFinding() {
-    FakeSpecTree tree = tree(calling());
+    FakeSpecTree tree = new TestOrgGraphBuilder().webCallingApi().tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate(false).run(tree).findings())
         .extracting(Finding::advisory, Finding::message)
@@ -26,11 +24,11 @@ class ArchitectureDriftGateTest {
   @Test
   void relationshipNoCodeSupportsIsAnAdvisoryFinding() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-api", "Api", "Checkout")
-                .container("shop-web", "Web", "Checkout")
-                .relationship("Shop/Web", "Shop/Api"));
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .container("shop-web", "Web", "Checkout")
+            .relationship("Shop/Web", "Shop/Api")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate(false).run(tree).findings())
         .extracting(Finding::advisory, Finding::line)
@@ -40,11 +38,11 @@ class ArchitectureDriftGateTest {
   @Test
   void relationshipToAnExternalSystemIsNotJudged() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-web", "Web", "Checkout")
-                .unowned("Pay", "Element,Container,External")
-                .relationship("Shop/Web", "Shop/Pay"));
+        new TestOrgGraphBuilder()
+            .container("shop-web", "Web", "Checkout")
+            .unowned("Pay", "Element,Container,External")
+            .relationship("Shop/Web", "Shop/Pay")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate(false).run(tree).findings()).isEmpty();
   }
@@ -52,39 +50,33 @@ class ArchitectureDriftGateTest {
   @Test
   void relationshipFromAContainerNoMountHoldsIsNotJudged() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-web", "Web", "Checkout")
-                .unowned("Legacy", "Element,Container")
-                .relationship("Shop/Legacy", "Shop/Web"));
+        new TestOrgGraphBuilder()
+            .container("shop-web", "Web", "Checkout")
+            .unowned("Legacy", "Element,Container")
+            .relationship("Shop/Legacy", "Shop/Web")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate(false).run(tree).findings()).isEmpty();
   }
 
   @Test
   void relationshipTheCallsSupportIsNotReportedWhicheverWayItPoints() {
-    FakeSpecTree tree = tree(calling().relationship("Shop/Api", "Shop/Web"));
+    FakeSpecTree tree =
+        new TestOrgGraphBuilder()
+            .webCallingApi()
+            .relationship("Shop/Api", "Shop/Web")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate(false).run(tree).findings()).isEmpty();
   }
 
   @Test
   void setGatingItExitsOne() {
-    assertThat(new ArchitectureDriftGate(true).run(tree(calling())).findings())
+    assertThat(
+            new ArchitectureDriftGate(true)
+                .run(new TestOrgGraphBuilder().webCallingApi().tree(NodeKind.CONTAINER))
+                .findings())
         .extracting(Finding::advisory)
         .containsExactly(false);
-  }
-
-  private static TestOrgGraphBuilder calling() {
-    return new TestOrgGraphBuilder()
-        .container("shop-api", "Api", "Checkout")
-        .container("shop-web", "Web", "Checkout")
-        .serving("shop-api", "GET /orders")
-        .requesting("shop-web", "cart", "GET /orders");
-  }
-
-  private static FakeSpecTree tree(TestOrgGraphBuilder graph) {
-    return new FakeSpecTree(
-        graph.build(), Set.of(), Set.of(NodeKind.CONTAINER), Map.of(), Map.of());
   }
 }

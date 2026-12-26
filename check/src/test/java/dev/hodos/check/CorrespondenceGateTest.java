@@ -7,8 +7,6 @@ import dev.hodos.core.model.Finding;
 import dev.hodos.core.org.Context;
 import dev.hodos.core.org.Store;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class CorrespondenceGateTest {
@@ -18,7 +16,10 @@ class CorrespondenceGateTest {
   @Test
   void containerHoldingCodeWithNoMountIsReported() {
     FakeSpecTree tree =
-        tree(new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout").unowned("Web", ""));
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .unowned("Web", "")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
@@ -32,10 +33,10 @@ class CorrespondenceGateTest {
   @Test
   void mountNoContainerOwnsIsReported() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-api", "Api", "Checkout")
-                .repository("legacy"));
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .repository("legacy")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
@@ -49,10 +50,10 @@ class CorrespondenceGateTest {
   @Test
   void mountNoContainerOwnsHavingARowGivingItsReasonIsNotReported() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-api", "Api", "Checkout")
-                .repository("legacy", "kept for reference only"));
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .repository("legacy", "kept for reference only")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }
@@ -60,10 +61,10 @@ class CorrespondenceGateTest {
   @Test
   void dataStoreContainerWithNoMountIsNotReported() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-api", "Api", "Checkout")
-                .unowned("Db", "Element,Container,Database"));
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .unowned("Db", "Element,Container,Database")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }
@@ -71,11 +72,11 @@ class CorrespondenceGateTest {
   @Test
   void instanceOfARemovedContainerIsReported() {
     FakeSpecTree tree =
-        tree(
-            new TestOrgGraphBuilder()
-                .container("shop-api", "Api", "Checkout")
-                .instance("Live/node/Api", "Shop/Api")
-                .instance("Live/node/Gone", "Shop/Gone"));
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .instance("Live/node/Api", "Shop/Api")
+            .instance("Live/node/Gone", "Shop/Gone")
+            .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings())
         .extracting(Finding::message)
@@ -84,7 +85,8 @@ class CorrespondenceGateTest {
 
   @Test
   void contextOwningNothingIsReported() {
-    FakeSpecTree tree = tree(new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout"));
+    FakeSpecTree tree =
+        new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout").tree(NodeKind.CONTAINER);
 
     assertThat(
             new CorrespondenceGate(List.of(new Context("billing", Store.BUSINESS, List.of("x*"))))
@@ -96,12 +98,9 @@ class CorrespondenceGateTest {
 
   @Test
   void treeWithNoModelGivesOneNoticeAndNoFinding() {
-    assertThat(gate.run(tree(new TestOrgGraphBuilder())).notices()).hasSize(1);
-    assertThat(gate.run(tree(new TestOrgGraphBuilder())).findings()).isEmpty();
-  }
+    FakeSpecTree tree = new TestOrgGraphBuilder().tree(NodeKind.CONTAINER);
 
-  private static FakeSpecTree tree(TestOrgGraphBuilder graph) {
-    return new FakeSpecTree(
-        graph.build(), Set.of(), Set.of(NodeKind.CONTAINER), Map.of(), Map.of());
+    assertThat(gate.run(tree).notices()).hasSize(1);
+    assertThat(gate.run(tree).findings()).isEmpty();
   }
 }

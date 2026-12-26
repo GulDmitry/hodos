@@ -4,15 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
-import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class PatternsGateTest {
-
-  private static final String FILE = "spec.md";
 
   @ParameterizedTest
   @ValueSource(
@@ -24,16 +20,41 @@ class PatternsGateTest {
         "The system SHALL keep the order."
       })
   void shallSentenceOpeningWhenOrWhileOrIfOrWhereOrAnySubjectMatchesItsPattern(String sentence) {
-    assertThat(gate(sentence).findings()).isEmpty();
+    assertThat(
+            new PatternsGate(false)
+                .run(
+                    new TestOrgGraphBuilder()
+                        .requirement("spec.md", 1, 6)
+                        .scenario("spec.md", 4, 6)
+                        .text(
+                            "spec.md",
+                            "### Requirement: Place\n"
+                                + sentence
+                                + "\n\n#### Scenario: Placed\n- **WHEN** a\n- **THEN** b\n")
+                        .tree(NodeKind.REQUIREMENT))
+                .findings())
+        .isEmpty();
   }
 
   @Test
   void sentenceWithNoShallIsAnAdvisoryFinding() {
-    assertThat(gate("The system keeps the order.").findings())
+    assertThat(
+            new PatternsGate(false)
+                .run(
+                    new TestOrgGraphBuilder()
+                        .requirement("spec.md", 1, 6)
+                        .scenario("spec.md", 4, 6)
+                        .text(
+                            "spec.md",
+                            "### Requirement: Place\n"
+                                + "The system keeps the order."
+                                + "\n\n#### Scenario: Placed\n- **WHEN** a\n- **THEN** b\n")
+                        .tree(NodeKind.REQUIREMENT))
+                .findings())
         .containsExactly(
             new Finding(
                 "patterns",
-                FILE,
+                "spec.md",
                 2,
                 "the sentence has no `shall`, so it matches no EARS pattern: `The system keeps the"
                     + " order.`",
@@ -42,23 +63,20 @@ class PatternsGateTest {
 
   @Test
   void keywordSentenceWithNoCommaMatchesNoPattern() {
-    assertThat(gate("When an order is placed the system SHALL send a mail.").findings())
+    assertThat(
+            new PatternsGate(false)
+                .run(
+                    new TestOrgGraphBuilder()
+                        .requirement("spec.md", 1, 6)
+                        .scenario("spec.md", 4, 6)
+                        .text(
+                            "spec.md",
+                            "### Requirement: Place\n"
+                                + "When an order is placed the system SHALL send a mail."
+                                + "\n\n#### Scenario: Placed\n- **WHEN** a\n- **THEN** b\n")
+                        .tree(NodeKind.REQUIREMENT))
+                .findings())
         .extracting(Finding::advisory)
         .containsExactly(true);
-  }
-
-  private static dev.hodos.core.gate.GateResult gate(String sentence) {
-    String text =
-        "### Requirement: Place\n"
-            + sentence
-            + "\n\n#### Scenario: Placed\n- **WHEN** a\n- **THEN** b\n";
-    return new PatternsGate(false)
-        .run(
-            new FakeSpecTree(
-                new TestOrgGraphBuilder().requirement(FILE, 1, 6).scenario(FILE, 4, 6).build(),
-                Set.of(),
-                Set.of(NodeKind.REQUIREMENT),
-                Map.of(),
-                Map.of(FILE, text)));
   }
 }

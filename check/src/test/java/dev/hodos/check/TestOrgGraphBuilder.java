@@ -7,15 +7,23 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.org.render.Limits;
+import dev.hodos.core.org.render.OrgPages;
+import dev.hodos.core.org.render.Page;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 final class TestOrgGraphBuilder {
 
+  static final Limits LIMITS = new Limits(200, 400, 1000, 20);
+
   private final Map<String, Node> nodes = new LinkedHashMap<>();
+  private final Map<String, String> texts = new HashMap<>();
   private final List<Edge> edges = new ArrayList<>();
 
   TestOrgGraphBuilder container(String repository, String name, String context) {
@@ -130,6 +138,40 @@ final class TestOrgGraphBuilder {
   TestOrgGraphBuilder document(String path) {
     put(new Node(new CanonicalId(path), NodeKind.DOCUMENT, "spec", new Span(path, 1, 1)));
     return this;
+  }
+
+  TestOrgGraphBuilder shop() {
+    return container("shop-api", "Api", "Checkout")
+        .entity("shop-api", "Order")
+        .operation("shop-api", "Place");
+  }
+
+  TestOrgGraphBuilder webCallingApi() {
+    return container("shop-api", "Api", "Checkout")
+        .container("shop-web", "Web", "Checkout")
+        .serving("shop-api", "GET /orders")
+        .requesting("shop-web", "cart", "GET /orders");
+  }
+
+  TestOrgGraphBuilder text(String file, String text) {
+    texts.put(file, text);
+    return this;
+  }
+
+  FakeSpecTree tree(NodeKind kind) {
+    return tree(kind, texts);
+  }
+
+  FakeSpecTree tree(NodeKind kind, Map<String, String> held) {
+    return new FakeSpecTree(build(), Set.of(), Set.of(kind), Map.of(), Map.copyOf(held));
+  }
+
+  Map<String, String> committed() {
+    Map<String, String> pages = new HashMap<>();
+    for (Page page : new OrgPages(LIMITS).generate(build()).pages()) {
+      pages.put("organization/" + page.path(), page.text());
+    }
+    return pages;
   }
 
   Graph build() {
