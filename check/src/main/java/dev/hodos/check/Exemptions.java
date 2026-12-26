@@ -18,9 +18,12 @@ public final class Exemptions {
   }
 
   public boolean exempt(Finding finding) {
+    return exempt(finding.gate(), finding.path());
+  }
+
+  public boolean exempt(String gate, String path) {
     return rules.stream()
-        .filter(
-            exemption -> exemption.gates().isEmpty() || exemption.gates().contains(finding.gate()))
-        .anyMatch(exemption -> new Glob(exemption.path()).matches(finding.path()));
+        .filter(exemption -> exemption.gates().isEmpty() || exemption.gates().contains(gate))
+        .anyMatch(exemption -> new Glob(exemption.path()).matches(path));
   }
 }

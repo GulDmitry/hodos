@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.check.DriftGate;
+import dev.hodos.check.Exemptions;
 import dev.hodos.check.StampsGate;
 import dev.hodos.core.change.Revision;
 import dev.hodos.core.config.Drift;
@@ -14,12 +15,17 @@ import java.util.SequencedMap;
 import java.util.Set;
 import java.util.function.Supplier;
 
-record ChangeGates(Optional<Revision> earlier, Symbols later, Drift drift, StampStore stamps) {
+record ChangeGates(
+    Optional<Revision> earlier,
+    Symbols later,
+    Drift drift,
+    StampStore stamps,
+    Exemptions exemptions) {
 
   List<Gate> select(Set<String> ids) {
     SequencedMap<String, Supplier<Gate>> all = new LinkedHashMap<>();
     all.put("drift", () -> new DriftGate(earlier, later, drift.gating()));
-    all.put("stamps", () -> new StampsGate(stamps));
+    all.put("stamps", () -> new StampsGate(stamps, exemptions));
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
         .map(entry -> entry.getValue().get())

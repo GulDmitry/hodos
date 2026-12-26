@@ -6,8 +6,8 @@ exempt:
     gates: [reachable, size, lines, commands]
     reason: a task is a work record read through the board, naming the lines it reports and the build tasks it plans
   - path: openspec/changes/archive/**
-    gates: [reachable, size, lines, references, commands]
-    reason: an archived change is the record of a past delta, never edited, naming requirements and commands as it found them
+    gates: [reachable, size, lines, references, commands, stamps]
+    reason: an archived change is the record of a past delta, never edited, naming requirements and commands as it found them, its links stamped by no review
   - path: adapter/src/main/resources/profiles/**
     gates: [reachable, structure, references, shape, duplicates, index]
     reason: a fixture is a tree a profile test reads, linked from no root, planting the defects its graph expects

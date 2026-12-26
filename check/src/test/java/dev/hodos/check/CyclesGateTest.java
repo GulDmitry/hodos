@@ -162,6 +162,67 @@ class CyclesGateTest {
   }
 
   @Test
+  void twoCyclesSharingANodeAreOneFindingNamingTheWholeComponent() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(new CanonicalId("#decision:A"), NodeKind.DECISION, new Span("d.md", 1, 2))
+                .node(new CanonicalId("#decision:B"), NodeKind.DECISION, new Span("d.md", 3, 4))
+                .node(new CanonicalId("#decision:C"), NodeKind.DECISION, new Span("d.md", 5, 6))
+                .node(new CanonicalId("#decision:D"), NodeKind.DECISION, new Span("d.md", 7, 8))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:A"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:B"),
+                        new Span("d.md", 1, 1),
+                        "B",
+                        "B"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:B"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:A"),
+                        new Span("d.md", 3, 3),
+                        "A",
+                        "A"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:A"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:C"),
+                        new Span("d.md", 1, 1),
+                        "C",
+                        "C"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:C"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:D"),
+                        new Span("d.md", 5, 5),
+                        "D",
+                        "D"))
+                .edge(
+                    new Edge(
+                        new CanonicalId("#decision:D"),
+                        EdgeKind.SUPERSEDES,
+                        new CanonicalId("#decision:A"),
+                        new Span("d.md", 7, 7),
+                        "A",
+                        "A"))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.DECISION),
+            Map.of(),
+            Map.of());
+
+    assertThat(gate.run(tree).findings())
+        .containsExactly(
+            new Finding(
+                "cycles", "d.md", 1, "`supersedes` edges form a cycle over `A`, `B`, `C`, `D`"));
+  }
+
+  @Test
   void theGateIsNamedCycles() {
     assertThat(gate.id()).isEqualTo("cycles");
   }

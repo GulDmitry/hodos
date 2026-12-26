@@ -6,8 +6,11 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.stream.Stream;
+import org.eclipse.jgit.lib.FileMode;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
@@ -25,6 +28,8 @@ import org.eclipse.jgit.treewalk.filter.TreeFilter;
  * it.
  */
 public final class GitRevisions {
+
+  private static final String HODOS_FOLDER = ".hodos/";
 
   private final Path root;
 
@@ -60,10 +65,13 @@ public final class GitRevisions {
           prefix.isEmpty() ? changed : AndTreeFilter.create(PathFilter.create(prefix), changed));
       SortedSet<String> touched = new TreeSet<>();
       while (files.next()) {
-        touched.add(
+        String path =
             prefix.isEmpty()
                 ? files.getPathString()
-                : files.getPathString().substring(prefix.length() + 1));
+                : files.getPathString().substring(prefix.length() + 1);
+        if (!path.startsWith(HODOS_FOLDER)) {
+          touched.add(path);
+        }
       }
       return touched;
     } catch (IOException e) {
@@ -98,6 +106,17 @@ public final class GitRevisions {
       throws IOException {
     Files.createDirectories(folder.getParent());
     Path temporary = Files.createTempDirectory(folder.getParent(), "writing-");
+    try {
+      copy(repository, commit, prefix, temporary);
+      Files.move(temporary, folder, StandardCopyOption.ATOMIC_MOVE);
+    } catch (IOException | RuntimeException e) {
+      remove(temporary);
+      throw e;
+    }
+  }
+
+  private static void copy(Repository repository, RevCommit commit, String prefix, Path temporary)
+      throws IOException {
     try (TreeWalk files = new TreeWalk(repository)) {
       files.addTree(commit.getTree());
       files.setRecursive(true);
@@ -105,6 +124,9 @@ public final class GitRevisions {
         files.setFilter(PathFilter.create(prefix));
       }
       while (files.next()) {
+        if (files.getFileMode(0).equals(FileMode.GITLINK)) {
+          continue;
+        }
         String path =
             prefix.isEmpty()
                 ? files.getPathString()
@@ -116,6 +138,13 @@ public final class GitRevisions {
         }
       }
     }
-    Files.move(temporary, folder, StandardCopyOption.ATOMIC_MOVE);
+  }
+
+  private static void remove(Path folder) throws IOException {
+    try (Stream<Path> held = Files.walk(folder)) {
+      for (Path each : held.sorted(Comparator.reverseOrder()).toList()) {
+        Files.delete(each);
+      }
+    }
   }
 }

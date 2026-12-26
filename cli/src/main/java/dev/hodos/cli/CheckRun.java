@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.json.FindingsJson;
 import dev.hodos.adapter.sarif.FindingsSarif;
+import dev.hodos.check.Exemptions;
 import dev.hodos.core.change.Stamps;
 import dev.hodos.core.model.Finding;
 import java.util.List;
@@ -28,7 +29,10 @@ final class CheckRun {
     CacheAssembly cache = options.cache();
     GateRun run = options.run(spec, selected, cache);
     if (stamp) {
-      options.stamps().write(new Stamps().of(run.tree()).keySet());
+      Exemptions exemptions = new Exemptions(run.configuration().exempt());
+      options
+          .stamps()
+          .write(new Stamps(path -> exemptions.exempt("stamps", path)).of(run.tree()).keySet());
     }
     if (freeze) {
       options

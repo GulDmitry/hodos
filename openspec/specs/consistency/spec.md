@@ -88,7 +88,8 @@ A term SHALL be scoped by its store folder `<layer>/<store>/`: one name defined 
 ### Requirement: No superseded decision is cited
 `hodos check supersession` SHALL report a mention of a decision a `supersedes` edge points at (`SupersessionGate`); a
 cycle of such edges is the `cycles` gate's.
-A mention inside the superseding decision itself, on a line also citing it, or dated by its profile SHALL NOT be reported.
+A mention inside the superseding decision itself, on a line also citing it, or dated by its profile SHALL NOT be reported;
+a dated mention is exempt whatever its date, the gate comparing no date with the superseding decision's.
 A profile giving no decision node SHALL give one notice and no finding.
 #### Scenario: A citation of a replaced decision
 - **WHEN** decision `D7` supersedes `D3` and a requirement cites `D3`
@@ -305,9 +306,9 @@ profile declaring no code mention SHALL give one notice.
 - **THEN** nothing is reported and the type holding the comment realizes that requirement
 
 ### Requirement: No edge kind forms a cycle
-`hodos check cycles` SHALL report each cycle of resolved edges of one kind, every kind but `links` and `mentions`, as
-one finding naming the kind and every id sorted, at the first id's span (`CyclesGate`). A `depends-on` cycle of
-containers only SHALL be advisory.
+`hodos check cycles` SHALL report each strongly connected component of resolved edges of one kind, every kind but
+`links` and `mentions`, that holds a cycle (`CyclesGate`). The finding names the kind and every id sorted, at the first
+id's span; cycles sharing a node are one component. A `depends-on` component of containers only SHALL be advisory.
 #### Scenario: Two decisions superseding each other
 - **WHEN** `D3` supersedes `D7` and `D7` supersedes `D3`
 - **THEN** one finding names `supersedes`, `D3` and `D7`
@@ -317,6 +318,9 @@ containers only SHALL be advisory.
 #### Scenario: Two containers calling each other
 - **WHEN** `Shop/Web` depends on `Shop/Api` and `Shop/Api` on `Shop/Web`
 - **THEN** one advisory finding names `depends-on`, `Shop/Api` and `Shop/Web`
+#### Scenario: Two cycles sharing a node
+- **WHEN** `A` and `B` supersede each other and `A`, `C` and `D` supersede each other in a ring
+- **THEN** one finding names `supersedes`, `A`, `B`, `C` and `D`
 
 ### Requirement: No page holds an unresolved marker
 `hodos check markers` SHALL report each marker of the configured list found as a whole token of prose outside code,
@@ -361,8 +365,13 @@ SHALL agree, or `fields` reports both (`FieldsGate`).
 - **THEN** the finding is `field `orders.total` is integer in mount `api` and text in mount `legacy``
 
 ### Requirement: SHALL against SHALL NOT is a contradiction without a model call
-A pair where one requirement says `SHALL` and the other `SHALL NOT` is reported as a contradiction without a model call
-(`ModelCheck`; unmeasured: its precision against the 0010 labels is not yet read).
+A pair where one requirement says `SHALL` and the other `SHALL NOT`, both followed by the same words up to the end of
+the sentence or line, is a contradiction without a model call. A pair whose words differ goes to the model. The
+finding of this rule SHALL be advisory whatever `meaning.gating` says (`ModelCheck`; unmeasured: its precision against
+the 0010 labels is not yet read).
 #### Scenario: SHALL against SHALL NOT
-- **WHEN** two undecided requirements on the same two nodes say `SHALL` and `SHALL NOT`
-- **THEN** the pair is reported as a contradiction and the model is not called
+- **WHEN** two undecided requirements on the same two nodes say `SHALL` and `SHALL NOT` before the same words
+- **THEN** the pair is reported as an advisory contradiction and the model is not called
+#### Scenario: Another verb on the same targets
+- **WHEN** two undecided requirements on the same two nodes say `SHALL hold` and `SHALL NOT delete`
+- **THEN** the pair goes to the model

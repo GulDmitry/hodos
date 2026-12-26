@@ -3,6 +3,7 @@ package dev.hodos.check;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.change.Stamps;
+import dev.hodos.core.config.Exemption;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
@@ -47,7 +48,8 @@ class StampsGateTest {
                 Optional.of(
                     List.of(
                         new Stamp(
-                            "pay#requirement:charge", "mentions", "#code:Ledger", "earlier")))));
+                            "pay#requirement:charge", "mentions", "#code:Ledger", "earlier")))),
+            new Exemptions(List.of()));
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
@@ -66,7 +68,8 @@ class StampsGateTest {
         new StampsGate(
             new FakeStampStore(
                 Optional.of(
-                    List.of(new Stamp("pay#requirement:charge", "mentions", "#code:Gone", "x")))));
+                    List.of(new Stamp("pay#requirement:charge", "mentions", "#code:Gone", "x")))),
+            new Exemptions(List.of()));
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
@@ -82,20 +85,26 @@ class StampsGateTest {
   void aLinkStampedOnTheTreeAsItStandsIsNotReported() {
     StampsGate gate =
         new StampsGate(
-            new FakeStampStore(Optional.of(List.copyOf(new Stamps().of(tree).keySet()))));
+            new FakeStampStore(Optional.of(List.copyOf(new Stamps(_ -> false).of(tree).keySet()))),
+            new Exemptions(List.of()));
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }
 
   @Test
   void aLinkNeverStampedIsNotReported() {
-    assertThat(new StampsGate(new FakeStampStore(Optional.of(List.of()))).run(tree).findings())
+    assertThat(
+            new StampsGate(new FakeStampStore(Optional.of(List.of())), new Exemptions(List.of()))
+                .run(tree)
+                .findings())
         .isEmpty();
   }
 
   @Test
   void noStampsFileGivesOneNotice() {
-    assertThat(new StampsGate(new FakeStampStore(Optional.empty())).run(tree))
+    assertThat(
+            new StampsGate(new FakeStampStore(Optional.empty()), new Exemptions(List.of()))
+                .run(tree))
         .isEqualTo(
             new GateResult(
                 List.of(),
@@ -103,7 +112,78 @@ class StampsGateTest {
   }
 
   @Test
+  void aRequirementToOperationLinkIsSuspectWhenItsRequirementIsReworded() {
+    CanonicalId operation = new CanonicalId("api.yaml#operation:charge");
+    Span operationSpan = new Span("api.yaml", 1, 1);
+    Edge specifies =
+        new Edge(
+            charge, EdgeKind.SPECIFIES, operation, new Span("specs/pay/spec.md", 2, 2), "x", "x");
+    var graph =
+        new TestGraphBuilder()
+            .node(charge, NodeKind.REQUIREMENT, span)
+            .node(operation, NodeKind.OPERATION, operationSpan)
+            .edge(specifies)
+            .build();
+    FakeSpecTree stamped =
+        new FakeSpecTree(
+            graph,
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge.\n"));
+    FakeSpecTree reworded =
+        new FakeSpecTree(
+            graph,
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge twice.\n"));
+    StampsGate gate =
+        new StampsGate(
+            new FakeStampStore(
+                Optional.of(List.copyOf(new Stamps(_ -> false).of(stamped).keySet()))),
+            new Exemptions(List.of()));
+
+    assertThat(gate.run(reworded).findings())
+        .extracting(Finding::message)
+        .containsExactly(
+            "link `pay#requirement:charge` specifies `api.yaml#operation:charge` is suspect: its"
+                + " specification end changed since it was stamped; review it and run `hodos check"
+                + " --stamp`");
+  }
+
+  @Test
+  void aLinkWhoseSourceFileIsExemptFromStampsGivesNoStamp() {
+    String archived = "openspec/changes/archive/a/specs/pay/spec.md";
+    Edge delta =
+        new Edge(
+            new CanonicalId("openspec/changes/archive/a#change:a"),
+            EdgeKind.SPECIFIES,
+            charge,
+            new Span(archived, 3, 3),
+            "x",
+            "x");
+    FakeSpecTree archivedTree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(charge, NodeKind.REQUIREMENT, span)
+                .node(delta.from(), NodeKind.CHANGE, new Span(archived, 1, 1))
+                .edge(delta)
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge.\n"));
+    Exemptions exempt =
+        new Exemptions(
+            List.of(new Exemption("openspec/changes/archive/**", List.of("stamps"), "history")));
+    assertThat(new Stamps(path -> exempt.exempt("stamps", path)).of(archivedTree)).isEmpty();
+    assertThat(new Stamps(_ -> false).of(archivedTree)).hasSize(1);
+  }
+
+  @Test
   void theGateIsNamedStamps() {
-    assertThat(new StampsGate(new FakeStampStore(Optional.empty())).id()).isEqualTo("stamps");
+    assertThat(new StampsGate(new FakeStampStore(Optional.empty()), new Exemptions(List.of())).id())
+        .isEqualTo("stamps");
   }
 }

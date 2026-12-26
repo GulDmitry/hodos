@@ -10,12 +10,13 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
-import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,7 +24,6 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -56,9 +56,7 @@ public final class CyclesGate implements Gate {
     graph.edges().stream()
         .filter(edge -> edge.kind() == kind && edge.resolved())
         .forEach(edge -> next.computeIfAbsent(edge.from(), _ -> new TreeSet<>()).add(edge.to()));
-    Set<CanonicalId> done = new HashSet<>();
-    Set<SortedSet<CanonicalId>> cycles = new LinkedHashSet<>();
-    next.keySet().forEach(start -> walk(start, next, new ArrayList<>(), done, cycles::add));
+    Set<SortedSet<CanonicalId>> cycles = new Components(next).cyclic();
     return cycles.stream()
         .map(cycle ->
             advisory(kind, cycle, nodes)
@@ -92,28 +90,54 @@ public final class CyclesGate implements Gate {
             + cycle.stream().map(id -> "`" + name(id) + "`").collect(Collectors.joining(", ")));
   }
 
-  private static void walk(
-      CanonicalId node,
-      SortedMap<CanonicalId, SortedSet<CanonicalId>> next,
-      List<CanonicalId> path,
-      Set<CanonicalId> done,
-      Consumer<SortedSet<CanonicalId>> cycle) {
-    int seen = path.indexOf(node);
-    if (seen >= 0) {
-      cycle.accept(new TreeSet<>(path.subList(seen, path.size())));
-      return;
-    }
-    if (!done.add(node)) {
-      return;
-    }
-    path.add(node);
-    next.getOrDefault(node, new TreeSet<>())
-        .forEach(target -> walk(target, next, path, done, cycle));
-    path.removeLast();
-  }
-
   private static String name(CanonicalId id) {
     String local = id.local().orElse(id.value());
     return local.substring(local.indexOf(':') + 1);
+  }
+
+  private static final class Components {
+
+    private final SortedMap<CanonicalId, SortedSet<CanonicalId>> next;
+    private final Map<CanonicalId, Integer> index = new HashMap<>();
+    private final Map<CanonicalId, Integer> low = new HashMap<>();
+    private final Deque<CanonicalId> stack = new ArrayDeque<>();
+    private final Set<CanonicalId> onStack = new HashSet<>();
+    private final Set<SortedSet<CanonicalId>> cyclic = new LinkedHashSet<>();
+
+    Components(SortedMap<CanonicalId, SortedSet<CanonicalId>> next) {
+      this.next = next;
+    }
+
+    Set<SortedSet<CanonicalId>> cyclic() {
+      next.keySet().stream().filter(node -> !index.containsKey(node)).forEach(this::visit);
+      return cyclic;
+    }
+
+    private void visit(CanonicalId node) {
+      index.put(node, index.size());
+      low.put(node, index.get(node));
+      stack.push(node);
+      onStack.add(node);
+      for (CanonicalId target : next.getOrDefault(node, new TreeSet<>())) {
+        if (!index.containsKey(target)) {
+          visit(target);
+          low.merge(node, low.get(target), Math::min);
+        } else if (onStack.contains(target)) {
+          low.merge(node, index.get(target), Math::min);
+        }
+      }
+      if (low.get(node).equals(index.get(node))) {
+        SortedSet<CanonicalId> component = new TreeSet<>();
+        CanonicalId member;
+        do {
+          member = stack.pop();
+          onStack.remove(member);
+          component.add(member);
+        } while (!member.equals(node));
+        if (component.size() > 1 || next.getOrDefault(node, new TreeSet<>()).contains(node)) {
+          cyclic.add(component);
+        }
+      }
+    }
   }
 }

@@ -20,9 +20,11 @@ public final class StampsGate implements Gate {
   private static final String FILE = "hodos-stamps.json";
 
   private final StampStore store;
+  private final Exemptions exemptions;
 
-  public StampsGate(StampStore store) {
+  public StampsGate(StampStore store, Exemptions exemptions) {
     this.store = store;
+    this.exemptions = exemptions;
   }
 
   @Override
@@ -37,7 +39,7 @@ public final class StampsGate implements Gate {
       return new GateResult(
           List.of(), List.of("no " + FILE + ", so no reviewed link was judged suspect"));
     }
-    SortedMap<Stamp, Span> now = new Stamps().of(tree);
+    SortedMap<Stamp, Span> now = new Stamps(path -> exemptions.exempt(ID, path)).of(tree);
     return GateResult.of(
         stored.get().stream()
             .flatMap(stamp -> judged(stamp, now).stream())

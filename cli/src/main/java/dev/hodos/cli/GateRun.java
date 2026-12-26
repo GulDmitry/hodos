@@ -80,7 +80,8 @@ record GateRun(
                               new RevisionAssembly().revision(folder, cache.declaredTypes())),
                           symbols,
                           configuration.drift(),
-                          new StampsFile(root))
+                          new StampsFile(root),
+                          new Exemptions(configuration.exempt()))
                       .select(selected).stream())
               .toList();
       List<GateResult> results = cached.run(progress.around(gates), tree, selected.isEmpty());

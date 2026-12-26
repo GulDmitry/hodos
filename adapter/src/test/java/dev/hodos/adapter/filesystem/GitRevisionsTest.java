@@ -1,13 +1,17 @@
 package dev.hodos.adapter.filesystem;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.ObjectInserter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -79,5 +83,42 @@ class GitRevisionsTest {
 
     assertThat(new GitRevisions(root.resolve("tree")).touched("HEAD~1"))
         .containsExactly("committed.md", "staged.md", "unstaged.md", "untracked.md");
+  }
+
+  @Test
+  void revisionHoldingSubmoduleLinkIsWrittenWithoutIt() throws Exception {
+    String linked =
+        new TestGitRepositoryBuilder(root)
+            .commitFileAndGitlink(
+                "a.md", "first\n", "vendor", "0123456789012345678901234567890123456789");
+
+    Path written = new GitRevisions(root).tree(linked);
+
+    assertThat(written.resolve("a.md")).hasContent("first");
+    assertThat(written.resolve("vendor")).doesNotExist();
+  }
+
+  @Test
+  void aFailedWriteLeavesNoWritingFolder() throws Exception {
+    Files.writeString(root.resolve("a.md"), "first\n");
+    String commit = new TestGitRepositoryBuilder(root).commitAll("a");
+    String blob =
+        new ObjectInserter.Formatter().idFor(Constants.OBJ_BLOB, "first\n".getBytes(UTF_8)).name();
+    Files.delete(root.resolve(".git/objects/" + blob.substring(0, 2) + "/" + blob.substring(2)));
+
+    assertThatThrownBy(() -> new GitRevisions(root).tree(commit))
+        .isInstanceOf(UncheckedIOException.class);
+    assertThat(root.resolve(".hodos/revisions")).isEmptyDirectory();
+  }
+
+  @Test
+  void touchedNamesNoPathUnderTheRevisionsFolderWhenTheTreeDoesNotIgnoreIt() throws Exception {
+    Files.writeString(root.resolve("a.md"), "first\n");
+    new TestGitRepositoryBuilder(root).commitAll("a");
+    Files.createDirectories(root.resolve(".hodos/revisions/abc"));
+    Files.writeString(root.resolve(".hodos/revisions/abc/a.md"), "first\n");
+    Files.writeString(root.resolve("b.md"), "new\n");
+
+    assertThat(new GitRevisions(root).touched("HEAD")).containsExactly("b.md");
   }
 }
