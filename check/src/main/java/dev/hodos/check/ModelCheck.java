@@ -41,9 +41,11 @@ public final class ModelCheck {
     List<Finding> found =
         Pairs.of(tree.graph(), decided).stream()
             .flatMap(pair ->
-                ask(
-                    label(pair.first(), body(tree, pair.first())),
-                    label(pair.second(), body(tree, pair.second())))
+                decided(body(tree, pair.first()), body(tree, pair.second()))
+                    .or(() ->
+                        ask(
+                            label(pair.first(), body(tree, pair.first())),
+                            label(pair.second(), body(tree, pair.second()))))
                     .map(verdict -> finding(pair, verdict, gating))
                     .stream())
             .toList();
@@ -91,6 +93,20 @@ public final class ModelCheck {
               .formatted(ID, stored.get().precision(), calibration.model(), PROMPT, floor));
     }
     return true;
+  }
+
+  private static Optional<Verdict> decided(String first, String second) {
+    return negated(first) != negated(second) && affirmed(first) && affirmed(second)
+        ? Optional.of(new Verdict(true, "one says SHALL, the other SHALL NOT, on the same targets"))
+        : Optional.empty();
+  }
+
+  private static boolean negated(String body) {
+    return body.contains("SHALL NOT");
+  }
+
+  private static boolean affirmed(String body) {
+    return body.contains("SHALL");
   }
 
   private Optional<Verdict> ask(String first, String second) {

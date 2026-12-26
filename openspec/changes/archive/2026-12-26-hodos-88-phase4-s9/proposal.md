@@ -9,7 +9,8 @@ distractors hurt most; the page says distractors hurt unevenly and gives no simi
 
 - A model verdict is kept under the model's name and the whole conversation (`KeptVerdicts`, `CheckMeaningCommand`).
 - Decision 0009 and the retrieval note state the Chroma claim as the page makes it, re-read 2026-12-26.
+- A pair saying `SHALL` against `SHALL NOT` is a contradiction without a call (`ModelCheck`).
 
 ## Impact
 
-`cache` spec: one requirement added.
+`cache` spec: one requirement added; `consistency` spec: one scenario added.

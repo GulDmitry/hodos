@@ -171,6 +171,53 @@ class ModelCheckTest {
   }
 
   @Test
+  void pairSayingShallAndShallNotOnTheSameTargetsIsReportedWithoutACall() {
+    FakeSpecTree negated =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .node(
+                    new CanonicalId("cart#requirement:hold"),
+                    NodeKind.REQUIREMENT,
+                    new Span("cart/spec.md", 1, 2))
+                .node(
+                    new CanonicalId("cart#requirement:drop"),
+                    NodeKind.REQUIREMENT,
+                    new Span("cart/spec.md", 3, 4))
+                .mention("cart#requirement:hold", 2, "#term:order")
+                .mention("cart#requirement:hold", 2, "#term:open")
+                .mention("cart#requirement:drop", 4, "#term:order")
+                .mention("cart#requirement:drop", 4, "#term:open")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.REQUIREMENT),
+            Map.of(),
+            Map.of(
+                "cart/spec.md",
+                """
+                ### Requirement: Hold
+                The cart SHALL hold `open` orders.
+                ### Requirement: Drop
+                The cart SHALL NOT hold `open` orders.
+                """));
+    FakeModel model = new FakeModel();
+
+    List<Finding> found =
+        new ModelCheck(
+                model,
+                Duration.ofMinutes(10),
+                new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+            .run(negated, List.of())
+            .findings();
+
+    assertThat(model.asked()).isEmpty();
+    assertThat(found)
+        .extracting(Finding::message)
+        .containsExactly(
+            "requirements `cart#requirement:drop` and `cart#requirement:hold` contradict: one says"
+                + " SHALL, the other SHALL NOT, on the same targets");
+  }
+
+  @Test
   void requirementNamingTheNodesOfAnotherIsNotPairedWithItByThoseLinks() {
     FakeSpecTree linked =
         new FakeSpecTree(
