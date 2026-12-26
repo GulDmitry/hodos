@@ -13,6 +13,23 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 the loop's restart after a real TERM and a real kill -9 of its JVM (M3)
+
+- Command: `kill -TERM <pid>` of the JVM `harness/bin/hodos-loop todo 30` runs, from inside its live session; once the
+  next session ran, `kill -9 <pid>` of the new JVM the same way. Commit `176ed6b`, an Apple-silicon laptop. No agent ran.
+
+| signal | JVM status | restart line after the kill | next session after the restart line | restarts in 60 min |
+|---|---|---|---|---|
+| TERM | 143 | 17 s | 20 s | 1 of 3 |
+| kill -9 | 137 | unknown: the kill's time was not logged | 18 s | 2 of 3 |
+
+- Both restarts kept the budget's baseline (opened 13:07:24Z, spent 3 of 30 after them) and the pace; `--tick` answered
+  with `budget_exit=0` in each new session. The session in flight ends with its JVM: no Claude session from before a
+  kill outlived it.
+- Not covered: an agent running at the kill (none was), so whether `--spawn`ed agents outlive a restart stays tested
+  on fakes only.
+- Led to: the launcher's restart holds; the risk line in HODOS-84 is closed; no code change.
+
 ## 2026-12-26 task success of generated stores over `hodos mcp` against the code alone, on the synthetic organization (M17)
 
 - Its stand: [`stand/measurements/2026-12-26-org-task-success/`](../stand/measurements/2026-12-26-org-task-success/).
