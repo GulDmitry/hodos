@@ -10,6 +10,58 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 fact precision and recall, client-call false positives, `layers` and `architecture` precision, organization coverage (M11, M12, M22, M23)
+
+- Commit `f4ab2cd`, checked 2026-12-26. Tree: `hodos org generate` over all 11 mounts of a private custom-format corpus, then
+  `hodos check` and `hodos index` (see the rerun after f4ab2cd in the section below). Samples by `random.Random(7)` over
+  the sorted fact ids; every fact read against the source by hand; a gold of 30 rows by hand. No model call. Labels stay
+  on this machine; this section holds counts only.
+- Right means: the fact states something true of the code, its key value resolved (a route path, a queue name). A fact
+  with an unresolved key value is wrong, as the gate reading it would get a wrong or empty value.
+
+| M11 fact kind | precision | recall, 3 seeded files |
+|---|---|---|
+| `#operation:php` (routes of the array-configured monolith) | 15 of 15 | 26 of 26 |
+| `#field:doctrine` | 13 of 15, extended: 27 of 30 | 0 of 38 (3 embedded-document files; est., counted by mapping attributes) |
+| `#entity:doctrine` | 15 of 15 | 3 of 3 |
+| `#operation:spring` | 15 of 15 | 15 of 15 |
+| `#component:spring` | 15 of 15 | 3 of 3 |
+| `#field:jpa` | 15 of 15 (7 are enum value sets) | 6 of 16 |
+| `#entity:jpa` | 15 of 15 | 1 of 3 |
+| `#field:angular` (all enum value sets) | 15 of 15 | 3 of 3 |
+| `#screen:angular` | 1 of 15 | 8 of 8 |
+| `#message:spring` | 3 of 15 | 6 of 6 |
+| `#message:calls` | 8 of 15 | 1 of 2 |
+
+- Wrong facts by class. `#field:doctrine` 3: a form-key constant and two constant groups, read as a field no property
+  declares. `#screen:angular` 14: 9 a path that is an unresolved constant, 3 a path under an unresolved or lazy parent, 2 a
+  redirect-only route that is no screen. `#message:spring` 12: a queue name that is an unresolved constant.
+  `#message:calls` 7: all in test sources. The 7 enum value sets of `#field:jpa` and the 15 of `#field:angular` are right as value sets but
+  named `field`; one value list repeats its values.
+- Recall misses, three. Embedded documents: 267 files of the monolith, 24 with any field fact. `@Entity(name = ...)`: the
+  query takes a marker only; 138 entity files give 35 entities, and the 2 sampled files of that shape hold 10 fields and
+  give none. A message dispatched with a variable argument.
+- M22, 30 call facts: 12 false, 18 true. All 12 are test-source calls (an HTTP test client, a mocked template); 0 of the 18
+  production calls was misread by name. The rule allows 3.
+- M23: `architecture` over the private tree gives 31 findings; 30 are judged and 0 are right (0 %). In 15 the call exists
+  in mounted code, through a client the extractor does not read (HTTP, object store, browser script). In 15 the source
+  container has no mounted code. `layers` 0 findings: a generated store holds no requirement. Over `examples/org`: `layers` 0,
+  `architecture` 0 findings, so its precision there is unmeasured. The floor is 0.9 (`meaning.floor`, the configured floor of 0010, an estimate).
+- M12, gold of 30 rows (10 as-is, 10 to-be, 10 intent) over the hand-written specification of one initiative. As-is: 8 of
+  10 rows covered, sections 2 of 2. To-be: 10 rows counted apart, 0 with every fact generated. Intent: 10 rows outside the
+  denominator. 6,062 of 6,083 generated facts are named by no row. The labeller named the facts found in the full
+  fact set; 3 of the 8 covered rows are covered in part (a fact states the entity or field, not every value or number of
+  the row). As-is coverage is not between 40 and 70 %, so the sample stays at 30.
+- Led to: a kind at 14 of 15 or better stays (`#operation:php`, `#entity:doctrine`, `#operation:spring`, `#component:spring`,
+  `#entity:jpa`, `#field:jpa`, `#field:angular`, `#field:doctrine` at 27 of 30). `#screen:angular`, `#message:spring` and
+  `#message:calls` are marked experimental in [features](features.md); fixes: constant resolution for route paths and queue
+  names, redirect-only routes not a screen, test sources left out of call facts. No query rewritten here. `architecture` and
+  `layers` stay advisory: the fixes are to skip a relationship whose source container has no mounted code (15 of 30)
+  and to recognise a client by its type (15 of 30); no owner question to set gating. M22 is above its limit, so the rule is
+  recognition by type with a synthetic fixture in the shape of a test-source call (HODOS-91 notes). Recall gaps (embedded
+  documents, `@Entity(name = ...)`, a variable argument) are three HODOS-91 items with synthetic fixtures. The coverage
+  counts are in the [organization research note](research/organization-spec.md#what-makes-it-not-worth-building).
+
 ## 2026-12-26 `hodos org generate`, the gates and `advise` over a private custom-format corpus (M10, M20, M24)
 
 - Commit `29d2a2c`; built with `./gradlew :cli:installDist`. Commands: `hodos org generate`, `hodos check`, `hodos advise` and
@@ -138,6 +190,16 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - Led to: HODOS-91 notes get three items, no code change here: (1) tree-sitter query is 62.5 % of generate time and parse
   30.1 %, both over the 20 % line, so the query cost per file is the next lever (its cause is unread); (2) 98 `duplicate-id` findings remain, 40 of them `#operation:php`, over several classes still unfixed; (3) no page
   is past `page-lines`, the two largest sit at the limit of 500, and `index` at 624 s is the slowest gate.
+
+
+### Rerun after f4ab2cd (a class fact is named by its package; shared reads)
+
+- Commit `f4ab2cd`, same config and load caveat, no JFR. `org generate` over all 11 mounts cold: exit 0, 431 s, 123 files,
+  976 KB, 1 `unparsed-source` notice. `check` exit 1, 426 s, 2,083 findings; `index` 428 s. Duplicate ids: 28 (before: 98):
+  21 `#operation:php`, 5 `#operation:spring`, 2 `#screen:angular`. By gate: `operations` 1,622, `size` 213, `lines` 61,
+  `cycles` 57, `index` 43, `architecture` 31, `structure` 28, `correspondence` 16, `enums` 12.
+- Led to: the duplicate-id count fell by 70; the 28 left are two kinds of route and one of screen; times are within the
+  spread of the runs above.
 
 ## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
 

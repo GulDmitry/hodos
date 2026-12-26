@@ -29,5 +29,8 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | The distribution zip, and a native binary for Linux and macOS | built, the native binary experimental | [release](../openspec/specs/release/spec.md) |
 | The change workflow of hodos itself: a change per behaviour, a postmortem per fix | built | [spec-changes](../openspec/specs/spec-changes/spec.md) |
 | `hodos org draft`: a model drafts requirements over the facts of one capability, under a draft marker | experimental | [measurement](measurements.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) |
+| `hodos org generate` facts of Angular screens: 1 of 15 right; fix: constant resolution of route paths, a redirect-only route is no screen | experimental | [measurement](measurements.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
+| `hodos org generate` facts of Spring message listeners: 3 of 15 right; fix: constant resolution of queue names | experimental | [measurement](measurements.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
+| `hodos org generate` facts of client calls: 8 of 15 right; fix: leave test sources out, recognise a client by its type | experimental | [measurement](measurements.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
 
 SARIF output of `hodos review` and the remaining gates of `check` are planned.

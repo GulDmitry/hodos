@@ -215,6 +215,10 @@ No model is trained: the private corpus is the first target and the measuring co
 
 - The coverage of the hand-written specification stays low after the fact layer is in: then the facts a team needs are not the
   facts code holds, and only the checks are worth keeping.
+  Measured 2026-12-26 on a private custom-format corpus, a gold of 30 rows: as-is 8 of 10 rows covered (3 in part), to-be 0 of
+  10 with every fact generated, intent 10 outside the denominator. The as-is rows covered name an entity or a field; the two
+  missed name a behaviour. Unmeasured: a larger gold, and an initiative whose rows are less about the data model
+  ([measurement](../measurements.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23)).
 - The split arms differ by less than their error: then one index per store is a cap workaround, not a navigation gain.
 - Tree-sitter captures differ between runs or platforms: then the extractors run as programs behind a port, as
   [0022](../decisions/0022-an-external-linter-is-a-program-behind-a-port.md) runs a linter.
