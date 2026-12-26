@@ -1,6 +1,7 @@
 package dev.hodos.adapter.profile.mention;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.adapter.markdown.DocumentTreeBuilder;
@@ -8,6 +9,8 @@ import dev.hodos.adapter.profile.load.ProfileLoader;
 import dev.hodos.adapter.profile.node.NodeRules;
 import dev.hodos.adapter.profile.role.FileRole;
 import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Reference;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.profile.Profile;
@@ -209,5 +212,33 @@ class MentionScanTest {
         .containsExactly(
             tuple(Optional.of("Shipping"), "7", "section"),
             tuple(Optional.empty(), "D4", "decision"));
+  }
+
+  @Test
+  void mentionWrittenWithDateCarriesThatDateAndOneWrittenWithoutCarriesNone() throws IOException {
+    Path profile =
+        Files.writeString(
+            root.resolve("profile.yml"),
+            """
+            {profile: acme, version: 1, schema: hodos-profile/1,
+            files: [{id: part, glob: '*.md'}], scopes: {corpus: {}},
+            namespaces: {decision: {declared-in: corpus, reach: corpus}},
+            nodes: [{kind: decision, in: part, select: heading,
+            pattern: '^(?P<id>D\\d+)$', namespace: decision}],
+            mentions: [{pattern: '(?P<date>\\d{4}-\\d{2}-\\d{2}) \\((?P<id>D\\d+)\\)',
+            namespace: decision, edge: mentions},
+            {pattern: '(?P<id>D\\d+)', namespace: decision, edge: mentions}]}
+            """);
+    MentionScan scan = new MentionScan(new ProfileLoader().load(profile));
+    CanonicalId from = new CanonicalId("answer.md");
+    CanonicalId to = new CanonicalId("#decision:D3");
+    Span span = new Span("answer.md", 1, 1);
+
+    assertThat(
+            scan.dated(new Edge(from, EdgeKind.MENTIONS, to, span, "D3", "2026-11-02 (D3)"))
+                .attributes())
+        .containsExactly(entry(Edge.DATED, "2026-11-02"));
+    assertThat(scan.dated(new Edge(from, EdgeKind.MENTIONS, to, span, "D3", "D3")).attributes())
+        .isEmpty();
   }
 }
