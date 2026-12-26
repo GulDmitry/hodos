@@ -41,4 +41,20 @@ class WorktreesTest {
     assertThat(folder.resolve("listed")).isDirectory();
     assertThat(folder.resolve("linked")).isDirectory();
   }
+
+  @Test
+  void whenARedGateLeftAReadOnlyFolderInItsTreeThenRemoveDeletesTheWholeTree() throws Exception {
+    Path tree = repository.resolve(".claude/worktrees/end-gate");
+    Path cache = Files.createDirectories(tree.resolve("build/cache"));
+    Files.writeString(cache.resolve("entry"), "x");
+    assertThat(cache.toFile().setWritable(false)).isTrue();
+
+    new Worktrees(
+            new TestContextBuilder(repository)
+                .ports(new TestPortsBuilder().build())
+                .build(new StringWriter()))
+        .remove(tree);
+
+    assertThat(tree).doesNotExist();
+  }
 }

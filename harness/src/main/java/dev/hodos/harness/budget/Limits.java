@@ -22,15 +22,16 @@ public final class Limits {
   static final Percent HUNDRED = Percent.integer(100);
 
   private final Context context;
-  private final StopRules rules = new StopRules();
   private final BudgetOpener opener;
   private final BudgetCheck check;
+  private final UsageCache cache;
 
   public Limits(Context context) {
     this.context = context;
     BudgetFile budgets = new BudgetFile(context.state());
     opener = new BudgetOpener(budgets);
-    check = new BudgetCheck(context, budgets, rules);
+    check = new BudgetCheck(context, budgets, new StopRules());
+    cache = new UsageCache(context);
   }
 
   public Verdict run(LimitsMode mode, String argument) {
@@ -53,15 +54,21 @@ public final class Limits {
       out.add(PREFIX + mode.flag() + " needs a number, got '" + argument + "'");
       return UNREADABLE;
     }
+    String raw = mode.opens() ? fresh() : cache.young().orElseGet(this::fresh);
+    UsageReport usage = new UsageReports().parse(raw);
+    out.add(summary(usage));
+    return dispatch(mode, usage, argument, out);
+  }
+
+  private String fresh() {
     String raw =
         context
             .ports()
             .usage()
             .report()
             .orElseThrow(() -> new Unreadable(PREFIX + "codexbar failed"));
-    UsageReport usage = new UsageReports().parse(raw);
-    out.add(summary(usage));
-    return dispatch(mode, usage, argument, out);
+    cache.keep(raw);
+    return raw;
   }
 
   private int dispatch(LimitsMode mode, UsageReport usage, String argument, List<String> out) {
@@ -89,7 +96,7 @@ public final class Limits {
   }
 
   private int battery(List<String> out) {
-    Optional<String> stop = rules.battery(context.ports().machine().power());
+    Optional<String> stop = new StopRules().battery(context.ports().machine().power());
     out.add(stop.orElse("battery above its floor or on AC"));
     return stop.isPresent() ? SPENT : 0;
   }

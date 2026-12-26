@@ -17,6 +17,7 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 
 | date | what was measured | page |
 |------|-------------------|------|
+| 2026-12-26 | [the time of `--tick` with a cached usage reading (P28)](measurements/runtime.md#2026-12-26-the-time-of---tick-with-a-cached-usage-reading-p28) | [runtime](measurements/runtime.md) |
 | 2026-12-26 | [the loop's restart after a real TERM and a real kill -9 of its JVM (M3)](measurements/runtime.md#2026-12-26-the-loops-restart-after-a-real-term-and-a-real-kill--9-of-its-jvm-m3) | [runtime](measurements/runtime.md) |
 | 2026-12-26 | [task success of generated stores over `hodos mcp` against the code alone, on the synthetic organization (M17)](measurements/organization.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17) | [organization](measurements/organization.md) |
 | 2026-12-26 | [AppWorld pilot: the app's API docs against hodos's task cards, on Claude Haiku (M8)](measurements/organization.md#2026-12-26-appworld-pilot-the-apps-api-docs-against-hodoss-task-cards-on-claude-haiku-m8) | [organization](measurements/organization.md) |

@@ -4,6 +4,17 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-26 the time of `--tick` with a cached usage reading (P28)
+
+- Command: `harness/bin/hodos-loop --tick` 20 times in a row, each timed by wall clock, from a fresh checkout's install
+  (`:harness:installDist`), no budget open. An Apple-silicon laptop, JDK 25, codexbar 0.88.3.
+- Before: one tick 14.1 s wall, 4.4 s CPU. The JVM itself starts in 0.15 s (`--help`); `backlog task list` takes 0.07 s;
+  `codexbar usage --provider claude` is the rest (it starts the Claude CLI), so a class-data archive for the JVM would have
+  saved about 0.1 s of 14. The other sources of codexbar fail or are not supported for Claude (`oauth`, `web`, `statusline`).
+- After: first call 16.35 s (reads codexbar), the other 19 calls 0.38 to 0.39 s, median 0.38 s against the 1.5 s line.
+  A tick after a quiet minute still costs the full read.
+- Led to: `UsageCache` (90 s) in HODOS-84; no class-data archive.
+
 ## 2026-12-26 the loop's restart after a real TERM and a real kill -9 of its JVM (M3)
 
 - Command: `kill -TERM <pid>` of the JVM `harness/bin/hodos-loop todo 30` runs, from inside its live session; once the

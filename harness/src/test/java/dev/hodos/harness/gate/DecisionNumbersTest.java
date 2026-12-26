@@ -2,9 +2,9 @@ package dev.hodos.harness.gate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.fake.TestGitRepoBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.host.HostPrograms;
+import dev.hodos.harness.host.TestGitRepoBuilder;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.wiring.TestContextBuilder;
 import java.io.StringWriter;

@@ -2,9 +2,9 @@ package dev.hodos.harness.state;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.fake.TestGitRepoBuilder;
 import dev.hodos.harness.fake.TestLauncherBuilder;
 import dev.hodos.harness.fake.TestLauncherBuilder.Ran;
+import dev.hodos.harness.host.TestGitRepoBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;

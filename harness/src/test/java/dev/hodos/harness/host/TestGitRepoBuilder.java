@@ -1,6 +1,5 @@
-package dev.hodos.harness.fake;
+package dev.hodos.harness.host;
 
-import dev.hodos.harness.host.HostPrograms;
 import dev.hodos.harness.port.Program;
 import java.io.IOException;
 import java.io.UncheckedIOException;

@@ -82,7 +82,10 @@ public final class Worktrees {
       return;
     }
     try (Stream<Path> paths = Files.walk(folder)) {
-      for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+      List<Path> all = paths.sorted(Comparator.reverseOrder()).toList();
+      // A read-only folder in a build tree refuses the delete of what it holds.
+      all.stream().filter(Files::isDirectory).forEach(each -> each.toFile().setWritable(true));
+      for (Path path : all) {
         Files.delete(path);
       }
     } catch (IOException e) {
