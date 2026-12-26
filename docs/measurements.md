@@ -7,6 +7,9 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - **Dated, newest first**: one `## YYYY-MM-DD what was measured` section per measurement.
 - **Each names what it led to**: a task, a decision, a note, or nothing, said in words.
 - **Each can be run again**: the command, the commit, the corpus by its public name, the model and the seeds.
+- **Its stand is tracked**: `stand/measurements/<date>-<slug>/` holds the `hodos.yml` it ran with, the script that
+  reruns it (resuming a cut run) and, for a public corpus, one row a run, so anyone can recount or rerun it; a section
+  links its folder. A private run tracks its configuration shape and script only, never a path or a row.
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
