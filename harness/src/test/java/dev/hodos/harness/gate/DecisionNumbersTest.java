@@ -56,4 +56,18 @@ class DecisionNumbersTest {
         .ports(new TestPortsBuilder().programs(new HostPrograms()).build())
         .build(new StringWriter());
   }
+
+  @Test
+  void whenALineLinksTwoPendingRecordsThenEachLinkGetsItsOwnNumber() throws Exception {
+    TestGitRepoBuilder git = new TestGitRepoBuilder(repository);
+    git.track("docs/decisions/0028-old.md", "d\n", "old")
+        .track("docs/decisions/NNNN-a.md", "a\n", "a")
+        .track("docs/decisions/NNNN-b.md", "b\n", "b")
+        .track("docs/other.md", "[a](decisions/NNNN-a.md) and [b](decisions/NNNN-b.md)\n", "link");
+
+    new DecisionNumbers(context(), new Git(context())).apply();
+
+    assertThat(repository.resolve("docs/other.md"))
+        .hasContent("[a](decisions/0029-a.md) and [b](decisions/0030-b.md)\n");
+  }
 }

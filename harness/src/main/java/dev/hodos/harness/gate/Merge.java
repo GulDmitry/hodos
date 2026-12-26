@@ -29,13 +29,20 @@ final class Merge {
   }
 
   int run(List<String> branches) {
+    for (String branch : branches) {
+      if (git.run("rev-parse", "--verify", "--quiet", branch + "^{commit}").exit() != 0) {
+        print("merge stopped: " + branch + " does not exist; 0 merged");
+        return 1;
+      }
+    }
     int merged = 0;
     for (String branch : branches) {
       Outcome picked = pick(branch);
       if (picked.exit() != 0) {
         String paths = git.out("diff", "--name-only", "--diff-filter=U").replace('\n', ' ');
         git.run("cherry-pick", "--abort");
-        print("merge stopped: " + branch + " conflicts in " + paths + "; " + merged + " merged");
+        String reason = paths.isEmpty() ? failure(picked) : "conflicts in " + paths;
+        print("merge stopped: " + branch + " " + reason + "; " + merged + " merged");
         return 1;
       }
       if (!numbers.apply().isEmpty()) {
@@ -53,13 +60,26 @@ final class Merge {
 
   private Outcome pick(String branch) {
     List<String> commits =
-        git.out("rev-list", "--reverse", "--no-merges", "HEAD.." + branch).lines().toList();
+        git.out(
+                "rev-list",
+                "--reverse",
+                "--no-merges",
+                "--cherry-pick",
+                "--right-only",
+                "HEAD..." + branch)
+            .lines()
+            .toList();
     if (commits.isEmpty()) {
       return new Outcome(0, "", "", false);
     }
     String[] command =
         Stream.concat(Stream.of("cherry-pick"), commits.stream()).toArray(String[]::new);
     return git.run(command);
+  }
+
+  private static String failure(Outcome picked) {
+    String text = picked.error().isBlank() ? picked.output() : picked.error();
+    return "fails: " + text.strip().lines().findFirst().orElse("no message from git");
   }
 
   private void settle(String branch) {

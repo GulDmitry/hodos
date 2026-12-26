@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Notes split into the blocks a keyword opens: `Decided` keeps its bullets, any other keyword
-// ends at a blank line, a bullet, a label line or the next keyword.
+// Notes split into the blocks a keyword opens: `Decided` keeps its bullets and wrapped lines up to
+// an unindented label line, `Next action` its indented lines, any other keyword ends at a blank
+// line, a bullet, a label line or the next keyword.
 final class NoteBlocks {
 
   record Block(String keyword, List<String> lines) {}
@@ -14,6 +15,8 @@ final class NoteBlocks {
   private static final Pattern KEYWORD =
       Pattern.compile("^(?:- )?(Decided|Next action|Measure later|Done|BLOCKED)\\b.*");
   private static final Pattern LABEL = Pattern.compile("^[A-Z][A-Za-z ]*:( .*)?$");
+
+  private static final Pattern DECIDED_END = Pattern.compile("^[A-Z][^:]*:.*");
 
   private NoteBlocks() {}
 
@@ -27,7 +30,7 @@ final class NoteBlocks {
         blocks.add(new Block(keyword, current == null ? List.of() : current));
         keyword = found.group(1);
         current = new ArrayList<>(List.of(line));
-      } else if (current != null && continues(keyword, line)) {
+      } else if (current != null && continues(keyword, current.get(0), line)) {
         current.add(line);
       } else {
         blocks.add(new Block(keyword, current == null ? List.of() : current));
@@ -39,12 +42,16 @@ final class NoteBlocks {
     return blocks.stream().filter(block -> !block.lines().isEmpty()).toList();
   }
 
-  private static boolean continues(String keyword, String line) {
+  private static boolean continues(String keyword, String first, String line) {
     if (keyword.isEmpty() || line.isBlank()) {
       return false;
     }
-    if ("Decided".equals(keyword) && (line.startsWith("- ") || line.startsWith(" "))) {
-      return true;
+    boolean indented = line.startsWith(" ");
+    if ("Next action".equals(keyword)) {
+      return indented || (first.startsWith("- ") && line.startsWith("- "));
+    }
+    if ("Decided".equals(keyword)) {
+      return indented || line.startsWith("- ") || !DECIDED_END.matcher(line).matches();
     }
     return !line.startsWith("- ") && !LABEL.matcher(line).matches();
   }

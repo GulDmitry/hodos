@@ -43,4 +43,29 @@ class NotesCompactionTest {
     assertThat(NotesCompaction.decided(notes))
         .containsExactly("Decided:", "- one", "Decided (owner): two", "wrapped");
   }
+
+  @Test
+  void whenAProseParagraphFollowsASupersededNextActionThenItStays() {
+    List<String> notes =
+        List.of(
+            "Next action: launch Stream 1.",
+            "Stream 1 built (plan fixes, why): kept.",
+            "TestNamesTest wrapped",
+            "Done: Stream 1 abc",
+            "Next action: launch Stream 2.");
+
+    assertThat(new NotesCompaction().compact(notes))
+        .containsExactly(
+            "Stream 1 built (plan fixes, why): kept.",
+            "TestNamesTest wrapped",
+            "Done: Stream 1 abc",
+            "Next action: launch Stream 2.");
+  }
+
+  @Test
+  void whenALabelLineWithBracketsFollowsDecidedBulletsThenItIsNotDecided() {
+    List<String> notes = List.of("Decided:", "- one", "Evidence (read today): a file");
+
+    assertThat(NotesCompaction.decided(notes)).containsExactly("Decided:", "- one");
+  }
 }

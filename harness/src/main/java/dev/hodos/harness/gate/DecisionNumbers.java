@@ -74,10 +74,17 @@ final class DecisionNumbers {
 
   private static String rewritten(String text, String pending, String number) {
     return text.lines()
-            .map(line -> line.contains(pending) ? line.replace(PENDING, number) : line)
+            .map(line -> line.contains(pending) ? renumbered(line, pending, number) : line)
             .reduce((left, right) -> left + "\n" + right)
             .orElse("")
         + (text.endsWith("\n") ? "\n" : "");
+  }
+
+  private static String renumbered(String line, String pending, String number) {
+    String linked = line.replace(pending, number + pending.substring(PENDING.length()));
+    return line.contains("](" + pending + ".md)")
+        ? linked.replaceAll(PENDING + "(?!-)", number)
+        : linked;
   }
 
   private static List<String> names(Path folder) {

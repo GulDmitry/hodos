@@ -77,4 +77,92 @@ class MergeVerbTest {
     assertThat(git.git("status", "--porcelain")).isEmpty();
     assertThat(loop.terminal()).contains("merge stopped: two conflicts in c.txt; 1 merged");
   }
+
+  @Test
+  void whenABranchDoesNotExistThenTheExitNamesItAndNothingIsPicked() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first");
+    HostPrograms programs = new HostPrograms();
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .repo(new GitRepo(programs, repository))
+                    .build());
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "nope");
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(git.git("log", "--format=%s", "-1")).isEqualTo("start");
+    assertThat(loop.terminal()).contains("merge stopped: nope does not exist; 0 merged");
+  }
+
+  @Test
+  void whenAStoppedMergeRunsAgainThenTheBranchAlreadyPickedIsSkippedAndTheConflictNamesItsPaths() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .onRelease("c.txt", "base", "base c")
+            .branch("one", "a.txt", "a", "first")
+            .branch("two", "c.txt", "mine", "second")
+            .onRelease("c.txt", "theirs", "release c");
+    HostPrograms programs = new HostPrograms();
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .repo(new GitRepo(programs, repository))
+                    .build());
+    new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(git.git("log", "--format=%s", "-3")).isEqualTo("first\nrelease c\nbase c");
+    assertThat(loop.terminal()).contains("merge stopped: two conflicts in c.txt; 1 merged");
+    assertThat(loop.terminal()).doesNotContain("one conflicts");
+  }
+
+  @Test
+  void whenAPickFailsWithoutAConflictThenTheLineHoldsGitsOwnMessage() {
+    new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first").stage("a.txt", "dirty");
+    HostPrograms programs = new HostPrograms();
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .repo(new GitRepo(programs, repository))
+                    .build());
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(loop.terminal())
+        .contains("merge stopped: one fails: ")
+        .doesNotContain("conflicts in");
+  }
+
+  @Test
+  void whenABranchAddsAPendingDecisionThenHeadHoldsTheNumberedFileAndTheTreeIsClean() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .onRelease("docs/decisions/0028-old.md", "d\n", "old")
+            .branch("one", "docs/decisions/NNNN-x.md", "x\n", "record");
+    HostPrograms programs = new HostPrograms();
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .repo(new GitRepo(programs, repository))
+                    .build());
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
+
+    assertThat(exit).isZero();
+    assertThat(git.git("show", "--name-only", "--format=", "HEAD")).contains("0029-x.md");
+    assertThat(git.git("status", "--porcelain")).isEmpty();
+  }
 }
