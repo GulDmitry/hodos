@@ -11,7 +11,8 @@ Accepted 2026-12-25, by the owner.
 - hodos's model runs (`nav`, ablations, the meaning check, `proof`, the app-index score) move to Claude Haiku on the
   owner's Claude Code subscription, with no API key; the local llama-server stays a second configuration.
 - jagt, the sibling project, asks Claude headless the same way: `claude -p --tools ""`, an answer constrained by
-  `--json-schema`, no MCP server, compact labelled input; its structured-text research found `key=value` input as
+  `--json-schema`, no MCP server, compact labelled input.
+  Its structured-text research found `key=value` input as
   accurate as prose at no more tokens, and a regex on prose not deterministic.
 - `claude -p --output-format json` 2.1.352 returns the schema's object as `structured_output` and the call's tokens
   under `usage` (read 2026-12-25).
