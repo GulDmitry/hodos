@@ -29,7 +29,12 @@ public final class AngularFacts implements LayerSource {
   public static final String LAYER = "angular";
 
   private record Route(
-      String file, Span span, Optional<String> path, List<String> guards, Optional<String> lazy) {}
+      String file,
+      Span span,
+      Optional<String> path,
+      List<String> guards,
+      Optional<String> lazy,
+      boolean redirectOnly) {}
 
   private final Set<NodeKind> kinds;
   private final Graph facts;
@@ -73,6 +78,14 @@ public final class AngularFacts implements LayerSource {
               k -> new ArrayList<>())
           .add(hit.match().first("guard").orElseThrow().text());
     }
+    Map<String, Set<String>> targets = new HashMap<>();
+    for (Hit hit : run.hits("typescript", "angular/targets")) {
+      targets
+          .computeIfAbsent(
+              key(hit.file(), hit.match().first("route").orElseThrow().span()),
+              k -> new TreeSet<>())
+          .add(hit.match().first("key").orElseThrow().text());
+    }
     Map<String, String> lazy = new HashMap<>();
     for (Hit hit : run.hits("typescript", "angular/lazy")) {
       String source =
@@ -98,7 +111,8 @@ public final class AngularFacts implements LayerSource {
               span,
               path,
               guards.getOrDefault(key, List.of()),
-              Optional.ofNullable(lazy.get(key))));
+              Optional.ofNullable(lazy.get(key)),
+              targets.getOrDefault(key, Set.of()).equals(Set.of("redirectTo"))));
     }
     return routes;
   }
@@ -125,7 +139,7 @@ public final class AngularFacts implements LayerSource {
       full = Literals.joined(full, each.path().orElse(""));
       guards.addAll(each.guards());
     }
-    if (chain.size() > 1 && resolved && full.equals(enclosing)) {
+    if (!resolved || route.redirectOnly() || (chain.size() > 1 && full.equals(enclosing))) {
       return Optional.empty();
     }
     SortedMap<String, String> fields = new TreeMap<>();
@@ -134,18 +148,9 @@ public final class AngularFacts implements LayerSource {
       fields.put("guard", String.join(",", guards));
     }
     route.lazy().ifPresent(target -> fields.put("lazy", target));
-    if (!resolved) {
-      fields.put("unresolved", "true");
-    }
     return Optional.of(
         new Node(
-            CanonicalId.namespaced(
-                "",
-                NodeKind.SCREEN.label(),
-                LAYER
-                    + ":"
-                    + full
-                    + (resolved ? "" : "@" + route.file() + ":" + route.span().firstLine())),
+            CanonicalId.namespaced("", NodeKind.SCREEN.label(), LAYER + ":" + full),
             NodeKind.SCREEN,
             LAYER,
             route.span(),

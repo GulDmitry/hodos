@@ -100,7 +100,7 @@ class AngularFactsTest {
   }
 
   @Test
-  void twoRoutesWithUnresolvedPathsStayTwoScreens() {
+  void routesWithUnresolvedPathsAreNoScreens() {
     AngularFacts facts =
         new AngularFacts(
             new TreeSitterQueries(),
@@ -114,11 +114,7 @@ class AngularFactsTest {
                     ];
                     """)));
 
-    assertThat(facts.facts().nodes())
-        .filteredOn(node -> node.id().value().startsWith("#screen"))
-        .extracting(node -> node.id().value())
-        .doesNotHaveDuplicates()
-        .hasSize(2);
+    assertThat(facts.facts().nodes()).isEmpty();
   }
 
   @Test
@@ -152,7 +148,7 @@ class AngularFactsTest {
   }
 
   @Test
-  void routesOfTwoFilesWithPathsNoConstantResolvesAreTwoScreens() {
+  void routesOfTwoFilesWithPathsNoConstantResolvesAreNoScreens() {
     AngularFacts facts =
         new AngularFacts(
             new TreeSitterQueries(),
@@ -163,10 +159,7 @@ class AngularFactsTest {
                     "b/b.routes.ts",
                     "export const routes: Routes = [\n  { path: B_PATH },\n];\n")));
 
-    assertThat(facts.facts().nodes())
-        .extracting(node -> node.id().value())
-        .doesNotHaveDuplicates()
-        .hasSize(2);
+    assertThat(facts.facts().nodes()).isEmpty();
   }
 
   @Test
@@ -180,6 +173,26 @@ class AngularFactsTest {
                     "const route = { path: 'orders' };\n",
                     "app/app.routes.ts",
                     "export const routes: Routes = [\n  { path: 'home' },\n];\n")));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactly("#screen:angular:/home");
+  }
+
+  @Test
+  void redirectOnlyRouteIsNoScreen() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/app.routes.ts",
+                    """
+                    export const routes: Routes = [
+                      { path: '', redirectTo: 'home', pathMatch: 'full' },
+                      { path: 'home', component: HomeComponent },
+                    ];
+                    """)));
 
     assertThat(facts.facts().nodes())
         .extracting(node -> node.id().value())

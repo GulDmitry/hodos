@@ -72,6 +72,25 @@ class MountedTreeTest {
   }
 
   @Test
+  void testSourceOfAMountGivesNoText() throws IOException, GitAPIException {
+    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+    for (String folder : List.of("src/test/java", "src/main/java", "app", "tests/unit")) {
+      Files.createDirectories(web.resolve(folder));
+    }
+    Files.writeString(web.resolve("src/test/java/A.java"), "x\n");
+    Files.writeString(web.resolve("src/main/java/BTest.java"), "x\n");
+    Files.writeString(web.resolve("app/c.spec.ts"), "x\n");
+    Files.writeString(web.resolve("tests/unit/D.php"), "x\n");
+    Files.writeString(web.resolve("src/main/java/E.java"), "x\n");
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.texts(List.of(".java", ".ts", ".php")))
+        .containsOnlyKeys("web/src/main/java/E.java");
+    assertThat(tree.holds("web/tests/unit/D.php")).isFalse();
+  }
+
+  @Test
   void binaryFileAndIgnoredFolderOfAMountAreNeverOpened() throws IOException, GitAPIException {
     Path web = builder.repository("web", "git@git.example.org:acme/web.git");
     Files.writeString(web.resolve(".gitignore"), "cache/\n");

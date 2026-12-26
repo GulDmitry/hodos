@@ -39,8 +39,14 @@ public final class DoctrineFacts implements LayerSource {
       List<Node> nodes = new ArrayList<>();
       List<Entity> entities = new ArrayList<>();
       Qualifier qualifier = Qualifier.of(run, "php");
-      for (Hit hit : run.hits("php", "doctrine/entities")) {
+      List<Hit> declared = new ArrayList<>(run.hits("php", "doctrine/entities"));
+      declared.addAll(run.hits("php", "doctrine/annotated"));
+      for (Hit hit : declared) {
         String simple = hit.match().first("class").orElseThrow().text();
+        Span declaredAt = hit.match().first("decl").orElseThrow().span();
+        if (entities.stream().anyMatch(each -> each.span().equals(declaredAt))) {
+          continue;
+        }
         Entity entity =
             new Entity(
                 qualifier.of(hit.file(), simple),
@@ -49,7 +55,7 @@ public final class DoctrineFacts implements LayerSource {
         entities.add(entity);
         tables.add(entity.name().toLowerCase(Locale.ROOT));
         SortedMap<String, String> fields = new TreeMap<>();
-        fields.put(STORE, hit.match().first("store").orElseThrow().text().toLowerCase(Locale.ROOT));
+        fields.put(STORE, store(hit));
         if (!entity.name().equals(simple)) {
           fields.put(FieldFact.DISPLAY, LAYER + ":" + simple);
         }
@@ -101,6 +107,15 @@ public final class DoctrineFacts implements LayerSource {
   @Override
   public Optional<CanonicalId> named(String word) {
     return FieldFact.named(LAYER, tables, word);
+  }
+
+  private static String store(Hit hit) {
+    return hit.match()
+        .first("store")
+        .map(each -> each.text())
+        .orElseGet(() ->
+            hit.match().first("doc").orElseThrow().text().contains("Document") ? "odm" : "orm")
+        .toLowerCase(Locale.ROOT);
   }
 
   private static String shown(Entity owner, String column) {

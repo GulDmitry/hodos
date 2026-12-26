@@ -155,4 +155,24 @@ class JpaFactsTest {
     assertThat(facts.facts().nodes()).hasSize(30);
     assertThat(runs).hasSizeLessThanOrEqualTo(8);
   }
+
+  @Test
+  void entityAnnotationWithANameIsOneEntity() {
+    JpaFacts facts =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.java",
+                    """
+                    @Entity(name = "purchase")
+                    class Order {
+                      private int qty;
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactly("#entity:jpa:Order", "#field:jpa:order.qty");
+  }
 }

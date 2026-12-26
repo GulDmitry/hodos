@@ -5,4 +5,4 @@
       (attribute
         (qualified_name prefix: (namespace_name (name) @store) (name) @attribute))))
   name: (name) @class
-  (#match? @attribute "^(Entity|Document)$")) @decl
+  (#match? @attribute "^(Entity|Document|EmbeddedDocument)$")) @decl

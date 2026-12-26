@@ -129,4 +129,38 @@ class DoctrineFactsTest {
           assertThat(FieldFact.valuesOf(node)).containsExactly("open", "done");
         });
   }
+
+  @Test
+  void embeddedDocumentFieldsAreFieldFacts() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Address.php",
+                    """
+                    <?php
+                    #[ODM\\EmbeddedDocument]
+                    class Address {
+                        #[ODM\\Field(type: 'string')]
+                        private string $street;
+                    }
+                    """,
+                    "Note.php",
+                    """
+                    <?php
+                    /**
+                     * @ODM\\EmbeddedDocument
+                     */
+                    class Note {
+                        /** @ODM\\Field(type="string") */
+                        private string $text;
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#field"))
+        .extracting(node -> node.id().value())
+        .containsExactly("#field:doctrine:address.street", "#field:doctrine:note.text");
+  }
 }

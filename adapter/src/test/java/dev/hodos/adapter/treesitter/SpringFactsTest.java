@@ -131,4 +131,22 @@ class SpringFactsTest {
 
     assertThat(parsed).containsExactly("A.java");
   }
+
+  @Test
+  void listenerWithAnAddressFromAnotherFileIsNoMessage() {
+    SpringFacts facts =
+        new SpringFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "A.java",
+                    """
+                    class A {
+                      @RabbitListener(queues = Queues.ORDERS)
+                      void on() {}
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes()).isEmpty();
+  }
 }

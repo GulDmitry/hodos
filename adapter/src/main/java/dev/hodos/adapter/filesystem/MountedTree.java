@@ -30,7 +30,7 @@ import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 /**
  * The store plus each mounted code repository under its id as a path prefix, read only. A mount
  * leaves out what its own gitignore ignores, what {@code org.ignore} globs match, a hidden or
- * generated folder and a binary file; none of these is opened.
+ * generated folder, a binary file and a test source; none of these is opened.
  */
 public final class MountedTree extends ForwardingSpecTree implements Mounts {
 
@@ -138,7 +138,7 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
     Path root = place.root();
     Path relative = root.relativize(file);
     String slashed = relative.toString().replace('\\', '/');
-    if (ignored.stream().anyMatch(glob -> glob.matches(slashed))) {
+    if (ignored.stream().anyMatch(glob -> glob.matches(slashed)) || testSource(slashed)) {
       return false;
     }
     Path folder = root;
@@ -153,6 +153,14 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
       }
     }
     return !binary(extension(file));
+  }
+
+  private static boolean testSource(String relative) {
+    String slashed = "/" + relative;
+    return slashed.contains("/src/test/")
+        || slashed.contains("/tests/")
+        || relative.endsWith("Test.java")
+        || relative.endsWith(".spec.ts");
   }
 
   private static Optional<String> read(Path file) {

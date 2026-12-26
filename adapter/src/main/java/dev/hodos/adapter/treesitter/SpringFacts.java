@@ -189,17 +189,16 @@ public final class SpringFacts implements LayerSource {
       Capture address = hit.match().first("address").orElseThrow();
       boolean listener = hit.match().first("listener").isPresent();
       Optional<String> name = Literals.text(address.text(), constants.of(hit.file()));
+      if (name.isEmpty()) {
+        continue;
+      }
       SortedMap<String, String> fields = new TreeMap<>();
       fields.put("direction", listener ? "consume" : "emit");
-      name.ifPresentOrElse(
-          text -> {
-            fields.put(ADDRESS, text);
-            fields.put(listener ? CallFacts.LISTENS : CallFacts.PUBLISHES, text);
-          },
-          () -> fields.put(UNRESOLVED, "true"));
+      fields.put(ADDRESS, name.get());
+      fields.put(listener ? CallFacts.LISTENS : CallFacts.PUBLISHES, name.get());
       nodes.add(
           new Node(
-              id(NodeKind.MESSAGE, name.orElse(address.text()) + (listener ? "" : " (send)")),
+              id(NodeKind.MESSAGE, name.get() + (listener ? "" : " (send)")),
               NodeKind.MESSAGE,
               LAYER,
               hit.match().first("decl").orElseThrow().span(),
