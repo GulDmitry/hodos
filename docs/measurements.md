@@ -21,31 +21,41 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
   stores, run with the CLI at `b1c3006`; its model file sits in the tree. The generated stores hold no requirement text, so a flat
   index had nothing to list: a first pilot gave the model an index of store names only, and it answered nothing. `hodos
   org draft` (Haiku through `claude-cli`) then drafted 1 to 10 requirements a store for the 19 infrastructure stores, 67 in
-  all; the business stores were not drafted: the `evidence` gate refused every line over their facts, with or without the
-  mounts (6 refused of 6 on one capability), so the cases and the bench cover the infrastructure layer only.
-- 20 cases, each one drafted requirement as gold, from the answer index of the written specification and the model's
-  relationships; 9 of the first 20 drafts were dropped for a gold that is no node of the generated stores (the business
-  facts, which are page rows), and replaced.
+  all.
+- The business stores were first refused: the `evidence` gate refused every line (6 refused of 6 on one capability). The
+  cause: their fact pages were generated before class ids were qualified by package, so they listed ids no layer of the
+  tree held any more (an unqualified field id against its package-qualified one). A page
+  regenerated with `hodos org generate` drafted clean; `org draft` now refuses a page listing an id the tree lacks and names
+  the generator. One infrastructure call crashed once and passed on retry (13 drafted); its trace was not kept, so its cause
+  is unknown.
+- Rerun after the fix: 11 business stores drafted, 47 requirements, 0 refused; 2 stores drafted none (the model answered no
+  requirement over a page cut at the 6000-token cap, an open item).
+- 28 cases: 20 with one infrastructure requirement as gold, from the answer index of the written specification and the
+  model's relationships (9 of the first 20 drafts were dropped for a gold that is no node of the generated stores, and
+  replaced), and 8 with one business requirement as gold, each task phrased from the drafted requirement.
 - `hodos nav bench <cases> --tree <tree> --parallel 4` with `nav.arms: [one-index, two-layers]`, `nav.seeds: 3`, Claude
   Haiku (`claude-haiku-5-5`) through `claude-cli`, scored by `hodos nav score`; mean per case first, standard error over the
-  20 cases; the difference is paired by case. The pilot (1 case, 6 runs) is not counted.
-- 120 runs, 0 model failures, 0 hop-limit endings, 5 wrong-tool calls; `per-context` was not run: `two-layers` does not beat
+  cases; the difference is paired by case. The tree holds 70 infrastructure and 47 business requirements.
+- 168 runs, 0 model failures, 0 hop-limit endings, 3 wrong-tool calls; `per-context` was not run: `two-layers` does not beat
   `one-index` by more than 2 SE on recall or f1.
 
 | arm | runs | recall (SE) | precision (SE) | f1 (SE) | tokens read (SE) | hops (SE) |
 |-----|------|-------------|----------------|---------|------------------|-----------|
-| `one-index` | 60 | 1.00 (0.00) | 0.93 (0.04) | 0.95 (0.03) | 2881 (12) | 0.15 (0.06) |
-| `two-layers` | 60 | 1.00 (0.00) | 0.94 (0.04) | 0.95 (0.03) | 2885 (11) | 0.05 (0.03) |
-| `two-layers` against `one-index` | | 0.00 (0.00) | +0.00 (0.02) | +0.00 (0.01) | +4 (10) | -0.10 (0.07) |
+| `one-index` | 84 | 1.00 (0.00) | 0.94 (0.03) | 0.96 (0.02) | 4699 (9) | 0.10 (0.04) |
+| `two-layers` | 84 | 1.00 (0.00) | 0.95 (0.03) | 0.96 (0.02) | 4701 (6) | 0.05 (0.03) |
+| `two-layers` against `one-index` | | 0.00 (0.00) | +0.01 (0.01) | +0.01 (0.01) | +2 (11) | -0.05 (0.05) |
 
-- Cost: 120 runs, 0.19 USD at list price (billed tokens, cache weights as the other Haiku sections): 13.2 k a run for
-  `one-index`, 12.1 k for `two-layers`.
-- Answers: both arms find every gold (recall 1.00, a ceiling); the stores' flat indexes are about 2.9 k tokens whole, so
-  slicing saves nothing the model reads. The 20 cases cannot separate the arms.
+- The 8 business cases alone: both arms recall 1.00, precision 0.94 (0.06), f1 0.96 (0.04); the difference is 0.00 on all
+  three.
+- Cost: 168 runs, about 0.27 USD at list price (estimate: 2.68 M billed tokens at the rates of the other Haiku sections):
+  16.0 k a run for `one-index`, 15.8 k for `two-layers`.
+- Answers: both arms find every gold (recall 1.00, a ceiling); the flat index is about 4.7 k tokens whole (2.9 k before the
+  business requirements), so slicing saves nothing the model reads. The 28 cases cannot separate the arms.
 
 Led to:
-- The first decision of HODOS-91, one index over two layers, stands: `two-layers` is not better past 2 SE.
-- The measurement is weak on the business layer: it needs drafts over its facts first, an open item of HODOS-91.
+- The first decision of HODOS-91, one index over two layers, stands: `two-layers` is not better past 2 SE, with the business
+  layer in.
+- An open item: why 2 of 11 business stores drafted nothing over a page cut at the token cap.
 
 ## 2026-12-26 the size of each index shape, and the share of gold in the top k lines
 

@@ -43,6 +43,27 @@ class OrgDraftCommandTest {
   }
 
   @Test
+  void draftOverAFactPageListingAFactTheTreeNoLongerHoldsIsRefusedNamingTheGenerator()
+      throws IOException {
+    tree("model: {driver: claude-cli, name: abc-1}\n");
+    Path page = root.resolve("organization/business/shop/orders/facts.md");
+    Files.writeString(
+        page,
+        FACTS
+            + "\n| Id | Name | Source | Summary |\n|----|------|--------|---------|\n"
+            + "| `#field:doctrine:order.total` | doctrine:order.total | `src/Order.php` |  |\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("org", "draft", "orders", "--tree", root.toString());
+
+    assertThat(exit).isNotZero();
+    assertThat(err.toString()).contains("`#field:doctrine:order.total`", "hodos org generate");
+  }
+
+  @Test
   void draftWritesNothingIntoAGeneratedPage() throws IOException {
     tree(
         """

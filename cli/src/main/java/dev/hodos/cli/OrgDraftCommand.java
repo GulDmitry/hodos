@@ -16,8 +16,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
@@ -35,6 +39,7 @@ final class OrgDraftCommand implements Callable<Integer> {
 
   private static final String FACTS = "facts.md";
   private static final int TOKEN_CAP = 6000;
+  private static final Pattern ROW = Pattern.compile("^\\| `(#[^`]+)` \\|", Pattern.MULTILINE);
 
   @Parameters(index = "0", paramLabel = "<capability>", description = "The capability's name.")
   private String capability = "";
@@ -82,6 +87,18 @@ final class OrgDraftCommand implements Callable<Integer> {
                 : "the capability `" + capability + "` has fact pages " + pages + "; name one");
       }
       String page = pages.getFirst();
+      Set<String> held = new HashSet<>();
+      tree.graph().nodes().forEach(node -> held.add(node.id().value()));
+      Matcher row = ROW.matcher(tree.text(page).orElse(""));
+      while (row.find()) {
+        if (!held.contains(row.group(1))) {
+          throw new ParameterException(
+              spec.commandLine(),
+              "the fact page lists `"
+                  + row.group(1)
+                  + "`, which this tree no longer holds; run `hodos org generate`");
+        }
+      }
       String store = page.substring(0, page.lastIndexOf('/', page.length() - FACTS.length() - 2));
       Drafts.Result result =
           new Drafts(model, new DraftChecks(root, configuration, draftPage(page)))
