@@ -15,22 +15,22 @@ stage E for a local model server that is not shared, and stage D was not needed:
 
 - **Only the ids shrink the listing.** Across the five corpora `ids` is 56 to 69 % smaller than `flat`; `grouped` and `terms`
   are within 15 %, and the old index's line is level on hodos and larger on the four others
-  ([stage 0](../measurements.md#2026-12-26-the-size-of-each-index-shape-and-the-share-of-gold-in-the-top-k-lines)).
+  ([stage 0](../measurements/index-shapes.md#2026-12-26-the-size-of-each-index-shape-and-the-share-of-gold-in-the-top-k-lines)).
 - **The open pair of the last bench was the tree, not the line.** On one tree the old line reads 13 tokens fewer than `flat`
   (SE 54), at recall +0.04 (SE 0.02)
-  ([stage A](../measurements.md#2026-12-26-the-index-shapes-on-claude-haiku-stage-a-of-the-index-cost-note)).
+  ([stage A](../measurements/index-shapes.md#2026-12-26-the-index-shapes-on-claude-haiku-stage-a-of-the-index-cost-note)).
 - **Cutting the listing cuts the bill by under half as much.** The index is about 8 k of a run's 13 k billed tokens: `flat+ids`
   reads 4738 fewer and bills 2274 fewer (SE 2185), at recall -0.14 (SE 0.06) (stage A).
 - **Only a ranking cuts the bill past its error, and it loses recall.** `flat+shortlist` bills 6017 fewer (SE 1361) at recall
   -0.18 (SE 0.06) (stage A). With kept generated queries in its postings it bills 6683 fewer (SE 1669) at recall -0.10 (SE 0.04),
   below the -0.05 margin
-  ([stage B](../measurements.md#2026-12-26-generated-lines-and-generated-queries-on-claude-haiku-stage-b-of-the-index-cost-note)).
+  ([stage B](../measurements/index-shapes.md#2026-12-26-generated-lines-and-generated-queries-on-claude-haiku-stage-b-of-the-index-cost-note)).
   At k 20 BM25 holds all gold for 6 of hodos's 18 cases (stage 0): the ranking over the task's words is the limit.
 - **A generated line in the listing gains nothing.** `flat+generated` holds recall (-0.01, SE 0.05) and bills 1990 more
   (SE 2436) (stage B), so the default index stays extractive.
 - **An index the model must ask for is read less.** `flat+two-level` loses 0.35 recall (SE 0.09) for 1.75 more hops (stage A),
   as the `tools` arm lost over half
-  ([measurement](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)); Vercel saw the same of a
+  ([MCP measurement](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)); Vercel saw the same of a
   skill (section 1).
 - **The loss sits in questions needing several requirements.** That class carries the loss of every cut shape; why is
   unmeasured (stages A and B).
@@ -108,7 +108,7 @@ What follows:
 - **Tokenizer.** Haiku 5.5 is past the tokenizer change of section 1; a local model has another. Hyphenated slugs, `#` and
   backticks may count differently under each (unmeasured). Every shape is counted under each reader's tokenizer before a run.
 - **A weak reader.** hodos's one flat-index comparison on a local model lies within its error at six cases
-  ([measurement](../measurements.md#2026-12-25-the-flat-index-fits-its-cap-by-cutting-its-longest-summaries)). No source read
+  ([measurement](../measurements/index-shapes.md#2026-12-25-the-flat-index-fits-its-cap-by-cutting-its-longest-summaries)). No source read
   compares index shapes across model sizes; SkillsBench's abstract says only that a smaller model with skills can match a
   larger one without.
 - **The question kind.** arXiv 2607.17598 finds the index's gain differs by question type. hodos's cases carry a class (control,
@@ -135,7 +135,7 @@ Each is one `nav` arm over the same tree, cases and seeds as `flat`. A shape is 
 ## The experiments that settle it
 
 Stages 0, A and B ran; their results are the Verdict. Sizes in runs; cost at the list price of the
-[last bench](../measurements.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1), every figure an estimate.
+[last bench](../measurements/nav.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1), every figure an estimate.
 
 | stage | what | model | runs | cost |
 |---|---|---|---|---|

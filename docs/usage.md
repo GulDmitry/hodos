@@ -279,7 +279,7 @@ and output. A tool's text is the command's for the same arguments, `index` cut a
 ```
 
 Name the server in the agent's entry file, `AGENTS.md`, with one line; it raised recall by about a quarter
-([measured](measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)):
+([measured](measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)):
 
 ```text
 Before changing code, read the specification `<name>` through its MCP tools: `route` names what a task touches, `open` reads it.

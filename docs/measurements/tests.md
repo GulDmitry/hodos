@@ -1,0 +1,81 @@
+# Measurements: the test suite and the build
+
+[← measurements](../measurements.md)
+
+Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
+
+## 2026-12-25 linters off the test path
+
+- Wall time of `./gradlew :core:test --rerun-tasks -q`, build cache as configured, one run each: before at `0aca460`,
+  where every Test task depended on Checkstyle and PMD and was finalized by JaCoCo; after at this section's commit.
+
+| command | before | after |
+|---------|--------|-------|
+| `:core:test --rerun-tasks -q` | 22 s | 7 s |
+
+- One run each, so the numbers are unmeasured for spread; the gate was not timed, since it runs every task either way.
+- Led to: the linters run in `check` only ([the build](../../ARCHITECTURE.md#the-build)); an agent's inner loop is a
+  module's `test`.
+
+## 2026-12-24 the data hodos's tests arrange inline
+
+- `TestData`, the JavaParser scanner of `TestDataBudgetTest`, its literals counted once by size, at this section's commit:
+  593 test methods over every test source set.
+- Duplicates: no two test bodies equal but for layout, comments and local names; one parameter row twice, a false
+  positive of a multi-line row that the scanner then read as one.
+
+| measure | literals | over 5 | max |
+|---------|----------|--------|-----|
+| elements of one `List.of`, `Set.of`, `Map.of`, `Map.ofEntries`, `Stream.of`, `Arrays.asList` or array | 1117 | 5 | 11 |
+| rows of one `@CsvSource`, `@ValueSource` or `@MethodSource` | 73 | 18 | 80 |
+| lines of one text block | 170 | 97 | 45 |
+
+- Read: every literal over 5 elements, every source over 11 rows, every text block over 16 lines; each holds an expected
+  value, a schema's every key, or one item per distinct case, so none was shrunk.
+- Budgets set from it: 5 elements, the rule's small bound, 5 read rows over it registered; 11 rows, the largest table but
+  the one of planted defects; 16 lines, the largest text block but 7 read ones. Sources of 6 to 11 rows and text
+  blocks of 6 to 16 lines were sampled, not each read: unverified that every row and line is needed.
+- Led to: `TestDataBudgetTest` and its 13 rows of `gradle/test-data.tsv`.
+
+## 2026-12-23 test wall time with every infrastructure rule in
+
+- `./gradlew test --rerun-tasks`, concurrency on, 235 tests, on this section's commit: 31 s, 49 s, 26 s.
+- Not clean: other projects' Gradle builds ran beside it, load average about 50 to 95 on one laptop.
+- Led to: concurrency stays for isolation; its speed is unmeasured until a run on a quiet machine.
+
+## 2026-12-23 a flaky test reproduced within a bound
+
+- `./gradlew :check:reproduce -PtestClass=dev.hodos.check.LinksGateTest -Pruns=3 -PtimeoutSeconds=60` on `eae08b1`:
+  3 of 3 runs, 0 failed.
+- Led to: `reproduce` kept as the step of [`flaky-tests`](../rules/flaky-tests.md); its run count of 50 stays unmeasured.
+
+## 2026-12-23 test wall time before and after concurrent tests
+
+- `./gradlew test --rerun-tasks` before, on `f3710b0`, 182 tests: 17 s, 15 s.
+- After, on `951a7ef`, 191 tests, methods and classes concurrent: 27 s, 24 s, 17 s.
+- Not clean: both shared the machine with other builds of the same task. No speed-up measured.
+- Led to: concurrency kept for isolation, not speed; measured again above.
+
+## 2026-12-23 the gate with PIT on the diff
+
+- `./gradlew gate --rerun-tasks` on a dirty tree touching `build-tools` alone, on `e3dd62d`: 24 s with `pitestDiff`,
+  24 s without, one laptop.
+- CI-shaped, `CI=true`, merge base with `origin/main` `7816ae8`, every module changed: 45 s, red with 8 survivors in
+  code written since `main`.
+- Seeded checks: an assertion dropped in `SurvivorsTest` failed the gate naming `Survivors`, line and mutator; a clean
+  tree printed that no main line changed; `CI=true ./gradlew :build-tools:pitestDiff` named the merge base.
+- Led to: 7 survivors killed by tests and 1 equivalent one removed with its loop bound, before the release pull request.
+  CI runner minutes unmeasured.
+
+## 2026-12-23 findings of the testing rule tests
+
+- `./gradlew :cli:test --tests 'dev.hodos.rules.*'` on `96dbf5b`: assertion 0 (PMD's rule already on), constructors 2,
+  test methods 0, test names 0, timing 0.
+- Led to: the two constructors built before their production caller (`DocumentTreeBuilder`, `ProfileLoader`) exempt by
+  name in `ConstructorsTest`, which fails once production calls them.
+
+## 2026-12-23 duplicates and untested classes
+
+- `./gradlew cpdCheck` at 74 tokens on `ebd6eec`: 2 duplicates, one in main (`EdgeKind` and `NodeKind`), one in a test.
+- `./gradlew build` with the class branch rule on `ebd6eec`: 0 classes named.
+- Led to: `KindNames` for the main duplicate, one parameterized test for the test one; the floor stays 74.

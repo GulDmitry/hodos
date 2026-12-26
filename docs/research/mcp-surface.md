@@ -126,9 +126,9 @@ One server process serves one or more trees, each on its own endpoint, each with
 | `spec_neighbours` | `id`, `edge?` | edge kind, direction, id | unchanged |
 
 - **Five tools, all loaded upfront.** Evidence: three to five always loaded; docs peers ship two to four.
-- **A `spec_` prefix.** A client shows names alone at session start, and `open` says nothing there. Measured on Haiku: no effect within error, so the verbs stay bare ([experiment 1](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
+- **A `spec_` prefix.** A client shows names alone at session start, and `open` says nothing there. Measured on Haiku: no effect within error, so the verbs stay bare ([experiment 1](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
 - **A description states purpose, when to call, what comes back and the next call**, in that order, under 600 characters,
-  the searchable words first. Evidence: the smell study; the clients' cuts. Measured on Haiku: an added example costs recall, so purpose and next call stay ([experiment 2](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
+  the searchable words first. Evidence: the smell study; the clients' cuts. Measured on Haiku: an added example costs recall, so purpose and next call stay ([experiment 2](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
 - **Every parameter has a description; `kind` and `edge` are enums of the profile's kinds; the required ones are marked.**
   Today each is a bare string and none is required. Evidence: parameter errors are a main failure class.
 - **Every tool is marked read-only, non-destructive, idempotent, closed-world**, as today. Confirmed useful: parallel
@@ -137,16 +137,16 @@ One server process serves one or more trees, each on its own endpoint, each with
 - **A cut answer ends with one line naming the continuation id and the narrower call**; an empty one says so and names
   the next tool. Today an empty search is an empty text. Evidence: answers that steer.
 - **A refusal stays a tool error naming the fix**: an alias names its term, as today.
-- **The caps stay**: 2,000 tokens a verb, under every client's limit. Measured on Haiku: 1000 and 4000 show no effect within error ([experiment 3](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
+- **The caps stay**: 2,000 tokens a verb, under every client's limit. Measured on Haiku: 1000 and 4000 show no effect within error ([experiment 3](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
 - **The continuation id stays as it is**: it holds its question and the index hash, which is the protocol's stateless handle.
 
 ### Instructions, resources, prompts
 
 - **Server instructions, new**: what the tree is, that specs are read here before code is changed, and the order
   route, open, neighbours. The first 512 characters stand alone; 2,000 at most. Generated from the tree's name and its
-  capability list, never hand-written. Measured on Haiku: no effect within error ([experiment 4](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
+  capability list, never hand-written. Measured on Haiku: no effect within error ([experiment 4](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
 - **One line for the entry file**, generated: agents seldom call a docs server nothing names (S). Belongs with the
-  entry-file task. Measured on Haiku: recall up by about a quarter, decided ([experiment 4](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
+  entry-file task. Measured on Haiku: recall up by about a quarter, decided ([experiment 4](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
 - **Resources as a mirror**: `hodos://index` and a template `hodos://node/{id}`, for a user's `@` mention. Never the
   main surface: Zed reads none.
 - **No prompts, no completions in v1**: user-invoked, so no walk can score them.
@@ -196,7 +196,7 @@ Design:
   (`hodos serve`) for a tree many sessions share. The stateless revision makes the second a plain HTTP workload.
 - **One endpoint per tree, no `tree` argument.** A shared server with a resolve step picks the wrong source (S), and
   GitMCP names the repository in the endpoint for that reason. One process may host several endpoints.
-  Measured on Haiku: a `tree` argument loses most recall, decided ([experiment 6](../measurements.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
+  Measured on Haiku: a `tree` argument loses most recall, decided ([experiment 6](../measurements/nav.md#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku)).
 - **Freshness**: a pinned ref never moves. A branch is fetched on a signal, a webhook or `hodos source refresh`, never
   on a timer: hodos reads no clock. A fetched commit rebuilds the index; its hash changes, so old continuations are refused.
 - **Residency**: the index is built with no model and no host, so a private spec leaves its machine only to the clients
@@ -254,7 +254,7 @@ Each row is one arm against the arm above it, paired by case, three seeds, the s
 | 2 | descriptions | today's; purpose and next call; with an example | recall, hops, tokens read |
 | 3 | caps | 1,000; 2,000; 4,000 tokens | tokens read at equal recall, continuations asked |
 | 4 | being called at all | raw files and text search beside the tools: no hint; instructions; an entry-file line | share of runs that call a hodos tool, tokens |
-| 5 | fewer hops | today's; `spec_route` with ids; `spec_open` with several ids; `spec_index` | hops, share of opened nodes that are gold; measured in [measurements](../measurements.md#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7) |
+| 5 | fewer hops | today's; `spec_route` with ids; `spec_open` with several ids; `spec_index` | hops, share of opened nodes that are gold; measured in [measurements](../measurements/nav.md#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7) |
 | 6 | several trees | two corpora: an endpoint each; one endpoint with a `tree` argument | wrong-tree answers on the wrong-repository controls |
 
 Experiment 4 needs a mixed arm `nav` lacks: the raw-file tools and the index tools in one run. Experiments 1 and 2

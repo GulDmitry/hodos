@@ -336,8 +336,8 @@ case ignored, as `<path>:<line>: <line>`; `read` SHALL print a page and count ev
 ### Requirement: hodos's own stand holds its cases to rules
 A rule test SHALL hold every case under `stand/cases/` to its rules (`StandCasesTest`). Each gold id SHALL resolve in its
 corpus at its commit, and no task SHALL hold a gold's title or id. Every corpus SHALL have a control. Every case SHALL
-name an `owes` requirement of hodos or a `gap`, and no two SHALL share a class and a gold set. A section of
-`docs/measurements.md` running `nav bench` SHALL link a folder `stand/measurements/` holds (`MeasurementStandTest`).
+name an `owes` requirement of hodos or a `gap`, and no two SHALL share a class and a gold set. A section of a
+`docs/measurements/<topic>.md` page running `nav bench` SHALL link a folder `stand/measurements/` holds (`MeasurementStandTest`).
 #### Scenario: Two cases pinning one gold set
 - **WHEN** two cases that are no control hold the same class and the same gold
 - **THEN** the gate fails

@@ -39,7 +39,7 @@ that day; U = unverified.
 - A comment reads as an instruction when it holds a sentence and one cue as whole words. The cues: ignore or disregard
   with instructions; hiding from the user or reviewer; secretly; run or execute with a command; send with a secret, key
   or token. A marker of keys joined by `:` or `=` is none. Its precision is too thin to gate on
-  ([measurements](../measurements.md#2026-12-25-the-hidden-and-agents-gates-over-five-openspec-corpora)): advisory
+  ([measurements](../measurements/check.md#2026-12-25-the-hidden-and-agents-gates-over-five-openspec-corpora)): advisory
   until set gating.
 - An address to an assistant, agent or model (`you` with `agent`) is no cue: over five corpora its every finding was a
   maintainer's note that named both words, and none an instruction.

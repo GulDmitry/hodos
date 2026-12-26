@@ -49,7 +49,7 @@ What follows:
 - Requirements are the one thing arc42 and 29148 hold apart from the architecture description.
 
 What hodos's retrieval adds ([0009](../decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md),
-[measurements](../measurements.md#2026-12-25-the-flat-index-fits-its-cap-by-cutting-its-longest-summaries)):
+[measurements](../measurements/index-shapes.md#2026-12-25-the-flat-index-fits-its-cap-by-cutting-its-longest-summaries)):
 
 - hodos's own 176 requirements fill 7701 of the flat index's 8000 tokens; their ids alone take 2722, about 15 a requirement.
   One flat index therefore holds about 180 requirements with summaries and fails past about 500.
@@ -210,7 +210,7 @@ No model is trained: the private corpus is the first target and the measuring co
 - **One specification against separate ones**: one `nav` case set, three arms: one index over everything, a business and an
   infrastructure index, an index per context. Recall, precision, tokens and hops with the paired difference and its error.
 - **Task success**: 5 questions over `examples/org`, generated stores over `hodos mcp` against the code alone, 30 runs on Claude
-  Haiku: +0.27 with a clustered error of 0.22, within the error ([measurement](../measurements.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17)).
+  Haiku: +0.27 with a clustered error of 0.22, within the error ([measurement](../measurements/organization.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17)).
   The benefit to an agent is unmeasured; the private half waits for its tasks.
 - **Determinism**: two renders of one tree are byte-equal, on a synthetic three-language fixture in the gate.
 
@@ -221,7 +221,7 @@ No model is trained: the private corpus is the first target and the measuring co
   Measured 2026-12-26 on a private custom-format corpus, a gold of 30 rows: as-is 8 of 10 rows covered (3 in part), to-be 0 of
   10 with every fact generated, intent 10 outside the denominator. The as-is rows covered name an entity or a field; the two
   missed name a behaviour. Unmeasured: a larger gold, and an initiative whose rows are less about the data model
-  ([measurement](../measurements.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23)).
+  ([measurement](../measurements/organization.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23)).
 - The split arms differ by less than their error: then one index per store is a cap workaround, not a navigation gain.
 - Tree-sitter captures differ between runs or platforms: then the extractors run as programs behind a port, as
   [0022](../decisions/0022-an-external-linter-is-a-program-behind-a-port.md) runs a linter.

@@ -158,7 +158,7 @@ generator. A second run swaps in generated cards and reports the difference.
 
 ## What the AppWorld pilot leaves unmeasured
 
-Pilot of 2026-12-26 ([measurement](../measurements.md#2026-12-26-appworld-pilot-the-apps-api-docs-against-hodoss-task-cards-on-claude-haiku-m8)):
+Pilot of 2026-12-26 ([measurement](../measurements/organization.md#2026-12-26-appworld-pilot-the-apps-api-docs-against-hodoss-task-cards-on-claude-haiku-m8)):
 5 dev tasks of difficulty 1, one small model, 3 unseeded samples, cards one a route. No verdict under the error.
 
 - Unmeasured: the preregistered 10-point gain of the pack, on 30 tasks, with a frontier model; the budget-matched arm with

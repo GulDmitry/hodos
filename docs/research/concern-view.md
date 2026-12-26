@@ -15,7 +15,7 @@ only after one `nav` experiment shows it helps.**
 
 - **No deterministic signal tells the concern.** Word lists agreed with a hand label on about half of 30 requirements and kept
   under half of the business ones; the capability's name found one UI requirement of seven
-  ([measurement](../measurements.md#2026-12-26-a-requirements-concern-by-word-lists-against-30-hand-labels-and-the-flat-index-business-only)).
+  ([measurement](../measurements/index-shapes.md#2026-12-26-a-requirements-concern-by-word-lists-against-30-hand-labels-and-the-flat-index-business-only)).
   The literature says the same of keyword rules: recall near 0.77 at precision near 0.25 (section 2).
 - **The concern is a property of a sentence, not of a requirement.** 13 of the 30 labelled requirements hold a second concern,
   mostly a class or a mechanism named inside a business rule. Dalpiaz et al. found both aspects in 13% to 18% of requirements,
@@ -101,7 +101,7 @@ What follows:
 ## 3. Measured on five corpora
 
 The numbers, the rule, the labels and the stand that recounts them:
-[measurement](../measurements.md#2026-12-26-a-requirements-concern-by-word-lists-against-30-hand-labels-and-the-flat-index-business-only).
+[measurement](../measurements/index-shapes.md#2026-12-26-a-requirements-concern-by-word-lists-against-30-hand-labels-and-the-flat-index-business-only).
 
 - The word rule marks under a third of 1613 requirements business; a reader marks about three in four of the sample.
 - The rule is right whenever it says business and wrong on most of what it calls data or implementation: a `table` printed by
@@ -135,7 +135,7 @@ What follows:
 - A wrong label is worse than no filter: the gold line is gone and no hop brings it back. With a second concern in 13 of 30
   requirements, a one-concern filter is wrong often.
 - hodos's own arms point the same way: the old, shorter flat index read fewer tokens at equal recall and f1
-  ([measurement](../measurements.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1)), so a few hundred tokens off an index
+  ([nav measurement](../measurements/nav.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1)), so a few hundred tokens off an index
   under its cap buys no quality.
 
 ## The experiment that settles it
