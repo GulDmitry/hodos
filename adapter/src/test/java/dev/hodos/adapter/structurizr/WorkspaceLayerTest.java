@@ -46,6 +46,24 @@ class WorkspaceLayerTest {
   }
 
   @Test
+  void elementWithADescriptionKeepsItAsAFieldOfItsNode() {
+    Graph facts =
+        TestWorkspaceBuilder.facts(
+            """
+            {"model": {"softwareSystems": [{"id": "1", "name": "Shop", "description": "Sells goods.",
+              "containers": [{"id": "2", "name": "Api", "description": "Takes orders.",
+                              "technology": "Spring Boot"}]}]}}
+            """);
+
+    assertThat(facts.nodes())
+        .filteredOn(node -> node.kind() == NodeKind.CONTAINER || node.kind() == NodeKind.SYSTEM)
+        .extracting(Node::id, node -> node.fields().get("description"))
+        .containsExactlyInAnyOrder(
+            tuple(new CanonicalId("#container:Shop/Api"), "Takes orders."),
+            tuple(new CanonicalId("#system:Shop"), "Sells goods."));
+  }
+
+  @Test
   void containerKeepsItsUrlAndItsProperties() {
     Graph facts =
         TestWorkspaceBuilder.facts(

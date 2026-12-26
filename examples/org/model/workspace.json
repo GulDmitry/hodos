@@ -7,7 +7,7 @@
         "name": "Shop",
         "description": "Sells goods to buyers.",
         "containers": [
-          {"id": "2", "name": "Api", "technology": "Java, Spring Boot", "group": "Checkout",
+          {"id": "2", "name": "Api", "description": "Takes and lists orders.", "technology": "Java, Spring Boot", "group": "Checkout",
            "properties": {"repository": "git.example.org/acme/shop-api"}},
           {"id": "3", "name": "Web", "technology": "TypeScript, Angular", "group": "Checkout",
            "properties": {"repository": "git.example.org/acme/shop-web"},

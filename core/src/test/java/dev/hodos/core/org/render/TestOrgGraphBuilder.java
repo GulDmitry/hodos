@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 final class TestOrgGraphBuilder {
@@ -66,6 +67,14 @@ final class TestOrgGraphBuilder {
               new TreeMap<>(Map.of("technology", "Spring Boot"))));
       edges.add(edge(contained, EdgeKind.PART_OF, system));
     }
+    return this;
+  }
+
+  TestOrgGraphBuilder described(String container, String description) {
+    Node held = Objects.requireNonNull(nodes.get("#container:" + container));
+    TreeMap<String, String> fields = new TreeMap<>(held.fields());
+    fields.put("description", description);
+    put(new Node(held.id(), held.kind(), held.layer(), held.span(), fields));
     return this;
   }
 

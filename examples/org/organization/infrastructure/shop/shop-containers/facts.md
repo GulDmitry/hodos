@@ -7,7 +7,7 @@
 
 | Id | Name | Source | Summary |
 |----|------|--------|---------|
-| `#container:Shop/Api` | Shop/Api | `model/workspace.json` | Java, Spring Boot |
+| `#container:Shop/Api` | Shop/Api | `model/workspace.json` | Takes and lists orders. (Java, Spring Boot) |
 | `#container:Shop/Web` | Shop/Web | `model/workspace.json` | TypeScript, Angular |
 
 ## Depends on

@@ -165,7 +165,13 @@ public final class Stores {
   }
 
   private static Fact container(Node node) {
-    return Fact.of(node, "").withSummary(node.fields().getOrDefault("technology", ""));
+    String technology = node.fields().getOrDefault("technology", "");
+    String description = node.fields().getOrDefault(Fact.DESCRIPTION, "");
+    return Fact.of(node, "")
+        .withSummary(
+            description.isBlank()
+                ? technology
+                : technology.isBlank() ? description : description + " (" + technology + ")");
   }
 
   private List<StorePlan> fitted(String name, Store kind, List<Capability> caps) {

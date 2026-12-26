@@ -55,6 +55,23 @@ class StoresTest {
   }
 
   @Test
+  void containerSummaryHoldsItsDescriptionBesideItsTechnology() {
+    Graph graph =
+        new TestOrgGraphBuilder()
+            .system("Shop", "Api", "Web")
+            .described("Shop/Api", "Takes orders.")
+            .build();
+
+    Planned planned = new Stores(limits.roomy()).plan(graph);
+
+    assertThat(planned.stores().getFirst().capabilities().getFirst().facts())
+        .extracting(Fact::id, Fact::summary)
+        .containsExactly(
+            tuple("#container:Shop/Api", "Takes orders. (Spring Boot)"),
+            tuple("#container:Shop/Web", "Spring Boot"));
+  }
+
+  @Test
   void twoLayersOfOneMountNamingOneFieldGiveTwoFactIds() {
     Graph graph =
         new TestOrgGraphBuilder()

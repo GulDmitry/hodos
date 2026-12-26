@@ -31,6 +31,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 public final class WorkspaceLayer implements LayerSource {
 
   public static final String TECHNOLOGY = "technology";
+  public static final String DESCRIPTION = "description";
   public static final String TAGS = "tags";
   public static final String URL = "url";
   public static final String GROUP = "group";
@@ -159,6 +160,7 @@ public final class WorkspaceLayer implements LayerSource {
       CanonicalId id = CanonicalId.namespaced("", kind.label(), path);
       SortedMap<String, String> fields = new TreeMap<>();
       element.scalar(TECHNOLOGY).ifPresent(value -> fields.put(TECHNOLOGY, value));
+      element.scalar(DESCRIPTION).ifPresent(value -> fields.put(DESCRIPTION, value));
       element.scalar(TAGS).ifPresent(value -> fields.put(TAGS, value));
       element.scalar(URL).ifPresent(value -> fields.put(URL, value));
       element.scalar(GROUP).ifPresent(value -> fields.put(GROUP, value));
@@ -193,7 +195,7 @@ public final class WorkspaceLayer implements LayerSource {
                       EdgeKind.DEPENDS_ON,
                       to,
                       span(relationship),
-                      relationship.scalar("description").orElse(""));
+                      relationship.scalar(DESCRIPTION).orElse(""));
               for (String attribute : List.of(TECHNOLOGY, TAGS)) {
                 if (relationship.scalar(attribute).isPresent()) {
                   edge = edge.attributed(attribute, relationship.scalar(attribute).get());
