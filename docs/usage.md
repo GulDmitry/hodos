@@ -239,8 +239,8 @@ hodos nav draft | bench | score | ablate
 ```
 
 `run` scores each case under one arm (`raw`, `own`, `flat`, `search`, `neighbours` or `oracle`; default `flat`) and
-prints the totals. `draft` writes a draft case for each archived change, `bench` runs every case under every configured
-arm and seed with each arm's paired difference to the first, `score` scores stored transcripts with no model call, and
+prints the totals. `draft` writes a draft case for each archived change. `bench` runs every case under every configured
+arm and seed with each arm's paired difference to the first. `score` scores stored transcripts with no model call.
 `ablate` injects one defect class and prints the paired change against a threshold written before. Each subcommand's
 arguments: `hodos nav <subcommand> --help`.
 
@@ -265,7 +265,7 @@ hodos org coverage <gold> [--tree <directory>] [--private]
 
 Reads an organization tree of stores. `generate` writes one store a bounded context and a system from the facts of the
 mounted code, its committed SCIP indexes and the architecture model: fact pages and OpenSpec skeletons, no requirement
-text; `--out` names the folder, `org.out` of `hodos.yml` when left out, and a file with no generator header is never
+text. `--out` names the folder, `org.out` of `hodos.yml` when left out. A file with no generator header is never
 touched. `coverage` scores how much of a hand-labelled written specification the generated
 facts cover; `<gold>` is a TSV with the columns `id`, `class` and `facts`, and `--private` prints totals only.
 
