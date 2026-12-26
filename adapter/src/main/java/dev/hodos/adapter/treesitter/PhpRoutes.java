@@ -11,6 +11,8 @@ import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.SourceQueries.Capture;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -94,6 +96,10 @@ public final class PhpRoutes implements LayerSource {
     }
   }
 
+  private record Site(String file, String target, String path, boolean resolved) {}
+
+  private record Head(String path, boolean resolved) {}
+
   private static void nested(QueryRun run, List<Node> nodes) {
     List<Entry> entries =
         run.hits("php", "laminas/routes").stream()
@@ -102,24 +108,84 @@ public final class PhpRoutes implements LayerSource {
                     hit.match().first("entry").orElseThrow().span(),
                     Literals.text(path(hit), Map.of())))
             .toList();
+    Map<String, List<Entry>> byFile = new LinkedHashMap<>();
+    entries.forEach(
+        entry -> byFile.computeIfAbsent(entry.span().file(), k -> new ArrayList<>()).add(entry));
+    List<Site> sites =
+        run.hits("php", "laminas/includes").stream()
+            .map(hit -> site(hit, byFile.getOrDefault(hit.file(), List.of())))
+            .toList();
+    Map<String, List<Head>> heads = new HashMap<>();
     for (Entry entry : entries) {
-      List<Entry> chain = new ArrayList<>();
-      for (Entry each : entries) {
-        if (Within.contains(each.span(), entry.span())) {
-          chain.add(each);
+      Head within = chain(entry, byFile.getOrDefault(entry.span().file(), List.of()));
+      for (Head head : heads(entry.span().file(), sites, heads, new HashSet<>())) {
+        nodes.add(
+            operation(
+                "ANY",
+                Literals.joined(head.path(), within.path()),
+                entry.span(),
+                head.resolved() && within.resolved(),
+                "laminas"));
+      }
+    }
+  }
+
+  private static Site site(Hit hit, List<Entry> sameFile) {
+    Span span = hit.match().first("entry").orElseThrow().span();
+    Head above = chain(new Entry(span, Optional.of("")), sameFile);
+    String file = hit.file();
+    String target = hit.match().first("file").orElseThrow().text();
+    String folder = file.contains("/") ? file.substring(0, file.lastIndexOf('/') + 1) : "";
+    return new Site(file, folder + target, above.path(), above.resolved());
+  }
+
+  private static List<Head> heads(
+      String file, List<Site> sites, Map<String, List<Head>> known, Set<String> visiting) {
+    List<Head> held = known.get(file);
+    if (held != null) {
+      return held;
+    }
+    List<Head> found = new ArrayList<>();
+    if (visiting.add(file)) {
+      for (Site site : sites) {
+        if (site.target().equals(file)) {
+          for (Head above : heads(site.file(), sites, known, visiting)) {
+            Head head =
+                new Head(
+                    Literals.joined(above.path(), site.path()),
+                    above.resolved() && site.resolved());
+            if (!found.contains(head)) {
+              found.add(head);
+            }
+          }
         }
       }
-      chain.sort(
-          Comparator.comparingInt((Entry each) -> each.span().firstLine())
-              .thenComparing(
-                  Comparator.comparingInt((Entry each) -> each.span().lastLine()).reversed()));
-      boolean resolved = chain.stream().allMatch(each -> each.path().isPresent());
-      String full = "";
-      for (Entry each : chain) {
-        full = Literals.joined(full, each.path().orElse(""));
-      }
-      nodes.add(operation("ANY", full, entry.span(), resolved, "laminas"));
+      visiting.remove(file);
     }
+    if (found.isEmpty()) {
+      found.add(new Head("", true));
+    }
+    known.put(file, found);
+    return found;
+  }
+
+  private static Head chain(Entry entry, List<Entry> sameFile) {
+    List<Entry> chain = new ArrayList<>();
+    for (Entry each : sameFile) {
+      if (Within.contains(each.span(), entry.span())) {
+        chain.add(each);
+      }
+    }
+    chain.sort(
+        Comparator.comparingInt((Entry each) -> each.span().firstLine())
+            .thenComparing(
+                Comparator.comparingInt((Entry each) -> each.span().lastLine()).reversed()));
+    boolean resolved = chain.stream().allMatch(each -> each.path().isPresent());
+    String full = "";
+    for (Entry each : chain) {
+      full = Literals.joined(full, each.path().orElse(""));
+    }
+    return new Head(full, resolved);
   }
 
   private static Node operation(

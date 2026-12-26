@@ -42,6 +42,78 @@ class JpaFactsTest {
   }
 
   @Test
+  void twoClassesOfOneSimpleNameInTwoPackagesAreTwoEntitiesWithTwoFields() {
+    JpaFacts facts =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "a/Order.java",
+                    "package a.b;\n@Entity\nclass Order {\n  private int qty;\n}\n",
+                    "c/Order.java",
+                    "package c.d;\n@Entity\nclass Order {\n  private int qty;\n}\n")));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder(
+            "#entity:jpa:a.b.Order",
+            "#entity:jpa:c.d.Order",
+            "#field:jpa:a.b.order.qty",
+            "#field:jpa:c.d.order.qty");
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#entity"))
+        .allSatisfy(node -> assertThat(node.fields()).containsEntry("display", "jpa:Order"));
+  }
+
+  @Test
+  void simpleNameInASpecResolvesOnlyWhileOneClassCarriesIt() {
+    JpaFacts one =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of("a/Order.java", "package a.b;\n@Entity\nclass Order {\n  int qty;\n}\n")));
+    JpaFacts two =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "a/Order.java",
+                    "package a.b;\n@Entity\nclass Order {\n  int qty;\n}\n",
+                    "c/Order.java",
+                    "package c.d;\n@Entity\nclass Order {\n  int qty;\n}\n")));
+
+    assertThat(one.named("Order.qty")).map(id -> id.value()).contains("#field:jpa:a.b.order.qty");
+    assertThat(two.named("Order.qty")).isEmpty();
+    assertThat(two.named("a.b.Order.qty"))
+        .map(id -> id.value())
+        .contains("#field:jpa:a.b.order.qty");
+  }
+
+  @Test
+  void nestedClassFieldOfTheSameNameIsItsOwnFieldNode() {
+    JpaFacts facts =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.java",
+                    """
+                    @Entity
+                    class Order {
+                      private int qty;
+                      static class Line {
+                        private int qty;
+                      }
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder(
+            "#entity:jpa:Order", "#field:jpa:order.qty", "#field:jpa:order.line.qty");
+  }
+
+  @Test
   void enumIsAValueSetOfItsConstants() {
     JpaFacts facts =
         new JpaFacts(
@@ -81,6 +153,6 @@ class JpaFactsTest {
     JpaFacts facts = new JpaFacts(counting, new TreeMap<>(Map.of("Kinds.java", source.toString())));
 
     assertThat(facts.facts().nodes()).hasSize(30);
-    assertThat(runs).hasSizeLessThanOrEqualTo(5);
+    assertThat(runs).hasSizeLessThanOrEqualTo(8);
   }
 }

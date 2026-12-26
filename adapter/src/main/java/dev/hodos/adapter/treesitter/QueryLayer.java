@@ -5,10 +5,12 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.SourceQueries.Capture;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,13 +28,16 @@ public final class QueryLayer implements LayerSource {
       SourceQueries queries, SortedMap<String, String> sources, List<String> queryNames) {
     try (QueryRun run = new QueryRun(queries, sources)) {
       List<Node> nodes = new ArrayList<>();
+      Map<String, Qualifier> qualifiers = new HashMap<>();
       List<QueryFile> files =
           queryNames.stream()
               .map(name -> QueryFile.parse(name, TreeSitterQueries.source(name)))
               .toList();
       for (QueryFile file : files) {
         for (Hit hit : run.hits(file.language(), file.name())) {
-          node(file, hit).ifPresent(nodes::add);
+          Qualifier qualifier =
+              qualifiers.computeIfAbsent(file.language(), each -> Qualifier.of(run, each));
+          node(file, hit, qualifier).ifPresent(nodes::add);
         }
       }
       kinds =
@@ -58,7 +63,7 @@ public final class QueryLayer implements LayerSource {
     return Optional.empty();
   }
 
-  private static Optional<Node> node(QueryFile file, Hit hit) {
+  private static Optional<Node> node(QueryFile file, Hit hit, Qualifier qualifier) {
     return hit.match()
         .first(file.id())
         .map(id -> {
@@ -70,11 +75,13 @@ public final class QueryLayer implements LayerSource {
                       .map(Capture::text)
                       .ifPresent(text -> fields.put(field, text)));
           String stack = file.name().substring(0, file.name().indexOf('/'));
+          String simple = Literals.text(id.text(), Map.of()).orElse(id.text());
+          String named = qualifier.of(hit.file(), simple);
+          if (!named.equals(simple)) {
+            fields.put(FieldFact.DISPLAY, stack + ":" + simple);
+          }
           return new Node(
-              CanonicalId.namespaced(
-                  "",
-                  file.kind().label(),
-                  stack + ":" + Literals.text(id.text(), Map.of()).orElse(id.text())),
+              CanonicalId.namespaced("", file.kind().label(), stack + ":" + named),
               file.kind(),
               stack,
               id.span(),

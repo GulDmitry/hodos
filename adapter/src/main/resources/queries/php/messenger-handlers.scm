@@ -1,3 +1,4 @@
+; needs: AsMessageHandler
 (class_declaration
   attributes: (attribute_list (attribute_group (attribute (name) @attribute)))
   body: (declaration_list

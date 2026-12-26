@@ -2,6 +2,7 @@ package dev.hodos.core.org.render;
 
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.layer.FieldFact;
 
 /** A node a layer read from code or a contract, as one row of a fact page. */
 public record Fact(
@@ -18,7 +19,7 @@ public record Fact(
     return new Fact(
         node.id().value(),
         node.kind(),
-        local.substring(local.indexOf(':') + 1),
+        node.fields().getOrDefault(FieldFact.DISPLAY, local.substring(local.indexOf(':') + 1)),
         node.span().file(),
         node.fields().getOrDefault(DESCRIPTION, ""),
         aggregate);

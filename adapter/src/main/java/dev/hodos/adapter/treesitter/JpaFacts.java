@@ -11,6 +11,7 @@ import dev.hodos.core.layer.TypeFamily;
 import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SourceQueries;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +26,9 @@ public final class JpaFacts implements LayerSource {
 
   public static final String LAYER = "jpa";
 
-  private record Entity(String name, Span span) {}
+  private record Entity(String name, String simple, Span span) {}
+
+  private record Declared(String name, Span span) {}
 
   private final Set<NodeKind> kinds;
   private final Graph facts;
@@ -52,12 +55,17 @@ public final class JpaFacts implements LayerSource {
       List<Entity> entities = entities(run);
       entities.forEach(entity -> {
         tables.add(entity.name().toLowerCase(java.util.Locale.ROOT));
+        SortedMap<String, String> fields = new TreeMap<>();
+        if (!entity.name().equals(entity.simple())) {
+          fields.put(FieldFact.DISPLAY, LAYER + ":" + entity.simple());
+        }
         nodes.add(
             new Node(
                 CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
                 NodeKind.ENTITY,
                 LAYER,
-                entity.span()));
+                entity.span(),
+                fields));
       });
       nodes.addAll(fields(run, constants, entities, enums));
       kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
@@ -100,9 +108,11 @@ public final class JpaFacts implements LayerSource {
   }
 
   private static List<Entity> entities(QueryRun run) {
+    Qualifier qualifier = Qualifier.of(run, "java");
     return run.hits("java", "jpa/entities").stream()
         .map(hit ->
             new Entity(
+                qualifier.of(hit.file(), hit.match().first("class").orElseThrow().text()),
                 hit.match().first("class").orElseThrow().text(),
                 hit.match().first("decl").orElseThrow().span()))
         .toList();
@@ -112,6 +122,13 @@ public final class JpaFacts implements LayerSource {
       QueryRun run, Constants constants, List<Entity> entities, Map<String, List<String>> enums) {
     Map<String, Map<String, String>> columns = columns(run, constants);
     List<Node> nodes = new ArrayList<>();
+    List<Declared> classes =
+        run.hits("java", "jpa/classes").stream()
+            .map(hit ->
+                new Declared(
+                    hit.match().first("class").orElseThrow().text(),
+                    hit.match().first("decl").orElseThrow().span()))
+            .toList();
     for (Hit hit : run.hits("java", "jpa/fields")) {
       Span span = hit.match().first("decl").orElseThrow().span();
       boolean isStatic =
@@ -123,19 +140,38 @@ public final class JpaFacts implements LayerSource {
         Map<String, String> column =
             columns.getOrDefault(hit.file() + ":" + span.firstLine(), Map.of());
         List<String> values = enums.getOrDefault(type, List.of());
+        String nested = nested(owner.get(), classes, span);
+        String name = column.getOrDefault("name", field);
         nodes.add(
             new FieldFact(
                     LAYER,
-                    owner.get().name(),
-                    column.getOrDefault("name", field),
+                    owner.get().name() + nested,
+                    name,
                     values.isEmpty() ? family(type) : Optional.of(TypeFamily.TEXT),
                     !"false".equals(column.get("nullable")),
                     span,
                     values)
-                .node());
+                .node(
+                    owner.get().name().equals(owner.get().simple())
+                        ? ""
+                        : LAYER
+                            + ":"
+                            + (owner.get().simple() + nested + "." + name)
+                                .toLowerCase(java.util.Locale.ROOT)));
       }
     }
     return nodes;
+  }
+
+  private static String nested(Entity entity, List<Declared> classes, Span field) {
+    StringBuilder owner = new StringBuilder();
+    classes.stream()
+        .filter(each -> Within.contains(each.span(), field))
+        .filter(each -> Within.contains(entity.span(), each.span()))
+        .filter(each -> !each.span().equals(entity.span()))
+        .sorted(Comparator.comparingInt((Declared each) -> each.span().firstLine()))
+        .forEach(each -> owner.append('.').append(each.name()));
+    return owner.toString();
   }
 
   private static Map<String, Map<String, String>> columns(QueryRun run, Constants constants) {

@@ -28,7 +28,7 @@ public final class DoctrineFacts implements LayerSource {
   public static final String LAYER = "doctrine";
   public static final String STORE = "store";
 
-  private record Entity(String name, Span span) {}
+  private record Entity(String name, String simple, Span span) {}
 
   private final Set<NodeKind> kinds;
   private final Graph facts;
@@ -38,15 +38,21 @@ public final class DoctrineFacts implements LayerSource {
     try (QueryRun run = new QueryRun(queries, sources)) {
       List<Node> nodes = new ArrayList<>();
       List<Entity> entities = new ArrayList<>();
+      Qualifier qualifier = Qualifier.of(run, "php");
       for (Hit hit : run.hits("php", "doctrine/entities")) {
+        String simple = hit.match().first("class").orElseThrow().text();
         Entity entity =
             new Entity(
-                hit.match().first("class").orElseThrow().text(),
+                qualifier.of(hit.file(), simple),
+                simple,
                 hit.match().first("decl").orElseThrow().span());
         entities.add(entity);
         tables.add(entity.name().toLowerCase(Locale.ROOT));
         SortedMap<String, String> fields = new TreeMap<>();
         fields.put(STORE, hit.match().first("store").orElseThrow().text().toLowerCase(Locale.ROOT));
+        if (!entity.name().equals(simple)) {
+          fields.put(FieldFact.DISPLAY, LAYER + ":" + simple);
+        }
         nodes.add(
             new Node(
                 CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
@@ -64,15 +70,16 @@ public final class DoctrineFacts implements LayerSource {
           Map<String, String> column =
               columns.getOrDefault(span.file() + ":" + span.firstLine(), Map.of());
           String type = hit.match().first("type").map(each -> each.text()).orElse("");
+          String name = column.getOrDefault("name", field);
           nodes.add(
               new FieldFact(
                       LAYER,
                       owner.get().name(),
-                      column.getOrDefault("name", field),
+                      name,
                       family(type),
                       !"false".equals(column.get("nullable")),
                       span)
-                  .node());
+                  .node(shown(owner.get(), name)));
         }
       }
       merge(nodes, valueSets(run));
@@ -94,6 +101,12 @@ public final class DoctrineFacts implements LayerSource {
   @Override
   public Optional<CanonicalId> named(String word) {
     return FieldFact.named(LAYER, tables, word);
+  }
+
+  private static String shown(Entity owner, String column) {
+    return owner.name().equals(owner.simple())
+        ? ""
+        : LAYER + ":" + (owner.simple() + "." + column).toLowerCase(Locale.ROOT);
   }
 
   private static void merge(List<Node> nodes, List<Node> sets) {
@@ -130,10 +143,12 @@ public final class DoctrineFacts implements LayerSource {
   }
 
   private List<Node> valueSets(QueryRun run) {
+    Qualifier qualifier = Qualifier.of(run, "php");
     Map<String, List<String>> sets = new LinkedHashMap<>();
     Map<String, Span> spans = new HashMap<>();
     for (Hit hit : run.hits("php", "php/enums")) {
-      String name = hit.match().first("enum").orElseThrow().text() + ".value";
+      String name =
+          qualifier.of(hit.file(), hit.match().first("enum").orElseThrow().text()) + ".value";
       sets.computeIfAbsent(name, key -> new ArrayList<>())
           .add(hit.match().first("constant").orElseThrow().text());
       spans.put(name, hit.match().first("decl").orElseThrow().span());
@@ -143,7 +158,9 @@ public final class DoctrineFacts implements LayerSource {
       int cut = constant.indexOf('_');
       if (cut > 0) {
         String name =
-            hit.match().first("class").orElseThrow().text() + "." + constant.substring(0, cut);
+            qualifier.of(hit.file(), hit.match().first("class").orElseThrow().text())
+                + "."
+                + constant.substring(0, cut);
         String value = hit.match().first("value").orElseThrow().text();
         sets.computeIfAbsent(name, key -> new ArrayList<>())
             .add(Literals.text(value, Map.of()).orElse(value));
@@ -153,7 +170,7 @@ public final class DoctrineFacts implements LayerSource {
     List<Node> nodes = new ArrayList<>();
     sets.forEach((name, values) -> {
       if (values.size() > 1) {
-        int dot = name.indexOf('.');
+        int dot = name.lastIndexOf('.');
         tables.add(name.substring(0, dot).toLowerCase(Locale.ROOT));
         nodes.add(
             new FieldFact(

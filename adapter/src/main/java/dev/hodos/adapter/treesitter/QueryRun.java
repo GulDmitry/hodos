@@ -14,10 +14,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 final class QueryRun implements AutoCloseable {
 
   record Hit(String file, Match match) {}
+
+  private static final Pattern NEEDS = Pattern.compile("^; needs: (\\S+)$", Pattern.MULTILINE);
 
   private final SourceQueries queries;
   private final SortedMap<String, String> sources;
@@ -37,13 +41,27 @@ final class QueryRun implements AutoCloseable {
 
   private List<Hit> run(String language, String query) {
     List<Hit> hits = new ArrayList<>();
+    List<String> anchors = anchors(query);
     read.computeIfAbsent(language, this::parseAll)
         .forEach((file, parsed) -> {
+          if (!anchored(anchors, sources.getOrDefault(file, ""))) {
+            parsed.parseError().ifPresent(span -> unparsed(file, span));
+            return;
+          }
           Result result = parsed.run(query);
           result.parseError().ifPresent(span -> unparsed(file, span));
           result.matches().forEach(match -> hits.add(new Hit(file, match)));
         });
     return hits;
+  }
+
+  private static List<String> anchors(String query) {
+    Matcher header = NEEDS.matcher(TreeSitterQueries.source(query));
+    return header.find() ? List.of(header.group(1).split("\\|")) : List.of();
+  }
+
+  private static boolean anchored(List<String> anchors, String text) {
+    return anchors.isEmpty() || anchors.stream().anyMatch(text::contains);
   }
 
   private Map<String, Parsed> parseAll(String language) {

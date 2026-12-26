@@ -25,9 +25,11 @@ public record FieldFact(
   public static final String TYPE = "type";
   public static final String NULLABLE = "nullable";
   public static final String VALUES = "values";
+  public static final String DISPLAY = "display";
   private static final String NAMESPACE = NodeKind.FIELD.label() + ":";
   private static final Pattern WORD =
-      Pattern.compile("([A-Za-z_][A-Za-z0-9_]*)\\.([A-Za-z_][A-Za-z0-9_]*)");
+      Pattern.compile(
+          "([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\.([A-Za-z_][A-Za-z0-9_]*)");
 
   public FieldFact {
     table = table.toLowerCase(Locale.ROOT);
@@ -54,7 +56,14 @@ public record FieldFact(
   }
 
   public Node node() {
+    return node("");
+  }
+
+  public Node node(String display) {
     SortedMap<String, String> fields = new TreeMap<>();
+    if (!display.isEmpty()) {
+      fields.put(DISPLAY, display);
+    }
     family.ifPresent(each -> fields.put(TYPE, each.label()));
     fields.put(NULLABLE, Boolean.toString(nullable));
     if (!values.isEmpty()) {
@@ -71,8 +80,16 @@ public record FieldFact(
 
   public static Optional<CanonicalId> named(String layer, Set<String> tables, String word) {
     Matcher matcher = WORD.matcher(word);
-    return matcher.matches() && tables.contains(matcher.group(1).toLowerCase(Locale.ROOT))
-        ? Optional.of(id(layer, word))
+    if (!matcher.matches()) {
+      return Optional.empty();
+    }
+    String table = matcher.group(1).toLowerCase(Locale.ROOT);
+    if (tables.contains(table)) {
+      return Optional.of(id(layer, word));
+    }
+    List<String> qualified = tables.stream().filter(each -> each.endsWith("." + table)).toList();
+    return qualified.size() == 1
+        ? Optional.of(id(layer, qualified.getFirst() + "." + matcher.group(2)))
         : Optional.empty();
   }
 

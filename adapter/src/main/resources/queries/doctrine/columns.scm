@@ -1,3 +1,4 @@
+; needs: Column
 (property_declaration
   attributes: (attribute_list
     (attribute_group

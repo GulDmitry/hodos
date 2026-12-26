@@ -4,6 +4,7 @@ import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.layer.FieldFact;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +25,7 @@ public final class Aggregates {
   public Aggregates(Graph graph) {
     graph.nodes().stream()
         .filter(node -> node.kind() == NodeKind.ENTITY)
-        .forEach(node -> entities.put(node.id().value(), Homes.name(node.id())));
+        .forEach(node -> entities.put(node.id().value(), shown(node)));
     graph.edges().forEach(this::link);
   }
 
@@ -39,14 +40,14 @@ public final class Aggregates {
 
   public String of(Node fact) {
     if (fact.kind() == NodeKind.ENTITY) {
-      return Homes.name(fact.id());
+      return shown(fact);
     }
     String named = fact.fields().get(ENTITY);
     if (named != null && !named.isBlank()) {
       return named;
     }
     if (fact.kind() == NodeKind.FIELD) {
-      String name = Homes.name(fact.id());
+      String name = shown(fact);
       int dot = name.lastIndexOf('.');
       if (dot > 0) {
         return name.substring(name.lastIndexOf(':', dot) + 1, dot);
@@ -56,5 +57,9 @@ public final class Aggregates {
         .findFirst()
         .map(entities::get)
         .orElse("");
+  }
+
+  private static String shown(Node node) {
+    return node.fields().getOrDefault(FieldFact.DISPLAY, Homes.name(node.id()));
   }
 }

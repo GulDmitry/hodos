@@ -5,9 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.SourceQueries.Result;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +34,66 @@ class TreeSitterQueriesTest {
           assertThat(node.span()).isEqualTo(new Span("A.java", 3, 3));
           assertThat(node.fields()).containsEntry("verb", "GetMapping");
         });
+  }
+
+  @Test
+  void twoClassesOfOneSimpleNameInTwoPackagesAreTwoComponents() {
+    QueryLayer layer =
+        new QueryLayer(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "a/Pay.java",
+                    "package a.b;\n@Service\nclass Pay {}\n",
+                    "c/Pay.java",
+                    "package c.d;\n@Service\nclass Pay {}\n")),
+            List.of("spring/components"));
+
+    assertThat(layer.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("#component:spring:a.b.Pay", "#component:spring:c.d.Pay");
+  }
+
+  @Test
+  void fileWithoutTheAnchorOfAQueryIsNotQueriedYetStillReportedWhenItDoesNotParse() {
+    TreeSitterQueries real = new TreeSitterQueries();
+    List<String> runs = new ArrayList<>();
+    SourceQueries counting =
+        (language, file, text) -> {
+          SourceQueries.Parsed parsed = real.parse(language, file, text);
+          return new SourceQueries.Parsed() {
+            @Override
+            public Result run(String query) {
+              runs.add(file);
+              return parsed.run(query);
+            }
+
+            @Override
+            public Optional<Span> parseError() {
+              return parsed.parseError();
+            }
+
+            @Override
+            public void close() {
+              parsed.close();
+            }
+          };
+        };
+    TreeMap<String, String> sources =
+        new TreeMap<>(
+            Map.of(
+                "A.php", "<?php\nnamespace App;\nclass A {}\n",
+                "B.php", "<?php\nclass B {}\n",
+                "C.php", "<?php\nclass {\n"));
+
+    try (QueryRun run = new QueryRun(counting, sources)) {
+      assertThat(run.hits("php", "php/namespace")).hasSize(1);
+      assertThat(run.diagnostics())
+          .singleElement()
+          .isEqualTo(new Diagnostic("unparsed-source", "C.php", List.of(new Span("C.php", 2, 2))));
+    }
+
+    assertThat(runs).containsExactly("A.php");
   }
 
   @Test

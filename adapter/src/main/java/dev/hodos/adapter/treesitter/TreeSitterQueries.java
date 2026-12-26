@@ -60,14 +60,24 @@ public final class TreeSitterQueries implements SourceQueries {
     }
 
     @Override
-    public Result run(String query) {
+    public Optional<Span> parseError() {
       TSNode root = tree.getRootNode();
-      if (root.hasError()) {
-        int line = firstError(root).getStartPoint().getRow() + 1;
-        return new Result(List.of(), Optional.of(new Span(file, line, line)));
+      if (!root.hasError()) {
+        return Optional.empty();
+      }
+      int line = firstError(root).getStartPoint().getRow() + 1;
+      return Optional.of(new Span(file, line, line));
+    }
+
+    @Override
+    public Result run(String query) {
+      Optional<Span> error = parseError();
+      if (error.isPresent()) {
+        return new Result(List.of(), error);
       }
       return new Result(
-          matches(compiled(language, grammar, query), root, text, file), Optional.empty());
+          matches(compiled(language, grammar, query), tree.getRootNode(), text, file),
+          Optional.empty());
     }
 
     @Override

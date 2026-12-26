@@ -1,3 +1,4 @@
+; needs: Entity|Document
 (class_declaration
   attributes: (attribute_list
     (attribute_group

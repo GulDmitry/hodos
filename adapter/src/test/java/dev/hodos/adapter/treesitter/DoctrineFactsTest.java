@@ -46,6 +46,41 @@ class DoctrineFactsTest {
   }
 
   @Test
+  void twoClassesOfOneSimpleNameInTwoNamespacesAreTwoEntitiesWithTwoFields() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "a/Order.php",
+                    """
+                    <?php
+                    namespace App\\Shop;
+                    #[ORM\\Entity]
+                    class Order {
+                        private string $number;
+                    }
+                    """,
+                    "b/Order.php",
+                    """
+                    <?php
+                    namespace App\\Crm;
+                    #[ORM\\Entity]
+                    class Order {
+                        private string $number;
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder(
+            "#entity:doctrine:App.Shop.Order",
+            "#entity:doctrine:App.Crm.Order",
+            "#field:doctrine:app.shop.order.number",
+            "#field:doctrine:app.crm.order.number");
+  }
+
+  @Test
   void constantGroupWithOnePrefixIsAValueSet() {
     DoctrineFacts facts =
         new DoctrineFacts(

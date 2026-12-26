@@ -1,3 +1,4 @@
+; needs: const
 (class_declaration
   name: (name) @class
   body: (declaration_list

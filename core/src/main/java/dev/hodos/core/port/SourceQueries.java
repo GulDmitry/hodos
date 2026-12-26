@@ -26,6 +26,11 @@ public interface SourceQueries {
 
     Result run(String query);
 
+    /** The first line the file fails to parse at, without running a query. */
+    default Optional<Span> parseError() {
+      return Optional.empty();
+    }
+
     @Override
     void close();
   }
