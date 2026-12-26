@@ -1,5 +1,6 @@
 package dev.hodos.nav;
 
+import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Accuracy;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
@@ -44,6 +45,10 @@ public final class Scorer {
             run.arm() != Arm.OWN
                 && run.steps().stream()
                     .anyMatch(step -> VerbTools.named(step.call().tool()).isPresent())));
+  }
+
+  public double billed(Transcript run, Spending spending) {
+    return spending.billed(run.usage());
   }
 
   private static OptionalInt firstGold(Transcript run, Set<String> gold) {

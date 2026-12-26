@@ -30,7 +30,7 @@ public final class Spend implements Model {
       throw new SpendException(ended.get());
     }
     Turn turn = model.next(conversation, within);
-    OptionalDouble call = spending.cost(turn.inputTokens(), turn.outputTokens());
+    OptionalDouble call = spending.cost(turn.usage());
     if (call.isEmpty()) {
       return turn;
     }
@@ -38,6 +38,10 @@ public final class Spend implements Model {
     passed("the call has cost", call.getAsDouble(), spending.callCeiling(), "call");
     passed("the run has cost", run, spending.runCeiling(), "run");
     return turn;
+  }
+
+  public Spending spending() {
+    return spending;
   }
 
   public OptionalDouble spent() {

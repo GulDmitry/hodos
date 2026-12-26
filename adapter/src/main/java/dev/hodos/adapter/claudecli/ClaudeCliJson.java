@@ -119,13 +119,14 @@ final class ClaudeCliJson {
       return Optional.empty();
     }
     JsonNode usage = envelope.path(USAGE);
-    int input =
-        usage.path("input_tokens").asInt(0)
-            + usage.path("cache_creation_input_tokens").asInt(0)
-            + usage.path("cache_read_input_tokens").asInt(0);
+    int input = usage.path("input_tokens").asInt(0);
+    int cacheWritten = usage.path("cache_creation_input_tokens").asInt(0);
+    int cacheRead = usage.path("cache_read_input_tokens").asInt(0);
     int written = usage.path("output_tokens").asInt(0);
     if (conversation.tools().isEmpty()) {
-      return Optional.of(new Turn(answer.path(TEXT).asString(""), List.of(), input, written));
+      return Optional.of(
+          new Turn(
+              answer.path(TEXT).asString(""), List.of(), input, written, cacheWritten, cacheRead));
     }
     Map<String, String> arguments = new TreeMap<>();
     answer
@@ -142,7 +143,9 @@ final class ClaudeCliJson {
             List.of(
                 new ToolCall("call-" + (earlier + 1), answer.path(TOOL).asString(""), arguments)),
             input,
-            written));
+            written,
+            cacheWritten,
+            cacheRead));
   }
 
   String failure(String output) {

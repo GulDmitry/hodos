@@ -137,7 +137,9 @@ final class NavBenchCommand implements Callable<Integer> {
             model.spending().inputPrice(),
             model.spending().outputPrice(),
             first.spending().callCeiling(),
-            first.spending().runCeiling()),
+            first.spending().runCeiling(),
+            model.spending().cacheWriteWeight(),
+            model.spending().cacheReadWeight()),
         first.advisory(),
         first.concernIds());
   }

@@ -67,6 +67,8 @@ nav:                       # the limits of one nav run; these are the defaults, 
   concern-ids: concerns.txt  # file of requirement ids, one a line, the arms flat+concern reads; relative to the tree
   seeds: 3                 # runs per case and arm; three at least
   price: { input: 3, output: 15 }  # per million tokens, positive; no default, the cost is then unknown
+  # price.cache-write: 1.25       # billed tokens: a cache-written token counts this many input tokens; default 1
+  # price.cache-read: 0.1          # likewise for a cache-read token; default 1; both positive
   ceiling: { call: 0.5, run: 20 }  # the spend that ends nav bench, positive; no default
 model:                     # the model every arm but the oracle calls; none by default
   driver: openai-compatible        # or anthropic-messages or claude-cli, neither ever local

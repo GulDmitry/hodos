@@ -137,4 +137,16 @@ class NavKeysTest {
                 + " index-4000, capability-prefix, shortlist, two-level, generated,"
                 + " shortlist-expanded, concern, concern-rule");
   }
+
+  @Test
+  void aCachePriceNotAboveZeroFailsNamingItsKey() throws IOException {
+    Files.writeString(
+        root.resolve("hodos.yml"), "nav: {price: {input: 3, output: 15, cache-read: 0}}\n");
+
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessageEndingWith("key `nav.price.cache-read` holds no positive number");
+  }
 }

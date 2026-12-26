@@ -92,6 +92,8 @@ public final class NavRun {
     private int hops;
     private int input;
     private int output;
+    private int written;
+    private int cached;
 
     Walk(ArmTools tools, Case asked) {
       this.tools = tools;
@@ -133,6 +135,8 @@ public final class NavRun {
       }
       input += turn.inputTokens();
       output += turn.outputTokens();
+      written += turn.cacheWritten();
+      cached += turn.cacheRead();
       if (left(start).isNegative()) {
         return Optional.of(end(Ending.STALLED, List.of(), Optional.empty()));
       }
@@ -187,7 +191,7 @@ public final class NavRun {
           steps,
           hops,
           new Outcome(ending, named, cause),
-          new Usage(input, output));
+          new Usage(input, output, written, cached));
     }
 
     private static List<String> named(ToolCall answer) {

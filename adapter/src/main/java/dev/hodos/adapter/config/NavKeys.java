@@ -55,13 +55,15 @@ record NavKeys(
   }
 
   Spending spending(Path file) {
-    PriceKey prices = price == null ? new PriceKey(null, null) : price;
+    PriceKey prices = price == null ? new PriceKey(null, null, null, null) : price;
     CeilingKey ceilings = ceiling == null ? new CeilingKey(null, null) : ceiling;
     return new Spending(
         positive(prices.input(), "nav.price.input", file),
         positive(prices.output(), "nav.price.output", file),
         positive(ceilings.call(), "nav.ceiling.call", file),
-        positive(ceilings.run(), "nav.ceiling.run", file));
+        positive(ceilings.run(), "nav.ceiling.run", file),
+        positive(prices.cacheWrite(), "nav.price.cache-write", file),
+        positive(prices.cacheRead(), "nav.price.cache-read", file));
   }
 
   private static ArmSpec spec(String written, Path file) {
@@ -99,7 +101,11 @@ record NavKeys(
     return OptionalDouble.of(value);
   }
 
-  private record PriceKey(@Nullable Double input, @Nullable Double output) {}
+  private record PriceKey(
+      @Nullable Double input,
+      @Nullable Double output,
+      @Nullable Double cacheWrite,
+      @Nullable Double cacheRead) {}
 
   private record CeilingKey(@Nullable Double call, @Nullable Double run) {}
 }

@@ -34,7 +34,9 @@ class ClaudeCliModelTest {
   @TempDir private Path folder;
 
   @Test
-  void schemaAnswerNamingOneToolIsReturnedAsTheRunsNextStepWithItsTokens() throws IOException {
+  void
+      schemaAnswerNamingOneToolIsReturnedAsTheRunsNextStepWithFreshCacheWrittenAndCacheReadTokensApart()
+          throws IOException {
     FakeClaude fake = new FakeClaude(folder);
 
     Turn turn =
@@ -53,7 +55,12 @@ class ClaudeCliModelTest {
     assertThat(turn)
         .isEqualTo(
             new Turn(
-                "", List.of(new ToolCall("call-2", "answer", Map.of("ids", "links-1"))), 1502, 40));
+                "",
+                List.of(new ToolCall("call-2", "answer", Map.of("ids", "links-1"))),
+                2,
+                40,
+                1000,
+                500));
   }
 
   @Test

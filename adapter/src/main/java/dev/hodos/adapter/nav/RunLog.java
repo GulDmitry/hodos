@@ -29,9 +29,7 @@ public final class RunLog {
 
   public void append(Ran ran) {
     String cost =
-        spending
-            .cost(ran.transcript().usage().inputTokens(), ran.transcript().usage().outputTokens())
-            .stream()
+        spending.cost(ran.transcript().usage()).stream()
             .mapToObj(each -> String.format(Locale.ROOT, "%.4f", each))
             .findFirst()
             .orElse("unknown");
@@ -46,7 +44,9 @@ public final class RunLog {
                 ran.seconds() + " s",
                 ran.transcript().usage().inputTokens() + " in",
                 ran.transcript().usage().outputTokens() + " out",
-                cost)
+                cost,
+                ran.transcript().usage().cacheWritten() + " cache-written",
+                ran.transcript().usage().cacheRead() + " cache-read")
             + "\n";
     try {
       Files.createDirectories(file.toAbsolutePath().getParent());

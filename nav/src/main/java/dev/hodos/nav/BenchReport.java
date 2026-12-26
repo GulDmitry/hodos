@@ -1,16 +1,29 @@
 package dev.hodos.nav;
 
+import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Score;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.TreeMap;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
-public record BenchReport(List<ArmSpec> arms, List<Ran> runs) {
+public record BenchReport(List<ArmSpec> arms, List<Ran> runs, Spending spending) {
+
+  public BenchReport(List<ArmSpec> arms, List<Ran> runs) {
+    this(
+        arms,
+        runs,
+        new Spending(
+            OptionalDouble.empty(),
+            OptionalDouble.empty(),
+            OptionalDouble.empty(),
+            OptionalDouble.empty()));
+  }
 
   public BenchReport {
     arms = List.copyOf(arms);
@@ -24,7 +37,7 @@ public record BenchReport(List<ArmSpec> arms, List<Ran> runs) {
           String.format(
               Locale.ROOT,
               "%s: recall %.2f, precision %.2f, f1 %.2f; abstained %.2f on %d controls; %d tokens"
-                  + " read\n",
+                  + " read, %.0f billed\n",
               arm.label(),
               mean(perCase(arm, false, score -> score.accuracy().recall())),
               mean(perCase(arm, false, score -> score.accuracy().precision())),
@@ -34,6 +47,10 @@ public record BenchReport(List<ArmSpec> arms, List<Ran> runs) {
               runs.stream()
                   .filter(ran -> ran.transcript().spec().equals(arm))
                   .mapToInt(ran -> ran.score().effort().tokensRead())
+                  .sum(),
+              runs.stream()
+                  .filter(ran -> ran.transcript().spec().equals(arm))
+                  .mapToDouble(ran -> spending.billed(ran.transcript().usage()))
                   .sum()));
     }
     arms.stream().skip(1).forEach(arm -> text.append(difference(arm)));

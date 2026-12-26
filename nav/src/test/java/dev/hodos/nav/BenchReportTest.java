@@ -38,8 +38,8 @@ class BenchReportTest {
     assertThat(report.text())
         .isEqualTo(
             """
-            flat: recall 1.00, precision 0.50, f1 0.50; abstained 1.00 on 1 controls; 120 tokens read
-            oracle: recall 1.00, precision 1.00, f1 1.00; abstained 0.00 on 1 controls; 35 tokens read
+            flat: recall 1.00, precision 0.50, f1 0.50; abstained 1.00 on 1 controls; 120 tokens read, 0 billed
+            oracle: recall 1.00, precision 1.00, f1 1.00; abstained 0.00 on 1 controls; 35 tokens read, 0 billed
             oracle - flat: f1 0.50, clustered error unknown, 95% from 0.50 to 0.50 over 1 clusters, \
             few clusters
             """);
