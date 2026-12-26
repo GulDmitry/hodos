@@ -12,7 +12,8 @@ public record Navigation(
     List<ArmSpec> arms,
     int seeds,
     Spending spending,
-    Advisory advisory) {
+    Advisory advisory,
+    Optional<String> concernIds) {
 
   public static final int SEEDS = 3;
 

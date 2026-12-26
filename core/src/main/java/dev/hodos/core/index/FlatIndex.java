@@ -25,6 +25,10 @@ public final class FlatIndex {
     this.shape = shape;
   }
 
+  public int cap() {
+    return cap;
+  }
+
   public String render(Index index) {
     List<IndexNode> requirements =
         index.nodes().stream().filter(node -> node.kind() == NodeKind.REQUIREMENT).toList();

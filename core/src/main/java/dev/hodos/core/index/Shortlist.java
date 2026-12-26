@@ -36,7 +36,6 @@ public final class Shortlist {
   }
 
   private String lineOf(IndexNode node) {
-    return flat.render(
-        new Index(List.of(node), List.of(), List.of(), index.postings(), List.of(), index.meta()));
+    return flat.render(index.where(node::equals));
   }
 }

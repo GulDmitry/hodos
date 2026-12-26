@@ -2,6 +2,7 @@ package dev.hodos.core.index;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 public record Index(
     List<IndexNode> nodes,
@@ -18,6 +19,11 @@ public record Index(
           .thenComparing(IndexEdge::span)
           .thenComparing(IndexEdge::text)
           .thenComparing(IndexEdge::resolved);
+
+  public Index where(Predicate<IndexNode> keep) {
+    return new Index(
+        nodes.stream().filter(keep).toList(), List.of(), List.of(), postings, List.of(), meta);
+  }
 
   public Index {
     nodes = nodes.stream().sorted(Comparator.comparing(IndexNode::id)).toList();

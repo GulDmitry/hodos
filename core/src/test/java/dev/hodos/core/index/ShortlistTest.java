@@ -25,9 +25,15 @@ class ShortlistTest {
 
   @Test
   void equalScoresAreOrderedByCanonicalId() {
-    Index index = tree().build();
+    Index index =
+        new TestIndexBuilder()
+            .node("check#requirement:links-reach-files", NodeKind.REQUIREMENT, "Shared", "")
+            .node("check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Shared", "")
+            .build();
 
-    assertThat(new Shortlist(index, new FlatIndex(8000)).top("reach read", 2).lines()).hasSize(2);
+    assertThat(new Shortlist(index, new FlatIndex(8000)).top("shared", 2).lines())
+        .containsExactly(
+            "check#requirement:gates-read-trees", "check#requirement:links-reach-files");
   }
 
   @Test

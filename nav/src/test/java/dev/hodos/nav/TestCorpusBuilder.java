@@ -10,8 +10,10 @@ import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.index.Dense;
+import dev.hodos.core.index.GeneratedSummary;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.IndexMeta;
+import dev.hodos.core.index.Summaries;
 import dev.hodos.core.index.Summary;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
@@ -23,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 final class TestCorpusBuilder {
@@ -45,6 +48,8 @@ final class TestCorpusBuilder {
   private final List<Edge> edges = new ArrayList<>();
   private final Map<String, String> texts = new HashMap<>();
   private Dense dense = Dense.off();
+  private Optional<Set<String>> concerns = Optional.empty();
+  private List<GeneratedSummary> generated = List.of();
   private final Map<String, DocumentTree> documents = new HashMap<>();
 
   TestCorpusBuilder() {
@@ -55,6 +60,27 @@ final class TestCorpusBuilder {
 
   TestCorpusBuilder dense(Dense ranked) {
     dense = ranked;
+    return this;
+  }
+
+  TestCorpusBuilder concerns(Set<String> ids) {
+    concerns = Optional.of(ids);
+    return this;
+  }
+
+  TestCorpusBuilder generated(List<GeneratedSummary> kept) {
+    generated = kept;
+    return this;
+  }
+
+  TestCorpusBuilder capability(String name) {
+    nodes.add(
+        new Node(
+            new CanonicalId(name + "#capability:" + name),
+            NodeKind.CAPABILITY,
+            "spec",
+            new Span(SPEC, 1, 3),
+            new TreeMap<>(Map.of("title", name))));
     return this;
   }
 
@@ -139,7 +165,9 @@ final class TestCorpusBuilder {
         tree,
         new Caps(200, flatIndexTokens, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
         indexPage,
-        () -> dense);
+        () -> dense,
+        new Summaries(generated),
+        concerns);
   }
 
   TestCorpusBuilder rule(String file, String id) {

@@ -75,7 +75,8 @@ final class Indexing {
                       .map(each -> dense(new Ranked(root, configuration, compiled, tree), each))
                       .orElseGet(Dense::off)),
           summaries.served(compiled, tree),
-          summaries);
+          summaries,
+          compiled);
     } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
@@ -97,7 +98,12 @@ final class Indexing {
 
   private record Ranked(Path root, Configuration configuration, Index index, SpecTree tree) {}
 
-  record Indexed(Configuration configuration, Reading reading, Index index, Summaries summaries) {
+  record Indexed(
+      Configuration configuration,
+      Reading reading,
+      Index index,
+      Summaries summaries,
+      Index extracted) {
 
     SpecTree tree() {
       return reading.tree();

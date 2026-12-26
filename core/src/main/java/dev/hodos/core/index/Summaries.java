@@ -4,6 +4,7 @@ import dev.hodos.core.port.SpecTree;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -23,6 +24,24 @@ public final class Summaries {
         index.edges(),
         index.terms(),
         index.postings(),
+        index.routes(),
+        index.meta());
+  }
+
+  public Index expanded(Index index, SpecTree tree) {
+    Open open = new Open(tree);
+    Map<String, String> fresh = new TreeMap<>();
+    index
+        .nodes()
+        .forEach(node ->
+            Optional.ofNullable(generated.get(node.id()))
+                .filter(summary -> summary.freshFor(open.answer(node)))
+                .ifPresent(summary -> fresh.put(node.id(), summary.text())));
+    return new Index(
+        index.nodes(),
+        index.edges(),
+        index.terms(),
+        index.postings().plus(fresh),
         index.routes(),
         index.meta());
   }

@@ -3,7 +3,9 @@ package dev.hodos.nav;
 import dev.hodos.core.config.Caps;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.Answer;
+import dev.hodos.core.index.CapabilityLines;
 import dev.hodos.core.index.Dense;
+import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Reading;
 import dev.hodos.core.index.Verb;
@@ -26,6 +28,7 @@ final class VerbTools {
 
   private static final String CONTINUE = "continue";
   private static final String TREE = "tree";
+  private static final String CAPABILITY = "capability";
   private static final String PREFIX = "spec_";
 
   private final ArmSpec spec;
@@ -49,7 +52,7 @@ final class VerbTools {
                 name(verb),
                 description(verb),
                 Stream.of(
-                        verb.parameters().stream(),
+                        parameters(verb).stream(),
                         Stream.of(TREE).filter(_ -> varied(Variant.TREE_ARGUMENT)),
                         Stream.of(CONTINUE))
                     .flatMap(each -> each)
@@ -73,6 +76,12 @@ final class VerbTools {
         });
   }
 
+  private List<String> parameters(Verb verb) {
+    return verb == Verb.INDEX && varied(Variant.TWO_LEVEL)
+        ? List.of(CAPABILITY)
+        : verb.parameters();
+  }
+
   private boolean varied(Variant variant) {
     return spec.variant().filter(variant::equals).isPresent();
   }
@@ -81,6 +90,10 @@ final class VerbTools {
     return switch (spec.arm()) {
       case SEARCH, HYBRID -> List.of(Verb.OPEN, Verb.SEARCH);
       case NEIGHBOURS -> List.of(Verb.OPEN, Verb.SEARCH, Verb.NEIGHBOURS);
+      case FLAT ->
+          varied(Variant.SHORTLIST) || varied(Variant.SHORTLIST_EXPANDED)
+              ? List.of(Verb.OPEN, Verb.SEARCH)
+              : varied(Variant.TWO_LEVEL) ? List.of(Verb.OPEN, Verb.INDEX) : List.of(Verb.OPEN);
       case TOOLS, MIXED ->
           Arrays.stream(Verb.values())
               .filter(verb -> verb != Verb.INDEX || spec.serves(Variant::index))
@@ -94,6 +107,12 @@ final class VerbTools {
   }
 
   private String description(Verb verb) {
+    if (verb == Verb.INDEX && varied(Variant.TWO_LEVEL)) {
+      return "Lists the requirements of one capability, one line each: its id and a one-sentence"
+          + " summary. Name the capability in `"
+          + CAPABILITY
+          + "`, as the capability lines name it. Next: open the ids that fit the task.";
+    }
     if (varied(Variant.TREE_ARGUMENT)) {
       return verb.description() + " Name the tree in `" + TREE + "`: " + treeNames() + ".";
     }
@@ -123,6 +142,12 @@ final class VerbTools {
   }
 
   private ToolAnswer asked(Verb verb, ToolCall call, Corpus tree) {
+    if (verb == Verb.INDEX && varied(Variant.TWO_LEVEL)) {
+      Answer lines =
+          new CapabilityLines(tree.index(), new FlatIndex(tree.caps().flatIndexTokens()))
+              .of(Pages.argument(call, CAPABILITY));
+      return new ToolAnswer(lines.text(), lines.refusal(), List.of(), Optional.empty());
+    }
     Supplier<Dense> dense = spec.arm() == Arm.HYBRID ? tree.dense() : Dense::off;
     Caps caps =
         spec.variant()

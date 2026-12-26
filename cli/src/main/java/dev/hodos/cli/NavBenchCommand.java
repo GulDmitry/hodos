@@ -1,5 +1,6 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.index.ConcernIdsFile;
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Navigation;
@@ -137,7 +138,8 @@ final class NavBenchCommand implements Callable<Integer> {
             model.spending().outputPrice(),
             first.spending().callCeiling(),
             first.spending().runCeiling()),
-        first.advisory());
+        first.advisory(),
+        first.concernIds());
   }
 
   private void bench(List<Indexing.Indexed> trees, List<Case> cases, Navigation nav, Path into) {
@@ -171,20 +173,25 @@ final class NavBenchCommand implements Callable<Integer> {
         .mapToObj(at ->
             corpus(
                 names.get(at),
+                roots.get(at),
                 trees.get(at),
+                nav,
                 nav.arms().stream().anyMatch(spec -> spec.arm() == Arm.HYBRID)))
         .toList();
   }
 
-  private static Corpus corpus(String name, Indexing.Indexed tree, boolean hybrid) {
+  static Corpus corpus(
+      String name, Path root, Indexing.Indexed tree, Navigation nav, boolean hybrid) {
     Dense dense = hybrid ? tree.reading().dense() : Dense.off();
     return new Corpus(
         name,
-        tree.index(),
+        tree.extracted(),
         tree.tree(),
         tree.configuration().caps(),
         tree.configuration().reach().index().stream().findFirst(),
-        () -> dense);
+        () -> dense,
+        tree.summaries(),
+        nav.concernIds().flatMap(named -> new ConcernIdsFile(root, named).read()));
   }
 
   static List<Benched> benched(List<Path> roots, List<Corpus> corpora, Navigation nav) {

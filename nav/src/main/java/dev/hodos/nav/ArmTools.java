@@ -1,20 +1,32 @@
 package dev.hodos.nav;
 
+import dev.hodos.core.index.CapabilityLines;
+import dev.hodos.core.index.ConcernRule;
 import dev.hodos.core.index.FlatIndex;
+import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexNode;
+import dev.hodos.core.index.IndexShape;
 import dev.hodos.core.index.Instructions;
+import dev.hodos.core.index.Open;
+import dev.hodos.core.index.Shortlist;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
+import dev.hodos.core.nav.Variant;
+import dev.hodos.core.port.SpecTree;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class ArmTools {
+
+  private static final int HALF_CAP = 4000;
+  private static final int SHORTLIST_LINES = 20;
 
   private final ArmSpec spec;
   private final List<Corpus> trees;
@@ -46,6 +58,18 @@ public final class ArmTools {
                   + variant.label()
                   + "`");
         });
+    spec.variant()
+        .filter(variant -> variant.shapesIndex() && arm != Arm.FLAT)
+        .ifPresent(variant -> {
+          throw new CaseException(
+              "the variant `"
+                  + variant.label()
+                  + "` shapes the index of the arm `flat` alone, and the key `nav.arms` names"
+                  + " `"
+                  + arm.label()
+                  + "`");
+        });
+    concernIds(spec, corpus);
     if (arm == Arm.HYBRID && !corpus.dense().get().on()) {
       throw new CaseException(
           "the arm `hybrid` ranks by an embedding model too, and the configuration names none");
@@ -55,6 +79,31 @@ public final class ArmTools {
     this.indexes = StoreArm.of(arm).map(store -> store.indexes(corpus)).orElse(List.of());
     this.pages = new Pages(corpus);
     verbs = new VerbTools(spec, trees);
+  }
+
+  private static void concernIds(ArmSpec spec, Corpus corpus) {
+    if (spec.variant().filter(Variant.CONCERN::equals).isEmpty()) {
+      return;
+    }
+    Set<String> named =
+        corpus
+            .concerns()
+            .orElseThrow(() ->
+                new CaseException(
+                    "the arm `"
+                        + spec.label()
+                        + "` reads the concern ids from the key `nav.concern-ids`, which names"
+                        + " none"));
+    Set<String> held =
+        corpus.index().nodes().stream().map(IndexNode::id).collect(Collectors.toSet());
+    named.stream()
+        .sorted()
+        .filter(id -> !held.contains(id))
+        .findFirst()
+        .ifPresent(id -> {
+          throw new CaseException(
+              "the key `nav.concern-ids` names `" + id + "`, which no node of the tree carries");
+        });
   }
 
   public ArmSpec arm() {
@@ -78,7 +127,7 @@ public final class ArmTools {
     };
   }
 
-  public String context() {
+  public String context(String task) {
     return switch (spec.arm()) {
       case RAW -> String.join("\n", pages.documents()) + "\n";
       case OWN -> pages.page(home().indexPage().orElseThrow());
@@ -96,8 +145,40 @@ public final class ArmTools {
           indexes.stream()
               .map(each -> "Index " + each.name() + ":\n" + flat(each))
               .collect(Collectors.joining("\n"));
-      default -> flat(home());
+      default -> shaped(home(), task);
     };
+  }
+
+  private String shaped(Corpus corpus, String task) {
+    FlatIndex whole = new FlatIndex(corpus.caps().flatIndexTokens());
+    Index index = corpus.index();
+    return spec.variant()
+        .map(variant ->
+            switch (variant) {
+              case IDS -> new FlatIndex(whole.cap(), IndexShape.IDS).render(index);
+              case GROUPED -> new FlatIndex(whole.cap(), IndexShape.GROUPED).render(index);
+              case TERMS -> new FlatIndex(whole.cap(), IndexShape.TERMS).render(index);
+              case CAPABILITY_PREFIX ->
+                  new FlatIndex(whole.cap(), IndexShape.CAPABILITY_PREFIX).render(index);
+              case INDEX_4000 -> new FlatIndex(HALF_CAP).render(index);
+              case SHORTLIST -> new Shortlist(index, whole).top(task, SHORTLIST_LINES);
+              case SHORTLIST_EXPANDED ->
+                  new Shortlist(corpus.generated().expanded(index, corpus.tree()), whole)
+                      .top(task, SHORTLIST_LINES);
+              case TWO_LEVEL -> new CapabilityLines(index, whole).all();
+              case GENERATED -> whole.render(corpus.generated().served(index, corpus.tree()));
+              case CONCERN ->
+                  whole.render(
+                      index.where(node -> corpus.concerns().orElseThrow().contains(node.id())));
+              case CONCERN_RULE -> whole.render(index.where(business(corpus.tree())));
+              default -> whole.render(index);
+            })
+        .orElseGet(() -> whole.render(index));
+  }
+
+  private static Predicate<IndexNode> business(SpecTree tree) {
+    Open open = new Open(tree);
+    return node -> ConcernRule.business(open.answer(node));
   }
 
   private static String flat(Corpus corpus) {

@@ -1,7 +1,6 @@
 package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
-import java.util.List;
 import java.util.stream.Collectors;
 
 public final class CapabilityLines {
@@ -30,10 +29,6 @@ public final class CapabilityLines {
       return Answer.refused("no capability is named `" + capability + "`");
     }
     String prefix = capability + "#";
-    List<IndexNode> own =
-        index.nodes().stream().filter(node -> node.id().startsWith(prefix)).toList();
-    return Answer.of(
-        flat.render(
-            new Index(own, List.of(), List.of(), index.postings(), List.of(), index.meta())));
+    return Answer.of(flat.render(index.where(node -> node.id().startsWith(prefix))));
   }
 }

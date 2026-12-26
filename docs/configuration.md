@@ -64,6 +64,7 @@ nav:                       # the limits of one nav run; these are the defaults, 
   token-limit: 40000
   time-limit: 600          # seconds; a model call still open when it runs out is cut off
   arms: [oracle]           # what nav bench runs, the first the baseline; unique, at least one
+  concern-ids: concerns.txt  # file of requirement ids, one a line, the arms flat+concern reads; relative to the tree
   seeds: 3                 # runs per case and arm; three at least
   price: { input: 3, output: 15 }  # per million tokens, positive; no default, the cost is then unknown
   ceiling: { call: 0.5, run: 20 }  # the spend that ends nav bench, positive; no default

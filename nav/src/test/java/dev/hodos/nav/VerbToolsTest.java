@@ -172,7 +172,7 @@ class VerbToolsTest {
             new ArmSpec(Arm.TOOLS, Optional.of(Variant.INSTRUCTED)),
             List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)));
 
-    assertThat(tools.context()).startsWith("`abc` is a specification served read-only.");
+    assertThat(tools.context("")).startsWith("`abc` is a specification served read-only.");
   }
 
   @Test

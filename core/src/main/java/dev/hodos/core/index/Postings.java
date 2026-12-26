@@ -2,6 +2,7 @@ package dev.hodos.core.index;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -32,6 +33,17 @@ public record Postings(
       add(words, lengths, node.id(), node.body(), BODY);
     });
     return new Postings(words, lengths);
+  }
+
+  Postings plus(Map<String, String> texts) {
+    SortedMap<String, SortedMap<String, Integer>> grown = new TreeMap<>(words);
+    SortedMap<String, SortedMap<String, Integer>> own = new TreeMap<>();
+    SortedMap<String, Integer> longer = new TreeMap<>(lengths);
+    texts.forEach((id, text) -> add(own, longer, id, text, SUMMARY));
+    own.forEach((word, nodes) ->
+        nodes.forEach((id, count) ->
+            grown.computeIfAbsent(word, _ -> new TreeMap<>()).merge(id, count, Integer::sum)));
+    return new Postings(grown, longer);
   }
 
   private static void add(

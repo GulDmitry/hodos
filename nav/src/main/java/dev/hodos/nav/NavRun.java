@@ -96,7 +96,7 @@ public final class NavRun {
     Walk(ArmTools tools, Case asked) {
       this.tools = tools;
       this.caseId = asked.id();
-      String given = tools.context();
+      String given = tools.context(asked.task());
       messages.add(new Prompt(given.isEmpty() ? asked.task() : asked.task() + "\n\n" + given));
       definitions = Stream.concat(tools.tools().stream(), Stream.of(ANSWERING)).toList();
       pages = new HashSet<>(tools.firstPages());

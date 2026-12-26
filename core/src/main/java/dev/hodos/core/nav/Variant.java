@@ -16,7 +16,18 @@ public enum Variant {
   OPEN_MANY,
   WITH_INDEX,
   INSTRUCTED,
-  ENTRY_LINE;
+  ENTRY_LINE,
+  IDS,
+  GROUPED,
+  TERMS,
+  INDEX_4000,
+  CAPABILITY_PREFIX,
+  SHORTLIST,
+  TWO_LEVEL,
+  GENERATED,
+  SHORTLIST_EXPANDED,
+  CONCERN,
+  CONCERN_RULE;
 
   public String label() {
     return name().toLowerCase(Locale.ROOT).replace('_', '-');
@@ -33,6 +44,23 @@ public enum Variant {
 
   public boolean index() {
     return !EnumSet.of(PLAIN, ROUTE_IDS, OPEN_MANY).contains(this);
+  }
+
+  // These shape the `flat` arm's index and no other arm's.
+  public boolean shapesIndex() {
+    return EnumSet.of(
+            IDS,
+            GROUPED,
+            TERMS,
+            INDEX_4000,
+            CAPABILITY_PREFIX,
+            SHORTLIST,
+            TWO_LEVEL,
+            GENERATED,
+            SHORTLIST_EXPANDED,
+            CONCERN,
+            CONCERN_RULE)
+        .contains(this);
   }
 
   public OptionalInt cap() {

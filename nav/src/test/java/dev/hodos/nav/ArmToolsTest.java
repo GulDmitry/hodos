@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.index.Dense;
+import dev.hodos.core.index.GeneratedSummary;
+import dev.hodos.core.index.IndexNode;
+import dev.hodos.core.index.Open;
 import dev.hodos.core.index.Vector;
 import dev.hodos.core.index.Vectors;
 import dev.hodos.core.nav.Arm;
@@ -11,11 +14,13 @@ import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
+import dev.hodos.core.nav.Variant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -130,7 +135,7 @@ class ArmToolsTest {
                     .page("specs/README.md", "# Specs\n")
                     .corpus(Optional.of("specs/README.md"), 8000)));
 
-    assertThat(tools.context()).isEqualTo(context.translateEscapes());
+    assertThat(tools.context("")).isEqualTo(context.translateEscapes());
   }
 
   @Test
@@ -139,7 +144,7 @@ class ArmToolsTest {
         new ArmTools(
             ArmSpec.of(Arm.FLAT), List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)));
 
-    assertThat(tools.context())
+    assertThat(tools.context(""))
         .startsWith("check#requirement:anchors-resolve ")
         .contains("\ncheck#requirement:links-resolve ");
   }
@@ -215,7 +220,7 @@ class ArmToolsTest {
                     .rule("infrastructure/gateway/spec.md", "gateway#requirement:rule")
                     .corpus(Optional.empty(), 8000)));
 
-    assertThat(tools.context())
+    assertThat(tools.context(""))
         .contains("Index abc/business:\n")
         .contains("Index abc/infrastructure:\n")
         .contains("billing#requirement:rule")
@@ -236,5 +241,120 @@ class ArmToolsTest {
         .isInstanceOf(CaseException.class)
         .hasMessageContaining("`per-context`")
         .hasMessageContaining("`business/billing`");
+  }
+
+  @Test
+  void idsVariantGivesTheIdsAloneAndListsOpen() {
+    ArmTools tools = flat(Variant.IDS, new TestCorpusBuilder());
+
+    assertThat(tools.context("any task"))
+        .isEqualTo("check#requirement:anchors-resolve\ncheck#requirement:links-resolve\n");
+    assertThat(names(tools)).isEqualTo("open");
+  }
+
+  @Test
+  void shortlistVariantGivesTheLinesRankedForTheTaskAndListsSearchAndOpen() {
+    ArmTools tools = flat(Variant.SHORTLIST, new TestCorpusBuilder());
+
+    assertThat(tools.context("which anchors").lines())
+        .hasSize(1)
+        .allSatisfy(line -> assertThat(line).startsWith("check#requirement:anchors-resolve "));
+    assertThat(names(tools)).isEqualTo("open search");
+  }
+
+  @Test
+  void twoLevelVariantAnswersACapabilitysLinesToIndexCalledWithIt() {
+    ArmTools tools = flat(Variant.TWO_LEVEL, new TestCorpusBuilder().capability("check"));
+
+    ToolAnswer answer =
+        tools.answer(new ToolCall("c1", "index", Map.of("capability", "check")), Set.of());
+
+    assertThat(answer.text().lines())
+        .allSatisfy(line -> assertThat(line).startsWith("check#requirement:"))
+        .hasSize(2);
+    assertThat(names(tools)).isEqualTo("open index");
+  }
+
+  @Test
+  void variantOfTheIndexOnAnArmButFlatIsRefusedNamingBoth() {
+    Corpus corpus = new TestCorpusBuilder().corpus(Optional.empty(), 8000);
+
+    assertThatThrownBy(
+            () -> new ArmTools(new ArmSpec(Arm.RAW, Optional.of(Variant.IDS)), List.of(corpus)))
+        .isInstanceOf(CaseException.class);
+    assertThatThrownBy(
+            () -> new ArmTools(new ArmSpec(Arm.SEARCH, Optional.of(Variant.IDS)), List.of(corpus)))
+        .hasMessage(
+            "the variant `ids` shapes the index of the arm `flat` alone, and the key `nav.arms`"
+                + " names `search`");
+  }
+
+  @Test
+  void concernVariantGivesTheLinesOfTheIdsTheFileNames() {
+    ArmTools tools =
+        flat(
+            Variant.CONCERN,
+            new TestCorpusBuilder()
+                .requirement("check#requirement:gates-read", "Gates read", 5, 6)
+                .concerns(
+                    Set.of("check#requirement:links-resolve", "check#requirement:gates-read")));
+
+    assertThat(tools.context("").lines())
+        .extracting(line -> line.substring(0, line.indexOf(' ')))
+        .containsExactly("check#requirement:gates-read", "check#requirement:links-resolve");
+  }
+
+  @Test
+  void concernFileNamingAnIdNoNodeCarriesStopsTheBenchNamingIt() {
+    TestCorpusBuilder corpus = new TestCorpusBuilder().concerns(Set.of("check#requirement:nope"));
+
+    assertThatThrownBy(() -> flat(Variant.CONCERN, corpus))
+        .isInstanceOf(CaseException.class)
+        .hasMessage(
+            "the key `nav.concern-ids` names `check#requirement:nope`, which no node of the tree"
+                + " carries");
+  }
+
+  @Test
+  void generatedVariantWithNoFreshKeptLineGivesTheFlatContext() {
+    ArmTools plain = flat(Variant.GENERATED, new TestCorpusBuilder());
+
+    assertThat(plain.context(""))
+        .isEqualTo(
+            new ArmTools(
+                    ArmSpec.of(Arm.FLAT),
+                    List.of(new TestCorpusBuilder().corpus(Optional.empty(), 8000)))
+                .context(""));
+  }
+
+  @Test
+  void generatedVariantGivesAFreshKeptLineInPlaceOfTheExtractedOne() {
+    TestCorpusBuilder builder = new TestCorpusBuilder();
+    String id = "check#requirement:links-resolve";
+    String source = new Open(builder.tree()).answer(indexNode(builder, id));
+    ArmTools tools =
+        flat(
+            Variant.GENERATED,
+            builder.generated(
+                List.of(GeneratedSummary.of(id, source, "Open when a link breaks."))));
+
+    assertThat(tools.context("")).contains(id + " Open when a link breaks.\n");
+  }
+
+  private static IndexNode indexNode(TestCorpusBuilder builder, String id) {
+    return builder.corpus(Optional.empty(), 8000).index().nodes().stream()
+        .filter(node -> node.id().equals(id))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private static ArmTools flat(Variant variant, TestCorpusBuilder builder) {
+    return new ArmTools(
+        new ArmSpec(Arm.FLAT, Optional.of(variant)),
+        List.of(builder.corpus(Optional.empty(), 8000)));
+  }
+
+  private static String names(ArmTools tools) {
+    return tools.tools().stream().map(ToolDefinition::name).collect(Collectors.joining(" "));
   }
 }

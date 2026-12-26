@@ -10,7 +10,6 @@ import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
 import dev.hodos.nav.ArmTools;
-import dev.hodos.nav.Corpus;
 import dev.hodos.nav.NavRun;
 import dev.hodos.nav.Report;
 import dev.hodos.nav.Scorer;
@@ -85,13 +84,12 @@ final class NavRunCommand implements Callable<Integer> {
           new ArmTools(
               ArmSpec.of(arm),
               List.of(
-                  new Corpus(
+                  NavBenchCommand.corpus(
                       NavBenchCommand.names(List.of(root)).getFirst(),
-                      indexed.index(),
-                      indexed.tree(),
-                      configuration.caps(),
-                      configuration.reach().index().stream().findFirst(),
-                      indexed.reading()::dense)));
+                      root,
+                      indexed,
+                      configuration.nav(),
+                      arm == Arm.HYBRID)));
       List<Transcript> runs =
           new NavRun(
                   new NavModels(spec).model(arm, configuration.nav(), cases),

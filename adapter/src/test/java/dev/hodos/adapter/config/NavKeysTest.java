@@ -48,7 +48,8 @@ class NavKeysTest {
                     OptionalDouble.empty(),
                     OptionalDouble.empty(),
                     OptionalDouble.empty()),
-                new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600))));
+                new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600)),
+                Optional.empty()));
   }
 
   @Test
@@ -104,7 +105,8 @@ class NavKeysTest {
                     OptionalDouble.of(0.01),
                     OptionalDouble.of(3)),
                 new Advisory(
-                    new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900))));
+                    new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900)),
+                Optional.empty()));
   }
 
   @Test
@@ -131,6 +133,8 @@ class NavKeysTest {
         .hasMessageEndingWith(
             "key `nav.arms` names `shiny`, not one of: prefixed, described-today,"
                 + " described-example, cap-1000, cap-4000, tree-argument, plain, route-ids,"
-                + " open-many, with-index, instructed, entry-line");
+                + " open-many, with-index, instructed, entry-line, ids, grouped, terms,"
+                + " index-4000, capability-prefix, shortlist, two-level, generated,"
+                + " shortlist-expanded, concern, concern-rule");
   }
 }

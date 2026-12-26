@@ -23,7 +23,8 @@ record NavKeys(
     @Nullable List<String> arms,
     @Nullable Integer seeds,
     @Nullable PriceKey price,
-    @Nullable CeilingKey ceiling) {
+    @Nullable CeilingKey ceiling,
+    @Nullable String concernIds) {
 
   private static final NavLimits NAV = new NavLimits(12, 40_000, 600);
   private static final String ARMS = "nav.arms";

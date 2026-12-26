@@ -123,7 +123,7 @@ public final class ConfigurationReader {
   private static Navigation navigation(NavigationKeys keys, Path file) {
     NavKeys nav =
         Optional.ofNullable(keys.nav())
-            .orElseGet(() -> new NavKeys(null, null, null, null, null, null, null));
+            .orElseGet(() -> new NavKeys(null, null, null, null, null, null, null, null));
     return new Navigation(
         nav.limits(file),
         Optional.ofNullable(keys.model()).map(model -> model.read(file, "model")),
@@ -136,9 +136,8 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.meaning())
                 .orElseGet(() -> new MeaningKey(null, null))
                 .read(file),
-            Optional.ofNullable(keys.proof())
-                .orElseGet(() -> new ProofKey(null, null))
-                .read(file)));
+            Optional.ofNullable(keys.proof()).orElseGet(() -> new ProofKey(null, null)).read(file)),
+        Optional.ofNullable(nav.concernIds()));
   }
 
   private static void known(String source, String path, List<String> named, List<String> known) {
