@@ -6,7 +6,8 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    the current state only: a step's line replaces the lines it settles (history is git), every `Decided:` kept; a task's notes
    are compacted so when it starts. COST: one rerun of a measurement after all its fixes, never one per fix; a private-corpus
    rerun waits for phase 4; harness work only when it blocks the loop; an agent's brief names the files and the acceptance,
-   and a step that fits in one agent never takes two.
+   and a step that fits in one agent never takes two. CONCEPT: hodos is a concept; a measurement is a real run showing a
+   feature works as expected, adjusted until it does, never a statistical bench unless a shipped default hinges on it.
 3. BUDGET: on each wakeup and before every agent launch run `harness/bin/hodos-loop --tick` (the `--limits --budget` line,
    `budget_exit=<n>`, the context and agent lines, the first open tasks; it exits with the budget's exit). Exit 4 (budget spent,
    weekly left <= 2 %, STOP-RESET or STOP-REFUSED) or 3 (session window <= 5 % left): launch nothing new, let running agents
