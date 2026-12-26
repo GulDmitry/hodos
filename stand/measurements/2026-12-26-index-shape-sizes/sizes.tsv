@@ -1,0 +1,11 @@
+corpus	shape	lines	characters	haiku_tokens
+hodos	full	204	31458	12336
+hodos	ids	204	12368	6005
+hodos	grouped	219	31614	13152
+hodos	terms	204	31810	13430
+hodos	capability-prefix	204	31222	12870
+jagt	full	642	127278	50294
+jagt	ids	642	42443	18424
+jagt	grouped	700	112829	45024
+jagt	terms	642	113937	46283
+jagt	capability-prefix	642	135548	53344

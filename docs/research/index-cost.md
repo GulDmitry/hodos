@@ -124,7 +124,10 @@ Each is one `nav` arm over the same tree, cases and seeds as `flat`. A shape is 
 
 ## The experiments that settle it
 
-Not run. Sizes in runs; cost at the list price of the
+Stage 0 ran on two of the five corpora
+([measurement](../measurements.md#2026-12-26-the-size-of-each-index-shape-and-the-share-of-gold-in-the-top-k-lines)): the
+shortlist's k is 10, and `flat+shortlist-expanded` runs in stage B. Stages A to E are not run. Sizes in runs; cost at the list
+price of the
 [last bench](../measurements.md#2026-12-26-the-nav-arms-rerun-on-claude-haiku-m1), every figure an estimate.
 
 | stage | what | model | runs | cost |

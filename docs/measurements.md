@@ -13,6 +13,58 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 the size of each index shape, and the share of gold in the top k lines
+
+- `hodos index --shape <shape> <tree>` for the five shapes the command knows, and `hodos nav ceiling stand/cases/<corpus> --tree
+  <tree> --k 5,10,20,40`, on hodos at `943f8dd` and jagt at the commit [`stand/corpora.yml`](../stand/corpora.yml) names (a
+  `git archive`, with a `hodos.yml` raising `flat-index-tokens`, see below). No model is called by hodos. The tokens of each
+  index file are one `claude -p --model haiku --output-format json` call each. The file is standard input; the usage's three
+  input counts are summed. The same call with an empty prompt is subtracted (48862 tokens, the harness's own prefix). The cost
+  was about 0.12 USD. The sizes, the ceiling and the rerun script are in the folder
+  [`index-shape-sizes`](../stand/measurements/2026-12-26-index-shape-sizes/run.sh).
+- **Not measured**: the local model's tokens, since no llama-server answered on this machine; OpenSpec, nita-webapp and
+  undatum, since none is checked out locally and none was cloned. So 2 of the note's 5 corpora, 36 of its 51 cases with gold.
+  Characters stand where the local count is missing.
+- The shapes `flat+index-4000`, `flat+shortlist`, `flat+two-level`, `flat+generated` and `flat+shortlist-expanded` have no
+  `--shape`; the first is `full` at half the cap, the others are built in the arm.
+
+| corpus | shape | lines | characters | Haiku tokens |
+|--------|-------|-------|------------|--------------|
+| hodos | full | 204 | 31458 | 12336 |
+| hodos | ids | 204 | 12368 | 6005 |
+| hodos | grouped | 219 | 31614 | 13152 |
+| hodos | terms | 204 | 31810 | 13430 |
+| hodos | capability-prefix | 204 | 31222 | 12870 |
+| jagt | full | 642 | 127278 | 50294 |
+| jagt | ids | 642 | 42443 | 18424 |
+| jagt | grouped | 700 | 112829 | 45024 |
+| jagt | terms | 642 | 113937 | 46283 |
+| jagt | capability-prefix | 642 | 135548 | 53344 |
+
+| corpus | k=5 | k=10 | k=20 | k=40 |
+|--------|-----|------|------|------|
+| hodos | 2 of 18 | 2 of 18 | 2 of 18 | 2 of 18 |
+| jagt | 5 of 18 | 9 of 18 | 9 of 18 | 9 of 18 |
+
+- A case counts when all its gold lies in the top k lines of BM25 over the task's words; 18 of each corpus's 20 cases hold gold.
+- Only `ids` is smaller than `full` (49% on hodos, 37% on jagt).
+- `grouped` and `terms` are within 10% of `full`; `grouped` and `terms` are larger on hodos.
+- `capability-prefix` is 4 to 6% above `full` on jagt: the prefix shape does not save.
+- jagt's uncut index holds 10611 tokens by the cap's count, over the default 8000.
+- With the default, `hodos index` prints "the flat index holds 10611 tokens, over its cap of 8000" and nothing for `full`,
+  `ids`, `terms` and `capability-prefix`. So jagt's ids alone are not known to fit the cap by that command.
+- `grouped` printed 29588 characters with the default cap, 112829 with the raised one.
+- A cap check that fires on shapes it does not print is a possible defect, not patched here.
+
+Led to:
+- The shortlist's k is 10: jagt's ceiling reaches its plateau there, and hodos's does not rise past 2 of 18 at any k, so a larger
+  k adds lines and no gold.
+- `flat+shortlist-expanded` runs in stage B: the plain shortlist reaches all gold in 2 of 18 cases on hodos and 9 of 18 on jagt,
+  so a ranking over generated queries is the only form that can lift it. Its own ceiling is unmeasured: it needs queries
+  that `hodos index --write` has not yet kept. Reading the note's "if its ceiling rises" as "the plain ceiling leaves room".
+- Stage A runs `ids` against `full`; `grouped`, `terms` and `capability-prefix` save under 10% in tokens, so a stage A result
+  must beat that to matter.
+
 ## 2026-12-26 a requirement's concern by word lists, against 30 hand labels, and the flat index business-only
 
 - `python3 stand/measurements/2026-12-26-concern-shares/concerns.py --hodos cli/build/install/hodos/bin/hodos --labels
