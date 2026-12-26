@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.nav.CaseReader;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.Search;
 import dev.hodos.core.nav.CaseException;
@@ -19,8 +20,8 @@ import picocli.CommandLine.Spec;
 @Command(
     name = "ceiling",
     description =
-        "Prints how many cases hold all their gold in the top k of lexical search; no model is"
-            + " called.",
+        "Prints how many cases hold all their gold in the top k requirements of lexical search; no"
+            + " model is called.",
     mixinStandardHelpOptions = true)
 final class NavCeilingCommand implements Callable<Integer> {
 
@@ -48,7 +49,7 @@ final class NavCeilingCommand implements Callable<Integer> {
           .getOut()
           .printf(
               "%s",
-              new Ceiling(task -> search.ranked(task, Optional.empty()))
+              new Ceiling(task -> search.ranked(task, Optional.of(NodeKind.REQUIREMENT)))
                   .text(new CaseReader().read(cases), sizes));
     } catch (CaseException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);

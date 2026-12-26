@@ -43,25 +43,29 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 
 | corpus | k=5 | k=10 | k=20 | k=40 |
 |--------|-----|------|------|------|
-| hodos | 2 of 18 | 2 of 18 | 2 of 18 | 2 of 18 |
-| jagt | 5 of 18 | 9 of 18 | 9 of 18 | 9 of 18 |
+| hodos | 2 of 18 | 5 of 18 | 6 of 18 | 11 of 18 |
+| jagt | 9 of 18 | 10 of 18 | 13 of 18 | 14 of 18 |
 
-- A case counts when all its gold lies in the top k lines of BM25 over the task's words; 18 of each corpus's 20 cases hold gold.
+- A case counts when all its gold lies in the top k requirement lines of BM25 over the task's words; 18 of each corpus's 20
+  cases hold gold.
+- **Corrected the same day**: the first run ranked every node kind, so documents and code symbols took places of the top k
+  (hodos 2, 2, 2, 2 of 18; jagt 5, 9, 9, 9). `nav ceiling` now ranks requirements alone, the lines of the flat index; the
+  gold ids already matched the ranked ids, so the cause was the kinds, not the id form.
 - Only `ids` is smaller than `full` (49% on hodos, 37% on jagt).
 - `grouped` and `terms` are within 10% of `full`; `grouped` and `terms` are larger on hodos.
 - `capability-prefix` is 4 to 6% above `full` on jagt: the prefix shape does not save.
-- jagt's uncut index holds 10611 tokens by the cap's count, over the default 8000.
+- jagt's ids alone hold 10611 tokens by the cap's count (42443 characters at four a token), over the default 8000.
 - With the default, `hodos index` prints "the flat index holds 10611 tokens, over its cap of 8000" and nothing for `full`,
-  `ids`, `terms` and `capability-prefix`. So jagt's ids alone are not known to fit the cap by that command.
-- `grouped` printed 29588 characters with the default cap, 112829 with the raised one.
-- A cap check that fires on shapes it does not print is a possible defect, not patched here.
+  `ids`, `terms` and `capability-prefix`. That is the index spec's rule: the cap fails when the ids alone pass it, and the
+  shapes without a summary or with a longer name have the same ids. It is not a defect. `grouped` strips the capability from
+  each id, so its ids fit and it printed 29588 characters with the default cap, 112829 with the raised one.
 
 Led to:
-- The shortlist's k is 10: jagt's ceiling reaches its plateau there, and hodos's does not rise past 2 of 18 at any k, so a larger
-  k adds lines and no gold.
-- `flat+shortlist-expanded` runs in stage B: the plain shortlist reaches all gold in 2 of 18 cases on hodos and 9 of 18 on jagt,
-  so a ranking over generated queries is the only form that can lift it. Its own ceiling is unmeasured: it needs queries
-  that `hodos index --write` has not yet kept. Reading the note's "if its ceiling rises" as "the plain ceiling leaves room".
+- The shortlist's k stays 20: the ceiling rises with k on both corpora (hodos 6 of 18 at 20 and 11 at 40, jagt 13 and 14), so
+  10 loses gold; whether 40 pays for its lines is a stage A arm.
+- `flat+shortlist-expanded` runs in stage B: the plain shortlist at 20 reaches all gold in 6 of 18 cases on hodos and 13 of 18 on
+  jagt, which leaves room for a ranking over generated queries. Its own ceiling is unmeasured: it needs queries that
+  `hodos index --write` has not yet kept.
 - Stage A runs `ids` against `full`; `grouped`, `terms` and `capability-prefix` save under 10% in tokens, so a stage A result
   must beat that to matter.
 

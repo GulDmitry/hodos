@@ -297,6 +297,13 @@ it through its environment, so one runaway answer cannot fill a local model's co
 - **WHEN** a local model is called
 - **THEN** the request asks for at most 4096 output tokens
 
+### Requirement: The ceiling ranks requirements alone
+`hodos nav ceiling` SHALL count a case's gold in the top k requirements of lexical search, the lines of the flat index, no
+document, section or code symbol taking a place (`NavCeilingCommand`).
+#### Scenario: A document outranks the gold
+- **WHEN** a document ranks above the gold requirement in lexical search and k is 1
+- **THEN** the case counts as found
+
 ### Requirement: A model answers through the Claude Code CLI at least cost
 The driver `claude-cli` SHALL make each turn one tool-less `claude -p` call whose answer is the object its JSON schema
 asks for, the conversation sent as labelled lines and nav's loop kept in hodos (`ClaudeCliModel`,
