@@ -61,7 +61,8 @@ cli ──► check ──► core
   ([0016](docs/decisions/0016-the-gradle-plugin-runs-the-distribution-in-its-own-jvm.md)).
 - `harness` sits beside them too: hodos's own work loop, agent sessions back to back on a budget, started by
   `harness/bin/hodos-loop`, which restarts its JVM after an unexpected end; its state is the git-ignored `local/loop/`. It sees
-  no ring, no ring sees it, and `cli` does not ship it ([0028](docs/decisions/0028-the-loop-is-a-module-beside-the-rings.md)).
+  no ring, no ring sees it, and `cli` does not ship it ([0028](docs/decisions/0028-the-loop-is-a-module-beside-the-rings.md));
+  what it does is the [`loop`](openspec/specs/loop/spec.md) spec.
 - A library belongs to one ring. commonmark, jsoup, Jackson, RE2/J, json-schema-validator, JavaParser and JGit's ignore and
   attribute rules and clones belong to `adapter`; so do the MCP Java SDK with its Reactor, Jetty serving its servlets,
   swagger-parser with its Jackson 2, JSqlParser and Jena SHACL.
