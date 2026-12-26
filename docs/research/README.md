@@ -17,7 +17,7 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`native-image.md`](native-image.md) | whether a GraalVM native binary has a future after Oracle detached GraalVM from Java SE |
 | [`change-detection.md`](change-detection.md) | what a change broke between spec and code: markers, cycles, cited commands, stamps, drift, SARIF |
 | [`cli-usability.md`](cli-usability.md) | what current practice asks of a command line and what hodos lacks: help, colour, completion, a README that guides, and whether a web interface is worth it |
-| [`agent-packs.md`](agent-packs.md) | whether a checked pack of task cards, states and guards lets a model operate and test an application: prior art, the gap, the experiment |
+| [`app-index.md`](app-index.md) | whether a checked pack of task cards, states and guards lets a model operate and test an application: prior art, the gap, the experiment |
 | [`organization-spec.md`](organization-spec.md) | whether one specification of an organization can be generated from many repositories and a C4 model: business against infrastructure, what code gives without a model, code-map tools, the checks it must pass |
 | [`concern-view.md`](concern-view.md) | whether a view and an index of one spec's business requirements alone is worth building: who separates concerns, how a concern is told with no model, what a filter does to retrieval |
 | [`index-cost.md`](index-cost.md) | which index shape costs the fewest tokens at equal recall: what a line holds, a hierarchy or a shortlist in place of the listing, where text a model wrote once pays, the reader's tokenizer and cache |

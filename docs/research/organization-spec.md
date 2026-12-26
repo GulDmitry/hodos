@@ -15,7 +15,7 @@ are the business part and the infrastructure part two specifications or one?
   environment; each is its own set of capabilities under its own index, and the mapping between them is checked content.
 - **Facts are generated, intent is written.** Operations, entities, value sets, states, messages and containers come from code and
   contracts without a model. A model only drafts wording, each sentence citing the facts it rests on, and a person accepts it.
-- **The product is the check, as for the app index** ([`agent-packs`](agent-packs.md#verdict)): a generated page is regenerated and
+- **The product is the check, as for the app index** ([`app-index`](app-index.md#verdict)): a generated page is regenerated and
   compared, and every hodos gate runs over it. Unchecked generated requirements measured 6.1% invented and 24.5% smelly.
 - **Build on SCIP and tree-sitter, not on a code-graph product.** The one product that maps all three languages with routes is
   licensed for noncommercial use only.
@@ -80,7 +80,7 @@ OpenSpec's behaviour rule and hodos's caps.
 | SWD-Bench, arXiv 2604.06793 | A model as judge of documentation is unreliable; the best documentation raises an agent's issue-solving rate by 20% | abstract |
 | Evaluating AGENTS.md, arXiv 2602.11988 | Generated and written context files do not raise success and cost over 20% more; overviews do not help | abstract |
 | Legacy modernization by specification, arXiv 2612.22166 | Evidence-linked reverse engineering: the residual differences traced to inferred reference data and an unrecorded operator step | abstract |
-| Respector, OOPS, OASIS | Endpoints from server code, static or by a model: see [`agent-packs`](agent-packs.md#2-spec-recovery-from-code) | as there |
+| Respector, OOPS, OASIS | Endpoints from server code, static or by a model: see [`app-index`](app-index.md#2-spec-recovery-from-code) | as there |
 | A measured hallucination rate for a C4 model generated from code | Not found | gap |
 | A study of drift between a generated and a hand-written specification | Not found | gap |
 
@@ -104,7 +104,7 @@ What follows:
 - Code gives structure and observed behaviour. Intent, rationale, actors and what is not built need a person or another source:
   the classic literature and the 2025-2026 measurements agree.
 - A model's requirements from code are wrong often enough to need a check and a reviewer, and its overviews are not shown to help
-  an agent. Model-written skills cost 8 to 11 points against none ([`agent-packs`](agent-packs.md#1-prior-art)).
+  an agent. Model-written skills cost 8 to 11 points against none ([`app-index`](app-index.md#1-prior-art)).
 - Half of the framework-native inventories need a bootable application. A gate over many repositories cannot boot them:
   it reads the artefact a repository commits, or the source.
 

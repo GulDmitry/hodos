@@ -1,12 +1,14 @@
-# Agent packs: a checked description of an application that an agent operates and tests from
+# App index: a checked description of an application that an agent operates and tests from
 
 Research checked 2026-12-25. Status of a row: "abstract" = confirmed on the paper's arXiv abstract page; "full text" = confirmed in
 the paper body; "page" = confirmed on the primary page named; "snippet" = seen only in search excerpts; "unverified" = not confirmed
 on a primary page. A number without "full text" was not read in its table.
 
 The question: hodos reads an application's spec, or its code, OpenAPI, routes, schema and translation catalogs, and compiles an
-**agent pack**: a compact, indexed, checked set of files plus an MCP surface from which any model (a) operates the application for a
-user and (b) tests it. Is that worth building, and what settles it?
+app index.
+**App index**: a compact, indexed, checked set of files plus an MCP surface.
+Any model uses it to (a) operate the application for a user and (b) test it.
+Is that worth building, and what settles it?
 
 ## Verdict
 
@@ -106,8 +108,9 @@ here compares prose with structured cards for one model: unmeasured.
 | Design Patterns for Securing LLM Agents, arXiv 2506.08837 | Patterns that bound what untrusted content can cause | abstract, patterns not read |
 
 Consequences: the effect class is derived (HTTP method, the state transition it causes, whether a message leaves the system) and
-checked, never model-guessed; a `consequential` or `outward` operation is absent from the default tool set and needs a scope; text
-that came from the application's data is returned as data with its origin, never merged into a card.
+checked, never model-guessed.
+A `consequential` or `outward` operation is absent from the default tool set and needs a scope.
+Text that came from the application's data is returned as data with its origin, never merged into a card.
 
 ## 6. Commodity and gap
 
@@ -161,10 +164,10 @@ generator. A second run swaps in generated cards and reports the difference.
 Pilot of 2026-12-26 ([measurement](../measurements/organization.md#2026-12-26-appworld-pilot-the-apps-api-docs-against-hodoss-task-cards-on-claude-haiku-m8)):
 5 dev tasks of difficulty 1, one small model, 3 unseeded samples, cards one a route. No verdict under the error.
 
-- Unmeasured: the preregistered 10-point gain of the pack, on 30 tasks, with a frontier model; the budget-matched arm with
-  extra steps; hand-curated cards (the cards here are mechanical, one operation each, so they carry the effect class and
-  no workflow); the tester half; the policy-completion metric; tasks of difficulty 2 and 3, where 4 of 5 tasks here were
-  already a floor.
+- Unmeasured: the preregistered 10-point gain of the app index, on 30 tasks, with a frontier model.
+- Unmeasured: the budget-matched arm with extra steps; hand-curated cards (the cards here are mechanical, one operation each, so they carry the effect class and
+  no workflow); the tester half; the policy-completion metric.
+- Unmeasured: tasks of difficulty 2 and 3, where 4 of 5 tasks here were already a floor.
 - The comparison held the prefix length equal; it did not hold the answer of the model to a seed.
 
 ## What makes it not worth building
@@ -175,7 +178,12 @@ Pilot of 2026-12-26 ([measurement](../measurements/organization.md#2026-12-26-ap
 - The tester arm finds no fault that Schemathesis misses.
 - A generator vendor or the browser draft ships task cards with a drift check.
 
-OPEN QUESTIONS: does a task card bound to operations beat the same text unbound; prose or structured steps for a small model; card
-grain, one per scenario or one per user goal; how an effect class is derived when a call's outward effect is asynchronous; who
-executes, a generated server or a runner; whether an application with no spec yields enough tasks to matter; the unread parts above
-(Arazzo's tail, MCP annotation defaults, WebMCP's entry point and confirmation flow, the REST study's obstacles).
+OPEN QUESTIONS:
+- Does a task card bound to operations beat the same text unbound?
+- Prose or structured steps for a small model?
+- Card grain: one per scenario or one per user goal?
+- How is an effect class derived when a call's outward effect is asynchronous?
+- Who executes: a generated server or a runner?
+- Does an application with no spec yield enough tasks to matter?
+- What is in the unread parts above (Arazzo's tail, MCP annotation defaults, WebMCP's entry point and confirmation flow,
+  the REST study's obstacles)?

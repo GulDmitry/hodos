@@ -98,9 +98,9 @@ spaces as `+`, quotes as `%22`. New listings by category: <https://arxiv.org/lis
 | code-agent benchmarks | `(cat:cs.SE OR cat:cs.IR) AND (all:ContextBench OR all:"Agent Retrieval Bench" OR all:"SWE-bench")` | [`retrieval`](research/retrieval.md#hodos-nav-evaluation) | 486 | 2026-12-25, read back to 2026-12-23 |
 | agent context files | `(cat:cs.SE OR cat:cs.CL) AND (all:"AGENTS.md" OR all:"context files") AND all:agents` | [`retrieval`](research/retrieval.md) | 37 | 2026-12-25, read back to 2026-12-23 |
 | mutation testing with models | `cat:cs.SE AND all:"mutation testing" AND (all:LLM OR all:"language model")` | [0010](decisions/0010-a-model-check-advises-until-its-precision-is-measured.md), `proof` | 47 | 2026-12-25, read back to 2026-12-23 |
-| app documentation for agents | `(cat:cs.SE OR cat:cs.CL OR cat:cs.AI) AND (all:"agent skills" OR all:"tool documentation" OR all:"tool descriptions") AND all:agents` | [`agent-packs`](research/agent-packs.md) | unchecked | unchecked |
-| agents as testers | `cat:cs.SE AND (all:"web testing" OR all:"REST API testing") AND (all:LLM OR all:agent)` | [`agent-packs`](research/agent-packs.md) | unchecked | unchecked |
-| spec recovery | `cat:cs.SE AND all:OpenAPI AND (all:inference OR all:generation) AND all:"source code"` | [`agent-packs`](research/agent-packs.md) | unchecked | unchecked |
+| app documentation for agents | `(cat:cs.SE OR cat:cs.CL OR cat:cs.AI) AND (all:"agent skills" OR all:"tool documentation" OR all:"tool descriptions") AND all:agents` | [`app-index`](research/app-index.md) | unchecked | unchecked |
+| agents as testers | `cat:cs.SE AND (all:"web testing" OR all:"REST API testing") AND (all:LLM OR all:agent)` | [`app-index`](research/app-index.md) | unchecked | unchecked |
+| spec recovery | `cat:cs.SE AND all:OpenAPI AND (all:inference OR all:generation) AND all:"source code"` | [`app-index`](research/app-index.md) | unchecked | unchecked |
 
 ### Venues
 
@@ -163,33 +163,33 @@ One call lists every current version: `https://export.arxiv.org/api/query?id_lis
 | arXiv [2612.17474](https://arxiv.org/abs/2612.17474) | Selective Tool-Context Calibration for MCP Agents | [`mcp-surface`](research/mcp-surface.md) | v1 | 2026-12-25 |
 | Néron, Tolmach, Visser, Wachsmuth, ESOP 2015, [10.1007/978-3-662-46669-8_9](https://doi.org/10.1007/978-3-662-46669-8_9) | A Theory of Name Resolution | [`format-profiles`](research/format-profiles.md) | no arXiv id; LNCS pages 205-231 | 2026-12-25, by Crossref; Springer answered 503 |
 | SAT-LLM, ASE 2024 NIER, [10.1145/3691620.3695302](https://doi.org/10.1145/3691620.3695302) | Translation Titans, Reasoning Challenges: Satisfiability-Aided Language Models for Detecting Conflicting Requirements | [`consistency`](research/consistency.md) | no arXiv id; full text on par.nsf.gov | 2026-12-25 |
-| arXiv [2602.11224](https://arxiv.org/abs/2602.11224) | Agent-Diff: Benchmarking LLM Agents on Enterprise API Tasks via Code Execution with State-Diff-Based Evaluation | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2602.12670](https://arxiv.org/abs/2602.12670) | SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks | [`agent-packs`](research/agent-packs.md) | v4 | 2026-12-25 |
-| arXiv [2608.14036](https://arxiv.org/abs/2608.14036) | Demystifying Agent Skills: Why They Work-Until They Don't | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2606.15017](https://arxiv.org/abs/2606.15017) | Are Online Skill and Memory Modules Always Worth Their Tokens? A Budget-Constrained Study of Web Agents | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
-| arXiv [2604.03465](https://arxiv.org/abs/2604.03465) | The Tool Illusion: Rethinking Tool Use in Web Agents | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
-| arXiv [2308.00675](https://arxiv.org/abs/2308.00675) | Tool Documentation Enables Zero-Shot Tool-Usage with Large Language Models | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2401.06201](https://arxiv.org/abs/2401.06201) | EASYTOOL: Enhancing LLM-based Agents with Concise Tool Instruction | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2409.07429](https://arxiv.org/abs/2409.07429) | Agent Workflow Memory | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2310.03720](https://arxiv.org/abs/2310.03720) | SteP: Stacked LLM Policies for Web Actions | [`agent-packs`](research/agent-packs.md) | v4 | 2026-12-25 |
-| arXiv [2410.16464](https://arxiv.org/abs/2410.16464) | Beyond Browsing: API-Based Web Agents | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2407.18901](https://arxiv.org/abs/2407.18901) | AppWorld: A Controllable World of Apps and People for Benchmarking Interactive Coding Agents | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2406.12045](https://arxiv.org/abs/2406.12045) | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2307.13854](https://arxiv.org/abs/2307.13854) | WebArena: A Realistic Web Environment for Building Autonomous Agents | [`agent-packs`](research/agent-packs.md) | v4 | 2026-12-25 |
-| arXiv [2404.07972](https://arxiv.org/abs/2404.07972) | OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
-| arXiv [2410.06703](https://arxiv.org/abs/2410.06703) | ST-WebAgentBench: A Benchmark for Evaluating Safety and Trustworthiness in Web Agents | [`agent-packs`](research/agent-packs.md) | v7 | 2026-12-25 |
-| arXiv [2406.13352](https://arxiv.org/abs/2406.13352) | AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2506.08837](https://arxiv.org/abs/2506.08837) | Design Patterns for Securing LLM Agents against Prompt Injections | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2601.12735](https://arxiv.org/abs/2601.12735) | OOPS: Automated generation of REST API specification via LLMs | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
-| arXiv [2611.36386](https://arxiv.org/abs/2611.36386) | OASIS: Static and Dynamic OpenAPI Specification Inference | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2606.27665](https://arxiv.org/abs/2606.27665) | LLM-Assisted Model-Based GUI Testing for Vue.js Web Applications | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2405.00393](https://arxiv.org/abs/2405.00393) | Unleashing the Power of LLM to Infer State Machine from the Protocol Implementation | [`agent-packs`](research/agent-packs.md) | unread | unchecked |
-| arXiv [2112.10328](https://arxiv.org/abs/2112.10328) | Deriving Semantics-Aware Fuzzers from Web API Schemas | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
-| arXiv [2204.08348](https://arxiv.org/abs/2204.08348) | Automated Test Generation for REST APIs: No Time to Rest Yet | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2411.07098](https://arxiv.org/abs/2411.07098) | A Multi-Agent Approach for REST API Testing with Semantic Graphs and LLM-Driven Inputs | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
-| arXiv [2501.08598](https://arxiv.org/abs/2501.08598) | LlamaRestTest: Effective REST API Testing with Small Language Models | [`agent-packs`](research/agent-packs.md) | v2 | 2026-12-25 |
-| arXiv [2602.11724](https://arxiv.org/abs/2602.11724) | WebTestPilot: Agentic End-to-End Web Testing against Natural Language Specification by Inferring Oracles with Symbolized GUI Elements | [`agent-packs`](research/agent-packs.md) | v3 | 2026-12-25 |
-| arXiv [2603.25226](https://arxiv.org/abs/2603.25226) | WebTestBench: Evaluating Computer-Use Agents towards End-to-End Automated Web Testing | [`agent-packs`](research/agent-packs.md) | v1 | 2026-12-25 |
+| arXiv [2602.11224](https://arxiv.org/abs/2602.11224) | Agent-Diff: Benchmarking LLM Agents on Enterprise API Tasks via Code Execution with State-Diff-Based Evaluation | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2602.12670](https://arxiv.org/abs/2602.12670) | SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks | [`app-index`](research/app-index.md) | v4 | 2026-12-25 |
+| arXiv [2608.14036](https://arxiv.org/abs/2608.14036) | Demystifying Agent Skills: Why They Work-Until They Don't | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2606.15017](https://arxiv.org/abs/2606.15017) | Are Online Skill and Memory Modules Always Worth Their Tokens? A Budget-Constrained Study of Web Agents | [`app-index`](research/app-index.md) | v2 | 2026-12-25 |
+| arXiv [2604.03465](https://arxiv.org/abs/2604.03465) | The Tool Illusion: Rethinking Tool Use in Web Agents | [`app-index`](research/app-index.md) | v2 | 2026-12-25 |
+| arXiv [2308.00675](https://arxiv.org/abs/2308.00675) | Tool Documentation Enables Zero-Shot Tool-Usage with Large Language Models | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2401.06201](https://arxiv.org/abs/2401.06201) | EASYTOOL: Enhancing LLM-based Agents with Concise Tool Instruction | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2409.07429](https://arxiv.org/abs/2409.07429) | Agent Workflow Memory | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2310.03720](https://arxiv.org/abs/2310.03720) | SteP: Stacked LLM Policies for Web Actions | [`app-index`](research/app-index.md) | v4 | 2026-12-25 |
+| arXiv [2410.16464](https://arxiv.org/abs/2410.16464) | Beyond Browsing: API-Based Web Agents | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2407.18901](https://arxiv.org/abs/2407.18901) | AppWorld: A Controllable World of Apps and People for Benchmarking Interactive Coding Agents | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2406.12045](https://arxiv.org/abs/2406.12045) | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2307.13854](https://arxiv.org/abs/2307.13854) | WebArena: A Realistic Web Environment for Building Autonomous Agents | [`app-index`](research/app-index.md) | v4 | 2026-12-25 |
+| arXiv [2404.07972](https://arxiv.org/abs/2404.07972) | OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments | [`app-index`](research/app-index.md) | v2 | 2026-12-25 |
+| arXiv [2410.06703](https://arxiv.org/abs/2410.06703) | ST-WebAgentBench: A Benchmark for Evaluating Safety and Trustworthiness in Web Agents | [`app-index`](research/app-index.md) | v7 | 2026-12-25 |
+| arXiv [2406.13352](https://arxiv.org/abs/2406.13352) | AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2506.08837](https://arxiv.org/abs/2506.08837) | Design Patterns for Securing LLM Agents against Prompt Injections | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2601.12735](https://arxiv.org/abs/2601.12735) | OOPS: Automated generation of REST API specification via LLMs | [`app-index`](research/app-index.md) | v2 | 2026-12-25 |
+| arXiv [2611.36386](https://arxiv.org/abs/2611.36386) | OASIS: Static and Dynamic OpenAPI Specification Inference | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2606.27665](https://arxiv.org/abs/2606.27665) | LLM-Assisted Model-Based GUI Testing for Vue.js Web Applications | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2405.00393](https://arxiv.org/abs/2405.00393) | Unleashing the Power of LLM to Infer State Machine from the Protocol Implementation | [`app-index`](research/app-index.md) | unread | unchecked |
+| arXiv [2112.10328](https://arxiv.org/abs/2112.10328) | Deriving Semantics-Aware Fuzzers from Web API Schemas | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
+| arXiv [2204.08348](https://arxiv.org/abs/2204.08348) | Automated Test Generation for REST APIs: No Time to Rest Yet | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2411.07098](https://arxiv.org/abs/2411.07098) | A Multi-Agent Approach for REST API Testing with Semantic Graphs and LLM-Driven Inputs | [`app-index`](research/app-index.md) | v2 | 2026-12-25 |
+| arXiv [2501.08598](https://arxiv.org/abs/2501.08598) | LlamaRestTest: Effective REST API Testing with Small Language Models | [`app-index`](research/app-index.md) | v2 | 2026-12-25 |
+| arXiv [2602.11724](https://arxiv.org/abs/2602.11724) | WebTestPilot: Agentic End-to-End Web Testing against Natural Language Specification by Inferring Oracles with Symbolized GUI Elements | [`app-index`](research/app-index.md) | v3 | 2026-12-25 |
+| arXiv [2603.25226](https://arxiv.org/abs/2603.25226) | WebTestBench: Evaluating Computer-Use Agents towards End-to-End Automated Web Testing | [`app-index`](research/app-index.md) | v1 | 2026-12-25 |
 | Néron, Tolmach, Visser, ESOP 2015 | A Theory of Name Resolution | [`format-profiles`](research/format-profiles.md) | no arXiv id | unchecked |
 | SAT-LLM, ASE 2024 | requirement conflicts found by a model and an SMT solver | [`consistency`](research/consistency.md) | primary page not found yet | unchecked |
 

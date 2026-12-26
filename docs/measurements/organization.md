@@ -53,8 +53,8 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
   under the error. Per task, passes of 3 (code vs app-index): one task 3 vs 2, four tasks 0 vs 0: a floor, 4 of 5 tasks
   unsolved by both arms.
 - The pack arm did not beat the API docs by the 10 points preregistered in
-  [`agent-packs`](../research/agent-packs.md#the-smallest-experiment); under this error it is not shown to differ.
-- Led to: [`agent-packs`](../research/agent-packs.md#what-the-appworld-pilot-leaves-unmeasured) says what stays unmeasured.
+  [`app-index`](../research/app-index.md#the-smallest-experiment); under this error it is not shown to differ.
+- Led to: [`app-index`](../research/app-index.md#what-the-appworld-pilot-leaves-unmeasured) says what stays unmeasured.
 
 ## 2026-12-26 the store arms on a private custom-format corpus (S9)
 
