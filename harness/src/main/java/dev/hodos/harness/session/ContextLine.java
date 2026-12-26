@@ -56,6 +56,11 @@ final class ContextLine {
                     Map.of(),
                     "",
                     Duration.ofSeconds(30)));
-    return !status.output().isBlank();
+    return status.output().lines().anyMatch(line -> !line.isBlank() && !committedNever(line));
+  }
+
+  // The loop never commits backlog/, so an edit there never holds a hand-off back.
+  private static boolean committedNever(String line) {
+    return line.substring(Math.min(3, line.length())).startsWith("backlog/");
   }
 }

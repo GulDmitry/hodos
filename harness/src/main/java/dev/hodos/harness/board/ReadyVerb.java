@@ -1,0 +1,66 @@
+package dev.hodos.harness.board;
+
+import dev.hodos.harness.verb.Context;
+import dev.hodos.harness.verb.Loop;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.regex.Pattern;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Parameters;
+
+// Compacts the task's notes in place, then lints its plan: exit 0 ready, 1 with one line a
+// finding, 2 for a key or a task file that is not there.
+@Command(name = "--ready", aliases = "-r")
+public final class ReadyVerb implements Callable<Integer> {
+
+  private static final String VERB = "hodos-loop --ready: ";
+
+  private final Loop loop;
+
+  @Parameters(index = "0", paramLabel = "<task>")
+  private String task = "";
+
+  public ReadyVerb(Loop loop) {
+    this.loop = loop;
+  }
+
+  @Override
+  public Integer call() {
+    Context context = loop.context();
+    String key = task.toUpperCase(Locale.ROOT);
+    if (!key.matches(Pattern.quote(context.config().taskPrefix()) + "-\\d+")) {
+      return say(2, VERB + "usage: hodos-loop --ready <task>");
+    }
+    Optional<TaskFile> file = TaskFile.find(context, key);
+    if (file.isEmpty()) {
+      return say(2, VERB + "no task file for " + key + " in backlog/tasks");
+    }
+    List<String> notes = file.get().notes();
+    List<String> compacted = new NotesCompaction().compact(notes);
+    if (compacted.size() != notes.size()) {
+      file.get().replaceNotes(compacted);
+    }
+    List<String> findings = new Readiness().findings(file.get().section("PLAN"), compacted);
+    StringBuilder out = new StringBuilder();
+    out.append(key)
+        .append(" notes ")
+        .append(notes.size())
+        .append(" -> ")
+        .append(compacted.size())
+        .append(" lines\n");
+    findings.forEach(finding -> out.append("not ready: ").append(finding).append('\n'));
+    if (findings.isEmpty()) {
+      out.append("ready\n");
+    }
+    return say(findings.isEmpty() ? 0 : 1, out.toString().stripTrailing());
+  }
+
+  private int say(int exit, String text) {
+    var out = exit == 2 ? loop.context().terminal().err() : loop.context().terminal().out();
+    out.println(text);
+    out.flush();
+    return exit;
+  }
+}

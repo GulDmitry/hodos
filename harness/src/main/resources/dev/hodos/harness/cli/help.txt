@@ -25,10 +25,15 @@ options:
   -M, --merge <branch>...         cherry-picks each branch onto the checked-out branch in the order given, numbers its NNNN decision records, copies its worktree's git-ignored local/ without overwriting, removes the worktree, compiles; a conflict aborts that pick and exits 1 naming the branch and paths
   -d, --done [-o|--owner]         called by a session itself after a green gate: ends it, and the loop stops; only a spent budget allows it, `--owner` (the owner ordered a stop) whatever budget is left
   -c, --context                   prints the loop session's context tokens, their growth since its first turn, its idle minutes before your newest message, the running agents, the launch verdict, the pace with its hand-off growth and the slots
-  -t, --tick                      one bookkeeping call for a wakeup or a finished piece, at most 15 lines: the budget line and budget_exit=, the context line (ending in `handoff=now|stay reason=<grown|agent|dirty|below>`: now when grown passed the pace's `handoff_at`, no agent runs and the tree is clean), the agents, the first five open tasks; exits with the budget's exit
+  -t, --tick                      one bookkeeping call for a wakeup or a finished piece, at most 15 lines: the budget line and budget_exit=, the context line (ending in `handoff=now|stay reason=<grown|agent|dirty|below>`: now when grown passed the pace's `handoff_at`, no agent runs and the tree is clean, `backlog/` aside), the agents, the first five open tasks; exits with the budget's exit
   -m, --may-launch                called by the Agent guard: exit 2 and the reason on stderr when a new agent would not fit the session's context
   -S, --spawn <task> <brief-file> [--model <m>] [--effort <e>] [--cwd <dir>]
                                   starts a coding agent as its own headless process in the task's worktree: it outlives this session and writes its report into the task's notes
+  -B, --brief <task> <stream>     writes one file for a build agent and prints its path (local/loop/briefs): the task's description,
+                                  its `Decided:` lines, the plan's `Stream <stream>:` block, the last 30 note lines and the AGENTS.md read-first rows
+                                  the stream's paths point at
+  -r, --ready <task>              compacts the task's notes (every `Decided:`, `Done:`, `Measure later:` and `BLOCKED` line stays, only the last
+                                  `Next action:` stays), then lints its plan: exit 1 and a line a finding when a step has no WHEN/THEN or no command
   -R, --reports                   lists the spawned agents finished since the last read, once each
   -I, --issues                    prints one line per open GitHub issue
   --limits [--start N | --add N | --until P | --until-reset

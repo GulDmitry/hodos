@@ -1,8 +1,10 @@
 package dev.hodos.harness.cli;
 
+import dev.hodos.harness.agent.BriefVerb;
 import dev.hodos.harness.agent.IssuesVerb;
 import dev.hodos.harness.agent.ReportsVerb;
 import dev.hodos.harness.agent.SpawnVerb;
+import dev.hodos.harness.board.ReadyVerb;
 import dev.hodos.harness.budget.LimitsVerb;
 import dev.hodos.harness.budget.RefusedVerb;
 import dev.hodos.harness.gate.CommitGateVerb;
@@ -57,6 +59,8 @@ final class Verbs {
           new TickVerb(loop),
           new MayLaunchVerb(loop),
           new SpawnVerb(loop),
+          new BriefVerb(loop),
+          new ReadyVerb(loop),
           new ReportsVerb(loop),
           new IssuesVerb(loop),
           new LimitsVerb(loop),

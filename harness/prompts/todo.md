@@ -3,8 +3,8 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
 1. OWNER WORDS FIRST: the owner's messages are orders and override this prompt; a carried-over request is answered first.
 2. THE BACKLOG: `backlog/tasks/`, tracked, through the `backlog` CLI. A task is a large group of features (CLAUDE.local.md); each
    is worked in steps, its notes holding the steps done and the next action. Commits and defects: AGENTS.md "Git". Notes hold
-   the current state only: a step's line replaces the lines it settles (history is git), every `Decided:` kept; a task's notes
-   are compacted so when it starts. COST: one rerun of a measurement after all its fixes, never one per fix; a private-corpus
+   the current state only: a step's line replaces the lines it settles (history is git), every `Decided:` kept; `hodos-loop --ready <task>` compacts a task's
+   notes when it starts. COST: one rerun of a measurement after all its fixes, never one per fix; a private-corpus
    rerun waits for phase 4; harness work only when it blocks the loop; an agent's brief names the files and the acceptance,
    and a step that fits in one agent never takes two. CONCEPT: hodos is a concept; a measurement is a real run showing a
    feature works as expected, adjusted until it does, never a statistical bench unless a shipped default hinges on it.
@@ -22,8 +22,8 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
 4. NO IDLE TURN: on exit 0 a turn ends with work running (an agent, a gate) or at a hand-off.
 5. THE WALK: walk the open tasks in board order (`backlog task list --plain --exclude-status Done`), a task resuming at its notes'
    next action, a task whose dependencies are not Done after them.
-6. READY CHECK, before any code: a step is ready when its scope is clear, it names its WHEN/THEN acceptance and done command, and
-   no owner decision is pending. Not ready is never a reason to stop: ask each question as one line of the reply with its
+6. READY CHECK, before any code: a step is ready when its scope is clear and no owner decision is pending (yours to judge), and
+   `harness/bin/hodos-loop --ready <task>` exits 0 (every plan step names its WHEN/THEN and done command; it names the step that does not). Not ready is never a reason to stop: ask each question as one line of the reply with its
    recommendation, never through the question feature (its dialog blocks the session; a hook refuses it). A question does not end
    the turn: ScheduleWakeup 600 s, work on meanwhile. Unanswered after 10 min: take the recommendation, append it to the task's
    notes as "chosen unasked". A recommendation that pushes, deletes, publishes, sends or spends is never taken unasked: the notes
@@ -31,7 +31,7 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
 7. PLAN: a step not yet planned gets one Agent, model fable, prompt the repository's loop-plan.local.md with {TASK} replaced; research
    before design (CLAUDE.local.md). Wait for its report.
 8. BUILD: one Agent, model sonnet (haiku for a mechanical stream: a rename, a move, test data), per independent stream the plan names, each with isolation worktree, prompt
-   the repository's loop-build.local.md with {TASK} replaced and its stream named, all launched in one message (until refused: one at a
+   the repository's loop-build.local.md with {TASK} replaced and its stream named with its `harness/bin/hodos-loop --brief <task> <stream>` file, all launched in one message (until refused: one at a
    time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; `harness/bin/hodos-loop --merge <branch>...` in the plan's
    order: it cherry-picks, numbers the `NNNN` decision records and fixes their links, copies each worktree's git-ignored
    `local/`, removes the worktrees and compiles; a conflict exits 1 naming branch and paths, the earlier picks stay. No gate:

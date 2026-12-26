@@ -132,4 +132,38 @@ class ContextVerbTest {
 
     assertThat(loop.terminal()).endsWith("handoff=stay reason=dirty\n");
   }
+
+  @Test
+  void whenOnlyBacklogFilesAreModifiedThenTheVerdictIsNotDirty() throws Exception {
+    Path transcript =
+        Files.writeString(
+            repository.resolve("s-1.jsonl"),
+            """
+            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":10000}}}
+            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":120000}}}
+            """);
+    Files.createDirectories(repository.resolve("local/loop"));
+    Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .agent(new FakeAgent(Map.of("s-1", transcript)))
+                    .programs(
+                        new FakeScriptedPrograms(
+                            Map.of(
+                                "git status --porcelain",
+                                new Outcome(
+                                    0,
+                                    " M backlog/tasks/abc-1 - one.md\n?? backlog/tasks/abc-2.md\n",
+                                    "",
+                                    false)),
+                            new FakeClock(Instant.EPOCH),
+                            Duration.ZERO))
+                    .build());
+
+    new ContextVerb(loop.build()).call();
+
+    assertThat(loop.terminal()).endsWith("handoff=now reason=grown\n");
+  }
 }
