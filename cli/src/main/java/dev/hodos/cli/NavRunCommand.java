@@ -17,15 +17,18 @@ import dev.hodos.nav.Scorer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.IntStream;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
+import picocli.CommandLine.TypeConversionException;
 
 @Command(
     name = "run",
@@ -53,7 +56,10 @@ final class NavRunCommand implements Callable<Integer> {
       names = "--arm",
       defaultValue = "flat",
       paramLabel = "<arm>",
-      description = "raw, own, flat, search, neighbours or oracle. Default: ${DEFAULT-VALUE}.")
+      converter = ArmLabel.class,
+      description =
+          "raw, own, flat, search, neighbours, oracle, one-index, two-layers or per-context."
+              + " Default: ${DEFAULT-VALUE}.")
   private Arm arm = Arm.FLAT;
 
   @Option(
@@ -120,5 +126,21 @@ final class NavRunCommand implements Callable<Integer> {
           throw new ParameterException(spec.commandLine(), "no case has the id `" + id + "`");
         });
     return only.isEmpty() ? read : read.stream().filter(each -> only.contains(each.id())).toList();
+  }
+
+  static final class ArmLabel implements ITypeConverter<Arm> {
+    @Override
+    public Arm convert(String value) {
+      return Arrays.stream(Arm.values())
+          .filter(each -> each.label().equalsIgnoreCase(value))
+          .findFirst()
+          .orElseThrow(() ->
+              new TypeConversionException(
+                  "expected one of "
+                      + Arrays.stream(Arm.values()).map(Arm::label).toList()
+                      + " but was '"
+                      + value
+                      + "'"));
+    }
   }
 }

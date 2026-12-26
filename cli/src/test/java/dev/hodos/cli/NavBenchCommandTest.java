@@ -226,4 +226,30 @@ class NavBenchCommandTest {
             assertThat(Files.readAllLines(root.resolve("stand/" + model + "/runs.log")))
                 .hasSize(3));
   }
+
+  @Test
+  void perContextArmOverTreeOfOneStoreExitsTwoNamingTheStore() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [per-context]}\n");
+    Files.createDirectories(root.resolve("cases"));
+    Files.createDirectories(root.resolve("business/billing/invoice"));
+    Files.writeString(
+        root.resolve("business/billing/invoice/spec.md"),
+        "# invoice Specification\n\n## Requirements\n\n### Requirement: Rule\nA rule SHALL hold.\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute(
+                "nav",
+                "bench",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--minutes",
+                "1");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("`per-context`").contains("`business/billing`");
+  }
 }

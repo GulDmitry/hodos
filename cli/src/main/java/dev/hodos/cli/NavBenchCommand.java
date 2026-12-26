@@ -141,8 +141,8 @@ final class NavBenchCommand implements Callable<Integer> {
   }
 
   private void bench(List<Indexing.Indexed> trees, List<Case> cases, Navigation nav, Path into) {
-    Model model = new NavModels(spec).benched(nav);
     List<Benched> benched = benched(roots, corpora(roots, trees, nav), nav);
+    Model model = new NavModels(spec).benched(nav);
     Stand stand = new Stand(into, nav.spending(), benched.stream().map(Benched::corpus).toList());
     stand.clear();
     String report =

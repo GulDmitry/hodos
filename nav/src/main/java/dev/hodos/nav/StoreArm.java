@@ -3,7 +3,9 @@ package dev.hodos.nav;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.StoreFolders;
 import dev.hodos.core.index.Summary;
+import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.CaseException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -27,6 +29,10 @@ public enum StoreArm {
 
   StoreArm(int depth) {
     this.depth = depth;
+  }
+
+  public static Optional<StoreArm> of(Arm arm) {
+    return Arrays.stream(values()).filter(each -> each.label().equals(arm.label())).findFirst();
   }
 
   public String label() {

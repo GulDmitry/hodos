@@ -11,9 +11,12 @@ public enum Arm {
   NEIGHBOURS,
   TOOLS,
   MIXED,
-  ORACLE;
+  ORACLE,
+  ONE_INDEX,
+  TWO_LAYERS,
+  PER_CONTEXT;
 
   public String label() {
-    return name().toLowerCase(Locale.ROOT);
+    return name().toLowerCase(Locale.ROOT).replace('_', '-');
   }
 }

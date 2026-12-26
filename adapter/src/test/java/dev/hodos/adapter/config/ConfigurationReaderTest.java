@@ -119,7 +119,7 @@ class ConfigurationReaderTest {
           "'navigability: {fan-out: 0}' | key `navigability.fan-out` holds no positive number",
           "'nav: {time-limit: 0}' | key `nav.time-limit` holds no positive number",
           "'nav: {arms: [web]}' | key `nav.arms` names `web`, not one of: raw, own, flat, search,"
-              + " hybrid, neighbours, tools, mixed, oracle",
+              + " hybrid, neighbours, tools, mixed, oracle, one-index, two-layers, per-context",
           "'nav: {arms: []}' | key `nav.arms` names no arm",
           "'nav: {arms: [flat, oracle, flat]}' | key `nav.arms` names an arm twice",
           "'nav: {price: {input: 0}}' | key `nav.price.input` holds no positive number",

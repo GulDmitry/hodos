@@ -203,4 +203,38 @@ class ArmToolsTest {
 
     assertThat(answer.text()).isEqualTo(listed);
   }
+
+  @Test
+  void twoLayersArmGivesTheModelOneIndexForEachLayerAndOpensAnyId() {
+    ArmTools tools =
+        new ArmTools(
+            ArmSpec.of(Arm.TWO_LAYERS),
+            List.of(
+                new TestCorpusBuilder()
+                    .rule("business/billing/spec.md", "billing#requirement:rule")
+                    .rule("infrastructure/gateway/spec.md", "gateway#requirement:rule")
+                    .corpus(Optional.empty(), 8000)));
+
+    assertThat(tools.context())
+        .contains("Index abc/business:\n")
+        .contains("Index abc/infrastructure:\n")
+        .contains("billing#requirement:rule")
+        .contains("gateway#requirement:rule");
+    assertThat(tools.tools()).extracting(ToolDefinition::name).containsExactly("open");
+    assertThat(tools.ids()).contains("billing#requirement:rule", "gateway#requirement:rule");
+  }
+
+  @Test
+  void perContextArmOverTreeWithOneStoreIsRefusedNamingIt() {
+    List<Corpus> oneStore =
+        List.of(
+            new TestCorpusBuilder()
+                .rule("business/billing/spec.md", "billing#requirement:rule")
+                .corpus(Optional.empty(), 8000));
+
+    assertThatThrownBy(() -> new ArmTools(ArmSpec.of(Arm.PER_CONTEXT), oneStore))
+        .isInstanceOf(CaseException.class)
+        .hasMessageContaining("`per-context`")
+        .hasMessageContaining("`business/billing`");
+  }
 }

@@ -193,4 +193,38 @@ class NavRunCommandTest {
     assertThat(List.of(exit, err.toString().lines().findFirst().orElse("")))
         .containsExactly(2, "No directory of cases: " + root.resolve("cases"));
   }
+
+  @Test
+  void storeArmNamedByLabelOverTreeOfOneStoreExitsTwoNamingTheStore() throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: What does a gate do?
+        gold: ['invoice#requirement:rule']
+        class: single
+        owes: nav#cases
+        """);
+    Files.createDirectories(root.resolve("business/billing/invoice"));
+    Files.writeString(
+        root.resolve("business/billing/invoice/spec.md"),
+        "# invoice Specification\n\n## Requirements\n\n### Requirement: Rule\nA rule SHALL hold.\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute(
+                "nav",
+                "run",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--arm",
+                "per-context");
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("`per-context`").contains("`business/billing`");
+  }
 }

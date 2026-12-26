@@ -215,4 +215,35 @@ class BenchTest {
 
     assertThat(report.runs()).extracting(Ran::corpus).containsExactly("two", "two", "two");
   }
+
+  @Test
+  void benchOverTwoLayersArmRunsItAndScoresAgainstTheSameGold() {
+    Corpus corpus =
+        new TestCorpusBuilder()
+            .rule("business/billing/spec.md", "billing#requirement:rule")
+            .rule("infrastructure/gateway/spec.md", "gateway#requirement:rule")
+            .corpus(Optional.empty(), 8000);
+    Turn gold =
+        new Turn(
+            "",
+            List.of(new ToolCall("1", "answer", Map.of("ids", "check#requirement:links-resolve"))),
+            0,
+            0);
+    Case one = new TestCaseBuilder().id("abc-1").corpus("one").build();
+
+    BenchReport report =
+        new TestBenchBuilder()
+            .turns(gold, gold, gold)
+            .build()
+            .run(
+                List.of(
+                    new Benched(
+                        "one", List.of(new ArmTools(ArmSpec.of(Arm.TWO_LAYERS), List.of(corpus))))),
+                List.of(one),
+                3,
+                new FakeRuns(),
+                _ -> {});
+
+    assertThat(report.text()).contains("two-layers: recall 1.00, precision 1.00, f1 1.00");
+  }
 }

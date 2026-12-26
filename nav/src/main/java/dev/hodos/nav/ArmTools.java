@@ -18,6 +18,7 @@ public final class ArmTools {
 
   private final ArmSpec spec;
   private final List<Corpus> trees;
+  private final List<Corpus> indexes;
   private final Pages pages;
   private final VerbTools verbs;
 
@@ -51,6 +52,7 @@ public final class ArmTools {
     }
     this.spec = spec;
     this.trees = List.copyOf(trees);
+    this.indexes = StoreArm.of(arm).map(store -> store.indexes(corpus)).orElse(List.of());
     this.pages = new Pages(corpus);
     verbs = new VerbTools(spec, trees);
   }
@@ -90,8 +92,16 @@ public final class ArmTools {
                     default -> "";
                   })
               .orElse("");
-      default -> new FlatIndex(home().caps().flatIndexTokens()).render(home().index());
+      case ONE_INDEX, TWO_LAYERS, PER_CONTEXT ->
+          indexes.stream()
+              .map(each -> "Index " + each.name() + ":\n" + flat(each))
+              .collect(Collectors.joining("\n"));
+      default -> flat(home());
     };
+  }
+
+  private static String flat(Corpus corpus) {
+    return new FlatIndex(corpus.caps().flatIndexTokens()).render(corpus.index());
   }
 
   public Set<String> firstPages() {
