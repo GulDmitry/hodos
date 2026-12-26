@@ -4,7 +4,7 @@
 
 The spec index says how an application is built; an agent that uses or tests the application needs what a user can do
 in it: task cards whose steps name its real API operations, a UI route only where no operation covers a step, each step
-with its effect, checked against drift and measured on task success ([agent packs](../../../../docs/research/agent-packs.md)).
+with its effect, checked against drift and measured on task success ([agent packs](../../../../docs/research/app-index.md)).
 The code and tests of the task pin more than its first draft of these requirements stated.
 
 ## What Changes
