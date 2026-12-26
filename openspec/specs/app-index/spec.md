@@ -66,8 +66,6 @@ its key (`ConfigurationReader`).
 (`AppIndexCommand`). It SHALL write the task lines `app-index.md`, one `cards/<file>.md` per card and `app-index.json`
 holding each card's steps with their node ids and a fingerprint of its id, title, preconditions, steps and states
 (`AppIndexFolder`, `Card`).
-A rebuild SHALL leave no card file of an earlier one. A tree whose layers give no operation and no UI state SHALL get
-one notice and no file.
 #### Scenario: Written twice
 - **WHEN** `hodos app-index` runs twice over an unchanged tree
 - **THEN** both folders are equal byte for byte
@@ -77,6 +75,10 @@ one notice and no file.
 #### Scenario: Another folder
 - **WHEN** `hodos app-index --out build/tasks` runs
 - **THEN** the files are written under `build/tasks` and none under `app-index`
+
+### Requirement: A rebuild writes only the cards the tree gives
+A rebuild SHALL leave no card file of an earlier one (`AppIndexFolder`). A tree whose layers give no operation and no UI
+state SHALL get one notice and no file (`AppIndexCommand`).
 #### Scenario: A card gone
 - **WHEN** the app index is written again without a card it held
 - **THEN** that card's file is gone

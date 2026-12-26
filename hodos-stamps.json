@@ -135,6 +135,16 @@
     "to" : "#code:AppIndexCompiler",
     "fingerprint" : "dc7f9a2baf1f3ab9e1a2b752e5943dd2945974f624a0784805f961f372c9094d"
   }, {
+    "from" : "app-index#requirement:a-rebuild-writes-only-the-cards-the-tree-gives",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexCommand",
+    "fingerprint" : "b6d5a47fdcce48123878abb87e4a9de681b1a1ad1a9d56d5f0c8acec2d7958c0"
+  }, {
+    "from" : "app-index#requirement:a-rebuild-writes-only-the-cards-the-tree-gives",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexFolder",
+    "fingerprint" : "b6d5a47fdcce48123878abb87e4a9de681b1a1ad1a9d56d5f0c8acec2d7958c0"
+  }, {
     "from" : "app-index#requirement:a-results-table-is-read-strictly",
     "kind" : "mentions",
     "to" : "#code:AppIndexResults",
@@ -178,17 +188,17 @@
     "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
     "kind" : "mentions",
     "to" : "#code:AppIndexCommand",
-    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+    "fingerprint" : "38ddbe0a3067a5b332658d13608988b6d51eafb0727daa865f8e85f7c59a35f4"
   }, {
     "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
     "kind" : "mentions",
     "to" : "#code:AppIndexFolder",
-    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+    "fingerprint" : "38ddbe0a3067a5b332658d13608988b6d51eafb0727daa865f8e85f7c59a35f4"
   }, {
     "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
     "kind" : "mentions",
     "to" : "#code:Card",
-    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+    "fingerprint" : "38ddbe0a3067a5b332658d13608988b6d51eafb0727daa865f8e85f7c59a35f4"
   }, {
     "from" : "app-index#requirement:the-app-index-keys-are-checked-when-read",
     "kind" : "mentions",
@@ -3053,7 +3063,7 @@
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
     "to" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
-    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+    "fingerprint" : "38ddbe0a3067a5b332658d13608988b6d51eafb0727daa865f8e85f7c59a35f4"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
