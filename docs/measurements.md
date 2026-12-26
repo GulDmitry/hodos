@@ -13,6 +13,29 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 task success of generated stores over `hodos mcp` against the code alone, on the synthetic organization (M17)
+
+- Its stand: [`stand/measurements/2026-12-26-org-task-success/`](../stand/measurements/2026-12-26-org-task-success/).
+- Command: `run.sh`, then `hodos app-index score results.tsv --ceiling 60000`. Commit `278cfb2`. Model Claude Haiku
+  (`claude-haiku-5-5`) through the `claude -p` shape of [0026](decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md);
+  the runner holds the loop, one tool call a turn, 10 steps and 60000 tokens at most a run for both arms.
+- Corpus: the synthetic organization `examples/org`. 5 questions written for it; 3 of them (a database's container, a
+  container's framework and language) are answered by the architecture model the stores carry and by no file under `code/`,
+  so the sample favours the stores arm by design; 2 are answerable from code. Answers match by substring, in order.
+- Arms: `code` (`ls`, `read`, `grep` over `code/`); `stores` (the same tools plus `route`, `search`, `index`, `open`,
+  `neighbours` of `hodos mcp` over the generated stores). No seed: the 3 seeds are 3 samples. 30 runs.
+
+| arm | passed | runs | tokens a run | steps a run |
+|---|---|---|---|---|
+| code | 0.20 | 15 | 9797 | 2.3 |
+| stores | 0.47 | 15 | 11816 | 2.6 |
+
+- Difference stores - code: +0.27, clustered error 0.22, 95 % from -0.35 to 0.88 over 5 clusters. A pilot, no verdict under
+  the error: the benefit of the generated stores to an agent's task success is unmeasured.
+- Per task, passes of 3: O1 0 vs 1, O2 0 vs 1, O3 1 vs 0, O4 2 vs 2, O5 0 vs 3 (code vs stores).
+- Led to: `docs/features.md` and [`organization-spec`](research/organization-spec.md#7-measuring-it) say "unmeasured
+  benefit"; `org` stays experimental. Its code is 1.7 KB, so the tasks test a lookup, not a navigation of many repositories.
+
 ## 2026-12-26 AppWorld pilot: the app's API docs against hodos's task cards, on Claude Haiku (M8)
 
 - Its stand: [`stand/measurements/2026-12-26-appworld-pilot/`](../stand/measurements/2026-12-26-appworld-pilot/).

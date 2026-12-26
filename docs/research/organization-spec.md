@@ -209,6 +209,9 @@ No model is trained: the private corpus is the first target and the measuring co
   and 24.5% of Korn et al.
 - **One specification against separate ones**: one `nav` case set, three arms: one index over everything, a business and an
   infrastructure index, an index per context. Recall, precision, tokens and hops with the paired difference and its error.
+- **Task success**: 5 questions over `examples/org`, generated stores over `hodos mcp` against the code alone, 30 runs on Claude
+  Haiku: +0.27 with a clustered error of 0.22, within the error ([measurement](../measurements.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17)).
+  The benefit to an agent is unmeasured; the private half waits for its tasks.
 - **Determinism**: two renders of one tree are byte-equal, on a synthetic three-language fixture in the gate.
 
 ## What makes it not worth building

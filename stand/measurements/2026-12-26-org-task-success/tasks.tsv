@@ -1,0 +1,6 @@
+id	question	expect
+O1	Which container holds the PostgreSQL database?	Billing/Ledger
+O2	Which web framework does the container Shop/Api use?	Spring Boot
+O3	Which language and framework does the container Billing/Invoicing use?	PHP|Symfony
+O4	Name the states of the checkout process in order.	placed|pay|paid
+O5	Which container depends on Shop/Api?	Shop/Web
