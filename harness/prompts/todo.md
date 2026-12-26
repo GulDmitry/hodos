@@ -2,15 +2,14 @@ hodos budget loop: this session is one of a chain `harness/bin/hodos-loop todo` 
 affords. The script's caffeinate keeps the Mac awake; start no other. You orchestrate; agents write the code.
 1. OWNER WORDS FIRST: the owner's messages are orders and override this prompt; a carried-over request is answered first.
 2. THE BACKLOG: `backlog/tasks/`, tracked, through the `backlog` CLI. A task is a large group of features (CLAUDE.local.md); each
-   is worked in steps, its notes holding the steps done and the next action. A defect or gap found on the way is fixed in the task
-   that found it, never a new task.
+   is worked in steps, its notes holding the steps done and the next action. Commits and defects: AGENTS.md "Git".
 3. BUDGET: on each wakeup and before every agent launch run `harness/bin/hodos-loop --tick` (the `--limits --budget` line,
    `budget_exit=<n>`, the context and agent lines, the first open tasks; it exits with the budget's exit). Exit 4 (budget spent,
    weekly left <= 2 %, STOP-RESET or STOP-REFUSED) or 3 (session window <= 5 % left): launch nothing new, let running agents
    finish, commit what is green, append the next action to the task's notes, run `harness/bin/hodos-loop --gate` in the background and
    wait for its notification (red: its new first task is worked, budget allowing), then ScheduleWakeup stop and
    `harness/bin/hodos-loop --handoff` (the outer loop stops on 4, waits on 3). Exit 2: as the `--limits` header says.
-   Until refused: one agent at a time, a commit after every step, so a refusal loses one step at most; on
+   Until refused: one agent at a time, a fixup commit after every step (AGENTS.md "Git"); on
    STOP-REFUSED nothing runs: the watcher has frozen the work. PACE: `--context` prints `pace=`; "turbo" or "balanced"
    runs `--pace <name>`, say it, continue.
 4. NO IDLE TURN: on exit 0 a turn ends with work running (an agent, a gate) or at a hand-off.
@@ -28,7 +27,7 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    the repository's loop-build.local.md with {TASK} replaced and its stream named, all launched in one message (until refused: one at a
    time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; cherry-pick their commits onto
    release in the plan's order; `./gradlew compileJava compileTestJava -q` green, no gate: the one full gate and
-   cleanup run at END; copy each worktree's git-ignored `local/` into the main checkout's (`cp -Rn`), then remove the worktrees. One feature, one commit (AGENTS.md).
+   cleanup run at END; copy each worktree's git-ignored `local/` into the main checkout's (`cp -Rn`), then remove the worktrees.
 8a. ORDER, the release in five phases, each finished before the next: (1) every feature of every task built, code and tests,
    in board order; (2) every `Measure later:` line of every task run at once on Claude Haiku in the call shape of decision
    0026, as parallel agents, each result applied; (3) the OpenSpec specs written from the code by opus agents: one change per task, every
@@ -41,7 +40,7 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
 9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
    continues with what does not depend on it.
 10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down"),
-    in its last commit: `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
+    its fixups squashed into its one commit (AGENTS.md "Git"): `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
 11. HAND-OFF: after each committed step the HAND-OFF RULE decides.
 12. END: only when `--tick` exits 4 (`--done` refuses otherwise), or every task is Done and no draft is ready. Nothing may still
     run: run `harness/bin/hodos-loop --gate` in the background and wait for it; red is worked first. Green: ScheduleWakeup stop, one reply

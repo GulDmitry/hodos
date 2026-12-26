@@ -1,4 +1,4 @@
-<!-- One feature, one commit, against `release`. The rules: AGENTS.md. -->
+<!-- One task, one commit, against `release`. The rules: AGENTS.md. -->
 
 ## What changes
 
