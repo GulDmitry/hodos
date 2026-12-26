@@ -13,6 +13,54 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 a requirement's concern by word lists, against 30 hand labels, and the flat index business-only
+
+- `python3 stand/measurements/2026-12-26-concern-shares/concerns.py --hodos cli/build/install/hodos/bin/hodos --labels
+  stand/measurements/2026-12-26-concern-shares/labels.tsv hodos=<tree> jagt=<tree> OpenSpec=<tree> nita-webapp=<tree>
+  undatum=<tree>`: hodos at `07ce7b8`, each other tree a `git archive` of the commit [`stand/corpora.yml`](../stand/corpora.yml)
+  names. No model is called. [Its stand](../stand/measurements/2026-12-26-concern-shares/concerns.py) holds the word lists, one
+  row a requirement (`rows.tsv`), the sample (`sample.tsv`), the labels (`labels.tsv`) and the printed summary (`summary.tsv`).
+- The rule: over a requirement's own lines, scenarios included, count the words of three lists (UI, data, implementation; a
+  code name or a source path in backticks counts as implementation). The list with most hits names the concern, a tie in the
+  order UI, data, implementation, no hit is business. The heading rule runs the same lists over the capability's name.
+- The labels: 30 of the 1613 requirements drawn by seed 7 from all five corpora, each read whole and given one concern and
+  a second one where it holds one. One labeller, the session that wrote the rule, after seeing the rule's output: no second
+  rater, no agreement score.
+- Tokens are characters over four, rounded up, of the lines `id summary`, the summary as the index stores it, uncut.
+
+| corpus | requirements | business | UI | data | implementation | two or more lists hit | names a code symbol |
+|--------|--------------|----------|----|------|----------------|-----------------------|---------------------|
+| hodos | 204 | 24 (12%) | 36 (18%) | 42 (21%) | 102 (50%) | 81 (40%) | 186 (91%) |
+| jagt | 642 | 261 (41%) | 128 (20%) | 105 (16%) | 148 (23%) | 122 (19%) | 0: no code root configured |
+| OpenSpec | 354 | 131 (37%) | 88 (25%) | 101 (29%) | 34 (10%) | 68 (19%) | 0: the same |
+| nita-webapp | 153 | 34 (22%) | 54 (35%) | 31 (20%) | 34 (22%) | 74 (48%) | 0: the same |
+| undatum | 260 | 50 (19%) | 23 (9%) | 140 (54%) | 47 (18%) | 72 (28%) | 0: the same |
+| all | 1613 | 500 (31%) | 329 (20%) | 419 (26%) | 365 (23%) | 417 (26%) | 186 (12%) |
+
+| against the 30 labels | agree | business: marked, right, labelled | UI | data | implementation |
+|-----------------------|-------|-----------------------------------|----|------|----------------|
+| the word rule | 16 | 10, 10, 22 | 10, 5, 7 | 4, 0, 0 | 6, 1, 1 |
+| the heading rule | 23 | 28, 22, 22 | 1, 1, 7 | 1, 0, 0 | 0, 0, 1 |
+
+- By hand 22 of 30 are business (73%), 7 UI, 1 implementation, none data; 13 of 30 hold a second concern, 8 of them
+  implementation: a class or a mechanism named inside a business rule.
+
+| corpus | flat index, uncut: whole | business by the rule | ids alone: whole | business by the rule |
+|--------|--------------------------|----------------------|------------------|----------------------|
+| hodos | 9336 | 953 | 3092 | 351 |
+| jagt | 31815 | 12853 | 10611 | 4349 |
+| OpenSpec | 15577 | 6036 | 5237 | 2032 |
+| nita-webapp | 7756 | 1572 | 2288 | 455 |
+| undatum | 12111 | 2233 | 3364 | 648 |
+
+- The rule's business index is 10% to 41% of the whole, and wrong: it keeps 10 of the 22 requirements labelled business.
+  At the labelled share an exact business index is about 73% of the whole (estimate, 30 labels), so jagt's ids alone stay
+  near 7700 of the 8000 tokens.
+
+Led to:
+- A no-go on a concern view inferred by rule: [`concern-view`](research/concern-view.md#verdict).
+- Nothing built. A second rater and the `nav` arm of that note are what would reopen it.
+
 ## 2026-12-26 the nav arms rerun on Claude Haiku (M1)
 
 - `hodos nav bench stand/cases/hodos --tree . --parallel 4 --minutes 40` from a copy of hodos's tree at `07bdf78` whose
