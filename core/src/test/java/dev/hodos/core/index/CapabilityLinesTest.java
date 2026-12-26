@@ -38,4 +38,17 @@ class CapabilityLinesTest {
     assertThat(new CapabilityLines(tree(), new FlatIndex(8000)).of("zebra").refusal())
         .contains("no capability is named `zebra`");
   }
+
+  @Test
+  void aCapabilityAsTheCompilerWritesItIsNamedByItsFolderAndAskedForByThatName() {
+    Index index =
+        new TestIndexBuilder()
+            .compiledCapability("check", "Holds the gates.")
+            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+            .build();
+    CapabilityLines lines = new CapabilityLines(index, new FlatIndex(8000));
+
+    assertThat(lines.all()).isEqualTo("check Holds the gates.\n");
+    assertThat(lines.of("check").refusal()).isEmpty();
+  }
 }

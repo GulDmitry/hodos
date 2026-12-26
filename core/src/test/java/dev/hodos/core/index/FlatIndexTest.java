@@ -153,12 +153,12 @@ class FlatIndexTest {
   }
 
   @Test
-  void groupedShapeNamesTheCapabilityOnceAndStartsEachLineWithItsSlug() {
+  void groupedShapeWritesTheIdPrefixOnceAndStartsEachLineWithTheSlugThatCompletesIt() {
     Index index = twoCapabilities().build();
 
     assertThat(new FlatIndex(8000, IndexShape.GROUPED).render(index).lines())
         .containsExactly(
-            "## check",
+            "## check#requirement:",
             "gates-read-trees A gate SHALL read its tree.",
             "links-reach-files A link SHALL reach a file.");
   }

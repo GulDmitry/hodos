@@ -116,10 +116,11 @@ Led to:
   <tree> --k 5,10,20,40`, on all five corpora: hodos at `2664b15`, each other tree a `git archive` of the commit
   [`stand/corpora.yml`](../stand/corpora.yml) names, with a `hodos.yml` raising `flat-index-tokens` (see below). The three
   public trees other than jagt were cloned under `local/corpora/`, never tracked. No model is called by hodos. The tokens of
-  each index file are one `claude -p --model haiku --output-format json` call each, the file as standard input: the three input
-  counts of the usage's first iteration are summed (a later turn re-reads the prompt: a first run summing every turn gave
-  up to 8 times the count where the model answered an id list with tool calls). The prompt `.` is subtracted, 44242 tokens, the
-  harness's own prefix. This run replaces the first run's counts, which summed all turns. About 0.3 USD (estimate).
+  each index file are `claude -p --model haiku --output-format json` calls, the file as standard input: the three input counts of
+  the usage's first iteration are summed (a later turn re-reads the prompt: a first run summing every turn gave up to 8 times
+  the count where the model answered an id list with tool calls), and the median of three calls is kept, since a single call
+  was off by 1400 to 6600 tokens in 4 of 25 cells. The prompt `.` is subtracted, 44242 tokens, the harness's own prefix. This run
+  replaces the first run's counts. About 1 USD (estimate).
 - **Not measured**: the local model's tokens, since no llama-server answered on this machine; characters stand where its count
   is missing. Stage E waits for the server.
 - The shapes `flat+index-4000`, `flat+shortlist`, `flat+two-level`, `flat+generated` and `flat+shortlist-expanded` have no
@@ -129,27 +130,27 @@ Led to:
 |--------|-------|-------|------------|--------------|
 | hodos | full | 205 | 31304 | 12274 |
 | hodos | ids | 205 | 12421 | 5407 |
-| hodos | grouped | 220 | 31664 | 12500 |
+| hodos | grouped | 220 | 31628 | 12495 |
 | hodos | terms | 205 | 31743 | 12797 |
 | hodos | capability-prefix | 205 | 31187 | 12231 |
 | jagt | full | 642 | 127278 | 49671 |
 | jagt | ids | 642 | 42443 | 18422 |
-| jagt | grouped | 700 | 112829 | 44401 |
+| jagt | grouped | 700 | 113583 | 44691 |
 | jagt | terms | 642 | 113937 | 45660 |
 | jagt | capability-prefix | 642 | 135548 | 52721 |
 | OpenSpec | full | 354 | 62316 | 21322 |
 | OpenSpec | ids | 354 | 20949 | 8368 |
-| OpenSpec | grouped | 403 | 53446 | 17778 |
+| OpenSpec | grouped | 403 | 54083 | 18023 |
 | OpenSpec | terms | 354 | 55509 | 19351 |
 | OpenSpec | capability-prefix | 354 | 68233 | 23861 |
 | nita-webapp | full | 153 | 31051 | 11333 |
 | nita-webapp | ids | 153 | 9150 | 3668 |
-| nita-webapp | grouped | 184 | 27509 | 10004 |
+| nita-webapp | grouped | 184 | 27912 | 10159 |
 | nita-webapp | terms | 153 | 28093 | 10423 |
 | nita-webapp | capability-prefix | 153 | 33510 | 12298 |
-| undatum | full | 260 | 48442 | 14804 |
+| undatum | full | 260 | 48442 | 16240 |
 | undatum | ids | 260 | 13456 | 5011 |
-| undatum | grouped | 287 | 42000 | 13983 |
+| undatum | grouped | 287 | 42351 | 14118 |
 | undatum | terms | 260 | 44382 | 15042 |
 | undatum | capability-prefix | 260 | 52484 | 17625 |
 
@@ -164,9 +165,9 @@ Led to:
 - A case counts when all its gold lies in the top k requirement lines of BM25 over the task's words; 51 of the 59 cases hold gold
   (18, 18, 5, 5, 5).
 - The first run ranked every node kind; `nav ceiling` now ranks requirements alone, the lines of the flat index.
-- Only `ids` is smaller than `full`: by 56% on hodos, 63% on jagt, 61% on OpenSpec, 68% on nita-webapp, 66% on undatum.
-- `grouped` and `terms` are within 17% of `full` (`grouped` 2% above it on hodos). `capability-prefix` is 6 to 19% above
-  `full` on four corpora and level on hodos: the prefix shape does not save.
+- Only `ids` is much smaller than `full`: by 56% on hodos, 63% on jagt, 61% on OpenSpec, 68% on nita-webapp, 69% on undatum.
+- `grouped` and `terms` are within 15% of `full` (`grouped` 2% above it on hodos; its heading now carries `#requirement:`).
+  `capability-prefix` is 6 to 12% above `full` on four corpora and level on hodos: the prefix shape does not save.
 - jagt's ids alone hold 10611 tokens by the cap's count (42443 characters at four a token), over the default 8000; OpenSpec's hold
   5237, under it. The cap fails when the ids alone pass it, as the index spec says: not a defect. `grouped` strips the
   capability from each id, so its ids fit.
@@ -177,8 +178,67 @@ Led to:
 - `flat+shortlist-expanded` runs in stage B: the plain shortlist at 20 reaches all gold in 6 of 18 cases on hodos, 13 of 18 on
   jagt and 8 of 15 on the other three, which leaves room for a ranking over generated queries. Its own ceiling is unmeasured: it
   needs queries that `hodos index --write` has not yet kept.
-- Stage A runs `ids` against `full`; `grouped`, `terms` and `capability-prefix` save under 17% in tokens, so a stage A result
+- Stage A runs `ids` against `full`; `grouped`, `terms` and `capability-prefix` save under 15% in tokens, so a stage A result
   must beat that to matter.
+
+## 2026-12-26 the index shapes on Claude Haiku, stage A of the index cost note
+
+- Its stand: [`stand/measurements/2026-12-26-index-shapes-haiku/`](../stand/measurements/2026-12-26-index-shapes-haiku/).
+- `hodos nav bench stand/cases/hodos --tree . --parallel 4` from a copy of hodos's tree at `2664b15` whose `hodos.yml` names
+  `nav.arms` as the table below, `nav.seeds: 3`, `nav.time-limit: 600`, the price and `claude-cli`
+  ([0026](decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)); Claude Haiku (`claude-haiku-5-5`).
+  480 runs: 8 arms, 20 cases, 3 seeds. Scored by `report.py` in the stand folder, which calls `hodos nav score` per arm: paired
+  by seed, averaged per case, standard error over cases (recall and f1 over the 18 cases with gold; tokens, billed and hops over
+  all 20). Billed tokens are fresh plus 1.25 a cache-written plus 0.1 a cache-read token (an estimate: the weights are the
+  commented example of [`configuration`](configuration.md), not a read price list); the harness's own prefix is in them.
+- **Two defects found and fixed in the run, their arms rerun** (120 runs, the first 120 discarded): `flat+two-level` refused
+  every `index` call, 198 of 198, because the capability line named a node by its id and the tool asked for its title, which a
+  compiled capability does not carry (recall 0.00 on 60 runs); `flat+grouped`'s heading was `## check`, so the model named
+  bare slugs, which are no id. The heading is now `## check#requirement:`. Both fixes have a test seen red.
+- `flat+grouped` still scores low: Haiku names the bare slug after the heading's prefix in 224 of 249 named ids. Counted as the
+  one id that ends in that slug, its recall is 0.84, level with `flat`. The product's `open` refuses a bare slug, so the
+  shape's ids are not usable as written.
+
+| arm | runs | recall | f1 | tokens read | billed | hops | hop-limit endings | cost USD |
+|---|---|---|---|---|---|---|---|---|
+| `flat` | 60 | 0.85 | 0.67 | 7966 | 13471 | 0.32 | 0 | 0.19 |
+| `flat+ids` | 60 | 0.71 | 0.56 | 3228 | 11198 | 0.83 | 1 | 0.17 |
+| `flat+grouped` | 60 | 0.11 | 0.10 | 7974 | 16988 | 0.48 | 1 | 0.21 |
+| `flat+terms` | 60 | 0.81 | 0.67 | 7997 | 15213 | 0.38 | 0 | 0.20 |
+| `flat+index-4000` | 60 | 0.78 | 0.60 | 3846 | 14056 | 0.90 | 1 | 0.20 |
+| `flat+capability-prefix` | 60 | 0.89 | 0.70 | 7954 | 14132 | 0.37 | 0 | 0.20 |
+| `flat+shortlist` | 60 | 0.67 | 0.62 | 1773 | 7454 | 0.88 | 0 | 0.13 |
+| `flat+two-level` | 60 | 0.50 | 0.43 | 1497 | 9977 | 2.07 | 1 | 0.20 |
+
+| arm, against `flat` | recall (SE) | f1 (SE) | tokens read (SE) | billed (SE) | hops (SE) |
+|---|---|---|---|---|---|
+| `flat+ids` | -0.14 (0.06) | -0.10 (0.06) | -4738 (41) | -2274 (2185) | +0.52 (0.22) |
+| `flat+grouped` | -0.74 (0.08) | -0.57 (0.06) | +8 (55) | +3517 (4370) | +0.17 (0.23) |
+| `flat+terms` | -0.04 (0.04) | +0.00 (0.03) | +31 (48) | +1741 (2598) | +0.07 (0.13) |
+| `flat+index-4000` | -0.07 (0.05) | -0.07 (0.05) | -4121 (41) | +585 (3999) | +0.58 (0.33) |
+| `flat+capability-prefix` | +0.04 (0.02) | +0.03 (0.03) | -13 (54) | +661 (2540) | +0.05 (0.13) |
+| `flat+shortlist` | -0.18 (0.06) | -0.05 (0.05) | -6193 (162) | -6017 (1361) | +0.57 (0.15) |
+| `flat+two-level` | -0.35 (0.09) | -0.24 (0.08) | -6469 (97) | -3495 (1854) | +1.75 (0.28) |
+
+- **Per class** (recall, tokens read; the classes hold 2 single, 13 several, 3 distractor and 2 control cases): `flat` 1.00/8024,
+  0.79/7984, 1.00/7852, control 7966 read; `flat+shortlist` 0.83/1555, 0.57/1932, 1.00/1071, control 2011; `flat+ids`
+  1.00/3124, 0.67/3265, 0.67/3150; `flat+capability-prefix` 1.00, 0.84, 1.00. The several-requirement class carries the loss of
+  every cut shape; the single class has 2 cases and no claim.
+- **Go rule**: no shape passes. Only `flat+shortlist` saves billed tokens past 2 SE (6017, SE 1361), and its recall is lower
+  by 0.18 (SE 0.06), 3 SE; `flat+two-level` saves 3495 (SE 1854), under 2 SE, with recall lower by 0.35. `flat+ids` saves
+  2274 (SE 2185) with recall lower by 0.14 (SE 0.06). `flat+terms` and `flat+capability-prefix` are level on recall and f1
+  and save no billed token. Stage D is not run: no shape passed stage A.
+- The index is about 8 k of a run's 13 k billed tokens, the rest the harness's prefix and the answer, so a cut index moves
+  the bill by under half of what it moves the tokens read: `flat+ids` reads 4738 fewer and bills 2274 fewer.
+- Cost: 480 runs, 2.3 k fresh, 0.83 M output, 4.41 M cache-written and 6.31 M cache-read tokens, 1.48 USD at the price in the
+  stand's `hodos.yml` (estimate); the 120 discarded runs cost about 0.59 USD more.
+
+Led to:
+- `flat` stays the default. The shortlist is the one shape that cuts the bill, by 45%, and loses 0.18 recall: stage B asks
+  whether a ranking over generated queries closes that loss, so stage B runs for `flat+shortlist-expanded` and
+  `flat+generated`.
+- Stage C waits for its labels and stage D is not run; stage E waits for a local server that is not shared.
+- Open: why the several-requirement class loses recall under every cut shape while the single class does not.
 
 ## 2026-12-26 a requirement's concern by word lists, against 30 hand labels, and the flat index business-only
 

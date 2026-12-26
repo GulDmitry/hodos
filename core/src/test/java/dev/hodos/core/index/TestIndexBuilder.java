@@ -81,6 +81,22 @@ final class TestIndexBuilder {
     return this;
   }
 
+  TestIndexBuilder compiledCapability(String name, String purpose) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("path", name + " Specification");
+    fields.put("purpose", purpose);
+    nodes.add(
+        new IndexNode(
+            name + "#capability:" + name,
+            NodeKind.CAPABILITY,
+            new Span("specs/" + name + "/spec.md", 1, 9),
+            name + "-specification",
+            1,
+            "",
+            fields));
+    return this;
+  }
+
   TestIndexBuilder capabilities(int count, String summary) {
     IntStream.rangeClosed(1, count)
         .forEach(each ->

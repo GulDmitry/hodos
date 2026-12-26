@@ -59,7 +59,7 @@ public final class FlatIndex {
   }
 
   private static String heading(String capability) {
-    return "## " + capability + "\n";
+    return "## " + capability + "#requirement:\n";
   }
 
   /** One flat index a store, each under its own cap; empty for a tree of fewer than two stores. */
