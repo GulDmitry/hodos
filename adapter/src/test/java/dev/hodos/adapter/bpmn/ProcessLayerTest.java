@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 class ProcessLayerTest {
 
-  private final String ORDER =
+  private final String order =
       """
       <?xml version="1.0" encoding="UTF-8"?>
       <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn">
@@ -30,9 +30,9 @@ class ProcessLayerTest {
       """;
 
   @Test
-  void sequenceFlowIsATransitionBetweenItsTwoStates() {
+  void sequenceFlowIsTransitionBetweenItsTwoStates() {
     Node first =
-        new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER)))
+        new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order)))
             .facts().nodes().stream()
                 .filter(node -> node.id().equals(new CanonicalId("#transition:order/f1")))
                 .findFirst()
@@ -48,7 +48,7 @@ class ProcessLayerTest {
 
   @Test
   void startAndEndEventsAreInitialAndTerminal() {
-    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER))).facts();
+    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order))).facts();
 
     assertThat(facts.nodes())
         .filteredOn(node -> node.kind() == NodeKind.STATE)
@@ -62,8 +62,8 @@ class ProcessLayerTest {
   }
 
   @Test
-  void serviceTaskNamingABeanRealizesIt() {
-    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER))).facts();
+  void serviceTaskNamingBeanRealizesIt() {
+    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order))).facts();
 
     assertThat(facts.edges())
         .extracting(Edge::kind, edge -> edge.from().value(), edge -> edge.to().value())
@@ -73,9 +73,9 @@ class ProcessLayerTest {
   }
 
   @Test
-  void serviceTaskNamingAClassRealizesItsSimpleName() {
+  void serviceTaskNamingClassRealizesItsSimpleName() {
     String text =
-        ORDER.replace(
+        order.replace(
             "flowable:delegateExpression=\"${paymentBean}\"",
             "flowable:class=\"com.acme.PayHandler\"");
 
@@ -100,7 +100,7 @@ class ProcessLayerTest {
   }
 
   @Test
-  void fileThatIsNotXmlIsAParseErrorAtItsLine() {
+  void fileThatIsNotXmlIsParseErrorAtItsLine() {
     Graph facts =
         new ProcessLayer(
                 new TreeMap<>(
@@ -113,7 +113,7 @@ class ProcessLayerTest {
   }
 
   @Test
-  void decisionOfADmnFileIsAnEntityAndNoFilesGiveNoKinds() {
+  void decisionOfDmnFileIsAnEntityAndNoFilesGiveNoKinds() {
     ProcessLayer layer =
         new ProcessLayer(
             new TreeMap<>(

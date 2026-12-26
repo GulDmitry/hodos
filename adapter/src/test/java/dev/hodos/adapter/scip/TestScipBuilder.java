@@ -48,28 +48,6 @@ final class TestScipBuilder {
         }));
   }
 
-  record Occurrence(String symbol, int line, int roles) {
-
-    byte[] bytes() {
-      return write(out -> {
-        byte[] range =
-            write(packed -> {
-              packed.writeInt32NoTag(line);
-              packed.writeInt32NoTag(0);
-              packed.writeInt32NoTag(5);
-            });
-        out.writeByteArray(1, range);
-        out.writeString(2, symbol);
-        out.writeInt32(3, roles);
-      });
-    }
-  }
-
-  @FunctionalInterface
-  private interface Body {
-    void write(CodedOutputStream out) throws IOException;
-  }
-
   private static byte[] write(Body body) {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     try {
@@ -77,8 +55,32 @@ final class TestScipBuilder {
       body.write(out);
       out.flush();
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("Cannot write after " + bytes.size() + " bytes", e);
     }
     return bytes.toByteArray();
+  }
+
+  record Occurrence(String symbol, int line, int roles) {
+
+    byte[] bytes() {
+      return write(this::fields);
+    }
+
+    private void fields(CodedOutputStream out) throws IOException {
+      byte[] range =
+          write(packed -> {
+            packed.writeInt32NoTag(line);
+            packed.writeInt32NoTag(0);
+            packed.writeInt32NoTag(5);
+          });
+      out.writeByteArray(1, range);
+      out.writeString(2, symbol);
+      out.writeInt32(3, roles);
+    }
+  }
+
+  @FunctionalInterface
+  private interface Body {
+    void write(CodedOutputStream out) throws IOException;
   }
 }

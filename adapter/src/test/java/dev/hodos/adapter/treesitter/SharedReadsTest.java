@@ -26,7 +26,7 @@ class SharedReadsTest {
       new QueryLayer(shared, sources, List.of("spring/components"));
     }
 
-    assertThat(counting.parsedFiles).hasSize(4);
+    assertThat(counting.parsedFiles()).hasSize(4);
   }
 
   @Test
@@ -40,6 +40,6 @@ class SharedReadsTest {
       new CallFacts(shared, sources);
     }
 
-    assertThat(counting.queries).filteredOn("java/constants"::equals).hasSize(1);
+    assertThat(counting.queries()).filteredOn("java/constants"::equals).hasSize(1);
   }
 }

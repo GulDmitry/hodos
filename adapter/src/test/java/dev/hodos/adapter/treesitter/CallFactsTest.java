@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class CallFactsTest {
 
   @Test
-  void aRestClientChainAgainstAPathIsARequestWithItsVerb() {
+  void aRestClientChainAgainstPathIsRequestWithItsVerb() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),
@@ -45,7 +45,7 @@ class CallFactsTest {
   }
 
   @Test
-  void aFeignInterfaceIsARequestAndServesNothing() {
+  void aFeignInterfaceIsRequestAndServesNothing() {
     SpringFacts spring =
         new SpringFacts(
             new TreeSitterQueries(),
@@ -69,7 +69,7 @@ class CallFactsTest {
   }
 
   @Test
-  void aTemplateSendAndAListenerOnTheSameQueueAreFactsOfThatQueue() {
+  void aTemplateSendAndListenerOnTheSameQueueAreFactsOfThatQueue() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),
@@ -104,7 +104,7 @@ class CallFactsTest {
   }
 
   @Test
-  void aClientPathHeldByAConstantOfAnotherFileIsUnresolvedNeverGuessed() {
+  void aClientPathHeldByConstantOfAnotherFileIsUnresolvedNeverGuessed() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),
@@ -122,14 +122,15 @@ class CallFactsTest {
   }
 
   @Test
-  void anAngularHttpCallWithATemplateStringIsARequestWithAParameter() {
+  void anAngularHttpCallWithTemplateStringIsRequestWithParameter() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),
                     new TreeMap<>(
                         Map.of(
                             "a.service.ts",
-                            "class S { one(id: string) { return this.http.get<X>(`/api/orders/${id}`); } }")))
+                            "class S { one(id: string) {"
+                                + " return this.http.get<X>(`/api/orders/${id}`); } }")))
                 .facts()
                 .nodes())
         .singleElement()
@@ -138,7 +139,7 @@ class CallFactsTest {
   }
 
   @Test
-  void anAngularCallWithABaseUrlInFrontIsUnresolved() {
+  void anAngularCallWithBaseUrlInFrontIsUnresolved() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),
@@ -153,7 +154,7 @@ class CallFactsTest {
   }
 
   @Test
-  void aPhpClientRequestWithAFullUrlKeepsOnlyTheVerbAndThePath() {
+  void aPhpClientRequestWithFullUrlKeepsOnlyTheVerbAndThePath() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),
@@ -176,7 +177,7 @@ class CallFactsTest {
   }
 
   @Test
-  void aMessengerHandlerListensToItsMessageAndADispatchPublishesIt() {
+  void aMessengerHandlerListensToItsMessageAndDispatchPublishesIt() {
     assertThat(
             new CallFacts(
                     new TreeSitterQueries(),

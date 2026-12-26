@@ -65,7 +65,7 @@ final class Declared {
       case "Int" -> Optional.of(TypeFamily.INTEGER);
       case "Float" -> Optional.of(TypeFamily.DECIMAL);
       case "Boolean" -> Optional.of(TypeFamily.BOOLEAN);
-      default -> Optional.empty();
+      case null, default -> Optional.empty();
     };
   }
 
@@ -108,7 +108,7 @@ final class Declared {
               type.getInputValueDefinitions().stream()
                   .map(each -> new Raw(each.getName(), each.getType(), line(each)))
                   .toList());
-      default -> {}
+      case null, default -> {}
     }
   }
 

@@ -14,7 +14,7 @@ final class Constants {
       String value = hit.match().first("value").orElseThrow().text();
       Literals.text(value, Map.of())
           .ifPresent(
-              text -> byFile.computeIfAbsent(hit.file(), file -> new HashMap<>()).put(name, text));
+              text -> byFile.computeIfAbsent(hit.file(), _ -> new HashMap<>()).put(name, text));
     }
   }
 

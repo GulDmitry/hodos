@@ -90,7 +90,7 @@ public final class DeclaredSymbols implements Symbols {
               read.put(root.relativize(file).toString().replace('\\', '/'), Files.readString(file));
             }
           } catch (IOException failure) {
-            throw new UncheckedIOException(failure);
+            throw new UncheckedIOException("Cannot scan " + directory, failure);
           }
         }
       }
@@ -112,23 +112,21 @@ public final class DeclaredSymbols implements Symbols {
     Map<String, Span> found = new TreeMap<>();
     for (Map.Entry<String, String> file : texts().entrySet()) {
       language(file.getKey())
-          .ifPresent(language -> {
-            String query = language + "/types";
-            SourceQueries.Result result =
-                queries.run(language, query, file.getKey(), file.getValue());
-            result
-                .parseError()
-                .ifPresent(span ->
-                    unparsed.add(
-                        new Diagnostic(Diagnostic.UNPARSED_SOURCE, file.getKey(), List.of(span))));
-            for (SourceQueries.Match match : result.matches()) {
-              found.putIfAbsent(
-                  match.first("type").orElseThrow().text(),
-                  match.first("decl").orElseThrow().span());
-            }
-          });
+          .ifPresent(language -> collect(language, file.getKey(), file.getValue(), found));
     }
     return found;
+  }
+
+  private void collect(String language, String file, String text, Map<String, Span> found) {
+    SourceQueries.Result result = queries.run(language, language + "/types", file, text);
+    result
+        .parseError()
+        .ifPresent(
+            span -> unparsed.add(new Diagnostic(Diagnostic.UNPARSED_SOURCE, file, List.of(span))));
+    for (SourceQueries.Match match : result.matches()) {
+      found.putIfAbsent(
+          match.first("type").orElseThrow().text(), match.first("decl").orElseThrow().span());
+    }
   }
 
   private static boolean known(Path file) {

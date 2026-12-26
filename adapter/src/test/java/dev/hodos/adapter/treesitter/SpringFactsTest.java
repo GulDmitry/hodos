@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class SpringFactsTest {
 
   @Test
-  void methodMappingUnderAClassPrefixIsOneOperationWithTheJoinedPath() {
+  void methodMappingUnderClassPrefixIsOneOperationWithTheJoinedPath() {
     SpringFacts facts =
         new SpringFacts(
             new TreeSitterQueries(),
@@ -40,7 +40,7 @@ class SpringFactsTest {
   }
 
   @Test
-  void pathHeldByAConstantOfItsFileIsResolved() {
+  void pathHeldByConstantOfItsFileIsResolved() {
     SpringFacts facts =
         new SpringFacts(
             new TreeSitterQueries(),
@@ -127,7 +127,13 @@ class SpringFactsTest {
         new TreeMap<>(
             Map.of(
                 "A.java",
-                "@RequestMapping(\"/orders\")\nclass A {\n  @GetMapping(\"/{id}\")\n  void one() {}\n}\n")));
+                """
+                @RequestMapping("/orders")
+                class A {
+                  @GetMapping("/{id}")
+                  void one() {}
+                }
+                """)));
 
     assertThat(parsed).containsExactly("A.java");
   }

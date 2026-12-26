@@ -26,10 +26,6 @@ public final class JpaFacts implements LayerSource {
 
   public static final String LAYER = "jpa";
 
-  private record Entity(String name, String simple, Span span) {}
-
-  private record Declared(String name, Span span) {}
-
   private final Set<NodeKind> kinds;
   private final Graph facts;
   private final Set<String> tables = new TreeSet<>();
@@ -39,34 +35,13 @@ public final class JpaFacts implements LayerSource {
       Constants constants = new Constants(run, "java");
       Map<String, List<String>> enums = enums(run);
       List<Node> nodes = new ArrayList<>();
-      enums.forEach((name, values) -> {
-        tables.add(name);
-        nodes.add(
-            new FieldFact(
-                    LAYER,
-                    name,
-                    "value",
-                    Optional.of(TypeFamily.TEXT),
-                    false,
-                    enumSpan(run, name),
-                    values)
-                .node());
-      });
+      for (Map.Entry<String, List<String>> each : enums.entrySet()) {
+        nodes.add(enumNode(run, each.getKey(), each.getValue()));
+      }
       List<Entity> entities = entities(run);
-      entities.forEach(entity -> {
-        tables.add(entity.name().toLowerCase(java.util.Locale.ROOT));
-        SortedMap<String, String> fields = new TreeMap<>();
-        if (!entity.name().equals(entity.simple())) {
-          fields.put(FieldFact.DISPLAY, LAYER + ":" + entity.simple());
-        }
-        nodes.add(
-            new Node(
-                CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
-                NodeKind.ENTITY,
-                LAYER,
-                entity.span(),
-                fields));
-      });
+      for (Entity entity : entities) {
+        nodes.add(entityNode(entity));
+      }
       nodes.addAll(fields(run, constants, entities, enums));
       kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
       facts = new Graph(nodes, List.of(), run.diagnostics());
@@ -88,12 +63,32 @@ public final class JpaFacts implements LayerSource {
     return FieldFact.named(LAYER, tables, word);
   }
 
+  private Node enumNode(QueryRun run, String name, List<String> values) {
+    tables.add(name);
+    return new FieldFact(
+            LAYER, name, "value", Optional.of(TypeFamily.TEXT), false, enumSpan(run, name), values)
+        .node();
+  }
+
+  private Node entityNode(Entity entity) {
+    tables.add(entity.name().toLowerCase(java.util.Locale.ROOT));
+    SortedMap<String, String> fields = new TreeMap<>();
+    if (!entity.name().equals(entity.simple())) {
+      fields.put(FieldFact.DISPLAY, LAYER + ":" + entity.simple());
+    }
+    return new Node(
+        CanonicalId.namespaced("", NodeKind.ENTITY.label(), LAYER + ":" + entity.name()),
+        NodeKind.ENTITY,
+        LAYER,
+        entity.span(),
+        fields);
+  }
+
   private static Map<String, List<String>> enums(QueryRun run) {
     Map<String, List<String>> enums = new LinkedHashMap<>();
     for (Hit hit : run.hits("java", "java/enums")) {
       enums
-          .computeIfAbsent(
-              hit.match().first("enum").orElseThrow().text(), name -> new ArrayList<>())
+          .computeIfAbsent(hit.match().first("enum").orElseThrow().text(), _ -> new ArrayList<>())
           .add(hit.match().first("constant").orElseThrow().text());
     }
     return enums;
@@ -180,7 +175,7 @@ public final class JpaFacts implements LayerSource {
       Span span = hit.match().first("decl").orElseThrow().span();
       String value = hit.match().first("value").orElseThrow().text();
       columns
-          .computeIfAbsent(hit.file() + ":" + span.firstLine(), key -> new TreeMap<>())
+          .computeIfAbsent(hit.file() + ":" + span.firstLine(), _ -> new TreeMap<>())
           .put(
               hit.match().first("key").orElseThrow().text(),
               Literals.text(value, constants.of(hit.file())).orElse(value));
@@ -199,7 +194,11 @@ public final class JpaFacts implements LayerSource {
           Optional.of(TypeFamily.TEMPORAL);
       case "byte[]" -> Optional.of(TypeFamily.BINARY);
       case "UUID" -> Optional.of(TypeFamily.UUID);
-      default -> Optional.empty();
+      case null, default -> Optional.empty();
     };
   }
+
+  private record Entity(String name, String simple, Span span) {}
+
+  private record Declared(String name, Span span) {}
 }

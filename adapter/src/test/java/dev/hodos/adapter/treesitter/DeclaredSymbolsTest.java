@@ -14,7 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 class DeclaredSymbolsTest {
 
   @Test
-  void phpClassARequirementNamesIsFound(@TempDir Path root) throws IOException {
+  void phpClassRequirementNamesIsFound(@TempDir Path root) throws IOException {
     Files.createDirectories(root.resolve("src"));
     Files.writeString(root.resolve("src/Order.php"), "<?php\nclass OrderService {\n}\n");
 
@@ -27,7 +27,7 @@ class DeclaredSymbolsTest {
   }
 
   @Test
-  void typescriptClassARequirementNamesIsFound(@TempDir Path root) throws IOException {
+  void typescriptClassRequirementNamesIsFound(@TempDir Path root) throws IOException {
     Files.createDirectories(root.resolve("web"));
     Files.writeString(
         root.resolve("web/order.ts"), "export class OrderView {}\nexport interface OrderRow {}\n");

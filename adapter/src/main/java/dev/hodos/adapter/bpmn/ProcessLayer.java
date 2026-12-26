@@ -64,26 +64,27 @@ public final class ProcessLayer implements LayerSource {
     List<Node> nodes = new ArrayList<>();
     List<Edge> edges = new ArrayList<>();
     List<Diagnostic> diagnostics = new ArrayList<>();
-    files.forEach((file, text) -> {
-      if (text.contains("<!DOCTYPE")) {
-        diagnostics.add(
-            new Diagnostic(
-                "parse-error",
-                "a document type declaration is refused",
-                List.of(new Span(file, 1, 1))));
-        return;
-      }
-      try {
-        BpmnReader.read(file, text, nodes, edges);
-      } catch (XMLStreamException e) {
-        int line = e.getLocation() == null ? 1 : e.getLocation().getLineNumber();
-        diagnostics.add(
-            new Diagnostic(
-                "parse-error",
-                String.valueOf(e.getMessage()),
-                List.of(new Span(file, line, line))));
-      }
-    });
+    files.forEach((file, text) -> read(file, text, nodes, edges, diagnostics));
     return new Graph(nodes, edges, diagnostics);
+  }
+
+  private static void read(
+      String file, String text, List<Node> nodes, List<Edge> edges, List<Diagnostic> diagnostics) {
+    if (text.contains("<!DOCTYPE")) {
+      diagnostics.add(
+          new Diagnostic(
+              "parse-error",
+              "a document type declaration is refused",
+              List.of(new Span(file, 1, 1))));
+      return;
+    }
+    try {
+      BpmnReader.read(file, text, nodes, edges);
+    } catch (XMLStreamException e) {
+      int line = e.getLocation() == null ? 1 : e.getLocation().getLineNumber();
+      diagnostics.add(
+          new Diagnostic(
+              "parse-error", String.valueOf(e.getMessage()), List.of(new Span(file, line, line))));
+    }
   }
 }

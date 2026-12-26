@@ -64,28 +64,28 @@ public final class QueryLayer implements LayerSource {
   }
 
   private static Optional<Node> node(QueryFile file, Hit hit, Qualifier qualifier) {
-    return hit.match()
-        .first(file.id())
-        .map(id -> {
-          SortedMap<String, String> fields = new TreeMap<>();
-          file.fields()
-              .forEach((field, capture) ->
-                  hit.match()
-                      .first(capture)
-                      .map(Capture::text)
-                      .ifPresent(text -> fields.put(field, text)));
-          String stack = file.name().substring(0, file.name().indexOf('/'));
-          String simple = Literals.text(id.text(), Map.of()).orElse(id.text());
-          String named = qualifier.of(hit.file(), simple);
-          if (!named.equals(simple)) {
-            fields.put(FieldFact.DISPLAY, stack + ":" + simple);
-          }
-          return new Node(
-              CanonicalId.namespaced("", file.kind().label(), stack + ":" + named),
-              file.kind(),
-              stack,
-              id.span(),
-              fields);
-        });
+    return hit.match().first(file.id()).map(id -> node(file, hit, qualifier, id));
+  }
+
+  private static Node node(QueryFile file, Hit hit, Qualifier qualifier, Capture id) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    file.fields()
+        .forEach((field, capture) ->
+            hit.match()
+                .first(capture)
+                .map(Capture::text)
+                .ifPresent(text -> fields.put(field, text)));
+    String stack = file.name().substring(0, file.name().indexOf('/'));
+    String simple = Literals.text(id.text(), Map.of()).orElse(id.text());
+    String named = qualifier.of(hit.file(), simple);
+    if (!named.equals(simple)) {
+      fields.put(FieldFact.DISPLAY, stack + ":" + simple);
+    }
+    return new Node(
+        CanonicalId.namespaced("", file.kind().label(), stack + ":" + named),
+        file.kind(),
+        stack,
+        id.span(),
+        fields);
   }
 }

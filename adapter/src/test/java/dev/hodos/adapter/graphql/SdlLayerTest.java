@@ -57,7 +57,7 @@ class SdlLayerTest {
   }
 
   @Test
-  void enumOfTheSchemaIsAValueSetTheEnumsGateCompares() {
+  void enumOfTheSchemaIsValueSetTheEnumsGateCompares() {
     SdlLayer layer =
         new SdlLayer(
             new TreeMap<>(
@@ -127,7 +127,7 @@ class SdlLayerTest {
   }
 
   @Test
-  void schemaThatDoesNotParseIsAParseError() {
+  void schemaThatDoesNotParseIsParseError() {
     SdlLayer layer =
         new SdlLayer(new TreeMap<>(Map.of("api/bad.graphql", "type Query {\n  orders: \n")));
 

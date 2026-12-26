@@ -8,11 +8,23 @@ import java.util.Optional;
 
 final class FakeCountingQueries implements SourceQueries {
 
-  final List<String> parsedFiles = new ArrayList<>();
-  final List<String> queriedFiles = new ArrayList<>();
-  final List<String> queries = new ArrayList<>();
+  private final List<String> parsedFiles = new ArrayList<>();
+  private final List<String> queriedFiles = new ArrayList<>();
+  private final List<String> queries = new ArrayList<>();
 
   private final SourceQueries real = new TreeSitterQueries();
+
+  List<String> parsedFiles() {
+    return parsedFiles;
+  }
+
+  List<String> queriedFiles() {
+    return queriedFiles;
+  }
+
+  List<String> queries() {
+    return queries;
+  }
 
   @Override
   public Parsed parse(String language, String file, String text) {

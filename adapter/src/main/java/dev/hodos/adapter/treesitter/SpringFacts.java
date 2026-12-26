@@ -29,8 +29,6 @@ public final class SpringFacts implements LayerSource {
   public static final String UNRESOLVED = "unresolved";
   public static final String ADDRESS = "address";
 
-  private record Prefix(Span span, Optional<String> path) {}
-
   private final Set<NodeKind> kinds;
   private final Graph facts;
 
@@ -108,7 +106,7 @@ public final class SpringFacts implements LayerSource {
       byMethod
           .computeIfAbsent(
               key(hit) + ":" + hit.match().first("mapping").orElseThrow().text(),
-              k -> new ArrayList<>())
+              _ -> new ArrayList<>())
           .add(hit);
     }
     byMethod
@@ -214,4 +212,6 @@ public final class SpringFacts implements LayerSource {
   private static CanonicalId id(NodeKind kind, String word) {
     return CanonicalId.namespaced("", kind.label(), LAYER + ":" + word);
   }
+
+  private record Prefix(Span span, Optional<String> path) {}
 }

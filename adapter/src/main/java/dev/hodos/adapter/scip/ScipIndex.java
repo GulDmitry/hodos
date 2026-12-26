@@ -70,6 +70,16 @@ public final class ScipIndex {
     }
   }
 
+  private static void keepFirst(
+      Map<List<String>, Occurrence> first, List<String> owners, String mount, Occurrence each) {
+    if (owners.size() == 1 && !owners.getFirst().equals(mount)) {
+      first.merge(
+          List.of(mount, owners.getFirst()),
+          each,
+          (one, other) -> one.span().compareTo(other.span()) <= 0 ? one : other);
+    }
+  }
+
   private static List<Edge> edges(Map<String, List<Occurrence>> read) {
     Map<String, List<String>> definers = new HashMap<>();
     read.forEach((mount, occurrences) ->
@@ -85,15 +95,8 @@ public final class ScipIndex {
         occurrences.stream()
             .filter(each -> (each.roles() & DEFINITION) == 0)
             .filter(each -> !each.symbol().isEmpty() && !each.symbol().startsWith(LOCAL))
-            .forEach(each -> {
-              List<String> owners = definers.getOrDefault(each.symbol(), List.of());
-              if (owners.size() == 1 && !owners.getFirst().equals(mount)) {
-                first.merge(
-                    List.of(mount, owners.getFirst()),
-                    each,
-                    (one, other) -> one.span().compareTo(other.span()) <= 0 ? one : other);
-              }
-            }));
+            .forEach(each ->
+                keepFirst(first, definers.getOrDefault(each.symbol(), List.of()), mount, each)));
     return first.entrySet().stream()
         .map(pair ->
             new Edge(

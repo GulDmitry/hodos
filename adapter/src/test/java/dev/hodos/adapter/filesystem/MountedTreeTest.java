@@ -27,7 +27,7 @@ class MountedTreeTest {
   }
 
   @Test
-  void fileOfAMountIsReadUnderItsMountId() throws IOException, GitAPIException {
+  void fileOfMountIsReadUnderItsMountId() throws IOException, GitAPIException {
     Path web = builder.repository("web", "git@git.example.org:acme/web.git");
     Files.createDirectories(web.resolve("src"));
     Files.writeString(web.resolve("src/App.java"), "class App {}\n");
@@ -72,7 +72,7 @@ class MountedTreeTest {
   }
 
   @Test
-  void testSourceOfAMountGivesNoText() throws IOException, GitAPIException {
+  void testSourceOfMountGivesNoText() throws IOException, GitAPIException {
     Path web = builder.repository("web", "git@git.example.org:acme/web.git");
     for (String folder : List.of("src/test/java", "src/main/java", "app", "tests/unit")) {
       Files.createDirectories(web.resolve(folder));
@@ -91,7 +91,7 @@ class MountedTreeTest {
   }
 
   @Test
-  void binaryFileAndIgnoredFolderOfAMountAreNeverOpened() throws IOException, GitAPIException {
+  void binaryFileAndIgnoredFolderOfMountAreNeverOpened() throws IOException, GitAPIException {
     Path web = builder.repository("web", "git@git.example.org:acme/web.git");
     Files.writeString(web.resolve(".gitignore"), "cache/\n");
     Files.createDirectories(web.resolve("cache"));

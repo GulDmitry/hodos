@@ -20,15 +20,13 @@ public final class ScipInputs {
             mounts.stream()
                 .filter(mount -> file.getKey().startsWith(mount.path() + "/"))
                 .findFirst()
-                .map(mount ->
-                    new ScipIndex.Input(
-                        mount.id(),
-                        mount.path(),
-                        file.getKey(),
-                        ByteString.copyFrom(file.getValue()),
-                        "",
-                        ""))
+                .map(mount -> input(mount, file))
                 .stream())
         .toList();
+  }
+
+  private static ScipIndex.Input input(Mount mount, Map.Entry<String, byte[]> file) {
+    return new ScipIndex.Input(
+        mount.id(), mount.path(), file.getKey(), ByteString.copyFrom(file.getValue()), "", "");
   }
 }

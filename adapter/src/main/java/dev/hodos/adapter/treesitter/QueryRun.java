@@ -19,8 +19,6 @@ import java.util.regex.Pattern;
 
 final class QueryRun implements AutoCloseable {
 
-  record Hit(String file, Match match) {}
-
   private static final Pattern NEEDS = Pattern.compile("^; needs: (\\S+)$", Pattern.MULTILINE);
 
   private final SourceQueries queries;
@@ -36,7 +34,7 @@ final class QueryRun implements AutoCloseable {
   }
 
   List<Hit> hits(String language, String query) {
-    return done.computeIfAbsent(language + ":" + query, key -> run(language, query));
+    return done.computeIfAbsent(language + ":" + query, _ -> run(language, query));
   }
 
   private List<Hit> run(String language, String query) {
@@ -94,7 +92,9 @@ final class QueryRun implements AutoCloseable {
     return switch (language) {
       case "java" -> ".java";
       case "php" -> ".php";
-      default -> ".ts";
+      case null, default -> ".ts";
     };
   }
+
+  record Hit(String file, Match match) {}
 }

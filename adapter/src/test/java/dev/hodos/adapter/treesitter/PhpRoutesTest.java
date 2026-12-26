@@ -38,7 +38,7 @@ class PhpRoutesTest {
   }
 
   @Test
-  void routeKeyedByAClassConstantIsMarkedUnresolved() {
+  void routeKeyedByClassConstantIsMarkedUnresolved() {
     PhpRoutes routes =
         new PhpRoutes(
             new TreeSitterQueries(),
@@ -62,7 +62,7 @@ class PhpRoutesTest {
   }
 
   @Test
-  void attributeRouteUnderAClassPrefixKeepsItsMethods() {
+  void attributeRouteUnderClassPrefixKeepsItsMethods() {
     PhpRoutes routes =
         new PhpRoutes(
             new TreeSitterQueries(),
@@ -84,7 +84,7 @@ class PhpRoutesTest {
   }
 
   @Test
-  void childRoutesOfARouteFileReturningItsParentKeepTheParentPath() {
+  void childRoutesOfRouteFileReturningItsParentKeepTheParentPath() {
     PhpRoutes routes =
         new PhpRoutes(
             new TreeSitterQueries(),
@@ -129,7 +129,7 @@ class PhpRoutesTest {
   }
 
   @Test
-  void routeFileIncludedUnderAParentTakesTheParentsPathPerIncludingModule() {
+  void routeFileIncludedUnderParentTakesTheParentsPathPerIncludingModule() {
     PhpRoutes routes =
         new PhpRoutes(
             new TreeSitterQueries(),

@@ -28,14 +28,6 @@ public final class AngularFacts implements LayerSource {
 
   public static final String LAYER = "angular";
 
-  private record Route(
-      String file,
-      Span span,
-      Optional<String> path,
-      List<String> guards,
-      Optional<String> lazy,
-      boolean redirectOnly) {}
-
   private final Set<NodeKind> kinds;
   private final Graph facts;
   private final Set<String> tables = new TreeSet<>();
@@ -75,7 +67,7 @@ public final class AngularFacts implements LayerSource {
       guards
           .computeIfAbsent(
               key(hit.file(), hit.match().first("route").orElseThrow().span()),
-              k -> new ArrayList<>())
+              _ -> new ArrayList<>())
           .add(hit.match().first("guard").orElseThrow().text());
     }
     Map<String, Set<String>> targets = new HashMap<>();
@@ -83,7 +75,7 @@ public final class AngularFacts implements LayerSource {
       targets
           .computeIfAbsent(
               key(hit.file(), hit.match().first("route").orElseThrow().span()),
-              k -> new TreeSet<>())
+              _ -> new TreeSet<>())
           .add(hit.match().first("key").orElseThrow().text());
     }
     Map<String, String> lazy = new HashMap<>();
@@ -178,12 +170,13 @@ public final class AngularFacts implements LayerSource {
     for (Hit hit : run.hits("typescript", "angular/enums")) {
       String name = hit.match().first("enum").orElseThrow().text();
       String value = hit.match().first("value").orElseThrow().text();
-      sets.computeIfAbsent(name, key -> new ArrayList<>())
+      sets.computeIfAbsent(name, _ -> new ArrayList<>())
           .add(Literals.text(value, Map.of()).orElse(value));
       spans.put(name, hit.match().first("decl").orElseThrow().span());
     }
     List<Node> nodes = new ArrayList<>();
-    sets.forEach((name, values) -> {
+    for (Map.Entry<String, List<String>> each : sets.entrySet()) {
+      String name = each.getKey();
       tables.add(name.toLowerCase(Locale.ROOT));
       nodes.add(
           new FieldFact(
@@ -193,13 +186,21 @@ public final class AngularFacts implements LayerSource {
                   Optional.of(TypeFamily.TEXT),
                   false,
                   Objects.requireNonNull(spans.get(name)),
-                  values)
+                  each.getValue())
               .node());
-    });
+    }
     return nodes;
   }
 
   private static String key(String file, Span span) {
     return file + ":" + span.firstLine() + "-" + span.lastLine();
   }
+
+  private record Route(
+      String file,
+      Span span,
+      Optional<String> path,
+      List<String> guards,
+      Optional<String> lazy,
+      boolean redirectOnly) {}
 }

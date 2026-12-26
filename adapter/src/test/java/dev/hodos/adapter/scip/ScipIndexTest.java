@@ -79,7 +79,7 @@ class ScipIndexTest {
   }
 
   @Test
-  void indexThatIsNotProtobufIsAParseError() {
+  void indexThatIsNotProtobufIsParseError() {
     ScipIndex.Input web =
         new ScipIndex.Input(
             "web",

@@ -14,7 +14,7 @@ class ScipInputsTest {
       List.of(new Mount("api", "code/api", Optional.empty(), Optional.empty(), Optional.empty()));
 
   @Test
-  void indexUnderAMountsFolderIsPairedWithThatMount() {
+  void indexUnderMountsFolderIsPairedWithThatMount() {
     var inputs = ScipInputs.of(Map.of("code/api/index.scip", new byte[] {1}), mounts);
 
     assertThat(inputs)

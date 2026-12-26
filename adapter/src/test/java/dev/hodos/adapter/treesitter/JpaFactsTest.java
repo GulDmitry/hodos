@@ -63,7 +63,7 @@ class JpaFactsTest {
   }
 
   @Test
-  void simpleNameInASpecResolvesOnlyWhileOneClassCarriesIt() {
+  void simpleNameInSpecResolvesOnlyWhileOneClassCarriesIt() {
     JpaFacts one =
         new JpaFacts(
             new TreeSitterQueries(),
@@ -111,7 +111,7 @@ class JpaFactsTest {
   }
 
   @Test
-  void enumIsAValueSetOfItsConstants() {
+  void enumIsValueSetOfItsConstants() {
     JpaFacts facts =
         new JpaFacts(
             new TreeSitterQueries(),
@@ -123,7 +123,7 @@ class JpaFactsTest {
   }
 
   @Test
-  void fileHoldingThirtyEnumsIsQueriedAConstantNumberOfTimes() {
+  void fileHoldingThirtyEnumsIsQueriedConstantNumberOfTimes() {
     FakeCountingQueries counting = new FakeCountingQueries();
     StringBuilder source = new StringBuilder();
     for (int index = 0; index < 30; index++) {
@@ -133,11 +133,11 @@ class JpaFactsTest {
     JpaFacts facts = new JpaFacts(counting, new TreeMap<>(Map.of("Kinds.java", source.toString())));
 
     assertThat(facts.facts().nodes()).hasSize(30);
-    assertThat(counting.queries).hasSizeLessThanOrEqualTo(8);
+    assertThat(counting.queries()).hasSizeLessThanOrEqualTo(8);
   }
 
   @Test
-  void entityAnnotationWithANameIsOneEntity() {
+  void entityAnnotationWithNameIsOneEntity() {
     JpaFacts facts =
         new JpaFacts(
             new TreeSitterQueries(),

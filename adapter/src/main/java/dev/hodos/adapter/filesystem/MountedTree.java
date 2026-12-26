@@ -42,7 +42,7 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
 
   public MountedTree(SpecTree store, Path storeRoot, OrgSettings org) {
     super(store);
-    this.ignored = org.ignore().stream().map(Glob::new).toList();
+    ignored = org.ignore().stream().map(Glob::new).toList();
     List<Mount> resolved = new ArrayList<>();
     for (Mount mount : org.mounts()) {
       Path root = storeRoot.resolve(mount.path()).toAbsolutePath().normalize();
@@ -60,7 +60,7 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
               mount.reason()));
     }
     refuseSecondCheckouts(resolved);
-    this.mounts = List.copyOf(resolved);
+    mounts = List.copyOf(resolved);
   }
 
   @Override
@@ -74,40 +74,43 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
    */
   public SortedMap<String, String> texts(List<String> extensions) {
     SortedMap<String, String> texts = new TreeMap<>();
-    places.forEach((id, place) -> {
-      try (Stream<Path> files = Files.walk(place.root())) {
-        files
-            .filter(Files::isRegularFile)
-            .filter(file -> extensions.stream().anyMatch(file.toString()::endsWith))
-            .filter(file -> kept(place, file))
-            .forEach(file ->
-                read(file)
-                    .ifPresent(text ->
-                        texts.put(
-                            id + "/" + place.root().relativize(file).toString().replace('\\', '/'),
-                            text)));
-      } catch (IOException e) {
-        throw new UncheckedIOException("Cannot read the mount " + id, e);
-      }
-    });
+    places.forEach((id, place) -> collect(id, place, extensions, texts));
     return texts;
+  }
+
+  private void collect(
+      String id, Place place, List<String> extensions, SortedMap<String, String> texts) {
+    try (Stream<Path> files = Files.walk(place.root())) {
+      files
+          .filter(Files::isRegularFile)
+          .filter(file -> extensions.stream().anyMatch(file.toString()::endsWith))
+          .filter(file -> kept(place, file))
+          .forEach(file ->
+              read(file)
+                  .ifPresent(text ->
+                      texts.put(
+                          id + "/" + place.root().relativize(file).toString().replace('\\', '/'),
+                          text)));
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read the mount " + id, e);
+    }
   }
 
   @Override
   public boolean holds(String path) {
-    return mounted(path)
+    return mountedFile(path)
         .map(file -> file.readable() && Files.exists(file.path()))
         .orElseGet(() -> super.holds(path));
   }
 
   @Override
   public Optional<String> text(String path) {
-    return mounted(path)
+    return mountedFile(path)
         .map(file -> file.readable() ? read(file.path()) : Optional.<String>empty())
         .orElseGet(() -> super.text(path));
   }
 
-  private Optional<MountedFile> mounted(String path) {
+  private Optional<MountedFile> mountedFile(String path) {
     int slash = path.indexOf('/');
     String id = slash < 0 ? path : path.substring(0, slash);
     Place place = places.get(id);
@@ -183,7 +186,7 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
   private static boolean generated(String folder) {
     return switch (folder) {
       case "build", "target", "node_modules", "dist", "out", "generated", "vendor" -> true;
-      default -> false;
+      case null, default -> false;
     };
   }
 
@@ -210,7 +213,7 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
           "bin",
           "binpb" ->
           true;
-      default -> false;
+      case null, default -> false;
     };
   }
 
@@ -236,11 +239,7 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
       for (int second = first + 1; second < mounts.size(); second++) {
         Mount one = mounts.get(first);
         Mount other = mounts.get(second);
-        if (one.remote().isPresent()
-            && one.remote().equals(other.remote())
-            && !(one.module().isPresent()
-                && other.module().isPresent()
-                && !one.module().equals(other.module()))) {
+        if (sameCheckout(one, other)) {
           throw new ConfigurationException(
               "keys `org.mounts."
                   + one.id()
@@ -251,6 +250,15 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
         }
       }
     }
+  }
+
+  private static boolean sameCheckout(Mount one, Mount other) {
+    boolean sameRemote = one.remote().isPresent() && one.remote().equals(other.remote());
+    boolean apart =
+        one.module().isPresent()
+            && other.module().isPresent()
+            && !one.module().equals(other.module());
+    return sameRemote && !apart;
   }
 
   private record Place(Path root, GitPaths git) {}

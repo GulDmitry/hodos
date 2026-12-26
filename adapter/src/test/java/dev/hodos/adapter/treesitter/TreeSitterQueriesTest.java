@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class TreeSitterQueriesTest {
 
   @Test
-  void captureOfAnAnnotationLiteralIsANodeWithItsSpan() {
+  void captureOfAnAnnotationLiteralIsNodeWithItsSpan() {
     QueryLayer layer =
         new QueryLayer(
             new TreeSitterQueries(),
@@ -52,7 +52,7 @@ class TreeSitterQueriesTest {
   }
 
   @Test
-  void fileWithoutTheAnchorOfAQueryIsNotQueriedYetStillReportedWhenItDoesNotParse() {
+  void fileWithoutTheAnchorOfQueryIsNotQueriedYetStillReportedWhenItDoesNotParse() {
     FakeCountingQueries counting = new FakeCountingQueries();
     TreeMap<String, String> sources =
         new TreeMap<>(
@@ -68,7 +68,7 @@ class TreeSitterQueriesTest {
           .isEqualTo(new Diagnostic("unparsed-source", "C.php", List.of(new Span("C.php", 2, 2))));
     }
 
-    assertThat(counting.queriedFiles).containsExactly("A.php");
+    assertThat(counting.queriedFiles()).containsExactly("A.php");
   }
 
   @Test

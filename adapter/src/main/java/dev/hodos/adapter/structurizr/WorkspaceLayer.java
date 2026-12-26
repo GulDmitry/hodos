@@ -184,26 +184,26 @@ public final class WorkspaceLayer implements LayerSource {
 
     private void relationships(Element source) {
       CanonicalId from = ids.get(source.scalar(ID).orElse(""));
-      source
-          .list("relationships")
-          .forEach(relationship -> {
-            CanonicalId to = ids.get(relationship.scalar("destinationId").orElse(""));
-            if (from != null && to != null) {
-              Edge edge =
-                  edge(
-                      from,
-                      EdgeKind.DEPENDS_ON,
-                      to,
-                      span(relationship),
-                      relationship.scalar(DESCRIPTION).orElse(""));
-              for (String attribute : List.of(TECHNOLOGY, TAGS)) {
-                if (relationship.scalar(attribute).isPresent()) {
-                  edge = edge.attributed(attribute, relationship.scalar(attribute).get());
-                }
-              }
-              out.edges().add(edge);
-            }
-          });
+      source.list("relationships").forEach(relationship -> relationship(from, relationship));
+    }
+
+    private void relationship(@Nullable CanonicalId from, Element relationship) {
+      CanonicalId to = ids.get(relationship.scalar("destinationId").orElse(""));
+      if (from != null && to != null) {
+        Edge edge =
+            edge(
+                from,
+                EdgeKind.DEPENDS_ON,
+                to,
+                span(relationship),
+                relationship.scalar(DESCRIPTION).orElse(""));
+        for (String attribute : List.of(TECHNOLOGY, TAGS)) {
+          if (relationship.scalar(attribute).isPresent()) {
+            edge = edge.attributed(attribute, relationship.scalar(attribute).get());
+          }
+        }
+        out.edges().add(edge);
+      }
     }
 
     private Span span(Element element) {

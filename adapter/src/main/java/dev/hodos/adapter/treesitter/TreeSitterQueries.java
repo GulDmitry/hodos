@@ -44,47 +44,6 @@ public final class TreeSitterQueries implements SourceQueries {
     return new Read(new Source(file, text), tree, name -> compiled(language, grammar, name));
   }
 
-  private record Source(String file, String text) {}
-
-  private static final class Read implements Parsed {
-
-    private final Source source;
-    private final TSTree tree;
-    private final Function<String, TSQuery> queries;
-
-    Read(Source source, TSTree tree, Function<String, TSQuery> queries) {
-      this.source = source;
-      this.tree = tree;
-      this.queries = queries;
-    }
-
-    @Override
-    public Optional<Span> parseError() {
-      TSNode root = tree.getRootNode();
-      if (!root.hasError()) {
-        return Optional.empty();
-      }
-      int line = firstError(root).getStartPoint().getRow() + 1;
-      return Optional.of(new Span(source.file(), line, line));
-    }
-
-    @Override
-    public Result run(String query) {
-      Optional<Span> error = parseError();
-      if (error.isPresent()) {
-        return new Result(List.of(), error);
-      }
-      return new Result(
-          matches(queries.apply(query), tree.getRootNode(), source.text(), source.file()),
-          Optional.empty());
-    }
-
-    @Override
-    public void close() {
-      tree.close();
-    }
-  }
-
   // tree-sitter-php 0.24.2, the newest release, reads only `private readonly`; PHP 8.1 accepts both
   // orders.
   // The swap keeps every byte offset and line, so spans stay true.
@@ -93,8 +52,7 @@ public final class TreeSitterQueries implements SourceQueries {
   }
 
   private TSQuery compiled(String language, TSLanguage grammar, String name) {
-    return compiled.computeIfAbsent(
-        language + ":" + name, key -> new TSQuery(grammar, source(name)));
+    return compiled.computeIfAbsent(language + ":" + name, _ -> new TSQuery(grammar, source(name)));
   }
 
   private static List<Match> matches(TSQuery query, TSNode root, String text, String file) {
@@ -138,7 +96,8 @@ public final class TreeSitterQueries implements SourceQueries {
       case "java" -> new TreeSitterJava();
       case "php" -> new TreeSitterPhp();
       case "typescript" -> new TreeSitterTypescript();
-      default -> throw new IllegalArgumentException("no grammar for language " + language);
+      case null, default ->
+          throw new IllegalArgumentException("no grammar for language " + language);
     };
   }
 
@@ -150,7 +109,48 @@ public final class TreeSitterQueries implements SourceQueries {
       }
       return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException failure) {
-      throw new UncheckedIOException(failure);
+      throw new UncheckedIOException("Cannot read query " + name, failure);
+    }
+  }
+
+  private record Source(String file, String text) {}
+
+  private static final class Read implements Parsed {
+
+    private final Source source;
+    private final TSTree tree;
+    private final Function<String, TSQuery> queries;
+
+    Read(Source source, TSTree tree, Function<String, TSQuery> queries) {
+      this.source = source;
+      this.tree = tree;
+      this.queries = queries;
+    }
+
+    @Override
+    public Optional<Span> parseError() {
+      TSNode root = tree.getRootNode();
+      if (!root.hasError()) {
+        return Optional.empty();
+      }
+      int line = firstError(root).getStartPoint().getRow() + 1;
+      return Optional.of(new Span(source.file(), line, line));
+    }
+
+    @Override
+    public Result run(String query) {
+      Optional<Span> error = parseError();
+      if (error.isPresent()) {
+        return new Result(List.of(), error);
+      }
+      return new Result(
+          matches(queries.apply(query), tree.getRootNode(), source.text(), source.file()),
+          Optional.empty());
+    }
+
+    @Override
+    public void close() {
+      tree.close();
     }
   }
 }

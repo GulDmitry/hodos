@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class WorkspaceLayerTest {
 
   @Test
-  void containerOfASystemIsItsPartAndCarriesItsTechnology() {
+  void containerOfSystemIsItsPartAndCarriesItsTechnology() {
     Graph facts =
         TestWorkspaceBuilder.facts(
             """
@@ -46,7 +46,7 @@ class WorkspaceLayerTest {
   }
 
   @Test
-  void elementWithADescriptionKeepsItAsAFieldOfItsNode() {
+  void elementWithDescriptionKeepsItAsFieldOfItsNode() {
     Graph facts =
         TestWorkspaceBuilder.facts(
             """
@@ -84,7 +84,7 @@ class WorkspaceLayerTest {
   }
 
   @Test
-  void relationshipWithATechnologyIsADependsOnEdgeNamingIt() {
+  void relationshipWithTechnologyIsDependsOnEdgeNamingIt() {
     Graph facts =
         TestWorkspaceBuilder.facts(
             """
@@ -131,7 +131,7 @@ class WorkspaceLayerTest {
   }
 
   @Test
-  void exportNamingAnElementTwiceIsAParseError() {
+  void exportNamingAnElementTwiceIsParseError() {
     Graph facts =
         TestWorkspaceBuilder.facts(
             """
@@ -166,7 +166,7 @@ class WorkspaceLayerTest {
   }
 
   @Test
-  void exportThatIsNoJsonIsAParseErrorNamingItsFile() {
+  void exportThatIsNoJsonIsParseErrorNamingItsFile() {
     Graph facts = TestWorkspaceBuilder.facts("{\"model\": ");
 
     assertThat(facts.diagnostics())

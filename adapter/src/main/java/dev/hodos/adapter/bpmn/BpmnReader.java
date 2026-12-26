@@ -112,7 +112,7 @@ final class BpmnReader {
           "eventBasedGateway",
           "complexGateway" ->
           true;
-      default -> false;
+      case null, default -> false;
     };
   }
 
@@ -153,7 +153,7 @@ final class BpmnReader {
                   NodeKind.ENTITY,
                   LAYER,
                   new Span(file, element.first(), last)));
-      default -> {
+      case null, default -> {
         // a state or flow is emitted with the process that holds it
       }
     }

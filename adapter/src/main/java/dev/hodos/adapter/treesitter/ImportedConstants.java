@@ -22,8 +22,8 @@ final class ImportedConstants {
               + "."
               + hit.match().first("key").orElseThrow().text();
       Literals.text(hit.match().first("value").orElseThrow().text(), Map.of())
-          .ifPresent(value ->
-              objects.computeIfAbsent(hit.file(), file -> new HashMap<>()).put(key, value));
+          .ifPresent(
+              value -> objects.computeIfAbsent(hit.file(), _ -> new HashMap<>()).put(key, value));
     }
     for (Hit hit : run.hits("typescript", "typescript/imports")) {
       String source =

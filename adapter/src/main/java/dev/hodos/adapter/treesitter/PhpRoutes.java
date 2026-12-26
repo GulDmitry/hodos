@@ -26,8 +26,6 @@ public final class PhpRoutes implements LayerSource {
 
   public static final String LAYER = "php";
 
-  private record Entry(Span span, Optional<String> path) {}
-
   private final Set<NodeKind> kinds;
   private final Graph facts;
 
@@ -67,7 +65,7 @@ public final class PhpRoutes implements LayerSource {
         .forEach(hit ->
             byMethod
                 .computeIfAbsent(
-                    span(hit).file() + ":" + span(hit).firstLine(), k -> new ArrayList<>())
+                    span(hit).file() + ":" + span(hit).firstLine(), _ -> new ArrayList<>())
                 .add(hit));
     for (List<Hit> group : byMethod.values()) {
       Span span = span(group.getFirst());
@@ -96,10 +94,6 @@ public final class PhpRoutes implements LayerSource {
     }
   }
 
-  private record Site(String file, String target, String path, boolean resolved) {}
-
-  private record Head(String path, boolean resolved) {}
-
   private static void nested(QueryRun run, List<Node> nodes) {
     List<Entry> entries =
         run.hits("php", "laminas/routes").stream()
@@ -110,7 +104,7 @@ public final class PhpRoutes implements LayerSource {
             .toList();
     Map<String, List<Entry>> byFile = new LinkedHashMap<>();
     entries.forEach(
-        entry -> byFile.computeIfAbsent(entry.span().file(), k -> new ArrayList<>()).add(entry));
+        entry -> byFile.computeIfAbsent(entry.span().file(), _ -> new ArrayList<>()).add(entry));
     List<Site> sites =
         run.hits("php", "laminas/includes").stream()
             .map(hit -> site(hit, byFile.getOrDefault(hit.file(), List.of())))
@@ -211,4 +205,10 @@ public final class PhpRoutes implements LayerSource {
   private static CanonicalId id(String word) {
     return CanonicalId.namespaced("", NodeKind.OPERATION.label(), LAYER + ":" + word);
   }
+
+  private record Entry(Span span, Optional<String> path) {}
+
+  private record Site(String file, String target, String path, boolean resolved) {}
+
+  private record Head(String path, boolean resolved) {}
 }

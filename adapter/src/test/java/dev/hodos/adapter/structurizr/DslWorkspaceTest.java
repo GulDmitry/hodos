@@ -65,7 +65,7 @@ class DslWorkspaceTest {
   }
 
   @Test
-  void dslNamingAUrlIncludeIsRefusedAndNothingIsFetched() throws IOException {
+  void dslNamingUrlIncludeIsRefusedAndNothingIsFetched() throws IOException {
     Path file =
         Files.writeString(
             root.resolve("workspace.dsl"),

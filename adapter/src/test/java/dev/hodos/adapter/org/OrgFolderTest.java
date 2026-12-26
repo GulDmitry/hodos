@@ -13,10 +13,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 class OrgFolderTest {
 
-  @TempDir Path out;
-
   @Test
-  void generateTwiceIsByteEqual() throws IOException {
+  void generateTwiceIsByteEqual(@TempDir Path out) throws IOException {
     List<Page> pages = List.of(new Page("business/a/x/facts.md", "# x\n", "abc"));
     OrgFolder folder = new OrgFolder(out);
 
@@ -30,7 +28,7 @@ class OrgFolderTest {
   }
 
   @Test
-  void writtenIntentBesideAGeneratedPageIsNeverOverwritten() throws IOException {
+  void writtenIntentBesideGeneratedPageIsNeverOverwritten(@TempDir Path out) throws IOException {
     Files.createDirectories(out.resolve("business/a/x"));
     Files.writeString(out.resolve("business/a/x/spec.md"), "# Written by a person\n");
     Files.writeString(out.resolve("business/a/x/intent.md"), "# Intent\n");
@@ -50,7 +48,7 @@ class OrgFolderTest {
   }
 
   @Test
-  void factGoneFromCodeRemovesItsRowAndKeepsThePage() throws IOException {
+  void factGoneFromCodeRemovesItsRowAndKeepsThePage(@TempDir Path out) throws IOException {
     OrgFolder folder = new OrgFolder(out);
     folder.write(List.of(new Page("a/facts.md", "| one |\n| two |\n", "f1")));
 
@@ -62,7 +60,8 @@ class OrgFolderTest {
   }
 
   @Test
-  void generatedPageNoFactHoldsAnyMoreIsRemovedWithItsEmptyFolder() throws IOException {
+  void generatedPageNoFactHoldsAnyMoreIsRemovedWithItsEmptyFolder(@TempDir Path out)
+      throws IOException {
     OrgFolder folder = new OrgFolder(out);
     folder.write(
         List.of(
@@ -78,7 +77,7 @@ class OrgFolderTest {
   }
 
   @Test
-  void pageLeavingTheOutputFolderIsRefused() {
+  void pageLeavingTheOutputFolderIsRefused(@TempDir Path out) {
     assertThatThrownBy(() -> new OrgFolder(out).write(List.of(new Page("../x.md", "x", "f"))))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("../x.md");

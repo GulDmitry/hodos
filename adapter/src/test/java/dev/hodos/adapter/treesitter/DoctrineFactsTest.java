@@ -81,7 +81,7 @@ class DoctrineFactsTest {
   }
 
   @Test
-  void constantGroupWithOnePrefixIsAValueSet() {
+  void constantGroupWithOnePrefixIsValueSet() {
     DoctrineFacts facts =
         new DoctrineFacts(
             new TreeSitterQueries(),
@@ -103,7 +103,7 @@ class DoctrineFactsTest {
   }
 
   @Test
-  void constantGroupNamedLikeAPersistedFieldIsTheValuesOfThatField() {
+  void constantGroupNamedLikePersistedFieldIsTheValuesOfThatField() {
     DoctrineFacts facts =
         new DoctrineFacts(
             new TreeSitterQueries(),

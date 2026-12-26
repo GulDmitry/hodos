@@ -163,7 +163,7 @@ class AngularFactsTest {
   }
 
   @Test
-  void routeShapedObjectInASpecFileIsNoScreen() {
+  void routeShapedObjectInSpecFileIsNoScreen() {
     AngularFacts facts =
         new AngularFacts(
             new TreeSitterQueries(),

@@ -106,12 +106,12 @@ public final class CallFacts implements LayerSource {
                 written, "java".equals(source.language()) ? constants.of(hit.file()) : Map.of());
     boolean http = REQUEST.equals(source.field());
     Optional<String> text = http ? address.flatMap(path -> request(hit, path)) : address;
-    Span span = hit.match().first("decl").orElseThrow().span();
     SortedMap<String, String> fields = new TreeMap<>();
     fields.put("direction", source.field());
     fields.put("address", text.orElse(written));
     text.ifPresentOrElse(
         value -> fields.put(source.field(), value), () -> fields.put("unresolved", "true"));
+    Span span = hit.match().first("decl").orElseThrow().span();
     return new Node(
         CanonicalId.namespaced(
             "",
