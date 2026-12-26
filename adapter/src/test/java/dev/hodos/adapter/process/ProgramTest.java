@@ -24,7 +24,7 @@ class ProgramTest {
 
     assertThat(
             new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Say.java", "hi")))
-        .contains(new Program.Run(0, "hi\n"));
+        .contains(new Program.Run(0, "hi\n", false));
   }
 
   @Test
@@ -42,7 +42,7 @@ class ProgramTest {
         """);
 
     assertThat(new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Fail.java")))
-        .contains(new Program.Run(1, "kept\n"));
+        .contains(new Program.Run(1, "kept\n", false));
   }
 
   @Test
@@ -54,9 +54,9 @@ class ProgramTest {
   }
 
   @Test
-  void aRunPastItsLimitAnswersNone() {
+  void aRunPastItsLimitAnswersStopped() {
     assertThat(new Program("java", path, Duration.ZERO).run(folder, List.of("--version")))
-        .isEqualTo(Optional.empty());
+        .contains(new Program.Run(-1, "", true));
   }
 
   @Test
@@ -72,7 +72,7 @@ class ProgramTest {
                     List.of(folder.resolve("bin"), Path.of(System.getProperty("java.home"), "bin")),
                     Duration.ofMinutes(1))
                 .run(folder, List.of("Say.java", "hi")))
-        .contains(new Program.Run(0, "hi\n"));
+        .contains(new Program.Run(0, "hi\n", false));
   }
 
   @Test
@@ -83,6 +83,6 @@ class ProgramTest {
             + " System.out.println(System.in.read()); } }");
 
     assertThat(new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Read.java")))
-        .contains(new Program.Run(0, "-1\n"));
+        .contains(new Program.Run(0, "-1\n", false));
   }
 }

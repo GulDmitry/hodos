@@ -62,6 +62,19 @@ class AgentsGateTest {
   }
 
   @Test
+  void aLinterPastItsLimitGivesOneNoticeNamingTheLimitNotTheMissingProgram() {
+    AgentsGate gate =
+        new AgentsGate(
+            () -> new AgentLint.Answer("agnix", Optional.empty(), List.of(), true),
+            Optional.empty());
+
+    assertThat(gate.run(tree))
+        .isEqualTo(
+            new GateResult(
+                List.of(), List.of("the agents gate did not finish: agnix passed its time limit")));
+  }
+
+  @Test
   void withoutLinterTheGateGivesOneNoticeAndNoFinding() {
     AgentsGate gate =
         new AgentsGate(

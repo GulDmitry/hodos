@@ -36,7 +36,7 @@ public final class AgnixLint implements AgentLint {
         .orElseGet(() ->
             program
                 .run(root, arguments)
-                .map(this::ran)
+                .map(run -> run.stopped() ? stopped() : ran(run))
                 .orElseGet(() -> new Answer(AgnixReport.LINTER, Optional.empty(), List.of())));
   }
 
@@ -48,6 +48,10 @@ public final class AgnixLint implements AgentLint {
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + file, e);
     }
+  }
+
+  private static Answer stopped() {
+    return new Answer(AgnixReport.LINTER, Optional.empty(), List.of(), true);
   }
 
   private Answer ran(Program.Run run) {

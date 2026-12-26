@@ -70,6 +70,18 @@ class AgnixLintTest {
         .isEqualTo(new AgentLint.Answer("agnix", Optional.empty(), List.of()));
   }
 
+  @Test
+  void aRunPastItsLimitAnswersStopped() throws IOException {
+    Files.writeString(bin.resolve("agnix"), "#!/bin/sh\nexit 0\n");
+    Files.setPosixFilePermissions(
+        bin.resolve("agnix"), PosixFilePermissions.fromString("rwx------"));
+
+    assertThat(
+            new AgnixLint(root, Optional.empty(), new Program("agnix", List.of(bin), Duration.ZERO))
+                .run())
+        .isEqualTo(new AgentLint.Answer("agnix", Optional.empty(), List.of(), true));
+  }
+
   @ParameterizedTest
   @ValueSource(ints = {0, 1})
   void aRunInTheRootIsReadWhetherItExitsZeroOrOne(int exit) throws IOException {

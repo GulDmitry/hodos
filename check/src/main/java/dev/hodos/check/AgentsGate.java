@@ -35,7 +35,7 @@ public final class AgentsGate implements Gate {
     Stream<Finding> pinned =
         pin
             .filter(version -> !answer.version().equals(Optional.of(version)))
-            .map(version -> unpinned(linter, version, answer.version()))
+            .map(version -> unpinned(linter, version, answer))
             .stream();
     Stream<Finding> diagnosed =
         answer.diagnostics().stream()
@@ -51,14 +51,21 @@ public final class AgentsGate implements Gate {
                     diagnostic.line(),
                     diagnostic.message() + " (" + linter + " " + diagnostic.rule() + ")",
                     !diagnostic.error()));
-    return new GateResult(
-        Stream.concat(pinned, diagnosed).toList(),
-        answer.version().isEmpty() && pin.isEmpty()
-            ? List.of("the " + ID + " gate did not run: no " + linter + " on the PATH")
-            : List.of());
+    return new GateResult(Stream.concat(pinned, diagnosed).toList(), notices(answer));
   }
 
-  private static Finding unpinned(String linter, String version, Optional<String> ran) {
+  private List<String> notices(AgentLint.Answer answer) {
+    if (answer.stopped()) {
+      return List.of(
+          "the " + ID + " gate did not finish: " + answer.linter() + " passed its time limit");
+    }
+    return answer.version().isEmpty() && pin.isEmpty()
+        ? List.of("the " + ID + " gate did not run: no " + answer.linter() + " on the PATH")
+        : List.of();
+  }
+
+  private static Finding unpinned(String linter, String version, AgentLint.Answer answer) {
+    Optional<String> ran = answer.version();
     return new Finding(
         ID,
         CONFIGURATION,
@@ -69,6 +76,9 @@ public final class AgentsGate implements Gate {
             + version
             + "`, but "
             + ran.map(each -> linter + " `" + each + "` ran")
-                .orElse("no " + linter + " is on the PATH"));
+                .orElse(
+                    answer.stopped()
+                        ? linter + " passed its time limit"
+                        : "no " + linter + " is on the PATH"));
   }
 }

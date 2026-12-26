@@ -94,8 +94,9 @@ output that is no report, SHALL stop the run naming the linter and the first lin
 
 ### Requirement: No linter installed gives one notice
 The linter SHALL be the first executable file of its name in a PATH folder, its input closed, stopped past 60 seconds
-(`Program`, `AgentsAssembly`). When there is none or its run was stopped, the `agents` gate SHALL give no finding and
-the one notice `the agents gate did not run: no agnix on the PATH`, and the other gates SHALL run (`AgentsGate`).
+(`Program`, `AgentsAssembly`). When there is none, the `agents` gate SHALL give no finding and the one notice
+`the agents gate did not run: no agnix on the PATH`; when its run was stopped, no finding and the one notice
+`the agents gate did not finish: agnix passed its time limit`; the other gates SHALL run (`AgentsGate`).
 #### Scenario: agnix is not installed
 - **WHEN** `hodos check` runs where no folder of the PATH holds `agnix`
 - **THEN** the `agents` gate gives one notice and no finding
@@ -104,7 +105,7 @@ the one notice `the agents gate did not run: no agnix on the PATH`, and the othe
 - **THEN** the program in the later folder runs
 #### Scenario: A run past its limit
 - **WHEN** the linter still runs when its limit passes
-- **THEN** it is stopped and the gate gives the one notice
+- **THEN** it is stopped and the gate gives the one notice naming the time limit, not a missing program
 
 ### Requirement: A pinned linter version is the one that ran
 When `agents.version` pins the linter, a version that differs from the one that ran, or no linter at all, SHALL be one

@@ -69,14 +69,14 @@ public final class Program {
       if (!process.waitFor(limit.toMillis(), TimeUnit.MILLISECONDS)) {
         process.descendants().forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly().waitFor();
-        return Optional.empty();
+        return Optional.of(new Run(-1, "", true));
       }
     } catch (InterruptedException e) {
       throw new IllegalStateException("Interrupted while " + name + " ran", e);
     }
     return Optional.of(
-        new Run(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8)));
+        new Run(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8), false));
   }
 
-  public record Run(int exit, String output) {}
+  public record Run(int exit, String output, boolean stopped) {}
 }
