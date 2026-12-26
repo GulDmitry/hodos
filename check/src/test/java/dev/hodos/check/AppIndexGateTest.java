@@ -192,7 +192,7 @@ class AppIndexGateTest {
   @Test
   void storedFileThatIsNoAppIndexGivesOneFindingNamingIt() {
     GateResult result =
-        new AppIndexGate(new UnreadableAppIndexStore(), compiler, "app-index/app-index.json")
+        new AppIndexGate(new FakeUnreadableAppIndexStore(), compiler, "app-index/app-index.json")
             .run(new FakeSpecTree(graph, Set.of()));
 
     assertThat(result.findings())

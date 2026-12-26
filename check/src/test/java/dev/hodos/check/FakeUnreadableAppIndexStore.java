@@ -5,7 +5,7 @@ import dev.hodos.core.appindex.UnreadableAppIndex;
 import dev.hodos.core.port.AppIndexStore;
 import java.util.Optional;
 
-record UnreadableAppIndexStore() implements AppIndexStore {
+record FakeUnreadableAppIndexStore() implements AppIndexStore {
 
   @Override
   public Optional<AppIndex> read() {
