@@ -55,6 +55,25 @@ class StoresTest {
   }
 
   @Test
+  void twoLayersOfOneMountNamingOneFieldGiveTwoFactIds() {
+    Graph graph =
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .fact("shop-api", NodeKind.FIELD, "sql:orders.total")
+            .fact("shop-api", NodeKind.FIELD, "jpa:orders.total")
+            .build();
+
+    Planned planned = new Stores(limits.roomy()).plan(graph);
+
+    assertThat(planned.stores().getFirst().capabilities())
+        .singleElement()
+        .satisfies(capability ->
+            assertThat(capability.facts())
+                .extracting(Fact::id)
+                .containsExactly("#field:jpa:orders.total", "#field:sql:orders.total"));
+  }
+
+  @Test
   void storePastTheFlatIndexCapBecomesTwoStores() {
     TestOrgGraphBuilder builder =
         new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout");
