@@ -2,7 +2,11 @@ hodos budget loop: this session is one of a chain `harness/bin/hodos-loop todo` 
 affords. The script's caffeinate keeps the Mac awake; start no other. You orchestrate; agents write the code.
 1. OWNER WORDS FIRST: the owner's messages are orders and override this prompt; a carried-over request is answered first.
 2. THE BACKLOG: `backlog/tasks/`, tracked, through the `backlog` CLI. A task is a large group of features (CLAUDE.local.md); each
-   is worked in steps, its notes holding the steps done and the next action. Commits and defects: AGENTS.md "Git".
+   is worked in steps, its notes holding the steps done and the next action. Commits and defects: AGENTS.md "Git". Notes hold
+   the current state only: a step's line replaces the lines it settles (history is git), every `Decided:` kept; a task's notes
+   are compacted so when it starts. COST: one rerun of a measurement after all its fixes, never one per fix; a private-corpus
+   rerun waits for phase 4; harness work only when it blocks the loop; an agent's brief names the files and the acceptance,
+   and a step that fits in one agent never takes two.
 3. BUDGET: on each wakeup and before every agent launch run `harness/bin/hodos-loop --tick` (the `--limits --budget` line,
    `budget_exit=<n>`, the context and agent lines, the first open tasks; it exits with the budget's exit). Exit 4 (budget spent,
    weekly left <= 2 %, STOP-RESET or STOP-REFUSED) or 3 (session window <= 5 % left): launch nothing new, let running agents
