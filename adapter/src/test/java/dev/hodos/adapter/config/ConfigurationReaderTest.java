@@ -124,6 +124,7 @@ class ConfigurationReaderTest {
           "'nav: {arms: [flat, oracle, flat]}' | key `nav.arms` names an arm twice",
           "'nav: {price: {input: 0}}' | key `nav.price.input` holds no positive number",
           "'nav: {ceiling: {run: -1}}' | key `nav.ceiling.run` holds no positive number",
+          "'index-summaries: '' ''' | key `index-summaries` holds no path",
           "'meaning: {floor: 0}' | key `meaning.floor` holds no number above 0 and at most 1",
           "'meaning: {floor: 1.5}' | key `meaning.floor` holds no number above 0 and at most 1",
           "'model: {endpoint: ''http://a/v1'', name: m}' | key `model.driver` holds no value",

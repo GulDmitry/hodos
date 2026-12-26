@@ -316,6 +316,15 @@ class ArmToolsTest {
   }
 
   @Test
+  void concernArmWhoseKeyNamesNoFileStopsTheBenchNamingTheKey() {
+    assertThatThrownBy(() -> flat(Variant.CONCERN, new TestCorpusBuilder()))
+        .isInstanceOf(CaseException.class)
+        .hasMessage(
+            "the arm `flat+concern` reads the concern ids from the key `nav.concern-ids`, which"
+                + " names none");
+  }
+
+  @Test
   void generatedVariantWithNoFreshKeptLineGivesTheFlatContext() {
     ArmTools plain = flat(Variant.GENERATED, new TestCorpusBuilder());
 

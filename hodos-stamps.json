@@ -1078,17 +1078,17 @@
     "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
     "kind" : "mentions",
     "to" : "#code:GeneratedSummary",
-    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
   }, {
     "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
     "kind" : "mentions",
     "to" : "#code:Summaries",
-    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
   }, {
     "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
     "kind" : "mentions",
     "to" : "#code:SummariesFile",
-    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
   }, {
     "from" : "index#requirement:a-profile-may-name-a-node-s-summary",
     "kind" : "mentions",
@@ -1189,6 +1189,21 @@
     "kind" : "mentions",
     "to" : "#code:ConfigurationReader",
     "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+  }, {
+    "from" : "index#requirement:kept-queries-are-searched-while-fresh",
+    "kind" : "mentions",
+    "to" : "#code:Indexing",
+    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
+  }, {
+    "from" : "index#requirement:kept-queries-are-searched-while-fresh",
+    "kind" : "mentions",
+    "to" : "#code:Postings",
+    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
+  }, {
+    "from" : "index#requirement:kept-queries-are-searched-while-fresh",
+    "kind" : "mentions",
+    "to" : "#code:Summaries",
+    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
   }, {
     "from" : "index#requirement:neighbours-follow-typed-edges",
     "kind" : "mentions",
@@ -1324,6 +1339,31 @@
     "kind" : "mentions",
     "to" : "#code:Verbs",
     "fingerprint" : "700aa80be16ea964c484373eef143e0782139bc1d7fce61efb40d777121509ac"
+  }, {
+    "from" : "index#requirement:the-model-writes-a-requirement-s-line-and-queries-once",
+    "kind" : "mentions",
+    "to" : "#code:IndexWrite",
+    "fingerprint" : "dc12b7e62ec1ede8ea4d55c6ad55ee5b302149b6088e758be073492bbe9892c7"
+  }, {
+    "from" : "index#requirement:the-model-writes-a-requirement-s-line-and-queries-once",
+    "kind" : "mentions",
+    "to" : "#code:SummariesFile",
+    "fingerprint" : "dc12b7e62ec1ede8ea4d55c6ad55ee5b302149b6088e758be073492bbe9892c7"
+  }, {
+    "from" : "index#requirement:the-model-writes-a-requirement-s-line-and-queries-once",
+    "kind" : "mentions",
+    "to" : "#code:SummaryWriter",
+    "fingerprint" : "dc12b7e62ec1ede8ea4d55c6ad55ee5b302149b6088e758be073492bbe9892c7"
+  }, {
+    "from" : "index#requirement:the-printed-index-takes-a-shape",
+    "kind" : "mentions",
+    "to" : "#code:IndexCommand",
+    "fingerprint" : "da7ece3e2102d22b1de76495a55634f9f9405ca4d56a55a81b044f70e43593c3"
+  }, {
+    "from" : "index#requirement:the-printed-index-takes-a-shape",
+    "kind" : "mentions",
+    "to" : "#code:IndexShape",
+    "fingerprint" : "da7ece3e2102d22b1de76495a55634f9f9405ca4d56a55a81b044f70e43593c3"
   }, {
     "from" : "links#requirement:a-link-reaches-what-its-host-serves",
     "kind" : "mentions",
@@ -1615,6 +1655,21 @@
     "to" : "#code:CaseReader",
     "fingerprint" : "7ebe7a11901b521490255930e47e91d4972a4419bd34e5e77f264457d201b769"
   }, {
+    "from" : "nav#requirement:a-concern-arm-keeps-one-concern-s-lines",
+    "kind" : "mentions",
+    "to" : "#code:ArmTools",
+    "fingerprint" : "c70bed7d8b1361ec67a0f6559a6526df7e8d8d3f32b41debd3bd5e31ad0cbb06"
+  }, {
+    "from" : "nav#requirement:a-concern-arm-keeps-one-concern-s-lines",
+    "kind" : "mentions",
+    "to" : "#code:ConcernIdsFile",
+    "fingerprint" : "c70bed7d8b1361ec67a0f6559a6526df7e8d8d3f32b41debd3bd5e31ad0cbb06"
+  }, {
+    "from" : "nav#requirement:a-concern-arm-keeps-one-concern-s-lines",
+    "kind" : "mentions",
+    "to" : "#code:ConcernRule",
+    "fingerprint" : "c70bed7d8b1361ec67a0f6559a6526df7e8d8d3f32b41debd3bd5e31ad0cbb06"
+  }, {
     "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "kind" : "mentions",
     "to" : "#code:Injection",
@@ -1710,6 +1765,16 @@
     "to" : "#code:Scorer",
     "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
   }, {
+    "from" : "nav#requirement:a-shortlist-arm-gives-the-lines-ranked-for-the-task",
+    "kind" : "mentions",
+    "to" : "#code:Shortlist",
+    "fingerprint" : "05da01f2f20480e542d8bcdf93003c07ed4129631e76d65d0dbb148eb1d49c83"
+  }, {
+    "from" : "nav#requirement:a-shortlist-arm-gives-the-lines-ranked-for-the-task",
+    "kind" : "mentions",
+    "to" : "#code:VerbTools",
+    "fingerprint" : "05da01f2f20480e542d8bcdf93003c07ed4129631e76d65d0dbb148eb1d49c83"
+  }, {
     "from" : "nav#requirement:a-store-arm-compiles-one-tree-s-indexes-by-store",
     "kind" : "mentions",
     "to" : "#code:ArmTools",
@@ -1719,6 +1784,26 @@
     "kind" : "mentions",
     "to" : "#code:StoreArm",
     "fingerprint" : "d1bd5e9031812b11f0effd9f13ff9a19d86113bdbfbae1c61048d6f6abf899bd"
+  }, {
+    "from" : "nav#requirement:a-two-level-arm-opens-a-capability-s-lines-on-demand",
+    "kind" : "mentions",
+    "to" : "#code:CapabilityLines",
+    "fingerprint" : "d7ff5c32db6e8af1122c00525fc168471ab2dca872e8f5f4d921e023326fc6b7"
+  }, {
+    "from" : "nav#requirement:a-two-level-arm-opens-a-capability-s-lines-on-demand",
+    "kind" : "mentions",
+    "to" : "#code:VerbTools",
+    "fingerprint" : "d7ff5c32db6e8af1122c00525fc168471ab2dca872e8f5f4d921e023326fc6b7"
+  }, {
+    "from" : "nav#requirement:a-variant-shapes-the-flat-arm-s-index",
+    "kind" : "mentions",
+    "to" : "#code:ArmTools",
+    "fingerprint" : "2570c202b68a475e9c78137b6216bd0f176186b3a69488b2c0ae8044ec646506"
+  }, {
+    "from" : "nav#requirement:a-variant-shapes-the-flat-arm-s-index",
+    "kind" : "mentions",
+    "to" : "#code:Variant",
+    "fingerprint" : "2570c202b68a475e9c78137b6216bd0f176186b3a69488b2c0ae8044ec646506"
   }, {
     "from" : "nav#requirement:arms-are-compared-by-paired-differences",
     "kind" : "mentions",
@@ -1730,10 +1815,55 @@
     "to" : "#code:ClusteredError",
     "fingerprint" : "6098e95933e7bc63e999f6efd82ff71211fc17bb4a3c03d86cc1bb002b0e66de"
   }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:BenchReport",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:ClaudeCliJson",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:NavScoreCommand",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:RunLog",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:Scorer",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:Spending",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "kind" : "mentions",
+    "to" : "#code:Usage",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
     "from" : "nav#requirement:cases-are-drafted-from-archived-changes",
     "kind" : "mentions",
     "to" : "#code:Drafter",
     "fingerprint" : "726eba59b13ff3667f470f106ef3ace0835032d71245bfae96860818811ee2fc"
+  }, {
+    "from" : "nav#requirement:the-ceiling-reports-recall-at-each-k",
+    "kind" : "mentions",
+    "to" : "#code:Ceiling",
+    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
+  }, {
+    "from" : "nav#requirement:the-ceiling-reports-recall-at-each-k",
+    "kind" : "mentions",
+    "to" : "#code:NavCeilingCommand",
+    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
     "kind" : "specifies",
@@ -2398,7 +2528,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-52-generated-summaries",
     "kind" : "specifies",
     "to" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
-    "fingerprint" : "730190585a88f7005396a833bea53cca8625a9ec25abf8ecc7a0acfd9a487801"
+    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-53",
     "kind" : "specifies",
@@ -3454,6 +3584,56 @@
     "kind" : "specifies",
     "to" : "cli#requirement:the-root-help-groups-the-commands",
     "fingerprint" : "408dafa5bc1f859f6d56df66d34ca1563c4c7bb352eeefbd993c6ba4cdba4c7c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
+    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "index#requirement:kept-queries-are-searched-while-fresh",
+    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-model-writes-a-requirement-s-line-and-queries-once",
+    "fingerprint" : "dc12b7e62ec1ede8ea4d55c6ad55ee5b302149b6088e758be073492bbe9892c7"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "index#requirement:the-printed-index-takes-a-shape",
+    "fingerprint" : "da7ece3e2102d22b1de76495a55634f9f9405ca4d56a55a81b044f70e43593c3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-concern-arm-keeps-one-concern-s-lines",
+    "fingerprint" : "c70bed7d8b1361ec67a0f6559a6526df7e8d8d3f32b41debd3bd5e31ad0cbb06"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-shortlist-arm-gives-the-lines-ranked-for-the-task",
+    "fingerprint" : "05da01f2f20480e542d8bcdf93003c07ed4129631e76d65d0dbb148eb1d49c83"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-two-level-arm-opens-a-capability-s-lines-on-demand",
+    "fingerprint" : "d7ff5c32db6e8af1122c00525fc168471ab2dca872e8f5f4d921e023326fc6b7"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-variant-shapes-the-flat-arm-s-index",
+    "fingerprint" : "2570c202b68a475e9c78137b6216bd0f176186b3a69488b2c0ae8044ec646506"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:billed-tokens-weigh-cached-input-apart",
+    "fingerprint" : "b06cf84936d2e997a8cdce73178035e288485a9490622ea7124f15336e207546"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-94-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:the-ceiling-reports-recall-at-each-k",
+    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
   }, {
     "from" : "org#requirement:a-business-requirement-names-no-deployment",
     "kind" : "mentions",
