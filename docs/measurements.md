@@ -10,6 +10,48 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 - A private corpus appears as an aggregate under the name "a private custom-format corpus", nothing else of it.
 - A number quoted elsewhere links to its section here, never restates it.
 
+## 2026-12-26 the nav arms rerun on Claude Haiku (M1)
+
+- `hodos nav bench stand/cases/hodos --tree . --parallel 4 --minutes 40` from a copy of hodos's tree at `07bdf78` whose
+  `hodos.yml` names `nav.arms: [flat, search, neighbours, tools]`, `nav.seeds: 3`, `nav.time-limit: 600`, the price and
+  `claude-cli` as the [experiment 5 section](#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7);
+  scored by `hodos nav score`, error as there: paired by seed, averaged per case, standard error over the 20 cases
+  (recall and f1 over the 18 cases with gold).
+- Stage C, the flat arm over the tree at `855112a` (the old index), ran with the current CLI: the CLI at `855112a` has no
+  `claude-cli` driver. Its `hodos.yml` names the same model and price, and `caps: {summary-chars: 185}` as it stood.
+- All 240 stage A runs and the 60 stage C runs are new. No run failed in the model; one run ended at the hop limit.
+- Stage B (the second corpus's cases) was not run: no arm beats `flat` past 2 SE on recall or f1, so no default has a change to check.
+
+| arm, against `flat` | recall (SE) | f1 (SE) | tokens read (SE) | hops (SE) |
+|---------------------|-------------|---------|------------------|-----------|
+| `search` | -0.00 (0.05) | +0.05 (0.05) | +903 (177) | +0.62 (0.27) |
+| `neighbours` | -0.00 (0.04) | +0.07 (0.04) | +833 (187) | +0.70 (0.28) |
+| `tools` | -0.48 (0.06) | -0.29 (0.07) | -6601 (317) | +1.53 (0.25) |
+| stage C: old index (`855112a`), against today's `flat` | +0.02 (0.04) | +0.06 (0.04) | -317 (53) | -0.30 (0.25) |
+
+| arm | runs | recall | f1 | tokens read | hops | hop-limit endings |
+|-----|------|--------|----|-------------|------|-------------------|
+| `flat` | 60 | 0.84 | 0.66 | 7982 | 0.42 | 1 |
+| `search` | 60 | 0.84 | 0.71 | 8885 | 1.03 | 0 |
+| `neighbours` | 60 | 0.84 | 0.73 | 8814 | 1.12 | 0 |
+| `tools` | 60 | 0.36 | 0.37 | 1381 | 1.95 | 0 |
+| old index, `flat` | 60 | 0.87 | 0.72 | 7664 | 0.12 | 0 |
+
+- Cost, stage A: 240 runs, 7.99 M input and 0.39 M output tokens, 0.99 USD at list price, 43 model-minutes summed over
+  four parallel runs (about 35 minutes wall, estimate).
+- Cost, stage C: 60 runs, 1.18 M input and 0.07 M output tokens, 0.16 USD at list price, 7 model-minutes summed.
+- Answers by the 2 SE rule: no arm beats `flat` past 2 SE on recall or f1. `search` and `neighbours` gain f1 within
+  error and cost more tokens and hops past 2 SE. `tools` loses recall and f1 past 2 SE and saves tokens past 2 SE.
+  Stage C: recall and f1 within error, the old index reads fewer tokens past 2 SE; the token difference is not within
+  error, so the open pair is not closed.
+
+Led to:
+- `flat` stays the default: no arm wins past 2 SE on recall or f1.
+- `search` and `neighbours` stay arms: their f1 gain is within error and both add tokens and hops past 2 SE.
+- `tools` stays an arm, not a default: it loses recall and f1 past 2 SE; its token saving is the trade it offers.
+- The flat redesign is reopened: the old index reads 317 fewer tokens past 2 SE at equal quality, so today's flat
+  index must find where its added tokens go and win them back.
+
 ## 2026-12-26 the MCP surface's experiment 5, fewer hops, on Claude Haiku (M7)
 
 - `hodos nav bench stand/cases/hodos --tree . --parallel 4` from a copy of hodos's tree at `5cdfd86` whose `hodos.yml`
