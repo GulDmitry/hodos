@@ -2,14 +2,15 @@ package dev.hodos.check;
 
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public final class SymbolsGate implements Gate {
 
@@ -30,9 +31,22 @@ public final class SymbolsGate implements Gate {
             .distinct()
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList(),
-        tree.kinds().contains(NodeKind.CODE_SYMBOL)
-            ? List.of()
-            : List.of("no configured source root exists, so no code symbol was checked"));
+        Stream.concat(
+                tree.kinds().contains(NodeKind.CODE_SYMBOL)
+                    ? Stream.<String>empty()
+                    : Stream.of("no configured source root exists, so no code symbol was checked"),
+                tree.graph().diagnostics().stream()
+                    .filter(each -> Diagnostic.UNPARSED_SOURCE.equals(each.code()))
+                    .map(each ->
+                        each.code()
+                            + ": "
+                            + each.subject()
+                            + ":"
+                            + each.spans().getFirst().firstLine()
+                            + " does not parse")
+                    .distinct()
+                    .sorted())
+            .toList());
   }
 
   private static Optional<Finding> finding(Edge edge) {

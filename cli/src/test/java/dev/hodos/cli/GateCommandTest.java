@@ -228,6 +228,8 @@ class GateCommandTest {
     "symbols, unmatched-glob, 1",
     "symbols, unknown-capability, 2",
     "symbols, no-source-root, 0",
+    "symbols, languages-clean, 0",
+    "symbols, languages-missing, 1",
     "states, clean, 0",
     "states, unknown-state, 1",
     "states, dead-end, 1",

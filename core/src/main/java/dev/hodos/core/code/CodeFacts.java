@@ -81,7 +81,9 @@ public final class CodeFacts {
     return new Graph(
         all,
         Stream.of(graph.edges(), mentions, governs(nodes), realizes).flatMap(List::stream).toList(),
-        graph.diagnostics());
+        Stream.concat(
+                graph.diagnostics().stream(), coded ? symbols.unparsed().stream() : Stream.empty())
+            .toList());
   }
 
   private Stream<Code> named(

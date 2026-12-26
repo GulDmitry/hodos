@@ -2,6 +2,7 @@ package dev.hodos.adapter.treesitter;
 
 import com.google.re2j.Pattern;
 import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.SourceQueries;
 import dev.hodos.core.port.Symbols;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,6 +28,7 @@ public final class DeclaredSymbols implements Symbols {
   private final SourceQueries queries;
   private @Nullable SortedMap<String, String> texts;
   private @Nullable Map<String, Span> declared;
+  private final List<Diagnostic> unparsed = new ArrayList<>();
 
   public DeclaredSymbols(Path root, List<String> sources, SourceQueries queries) {
     this.root = root;
@@ -57,6 +60,12 @@ public final class DeclaredSymbols implements Symbols {
           return String.join(
               "\n", lines.subList(first, Math.clamp(span.lastLine(), first, lines.size())));
         });
+  }
+
+  @Override
+  public List<Diagnostic> unparsed() {
+    types();
+    return List.copyOf(unparsed);
   }
 
   @Override
@@ -105,8 +114,14 @@ public final class DeclaredSymbols implements Symbols {
       language(file.getKey())
           .ifPresent(language -> {
             String query = language + "/types";
-            for (SourceQueries.Match match :
-                queries.run(language, query, file.getKey(), file.getValue()).matches()) {
+            SourceQueries.Result result =
+                queries.run(language, query, file.getKey(), file.getValue());
+            result
+                .parseError()
+                .ifPresent(span ->
+                    unparsed.add(
+                        new Diagnostic(Diagnostic.UNPARSED_SOURCE, file.getKey(), List.of(span))));
+            for (SourceQueries.Match match : result.matches()) {
               found.putIfAbsent(
                   match.first("type").orElseThrow().text(),
                   match.first("decl").orElseThrow().span());

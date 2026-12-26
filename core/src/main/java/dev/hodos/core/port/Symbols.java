@@ -1,6 +1,8 @@
 package dev.hodos.core.port;
 
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -23,4 +25,9 @@ public interface Symbols {
   Optional<String> text(String symbol);
 
   boolean matches(String glob);
+
+  /** The code files the language could not parse, so declared no symbol; none by default. */
+  default List<Diagnostic> unparsed() {
+    return List.of();
+  }
 }

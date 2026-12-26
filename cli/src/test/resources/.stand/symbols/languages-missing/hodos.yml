@@ -1,0 +1,3 @@
+code:
+  sources: [src/main/php, src/main/ts]
+  governs: { demo: ['src/main/**'] }

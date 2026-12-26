@@ -1,5 +1,6 @@
 package dev.hodos.cli;
 
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.Symbols;
 import java.util.List;
@@ -36,5 +37,10 @@ final class LanguageSymbols implements Symbols {
   @Override
   public boolean matches(String glob) {
     return languages.stream().anyMatch(each -> each.matches(glob));
+  }
+
+  @Override
+  public List<Diagnostic> unparsed() {
+    return languages.stream().flatMap(each -> each.unparsed().stream()).toList();
   }
 }

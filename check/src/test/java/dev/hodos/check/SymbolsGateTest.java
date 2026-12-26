@@ -2,6 +2,7 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -60,6 +61,24 @@ class SymbolsGateTest {
                 "specs/check/spec.md",
                 6,
                 "symbol `LinksGate` of `check#requirement:links` is declared in no source root"));
+  }
+
+  @Test
+  void unparsedCodeFileGivesOneNoticeAndNoFinding() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .diagnostic("unparsed-source", "src/Bad.php", new Span("src/Bad.php", 2, 2))
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.CODE_SYMBOL),
+            Map.of(),
+            Map.of());
+
+    GateResult result = gate.run(tree);
+
+    assertThat(result.findings()).isEmpty();
+    assertThat(result.notices()).containsExactly("unparsed-source: src/Bad.php:2 does not parse");
   }
 
   @Test
