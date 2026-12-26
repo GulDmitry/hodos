@@ -7,18 +7,26 @@ Holds the one typed graph every gate and verb reads: kinds, canonical ids, spans
 
 ### Requirement: The node kinds are closed
 A node SHALL be a document, section, capability, requirement, scenario, change, decision, rule, term, code symbol, test, entity,
-field, state, transition, operation, message, screen, UI state, copy key or component ([0008](../../../docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)).
+field, state, transition, operation, message, screen, UI state, copy key, component, system, container, instance,
+repository or context ([0008](../../../docs/decisions/0008-one-typed-graph-built-by-format-profiles.md)).
 A fragment holding another kind SHALL be refused, naming the kind and its source (`NodeKind`).
 #### Scenario: A node kind nobody declared
 - **WHEN** a fragment holds a node of kind `question`
 - **THEN** the build fails naming `question` and the fragment's source
+#### Scenario: A system of the architecture model
+- **WHEN** a fragment holds a node of kind `system`
+- **THEN** the graph holds it
 
 ### Requirement: The edge kinds are closed
 An edge SHALL be one of links, mentions, defines, governs, tests, supersedes, specifies, realizes, persists, exposes, emits,
-consumes, renders and depends-on. A fragment holding another kind SHALL be refused, naming the kind and its source (`EdgeKind`).
+consumes, renders, depends-on, part-of, runs and owns. A fragment holding another kind SHALL be refused, naming the kind and
+its source (`EdgeKind`).
 #### Scenario: An edge kind nobody declared
 - **WHEN** a fragment holds an edge of kind `blocks`
 - **THEN** the build fails naming `blocks` and the fragment's source
+#### Scenario: A repository owning a container
+- **WHEN** a fragment holds an edge of kind `owns`
+- **THEN** the graph holds it
 
 ### Requirement: A node has one canonical id and a source span
 Every node SHALL carry a canonical id, its kind, its layer, the span of its source: file, first and last line, and the fields

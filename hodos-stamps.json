@@ -1,9 +1,19 @@
 {
   "stamps" : [ {
+    "from" : "advise#requirement:a-capability-s-unspecified-facts-are-advised-to-be-specified",
+    "kind" : "mentions",
+    "to" : "#code:IntentCoverageRecommender",
+    "fingerprint" : "e362cc045fe3f5f856764eafc85893f66ea08ba03795758010a0b42034f84db2"
+  }, {
     "from" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
     "kind" : "mentions",
     "to" : "#code:FlattenIndexRecommender",
-    "fingerprint" : "9e3c4c122f9bfbe0b6200b2413a34bd4122ac22628d2a9ead64e4c07b7dafde5"
+    "fingerprint" : "4c1452bdcc7875b00d6b0f2b142b996bd9bc90c78d504a05213f1eae46b6bd97"
+  }, {
+    "from" : "advise#requirement:a-deployment-term-in-a-business-requirement-is-advised-to-move",
+    "kind" : "mentions",
+    "to" : "#code:MoveBetweenLayersRecommender",
+    "fingerprint" : "42ebeb767bca49c626400e6fc23c7e172bbeb8910e8e182f58c321c20fbb1dd2"
   }, {
     "from" : "advise#requirement:a-fact-kept-in-several-places-is-advised-to-keep-one-source",
     "kind" : "mentions",
@@ -19,6 +29,11 @@
     "kind" : "mentions",
     "to" : "#code:OneSourceRecommender",
     "fingerprint" : "434ddbd0f1ca00db11d614339d7d7b86609faba71872fda815621f93264b636c"
+  }, {
+    "from" : "advise#requirement:a-fact-page-past-its-budget-is-advised-to-split-by-aggregate",
+    "kind" : "mentions",
+    "to" : "#code:SplitByAggregateRecommender",
+    "fingerprint" : "b4fbe1a5b66ee86ace8fe3684567941cb508c6f407608cb7953b1351d424a032"
   }, {
     "from" : "advise#requirement:a-measurement-record-names-what-it-ran-on",
     "kind" : "mentions",
@@ -219,6 +234,11 @@
     "kind" : "mentions",
     "to" : "#code:CachedGates",
     "fingerprint" : "d583f2dfcdd466b2d3c49bde6d4636b053b875b5a3f3bbec93b4cc4b889abfeb"
+  }, {
+    "from" : "cache#requirement:a-mount-s-files-key-the-run",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationAssembly",
+    "fingerprint" : "12e619fe82f546875b5d0a5a74cd2876c4251d420f4fc1381580aa82b5c7a8b7"
   }, {
     "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
     "kind" : "mentions",
@@ -645,6 +665,21 @@
     "to" : "#code:StateNames",
     "fingerprint" : "80c06e91c9358f7adeef6f5acf2a7045069250fc9dfcece596465d068480d691"
   }, {
+    "from" : "consistency#requirement:a-concept-is-compared-across-mounts",
+    "kind" : "mentions",
+    "to" : "#code:EnumsGate",
+    "fingerprint" : "c467bef65b7fca1d164ebdba87f8b41f0c1eb05cf9e8853af604f485b477fd9a"
+  }, {
+    "from" : "consistency#requirement:a-concept-is-compared-across-mounts",
+    "kind" : "mentions",
+    "to" : "#code:FieldsGate",
+    "fingerprint" : "c467bef65b7fca1d164ebdba87f8b41f0c1eb05cf9e8853af604f485b477fd9a"
+  }, {
+    "from" : "consistency#requirement:a-concept-is-compared-across-mounts",
+    "kind" : "mentions",
+    "to" : "#code:Realisations",
+    "fingerprint" : "c467bef65b7fca1d164ebdba87f8b41f0c1eb05cf9e8853af604f485b477fd9a"
+  }, {
     "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
     "kind" : "mentions",
     "to" : "#code:ModelCheck",
@@ -694,6 +729,16 @@
     "kind" : "mentions",
     "to" : "#code:RulesGate",
     "fingerprint" : "ed3fbe5c6102d9790af5fd931c63872d077cfc6a16d0d615dc6211ce21d74681"
+  }, {
+    "from" : "consistency#requirement:an-entity-with-states-and-no-transition-holds-a-value-set",
+    "kind" : "mentions",
+    "to" : "#code:Machines",
+    "fingerprint" : "c1020345d2cf473b0b6cb774960dec1772926f27a80b6e1d9095c7e932bb8975"
+  }, {
+    "from" : "consistency#requirement:an-entity-with-states-and-no-transition-holds-a-value-set",
+    "kind" : "mentions",
+    "to" : "#code:StatesGate",
+    "fingerprint" : "c1020345d2cf473b0b6cb774960dec1772926f27a80b6e1d9095c7e932bb8975"
   }, {
     "from" : "consistency#requirement:every-cited-command-exists",
     "kind" : "mentions",
@@ -783,7 +828,7 @@
     "from" : "consistency#requirement:no-edge-kind-forms-a-cycle",
     "kind" : "mentions",
     "to" : "#code:CyclesGate",
-    "fingerprint" : "d932735ac40e882fc6308918f94199f5d74991659065768357b12721b06aa14e"
+    "fingerprint" : "30a3f0e4ba8c09fa0a423dbe39d3dd1551959a6a0dc68af1855471bba2dc1b15"
   }, {
     "from" : "consistency#requirement:no-page-holds-an-unresolved-marker",
     "kind" : "mentions",
@@ -823,7 +868,7 @@
     "from" : "consistency#requirement:one-term-has-one-meaning",
     "kind" : "mentions",
     "to" : "#code:TermMeanings",
-    "fingerprint" : "4fc6106270ad377ec6075d5ca41679dbca2892c9d8b72dd152f60be995e28134"
+    "fingerprint" : "0381b4e4a7f358003f861461d8e1b049297d40cc6ba70b38a719d78b43636e3d"
   }, {
     "from" : "consistency#requirement:the-same-situation-has-one-outcome",
     "kind" : "mentions",
@@ -928,12 +973,12 @@
     "from" : "graph#requirement:the-edge-kinds-are-closed",
     "kind" : "mentions",
     "to" : "#code:EdgeKind",
-    "fingerprint" : "2f77c8d363646d81a083d4cbb2cec0d2b7cd1e31945ee6c2b5b2ed20b8a86772"
+    "fingerprint" : "569faf433a9855e08628b19a844c5ee68333db73602fa237d408964af8d46688"
   }, {
     "from" : "graph#requirement:the-node-kinds-are-closed",
     "kind" : "mentions",
     "to" : "#code:NodeKind",
-    "fingerprint" : "04eb5b756ff5bd44d123c14b2142d66152a6561bd1a102e7b45c8a8663dc9f1c"
+    "fingerprint" : "51d876ec2157eaa29cfe8d785190fcddfb4e7d575cabcdf69312fa63c3ac3648"
   }, {
     "from" : "graph#requirement:the-same-tree-gives-the-same-graph",
     "kind" : "mentions",
@@ -1029,6 +1074,26 @@
     "kind" : "mentions",
     "to" : "#code:Synonyms",
     "fingerprint" : "ae5609552b55f1832a7ef1de89cb3d471920fcc8fb255f3bb437b6ac6ee2fd72"
+  }, {
+    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "kind" : "mentions",
+    "to" : "#code:FlatIndex",
+    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+  }, {
+    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "kind" : "mentions",
+    "to" : "#code:IndexGate",
+    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+  }, {
+    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "kind" : "mentions",
+    "to" : "#code:NavigabilityGate",
+    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+  }, {
+    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "kind" : "mentions",
+    "to" : "#code:Routes",
+    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
   }, {
     "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
     "kind" : "mentions",
@@ -1595,6 +1660,16 @@
     "to" : "#code:Scorer",
     "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
   }, {
+    "from" : "nav#requirement:a-store-arm-compiles-one-tree-s-indexes-by-store",
+    "kind" : "mentions",
+    "to" : "#code:ArmTools",
+    "fingerprint" : "d1bd5e9031812b11f0effd9f13ff9a19d86113bdbfbae1c61048d6f6abf899bd"
+  }, {
+    "from" : "nav#requirement:a-store-arm-compiles-one-tree-s-indexes-by-store",
+    "kind" : "mentions",
+    "to" : "#code:StoreArm",
+    "fingerprint" : "d1bd5e9031812b11f0effd9f13ff9a19d86113bdbfbae1c61048d6f6abf899bd"
+  }, {
     "from" : "nav#requirement:arms-are-compared-by-paired-differences",
     "kind" : "mentions",
     "to" : "#code:Bench",
@@ -1618,12 +1693,12 @@
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
     "kind" : "specifies",
     "to" : "graph#requirement:the-edge-kinds-are-closed",
-    "fingerprint" : "2f77c8d363646d81a083d4cbb2cec0d2b7cd1e31945ee6c2b5b2ed20b8a86772"
+    "fingerprint" : "569faf433a9855e08628b19a844c5ee68333db73602fa237d408964af8d46688"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
     "kind" : "specifies",
     "to" : "graph#requirement:the-node-kinds-are-closed",
-    "fingerprint" : "04eb5b756ff5bd44d123c14b2142d66152a6561bd1a102e7b45c8a8663dc9f1c"
+    "fingerprint" : "51d876ec2157eaa29cfe8d785190fcddfb4e7d575cabcdf69312fa63c3ac3648"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-1",
     "kind" : "specifies",
@@ -1858,7 +1933,7 @@
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-26",
     "kind" : "specifies",
     "to" : "consistency#requirement:one-term-has-one-meaning",
-    "fingerprint" : "4fc6106270ad377ec6075d5ca41679dbca2892c9d8b72dd152f60be995e28134"
+    "fingerprint" : "0381b4e4a7f358003f861461d8e1b049297d40cc6ba70b38a719d78b43636e3d"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-23-hodos-27",
     "kind" : "specifies",
@@ -2063,7 +2138,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-25-reach",
     "kind" : "specifies",
     "to" : "consistency#requirement:one-term-has-one-meaning",
-    "fingerprint" : "4fc6106270ad377ec6075d5ca41679dbca2892c9d8b72dd152f60be995e28134"
+    "fingerprint" : "0381b4e4a7f358003f861461d8e1b049297d40cc6ba70b38a719d78b43636e3d"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-29-code-graph",
     "kind" : "specifies",
@@ -2298,7 +2373,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-54",
     "kind" : "specifies",
     "to" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
-    "fingerprint" : "9e3c4c122f9bfbe0b6200b2413a34bd4122ac22628d2a9ead64e4c07b7dafde5"
+    "fingerprint" : "4c1452bdcc7875b00d6b0f2b142b996bd9bc90c78d504a05213f1eae46b6bd97"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-54",
     "kind" : "specifies",
@@ -2503,7 +2578,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
     "kind" : "specifies",
     "to" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
-    "fingerprint" : "9e3c4c122f9bfbe0b6200b2413a34bd4122ac22628d2a9ead64e4c07b7dafde5"
+    "fingerprint" : "4c1452bdcc7875b00d6b0f2b142b996bd9bc90c78d504a05213f1eae46b6bd97"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-advise-more",
     "kind" : "specifies",
@@ -3089,6 +3164,486 @@
     "kind" : "specifies",
     "to" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "fingerprint" : "944584df2ae96280668d0cde149c9a6b168fe4f0831179949969c2a04106aa1e"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-capability-s-unspecified-facts-are-advised-to-be-specified",
+    "fingerprint" : "e362cc045fe3f5f856764eafc85893f66ea08ba03795758010a0b42034f84db2"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-deep-path-to-content-is-advised-to-be-flattened",
+    "fingerprint" : "4c1452bdcc7875b00d6b0f2b142b996bd9bc90c78d504a05213f1eae46b6bd97"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-deployment-term-in-a-business-requirement-is-advised-to-move",
+    "fingerprint" : "42ebeb767bca49c626400e6fc23c7e172bbeb8910e8e182f58c321c20fbb1dd2"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "advise#requirement:a-fact-page-past-its-budget-is-advised-to-split-by-aggregate",
+    "fingerprint" : "b4fbe1a5b66ee86ace8fe3684567941cb508c6f407608cb7953b1351d424a032"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cache#requirement:a-mount-s-files-key-the-run",
+    "fingerprint" : "12e619fe82f546875b5d0a5a74cd2876c4251d420f4fc1381580aa82b5c7a8b7"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:a-concept-is-compared-across-mounts",
+    "fingerprint" : "c467bef65b7fca1d164ebdba87f8b41f0c1eb05cf9e8853af604f485b477fd9a"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:an-entity-with-states-and-no-transition-holds-a-value-set",
+    "fingerprint" : "c1020345d2cf473b0b6cb774960dec1772926f27a80b6e1d9095c7e932bb8975"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:no-edge-kind-forms-a-cycle",
+    "fingerprint" : "30a3f0e4ba8c09fa0a423dbe39d3dd1551959a6a0dc68af1855471bba2dc1b15"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:one-term-has-one-meaning",
+    "fingerprint" : "0381b4e4a7f358003f861461d8e1b049297d40cc6ba70b38a719d78b43636e3d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "graph#requirement:the-edge-kinds-are-closed",
+    "fingerprint" : "569faf433a9855e08628b19a844c5ee68333db73602fa237d408964af8d46688"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "graph#requirement:the-node-kinds-are-closed",
+    "fingerprint" : "51d876ec2157eaa29cfe8d785190fcddfb4e7d575cabcdf69312fa63c3ac3648"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "nav#requirement:a-store-arm-compiles-one-tree-s-indexes-by-store",
+    "fingerprint" : "d1bd5e9031812b11f0effd9f13ff9a19d86113bdbfbae1c61048d6f6abf899bd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-business-requirement-names-no-deployment",
+    "fingerprint" : "6a2816b6a9cdb37571217fc3df76d520d51bda12716f153a0149c688619686a8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-call-to-another-service-is-a-fact-of-its-request-or-queue",
+    "fingerprint" : "c44e633897ab5f368e3addb32fb4513468fbee33f9c47ec5ef6cdc6ff10ee111"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-capability-is-an-aggregate-within-the-budgets",
+    "fingerprint" : "ef5479827687c3fc0b91ecc0c9ce00f8bcd04bc22a7c5604cf690a1ea91ca171"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-committed-generated-page-equals-its-render",
+    "fingerprint" : "b5ae297dbfc10d41eb37cd6c13837a4e853d971b0a5bb3c45173c39c36d6859c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-drafted-requirement-cites-the-facts-it-rests-on",
+    "fingerprint" : "b03532939cf4cb480f7d8816435ff858ddc15dd20d242675811990d150372ee1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-dsl-workspace-is-read-where-no-export-is-committed",
+    "fingerprint" : "29b76e5da75c88931ce02de3acd1e3e599358f39044d3b891acb8258d38de424"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-generated-page-holds-facts-and-no-invented-requirement",
+    "fingerprint" : "83f5f1eaff86747d316969256117d304a74fe9abc0841e342cce544038378f5b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-generated-page-is-marked-and-never-overwrites-a-person-s",
+    "fingerprint" : "0c45cd569456f4d6ecb7359f3d9d30df94b47f90fdce0e954690cde7954f8e72"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-graphql-schema-is-a-layer",
+    "fingerprint" : "e1f7077fac7b3f9e6b6c7324cc26743c4246a55c97ca6fd5a3234c1ed7240a0b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-model-drafts-requirements-and-the-gates-refuse-what-they-would-report",
+    "fingerprint" : "1ca28dc4a97987e688cf23b1beb967d05530a45026996f41b362f87de3371fb9"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-mount-s-files-are-read-under-its-id",
+    "fingerprint" : "f25e50ea74b356c6b6c931a2e79afdd659d12070c4c5ee991da96eb770e86daf"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-process-model-is-a-layer",
+    "fingerprint" : "953800ee0d430d2035b34034a96f98bd746facfc0c00ecf20add0ca9bddcae57"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-repository-owns-a-container-and-a-container-is-part-of-a-context",
+    "fingerprint" : "752027267b93a3b474f5d582f27dbbd2e4325da67ee5cbed2503efa9a7d4460c"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-requirement-sentence-is-linted-against-the-ears-patterns",
+    "fingerprint" : "042bf9b496831f466b0dfe000b75a67e19040ffa1d353ace2bcd047a97549c46"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:a-scip-index-joins-repositories-and-is-never-run",
+    "fingerprint" : "5fcde050b367209b2fc56d2e62a3f790afb12d8411f90302c24998bec4ca0a9d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:accepting-a-draft-stamps-its-links",
+    "fingerprint" : "d22c9044e65e7701e505fe40fc1ba5d264b524f294876f5ed95405a9bbd068a0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:an-organization-tree-is-read-by-the-organization-profile",
+    "fingerprint" : "409a464ca8ce31118aaba5aedf5072940d504b48f2a3abf64af264ec0ad37e95"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:calls-between-mounts-join-their-containers",
+    "fingerprint" : "86e82ec6ec72838cfb011632ed270b56db075e7e1f6d1dbdb7486d08a239c7ba"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:code-facts-come-from-tree-sitter-queries-kept-as-data",
+    "fingerprint" : "b139bacb3877d61e02de434176c23a075c931c844cdbe25ea3bcd47ed21de0cc"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:coverage-scores-the-facts-against-a-written-specification",
+    "fingerprint" : "ea222068accf27b2d60f4beaae52ba961bad352f7718126b31a100bd1300ee8f"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:generate-writes-one-store-a-context-and-a-system",
+    "fingerprint" : "ad521365b65b0c8490ae099e3f11f3034f171db86bd78f96e02f8bff000c59c7"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:java-facts-come-from-mapping-annotations",
+    "fingerprint" : "8dfc4278fb5d9b80508dc5e841138a1483d82b5802f874dc7746280465b6b1ba"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:php-facts-come-from-attributes-and-route-configuration",
+    "fingerprint" : "adc322e22ad7d15809a2e83c56444683e01fb0289a93a903f65e612d0550cbaa"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:the-architecture-model-is-read-from-its-export",
+    "fingerprint" : "1bff50e736549b30dd90a4dc1ca80dc2859b0cc57628b95c245fd22e31cbd8eb"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:the-model-and-the-mounts-correspond",
+    "fingerprint" : "cb977a7bb1295d50f0ba073bc1fb2168eeec2f126cbe3e5269b6d982e35f1847"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:the-model-s-relationships-match-the-code-s-calls",
+    "fingerprint" : "ebdbf5b1d817e23cd3e2c3fe0a98e750a3358f223ad34abe603fb09b78cc89b8"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:the-org-keys-are-checked-when-read",
+    "fingerprint" : "db0caf813d94924b5b68647ab88f1070f8a64376704267b1adf5a38da3c707b0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-91-specs-from-code",
+    "kind" : "specifies",
+    "to" : "org#requirement:typescript-facts-come-from-route-arrays",
+    "fingerprint" : "cd1eef621ad866d07a22b3896093232e8ac35cbe7f43e08d2f4dc968604f6e3b"
+  }, {
+    "from" : "org#requirement:a-business-requirement-names-no-deployment",
+    "kind" : "mentions",
+    "to" : "#code:LayerSeparationGate",
+    "fingerprint" : "6a2816b6a9cdb37571217fc3df76d520d51bda12716f153a0149c688619686a8"
+  }, {
+    "from" : "org#requirement:a-call-to-another-service-is-a-fact-of-its-request-or-queue",
+    "kind" : "mentions",
+    "to" : "#code:CallFacts",
+    "fingerprint" : "c44e633897ab5f368e3addb32fb4513468fbee33f9c47ec5ef6cdc6ff10ee111"
+  }, {
+    "from" : "org#requirement:a-capability-is-an-aggregate-within-the-budgets",
+    "kind" : "mentions",
+    "to" : "#code:Aggregates",
+    "fingerprint" : "ef5479827687c3fc0b91ecc0c9ce00f8bcd04bc22a7c5604cf690a1ea91ca171"
+  }, {
+    "from" : "org#requirement:a-capability-is-an-aggregate-within-the-budgets",
+    "kind" : "mentions",
+    "to" : "#code:CapabilityPlan",
+    "fingerprint" : "ef5479827687c3fc0b91ecc0c9ce00f8bcd04bc22a7c5604cf690a1ea91ca171"
+  }, {
+    "from" : "org#requirement:a-committed-generated-page-equals-its-render",
+    "kind" : "mentions",
+    "to" : "#code:GeneratedGate",
+    "fingerprint" : "b5ae297dbfc10d41eb37cd6c13837a4e853d971b0a5bb3c45173c39c36d6859c"
+  }, {
+    "from" : "org#requirement:a-drafted-requirement-cites-the-facts-it-rests-on",
+    "kind" : "mentions",
+    "to" : "#code:DraftMarkers",
+    "fingerprint" : "b03532939cf4cb480f7d8816435ff858ddc15dd20d242675811990d150372ee1"
+  }, {
+    "from" : "org#requirement:a-drafted-requirement-cites-the-facts-it-rests-on",
+    "kind" : "mentions",
+    "to" : "#code:EvidenceGate",
+    "fingerprint" : "b03532939cf4cb480f7d8816435ff858ddc15dd20d242675811990d150372ee1"
+  }, {
+    "from" : "org#requirement:a-dsl-workspace-is-read-where-no-export-is-committed",
+    "kind" : "mentions",
+    "to" : "#code:DslWorkspace",
+    "fingerprint" : "29b76e5da75c88931ce02de3acd1e3e599358f39044d3b891acb8258d38de424"
+  }, {
+    "from" : "org#requirement:a-generated-page-holds-facts-and-no-invented-requirement",
+    "kind" : "mentions",
+    "to" : "#code:CapabilitySpec",
+    "fingerprint" : "83f5f1eaff86747d316969256117d304a74fe9abc0841e342cce544038378f5b"
+  }, {
+    "from" : "org#requirement:a-generated-page-holds-facts-and-no-invented-requirement",
+    "kind" : "mentions",
+    "to" : "#code:FactPage",
+    "fingerprint" : "83f5f1eaff86747d316969256117d304a74fe9abc0841e342cce544038378f5b"
+  }, {
+    "from" : "org#requirement:a-generated-page-holds-facts-and-no-invented-requirement",
+    "kind" : "mentions",
+    "to" : "#code:StoreIndex",
+    "fingerprint" : "83f5f1eaff86747d316969256117d304a74fe9abc0841e342cce544038378f5b"
+  }, {
+    "from" : "org#requirement:a-generated-page-holds-facts-and-no-invented-requirement",
+    "kind" : "mentions",
+    "to" : "#code:TopIndex",
+    "fingerprint" : "83f5f1eaff86747d316969256117d304a74fe9abc0841e342cce544038378f5b"
+  }, {
+    "from" : "org#requirement:a-generated-page-is-marked-and-never-overwrites-a-person-s",
+    "kind" : "mentions",
+    "to" : "#code:Fingerprint",
+    "fingerprint" : "0c45cd569456f4d6ecb7359f3d9d30df94b47f90fdce0e954690cde7954f8e72"
+  }, {
+    "from" : "org#requirement:a-generated-page-is-marked-and-never-overwrites-a-person-s",
+    "kind" : "mentions",
+    "to" : "#code:OrgFolder",
+    "fingerprint" : "0c45cd569456f4d6ecb7359f3d9d30df94b47f90fdce0e954690cde7954f8e72"
+  }, {
+    "from" : "org#requirement:a-generated-page-is-marked-and-never-overwrites-a-person-s",
+    "kind" : "mentions",
+    "to" : "#code:Page",
+    "fingerprint" : "0c45cd569456f4d6ecb7359f3d9d30df94b47f90fdce0e954690cde7954f8e72"
+  }, {
+    "from" : "org#requirement:a-graphql-schema-is-a-layer",
+    "kind" : "mentions",
+    "to" : "#code:SdlLayer",
+    "fingerprint" : "e1f7077fac7b3f9e6b6c7324cc26743c4246a55c97ca6fd5a3234c1ed7240a0b"
+  }, {
+    "from" : "org#requirement:a-model-drafts-requirements-and-the-gates-refuse-what-they-would-report",
+    "kind" : "mentions",
+    "to" : "#code:DraftChecks",
+    "fingerprint" : "1ca28dc4a97987e688cf23b1beb967d05530a45026996f41b362f87de3371fb9"
+  }, {
+    "from" : "org#requirement:a-model-drafts-requirements-and-the-gates-refuse-what-they-would-report",
+    "kind" : "mentions",
+    "to" : "#code:DraftRequest",
+    "fingerprint" : "1ca28dc4a97987e688cf23b1beb967d05530a45026996f41b362f87de3371fb9"
+  }, {
+    "from" : "org#requirement:a-model-drafts-requirements-and-the-gates-refuse-what-they-would-report",
+    "kind" : "mentions",
+    "to" : "#code:Drafts",
+    "fingerprint" : "1ca28dc4a97987e688cf23b1beb967d05530a45026996f41b362f87de3371fb9"
+  }, {
+    "from" : "org#requirement:a-model-drafts-requirements-and-the-gates-refuse-what-they-would-report",
+    "kind" : "mentions",
+    "to" : "#code:OrgDraftCommand",
+    "fingerprint" : "1ca28dc4a97987e688cf23b1beb967d05530a45026996f41b362f87de3371fb9"
+  }, {
+    "from" : "org#requirement:a-mount-s-files-are-read-under-its-id",
+    "kind" : "mentions",
+    "to" : "#code:MountedTree",
+    "fingerprint" : "f25e50ea74b356c6b6c931a2e79afdd659d12070c4c5ee991da96eb770e86daf"
+  }, {
+    "from" : "org#requirement:a-process-model-is-a-layer",
+    "kind" : "mentions",
+    "to" : "#code:ProcessLayer",
+    "fingerprint" : "953800ee0d430d2035b34034a96f98bd746facfc0c00ecf20add0ca9bddcae57"
+  }, {
+    "from" : "org#requirement:a-repository-owns-a-container-and-a-container-is-part-of-a-context",
+    "kind" : "mentions",
+    "to" : "#code:OrganizationLayer",
+    "fingerprint" : "752027267b93a3b474f5d582f27dbbd2e4325da67ee5cbed2503efa9a7d4460c"
+  }, {
+    "from" : "org#requirement:a-repository-owns-a-container-and-a-container-is-part-of-a-context",
+    "kind" : "mentions",
+    "to" : "#code:Ownership",
+    "fingerprint" : "752027267b93a3b474f5d582f27dbbd2e4325da67ee5cbed2503efa9a7d4460c"
+  }, {
+    "from" : "org#requirement:a-repository-owns-a-container-and-a-container-is-part-of-a-context",
+    "kind" : "mentions",
+    "to" : "#code:Remote",
+    "fingerprint" : "752027267b93a3b474f5d582f27dbbd2e4325da67ee5cbed2503efa9a7d4460c"
+  }, {
+    "from" : "org#requirement:a-requirement-sentence-is-linted-against-the-ears-patterns",
+    "kind" : "mentions",
+    "to" : "#code:PatternsGate",
+    "fingerprint" : "042bf9b496831f466b0dfe000b75a67e19040ffa1d353ace2bcd047a97549c46"
+  }, {
+    "from" : "org#requirement:a-scip-index-joins-repositories-and-is-never-run",
+    "kind" : "mentions",
+    "to" : "#code:ScipIndex",
+    "fingerprint" : "5fcde050b367209b2fc56d2e62a3f790afb12d8411f90302c24998bec4ca0a9d"
+  }, {
+    "from" : "org#requirement:a-scip-index-joins-repositories-and-is-never-run",
+    "kind" : "mentions",
+    "to" : "#code:ScipInputs",
+    "fingerprint" : "5fcde050b367209b2fc56d2e62a3f790afb12d8411f90302c24998bec4ca0a9d"
+  }, {
+    "from" : "org#requirement:accepting-a-draft-stamps-its-links",
+    "kind" : "mentions",
+    "to" : "#code:Acceptance",
+    "fingerprint" : "d22c9044e65e7701e505fe40fc1ba5d264b524f294876f5ed95405a9bbd068a0"
+  }, {
+    "from" : "org#requirement:accepting-a-draft-stamps-its-links",
+    "kind" : "mentions",
+    "to" : "#code:OrgAcceptCommand",
+    "fingerprint" : "d22c9044e65e7701e505fe40fc1ba5d264b524f294876f5ed95405a9bbd068a0"
+  }, {
+    "from" : "org#requirement:an-organization-tree-is-read-by-the-organization-profile",
+    "kind" : "mentions",
+    "to" : "#code:CapabilityPurpose",
+    "fingerprint" : "409a464ca8ce31118aaba5aedf5072940d504b48f2a3abf64af264ec0ad37e95"
+  }, {
+    "from" : "org#requirement:an-organization-tree-is-read-by-the-organization-profile",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "409a464ca8ce31118aaba5aedf5072940d504b48f2a3abf64af264ec0ad37e95"
+  }, {
+    "from" : "org#requirement:an-organization-tree-is-read-by-the-organization-profile",
+    "kind" : "mentions",
+    "to" : "#code:Profiles",
+    "fingerprint" : "409a464ca8ce31118aaba5aedf5072940d504b48f2a3abf64af264ec0ad37e95"
+  }, {
+    "from" : "org#requirement:calls-between-mounts-join-their-containers",
+    "kind" : "mentions",
+    "to" : "#code:Calls",
+    "fingerprint" : "86e82ec6ec72838cfb011632ed270b56db075e7e1f6d1dbdb7486d08a239c7ba"
+  }, {
+    "from" : "org#requirement:code-facts-come-from-tree-sitter-queries-kept-as-data",
+    "kind" : "mentions",
+    "to" : "#code:QueryFile",
+    "fingerprint" : "b139bacb3877d61e02de434176c23a075c931c844cdbe25ea3bcd47ed21de0cc"
+  }, {
+    "from" : "org#requirement:code-facts-come-from-tree-sitter-queries-kept-as-data",
+    "kind" : "mentions",
+    "to" : "#code:QueryLayer",
+    "fingerprint" : "b139bacb3877d61e02de434176c23a075c931c844cdbe25ea3bcd47ed21de0cc"
+  }, {
+    "from" : "org#requirement:code-facts-come-from-tree-sitter-queries-kept-as-data",
+    "kind" : "mentions",
+    "to" : "#code:SharedReads",
+    "fingerprint" : "b139bacb3877d61e02de434176c23a075c931c844cdbe25ea3bcd47ed21de0cc"
+  }, {
+    "from" : "org#requirement:code-facts-come-from-tree-sitter-queries-kept-as-data",
+    "kind" : "mentions",
+    "to" : "#code:TreeSitterQueries",
+    "fingerprint" : "b139bacb3877d61e02de434176c23a075c931c844cdbe25ea3bcd47ed21de0cc"
+  }, {
+    "from" : "org#requirement:coverage-scores-the-facts-against-a-written-specification",
+    "kind" : "mentions",
+    "to" : "#code:OrgCoverage",
+    "fingerprint" : "ea222068accf27b2d60f4beaae52ba961bad352f7718126b31a100bd1300ee8f"
+  }, {
+    "from" : "org#requirement:coverage-scores-the-facts-against-a-written-specification",
+    "kind" : "mentions",
+    "to" : "#code:OrgCoverageCommand",
+    "fingerprint" : "ea222068accf27b2d60f4beaae52ba961bad352f7718126b31a100bd1300ee8f"
+  }, {
+    "from" : "org#requirement:coverage-scores-the-facts-against-a-written-specification",
+    "kind" : "mentions",
+    "to" : "#code:OrgGold",
+    "fingerprint" : "ea222068accf27b2d60f4beaae52ba961bad352f7718126b31a100bd1300ee8f"
+  }, {
+    "from" : "org#requirement:generate-writes-one-store-a-context-and-a-system",
+    "kind" : "mentions",
+    "to" : "#code:Homes",
+    "fingerprint" : "ad521365b65b0c8490ae099e3f11f3034f171db86bd78f96e02f8bff000c59c7"
+  }, {
+    "from" : "org#requirement:generate-writes-one-store-a-context-and-a-system",
+    "kind" : "mentions",
+    "to" : "#code:OrgGenerateCommand",
+    "fingerprint" : "ad521365b65b0c8490ae099e3f11f3034f171db86bd78f96e02f8bff000c59c7"
+  }, {
+    "from" : "org#requirement:generate-writes-one-store-a-context-and-a-system",
+    "kind" : "mentions",
+    "to" : "#code:OrgPages",
+    "fingerprint" : "ad521365b65b0c8490ae099e3f11f3034f171db86bd78f96e02f8bff000c59c7"
+  }, {
+    "from" : "org#requirement:generate-writes-one-store-a-context-and-a-system",
+    "kind" : "mentions",
+    "to" : "#code:Stores",
+    "fingerprint" : "ad521365b65b0c8490ae099e3f11f3034f171db86bd78f96e02f8bff000c59c7"
+  }, {
+    "from" : "org#requirement:java-facts-come-from-mapping-annotations",
+    "kind" : "mentions",
+    "to" : "#code:JpaFacts",
+    "fingerprint" : "8dfc4278fb5d9b80508dc5e841138a1483d82b5802f874dc7746280465b6b1ba"
+  }, {
+    "from" : "org#requirement:java-facts-come-from-mapping-annotations",
+    "kind" : "mentions",
+    "to" : "#code:SpringFacts",
+    "fingerprint" : "8dfc4278fb5d9b80508dc5e841138a1483d82b5802f874dc7746280465b6b1ba"
+  }, {
+    "from" : "org#requirement:php-facts-come-from-attributes-and-route-configuration",
+    "kind" : "mentions",
+    "to" : "#code:DoctrineFacts",
+    "fingerprint" : "adc322e22ad7d15809a2e83c56444683e01fb0289a93a903f65e612d0550cbaa"
+  }, {
+    "from" : "org#requirement:php-facts-come-from-attributes-and-route-configuration",
+    "kind" : "mentions",
+    "to" : "#code:PhpRoutes",
+    "fingerprint" : "adc322e22ad7d15809a2e83c56444683e01fb0289a93a903f65e612d0550cbaa"
+  }, {
+    "from" : "org#requirement:the-architecture-model-is-read-from-its-export",
+    "kind" : "mentions",
+    "to" : "#code:WorkspaceLayer",
+    "fingerprint" : "1bff50e736549b30dd90a4dc1ca80dc2859b0cc57628b95c245fd22e31cbd8eb"
+  }, {
+    "from" : "org#requirement:the-model-and-the-mounts-correspond",
+    "kind" : "mentions",
+    "to" : "#code:CorrespondenceGate",
+    "fingerprint" : "cb977a7bb1295d50f0ba073bc1fb2168eeec2f126cbe3e5269b6d982e35f1847"
+  }, {
+    "from" : "org#requirement:the-model-s-relationships-match-the-code-s-calls",
+    "kind" : "mentions",
+    "to" : "#code:ArchitectureDriftGate",
+    "fingerprint" : "ebdbf5b1d817e23cd3e2c3fe0a98e750a3358f223ad34abe603fb09b78cc89b8"
+  }, {
+    "from" : "org#requirement:the-org-keys-are-checked-when-read",
+    "kind" : "mentions",
+    "to" : "#code:OrgKey",
+    "fingerprint" : "db0caf813d94924b5b68647ab88f1070f8a64376704267b1adf5a38da3c707b0"
+  }, {
+    "from" : "org#requirement:typescript-facts-come-from-route-arrays",
+    "kind" : "mentions",
+    "to" : "#code:AngularFacts",
+    "fingerprint" : "cd1eef621ad866d07a22b3896093232e8ac35cbe7f43e08d2f4dc968604f6e3b"
+  }, {
+    "from" : "org#requirement:typescript-facts-come-from-route-arrays",
+    "kind" : "mentions",
+    "to" : "#code:ImportedConstants",
+    "fingerprint" : "cd1eef621ad866d07a22b3896093232e8ac35cbe7f43e08d2f4dc968604f6e3b"
   }, {
     "from" : "profile#requirement:a-column-header-matches-whatever-its-case",
     "kind" : "mentions",

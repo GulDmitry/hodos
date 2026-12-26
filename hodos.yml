@@ -63,6 +63,10 @@ code:
     proof: ['proof/**', 'core/src/main/java/dev/hodos/core/port/TestRun.java', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
             'adapter/src/main/java/dev/hodos/adapter/diff/**', 'adapter/src/main/java/dev/hodos/adapter/json/MutantFile.java',
             'cli/src/main/java/dev/hodos/cli/Proof*.java']
+    org: ['core/src/main/java/dev/hodos/core/org/**', 'adapter/src/main/java/dev/hodos/adapter/structurizr/**',
+          'adapter/src/main/java/dev/hodos/adapter/treesitter/**', 'adapter/src/main/java/dev/hodos/adapter/graphql/**',
+          'adapter/src/main/java/dev/hodos/adapter/bpmn/**', 'adapter/src/main/java/dev/hodos/adapter/scip/**',
+          'adapter/src/main/java/dev/hodos/adapter/org/**', 'cli/src/main/java/dev/hodos/cli/Org*.java']
     spec-changes: ['openspec/changes/**', 'build-tools/src/**']
     loop: ['harness/**']
   symbols:

@@ -94,3 +94,10 @@ result. Each SHALL run on every run and never be kept (`CachedGates`).
 #### Scenario: An entry file or a linter report changed
 - **WHEN** an entry file gains an invisible character, or the recorded linter report gains an error, after a warm run
 - **THEN** its finding is reported
+
+### Requirement: A mount's files key the run
+The index meta's sources SHALL hold each file of each mount under its mount id, so an edit of mounted code drops the
+kept run (`ConfigurationAssembly`).
+#### Scenario: A file of a mount
+- **WHEN** the mount `api` holds `A.java`
+- **THEN** the run's sources hold `api/A.java`
