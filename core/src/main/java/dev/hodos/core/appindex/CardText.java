@@ -1,13 +1,9 @@
 package dev.hodos.core.appindex;
 
-import dev.hodos.core.page.Capped;
-import dev.hodos.core.page.Continuation;
 import java.util.List;
 import java.util.stream.IntStream;
 
 public final class CardText {
-
-  private static final String VERB = "task";
 
   private CardText() {}
 
@@ -30,14 +26,6 @@ public final class CardText {
       text.append("\nStates: ").append(String.join(", ", card.states())).append('\n');
     }
     return text.toString();
-  }
-
-  public static String part(Card card, int cap, int offset) {
-    return new Capped(cap)
-        .part(
-            render(card),
-            new Continuation(
-                VERB, List.of(card.id()), offset, card.fingerprint().substring(0, 12)));
   }
 
   private static void step(StringBuilder text, int number, Step step) {

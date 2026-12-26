@@ -23,7 +23,7 @@ class AppIndexTasksTest {
 
     Answer answer =
         new AppIndexTasks(() -> folder, 1000)
-            .task(List.of("shop#requirement:a", "shop#requirement:gone"));
+            .task(List.of("shop#requirement:a", "shop#requirement:gone"), Optional.empty());
 
     assertThat(answer.refusal())
         .hasValue("the app index holds no card `shop#requirement:gone`; `tasks` lists them");
@@ -38,5 +38,25 @@ class AppIndexTasksTest {
 
     assertThat(answer.refusal())
         .hasValueSatisfying(reason -> assertThat(reason).endsWith("ask again without it"));
+  }
+
+  @Test
+  void cardPastTheCapIsServedCutWithAContinuationThatReadsTheRest() throws IOException {
+    Files.createDirectories(folder.resolve("cards"));
+    String card = "# A\n" + "step one of the card\n".repeat(40);
+    Files.writeString(folder.resolve("cards/shop-requirement-a.md"), card);
+    AppIndexTasks tasks = new AppIndexTasks(() -> folder, 60);
+    List<String> ids = List.of("shop#requirement:a");
+
+    String first = tasks.task(ids, Optional.empty()).text();
+    String id = first.substring(first.lastIndexOf("continuation: ") + 14).strip();
+    String second = tasks.task(ids, Optional.of(id)).text();
+
+    assertThat(first)
+        .startsWith("# A\n")
+        .contains("\ncontinuation: ")
+        .hasSizeLessThan(card.length());
+    assertThat(second).doesNotStartWith("# A\n");
+    assertThat(card).contains(second.lines().findFirst().orElse("?"));
   }
 }

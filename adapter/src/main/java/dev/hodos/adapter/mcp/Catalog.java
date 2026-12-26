@@ -51,7 +51,13 @@ final class Catalog {
                       .filter(id -> !id.isEmpty())));
     }
     if (tasking.isPresent() && Definition.TASK.equals(name)) {
-      return Optional.of(tasking.get().task(ids(arguments.get(Definition.ID))));
+      return Optional.of(
+          tasking
+              .get()
+              .task(
+                  ids(arguments.get(Definition.ID)),
+                  Optional.of(text(arguments.get(Definition.CONTINUE)))
+                      .filter(id -> !id.isEmpty())));
     }
     return Arrays.stream(Verb.values())
         .filter(verb -> verb.label().equals(name))

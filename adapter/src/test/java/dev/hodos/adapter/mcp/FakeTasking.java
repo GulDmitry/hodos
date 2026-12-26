@@ -12,7 +12,7 @@ final class FakeTasking implements Tasking {
   }
 
   @Override
-  public Answer task(List<String> ids) {
+  public Answer task(List<String> ids, Optional<String> continued) {
     return Answer.of("cards " + String.join(",", ids) + "\n");
   }
 }

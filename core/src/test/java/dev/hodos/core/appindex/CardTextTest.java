@@ -49,14 +49,6 @@ class CardTextTest {
   }
 
   @Test
-  void cardPastItsCapIsCutWithTheContinuation() {
-    String part = CardText.part(card, 60, 0);
-
-    assertThat(part).startsWith("# An order is sent\n").contains("\ncontinuation: ");
-    assertThat(part).doesNotContain("States:");
-  }
-
-  @Test
   void expectedLineIsTheLastNonBlankThenOfTheSteps() {
     Step first = new TestStepBuilder("it is held").build();
     Step second = new TestStepBuilder("it is sent").build();

@@ -149,9 +149,9 @@ finding of `check`.
 - **THEN** the gate fails naming the tool
 
 ### Requirement: The app index tools are opt-in
-`hodos mcp --app-index` and `hodos serve --app-index` SHALL add `tasks`, the task lines cut at the index cap with a
-continuation id, and `task`, one to five cards by id as their files hold them, after the spec index's tools
-(`Catalog`, `AppIndexTasks`, `Serving`). Each description SHALL name the confirmation mark and say hodos calls
+`hodos mcp --app-index` and `hodos serve --app-index` SHALL add `tasks`, the task lines, and `task`, one to five cards
+by id as their files hold them, after the spec index's tools (`Catalog`, `AppIndexTasks`, `Serving`). Each SHALL cut
+its answer at the index cap with a continuation id. Each description SHALL name the confirmation mark and say hodos calls
 nothing. Without the switch neither SHALL be listed.
 #### Scenario: Switched on
 - **WHEN** a client lists the tools of `hodos mcp --app-index`

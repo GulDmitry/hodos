@@ -90,7 +90,7 @@ state SHALL get one notice and no file (`AppIndexCommand`).
 The task lines SHALL be one line a card sorted by id: the id, the title, its strongest effect, at most 100 tokens, the
 title cut to fit (`TaskLines`). A card file SHALL print each step's fields line, its operation or route, effect and
 confirmation mark, before the step's WHEN and THEN, then `Expected:` with the last non-blank THEN of its steps
-(`CardText`). A card past its cap SHALL be cut with a continuation id.
+(`CardText`). A card served past the index cap SHALL be cut with a continuation id (`AppIndexTasks`).
 #### Scenario: The task lines
 - **WHEN** the app index holds two cards
 - **THEN** the task lines hold one line each, sorted by id
@@ -103,11 +103,15 @@ confirmation mark, before the step's WHEN and THEN, then `Expected:` with the la
 #### Scenario: The expected result
 - **WHEN** a card's steps end with a step whose THEN is blank
 - **THEN** `Expected:` holds the THEN of the last step before it that has one
+#### Scenario: A card past the cap
+- **WHEN** a card is served and passes the index cap
+- **THEN** what is served is cut and ends with a continuation id
 
 ### Requirement: The app index fails when the application drifts from it
 `hodos check app-index` SHALL report, at the stored `app-index.json`, a stored step, fallback screen or state naming a
 node the tree no longer holds (`AppIndexGate`, `AppIndexFolder`). It SHALL report a stored card whose fingerprint
-differs from this tree's compile, and a card added or gone. A tree with no stored app index SHALL get one notice and no finding.
+differs from this tree's compile, a card added or gone, and a stored file that is no app index. A tree with no stored
+app index SHALL get one notice and no finding.
 #### Scenario: An operation removed
 - **WHEN** the API description no longer holds an operation a stored step binds
 - **THEN** the finding names the card and the operation
@@ -120,6 +124,9 @@ differs from this tree's compile, and a card added or gone. A tree with no store
 #### Scenario: No stored app index
 - **WHEN** the tree holds no `app-index.json`
 - **THEN** nothing is reported and one notice says so
+#### Scenario: A stored file that is no app index
+- **WHEN** the stored `app-index.json` is no app index
+- **THEN** one finding names it, the check exits 1 and no notice says none is stored
 
 ### Requirement: Task success with the app index is scored against without it
 `hodos app-index score <results> --ceiling <tokens>` SHALL print each arm's pass rate, mean tokens and steps, the

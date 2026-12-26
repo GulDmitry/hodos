@@ -190,6 +190,22 @@ class AppIndexGateTest {
   }
 
   @Test
+  void storedFileThatIsNoAppIndexGivesOneFindingNamingIt() {
+    GateResult result =
+        new AppIndexGate(new UnreadableAppIndexStore(), compiler, "app-index/app-index.json")
+            .run(new FakeSpecTree(graph, Set.of()));
+
+    assertThat(result.findings())
+        .containsExactly(
+            new Finding(
+                "app-index",
+                "app-index/app-index.json",
+                1,
+                "the stored file is no app index; run hodos app-index to write it again"));
+    assertThat(result.notices()).isEmpty();
+  }
+
+  @Test
   void treeWithNoStoredAppIndexGivesOneNoticeAndNoFinding() {
     GateResult result =
         new AppIndexGate(

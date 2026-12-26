@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 final class AppIndexTasks implements Tasking {
 
   private static final String TASKS = "tasks";
+  private static final String CARD = "task";
 
   private final Supplier<Path> folder;
   private final int cap;
@@ -40,14 +41,23 @@ final class AppIndexTasks implements Tasking {
   }
 
   @Override
-  public Answer task(List<String> ids) {
+  public Answer task(List<String> ids, Optional<String> continued) {
     AppIndexFolder cards = new AppIndexFolder(folder.get());
     Optional<String> missing = ids.stream().filter(id -> cards.card(id).isEmpty()).findFirst();
     if (missing.isPresent()) {
       return Answer.refused(
           "the app index holds no card `" + missing.get() + "`; `tasks` lists them");
     }
+    String text =
+        ids.stream().map(id -> cards.card(id).orElse("")).collect(Collectors.joining("\n"));
+    String key = Integer.toHexString(text.hashCode());
+    Optional<Continuation> asked = continued.flatMap(Continuation::of);
+    if (continued.isPresent()
+        && asked.filter(each -> each.refused(CARD, true, key).isEmpty()).isEmpty()) {
+      return Answer.refused(
+          "the continuation id is not one of `task` or the cards changed; ask again without it");
+    }
     return Answer.of(
-        ids.stream().map(id -> cards.card(id).orElse("")).collect(Collectors.joining("\n")));
+        new Capped(cap).part(text, asked.orElseGet(() -> new Continuation(CARD, ids, 0, key))));
   }
 }

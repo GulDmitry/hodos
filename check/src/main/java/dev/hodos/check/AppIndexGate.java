@@ -4,6 +4,7 @@ import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.AppIndexCompiler;
 import dev.hodos.core.appindex.Card;
 import dev.hodos.core.appindex.Step;
+import dev.hodos.core.appindex.UnreadableAppIndex;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.model.Finding;
@@ -36,7 +37,14 @@ public final class AppIndexGate implements Gate {
 
   @Override
   public GateResult run(SpecTree tree) {
-    Optional<AppIndex> stored = store.read();
+    Optional<AppIndex> stored;
+    try {
+      stored = store.read();
+    } catch (UnreadableAppIndex _) {
+      return GateResult.of(
+          List.of(
+              finding("the stored file is no app index; run hodos app-index to write it again")));
+    }
     if (stored.isEmpty()) {
       return new GateResult(
           List.of(), List.of("no app index is stored at `" + file + "`, so none was checked"));

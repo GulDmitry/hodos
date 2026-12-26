@@ -1,12 +1,14 @@
 package dev.hodos.adapter.appindex;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.Binding;
 import dev.hodos.core.appindex.Card;
 import dev.hodos.core.appindex.Effect;
 import dev.hodos.core.appindex.Step;
+import dev.hodos.core.appindex.UnreadableAppIndex;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -69,6 +71,14 @@ class AppIndexFolderTest {
     new AppIndexFolder(first).write(index);
 
     assertThat(new AppIndexFolder(first).read()).contains(index);
+  }
+
+  @Test
+  void storedFileThatIsNoAppIndexIsRefusedAndNotReadAsNone() throws IOException {
+    Files.writeString(first.resolve("app-index.json"), "{\"cards\": 7}");
+
+    assertThatThrownBy(() -> new AppIndexFolder(first).read())
+        .isInstanceOf(UnreadableAppIndex.class);
   }
 
   @Test

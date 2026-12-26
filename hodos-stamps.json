@@ -283,12 +283,12 @@
     "from" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
     "kind" : "mentions",
     "to" : "#code:AppIndexFolder",
-    "fingerprint" : "14dac4708d7904030d6892dc00ef556cd1b2d4e1a8bff16ee3fbc9f8a9d3eb10"
+    "fingerprint" : "f8ceeb673d34840e3bc577cdda60a6e78cba1f1a0a9de9b028b266da650f36dd"
   }, {
     "from" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
     "kind" : "mentions",
     "to" : "#code:AppIndexGate",
-    "fingerprint" : "14dac4708d7904030d6892dc00ef556cd1b2d4e1a8bff16ee3fbc9f8a9d3eb10"
+    "fingerprint" : "f8ceeb673d34840e3bc577cdda60a6e78cba1f1a0a9de9b028b266da650f36dd"
   }, {
     "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
     "kind" : "mentions",
@@ -312,13 +312,18 @@
   }, {
     "from" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
     "kind" : "mentions",
+    "to" : "#code:AppIndexTasks",
+    "fingerprint" : "6db09f8aeed3cf9832a52789ac9d9a8ab1244014979ddb43a57aaeaaedcb70a3"
+  }, {
+    "from" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
+    "kind" : "mentions",
     "to" : "#code:CardText",
-    "fingerprint" : "663110a26376d62288fc337afd971600696a1dbc7644fb2b621551479d8dff49"
+    "fingerprint" : "6db09f8aeed3cf9832a52789ac9d9a8ab1244014979ddb43a57aaeaaedcb70a3"
   }, {
     "from" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
     "kind" : "mentions",
     "to" : "#code:TaskLines",
-    "fingerprint" : "663110a26376d62288fc337afd971600696a1dbc7644fb2b621551479d8dff49"
+    "fingerprint" : "6db09f8aeed3cf9832a52789ac9d9a8ab1244014979ddb43a57aaeaaedcb70a3"
   }, {
     "from" : "cache#requirement:a-gate-reading-files-outside-the-sources-runs-live",
     "kind" : "mentions",
@@ -1518,17 +1523,17 @@
     "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
     "kind" : "mentions",
     "to" : "#code:AppIndexTasks",
-    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+    "fingerprint" : "90289502e3d2a5a061a464de449f95821f3153484540150fd8c02576b2ba6f1c"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
     "kind" : "mentions",
     "to" : "#code:Catalog",
-    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+    "fingerprint" : "90289502e3d2a5a061a464de449f95821f3153484540150fd8c02576b2ba6f1c"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
     "kind" : "mentions",
     "to" : "#code:Serving",
-    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+    "fingerprint" : "90289502e3d2a5a061a464de449f95821f3153484540150fd8c02576b2ba6f1c"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
@@ -3270,6 +3275,21 @@
     "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
     "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
   }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-phase4",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
+    "fingerprint" : "f8ceeb673d34840e3bc577cdda60a6e78cba1f1a0a9de9b028b266da650f36dd"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-phase4",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
+    "fingerprint" : "6db09f8aeed3cf9832a52789ac9d9a8ab1244014979ddb43a57aaeaaedcb70a3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-phase4",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-app-index-tools-are-opt-in",
+    "fingerprint" : "90289502e3d2a5a061a464de449f95821f3153484540150fd8c02576b2ba6f1c"
+  }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
     "to" : "app-index#requirement:a-card-is-compiled-from-each-requirement-that-specifies-an-operation-or-a-ui-state",
@@ -3298,7 +3318,7 @@
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
     "to" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
-    "fingerprint" : "14dac4708d7904030d6892dc00ef556cd1b2d4e1a8bff16ee3fbc9f8a9d3eb10"
+    "fingerprint" : "f8ceeb673d34840e3bc577cdda60a6e78cba1f1a0a9de9b028b266da650f36dd"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
@@ -3313,7 +3333,7 @@
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
     "to" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
-    "fingerprint" : "663110a26376d62288fc337afd971600696a1dbc7644fb2b621551479d8dff49"
+    "fingerprint" : "6db09f8aeed3cf9832a52789ac9d9a8ab1244014979ddb43a57aaeaaedcb70a3"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
@@ -3323,7 +3343,7 @@
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",
     "to" : "mcp#requirement:the-app-index-tools-are-opt-in",
-    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+    "fingerprint" : "90289502e3d2a5a061a464de449f95821f3153484540150fd8c02576b2ba6f1c"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
     "kind" : "specifies",

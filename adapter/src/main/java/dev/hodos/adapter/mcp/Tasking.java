@@ -8,5 +8,5 @@ public interface Tasking {
 
   Answer tasks(Optional<String> continued);
 
-  Answer task(List<String> ids);
+  Answer task(List<String> ids, Optional<String> continued);
 }

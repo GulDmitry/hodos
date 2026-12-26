@@ -8,6 +8,7 @@ import dev.hodos.core.appindex.CardText;
 import dev.hodos.core.appindex.Effect;
 import dev.hodos.core.appindex.Step;
 import dev.hodos.core.appindex.TaskLines;
+import dev.hodos.core.appindex.UnreadableAppIndex;
 import dev.hodos.core.port.AppIndexStore;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -80,8 +81,8 @@ public final class AppIndexFolder implements AppIndexStore {
               mapper.readValue(Files.readString(json), Stored.class).cards().stream()
                   .map(StoredCard::card)
                   .toList()));
-    } catch (JacksonException | IllegalArgumentException _) {
-      return Optional.empty();
+    } catch (JacksonException | IllegalArgumentException e) {
+      throw new UnreadableAppIndex("Cannot parse " + json, e);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + json, e);
     }
