@@ -325,11 +325,6 @@
     "to" : "#code:AgnixLint",
     "fingerprint" : "e32bc19cd8724bb787e9468a93a0fe043185cd76965c2ef5a74c0398a432d46a"
   }, {
-    "from" : "check#requirement:a-requirement-smell-is-a-lint",
-    "kind" : "mentions",
-    "to" : "#code:SmellsGate",
-    "fingerprint" : "133d28b717a8a7991754fe78bd131678a4a4def0ede7d8e437288db2e2adfb81"
-  }, {
     "from" : "check#requirement:a-word-holds-a-letter-or-a-digit",
     "kind" : "mentions",
     "to" : "#code:Inlines",
@@ -538,12 +533,12 @@
     "from" : "consistency#requirement:a-clause-names-a-state",
     "kind" : "mentions",
     "to" : "#code:Machines",
-    "fingerprint" : "de2987cb31c2265235410448946aad345d6ebb7dce613f619e14598deddb3e67"
+    "fingerprint" : "80c06e91c9358f7adeef6f5acf2a7045069250fc9dfcece596465d068480d691"
   }, {
     "from" : "consistency#requirement:a-clause-names-a-state",
     "kind" : "mentions",
     "to" : "#code:StateNames",
-    "fingerprint" : "de2987cb31c2265235410448946aad345d6ebb7dce613f619e14598deddb3e67"
+    "fingerprint" : "80c06e91c9358f7adeef6f5acf2a7045069250fc9dfcece596465d068480d691"
   }, {
     "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
     "kind" : "mentions",
@@ -1408,7 +1403,7 @@
     "from" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
     "kind" : "mentions",
     "to" : "#code:ModelEndpoint",
-    "fingerprint" : "64ac8d35e537d2ddd63b492488e0a99d618871e08e12b519d8d7fd872af14466"
+    "fingerprint" : "b4205ea5c6540fe3f13d6b166a76de5f55e569b629dfde64b999fec4d64e245c"
   }, {
     "from" : "nav#requirement:a-model-is-called-through-a-port",
     "kind" : "mentions",
@@ -1433,7 +1428,7 @@
     "from" : "nav#requirement:a-private-corpus-stays-on-the-machine",
     "kind" : "mentions",
     "to" : "#code:ModelDrivers",
-    "fingerprint" : "bbb43e3183ca30205edf5f153661132a8a33f8dcabb14d834d34481ac95041f9"
+    "fingerprint" : "88f0c239fdad58d39d46452fb1b82d93334efd3f177410ca5a1fc0a9428e0086"
   }, {
     "from" : "nav#requirement:a-run-ends-within-its-limits-and-says-which-ending",
     "kind" : "mentions",
@@ -2098,7 +2093,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-45",
     "kind" : "specifies",
     "to" : "nav#requirement:a-private-corpus-stays-on-the-machine",
-    "fingerprint" : "bbb43e3183ca30205edf5f153661132a8a33f8dcabb14d834d34481ac95041f9"
+    "fingerprint" : "88f0c239fdad58d39d46452fb1b82d93334efd3f177410ca5a1fc0a9428e0086"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-46",
     "kind" : "specifies",
@@ -2198,7 +2193,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-61",
     "kind" : "specifies",
     "to" : "consistency#requirement:a-clause-names-a-state",
-    "fingerprint" : "de2987cb31c2265235410448946aad345d6ebb7dce613f619e14598deddb3e67"
+    "fingerprint" : "80c06e91c9358f7adeef6f5acf2a7045069250fc9dfcece596465d068480d691"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-61",
     "kind" : "specifies",
@@ -2723,7 +2718,7 @@
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-83-output-token-cap",
     "kind" : "specifies",
     "to" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
-    "fingerprint" : "64ac8d35e537d2ddd63b492488e0a99d618871e08e12b519d8d7fd872af14466"
+    "fingerprint" : "b4205ea5c6540fe3f13d6b166a76de5f55e569b629dfde64b999fec4d64e245c"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-25-hodos-85-anchors",
     "kind" : "specifies",
