@@ -345,7 +345,14 @@
     { "type": "dev.hodos.check.Realisations$Realisation", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.org.draft.DraftRequest", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.org.draft.Drafts$Refusal", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
-    { "type": "dev.hodos.check.ArchitectureDriftGate$Pair", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true }
+    { "type": "dev.hodos.check.ArchitectureDriftGate$Pair", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.index.SummaryWriter$Asking", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.JpaFacts$Declared", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.index.IndexShape", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.index.SummaryWriter$Written", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.PhpRoutes$Site", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.PhpRoutes$Head", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.treesitter.TreeSitterQueries$Source", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true }
   ],
   "resources": [
     { "glob": "profiles/**" },
