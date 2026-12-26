@@ -16,6 +16,7 @@ final class AgentTraffic {
 
   private static final String INTERIM = "background work of its own";
   private static final Pattern AGENT_ID = Pattern.compile("agentId: (\\w+)");
+  private static final Pattern STOPPED_ID = Pattern.compile("Successfully stopped task: (\\w+)");
   private static final Pattern NOTIFIED_ID = Pattern.compile("<(?:task-id|tool-use-id)>(\\w+)</");
 
   private final JsonMapper mapper = JsonMapper.builder().build();
@@ -32,6 +33,7 @@ final class AgentTraffic {
         case "user" -> {
           agentIds.putAll(answers(content));
           finished.addAll(notified(content));
+          finished.addAll(stopped(content));
         }
         case "queue-operation" -> finished.addAll(notified(node.path("content")));
         case null, default -> {}
@@ -69,6 +71,18 @@ final class AgentTraffic {
       Matcher match = AGENT_ID.matcher(block.path("content").toString());
       if ("tool_result".equals(block.path("type").asString("")) && match.find()) {
         ids.put(block.path("tool_use_id").asString(""), match.group(1));
+      }
+    }
+    return ids;
+  }
+
+  // An agent stopped after an interim notice gets no final one.
+  private static List<String> stopped(JsonNode content) {
+    List<String> ids = new ArrayList<>();
+    for (JsonNode block : content) {
+      Matcher match = STOPPED_ID.matcher(block.path("content").toString());
+      if ("tool_result".equals(block.path("type").asString("")) && match.find()) {
+        ids.add(match.group(1));
       }
     }
     return ids;
