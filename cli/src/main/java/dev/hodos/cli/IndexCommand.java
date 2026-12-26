@@ -3,17 +3,14 @@ package dev.hodos.cli;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexShape;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
-import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
-import picocli.CommandLine.TypeConversionException;
 
 @Command(
     name = "index",
@@ -34,7 +31,6 @@ final class IndexCommand implements Callable<Integer> {
       names = "--shape",
       defaultValue = "full",
       paramLabel = "<shape>",
-      converter = ShapeLabel.class,
       description =
           "How the printed index reads: ${COMPLETION-CANDIDATES}. Default: ${DEFAULT-VALUE}.")
   private IndexShape shape = IndexShape.FULL;
@@ -69,21 +65,5 @@ final class IndexCommand implements Callable<Integer> {
         () -> spec.commandLine().getOut().printf("%s", rendered));
     cache.finish();
     return over.isPresent() ? 1 : 0;
-  }
-
-  static final class ShapeLabel implements ITypeConverter<IndexShape> {
-    @Override
-    public IndexShape convert(String value) {
-      return Arrays.stream(IndexShape.values())
-          .filter(each -> each.label().equalsIgnoreCase(value))
-          .findFirst()
-          .orElseThrow(() ->
-              new TypeConversionException(
-                  "expected one of "
-                      + Arrays.stream(IndexShape.values()).map(IndexShape::label).toList()
-                      + " but was '"
-                      + value
-                      + "'"));
-    }
   }
 }
