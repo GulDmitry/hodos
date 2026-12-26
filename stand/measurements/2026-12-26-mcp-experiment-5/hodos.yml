@@ -1,0 +1,8 @@
+# Overlay of the config the run used; every other key is the tree's own hodos.yml at 5cdfd86.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+nav:
+  arms: [tools+plain, tools+route-ids, tools+open-many, tools+with-index]
+  seeds: 3
+  time-limit: 600
+  price: { input: 0.1, output: 0.5 }
+  ceiling: { call: 0.05, run: 1 }

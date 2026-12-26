@@ -1,0 +1,15 @@
+index: README.md
+layers:
+  openapi: [code/shop-api/openapi.yaml]
+  processes: [code/shop-api/process/*.bpmn]
+  migrations: [code/billing-invoicing/db/*.sql]
+org:
+  model: model/workspace.json
+  out: organization
+  mounts:
+    shop-api: {path: code/shop-api, module: Shop/Api}
+    shop-web: {path: code/shop-web, module: Shop/Web}
+    billing-invoicing: {path: code/billing-invoicing, module: Billing/Invoicing}
+model:
+  driver: claude-cli
+  name: haiku

@@ -1,0 +1,8 @@
+# Overlay of the stage C config, run on the tree at 855112a (the old index); its own hodos.yml is the tree's at that commit.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+nav:
+  arms: [flat]
+  seeds: 3
+  time-limit: 600
+  price: { input: 0.1, output: 0.5 }
+caps: {summary-chars: 185}

@@ -1,0 +1,27 @@
+# Shape of the organization config of a private custom-format corpus. ${CORPUS} is the corpus folder, set by run.sh;
+# each mount is one code repository of it, named here only by its position.
+profile: organization
+index: organization/README.md
+org:
+  model: model.json
+  out: organization
+  ignore:
+    - '**/vendor/**'
+    - '**/node_modules/**'
+    - '**/data/**'
+    - '**/tests/data/**'
+    - '**/var/**'
+    - '**/*.local.*'
+    - '**/auth.json'
+    - '**/gradle.properties'
+    - '**/.idea/**'
+    - '**/deployment/**'
+    - '**/build/**'
+    - '**/generated/**'
+    - '**/*.pdf'
+    - '**/*.xlsx'
+  mounts:
+    m01: {path: '${CORPUS}/repo-01', module: '<container path>'}
+    m02: {path: '${CORPUS}/repo-02', module: '<container path>'}
+    # ... one mount per code repository of the corpus, eleven in all
+    m11: {path: '${CORPUS}/repo-11', reason: no container names this repository}

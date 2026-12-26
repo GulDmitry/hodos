@@ -63,6 +63,8 @@ Led to:
 
 ## 2026-12-26 the nav arms rerun on Claude Haiku (M1)
 
+- Its stand: [`stand/measurements/2026-12-26-nav-arms-haiku/`](../stand/measurements/2026-12-26-nav-arms-haiku/).
+
 - `hodos nav bench stand/cases/hodos --tree . --parallel 4 --minutes 40` from a copy of hodos's tree at `07bdf78` whose
   `hodos.yml` names `nav.arms: [flat, search, neighbours, tools]`, `nav.seeds: 3`, `nav.time-limit: 600`, the price and
   `claude-cli` as the [experiment 5 section](#2026-12-26-the-mcp-surfaces-experiment-5-fewer-hops-on-claude-haiku-m7);
@@ -105,6 +107,8 @@ Led to:
 
 ## 2026-12-26 the MCP surface's experiment 5, fewer hops, on Claude Haiku (M7)
 
+- Its stand: [`stand/measurements/2026-12-26-mcp-experiment-5/`](../stand/measurements/2026-12-26-mcp-experiment-5/).
+
 - `hodos nav bench stand/cases/hodos --tree . --parallel 4` from a copy of hodos's tree at `5cdfd86` whose `hodos.yml`
   names `nav.arms: [tools+plain, tools+route-ids, tools+open-many, tools+with-index]`, `nav.seeds: 3`,
   `nav.time-limit: 600`, the price and `claude-cli` as the [experiments 1-4 section](#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku);
@@ -139,6 +143,8 @@ Led to:
 - HODOS-87 criterion 6 closes for experiment 5; the research note's experiment 5 line links here.
 
 ## 2026-12-26 fact precision and recall, client-call false positives, `layers` and `architecture` precision, organization coverage (M11, M12, M22, M23)
+
+- Its stand: [`stand/measurements/2026-12-26-fact-precision-private/`](../stand/measurements/2026-12-26-fact-precision-private/).
 
 - Commit `f4ab2cd`, checked 2026-12-26. Tree: `hodos org generate` over all 11 mounts of a private custom-format corpus, then
   `hodos check` and `hodos index` (see the rerun after f4ab2cd in the section below). Samples by `random.Random(7)` over
@@ -191,6 +197,8 @@ Led to:
   counts are in the [organization research note](research/organization-spec.md#what-makes-it-not-worth-building).
 
 ## 2026-12-26 `hodos org generate`, the gates and `advise` over a private custom-format corpus (M10, M20, M24)
+
+- Its stand: [`stand/measurements/2026-12-26-org-generate-private/`](../stand/measurements/2026-12-26-org-generate-private/).
 
 - Commit `29d2a2c`; built with `./gradlew :cli:installDist`. Commands: `hodos org generate`, `hodos check`, `hodos advise` and
   `hodos index` over a local `hodos.yml` with `org.model` (the committed architecture-model export), `org.mounts` and
@@ -331,6 +339,8 @@ Led to:
 
 ## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
 
+- Its stand: [`stand/measurements/2026-12-26-org-draft-haiku/`](../stand/measurements/2026-12-26-org-draft-haiku/).
+
 - Command: `hodos org draft <capability> --tree <copy of examples/org>` for the 4 capabilities `checkout`, `invoice`,
   `shop-containers` and `billing-containers`, 3 runs each (12 runs). Commit `ac56b88`. The copy's `hodos.yml` selects the
   `claude-cli` driver with model `haiku`; the tracked `examples/org` is untouched. No seed: the model call is not seeded,
@@ -361,6 +371,8 @@ Led to:
   no gate refuses an unsupported ordering, and 0 of 7 invented lines was refused.
 
 ## 2026-12-26 EARS pattern lint over five corpora
+
+- Its stand: [`stand/measurements/2026-12-26-ears-pattern-lint/`](../stand/measurements/2026-12-26-ears-pattern-lint/).
 
 - Command: `hodos check patterns --no-cache --format=json <tree>` per corpus, run in parallel, each capped at 900 s. Commit
   `b313047` (hodos, a clean worktree) and the corpora at the commits of `stand/corpora.yml`: jagt, OpenSpec, nita-webapp,
@@ -437,6 +449,8 @@ Led to:
 - Led to: under the 1 s line, so `lsof` over all processes stays. No code change.
 
 ## 2026-12-25 per-gate time of `hodos check` over hodos and jagt
+
+- Its stand: [`stand/measurements/2026-12-25-per-gate-time/`](../stand/measurements/2026-12-25-per-gate-time/).
 
 - Command: `hodos check . --no-cache` for the full run, and `hodos check <gate> --no-cache .` for each gate, from the
   build of commit `fd8e8fb`. hodos read at `fd8e8fb`; jagt, read-only, at its HEAD `86ca55ac8` (no corpus commit was
