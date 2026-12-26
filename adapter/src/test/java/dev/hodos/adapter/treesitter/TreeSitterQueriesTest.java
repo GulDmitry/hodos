@@ -41,7 +41,7 @@ class TreeSitterQueriesTest {
   }
 
   @Test
-  void sourceThatDoesNotParseIsAParseErrorNamingTheFile() {
+  void sourceThatDoesNotParseIsAnUnparsedSourceNamingTheFile() {
     QueryLayer layer =
         new QueryLayer(
             new TreeSitterQueries(),
@@ -50,7 +50,7 @@ class TreeSitterQueriesTest {
 
     assertThat(layer.facts().diagnostics())
         .singleElement()
-        .isEqualTo(new Diagnostic("parse-error", "B.java", List.of(new Span("B.java", 1, 1))));
+        .isEqualTo(new Diagnostic("unparsed-source", "B.java", List.of(new Span("B.java", 1, 1))));
   }
 
   @Test
@@ -61,6 +61,20 @@ class TreeSitterQueriesTest {
     Result first = queries.run("java", "spring/method-mappings", "A.java", source);
     Result second = queries.run("java", "spring/method-mappings", "A.java", source);
 
+    assertThat(first.matches()).isNotEmpty().isEqualTo(second.matches());
+  }
+
+  @Test
+  void phpPropertyPromotedAsReadonlyPrivateIsReadAsPrivateReadonly() {
+    TreeSitterQueries queries = new TreeSitterQueries();
+    String before =
+        "<?php\nclass Order {\n  public function __construct(readonly private string $id) {}\n}\n";
+    String after = before.replace("readonly private", "private readonly");
+
+    Result first = queries.run("php", "php/types", "Order.php", before);
+    Result second = queries.run("php", "php/types", "Order.php", after);
+
+    assertThat(first.parseError()).isEmpty();
     assertThat(first.matches()).isNotEmpty().isEqualTo(second.matches());
   }
 }

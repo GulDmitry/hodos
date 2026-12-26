@@ -5,7 +5,9 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
+import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
@@ -43,6 +45,7 @@ public final class LayerTree implements SpecTree {
     List<Graph> facts = configured.stream().map(LayerSource::facts).toList();
     facts.stream()
         .flatMap(each -> each.diagnostics().stream())
+        .filter(diagnostic -> !Diagnostic.UNPARSED_SOURCE.equals(diagnostic.code()))
         .findFirst()
         .ifPresent(LayerTree::stop);
     Set<CanonicalId> held =
@@ -63,16 +66,26 @@ public final class LayerTree implements SpecTree {
                             .map(id -> specifies(requirement, code, id, held.contains(id)))))
             .distinct()
             .toList();
-    return new Graph(
-        Stream.concat(nodes.stream(), facts.stream().flatMap(each -> each.nodes().stream()))
-            .toList(),
-        Stream.of(
-                graph.edges().stream(),
-                facts.stream().flatMap(each -> each.edges().stream()),
-                specifies.stream())
-            .flatMap(Function.identity())
-            .toList(),
-        graph.diagnostics());
+    return new GraphBuilder()
+        .add(
+            new Fragment(
+                Stream.concat(nodes.stream(), facts.stream().flatMap(each -> each.nodes().stream()))
+                    .toList(),
+                Stream.of(
+                        graph.edges().stream(),
+                        facts.stream().flatMap(each -> each.edges().stream()),
+                        specifies.stream())
+                    .flatMap(Function.identity())
+                    .toList(),
+                Stream.concat(
+                        graph.diagnostics().stream(),
+                        layers.stream()
+                            .flatMap(layer -> layer.facts().diagnostics().stream())
+                            .filter(
+                                diagnostic -> Diagnostic.UNPARSED_SOURCE.equals(diagnostic.code()))
+                            .distinct())
+                    .toList()))
+        .build();
   }
 
   @Override

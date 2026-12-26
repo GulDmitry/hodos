@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.treesitter.TSLanguage;
 import org.treesitter.TSNode;
 import org.treesitter.TSParser;
@@ -25,10 +26,14 @@ import org.treesitter.TreeSitterTypescript;
 
 public final class TreeSitterQueries implements SourceQueries {
 
+  private static final Pattern READONLY_FIRST =
+      Pattern.compile("\\breadonly(\\s+)(public|protected|private)\\b");
+
   private final Map<String, TSQuery> compiled = new HashMap<>();
 
   @Override
-  public Result run(String language, String query, String file, String text) {
+  public Result run(String language, String query, String file, String source) {
+    String text = "php".equals(language) ? visibilityFirst(source) : source;
     TSLanguage grammar = grammar(language);
     try (TSParser parser = new TSParser()) {
       parser.setLanguage(grammar);
@@ -41,6 +46,13 @@ public final class TreeSitterQueries implements SourceQueries {
       return new Result(
           matches(compiled(language, grammar, query), root, text, file), Optional.empty());
     }
+  }
+
+  // tree-sitter-php 0.24.2, the newest release, reads only `private readonly`; PHP 8.1 accepts both
+  // orders.
+  // The swap keeps every byte offset and line, so spans stay true.
+  private static String visibilityFirst(String source) {
+    return READONLY_FIRST.matcher(source).replaceAll("$2$1readonly");
   }
 
   private TSQuery compiled(String language, TSLanguage grammar, String name) {

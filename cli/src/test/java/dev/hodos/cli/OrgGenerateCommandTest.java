@@ -184,4 +184,49 @@ class OrgGenerateCommandTest {
                 root.resolve("organization/infrastructure/billing/billing-containers/facts.md")))
         .contains("- `#container:Billing/BillingApi` consumes `#container:Shop/ShopApi`: invoices");
   }
+
+  @Test
+  void onePhpFileThatDoesNotParseIsOneNoticeAndTheOtherIsStillRead() throws IOException {
+    Files.createDirectories(root.resolve("model"));
+    Files.createDirectories(root.resolve("code/api/src"));
+    Files.writeString(
+        root.resolve("model/workspace.json"),
+        """
+        {"model": {"softwareSystems": [{"id": "1", "name": "Shop", "containers": [
+          {"id": "2", "name": "Api", "group": "Checkout",
+           "properties": {"repository": "git.example.org/acme/api"}}]}]}}
+        """);
+    Files.writeString(
+        root.resolve("code/api/src/Good.php"),
+        """
+        <?php
+        class OrderController {
+            #[Route('/orders', methods: ['GET'])]
+            public function list() {}
+        }
+        """);
+    Files.writeString(root.resolve("code/api/src/Bad.php"), "<?php\nclass {\n");
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        index: README.md
+        org:
+          model: model/workspace.json
+          mounts:
+            api: {path: code/api, module: Shop/Api}
+        """);
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .setErr(new PrintWriter(err))
+            .execute("org", "generate", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(err.toString().lines().filter(line -> line.contains("Bad.php")))
+        .containsExactly("unparsed-source: api/src/Bad.php:2 does not parse");
+    assertThat(Files.readString(root.resolve("organization/business/checkout/general/facts.md")))
+        .contains("/orders");
+  }
 }

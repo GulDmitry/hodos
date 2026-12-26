@@ -50,7 +50,7 @@ final class QueryRun {
 
   private void unparsed(String file, Span span) {
     if (unreadable.add(file)) {
-      diagnostics.add(new Diagnostic("parse-error", file, List.of(span)));
+      diagnostics.add(new Diagnostic(Diagnostic.UNPARSED_SOURCE, file, List.of(span)));
     }
   }
 

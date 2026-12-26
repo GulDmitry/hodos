@@ -188,4 +188,34 @@ class CheckRunTest {
         })
         .isEmpty();
   }
+
+  @Test
+  void twoRouteFilesDeclaringOnePathAreAFindingAndTheRunEndsNormally() throws IOException {
+    Files.createDirectories(root.resolve("code/web/app"));
+    Files.writeString(root.resolve("README.md"), "# Shop\n");
+    Files.writeString(
+        root.resolve("code/web/app/app.routes.ts"),
+        "export const routes: Routes = [{ path: 'home' }];\n");
+    Files.writeString(
+        root.resolve("code/web/app/other.routes.ts"),
+        "export const other: Routes = [{ path: 'home' }];\n");
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        index: README.md
+        org:
+          mounts:
+            web: {path: code/web, module: Shop/Web}
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .setErr(new PrintWriter(out))
+            .execute("check", "--color", "never", root.toString());
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(out.toString()).contains("declared 2 times");
+  }
 }

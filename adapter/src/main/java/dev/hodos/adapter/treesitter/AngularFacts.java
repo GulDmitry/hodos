@@ -41,7 +41,7 @@ public final class AngularFacts implements LayerSource {
     List<Route> routes = routes(run, imported);
     List<Node> nodes = new ArrayList<>();
     for (Route route : routes) {
-      nodes.add(screen(route, routes));
+      screen(route, routes).ifPresent(nodes::add);
     }
     nodes.addAll(valueSets(run));
     kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.SCREEN, NodeKind.FIELD);
@@ -99,7 +99,7 @@ public final class AngularFacts implements LayerSource {
     return routes;
   }
 
-  private static Node screen(Route route, List<Route> routes) {
+  private static Optional<Node> screen(Route route, List<Route> routes) {
     List<Route> chain = new ArrayList<>();
     chain.add(route);
     Route current = route;
@@ -112,12 +112,17 @@ public final class AngularFacts implements LayerSource {
       current = parent.get();
     }
     String full = "";
+    String enclosing = "";
     boolean resolved = true;
     List<String> guards = new ArrayList<>();
     for (Route each : chain) {
       resolved &= each.path().isPresent();
+      enclosing = full;
       full = Literals.joined(full, each.path().orElse(""));
       guards.addAll(each.guards());
+    }
+    if (chain.size() > 1 && resolved && full.equals(enclosing)) {
+      return Optional.empty();
     }
     SortedMap<String, String> fields = new TreeMap<>();
     fields.put("path", full);
@@ -128,15 +133,16 @@ public final class AngularFacts implements LayerSource {
     if (!resolved) {
       fields.put("unresolved", "true");
     }
-    return new Node(
-        CanonicalId.namespaced(
-            "",
-            NodeKind.SCREEN.label(),
-            LAYER + ":" + full + (resolved ? "" : "@" + route.span().firstLine())),
-        NodeKind.SCREEN,
-        LAYER,
-        route.span(),
-        fields);
+    return Optional.of(
+        new Node(
+            CanonicalId.namespaced(
+                "",
+                NodeKind.SCREEN.label(),
+                LAYER + ":" + full + (resolved ? "" : "@" + route.span().firstLine())),
+            NodeKind.SCREEN,
+            LAYER,
+            route.span(),
+            fields));
   }
 
   private static Optional<Route> parent(Route route, List<Route> routes) {

@@ -1,5 +1,6 @@
 package dev.hodos.core.org.render;
 
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import java.util.ArrayList;
@@ -62,6 +63,18 @@ public final class OrgPages {
     Stream.of(references.diagnostics(), calls.diagnostics())
         .flatMap(List::stream)
         .forEach(each -> notices.add(each.code() + ": " + each.subject()));
+    read.diagnostics().stream()
+        .filter(each -> Diagnostic.UNPARSED_SOURCE.equals(each.code()))
+        .map(each ->
+            each.code()
+                + ": "
+                + each.subject()
+                + ":"
+                + each.spans().getFirst().firstLine()
+                + " does not parse")
+        .distinct()
+        .sorted()
+        .forEach(notices::add);
     TopIndex.over(planned.stores(), limits.fanOut()).ifPresent(notices::add);
     if (planned.unhomed() > 0) {
       notices.add(planned.unhomed() + " facts belong to no context and are on no page");

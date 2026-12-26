@@ -120,4 +120,34 @@ class AngularFactsTest {
         .doesNotHaveDuplicates()
         .hasSize(2);
   }
+
+  @Test
+  void lazyModuleChildRouteWithEmptyPathHasTheScreenIdOfItsParentPath() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/app.routes.ts",
+                    """
+                    export const routes: Routes = [
+                      {
+                        path: 'lazy',
+                        loadChildren: () => import('./lazy/lazy.routes').then(m => m.LAZY_ROUTES),
+                      },
+                    ];
+                    """,
+                    "app/lazy/lazy.routes.ts",
+                    """
+                    export const LAZY_ROUTES: Routes = [
+                      {
+                        path: '',
+                      },
+                    ];
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactly("#screen:angular:/lazy");
+  }
 }
