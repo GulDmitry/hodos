@@ -3,6 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.check.Exemptions;
+import dev.hodos.check.KeptVerdicts;
 import dev.hodos.check.ModelCheck;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.ModelSettings;
@@ -41,8 +42,8 @@ final class CheckMeaningCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    GateRun run =
-        GateRun.of(spec, options.root(), Set.of("duplicates", "outcomes"), options.cache());
+    CacheAssembly cache = options.cache();
+    GateRun run = GateRun.of(spec, options.root(), Set.of("duplicates", "outcomes"), cache);
     Navigation nav = run.configuration().nav();
     try {
       Model model =
@@ -56,7 +57,7 @@ final class CheckMeaningCommand implements Callable<Integer> {
       String name = nav.model().map(ModelSettings::name).orElseThrow();
       ModelCheck check =
           new ModelCheck(
-              model,
+              new KeptVerdicts(model, cache.cache(), name),
               Duration.ofSeconds(nav.limits().seconds()),
               new ModelCheck.Calibration(
                   name, nav.advisory().meaning(), options.precision().read()));
@@ -70,6 +71,7 @@ final class CheckMeaningCommand implements Callable<Integer> {
         return 0;
       }
       GateResult result = check.run(run.tree(), run.kept());
+      cache.finish();
       result.notices().forEach(spec.commandLine().getErr()::println);
       List<Finding> reported = new Exemptions(run.configuration().exempt()).keep(result.findings());
       new CheckRun(spec, options).print(reported);
