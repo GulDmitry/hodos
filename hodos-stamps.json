@@ -645,6 +645,56 @@
     "to" : "#code:GitIgnore",
     "fingerprint" : "c8bada6220255c96290694ae693b84d1518c7ee0bb0fde538733e8735133a860"
   }, {
+    "from" : "cli#requirement:a-shell-completes-hodos",
+    "kind" : "mentions",
+    "to" : "#code:CompletionCommand",
+    "fingerprint" : "69113e3dedf9b1cbc38762c35bdefcdf501935dca96bd8fc02bae05ab5d0033b"
+  }, {
+    "from" : "cli#requirement:a-slow-run-on-a-terminal-names-the-gate-running",
+    "kind" : "mentions",
+    "to" : "#code:Progress",
+    "fingerprint" : "675d9a1239eeaa58fe49a7977cf52155789e9aee41d0a583941bf911f6e97afe"
+  }, {
+    "from" : "cli#requirement:a-slow-run-on-a-terminal-names-the-gate-running",
+    "kind" : "mentions",
+    "to" : "#code:StandardErrorProbe",
+    "fingerprint" : "675d9a1239eeaa58fe49a7977cf52155789e9aee41d0a583941bf911f6e97afe"
+  }, {
+    "from" : "cli#requirement:a-usage-error-names-its-fix",
+    "kind" : "mentions",
+    "to" : "#code:UsageErrors",
+    "fingerprint" : "53c6324fee122ad0602564ec2bc09f01bd0541231472dece7ba12aa2ebedffa3"
+  }, {
+    "from" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
+    "kind" : "mentions",
+    "to" : "#code:CheckRun",
+    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
+  }, {
+    "from" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
+    "kind" : "mentions",
+    "to" : "#code:ColourPolicy",
+    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
+  }, {
+    "from" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
+    "kind" : "mentions",
+    "to" : "#code:CommandPagesTest",
+    "fingerprint" : "e7aa285a07da3516fbb5ce50b403ad8dcafd3c698b4cc6e433c71f9b729e9618"
+  }, {
+    "from" : "cli#requirement:the-root-help-ends-with-examples-exit-codes-and-the-usage-page",
+    "kind" : "mentions",
+    "to" : "#code:Hodos",
+    "fingerprint" : "645218024a5bed6cc77501957b75ef3d32759831c34067d972f50071336a4160"
+  }, {
+    "from" : "cli#requirement:the-root-help-ends-with-examples-exit-codes-and-the-usage-page",
+    "kind" : "mentions",
+    "to" : "#code:HodosCommand",
+    "fingerprint" : "645218024a5bed6cc77501957b75ef3d32759831c34067d972f50071336a4160"
+  }, {
+    "from" : "cli#requirement:the-root-help-groups-the-commands",
+    "kind" : "mentions",
+    "to" : "#code:HelpGroups",
+    "fingerprint" : "408dafa5bc1f859f6d56df66d34ca1563c4c7bb352eeefbd993c6ba4cdba4c7c"
+  }, {
     "from" : "consistency#requirement:a-build-target-is-declared-as-its-build-file-reads",
     "kind" : "mentions",
     "to" : "#code:BuildDeclarations",
@@ -3369,6 +3419,41 @@
     "kind" : "specifies",
     "to" : "org#requirement:typescript-facts-come-from-route-arrays",
     "fingerprint" : "cd1eef621ad866d07a22b3896093232e8ac35cbe7f43e08d2f4dc968604f6e3b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:a-shell-completes-hodos",
+    "fingerprint" : "69113e3dedf9b1cbc38762c35bdefcdf501935dca96bd8fc02bae05ab5d0033b"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:a-slow-run-on-a-terminal-names-the-gate-running",
+    "fingerprint" : "675d9a1239eeaa58fe49a7977cf52155789e9aee41d0a583941bf911f6e97afe"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:a-usage-error-names-its-fix",
+    "fingerprint" : "53c6324fee122ad0602564ec2bc09f01bd0541231472dece7ba12aa2ebedffa3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
+    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
+    "fingerprint" : "e7aa285a07da3516fbb5ce50b403ad8dcafd3c698b4cc6e433c71f9b729e9618"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:the-root-help-ends-with-examples-exit-codes-and-the-usage-page",
+    "fingerprint" : "645218024a5bed6cc77501957b75ef3d32759831c34067d972f50071336a4160"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-92-specs-from-code",
+    "kind" : "specifies",
+    "to" : "cli#requirement:the-root-help-groups-the-commands",
+    "fingerprint" : "408dafa5bc1f859f6d56df66d34ca1563c4c7bb352eeefbd993c6ba4cdba4c7c"
   }, {
     "from" : "org#requirement:a-business-requirement-names-no-deployment",
     "kind" : "mentions",

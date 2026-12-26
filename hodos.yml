@@ -69,6 +69,10 @@ code:
           'adapter/src/main/java/dev/hodos/adapter/org/**', 'cli/src/main/java/dev/hodos/cli/Org*.java']
     spec-changes: ['openspec/changes/**', 'build-tools/src/**']
     loop: ['harness/**']
+    cli: ['cli/src/main/java/dev/hodos/cli/Hodos*.java', 'cli/src/main/java/dev/hodos/cli/HelpGroups.java',
+          'cli/src/main/java/dev/hodos/cli/UsageErrors.java', 'cli/src/main/java/dev/hodos/cli/Colour*.java',
+          'cli/src/main/java/dev/hodos/cli/Completion*.java', 'cli/src/main/java/dev/hodos/cli/Progress.java',
+          'cli/src/main/java/dev/hodos/cli/StandardErrorProbe.java']
   symbols:
     - { word: Class, reason: a commit trailer named by the spec-changes spec }
     - { word: Uncaught, reason: a commit trailer named by the spec-changes spec }

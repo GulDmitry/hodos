@@ -54,7 +54,7 @@ cli ──► check ──► core
 | `advise` | the recommenders ([0017](docs/decisions/0017-advise-is-a-ring-that-sees-core-alone.md)) | `core` |
 | `proof` | the verdict per scenario from a mutant and the tests ([0019](docs/decisions/0019-proof-is-a-ring-that-advises-until-its-precision-is-measured.md)) | `core` |
 | `adapter` | the filesystem, the configuration file, each format, each model vendor | `core`, its own libraries |
-| `cli` | the commands and the assembly: the only place a gate meets an adapter | every ring, picocli |
+| `cli` | the commands and the assembly: the only place a gate meets an adapter; what the command line owes its user is the [`cli`](openspec/specs/cli/spec.md) spec | every ring, picocli |
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
 - `build-tools` sits beside the rings: the build's checks with logic ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)).
