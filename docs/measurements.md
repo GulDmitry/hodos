@@ -112,6 +112,33 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
   slow for a tree of 121 files. The PHP monolith and the all-mount run now finish, so the split rule is measured on a
   large organization and fails the page-size budget.
 
+### Rerun after dcf143e (one parse a file; link-only pages grouped and chunked; several duplicate-id classes fixed)
+
+- Commit `dcf143e`, same config and load caveat. `org generate` over all 11 mounts cold, cap 1800 s, one JFR (`profile`
+  settings); then `check`, `index` and `advise`. The tree root holds only `hodos.yml`, `model.json` and the generated
+  `organization/`, with no copy of the tree inside it.
+
+| run | before (136256a) | after |
+|---|---|---|
+| all 11 mounts, `org generate` | exit 0, 539 s (with JFR), 121 files, 8,700 KB | exit 0, 373 s (with JFR), 121 files, 920 KB; 1 `unparsed-source` notice |
+| `check` | exit 1, 433 s, 2,230 findings | exit 1, 276 s, 2,092 findings |
+| `index` | 449 s | 624 s |
+| `advise` | 926 s, 71 items | 296 s, 28 items (`intent-coverage` 26, `typed-field` 2) |
+
+- Store: business 63 files, 688 KB; infrastructure 57 files, 228 KB. Largest page 500 lines (two `facts.md` pages of one
+  job, 90 KB and 77 KB), exactly `page-lines` 500; pages past `page-lines`: 0 (before: 16 pages of 2,889 lines).
+  The 8.5 MB business store is 0.7 MB. 1,608 facts belong to no context and are on no page.
+- M20 parse share, from one JFR of the run (16,590 native-method and execution samples): tree-sitter query 62.5 %,
+  tree-sitter parse 30.1 %, the rest 7.4 % (each under 3 %). Before: 35 / 59 %. The time is mostly queries again;
+  sample counts are not comparable between runs, only the shares.
+- Findings of `check` by gate: `operations` 1,594, `size` 207, `structure` 98 (all `duplicate-id`: 40 `#operation:php`, 20
+  `#component:spring`, 14 `#entity:doctrine`, 13 `#field:doctrine`, 5 `#operation:spring`, 4 `#field:jpa`, 2 others),
+  `lines` 61, `cycles` 55, `index` 42, `enums` 19, `correspondence` 16. No crash. Before: `structure` 246, `size` 245, `lines` 122.
+- `index` is slower than before (624 against 449 s) on an uncontrolled load; its cause is unmeasured.
+- Led to: HODOS-91 notes get three items, no code change here: (1) tree-sitter query is 62.5 % of generate time and parse
+  30.1 %, both over the 20 % line, so the query cost per file is the next lever (its cause is unread); (2) 98 `duplicate-id` findings remain, 40 of them `#operation:php`, over several classes still unfixed; (3) no page
+  is past `page-lines`, the two largest sit at the limit of 500, and `index` at 624 s is the slowest gate.
+
 ## 2026-12-26 `hodos org draft` quality on Haiku over the synthetic organization
 
 - Command: `hodos org draft <capability> --tree <copy of examples/org>` for the 4 capabilities `checkout`, `invoice`,
