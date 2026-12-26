@@ -76,7 +76,7 @@ final class HelpText {
 
   private static int width(String columns) {
     try {
-      return columns == null
+      return columns.isBlank()
           ? DEFAULT_WIDTH
           : Math.max(Integer.parseInt(columns.strip()), NARROWEST);
     } catch (NumberFormatException _) {

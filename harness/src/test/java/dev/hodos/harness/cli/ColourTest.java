@@ -12,6 +12,8 @@ import java.nio.file.Path;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import picocli.CommandLine.Help.Ansi;
 
 class ColourTest {
@@ -60,8 +62,19 @@ class ColourTest {
     assertThat(Colour.of(Map.of("TERM", "dumb"))).isEqualTo(Ansi.OFF);
   }
 
+  @ParameterizedTest
+  @CsvSource({"FORCE_COLOR,1", "FORCE_COLOR,0", "CLICOLOR_FORCE,1"})
+  void whenAForceVariableIsSetThenColourIsOn(String variable, String value) {
+    assertThat(Colour.of(Map.of(variable, value))).isEqualTo(Ansi.ON);
+  }
+
   @Test
-  void whenForceColourIsZeroThenTheTerminalDecides() {
-    assertThat(Colour.of(Map.of("FORCE_COLOR", "0"))).isEqualTo(Ansi.AUTO);
+  void whenNoColourIsEmptyThenTheTerminalDecides() {
+    assertThat(Colour.of(Map.of("NO_COLOR", ""))).isEqualTo(Ansi.AUTO);
+  }
+
+  @Test
+  void whenNothingIsSetThenTheTerminalDecides() {
+    assertThat(Colour.of(Map.of())).isEqualTo(Ansi.AUTO);
   }
 }

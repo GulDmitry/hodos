@@ -7,12 +7,13 @@ public final class Colour {
 
   private Colour() {}
 
-  // NO_COLOR beats FORCE_COLOR, which beats TERM=dumb; otherwise picocli decides by the terminal.
+  // The rule of `ColourPolicy` in `cli`: NO_COLOR beats FORCE_COLOR and CLICOLOR_FORCE, which beat
+  // TERM=dumb.
   public static Ansi of(Map<String, String> environment) {
     if (set(environment, "NO_COLOR")) {
       return Ansi.OFF;
     }
-    if (set(environment, "FORCE_COLOR") && !"0".equals(environment.get("FORCE_COLOR"))) {
+    if (set(environment, "FORCE_COLOR") || set(environment, "CLICOLOR_FORCE")) {
       return Ansi.ON;
     }
     return "dumb".equals(environment.get("TERM")) ? Ansi.OFF : Ansi.AUTO;
