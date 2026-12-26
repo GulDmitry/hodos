@@ -24,6 +24,15 @@ public final class Search {
   public String answer(String query, Optional<NodeKind> kind) {
     Map<String, IndexNode> nodes =
         index.nodes().stream().collect(Collectors.toMap(IndexNode::id, Function.identity()));
+    return ranked(query, kind).stream()
+        .map(nodes::get)
+        .map(Search::line)
+        .collect(Collectors.joining());
+  }
+
+  public List<String> ranked(String query, Optional<NodeKind> kind) {
+    Map<String, IndexNode> nodes =
+        index.nodes().stream().collect(Collectors.toMap(IndexNode::id, Function.identity()));
     SortedMap<String, Double> scores =
         Bm25.scores(index.postings(), synonyms.expanded(Words.of(query)));
     List<String> lexical =
@@ -36,8 +45,8 @@ public final class Search {
     return Hybrid.fused(lexical, dense.ranked(query)).stream()
         .map(nodes::get)
         .filter(node -> node != null && kind.map(node.kind()::equals).orElse(true))
-        .map(Search::line)
-        .collect(Collectors.joining());
+        .map(IndexNode::id)
+        .toList();
   }
 
   private static String line(IndexNode node) {

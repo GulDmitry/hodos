@@ -268,39 +268,53 @@ class ScorerTest {
 
   @Test
   void pricedCacheWriteOneAndAQuarterAndReadATenthBillTheTokensAsThreeThousandOneHundred() {
-    Transcript run = transcript(new Usage(100, 0, 2000, 5000));
+    Transcript run =
+        new Transcript(
+            "abc-1",
+            Arm.FLAT,
+            Optional.empty(),
+            0,
+            List.of(),
+            0,
+            new Outcome(Ending.ANSWERED, List.of(), Optional.empty()),
+            new Usage(100, 0, 2000, 5000));
 
-    assertThat(new Scorer().billed(run, spending(OptionalDouble.of(1.25), OptionalDouble.of(0.1))))
+    assertThat(
+            new Scorer()
+                .billed(
+                    run,
+                    new Spending(
+                        OptionalDouble.of(1),
+                        OptionalDouble.of(1),
+                        OptionalDouble.empty(),
+                        OptionalDouble.empty(),
+                        OptionalDouble.of(1.25),
+                        OptionalDouble.of(0.1))))
         .isEqualTo(3100.0);
   }
 
   @Test
   void withoutCachePriceKeysBilledEqualsEveryInputToken() {
-    Transcript run = transcript(new Usage(100, 0, 2000, 5000));
+    Transcript run =
+        new Transcript(
+            "abc-1",
+            Arm.FLAT,
+            Optional.empty(),
+            0,
+            List.of(),
+            0,
+            new Outcome(Ending.ANSWERED, List.of(), Optional.empty()),
+            new Usage(100, 0, 2000, 5000));
 
-    assertThat(new Scorer().billed(run, spending(OptionalDouble.empty(), OptionalDouble.empty())))
+    assertThat(
+            new Scorer()
+                .billed(
+                    run,
+                    new Spending(
+                        OptionalDouble.of(1),
+                        OptionalDouble.of(1),
+                        OptionalDouble.empty(),
+                        OptionalDouble.empty())))
         .isEqualTo(7100.0);
-  }
-
-  private static Spending spending(OptionalDouble write, OptionalDouble read) {
-    return new Spending(
-        OptionalDouble.of(1),
-        OptionalDouble.of(1),
-        OptionalDouble.empty(),
-        OptionalDouble.empty(),
-        write,
-        read);
-  }
-
-  private static Transcript transcript(Usage usage) {
-    return new Transcript(
-        "abc-1",
-        Arm.FLAT,
-        Optional.empty(),
-        0,
-        List.of(),
-        0,
-        new Outcome(Ending.ANSWERED, List.of(), Optional.empty()),
-        usage);
   }
 }

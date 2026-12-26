@@ -1,14 +1,19 @@
 package dev.hodos.cli;
 
 import dev.hodos.core.index.FlatIndex;
+import dev.hodos.core.index.IndexShape;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
+import picocli.CommandLine.TypeConversionException;
 
 @Command(
     name = "index",
@@ -25,6 +30,15 @@ final class IndexCommand implements Callable<Integer> {
       description = "The tree to read; the working directory when left out.")
   private Path root = Path.of(".");
 
+  @Option(
+      names = "--shape",
+      defaultValue = "full",
+      paramLabel = "<shape>",
+      converter = ShapeLabel.class,
+      description =
+          "How the printed index reads: ${COMPLETION-CANDIDATES}. Default: ${DEFAULT-VALUE}.")
+  private IndexShape shape = IndexShape.FULL;
+
   @Mixin private final CacheOptions options = new CacheOptions();
 
   @Spec private CommandSpec spec;
@@ -33,7 +47,7 @@ final class IndexCommand implements Callable<Integer> {
   public Integer call() {
     CacheAssembly cache = CacheAssembly.of(root, options);
     Indexing.Indexed indexed = new Indexing(spec).index(root, true, cache);
-    FlatIndex flat = new FlatIndex(indexed.configuration().caps().flatIndexTokens());
+    FlatIndex flat = new FlatIndex(indexed.configuration().caps().flatIndexTokens(), shape);
     String rendered = flat.renderAll(indexed.index());
     Optional<String> over = flat.overAny(indexed.index());
     over.ifPresentOrElse(
@@ -41,5 +55,21 @@ final class IndexCommand implements Callable<Integer> {
         () -> spec.commandLine().getOut().printf("%s", rendered));
     cache.finish();
     return over.isPresent() ? 1 : 0;
+  }
+
+  static final class ShapeLabel implements ITypeConverter<IndexShape> {
+    @Override
+    public IndexShape convert(String value) {
+      return Arrays.stream(IndexShape.values())
+          .filter(each -> each.label().equalsIgnoreCase(value))
+          .findFirst()
+          .orElseThrow(() ->
+              new TypeConversionException(
+                  "expected one of "
+                      + Arrays.stream(IndexShape.values()).map(IndexShape::label).toList()
+                      + " but was '"
+                      + value
+                      + "'"));
+    }
   }
 }

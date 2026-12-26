@@ -196,4 +196,34 @@ class IndexCommandTest {
 
     assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
   }
+
+  @Test
+  void shapeIdsPrintsTheIdsOnlyIndex() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("index", "--shape", "ids", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEqualTo("check#requirement:gates\n");
+  }
+
+  @Test
+  void unknownShapeExitsTwoAndStandardErrorNamesEveryShape() {
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("index", "--shape", "tiny", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("full", "ids", "grouped", "terms", "capability-prefix");
+  }
 }

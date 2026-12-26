@@ -10,7 +10,7 @@ Every command of `hodos --help`, with its arguments, its output and its exit cod
 | `hodos diff` | Each requirement added, removed, changed or renamed between two revisions, by canonical id. | `<earlier> [<later>]`, `--format json` built |
 | `hodos impact` | The requirements, capabilities and pages that touched files or symbols reach, each with its reason. | `<path or symbol>...`, `--since <revision>`, `--format json` built |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
-| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
+| `hodos nav` | A small model starts at the index with one tool, `open(link)`; each case is scored on recall, precision, tokens read and hops. | `nav run`, `nav draft`, `nav bench`, `nav score`, `nav ceiling` and `nav ablate` built: the oracle arm, or a model through the OpenAI-compatible or Anthropic Messages driver |
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | built, advisory: its precision unmeasured |
@@ -185,7 +185,7 @@ fixture; `hodos profile test custom examples --coverage` runs it.
 ## `hodos index` and `hodos export llms-txt`
 
 ```text
-hodos index [<directory>]
+hodos index [--shape <shape>] [<directory>]
 hodos export llms-txt [<directory>]
 ```
 
@@ -197,7 +197,9 @@ $ hodos index openspec
 check#requirement:a-gate-is-deterministic check: A gate SHALL read only the tree it is given and SHALL give the same findings for the same tree (`Gate`).
 ```
 
-Exit 0, or 1 when the flat index passes its token cap. `hodos export llms-txt` prints the same index as llms.txt: a
+`--shape` changes how the printed index reads: `full` (default), `ids`, `grouped`, `terms` or `capability-prefix`; each
+is measured by `nav` before it becomes a default.
+Exit 0, or 1 when the flat index passes its token cap; 2 for an unknown shape. `hodos export llms-txt` prints the same index as llms.txt: a
 title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
 
 ## `hodos route`, `hodos search`, `hodos open` and `hodos neighbours`
