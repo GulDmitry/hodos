@@ -1,0 +1,5 @@
+# Overlay on the base commit's hodos.yml: the local-model experiment as the section names it. Its endpoint is not recorded here.
+model: {name: Qwen3.5-9B-Q4_K_M}
+nav:
+  seeds: 3
+  time-limit: 900

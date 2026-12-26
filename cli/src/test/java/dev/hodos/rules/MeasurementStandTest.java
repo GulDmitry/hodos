@@ -11,20 +11,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-// Scoped to the sections dated 2026-12-26: the stand back-fill covers them; older runs are not kept
-// in this tree.
 class MeasurementStandTest {
 
   private static final Pattern STAND_LINK = Pattern.compile("stand/measurements/([\\w.-]+)/");
 
   @Test
-  void aDecember26SectionThatRunsNavBenchLinksAnExistingStandFolder() throws IOException {
+  void aSectionThatRunsNavBenchLinksAnExistingStandFolder() throws IOException {
     Path root = Path.of(System.getProperty("hodos.root")).toAbsolutePath().normalize();
     List<String> lines = Files.readAllLines(root.resolve("docs/measurements.md"));
     List<String> navSections = new ArrayList<>();
     List<String> unlinked = new ArrayList<>();
     for (int start = 0; start < lines.size(); start++) {
-      if (!lines.get(start).startsWith("## 2026-12-26")) {
+      if (!lines.get(start).startsWith("## ")) {
         continue;
       }
       int end = start + 1;

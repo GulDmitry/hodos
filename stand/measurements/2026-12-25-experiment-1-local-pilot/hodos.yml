@@ -1,0 +1,5 @@
+# Overlay on the tree of the commit that adds the section, which the section does not name; the blocked pilot's two arms.
+model: {name: Qwen3.5-9B-Q4_K_M}
+nav:
+  arms: [tools, tools+prefixed]
+  seeds: 3

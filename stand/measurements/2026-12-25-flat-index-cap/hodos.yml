@@ -1,0 +1,5 @@
+# Overlay on the base commit's hodos.yml: the flat arm alone, 3 seeds, as the section names it. Run once per base:
+# 855112a (before) and 5c688ff (after).
+nav:
+  arms: [flat]
+  seeds: 3

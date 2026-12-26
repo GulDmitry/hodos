@@ -555,6 +555,8 @@ Led to:
 
 ## 2026-12-25 the MCP surface's experiments 1-4 and 6 on Claude Haiku
 
+- Its stand: [`stand/measurements/2026-12-25-mcp-experiments-haiku/`](../stand/measurements/2026-12-25-mcp-experiments-haiku/).
+
 - `hodos nav bench <cases> --tree hodos [--tree jagt] --parallel 4-6` from a copy of hodos's tree at `8871e9c` whose
   `hodos.yml` names the experiment's `nav.arms`, `nav.seeds: 3`, `nav.time-limit: 600`, `nav.price: {input: 0.1,
   output: 0.5}` and `claude-cli` with `claude-haiku-5-5`, Claude Code 2.1.352; jagt at `204f63c`.
@@ -650,6 +652,8 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 
 ## 2026-12-25 the MCP surface's experiments on a local model, too small to decide
 
+- Its stand: [`stand/measurements/2026-12-25-mcp-experiments-local-model/`](../stand/measurements/2026-12-25-mcp-experiments-local-model/).
+
 - `hodos nav bench stand/cases --cases <case> --parallel 2` from a copy of hodos's tree at `3ef6596` whose `hodos.yml`
   names the experiment's `nav.arms`, `nav.seeds: 3`, `nav.time-limit: 900` and the model; Qwen3.5-9B at Q4_K_M on a
   local llama-server, two slots shared with other agents' runs, reasoning off, output capped at 4096 tokens by the
@@ -706,6 +710,8 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 
 ## 2026-12-25 the MCP surface's experiment 1 piloted on a local model, blocked
 
+- Its stand: [`stand/measurements/2026-12-25-experiment-1-local-pilot/`](../stand/measurements/2026-12-25-experiment-1-local-pilot/).
+
 - `hodos nav bench stand/cases --cases <two hodos cases> --parallel 2` from a copy of hodos's tree whose `nav.arms` are
   `tools` and `tools+prefixed`, three seeds; Qwen3.5-9B at Q4_K_M on a local llama-server, slots shared with other runs;
   the hodos commit is the one adding this section, before it was made.
@@ -716,6 +722,8 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
   their `(unmeasured)` marks. A rerun needs a model context above the hop limit times the 2000-token verb cap.
 
 ## 2026-12-25 the flat index fits its cap by cutting its longest summaries
+
+- Its stand: [`stand/measurements/2026-12-25-flat-index-cap/`](../stand/measurements/2026-12-25-flat-index-cap/).
 
 - `hodos index .` over hodos's own tree, 176 requirements: before at `855112a`, a line the id and the capability-prefixed
   summary at `caps.summary-chars: 185`; after at this section's commit, the prefix dropped and the fair cut of
