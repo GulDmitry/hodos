@@ -130,6 +130,81 @@
     "to" : "#code:RenameCollisionRecommender",
     "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
   }, {
+    "from" : "app-index#requirement:a-card-is-compiled-from-each-requirement-that-specifies-an-operation-or-a-ui-state",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexCompiler",
+    "fingerprint" : "dc7f9a2baf1f3ab9e1a2b752e5943dd2945974f624a0784805f961f372c9094d"
+  }, {
+    "from" : "app-index#requirement:a-results-table-is-read-strictly",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexResults",
+    "fingerprint" : "f0be4fa829401889d82a8197adaebc96b7d3dfc5fe0d3e0ca4b2fa068c458eb3"
+  }, {
+    "from" : "app-index#requirement:a-results-table-is-read-strictly",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexScore",
+    "fingerprint" : "f0be4fa829401889d82a8197adaebc96b7d3dfc5fe0d3e0ca4b2fa068c458eb3"
+  }, {
+    "from" : "app-index#requirement:a-step-binds-an-operation-first-a-ui-route-only-where-none-covers-it",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexCompiler",
+    "fingerprint" : "d7e8f6ec214f1f186e53ebfd7253d3bc2e6d04d2ae5170cb4f5aaa9b31b9d1ba"
+  }, {
+    "from" : "app-index#requirement:each-step-carries-an-effect-class",
+    "kind" : "mentions",
+    "to" : "#code:Effects",
+    "fingerprint" : "62056d12c36caca573f0b2d104a9eea144c2bf4d806e4ca4a9cef0a4d12182ed"
+  }, {
+    "from" : "app-index#requirement:task-success-with-the-app-index-is-scored-against-without-it",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexScore",
+    "fingerprint" : "25dd43f239a044f19f778e3debba377148c9f3d1612b6c8992977fe374ccc984"
+  }, {
+    "from" : "app-index#requirement:task-success-with-the-app-index-is-scored-against-without-it",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexScoreCommand",
+    "fingerprint" : "25dd43f239a044f19f778e3debba377148c9f3d1612b6c8992977fe374ccc984"
+  }, {
+    "from" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexFolder",
+    "fingerprint" : "14dac4708d7904030d6892dc00ef556cd1b2d4e1a8bff16ee3fbc9f8a9d3eb10"
+  }, {
+    "from" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexGate",
+    "fingerprint" : "14dac4708d7904030d6892dc00ef556cd1b2d4e1a8bff16ee3fbc9f8a9d3eb10"
+  }, {
+    "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexCommand",
+    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+  }, {
+    "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexFolder",
+    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+  }, {
+    "from" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:Card",
+    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+  }, {
+    "from" : "app-index#requirement:the-app-index-keys-are-checked-when-read",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "f15716ab26c15e2efd26bc433272fba93e284b866eef112f81a6020559751a98"
+  }, {
+    "from" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
+    "kind" : "mentions",
+    "to" : "#code:CardText",
+    "fingerprint" : "663110a26376d62288fc337afd971600696a1dbc7644fb2b621551479d8dff49"
+  }, {
+    "from" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
+    "kind" : "mentions",
+    "to" : "#code:TaskLines",
+    "fingerprint" : "663110a26376d62288fc337afd971600696a1dbc7644fb2b621551479d8dff49"
+  }, {
     "from" : "cache#requirement:a-gate-reading-files-outside-the-sources-runs-live",
     "kind" : "mentions",
     "to" : "#code:CachedGates",
@@ -643,22 +718,22 @@
     "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
     "kind" : "mentions",
     "to" : "#code:ConfigurationReader",
-    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
   }, {
     "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
     "kind" : "mentions",
     "to" : "#code:LayerTree",
-    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
   }, {
     "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
     "kind" : "mentions",
     "to" : "#code:OperationsGate",
-    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
   }, {
     "from" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
     "kind" : "mentions",
     "to" : "#code:PendingRemovals",
-    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
   }, {
     "from" : "consistency#requirement:every-reference-resolves-to-exactly-one-node",
     "kind" : "mentions",
@@ -1274,6 +1349,31 @@
     "kind" : "mentions",
     "to" : "#code:OriginFilter",
     "fingerprint" : "74443b5c2f6ef7a3273057c333e1355a50338fcc7ace6c7820df99797db881a8"
+  }, {
+    "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexTasks",
+    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+  }, {
+    "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
+    "kind" : "mentions",
+    "to" : "#code:Catalog",
+    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+  }, {
+    "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
+    "kind" : "mentions",
+    "to" : "#code:Serving",
+    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+  }, {
+    "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
+    "kind" : "mentions",
+    "to" : "#code:AppIndexTasks",
+    "fingerprint" : "944584df2ae96280668d0cde149c9a6b168fe4f0831179949969c2a04106aa1e"
+  }, {
+    "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
+    "kind" : "mentions",
+    "to" : "#code:Serving",
+    "fingerprint" : "944584df2ae96280668d0cde149c9a6b168fe4f0831179949969c2a04106aa1e"
   }, {
     "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
     "kind" : "mentions",
@@ -2233,7 +2333,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-63-operations",
     "kind" : "specifies",
     "to" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
-    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-63-operations",
     "kind" : "specifies",
@@ -2433,7 +2533,7 @@
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-copy",
     "kind" : "specifies",
     "to" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
-    "fingerprint" : "7b6c187360882e9bf2810b5599b596194dbcfd96ef26b4f09fd50ea434d63231"
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
   }, {
     "from" : "openspec/changes/archive#change:2026-12-24-hodos-83-copy",
     "kind" : "specifies",
@@ -2919,6 +3019,66 @@
     "kind" : "specifies",
     "to" : "mcp#requirement:the-server-gives-instructions-and-steering-lines",
     "fingerprint" : "f15c701177aa7dc67ee820b88e07d1fbb7d6d956d590218a37ecd5772bca2088"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:a-card-is-compiled-from-each-requirement-that-specifies-an-operation-or-a-ui-state",
+    "fingerprint" : "dc7f9a2baf1f3ab9e1a2b752e5943dd2945974f624a0784805f961f372c9094d"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:a-results-table-is-read-strictly",
+    "fingerprint" : "f0be4fa829401889d82a8197adaebc96b7d3dfc5fe0d3e0ca4b2fa068c458eb3"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:a-step-binds-an-operation-first-a-ui-route-only-where-none-covers-it",
+    "fingerprint" : "d7e8f6ec214f1f186e53ebfd7253d3bc2e6d04d2ae5170cb4f5aaa9b31b9d1ba"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:each-step-carries-an-effect-class",
+    "fingerprint" : "62056d12c36caca573f0b2d104a9eea144c2bf4d806e4ca4a9cef0a4d12182ed"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:task-success-with-the-app-index-is-scored-against-without-it",
+    "fingerprint" : "25dd43f239a044f19f778e3debba377148c9f3d1612b6c8992977fe374ccc984"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:the-app-index-fails-when-the-application-drifts-from-it",
+    "fingerprint" : "14dac4708d7904030d6892dc00ef556cd1b2d4e1a8bff16ee3fbc9f8a9d3eb10"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:the-app-index-is-written-as-plain-files-byte-identical-on-rebuild",
+    "fingerprint" : "825dc6bdc206dd7d40ac342788634ac64fbd2161302eed84d3b1fca67d451dc1"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:the-app-index-keys-are-checked-when-read",
+    "fingerprint" : "f15716ab26c15e2efd26bc433272fba93e284b866eef112f81a6020559751a98"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "app-index#requirement:the-task-lines-and-a-card-put-the-fields-before-the-prose",
+    "fingerprint" : "663110a26376d62288fc337afd971600696a1dbc7644fb2b621551479d8dff49"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "consistency#requirement:every-operation-is-specified-and-every-named-operation-exists",
+    "fingerprint" : "765f4e692ea513066d06b07c3a8019a0377a36bec59912ff159d06b094bd67a0"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-app-index-tools-are-opt-in",
+    "fingerprint" : "3e734cd2778eb184d942eb815fb0067163b1f2efb1169146ba0806c5e4868199"
+  }, {
+    "from" : "openspec/changes/archive#change:2026-12-26-hodos-90-specs-from-code",
+    "kind" : "specifies",
+    "to" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
+    "fingerprint" : "944584df2ae96280668d0cde149c9a6b168fe4f0831179949969c2a04106aa1e"
   }, {
     "from" : "profile#requirement:a-column-header-matches-whatever-its-case",
     "kind" : "mentions",

@@ -50,6 +50,10 @@ code:
     mcp: ['adapter/src/main/java/dev/hodos/adapter/mcp/**', 'adapter/src/main/java/dev/hodos/adapter/source/**',
           'cli/src/main/java/dev/hodos/cli/Mcp*.java', 'cli/src/main/java/dev/hodos/cli/Serv*.java',
           'cli/src/main/java/dev/hodos/cli/Source*.java']
+    app-index: ['core/src/main/java/dev/hodos/core/appindex/**', 'core/src/main/java/dev/hodos/core/port/AppIndexStore.java',
+                'core/src/main/java/dev/hodos/core/config/AppIndexSettings.java', 'adapter/src/main/java/dev/hodos/adapter/appindex/**',
+                'adapter/src/main/java/dev/hodos/adapter/nav/AppIndexResults.java', 'check/src/main/java/dev/hodos/check/AppIndexGate.java',
+                'cli/src/main/java/dev/hodos/cli/AppIndex*.java']
     nav: ['nav/**', 'adapter/src/main/java/dev/hodos/adapter/http/**',
           'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
           'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',

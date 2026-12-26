@@ -22,6 +22,7 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 | [consistency](consistency/spec.md) | Holds the gates that find contradictions and gaps in a specification and between it and its API, data and UI layers; read it first. |
 | [index](index/spec.md) | Holds the compiled flat index and the five read-only verbs over it on the command line; read it before changing one. |
 | [mcp](mcp/spec.md) | Holds the MCP server that serves a tree's verbs to an agent: its tools, instructions, transports and sources; read it before changing the server. |
+| [app-index](app-index/spec.md) | Holds the app index: task cards bound to an application's operations and UI routes, their effects, the gate over its drift and the score of task success; read it before changing one. |
 | [nav](nav/spec.md) | Holds how a model's walk through a specification is run, scored and compared across arms; read it before changing a case or a score. |
 | [advise](advise/spec.md) | Holds the recommendations hodos derives for restructuring a specification and the evidence each must name; read it before changing one. |
 | [proof](proof/spec.md) | Holds how a model's code mutant per scenario and the tests it breaks say whether each scenario is pinned; read it before changing proof. |

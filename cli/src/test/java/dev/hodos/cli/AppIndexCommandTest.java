@@ -80,4 +80,35 @@ class AppIndexCommandTest {
     assertThat(err.toString()).contains("no app index was written");
     assertThat(root.resolve("app-index")).doesNotExist();
   }
+
+  @Test
+  void appIndexWithOutWritesItsFilesThereAndNoneUnderTheConfiguredFolder() throws IOException {
+    Files.createDirectories(root.resolve("api"));
+    Files.writeString(root.resolve("hodos.yml"), "layers:\n  openapi: [api/openapi.yaml]\n");
+    Files.writeString(
+        root.resolve("api/openapi.yaml"),
+        "openapi: 3.1.0\npaths:\n  /orders:\n    post:\n      summary: place an order\n");
+    Files.createDirectories(root.resolve("openspec/specs/orders"));
+    Files.writeString(
+        root.resolve("openspec/specs/orders/spec.md"),
+        """
+        # orders Specification
+
+        ## Requirements
+
+        ### Requirement: An order is placed
+        A buyer SHALL place an order with `POST /orders`.
+        """);
+    Path out = root.resolve("build/tasks");
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .execute("app-index", root.toString(), "--out", out.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.resolve("app-index.json")).isRegularFile();
+    assertThat(out.resolve("cards/orders-requirement-an-order-is-placed.md")).isRegularFile();
+    assertThat(root.resolve("app-index")).doesNotExist();
+  }
 }

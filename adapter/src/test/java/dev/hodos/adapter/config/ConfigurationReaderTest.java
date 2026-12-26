@@ -215,6 +215,7 @@ class ConfigurationReaderTest {
           "exempt: [{path: 'a[b', reason: old}] | exemption `a[b` is no glob: Missing ']",
           "'app-index: {outward: [''a[b'']}' | key `app-index.outward` holds `a[b`, no glob:"
               + " Missing ']",
+          "'app-index: {path: '' ''}' | key `app-index.path` holds no folder",
           "exempt: [{path: notes.md, gates: [reachble], reason: old}] | exemption `notes.md` names"
               + " the gate `reachble`, not one hodos has; it has: links, reachable, size"
         })
