@@ -16,12 +16,14 @@ import java.util.SortedMap;
 
 final class CodeFactLayers {
 
-  static final List<String> EXTENSIONS = List.of(".java", ".php", ".ts");
-
   private CodeFactLayers() {}
 
+  static List<String> extensions() {
+    return List.of(".java", ".php", ".ts");
+  }
+
   static List<LayerSource> of(MountedTree mounted) {
-    SortedMap<String, String> texts = mounted.texts(EXTENSIONS);
+    SortedMap<String, String> texts = mounted.texts(extensions());
     try (SharedReads queries = new SharedReads(new TreeSitterQueries())) {
       return List.of(
           new SpringFacts(queries, texts),

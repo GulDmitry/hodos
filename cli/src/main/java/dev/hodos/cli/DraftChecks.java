@@ -18,8 +18,6 @@ import java.util.Set;
  */
 final class DraftChecks implements DraftJudge {
 
-  static final Set<String> GATES = Set.of("evidence", "shape", "size", "duplicates");
-
   private final Path root;
   private final Configuration configuration;
   private final String page;
@@ -41,7 +39,10 @@ final class DraftChecks implements DraftJudge {
             configuration,
             files,
             assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
-    List<Gate> gates = assembly.gates(root, configuration, reader).select(GATES);
+    List<Gate> gates =
+        assembly
+            .gates(root, configuration, reader)
+            .select(Set.of("evidence", "shape", "size", "duplicates"));
     return gates.stream()
         .flatMap(gate -> gate.run(tree).findings().stream())
         .filter(finding -> finding.path().equals(page))
