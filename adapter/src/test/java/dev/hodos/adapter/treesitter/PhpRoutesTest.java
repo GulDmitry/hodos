@@ -42,6 +42,56 @@ class PhpRoutesTest {
   }
 
   @Test
+  void childRouteIsJoinedToItsParentsPathWhenTheParentNamesItsOptionsAfterItsChildren() {
+    PhpRoutes routes =
+        new PhpRoutes(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "module.config.php",
+                    """
+                    <?php
+                    return ['router' => ['routes' => [
+                      'home' => [
+                        'type' => 'Literal',
+                        'child_routes' => [
+                          'x' => [
+                            'type' => 'Segment',
+                            'options' => ['route' => '/x/:id'],
+                          ],
+                        ],
+                        'options' => ['route' => '/home'],
+                      ],
+                    ]]];
+                    """)));
+
+    assertThat(routes.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("#operation:php:ANY /home", "#operation:php:ANY /home/x/:id");
+  }
+
+  @Test
+  void childRouteEndingOnTheLastLineOfItsParentIsStillJoinedAfterIt() {
+    PhpRoutes routes =
+        new PhpRoutes(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "module.config.php",
+                    """
+                    <?php
+                    return ['router' => ['routes' => [
+                      'home' => [
+                        'child_routes' => ['x' => ['options' => ['route' => '/x/:id']]], 'options' => ['route' => '/home']],
+                    ]]];
+                    """)));
+
+    assertThat(routes.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("#operation:php:ANY /home", "#operation:php:ANY /home/x/:id");
+  }
+
+  @Test
   void routeKeyedByClassConstantIsMarkedUnresolved() {
     PhpRoutes routes =
         new PhpRoutes(

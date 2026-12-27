@@ -100,7 +100,7 @@ class DslWorkspaceTest {
             """);
 
     assertThatThrownBy(() -> new DslWorkspace(file).json())
-        .isInstanceOf(ConfigurationException.class);
+        .hasMessageContaining("!script is not permitted");
     assertThat(Path.of("ran.txt")).doesNotExist();
   }
 }

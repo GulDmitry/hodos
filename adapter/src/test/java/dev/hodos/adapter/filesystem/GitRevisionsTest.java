@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
+import java.util.stream.Stream;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectInserter;
@@ -32,6 +33,22 @@ class GitRevisionsTest {
     assertThat(written).isEqualTo(root.resolve("tree/.hodos/revisions/" + first));
     assertThat(written.resolve("specs/a.md")).hasContent("first");
     assertThat(written.resolve("outside.md")).doesNotExist();
+  }
+
+  @Test
+  void revisionOfOneSubfolderHoldsNoFileOfTheRestOfTheRepository() throws Exception {
+    Files.createDirectories(root.resolve("tree/specs"));
+    Files.writeString(root.resolve("tree/specs/a.md"), "first\n");
+    Files.writeString(root.resolve("outside.md"), "outside\n");
+    String first = new TestGitRepositoryBuilder(root).commitAll("a");
+
+    Path written = new GitRevisions(root.resolve("tree")).tree(first);
+
+    try (Stream<Path> files = Files.walk(written)) {
+      assertThat(
+              files.filter(Files::isRegularFile).map(file -> written.relativize(file).toString()))
+          .containsExactly("specs/a.md");
+    }
   }
 
   @Test

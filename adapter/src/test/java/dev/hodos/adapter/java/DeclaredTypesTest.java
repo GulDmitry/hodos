@@ -18,6 +18,15 @@ class DeclaredTypesTest {
         .containsExactly(new DeclaredType("Stored", 3, 4));
   }
 
+  @Test
+  void theTypesOfAnUnchangedFileAreServedAsParsedTheFirstTime() {
+    FakeCache cache = new FakeCache();
+    new DeclaredTypes(cache, "tool").of("A.java", "class A {}");
+
+    assertThat(new DeclaredTypes(cache, "tool").of("A.java", "class A {}"))
+        .containsExactly(new DeclaredType("A", 1, 1));
+  }
+
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',

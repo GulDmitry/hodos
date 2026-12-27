@@ -64,12 +64,21 @@ dev.hodos.adapter.structurizr.Element	value	PrimitiveReturnsMutator	an element's
 dev.hodos.adapter.structurizr.Element	array	PrimitiveReturnsMutator	an element's last line is the closing brace's line when that is later than any value, and it always is
 dev.hodos.adapter.structurizr.Element	array	NegateConditionalsMutator	the JSON parser throws at the end of input inside an array, so it never returns null there
 dev.hodos.adapter.structurizr.Element	lambda$array$1	EmptyObjectReturnValsMutator	no property the layer reads is an array of scalars, so the joined text is read by nothing
-dev.hodos.adapter.treesitter.PhpRoutes	chain	VoidMethodCallMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
-dev.hodos.adapter.treesitter.PhpRoutes	lambda$chain$0	PrimitiveReturnsMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
-dev.hodos.adapter.treesitter.PhpRoutes	lambda$chain$1	PrimitiveReturnsMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
 dev.hodos.adapter.bpmn.BpmnReader	parse	VoidMethodCallMutator	ProcessLayer refuses a document type declaration before BpmnReader runs, so each of the three XMLInputFactory hardening properties backs up the other two and none is reached alone; closing a reader over a StringReader frees nothing
 dev.hodos.adapter.graphql.Declared$Parsed	end	ConditionalsBoundaryMutator	a definition starts on a line that is not blank, a closing brace or a comment, so the line the walk stops on is never closing
 dev.hodos.adapter.scip.ScipIndex	lambda$edges$6	BooleanTrueReturnValsMutator	a definition is of a symbol its own mount defines, so its owners hold that mount and keepFirst joins nothing
 dev.hodos.adapter.treesitter.AngularFacts	lambda$parent$0	BooleanTrueReturnValsMutator	the route itself holds its own span, so the span filter after it leaves it out either way
 dev.hodos.adapter.treesitter.AngularFacts	lambda$parent$2	BooleanTrueReturnValsMutator	a route is one object literal, so no other route holds its span
 dev.hodos.adapter.treesitter.JpaFacts	lambda$nested$3	PrimitiveReturnsMutator	the classes come in document order and a stable sort keeps ties, so the classes enclosing a field are already outermost first
+dev.hodos.adapter.org.OrgFolder	lambda$removeStale$0	BooleanTrueReturnValsMutator	a folder named like a page cannot be read as a generated file, so it is left alone whether the regular-file filter drops it or not
+dev.hodos.adapter.cache.Runs	read	ConditionalsBoundaryMutator	a `before` on the first line is no `last`, so the file is refused whether the split must be above 0 or at it
+dev.hodos.adapter.cache.CacheFolder	read	ConditionalsBoundaryMutator	the second newline is past the first or absent, never equal to it; an empty key, whose first newline is at 0, is pinned by anEntryWrittenUnderTheEmptyKeyIsServedUnderIt
+dev.hodos.adapter.claudecli.ClaudeCliModel	await	VoidMethodCallMutator	destroying descendants past the time limit needs a child outliving its parent, a timing test no test may run
+dev.hodos.adapter.claudecli.ClaudeCliModel	lookup	VoidMethodCallMutator	the keychain program reads no standard input, so closing it changes no answer
+dev.hodos.adapter.bpmn.BpmnReader	called	ConditionalsBoundaryMutator	the JDK reader names no attribute past the last, so no name matches and the answer stays empty
+dev.hodos.adapter.treesitter.ImportedConstants	resolve	ConditionalsBoundaryMutator	an expression whose dot is its first character names no object, and no constant is registered under it
+dev.hodos.adapter.treesitter.AngularFacts	screen	ConditionalsBoundaryMutator	a route alone has no enclosing path, and its joined path always starts with a slash, so it never equals the empty enclosing one
+dev.hodos.adapter.treesitter.DoctrineFacts	merge	ConditionalsBoundaryMutator	a field node always follows the entity that owns it, so a value set never matches the first node
+dev.hodos.adapter.treesitter.CallFacts	literal	ConditionalsBoundaryMutator	an empty template literal is no address either way: the request of an empty path is unresolved
+dev.hodos.adapter.treesitter.TreeSitterQueries$Read	close	VoidMethodCallMutator	closing the native tree frees memory no test can observe
+dev.hodos.adapter.structurizr.DslWorkspace	json	VoidMethodCallMutator	the parser leaves each of these features disabled by default, so the explicit disabling pins that default against a change upstream

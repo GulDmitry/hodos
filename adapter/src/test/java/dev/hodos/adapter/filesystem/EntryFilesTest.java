@@ -40,6 +40,28 @@ class EntryFilesTest {
   }
 
   @Test
+  void markdownFileInsideOneDotFolderIsAnEntryFileAndOneOutsideItIsAPage() throws IOException {
+    Files.createDirectories(root.resolve(".claude/rules"));
+    Files.writeString(root.resolve(".claude/rules/style.md"), "Rules.\n");
+    Files.writeString(root.resolve("guide.md"), "Guide.\n");
+
+    assertThat(new EntryFiles(root).read(List.of("**/*.md")))
+        .extracting(EntryFile::path)
+        .containsExactly(".claude/rules/style.md");
+  }
+
+  @Test
+  void aFileInsideTheGitFolderIsNeverRead() throws IOException {
+    Files.createDirectories(root.resolve(".git/info"));
+    Files.writeString(root.resolve(".git/info/notes.txt"), "Inside.\n");
+    Files.writeString(root.resolve("notes.txt"), "Outside.\n");
+
+    assertThat(new EntryFiles(root).read(List.of("**/*.txt")))
+        .extracting(EntryFile::path)
+        .containsExactly("notes.txt");
+  }
+
+  @Test
   void aGlobMatchingNothingReadsNothing() throws IOException {
     Files.writeString(root.resolve(".cursorrules"), "Rules.\n");
 

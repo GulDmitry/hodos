@@ -41,6 +41,26 @@ class SpringFactsTest {
   }
 
   @Test
+  void methodMappingWithOneWrittenPathAndNoClassPrefixIsResolved() {
+    SpringFacts facts =
+        new SpringFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "A.java",
+                    """
+                    class A {
+                      @GetMapping("/orders")
+                      void list() {}
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .singleElement()
+        .satisfies(node -> assertThat(node.fields()).doesNotContainKey("unresolved"));
+  }
+
+  @Test
   void pathHeldByConstantOfItsFileIsResolved() {
     SpringFacts facts =
         new SpringFacts(
