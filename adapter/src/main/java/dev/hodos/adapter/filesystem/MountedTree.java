@@ -161,8 +161,13 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
   private static boolean testSource(String relative) {
     String slashed = "/" + relative;
     return slashed.contains("/src/test/")
+        || slashed.contains("/test/")
         || slashed.contains("/tests/")
+        || slashed.contains("/src/integrationTest/")
+        || slashed.contains("/src/testFixtures/")
         || relative.endsWith("Test.java")
+        || relative.endsWith("Test.php")
+        || relative.endsWith(".test.ts")
         || relative.endsWith(".spec.ts");
   }
 

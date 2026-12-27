@@ -15,7 +15,8 @@ class StoreArmTest {
 
   @ParameterizedTest
   @CsvSource({"ONE_INDEX,1", "TWO_LAYERS,2", "PER_CONTEXT,3"})
-  void threeArmsOverOneTreeAnswerTheSameGoldIds(StoreArm arm, int indexes) {
+  void threeArmsCompileOneTwoAndThreeIndexesHoldingEveryRequirementOfTheTree(
+      StoreArm arm, int indexes) {
     Corpus whole =
         new TestCorpusBuilder()
             .rule("business/billing/spec.md", "billing#requirement:rule")

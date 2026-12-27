@@ -145,7 +145,7 @@ class CheckRunTest {
     assertThat(out.toString().lines())
         .contains(
             "organization/business/checkout/general/facts.md:1: generated-stale: fact"
-                + " `#operation:spring:POST /orders` is no longer read from the code; run `hodos"
+                + " `#operation:spring:shop-api/POST /orders` is no longer read from the code; run `hodos"
                 + " org generate` [generated]");
   }
 

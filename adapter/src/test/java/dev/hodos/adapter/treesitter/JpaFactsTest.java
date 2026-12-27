@@ -2,7 +2,11 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.adapter.sql.SqlLayer;
+import dev.hodos.core.graph.Node;
 import dev.hodos.core.layer.FieldFact;
+import dev.hodos.core.layer.MountedLayer;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -154,5 +158,30 @@ class JpaFactsTest {
     assertThat(facts.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#entity:jpa:Order", "#field:jpa:order.qty");
+  }
+
+  @Test
+  void sqlAndJpaReadingOneMountHoldingOrdersTotalGiveTwoFieldIds() {
+    SqlLayer sql =
+        new SqlLayer(
+            new TreeMap<>(Map.of("shop/db/V1.sql", "CREATE TABLE orders (total INT NOT NULL);\n")));
+    JpaFacts jpa =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "shop/src/Orders.java",
+                    "@Entity\n@Table(name = \"orders\")\nclass Orders {\n  private int total;\n}\n")));
+
+    List<String> ids =
+        List.of(sql.facts().nodes(), new MountedLayer("shop", jpa).facts().nodes()).stream()
+            .flatMap(List::stream)
+            .filter(node -> node.id().value().startsWith("#field:"))
+            .map(Node::id)
+            .map(id -> id.value())
+            .toList();
+
+    assertThat(ids)
+        .containsExactlyInAnyOrder("#field:schema:orders.total", "#field:jpa:shop/orders.total");
   }
 }

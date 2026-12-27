@@ -132,6 +132,71 @@ class OrgGenerateCommandTest {
   }
 
   @Test
+  void twoMountsServingOnePathGiveTwoFactsAndARequestMatchingBothJoinsNothing() throws IOException {
+    Files.createDirectories(root.resolve("model"));
+    for (String mount : new String[] {"shop", "billing", "web"}) {
+      Files.createDirectories(root.resolve("code/" + mount + "/src"));
+    }
+    Files.writeString(
+        root.resolve("model/workspace.json"),
+        """
+        {"model": {"softwareSystems": [
+          {"id": "1", "name": "Shop", "containers": [
+            {"id": "2", "name": "ShopApi", "group": "Checkout",
+             "properties": {"repository": "git.example.org/acme/shop"}}]},
+          {"id": "3", "name": "Billing", "containers": [
+            {"id": "4", "name": "BillingApi", "group": "Invoicing",
+             "properties": {"repository": "git.example.org/acme/billing"}}]},
+          {"id": "5", "name": "Web", "containers": [
+            {"id": "6", "name": "WebApp", "group": "Checkout",
+             "properties": {"repository": "git.example.org/acme/web"}}]}]}}
+        """);
+    String served =
+        """
+        @RestController
+        class Health {
+          @GetMapping("/health")
+          void health() {}
+        }
+        """;
+    Files.writeString(root.resolve("code/shop/src/Health.java"), served);
+    Files.writeString(root.resolve("code/billing/src/Health.java"), served);
+    Files.writeString(
+        root.resolve("code/web/src/Web.java"),
+        """
+        class Web {
+          void ping() { restClient.get().uri("/health").retrieve(); }
+        }
+        """);
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        index: README.md
+        org:
+          model: model/workspace.json
+          mounts:
+            shop: {path: code/shop, module: Shop/ShopApi}
+            billing: {path: code/billing, module: Billing/BillingApi}
+            web: {path: code/web, module: Web/WebApp}
+        """);
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .setErr(new PrintWriter(err))
+            .execute("org", "generate", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(err.toString()).doesNotContain("duplicate-id");
+    assertThat(Files.readString(root.resolve("organization/business/checkout/general/facts.md")))
+        .contains("`#operation:spring:shop/GET /health`")
+        .doesNotContain("depends on");
+    assertThat(Files.readString(root.resolve("organization/business/invoicing/general/facts.md")))
+        .contains("`#operation:spring:billing/GET /health`");
+  }
+
+  @Test
   void oneMountPublishingToAQueueAnotherListensOnIsOneConsumesLink() throws IOException {
     Files.createDirectories(root.resolve("model"));
     Files.createDirectories(root.resolve("code/shop/src"));

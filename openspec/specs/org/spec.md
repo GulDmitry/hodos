@@ -64,6 +64,9 @@ leaving the mount. A mount naming no directory SHALL fail naming its key, two mo
 #### Scenario: A test source
 - **WHEN** the mount holds `src/test/java/AppTest.java`
 - **THEN** no layer reads its text
+#### Scenario: A test source of another stack
+- **WHEN** the mount holds `AppTest.php`, `test/Module.php`, `app.test.ts`, `src/integrationTest/X.java` and `src/testFixtures/Y.java`
+- **THEN** no layer reads their text
 #### Scenario: A missing directory
 - **WHEN** `org.mounts.web.path` names `../missing`
 - **THEN** reading fails with `key `org.mounts.web.path` names no directory: ../missing`
@@ -360,8 +363,8 @@ page SHALL hold its description, its technology after it in brackets (`Stores`).
 ### Requirement: A field two layers name is two facts
 A table column read by two layers of one mount SHALL give one fact id a layer, never one merged or duplicated id (`FieldFact`).
 #### Scenario: A column in SQL and in an entity
-- **WHEN** the layers `sql` and `jpa` both read `orders.total`
-- **THEN** the page lists `#field:jpa:orders.total` and `#field:sql:orders.total`
+- **WHEN** the layers `schema` and `jpa` of the mount `shop` both read `orders.total`
+- **THEN** the page lists `#field:jpa:shop/orders.total` and `#field:schema:orders.total`
 
 ### Requirement: A drafted requirement names only what it cites
 `hodos org draft` SHALL refuse, naming the gate `citation`, a requirement whose body names in backticks an identifier that no
@@ -369,3 +372,14 @@ fact it cites equals or ends with after a colon; the refused text SHALL not reac
 #### Scenario: An invented operation
 - **WHEN** a body names `DELETE /orders` and cites only `#operation:GET /orders`
 - **THEN** it is refused by `citation` naming `DELETE /orders`, and the page the gates judge lacks it
+
+### Requirement: A code fact id carries its mount
+A fact read from a mount's code SHALL carry the mount id after its layer, so two mounts never give one id (`MountedLayer`).
+A word SHALL name the fact whole or with the mount as a prefix; a request matching an operation of two mounts SHALL stay one
+`ambiguous-call`.
+#### Scenario: Two mounts serving one path
+- **WHEN** the mounts `shop` and `billing` both serve `GET /health`
+- **THEN** the pages list `#operation:spring:billing/GET /health` and `#operation:spring:shop/GET /health`, and no `duplicate-id`
+#### Scenario: A request matching both
+- **WHEN** a third mount sends `GET /health`
+- **THEN** no edge is added and one `ambiguous-call` names the request
