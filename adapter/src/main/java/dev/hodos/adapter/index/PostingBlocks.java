@@ -4,6 +4,7 @@ import dev.hodos.core.index.Posting;
 import dev.hodos.core.index.PostingList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -119,17 +120,18 @@ final class PostingBlocks {
   private static final class Blocks extends RowIterator {
 
     private final Iterator<TableLines.Row> raw;
-    private final ArrayDeque<TableLines.Row> ready = new ArrayDeque<>();
+    private final Deque<TableLines.Row> ready = new ArrayDeque<>();
     private final List<String> block = new ArrayList<>();
-    private final StringBuilder header = new StringBuilder();
+    private final List<String> spans = new ArrayList<>();
     private String word = "";
     private boolean holding;
     private int count;
-    private int blocks;
+    private int blockNumber;
     private int max;
     private int min;
 
     Blocks(Iterator<TableLines.Row> raw) {
+      super();
       this.raw = raw;
     }
 
@@ -174,19 +176,21 @@ final class PostingBlocks {
         return;
       }
       ready.add(
-          new TableLines.Row(blockKey(word, blocks++), String.join(String.valueOf(ENTRY), block)));
-      header.append(ENTRY).append(max).append(FIELD).append(min);
+          new TableLines.Row(
+              blockKey(word, blockNumber), String.join(String.valueOf(ENTRY), block)));
+      blockNumber++;
+      spans.add(String.valueOf(ENTRY) + max + FIELD + min);
       block.clear();
     }
 
     private void finishWord() {
       closeBlock();
-      ready.add(new TableLines.Row(word + HEADER_MARK, count + header.toString()));
-      header.setLength(0);
+      ready.add(new TableLines.Row(word + HEADER_MARK, count + String.join("", spans)));
+      spans.clear();
       word = "";
       holding = false;
       count = 0;
-      blocks = 0;
+      blockNumber = 0;
     }
   }
 }

@@ -31,7 +31,7 @@ class IndexFolderTest {
     try (TestFuzzFolderBuilder folder = new TestFuzzFolderBuilder()) {
       IndexFolder written = new IndexFolder(folder.root());
       written.write(index);
-      return builder.reads(written, index).equals(builder.reads(index, index))
+      return builder.reads(written.open().orElseThrow(), index).equals(builder.reads(index, index))
           && written.read().equals(Optional.of(index));
     }
   }

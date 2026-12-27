@@ -14,9 +14,6 @@ public final class DeclaredTypes {
 
   private final Cache cache;
   private final String toolKey;
-  private final JavaParser parser =
-      new JavaParser(
-          new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
 
   public DeclaredTypes(Cache cache, String toolKey) {
     this.cache = cache;
@@ -28,14 +25,19 @@ public final class DeclaredTypes {
     return cache.read(key).flatMap(DeclaredTypes::stored).orElseGet(() -> parsed(key, text));
   }
 
-  private synchronized List<DeclaredType> parsed(String key, String text) {
+  private List<DeclaredType> parsed(String key, String text) {
     List<DeclaredType> types =
-        parser.parse(text).getResult().stream()
+        parser().parse(text).getResult().stream()
             .flatMap(unit -> unit.findAll(TypeDeclaration.class).stream())
             .map(DeclaredTypes::type)
             .toList();
     cache.write(key, String.join("", types.stream().map(DeclaredTypes::line).toList()));
     return types;
+  }
+
+  private static JavaParser parser() {
+    return new JavaParser(
+        new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
   }
 
   private static DeclaredType type(TypeDeclaration<?> type) {

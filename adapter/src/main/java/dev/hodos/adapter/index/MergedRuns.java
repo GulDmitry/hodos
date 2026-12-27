@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.PriorityQueue;
+import java.util.Queue;
 
 /**
  * Sorts rows that do not fit in memory: a bounded number are held, each full set is spilled as a
@@ -26,7 +27,6 @@ final class MergedRuns implements AutoCloseable {
   private final int runEntries;
   private final List<TableLines.Row> held = new ArrayList<>();
   private final List<Path> runs = new ArrayList<>();
-  private int spilled;
 
   MergedRuns(Path folder, int runEntries) {
     this.folder = folder;
@@ -89,7 +89,11 @@ final class MergedRuns implements AutoCloseable {
   }
 
   private Path next() {
-    return folder.resolve("run-" + spilled++ + ".run");
+    try {
+      return Files.createTempFile(folder, "run-", ".run");
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot make a run in " + folder, e);
+    }
   }
 
   private static void deleteAll(List<Path> files) {
@@ -104,14 +108,13 @@ final class MergedRuns implements AutoCloseable {
 
   private static final class RunsMerge implements Iterator<TableLines.Row> {
 
-    private final PriorityQueue<Head> heads =
+    private final Queue<Head> heads =
         new PriorityQueue<>((a, b) -> TableLines.ORDER.compare(a.row(), b.row()));
 
     RunsMerge(List<Path> files) {
       try {
         for (Path file : files) {
-          BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8);
-          push(reader);
+          push(open(file));
         }
       } catch (IOException e) {
         throw new UncheckedIOException("Cannot open " + files, e);
@@ -135,6 +138,10 @@ final class MergedRuns implements AutoCloseable {
         throw new UncheckedIOException("Cannot read a run after " + head.row().key(), e);
       }
       return head.row();
+    }
+
+    private static BufferedReader open(Path file) throws IOException {
+      return Files.newBufferedReader(file, StandardCharsets.UTF_8);
     }
 
     private void push(BufferedReader reader) throws IOException {

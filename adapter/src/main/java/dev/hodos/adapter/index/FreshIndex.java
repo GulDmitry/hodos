@@ -40,18 +40,20 @@ public final class FreshIndex {
     if (stored.isPresent()) {
       return stored.get();
     }
-    return store.locked(() -> {
-      Optional<IndexReads> written = stored(now, rebuild);
-      if (written.isPresent()) {
-        return written.get();
-      }
-      if (tree instanceof PagedTree pages && paged.isPresent()) {
-        paged.get().write(pages, now, rebuild, store);
-      } else {
-        store.write(compiler.compile(tree, now));
-      }
-      return store;
-    });
+    return store.locked(() -> writtenOrStored(tree, now, rebuild));
+  }
+
+  private IndexReads writtenOrStored(SpecTree tree, IndexMeta now, boolean rebuild) {
+    Optional<IndexReads> written = stored(now, rebuild);
+    if (written.isPresent()) {
+      return written.get();
+    }
+    if (tree instanceof PagedTree pages && paged.isPresent()) {
+      paged.get().write(pages, now, rebuild, store);
+    } else {
+      store.write(compiler.compile(tree, now));
+    }
+    return store.open().orElseThrow();
   }
 
   private Optional<IndexReads> stored(IndexMeta now, boolean rebuild) {

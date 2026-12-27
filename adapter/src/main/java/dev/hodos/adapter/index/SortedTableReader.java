@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 final class SortedTableReader {
 
   private static final int CHUNK = 16 * 1024;
+  private static final byte NEWLINE = '\n';
 
   private final Path data;
   private final Path index;
@@ -142,35 +143,56 @@ final class SortedTableReader {
       int most,
       List<TableLines.Row> rows)
       throws IOException {
-    ByteArrayOutputStream pending = new ByteArrayOutputStream();
+    Collector collector = new Collector(whileKey, most, rows);
+    ByteBuffer chunk = ByteBuffer.allocate(CHUNK);
     long at = start;
     boolean going = true;
-    while (going && rows.size() < most) {
-      ByteBuffer chunk = ByteBuffer.allocate(CHUNK);
+    while (going) {
+      chunk.clear();
       int got = lines.read(chunk, at);
-      if (got < 0) {
-        going = false;
-      } else {
-        at += got;
-        byte[] bytes = chunk.array();
-        for (int i = 0; i < got && going; i++) {
-          if (bytes[i] == '\n') {
-            TableLines.Row row =
-                TableLines.row(new String(pending.toByteArray(), StandardCharsets.UTF_8));
-            pending.reset();
-            if (whileKey.test(row.key())) {
-              rows.add(row);
-              going = rows.size() < most;
-            } else {
-              going = false;
-            }
-          } else {
-            pending.write(bytes[i]);
-          }
-        }
-      }
+      going = got != -1 && collector.feed(chunk.array(), got);
+      at += got;
     }
   }
 
   private record Entry(String key, long offset, int length) {}
+
+  private static final class Collector {
+
+    private final ByteArrayOutputStream pending = new ByteArrayOutputStream();
+    private final Predicate<String> whileKey;
+    private final int most;
+    private final List<TableLines.Row> rows;
+
+    Collector(Predicate<String> whileKey, int most, List<TableLines.Row> rows) {
+      this.whileKey = whileKey;
+      this.most = most;
+      this.rows = rows;
+    }
+
+    /** Takes the lines the bytes complete; false once a line ends the scan. */
+    boolean feed(byte[] bytes, int count) {
+      for (int i = 0; i < count; i++) {
+        if (!take(bytes[i])) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    private boolean take(byte next) {
+      if (next != NEWLINE) {
+        pending.write(next);
+        return true;
+      }
+      TableLines.Row row =
+          TableLines.row(new String(pending.toByteArray(), StandardCharsets.UTF_8));
+      pending.reset();
+      if (!whileKey.test(row.key())) {
+        return false;
+      }
+      rows.add(row);
+      return rows.size() < most;
+    }
+  }
 }

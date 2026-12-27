@@ -10,6 +10,8 @@ final class TableLines {
 
   static final Comparator<Row> ORDER = Comparator.comparing(Row::key).thenComparing(Row::value);
 
+  private static final char ESCAPE = '\\';
+
   private TableLines() {}
 
   static String line(Row row) {
@@ -37,26 +39,31 @@ final class TableLines {
   }
 
   private static String unescape(String text) {
-    if (text.indexOf('\\') < 0) {
+    if (text.indexOf(ESCAPE) < 0) {
       return text;
     }
     StringBuilder out = new StringBuilder(text.length());
-    for (int i = 0; i < text.length(); i++) {
-      char c = text.charAt(i);
-      if (c != '\\') {
-        out.append(c);
+    int at = 0;
+    while (at < text.length()) {
+      char c = text.charAt(at);
+      if (c == ESCAPE) {
+        out.append(unescaped(text.charAt(at + 1)));
+        at += 2;
       } else {
-        char next = text.charAt(++i);
-        out.append(
-            switch (next) {
-              case 't' -> '\t';
-              case 'n' -> '\n';
-              case 'r' -> '\r';
-              default -> next;
-            });
+        out.append(c);
+        at++;
       }
     }
     return out.toString();
+  }
+
+  private static char unescaped(char next) {
+    return switch (next) {
+      case 't' -> '\t';
+      case 'n' -> '\n';
+      case 'r' -> '\r';
+      default -> next;
+    };
   }
 
   record Row(String key, String value) {}

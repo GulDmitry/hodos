@@ -1,5 +1,7 @@
 package dev.hodos.adapter.index;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import dev.hodos.adapter.fuzz.TestFuzzFolderBuilder;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,6 +14,7 @@ import java.util.stream.IntStream;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.constraints.IntRange;
+import org.junit.jupiter.api.Test;
 
 class MergedRunsTest {
 
@@ -52,6 +55,18 @@ class MergedRunsTest {
       try (var left = Files.list(small.root())) {
         return inTwos.equals(inOne) && left.findAny().isEmpty();
       }
+    }
+  }
+
+  @Test
+  void whenMoreRunsThanTheFanInAreSpilledThenTheRowsComeOutByKeyThenValue() throws IOException {
+    List<TableLines.Row> rows =
+        IntStream.range(0, MergedRuns.FAN_IN * 2 + 1)
+            .mapToObj(i -> new TableLines.Row("k" + i * 7 % 13, "v" + i))
+            .toList();
+    try (TestFuzzFolderBuilder folder = new TestFuzzFolderBuilder()) {
+      assertThat(TestMergedRunsBuilder.merged(folder, rows, 1))
+          .containsExactlyElementsOf(rows.stream().sorted(TableLines.ORDER).toList());
     }
   }
 }

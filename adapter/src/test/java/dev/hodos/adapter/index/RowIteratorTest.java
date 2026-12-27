@@ -30,7 +30,7 @@ class RowIteratorTest {
   }
 
   @Test
-  void whenARowIsRemovedThenTheStreamRefusesIt() {
+  void whenOneRowIsRemovedThenTheStreamRefusesIt() {
     Iterator<TableLines.Row> rows = PostingBlocks.rows(raw.iterator());
 
     assertThatThrownBy(rows::remove).isInstanceOf(UnsupportedOperationException.class);
