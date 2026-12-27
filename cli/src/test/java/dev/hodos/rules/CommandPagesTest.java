@@ -26,28 +26,30 @@ class CommandPagesTest {
         ((CommandLine) commandLine.invoke(null))
             .getSubcommands().keySet().stream().filter(name -> !"help".equals(name)).toList();
 
+    String readme = codeBase.text("README.md");
+    String usage = codeBase.text("docs/usage.md");
+
     assertThat(commands).isNotEmpty();
     assertThat(commands)
-        .allSatisfy(command -> {
-          assertThat(
-                  codeBase
-                      .text("README.md")
-                      .lines()
-                      .filter(
-                          Pattern.compile(
-                                  "^\\| [A-Za-z]+ \\| `" + Pattern.quote(command) + "` \\|.*")
-                              .asMatchPredicate()))
-              .as("README row of %s", command)
-              .hasSize(1);
-          assertThat(
-                  codeBase
-                      .text("docs/usage.md")
-                      .lines()
-                      .filter(
-                          Pattern.compile("^##+ .*`hodos " + Pattern.quote(command) + "[ `].*")
-                              .asMatchPredicate()))
-              .as("usage heading of %s", command)
-              .hasSizeGreaterThanOrEqualTo(1);
-        });
+        .allSatisfy(command ->
+            assertThat(
+                    readme
+                        .lines()
+                        .filter(
+                            Pattern.compile(
+                                    "^\\| [A-Za-z]+ \\| `" + Pattern.quote(command) + "` \\|.*")
+                                .asMatchPredicate()))
+                .as("README row of %s", command)
+                .hasSize(1));
+    assertThat(commands)
+        .allSatisfy(command ->
+            assertThat(
+                    usage
+                        .lines()
+                        .filter(
+                            Pattern.compile("^##+ .*`hodos " + Pattern.quote(command) + "[ `].*")
+                                .asMatchPredicate()))
+                .as("usage heading of %s", command)
+                .hasSizeGreaterThanOrEqualTo(1));
   }
 }

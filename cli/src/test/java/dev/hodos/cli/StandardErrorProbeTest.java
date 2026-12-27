@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 class StandardErrorProbeTest {
 
   @Test
-  void whenStandardErrorIsAPseudoTerminalThenTheProbeSaysTerminal() throws Throwable {
+  void whenStandardErrorIsOnePseudoTerminalThenTheProbeSaysTerminal() throws Throwable {
     assertThat(StandardErrorProbe.isTerminal(TestDescriptorsBuilder.pseudoTerminal())).isTrue();
   }
 
   @Test
-  void whenStandardErrorIsAPipeThenTheProbeSaysNoTerminal() throws Throwable {
+  void whenStandardErrorIsOnePipeThenTheProbeSaysNoTerminal() throws Throwable {
     assertThat(StandardErrorProbe.isTerminal(TestDescriptorsBuilder.pipeEnd())).isFalse();
   }
 }

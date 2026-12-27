@@ -64,7 +64,7 @@ class ColourTest {
 
   @ParameterizedTest
   @CsvSource({"FORCE_COLOR,1", "FORCE_COLOR,0", "CLICOLOR_FORCE,1"})
-  void whenAForceVariableIsSetThenColourIsOn(String variable, String value) {
+  void whenOneForceVariableIsSetThenColourIsOn(String variable, String value) {
     assertThat(Colour.of(Map.of(variable, value))).isEqualTo(Ansi.ON);
   }
 

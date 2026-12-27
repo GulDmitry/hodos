@@ -26,7 +26,7 @@ final class StandardErrorProbe {
               linker.defaultLookup().find("isatty").orElseThrow(),
               FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
       return (int) isatty.invokeExact(descriptor) == 1;
-    } catch (Throwable unavailable) {
+    } catch (Throwable _) {
       return false;
     }
   }

@@ -32,6 +32,7 @@ class HelpGroupsTest {
   void aCommandInNoGroupRefusesTheCommandLineToBuild() {
     @Command(name = "stray")
     class Stray {}
+
     CommandLine root =
         new CommandLine(new HodosCommand(InstantSource.fixed(Instant.EPOCH), Map.of()));
     root.addSubcommand(new Stray());
@@ -99,7 +100,7 @@ class HelpGroupsTest {
   }
 
   @Test
-  void whenColourIsAlwaysThenAnOptionNameInTheHelpCarriesAStyleEscape() {
+  void whenColourIsAlwaysThenAnOptionNameInTheHelpCarriesOneStyleEscape() {
     String help = new TestRunBuilder().run("--color", "always", "--help").out();
 
     assertThat(help).containsPattern("\u001b\\[(?:1|3\\d|4\\d)[;m][^\\n]*--color");
