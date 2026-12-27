@@ -63,10 +63,10 @@ class SharedReadsTest {
   @Test
   void fileWhoseTextChangedIsParsedAgainAndItsOldParseIsClosed() {
     FakeCountingQueries counting = new FakeCountingQueries();
-    try (SharedReads shared = new SharedReads(counting)) {
-      shared.parse("java", "A.java", "class A {}\n");
-      shared.parse("java", "A.java", "class A { int x; }\n");
-    }
+    SharedReads shared = new SharedReads(counting);
+
+    shared.parse("java", "A.java", "class A {}\n");
+    shared.parse("java", "A.java", "class A { int x; }\n");
 
     assertThat(counting.parsedFiles()).containsExactly("A.java", "A.java");
     assertThat(counting.closedFiles()).containsExactly("A.java");

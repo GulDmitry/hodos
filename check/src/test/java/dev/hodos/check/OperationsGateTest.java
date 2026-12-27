@@ -64,7 +64,7 @@ class OperationsGateTest {
         new FakeSpecTree(
             new TestLayerBuilder()
                 .edge(
-                    new TestLayerEdges()
+                    new TestLayerEdgesBuilder()
                         .unresolved(
                             "orders#requirement:refund",
                             new Span("specs/orders/spec.md", 14, 14),
@@ -81,7 +81,7 @@ class OperationsGateTest {
                         false,
                         new TreeMap<>()))
                 .edge(
-                    new TestLayerEdges()
+                    new TestLayerEdgesBuilder()
                         .unresolved(
                             "orders#requirement:refund",
                             new Span("specs/orders/spec.md", 16, 16),

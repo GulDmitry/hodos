@@ -39,7 +39,7 @@ class RemovedGateTest {
                         "api",
                         new Span("api/contract.yaml", 8, 10)))
                 .edge(
-                    new TestLayerEdges()
+                    new TestLayerEdgesBuilder()
                         .removes(
                             "dialect/changes#change:drop-export",
                             new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
@@ -121,7 +121,7 @@ class RemovedGateTest {
                         "api",
                         new Span("api/contract.yaml", 4, 6)))
                 .edge(
-                    new TestLayerEdges()
+                    new TestLayerEdgesBuilder()
                         .removes(
                             "dialect/changes#change:drop-export",
                             new Span("changes/archive/drop-export/specs/orders/spec.md", 3, 3),

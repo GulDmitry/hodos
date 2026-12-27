@@ -39,7 +39,6 @@ class QueryRunTest {
 
     run.close();
     run.hits("java", "jpa/classes");
-    run.close();
 
     assertThat(counting.closedFiles()).containsExactly("src/A.java");
     assertThat(counting.parsedFiles()).containsExactly("src/A.java", "src/A.java");

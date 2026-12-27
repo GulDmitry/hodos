@@ -138,6 +138,14 @@ class MountedTreeTest {
   @Nested
   class Texts {
 
+    @TempDir private Path root;
+    private TestMountedTreeBuilder builder;
+
+    @BeforeEach
+    void textsBuilder() {
+      builder = new TestMountedTreeBuilder(root);
+    }
+
     @Test
     void mountNamingNoDirectoryFailsNamingItsKey() {
       assertThatThrownBy(() -> builder.tree(List.of(builder.mount("web", "../missing")), List.of()))

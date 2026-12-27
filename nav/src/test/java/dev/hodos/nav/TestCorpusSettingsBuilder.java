@@ -16,23 +16,23 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 
-final class TestCorpusSettings {
+final class TestCorpusSettingsBuilder {
 
   private Dense dense = Dense.off();
   private Optional<Set<String>> concerns = Optional.empty();
   private List<GeneratedSummary> generated = List.of();
 
-  TestCorpusSettings dense(Dense ranked) {
+  TestCorpusSettingsBuilder dense(Dense ranked) {
     dense = ranked;
     return this;
   }
 
-  TestCorpusSettings concerns(Set<String> ids) {
+  TestCorpusSettingsBuilder concerns(Set<String> ids) {
     concerns = Optional.of(ids);
     return this;
   }
 
-  TestCorpusSettings generated(List<GeneratedSummary> kept) {
+  TestCorpusSettingsBuilder generated(List<GeneratedSummary> kept) {
     generated = kept;
     return this;
   }

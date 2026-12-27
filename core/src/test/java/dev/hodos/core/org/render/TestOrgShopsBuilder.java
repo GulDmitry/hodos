@@ -3,11 +3,9 @@ package dev.hodos.core.org.render;
 import dev.hodos.core.graph.Graph;
 import java.util.List;
 
-final class TestOrgGraphs {
+final class TestOrgShopsBuilder {
 
-  private TestOrgGraphs() {}
-
-  static Graph shop(String description) {
+  Graph shop(String description) {
     return new TestOrgGraphBuilder()
         .container("shop-api", "Api", "Checkout")
         .entity("shop-api", "Order", description)
@@ -15,7 +13,7 @@ final class TestOrgGraphs {
         .build();
   }
 
-  static Graph shopWithCancel() {
+  Graph shopWithCancel() {
     return new TestOrgGraphBuilder()
         .container("shop-api", "Api", "Checkout")
         .entity("shop-api", "Order", "An order.")
@@ -24,7 +22,7 @@ final class TestOrgGraphs {
         .build();
   }
 
-  static Graph contexts(String... contexts) {
+  Graph contexts(String... contexts) {
     TestOrgGraphBuilder builder = new TestOrgGraphBuilder();
     for (String context : contexts) {
       builder
@@ -34,7 +32,7 @@ final class TestOrgGraphs {
     return builder.build();
   }
 
-  static List<String> dependenciesOf(TestOrgGraphBuilder graph, String folder) {
+  List<String> dependenciesOf(TestOrgGraphBuilder graph, String folder) {
     return new Stores(new TestLimitsBuilder().roomy())
         .plan(graph.build()).stores().stream()
             .filter(store -> store.folder().equals(folder))

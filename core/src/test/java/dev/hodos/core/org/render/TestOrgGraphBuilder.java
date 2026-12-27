@@ -19,30 +19,31 @@ public final class TestOrgGraphBuilder {
 
   private static final Span MODEL = new Span("model/workspace.json", 1, 1);
 
+  private final TestOrgIdsBuilder ids = new TestOrgIdsBuilder();
   private final Map<String, Node> nodes = new LinkedHashMap<>();
   private final List<Edge> edges = new ArrayList<>();
 
   public TestOrgGraphBuilder container(String repository, String name, String... contexts) {
-    CanonicalId container = TestOrgIds.id(NodeKind.CONTAINER, "Shop/" + name);
-    CanonicalId owner = TestOrgIds.id(NodeKind.REPOSITORY, repository);
+    CanonicalId container = ids.id(NodeKind.CONTAINER, "Shop/" + name);
+    CanonicalId owner = ids.id(NodeKind.REPOSITORY, repository);
     nodes.put(container.value(), new Node(container, NodeKind.CONTAINER, "architecture", MODEL));
     nodes.put(
         owner.value(),
         new Node(owner, NodeKind.REPOSITORY, "architecture", new Span(repository, 1, 1)));
-    edges.add(TestOrgIds.edge(owner, EdgeKind.OWNS, container));
+    edges.add(ids.edge(owner, EdgeKind.OWNS, container));
     for (String context : contexts) {
-      CanonicalId part = TestOrgIds.id(NodeKind.CONTEXT, context);
+      CanonicalId part = ids.id(NodeKind.CONTEXT, context);
       nodes.put(part.value(), new Node(part, NodeKind.CONTEXT, "architecture", MODEL));
-      edges.add(TestOrgIds.edge(container, EdgeKind.PART_OF, part));
+      edges.add(ids.edge(container, EdgeKind.PART_OF, part));
     }
     return this;
   }
 
   TestOrgGraphBuilder system(String name, String... containers) {
-    CanonicalId system = TestOrgIds.id(NodeKind.SYSTEM, name);
+    CanonicalId system = ids.id(NodeKind.SYSTEM, name);
     nodes.put(system.value(), new Node(system, NodeKind.SYSTEM, "architecture", MODEL));
     for (String container : containers) {
-      CanonicalId contained = TestOrgIds.id(NodeKind.CONTAINER, name + "/" + container);
+      CanonicalId contained = ids.id(NodeKind.CONTAINER, name + "/" + container);
       nodes.put(
           contained.value(),
           new Node(
@@ -51,7 +52,7 @@ public final class TestOrgGraphBuilder {
               "architecture",
               MODEL,
               new TreeMap<>(Map.of("technology", "Spring Boot"))));
-      edges.add(TestOrgIds.edge(contained, EdgeKind.PART_OF, system));
+      edges.add(ids.edge(contained, EdgeKind.PART_OF, system));
     }
     return this;
   }
@@ -88,7 +89,7 @@ public final class TestOrgGraphBuilder {
 
   public TestOrgGraphBuilder fact(
       NodeKind kind, String repository, String name, Map<String, String> fields) {
-    CanonicalId id = TestOrgIds.id(kind, name);
+    CanonicalId id = ids.id(kind, name);
     nodes.put(
         id.value(),
         new Node(

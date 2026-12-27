@@ -6,7 +6,7 @@ import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Span;
 import java.util.TreeMap;
 
-final class TestLayerEdges {
+final class TestLayerEdgesBuilder {
 
   Edge unresolved(String from, Span span, String to, String reference) {
     return new Edge(

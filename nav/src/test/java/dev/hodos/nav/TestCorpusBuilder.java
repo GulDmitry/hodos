@@ -37,25 +37,25 @@ final class TestCorpusBuilder {
       An anchor SHALL name a heading of its file.
       """;
 
-  private final TestCorpusSettings settings;
+  private final TestCorpusSettingsBuilder settings;
   private final TestChangesBuilder changes;
   private final List<Node> nodes = new ArrayList<>();
   private final List<Edge> edges = new ArrayList<>();
   private final Map<String, String> texts = new HashMap<>();
 
   TestCorpusBuilder() {
-    this(new TestCorpusSettings(), new TestChangesBuilder());
+    this(new TestCorpusSettingsBuilder(), new TestChangesBuilder());
   }
 
-  TestCorpusBuilder(TestCorpusSettings settings) {
+  TestCorpusBuilder(TestCorpusSettingsBuilder settings) {
     this(settings, new TestChangesBuilder());
   }
 
   TestCorpusBuilder(TestChangesBuilder changes) {
-    this(new TestCorpusSettings(), changes);
+    this(new TestCorpusSettingsBuilder(), changes);
   }
 
-  private TestCorpusBuilder(TestCorpusSettings settings, TestChangesBuilder changes) {
+  private TestCorpusBuilder(TestCorpusSettingsBuilder settings, TestChangesBuilder changes) {
     this.settings = settings;
     this.changes = changes;
     page(SPEC, TEXT);
