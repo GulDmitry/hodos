@@ -142,7 +142,7 @@ class FreshIndexTest {
     IndexCompiler compiler = new IndexCompiler(new Summary(200));
     FreshIndex index =
         new FreshIndex(
-            new IndexFile(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
     index.index(first, first.sources(), "openspec@1", "files: []", false);
     pages.page(
         "specs/check/spec.md",
@@ -186,7 +186,7 @@ class FreshIndexTest {
     IndexCompiler compiler = new IndexCompiler(new Summary(200));
     FreshIndex index =
         new FreshIndex(
-            new IndexFile(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
     index.index(first, first.sources(), "openspec@1", "files: []", false);
     pages.page(
         "specs/check/spec.md",
@@ -218,7 +218,7 @@ class FreshIndexTest {
     IndexCompiler compiler = new IndexCompiler(new Summary(200));
     FreshIndex index =
         new FreshIndex(
-            new IndexFile(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
     index.index(first, first.sources(), "openspec@1", "files: []", false);
     pages.remove("specs/links/spec.md");
     DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
@@ -273,7 +273,7 @@ class FreshIndexTest {
     try (TestSpecPagesBuilder pages = TestSpecPagesBuilder.temporary()) {
       FreshIndex index =
           new FreshIndex(
-              new IndexFile(pages.root()),
+              new IndexFolder(pages.root()),
               new PagedIndex(compiler, new SegmentsFolder(pages.root())),
               "abc-25");
       for (int edit : edits) {
@@ -301,7 +301,7 @@ class FreshIndexTest {
         .modified("specs/check/spec.md", Instant.now().minusSeconds(3600));
     FreshIndex index =
         new FreshIndex(
-            new IndexFile(root),
+            new IndexFolder(root),
             new PagedIndex(new IndexCompiler(new Summary(200)), new SegmentsFolder(root)),
             "abc-25");
     SourceStamps stamps = new SourceStamps(root, true);
