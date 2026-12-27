@@ -171,7 +171,13 @@ class JpaFactsTest {
             new TreeMap<>(
                 Map.of(
                     "shop/src/Orders.java",
-                    "@Entity\n@Table(name = \"orders\")\nclass Orders {\n  private int total;\n}\n")));
+                    """
+                    @Entity
+                    @Table(name = "orders")
+                    class Orders {
+                      private int total;
+                    }
+                    """)));
 
     List<String> ids =
         List.of(sql.facts().nodes(), new MountedLayer("shop", jpa).facts().nodes()).stream()
