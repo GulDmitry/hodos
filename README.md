@@ -35,6 +35,8 @@ To build from source or compile the native binary, see [`docs/installation.md`](
    ```
 4. Keep today's findings and fail on a new one: `hodos check --freeze .` writes `hodos-baseline.json` and prints no finding.
 5. Serve the specification to an agent: `hodos mcp --tree .` speaks MCP on standard input and output and prints nothing else.
+   An agent enters the specification only through `hodos mcp` or the verbs `route`, `search` and `open`.
+   No one rebuilds the index by hand: a verb rebuilds it when a spec or the profile changed.
 
 What each step takes: [`docs/usage.md`](docs/usage.md); the keys of `hodos.yml`: [`docs/configuration.md`](docs/configuration.md).
 In CI, run the Gradle plugin or `--format sarif`; worked trees are in [`examples/`](examples/profiles/custom/profile.yml).
