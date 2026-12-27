@@ -11,35 +11,31 @@ import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.port.ForwardingSpecTree;
 import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Code;
-import dev.hodos.core.tree.Comment;
-import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.OwnCode;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
-import java.util.SortedMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class LayerTree implements SpecTree {
+public final class LayerTree extends ForwardingSpecTree {
 
-  private final SpecTree tree;
   private final List<LayerSource> layers;
 
   public LayerTree(SpecTree tree, List<LayerSource> layers) {
-    this.tree = tree;
+    super(tree);
     this.layers = List.copyOf(layers);
   }
 
   @Override
   public Graph graph() {
-    Graph graph = tree.graph();
+    Graph graph = delegate().graph();
     List<LayerSource> configured =
         layers.stream().filter(layer -> !layer.kinds().isEmpty()).toList();
     List<Graph> facts = configured.stream().map(LayerSource::facts).toList();
@@ -59,7 +55,7 @@ public final class LayerTree implements SpecTree {
             .filter(node -> node.kind() == NodeKind.REQUIREMENT)
             .flatMap(requirement ->
                 Stream.concat(Stream.of(requirement), scenarios(requirement, nodes))
-                    .flatMap(node -> OwnCode.of(node, nodes, tree::document))
+                    .flatMap(node -> OwnCode.of(node, nodes, delegate()::document))
                     .flatMap(code ->
                         configured.stream()
                             .flatMap(layer -> layer.named(code.text()).stream())
@@ -89,26 +85,11 @@ public final class LayerTree implements SpecTree {
   }
 
   @Override
-  public boolean holds(String path) {
-    return tree.holds(path);
-  }
-
-  @Override
   public Set<NodeKind> kinds() {
     Set<NodeKind> kinds = EnumSet.noneOf(NodeKind.class);
-    kinds.addAll(tree.kinds());
+    kinds.addAll(delegate().kinds());
     layers.forEach(layer -> kinds.addAll(layer.kinds()));
     return Set.copyOf(kinds);
-  }
-
-  @Override
-  public Optional<DocumentTree> document(String path) {
-    return tree.document(path);
-  }
-
-  @Override
-  public Optional<String> text(String path) {
-    return tree.text(path);
   }
 
   private static Stream<Node> scenarios(Node requirement, List<Node> nodes) {
@@ -137,15 +118,5 @@ public final class LayerTree implements SpecTree {
     Span span = diagnostic.spans().getFirst();
     throw new ConfigurationException(
         span.file() + ":" + span.firstLine() + ": does not parse: " + diagnostic.subject());
-  }
-
-  @Override
-  public SortedMap<String, String> aliases() {
-    return tree.aliases();
-  }
-
-  @Override
-  public List<Comment> comments(String path) {
-    return tree.comments(path);
   }
 }

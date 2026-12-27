@@ -5,6 +5,8 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import dev.hodos.core.port.ForwardingSpecTree;
+import dev.hodos.core.port.SpecTree;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -14,6 +16,17 @@ final class Wrappers {
 
   List<String> droppedDefaults(JavaClasses classes) {
     return classes.stream().flatMap(this::dropped).sorted().toList();
+  }
+
+  List<String> treesOutsideTheForwardingTree(JavaClasses classes) {
+    return classes.stream()
+        .filter(type ->
+            type.getRawInterfaces().stream().anyMatch(port -> port.isEquivalentTo(SpecTree.class)))
+        .filter(type -> wraps(type, classes.get(SpecTree.class)))
+        .filter(type -> !type.isAssignableTo(ForwardingSpecTree.class))
+        .map(type -> type.getName() + " wraps a SpecTree and does not extend ForwardingSpecTree")
+        .sorted()
+        .toList();
   }
 
   private Stream<String> dropped(JavaClass type) {

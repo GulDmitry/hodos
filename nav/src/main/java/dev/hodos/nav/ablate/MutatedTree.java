@@ -1,58 +1,56 @@
 package dev.hodos.nav.ablate;
 
 import dev.hodos.core.graph.Graph;
-import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.port.ForwardingSpecTree;
 import dev.hodos.core.port.SpecTree;
-import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
-import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.SortedMap;
 
-public record MutatedTree(
-    SpecTree clean,
-    Graph graph,
-    Map<String, String> texts,
-    Map<String, DocumentTree> documents,
-    int injected)
-    implements SpecTree {
+public final class MutatedTree extends ForwardingSpecTree {
 
-  public MutatedTree {
-    texts = Map.copyOf(texts);
-    documents = Map.copyOf(documents);
+  private final Mutation mutation;
+
+  public MutatedTree(SpecTree clean, Mutation mutation) {
+    super(clean);
+    this.mutation = mutation;
+  }
+
+  public int injected() {
+    return mutation.injected();
+  }
+
+  @Override
+  public Graph graph() {
+    return mutation.graph();
   }
 
   @Override
   public boolean holds(String path) {
-    return texts.containsKey(path) || clean.holds(path);
-  }
-
-  @Override
-  public Set<NodeKind> kinds() {
-    return clean.kinds();
+    return mutation.texts().containsKey(path) || super.holds(path);
   }
 
   @Override
   public Optional<DocumentTree> document(String path) {
-    return texts.containsKey(path)
-        ? Optional.ofNullable(documents.get(path))
-        : clean.document(path);
+    return mutation.texts().containsKey(path)
+        ? Optional.ofNullable(mutation.documents().get(path))
+        : super.document(path);
   }
 
   @Override
   public Optional<String> text(String path) {
-    return Optional.ofNullable(texts.get(path)).or(() -> clean.text(path));
+    return Optional.ofNullable(mutation.texts().get(path)).or(() -> super.text(path));
   }
 
   @Override
-  public SortedMap<String, String> aliases() {
-    return clean.aliases();
+  public boolean equals(Object other) {
+    return other instanceof MutatedTree that
+        && delegate().equals(that.delegate())
+        && mutation.equals(that.mutation);
   }
 
   @Override
-  public List<Comment> comments(String path) {
-    return clean.comments(path);
+  public int hashCode() {
+    return Objects.hash(delegate(), mutation);
   }
 }

@@ -18,6 +18,10 @@ public abstract class ForwardingSpecTree implements SpecTree {
     this.tree = tree;
   }
 
+  protected final SpecTree delegate() {
+    return tree;
+  }
+
   @Override
   public Graph graph() {
     return tree.graph();

@@ -19,4 +19,9 @@ class WrappersTest {
   void classWrappingAnInterfaceItImplementsDeclaresEveryDefaultMethodOfIt() {
     assertThat(new Wrappers().droppedDefaults(classes)).isEmpty();
   }
+
+  @Test
+  void whenClassWrapsSpecTreeThenItExtendsTheForwardingTree() {
+    assertThat(new Wrappers().treesOutsideTheForwardingTree(classes)).isEmpty();
+  }
 }

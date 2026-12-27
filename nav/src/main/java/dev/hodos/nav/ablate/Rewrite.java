@@ -99,7 +99,9 @@ final class Rewrite {
       mutator.document(path, text).ifPresent(document -> documents.put(path, document));
     });
     return new MutatedTree(
-        clean, new Graph(nodes, edges, clean.graph().diagnostics()), texts, documents, injected);
+        clean,
+        new Mutation(
+            new Graph(nodes, edges, clean.graph().diagnostics()), texts, documents, injected));
   }
 
   private List<String> lines(String file) {
