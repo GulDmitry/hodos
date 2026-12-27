@@ -4,6 +4,25 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-27 the files a fresh session loads at start
+
+- Command: `wc -c` over the four always-loaded files; tokens estimated as bytes / 4 (unmeasured against a billed first turn).
+  A cold session also pays the system prompt, tool list and skill list, which hodos does not control and which are not counted.
+
+| file | bytes before | bytes after |
+|------|--------------|-------------|
+| `AGENTS.md` | 9895 | 9895 |
+| `CLAUDE.local.md` | 3285 | 3133 |
+| memory index | 992 | 1124 |
+| loop prompt (`local/loop/prompt.md`) | 8846 | 8954 |
+| total | 23018 (about 5.8 K tokens) | 23106 (about 5.8 K tokens) |
+
+- The trim removed a rule `AGENTS.md` already holds (one task, one commit, the gate) and two repeats in the loop prompt; the
+  speed rules added to the prompt cost the same bytes back, and the memory index grew by one line. Net: unchanged.
+- The four files are a small part of a start; the larger parts are tools and skills, so the next cut is per-project plugin
+  and built-in tool settings (jagt's agent-work page measured 64.5 K to 43 K that way), not these files. Not measured here.
+- Led to: the speed and sub-agent rules in the loop prompt and build brief; no further trim of these files.
+
 ## 2026-12-26 the time of `--tick` with a cached usage reading (P28)
 
 - Command: `harness/bin/hodos-loop --tick` 20 times in a row, each timed by wall clock, from a fresh checkout's install

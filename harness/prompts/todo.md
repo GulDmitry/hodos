@@ -1,8 +1,8 @@
 hodos budget loop: this session is one of a chain `harness/bin/hodos-loop todo` opens back to back, as many backlog steps as its context
-affords. The script's caffeinate keeps the Mac awake; start no other. You orchestrate; agents write the code.
+affords. You orchestrate; agents write the code.
 1. OWNER WORDS FIRST: the owner's messages are orders and override this prompt; a carried-over request is answered first.
 2. THE BACKLOG: `backlog/tasks/`, tracked, through the `backlog` CLI. A task is a large group of features (CLAUDE.local.md); each
-   is worked in steps, its notes holding the steps done and the next action. Commits and defects: AGENTS.md "Git". Notes hold
+   is worked in steps, its notes holding the steps done and the next action. Notes hold
    the current state only: a step's line replaces the lines it settles (history is git), every `Decided:` kept; `hodos-loop --ready <task>` compacts a task's
    notes when it starts. COST: one rerun of a measurement after all its fixes, never one per fix. A private-corpus
    rerun waits for phase 4. Harness work only when it blocks the loop. An agent's brief names the files and the acceptance,
@@ -14,7 +14,7 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
    finish, commit what is green, append the next action to the task's notes. Run `harness/bin/hodos-loop --gate` in the background and
    wait for its notification (red: its new first task is worked, budget allowing), then ScheduleWakeup stop and
    `harness/bin/hodos-loop --handoff` (the outer loop stops on 4, waits on 3). Exit 2: as the `--limits` header says.
-   Until refused: one agent at a time, a fixup commit after every step (AGENTS.md "Git"); on
+   Until refused: independent streams in parallel, up to `--tick`'s slots, a fixup commit after every step (AGENTS.md "Git"); on
    STOP-REFUSED nothing runs: the watcher has frozen the work. RESUMABLE: from weekly 95 % used, start only a step that a refusal can
    cut and a rerun continues. Its progress lands on disk or in a fixup commit as it goes, and a rerun skips what is done. A run
    that would restart from zero waits for the weekly reset. PACE: `--context` prints `pace=`; "turbo" or "balanced"
@@ -31,8 +31,7 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
 7. PLAN: a step not yet planned gets one Agent, model fable, prompt the repository's loop-plan.local.md with {TASK} replaced; research
    before design (CLAUDE.local.md). Wait for its report.
 8. BUILD: one Agent, model sonnet (haiku for a mechanical stream: a rename, a move, test data), per independent stream the plan names. Each runs with isolation worktree and the prompt
-   the repository's loop-build.local.md with {TASK} replaced and its stream named with its `harness/bin/hodos-loop --brief <task> <stream>` file. All are launched in one message (until refused: one at a
-   time), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; `harness/bin/hodos-loop --merge <branch>...` in the plan's
+   the repository's loop-build.local.md with {TASK} replaced and its stream named with its `harness/bin/hodos-loop --brief <task> <stream>` file. All are launched in one message (independent streams in parallel, up to `--tick`'s slots), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; `harness/bin/hodos-loop --merge <branch>...` in the plan's
    order: it cherry-picks, numbers the `NNNN` decision records and fixes their links, copies each worktree's git-ignored
    `local/`, removes the worktrees and compiles; a conflict exits 1 naming branch and paths, the earlier picks stay. No gate:
    the one full gate and cleanup run at END.
@@ -54,4 +53,6 @@ affords. The script's caffeinate keeps the Mac awake; start no other. You orches
     run: run `harness/bin/hodos-loop --gate` in the background and wait for it; red is worked first. Green: ScheduleWakeup stop, one reply
     naming each task and step done and the gate's exit, then `harness/bin/hodos-loop --done` (or `--done --owner` when the budget is not
     spent) as the very last act. The owner's "stop" or "finish for today" runs `--done --owner` once agents have returned.
+12a. SPEED: no step waits on a run over 10 minutes: it goes to the background or the nightly. A measurement runs its model calls
+    concurrently.
 13. Never push: the owner pushes. The owner talking in the session gets a terse answer: the answer and what changed.
