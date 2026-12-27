@@ -194,20 +194,23 @@ fixture; `hodos profile test custom examples --coverage` runs it.
 ## `hodos index` and `hodos export llms-txt`
 
 ```text
-hodos index [--shape <shape>] [<directory>]
+hodos index [--shape <shape>] [--write] [<directory>]
 hodos export llms-txt [<directory>]
 ```
 
 `hodos index` compiles the tree into `.hodos/index.json`, the same bytes on every rebuild, and prints the flat index:
-one line per requirement, its id and its first `SHALL` or `MUST` sentence prefixed by its capability.
+one line per requirement, its id and its first `SHALL` or `MUST` sentence.
 
 ```text
 $ hodos index openspec
-check#requirement:a-gate-is-deterministic check: A gate SHALL read only the tree it is given and SHALL give the same findings for the same tree (`Gate`).
+check#requirement:a-gate-is-deterministic A gate SHALL read only the tree it is given and SHALL give the same findings for the same tree (`Gate`).
 ```
 
 `--shape` changes how the printed index reads: `full` (default), `ids`, `grouped`, `terms` or `capability-prefix`; each
-is measured by `nav` before it becomes a default.
+is measured by `nav` before it becomes a default. `grouped` lists bare slugs, which `hodos open` refuses: use it to measure,
+not to open.
+`--write` asks the model of the key `model` for a line and queries of each requirement with none kept or with changed
+text, keeps them in the file `index-summaries` names, and prints no index; exit 0, or 1 when the model fails. No gate runs it.
 Exit 0, or 1 when the flat index passes its token cap; 2 for an unknown shape. `hodos export llms-txt` prints the same index as llms.txt: a
 title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
 
@@ -254,7 +257,9 @@ hodos nav ceiling <cases> [--tree <directory>] [--k <sizes>]
 `run` scores each case under one arm (`raw`, `own`, `flat`, `search`, `neighbours` or `oracle`; default `flat`) and
 prints the totals. `draft` writes a draft case for each archived change. `bench` runs every case under every configured
 arm and seed with each arm's paired difference to the first. `score` scores stored transcripts with no model call.
-`ablate` injects one defect class and prints the paired change against a threshold written before. Each subcommand's
+`ablate` injects one defect class and prints the paired change against a threshold written before. `ceiling` prints, for
+each list size of `--k` (default `5,10,20,40`), how many cases hold all their gold in the top requirements of the
+shortlist's ranking; it calls no model. Each subcommand's
 arguments: `hodos nav <subcommand> --help`.
 
 ## `hodos app-index`
