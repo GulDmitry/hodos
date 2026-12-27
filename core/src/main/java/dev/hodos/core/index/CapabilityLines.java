@@ -1,6 +1,7 @@
 package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.page.Answer;
 import java.util.stream.Collectors;
 
 public final class CapabilityLines {

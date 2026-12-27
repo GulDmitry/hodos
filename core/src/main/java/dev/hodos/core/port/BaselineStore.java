@@ -1,6 +1,6 @@
 package dev.hodos.core.port;
 
-import dev.hodos.core.model.FrozenFinding;
+import dev.hodos.core.finding.FrozenFinding;
 import java.util.List;
 
 /**

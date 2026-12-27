@@ -2,7 +2,7 @@ package dev.hodos.adapter.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

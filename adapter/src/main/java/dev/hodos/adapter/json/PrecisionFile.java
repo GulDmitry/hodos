@@ -1,7 +1,7 @@
 package dev.hodos.adapter.json;
 
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.model.Precision;
+import dev.hodos.core.finding.Precision;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;

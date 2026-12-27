@@ -1,11 +1,11 @@
 package dev.hodos.check;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Finding;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

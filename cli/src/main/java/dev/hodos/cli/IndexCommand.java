@@ -1,5 +1,7 @@
 package dev.hodos.cli;
 
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.CacheOptions;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexShape;
 import java.nio.file.Path;

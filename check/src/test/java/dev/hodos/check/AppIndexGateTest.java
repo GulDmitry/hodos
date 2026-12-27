@@ -9,14 +9,13 @@ import dev.hodos.core.appindex.Card;
 import dev.hodos.core.appindex.Effect;
 import dev.hodos.core.appindex.Effects;
 import dev.hodos.core.appindex.Step;
-import dev.hodos.core.config.AppIndexSettings;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,8 +25,7 @@ import org.junit.jupiter.api.Test;
 
 class AppIndexGateTest {
 
-  private final AppIndexCompiler compiler =
-      new AppIndexCompiler(new Effects(AppIndexSettings.defaults()));
+  private final AppIndexCompiler compiler = new AppIndexCompiler(new Effects(List.of(), List.of()));
 
   private final Graph graph =
       new TestLayerBuilder()

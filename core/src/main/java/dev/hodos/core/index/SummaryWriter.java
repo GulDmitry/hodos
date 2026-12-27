@@ -1,10 +1,10 @@
 package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.ModelException;
-import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.ModelException;
+import dev.hodos.core.port.Prompt;
 import dev.hodos.core.port.SpecTree;
 import java.time.Duration;
 import java.util.ArrayList;

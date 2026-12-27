@@ -1,7 +1,7 @@
 package dev.hodos.adapter.mcp;
 
-import dev.hodos.core.index.Answer;
 import dev.hodos.core.index.Verb;
+import dev.hodos.core.page.Answer;
 import java.util.List;
 import java.util.Optional;
 

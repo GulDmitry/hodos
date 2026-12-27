@@ -2,7 +2,7 @@ package dev.hodos.adapter.mcp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.index.Answer;
+import dev.hodos.core.page.Answer;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

@@ -42,7 +42,7 @@ def rings = [project] + configurations.implementation.dependencies.withType(Proj
 rings.findAll { it != project }.each { evaluationDependsOn(it.path) }
 def toolKeyFolder = layout.buildDirectory.dir('tool-key')
 def toolKey = tasks.register('toolKey', JavaExec) {
-    description = 'Writes the tool key, the digest of what hodos runs, as the resource dev/hodos/cli/tool-key.'
+    description = 'Writes the tool key, the digest of what hodos runs, as the resource dev/hodos/cli/compose/tool-key.'
     classpath = classesDigest
     mainClass = 'dev.hodos.buildtools.ClassesDigest'
     def folders = files(rings.collect { [it.sourceSets.main.output.classesDirs, it.tasks.named('processResources')] })
@@ -52,7 +52,7 @@ def toolKey = tasks.register('toolKey', JavaExec) {
     inputs.files(folders).withPropertyName('classes').withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(jars).withPropertyName('jars').withPathSensitivity(PathSensitivity.NAME_ONLY)
     outputs.dir(toolKeyFolder)
-    def key = toolKeyFolder.map { it.file('dev/hodos/cli/tool-key') }
+    def key = toolKeyFolder.map { it.file('dev/hodos/cli/compose/tool-key') }
     // The class path is resolved only once the task runs.
     doFirst { JavaExec run ->
         run.args([key.get().asFile.absolutePath] + folders.files*.absolutePath + jars.files*.absolutePath)

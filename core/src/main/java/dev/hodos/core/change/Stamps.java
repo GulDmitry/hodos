@@ -1,11 +1,11 @@
 package dev.hodos.core.change;
 
+import dev.hodos.core.finding.Stamp;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Stamp;
 import dev.hodos.core.port.SpecTree;
 import java.util.Map;
 import java.util.Optional;

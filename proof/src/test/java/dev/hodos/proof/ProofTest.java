@@ -3,9 +3,9 @@ package dev.hodos.proof;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.core.finding.Mutant;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Mutant;
 import dev.hodos.core.port.TestRun;
 import dev.hodos.core.port.TestRun.Ending;
 import dev.hodos.core.port.TestRun.Report;

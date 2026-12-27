@@ -1,5 +1,7 @@
 package dev.hodos.adapter.mcp;
 
+import dev.hodos.core.port.Judging;
+import dev.hodos.core.port.Tasking;
 import java.util.Optional;
 
 public record OptIns(Optional<Judging> judging, Optional<Tasking> tasking) {

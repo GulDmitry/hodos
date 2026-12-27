@@ -27,7 +27,7 @@ code:
             adapter/src/test/java, cli/src/test/java, gradle-plugin/src/test/java, rules/src/test/java, harness/src/main/java,
             harness/src/test/java]
   governs:
-    check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java',
+    check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java', 'cli/src/main/java/dev/hodos/cli/compose/Gate*.java',
             'gradle-plugin/src/**', 'adapter/src/main/java/dev/hodos/adapter/targets/**',
             'core/src/main/java/dev/hodos/core/port/BuildTargets.java']
     agent-files: ['check/src/main/java/dev/hodos/check/HiddenGate.java', 'check/src/main/java/dev/hodos/check/Invisible.java',
@@ -35,7 +35,7 @@ code:
                   'adapter/src/main/java/dev/hodos/adapter/markdown/Comments.java',
                   'adapter/src/main/java/dev/hodos/adapter/filesystem/EntryFiles.java',
                   'adapter/src/main/java/dev/hodos/adapter/agnix/**', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
-                  'core/src/main/java/dev/hodos/core/config/Hidden.java', 'cli/src/main/java/dev/hodos/cli/AgentsAssembly.java']
+                  'core/src/main/java/dev/hodos/core/config/Hidden.java', 'cli/src/main/java/dev/hodos/cli/compose/AgentsAssembly.java']
     links: ['check/src/main/java/dev/hodos/check/LinksGate.java', 'check/src/main/java/dev/hodos/check/ReachableGate.java',
             'check/src/main/java/dev/hodos/check/SiteRoutes.java', 'check/src/main/java/dev/hodos/check/PathMentions.java',
             'adapter/src/main/java/dev/hodos/adapter/markdown/HeadingSlugs.java',
@@ -43,22 +43,22 @@ code:
             'adapter/src/main/java/dev/hodos/adapter/markdown/Destinations.java']
     graph: ['core/src/main/java/dev/hodos/core/graph/**']
     change: ['core/src/main/java/dev/hodos/core/change/**', 'cli/src/main/java/dev/hodos/cli/Diff*.java',
-             'cli/src/main/java/dev/hodos/cli/Revision*.java',
+             'cli/src/main/java/dev/hodos/cli/compose/Revision*.java',
              'adapter/src/main/java/dev/hodos/adapter/filesystem/*Revision*.java']
     cache: ['core/src/main/java/dev/hodos/core/cache/**', 'core/src/main/java/dev/hodos/core/port/Cache.java',
             'adapter/src/main/java/dev/hodos/adapter/cache/**',
             'adapter/src/main/java/dev/hodos/adapter/java/DeclaredType*.java',
-            'cli/src/main/java/dev/hodos/cli/Cache*.java']
+            'cli/src/main/java/dev/hodos/cli/compose/Cache*.java']
     profile: ['core/src/main/java/dev/hodos/core/profile/**', 'adapter/src/main/java/dev/hodos/adapter/profile/**',
               'adapter/src/main/resources/profiles/**']
     index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**']
     mcp: ['adapter/src/main/java/dev/hodos/adapter/mcp/**', 'adapter/src/main/java/dev/hodos/adapter/source/**',
-          'cli/src/main/java/dev/hodos/cli/Mcp*.java', 'cli/src/main/java/dev/hodos/cli/Serv*.java',
+          'cli/src/main/java/dev/hodos/cli/Mcp*.java', 'cli/src/main/java/dev/hodos/cli/compose/Mcp*.java', 'cli/src/main/java/dev/hodos/cli/Serv*.java',
           'cli/src/main/java/dev/hodos/cli/Source*.java']
     app-index: ['core/src/main/java/dev/hodos/core/appindex/**', 'core/src/main/java/dev/hodos/core/port/AppIndexStore.java',
                 'core/src/main/java/dev/hodos/core/config/AppIndexSettings.java', 'adapter/src/main/java/dev/hodos/adapter/appindex/**',
-                'adapter/src/main/java/dev/hodos/adapter/nav/AppIndexResults.java', 'check/src/main/java/dev/hodos/check/AppIndexGate.java',
-                'cli/src/main/java/dev/hodos/cli/AppIndex*.java']
+                'adapter/src/main/java/dev/hodos/adapter/appindex/AppIndexResults.java', 'check/src/main/java/dev/hodos/check/AppIndexGate.java',
+                'cli/src/main/java/dev/hodos/cli/AppIndex*.java', 'cli/src/main/java/dev/hodos/cli/compose/AppIndex*.java']
     nav: ['nav/**', 'adapter/src/main/java/dev/hodos/adapter/http/**',
           'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
           'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',
@@ -76,7 +76,7 @@ code:
     loop: ['harness/**']
     cli: ['cli/src/main/java/dev/hodos/cli/Hodos*.java', 'cli/src/main/java/dev/hodos/cli/HelpGroups.java',
           'cli/src/main/java/dev/hodos/cli/UsageErrors.java', 'cli/src/main/java/dev/hodos/cli/Colour*.java',
-          'cli/src/main/java/dev/hodos/cli/Completion*.java', 'cli/src/main/java/dev/hodos/cli/Progress.java',
+          'cli/src/main/java/dev/hodos/cli/Completion*.java', 'cli/src/main/java/dev/hodos/cli/compose/Progress.java',
           'cli/src/main/java/dev/hodos/cli/StandardErrorProbe.java']
   symbols:
     - { word: Class, reason: a commit trailer named by the spec-changes spec }

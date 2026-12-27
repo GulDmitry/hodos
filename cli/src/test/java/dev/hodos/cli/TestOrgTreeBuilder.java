@@ -1,6 +1,8 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.port.SpecTree;
 import java.io.PrintWriter;

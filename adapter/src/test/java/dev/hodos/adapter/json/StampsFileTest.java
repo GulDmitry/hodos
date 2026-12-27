@@ -2,7 +2,7 @@ package dev.hodos.adapter.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.model.Stamp;
+import dev.hodos.core.finding.Stamp;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

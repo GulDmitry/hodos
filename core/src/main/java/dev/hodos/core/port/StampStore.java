@@ -1,6 +1,6 @@
 package dev.hodos.core.port;
 
-import dev.hodos.core.model.Stamp;
+import dev.hodos.core.finding.Stamp;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

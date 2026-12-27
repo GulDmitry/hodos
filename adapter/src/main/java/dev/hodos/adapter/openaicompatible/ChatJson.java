@@ -2,12 +2,12 @@ package dev.hodos.adapter.openaicompatible;
 
 import dev.hodos.adapter.http.ModelEndpoint;
 import dev.hodos.adapter.http.ToolJson;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Message;
-import dev.hodos.core.nav.Prompt;
-import dev.hodos.core.nav.ToolCall;
-import dev.hodos.core.nav.ToolResult;
-import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Conversation;
+import dev.hodos.core.port.Message;
+import dev.hodos.core.port.Prompt;
+import dev.hodos.core.port.ToolCall;
+import dev.hodos.core.port.ToolResult;
+import dev.hodos.core.port.Turn;
 import java.util.ArrayList;
 import java.util.List;
 import tools.jackson.core.JacksonException;

@@ -2,8 +2,8 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.AgentLint;
 import java.util.List;
 import java.util.Optional;

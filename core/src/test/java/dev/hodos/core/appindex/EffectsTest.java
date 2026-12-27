@@ -2,7 +2,6 @@ package dev.hodos.core.appindex;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.config.AppIndexSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,14 +19,14 @@ class EffectsTest {
     "PATCH /orders/{id}, WRITE"
   })
   void stepTakesItsEffectFromItsOperationsMethod(String operation, Effect effect) {
-    assertThat(new Effects(AppIndexSettings.defaults()).of(Binding.OPERATION, operation))
+    assertThat(new Effects(List.of(), List.of()).of(Binding.OPERATION, operation))
         .isEqualTo(effect);
   }
 
   @Test
   void operationUnderAnOutwardGlobIsOutwardAndMarkedForConfirmation() {
     Effect effect =
-        new Effects(new AppIndexSettings("app-index", List.of("POST /orders/*/send"), List.of()))
+        new Effects(List.of("POST /orders/*/send"), List.of())
             .of(Binding.OPERATION, "POST /orders/{id}/send");
 
     assertThat(effect).isEqualTo(Effect.OUTWARD);
@@ -36,8 +35,7 @@ class EffectsTest {
 
   @Test
   void deleteIsIrreversibleAndMarkedForConfirmation() {
-    Effect effect =
-        new Effects(AppIndexSettings.defaults()).of(Binding.OPERATION, "DELETE /carts/{id}");
+    Effect effect = new Effects(List.of(), List.of()).of(Binding.OPERATION, "DELETE /carts/{id}");
 
     assertThat(effect).isEqualTo(Effect.IRREVERSIBLE);
     assertThat(effect.confirmed()).isTrue();
@@ -51,10 +49,7 @@ class EffectsTest {
 
   @Test
   void operationUnderAnIrreversibleGlobIsIrreversibleAndOneBesideItIsNot() {
-    Effects effects =
-        new Effects(
-            new AppIndexSettings(
-                "app-index", List.of("POST /orders/*/send"), List.of("POST /orders/*/purge")));
+    Effects effects = new Effects(List.of("POST /orders/*/send"), List.of("POST /orders/*/purge"));
 
     assertThat(effects.of(Binding.OPERATION, "POST /orders/{id}/purge"))
         .isEqualTo(Effect.IRREVERSIBLE);

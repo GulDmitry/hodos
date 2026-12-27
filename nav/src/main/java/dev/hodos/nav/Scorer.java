@@ -48,7 +48,8 @@ public final class Scorer {
   }
 
   public double billed(Transcript run, Spending spending) {
-    return spending.billed(run.usage());
+    return spending.billed(
+        run.usage().inputTokens(), run.usage().cacheWritten(), run.usage().cacheRead());
   }
 
   private static OptionalInt firstGold(Transcript run, Set<String> gold) {

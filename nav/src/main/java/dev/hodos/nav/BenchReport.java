@@ -50,7 +50,11 @@ public record BenchReport(List<ArmSpec> arms, List<Ran> runs, Spending spending)
                   .sum(),
               runs.stream()
                   .filter(ran -> ran.transcript().spec().equals(arm))
-                  .mapToDouble(ran -> spending.billed(ran.transcript().usage()))
+                  .mapToDouble(ran ->
+                      spending.billed(
+                          ran.transcript().usage().inputTokens(),
+                          ran.transcript().usage().cacheWritten(),
+                          ran.transcript().usage().cacheRead()))
                   .sum()));
     }
     arms.stream().skip(1).forEach(arm -> text.append(difference(arm)));

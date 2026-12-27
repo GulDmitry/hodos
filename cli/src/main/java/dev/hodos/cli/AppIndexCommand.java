@@ -2,6 +2,8 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.AppIndexCompiler;
 import dev.hodos.core.appindex.CardFileCollision;
@@ -71,7 +73,10 @@ final class AppIndexCommand implements Callable<Integer> {
         return 0;
       }
       AppIndex index =
-          new AppIndexCompiler(new Effects(configuration.appIndex())).compile(tree.graph());
+          new AppIndexCompiler(
+                  new Effects(
+                      configuration.appIndex().outward(), configuration.appIndex().irreversible()))
+              .compile(tree.graph());
       Path folder = out != null ? out : root.resolve(configuration.appIndex().path());
       new AppIndexFolder(folder).write(index);
       spec.commandLine().getOut().printf("%s", TaskLines.render(index));

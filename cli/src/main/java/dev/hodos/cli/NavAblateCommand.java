@@ -2,6 +2,9 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.adapter.nav.ThresholdFile;
+import dev.hodos.cli.compose.BenchException;
+import dev.hodos.cli.compose.ConfigurationAssembly;
+import dev.hodos.cli.compose.Pool;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;

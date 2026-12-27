@@ -3,10 +3,12 @@ package dev.hodos.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.cli.compose.CachedGates;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.cache.NoCache;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.io.IOException;
 import java.io.PrintWriter;

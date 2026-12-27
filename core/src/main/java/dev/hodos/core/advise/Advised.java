@@ -1,6 +1,6 @@
 package dev.hodos.core.advise;
 
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 
 public record Advised(Finding finding, List<Recommendation> recommendations) {

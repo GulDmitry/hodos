@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import dev.hodos.adapter.http.FakeHttp;
 import dev.hodos.adapter.http.HttpAnswer;
 import dev.hodos.core.config.ModelSettings;
-import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.port.ModelException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Map;

@@ -2,7 +2,7 @@ package dev.hodos.nav;
 
 import dev.hodos.core.config.NavLimits;
 import dev.hodos.core.config.Spending;
-import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Turn;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.List;

@@ -8,7 +8,7 @@ import dev.hodos.core.nav.Outcome;
 import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Score;
 import dev.hodos.core.nav.Transcript;
-import dev.hodos.core.nav.Usage;
+import dev.hodos.core.port.Usage;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;

@@ -3,9 +3,9 @@ package dev.hodos.core.index;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.graph.Graph;
-import dev.hodos.core.nav.ModelException;
-import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.ModelException;
+import dev.hodos.core.port.Turn;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;

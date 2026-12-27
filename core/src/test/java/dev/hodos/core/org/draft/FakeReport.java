@@ -1,6 +1,6 @@
 package dev.hodos.core.org.draft;
 
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.port.DraftJudge;
 import java.util.ArrayList;
 import java.util.List;

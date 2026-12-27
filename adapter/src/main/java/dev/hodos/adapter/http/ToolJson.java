@@ -1,6 +1,6 @@
 package dev.hodos.adapter.http;
 
-import dev.hodos.core.nav.ToolDefinition;
+import dev.hodos.core.port.ToolDefinition;
 import java.util.Map;
 import java.util.TreeMap;
 import tools.jackson.databind.JsonNode;

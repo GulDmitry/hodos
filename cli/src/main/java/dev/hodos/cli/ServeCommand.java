@@ -3,6 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.mcp.Binding;
 import dev.hodos.adapter.mcp.HttpEndpoints;
 import dev.hodos.adapter.mcp.ToolServer;
+import dev.hodos.cli.compose.CacheOptions;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;

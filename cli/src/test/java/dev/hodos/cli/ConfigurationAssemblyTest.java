@@ -2,6 +2,8 @@ package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -161,7 +163,7 @@ class ConfigurationAssemblyTest {
         .contains(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
-                + " commands, corpus, drift, embedding, enums, exempt, hidden, index,"
+                + " commands, corpus, embedding, enums, exempt, gating, hidden, index,"
                 + " index-summaries, layers,"
                 + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
                 + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"

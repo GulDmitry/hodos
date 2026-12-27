@@ -2,11 +2,11 @@ package dev.hodos.core.org.draft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.model.Finding;
-import dev.hodos.core.nav.Turn;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.port.DraftJudge;
 import dev.hodos.core.port.FakeSpecFormat;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.Turn;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;

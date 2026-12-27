@@ -18,6 +18,7 @@ final class Kinds {
   private static final Pattern PATH =
       Pattern.compile("(core|check|nav|advise|proof|adapter|cli)/\\S*");
   private static final String PREFIX = "dev.hodos.";
+  private static final String ADAPTER = PREFIX + "adapter.";
 
   private final JavaClasses main;
   private final TreeFiles files = new TreeFiles();
@@ -67,6 +68,41 @@ final class Kinds {
         .filter(type -> places.stream().noneMatch(place -> place.matcher(type.getName()).matches()))
         .map(type -> row.kind() + ": " + type.getName())
         .toList();
+  }
+
+  List<String> adapterPackagesNamedByNoRow() {
+    List<String> named =
+        rows.stream().flatMap(row -> ticked(row.line()).stream()).distinct().toList();
+    return main.stream()
+        .map(JavaClass::getPackageName)
+        .filter(name -> name.startsWith(ADAPTER))
+        .distinct()
+        .filter(name -> !named.contains(name.substring(PREFIX.length()).replace('.', '/') + "/"))
+        .sorted()
+        .toList();
+  }
+
+  List<String> adapterClassesServingAnotherKindsPackage() {
+    return main.stream()
+        .filter(
+            type -> type.getEnclosingClass().isEmpty() && type.getPackageName().startsWith(ADAPTER))
+        .map(type -> {
+          List<Row> naming =
+              rows.stream()
+                  .filter(row -> ticked(row.line()).contains(type.getSimpleName()))
+                  .toList();
+          boolean served = naming.stream().anyMatch(row -> row.places().contains(folder(type)));
+          return naming.isEmpty() || served
+              ? ""
+              : type.getName() + " is named by " + naming.getFirst().kind();
+        })
+        .filter(violation -> !violation.isEmpty())
+        .sorted()
+        .toList();
+  }
+
+  private static String folder(JavaClass type) {
+    return type.getPackageName().substring(PREFIX.length()).replace('.', '/') + "/";
   }
 
   private boolean isGate(JavaClass type) {

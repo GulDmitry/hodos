@@ -2,7 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.json.MutantFile;
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.model.Mutant;
+import dev.hodos.core.finding.Mutant;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;

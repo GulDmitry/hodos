@@ -1,6 +1,6 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.nav.AppIndexResults;
+import dev.hodos.adapter.appindex.AppIndexResults;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.nav.AppIndexScore;
 import java.nio.file.Path;

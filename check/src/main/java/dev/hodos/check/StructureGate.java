@@ -1,10 +1,10 @@
 package dev.hodos.check;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.Optional;
 import java.util.stream.Collectors;

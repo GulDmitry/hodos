@@ -2,7 +2,7 @@ package dev.hodos.adapter.sarif;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.hodos.core.cache.Sha256;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;

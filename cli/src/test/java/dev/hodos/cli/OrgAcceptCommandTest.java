@@ -3,6 +3,8 @@ package dev.hodos.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.port.SpecTree;

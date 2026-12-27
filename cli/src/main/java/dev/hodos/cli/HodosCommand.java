@@ -1,12 +1,13 @@
 package dev.hodos.cli;
 
+import dev.hodos.cli.compose.Hosting;
+import dev.hodos.cli.compose.Progress;
 import java.io.File;
 import java.io.PrintWriter;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
@@ -73,24 +74,21 @@ final class HodosCommand implements Callable<Integer> {
 
   @Spec private CommandSpec spec;
   private final InstantSource clock;
-  private final Map<String, String> environment;
-  private Progress progress;
+  private final Hosting hosting;
 
   HodosCommand(InstantSource clock, Map<String, String> environment) {
     this.clock = clock;
-    this.environment = environment;
-    this.progress = new Progress(new PrintWriter(Writer.nullWriter()), clock, false);
+    this.hosting =
+        new Hosting(
+            Arrays.stream(environment.getOrDefault("PATH", "").split(File.pathSeparator))
+                .filter(folder -> !folder.isEmpty())
+                .map(Path::of)
+                .toList(),
+            new Progress(new PrintWriter(Writer.nullWriter()), clock, false));
   }
 
   static HodosCommand root(CommandSpec spec) {
     return (HodosCommand) spec.root().userObject();
-  }
-
-  static List<Path> programsOf(CommandSpec spec) {
-    return Arrays.stream(root(spec).environment.getOrDefault("PATH", "").split(File.pathSeparator))
-        .filter(folder -> !folder.isEmpty())
-        .map(Path::of)
-        .toList();
   }
 
   static InstantSource clockOf(CommandSpec spec) {
@@ -101,12 +99,8 @@ final class HodosCommand implements Callable<Integer> {
     return color;
   }
 
-  Progress progress() {
-    return progress;
-  }
-
-  void progress(Progress progress) {
-    this.progress = progress;
+  Hosting hosting() {
+    return hosting;
   }
 
   @Override

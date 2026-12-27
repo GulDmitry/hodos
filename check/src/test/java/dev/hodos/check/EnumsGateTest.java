@@ -2,6 +2,7 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -10,7 +11,6 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.layer.TypeFamily;
-import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

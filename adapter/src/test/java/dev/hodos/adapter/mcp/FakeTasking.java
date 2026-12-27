@@ -1,6 +1,7 @@
 package dev.hodos.adapter.mcp;
 
-import dev.hodos.core.index.Answer;
+import dev.hodos.core.page.Answer;
+import dev.hodos.core.port.Tasking;
 import java.util.List;
 import java.util.Optional;
 

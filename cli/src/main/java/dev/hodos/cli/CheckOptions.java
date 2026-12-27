@@ -3,6 +3,9 @@ package dev.hodos.cli;
 import dev.hodos.adapter.json.BaselineFile;
 import dev.hodos.adapter.json.PrecisionFile;
 import dev.hodos.adapter.json.StampsFile;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.CacheOptions;
+import dev.hodos.cli.compose.GateRun;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
@@ -56,7 +59,7 @@ final class CheckOptions {
   }
 
   GateRun run(CommandSpec spec, Set<String> selected, CacheAssembly opened) {
-    return GateRun.of(spec, root, selected, opened, since());
+    return GateRun.of(spec, HodosCommand.root(spec).hosting(), root, selected, opened, since());
   }
 
   StampsFile stamps() {

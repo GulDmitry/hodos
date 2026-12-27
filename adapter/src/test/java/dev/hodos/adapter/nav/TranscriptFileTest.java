@@ -6,7 +6,7 @@ import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.Outcome;
 import dev.hodos.core.nav.Transcript;
-import dev.hodos.core.nav.Usage;
+import dev.hodos.core.port.Usage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

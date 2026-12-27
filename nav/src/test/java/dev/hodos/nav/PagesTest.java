@@ -2,7 +2,7 @@ package dev.hodos.nav;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.nav.ToolCall;
+import dev.hodos.core.port.ToolCall;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

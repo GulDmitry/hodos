@@ -1,5 +1,7 @@
 package dev.hodos.cli;
 
+import dev.hodos.cli.compose.Gates;
+import dev.hodos.cli.compose.Progress;
 import dev.hodos.core.index.IndexShape;
 import dev.hodos.core.index.Verb;
 import dev.hodos.core.nav.Arm;
@@ -52,7 +54,7 @@ public final class Hodos {
     HodosCommand command = hodos.getCommand();
     hodos.setExecutionStrategy(parsed -> {
       hodos.setColorScheme(ColourPolicy.of(environment, command.color()).scheme());
-      command.progress(new Progress(hodos.getErr(), clock, terminal));
+      command.hosting().progress(new Progress(hodos.getErr(), clock, terminal));
       return new RunLast().execute(parsed);
     });
     return hodos

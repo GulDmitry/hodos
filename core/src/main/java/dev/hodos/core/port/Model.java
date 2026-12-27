@@ -1,8 +1,5 @@
 package dev.hodos.core.port;
 
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.ModelException;
-import dev.hodos.core.nav.Turn;
 import java.time.Duration;
 
 /**

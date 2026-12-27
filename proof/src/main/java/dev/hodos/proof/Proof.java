@@ -1,12 +1,12 @@
 package dev.hodos.proof;
 
+import dev.hodos.core.finding.Mutant;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Mutant;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.Prompt;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.port.TestRun;
 import java.time.Duration;

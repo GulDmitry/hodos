@@ -1,6 +1,6 @@
 package dev.hodos.adapter.http;
 
-import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.port.ModelException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Map;

@@ -1,7 +1,7 @@
 package dev.hodos.check;
 
 import dev.hodos.core.config.Exemption;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.tree.Glob;
 import java.util.List;
 

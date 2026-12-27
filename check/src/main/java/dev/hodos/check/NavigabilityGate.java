@@ -2,13 +2,13 @@ package dev.hodos.check;
 
 import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.Reach;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -2,8 +2,8 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Finding;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 

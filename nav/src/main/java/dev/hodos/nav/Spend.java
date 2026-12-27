@@ -1,9 +1,9 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.config.Spending;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.Turn;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Optional;
@@ -30,7 +30,12 @@ public final class Spend implements Model {
       throw new SpendException(ended.get());
     }
     Turn turn = model.next(conversation, within);
-    OptionalDouble call = spending.cost(turn.usage());
+    OptionalDouble call =
+        spending.cost(
+            turn.usage().inputTokens(),
+            turn.usage().outputTokens(),
+            turn.usage().cacheWritten(),
+            turn.usage().cacheRead());
     if (call.isEmpty()) {
       return turn;
     }

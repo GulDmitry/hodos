@@ -6,7 +6,7 @@ import com.networknt.schema.InputFormat;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.SpecificationVersion;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;

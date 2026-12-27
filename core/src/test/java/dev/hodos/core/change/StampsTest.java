@@ -3,9 +3,9 @@ package dev.hodos.core.change;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.finding.Stamp;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Stamp;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

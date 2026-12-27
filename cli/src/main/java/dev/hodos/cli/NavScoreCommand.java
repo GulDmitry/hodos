@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.adapter.nav.TranscriptFile;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Case;

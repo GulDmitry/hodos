@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.config.Spending;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Conversation;
+import dev.hodos.core.port.Turn;
 import java.time.Duration;
 import java.util.List;
 import java.util.OptionalDouble;

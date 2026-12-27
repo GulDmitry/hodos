@@ -2,7 +2,7 @@ package dev.hodos.adapter.mcp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.index.Answer;
+import dev.hodos.core.page.Answer;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.List;

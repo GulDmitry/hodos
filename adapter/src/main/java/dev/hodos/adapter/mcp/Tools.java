@@ -1,6 +1,6 @@
 package dev.hodos.adapter.mcp;
 
-import dev.hodos.core.index.Answer;
+import dev.hodos.core.page.Answer;
 import io.modelcontextprotocol.modern.McpSchema.CallToolOutcome;
 import io.modelcontextprotocol.modern.McpSchema.CallToolResult;
 import io.modelcontextprotocol.modern.McpSchema.TextContent;

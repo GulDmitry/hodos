@@ -1,7 +1,7 @@
 package dev.hodos.advise;
 
 import dev.hodos.core.advise.Recommender;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 import java.util.function.Predicate;
 

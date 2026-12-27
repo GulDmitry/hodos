@@ -1,11 +1,11 @@
 package dev.hodos.check;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.org.render.Generated;
 import dev.hodos.core.org.render.Limits;
 import dev.hodos.core.org.render.OrgPages;

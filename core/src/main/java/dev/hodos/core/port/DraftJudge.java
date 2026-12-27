@@ -1,6 +1,6 @@
 package dev.hodos.core.port;
 
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 
 /**

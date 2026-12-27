@@ -2,6 +2,8 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.nav.OrgGold;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.graph.Node;

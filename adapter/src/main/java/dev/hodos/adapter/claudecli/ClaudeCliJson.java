@@ -1,12 +1,12 @@
 package dev.hodos.adapter.claudecli;
 
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Message;
-import dev.hodos.core.nav.Prompt;
-import dev.hodos.core.nav.ToolCall;
-import dev.hodos.core.nav.ToolDefinition;
-import dev.hodos.core.nav.ToolResult;
-import dev.hodos.core.nav.Turn;
+import dev.hodos.core.port.Conversation;
+import dev.hodos.core.port.Message;
+import dev.hodos.core.port.Prompt;
+import dev.hodos.core.port.ToolCall;
+import dev.hodos.core.port.ToolDefinition;
+import dev.hodos.core.port.ToolResult;
+import dev.hodos.core.port.Turn;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

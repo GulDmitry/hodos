@@ -3,7 +3,7 @@ package dev.hodos.advise;
 import dev.hodos.core.advise.Evidence;
 import dev.hodos.core.advise.Recommendation;
 import dev.hodos.core.advise.Recommender;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.ArrayList;
 import java.util.Comparator;

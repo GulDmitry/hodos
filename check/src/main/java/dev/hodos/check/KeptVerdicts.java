@@ -1,10 +1,10 @@
 package dev.hodos.check;
 
 import dev.hodos.core.cache.Sha256;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.Cache;
+import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.Turn;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;

@@ -2,8 +2,8 @@ package dev.hodos.adapter.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
-import dev.hodos.core.model.Finding;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

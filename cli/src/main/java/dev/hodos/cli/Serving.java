@@ -4,11 +4,15 @@ import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.mcp.OptIns;
 import dev.hodos.adapter.mcp.Surface;
 import dev.hodos.adapter.mcp.ToolServer;
+import dev.hodos.cli.compose.AppIndexTasks;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.CacheOptions;
+import dev.hodos.cli.compose.McpJudging;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.index.Answer;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.Instructions;
 import dev.hodos.core.index.Verb;
+import dev.hodos.core.page.Answer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -70,7 +74,8 @@ final class Serving {
           surface,
           new OptIns(
               switched.check()
-                  ? Optional.of(new McpJudging(spec, folder, options))
+                  ? Optional.of(
+                      new McpJudging(spec, HodosCommand.root(spec).hosting(), folder, options))
                   : Optional.empty(),
               switched.appIndex()
                   ? Optional.of(

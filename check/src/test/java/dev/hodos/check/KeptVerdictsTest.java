@@ -2,8 +2,8 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.port.Conversation;
+import dev.hodos.core.port.Prompt;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;

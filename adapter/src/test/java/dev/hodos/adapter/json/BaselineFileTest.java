@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.model.FrozenFinding;
+import dev.hodos.core.finding.FrozenFinding;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

@@ -2,9 +2,9 @@ package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.org.render.Page;
 import java.util.List;
 import java.util.Map;

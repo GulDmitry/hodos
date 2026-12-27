@@ -1,9 +1,11 @@
 package dev.hodos.adapter.mcp;
 
-import dev.hodos.core.index.Answer;
 import dev.hodos.core.index.Parameter;
 import dev.hodos.core.index.Steering;
 import dev.hodos.core.index.Verb;
+import dev.hodos.core.page.Answer;
+import dev.hodos.core.port.Judging;
+import dev.hodos.core.port.Tasking;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;

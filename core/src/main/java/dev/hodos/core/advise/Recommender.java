@@ -1,6 +1,6 @@
 package dev.hodos.core.advise;
 
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.port.SpecTree;
 import java.util.List;
 

@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.mcp.ToolServer;
+import dev.hodos.cli.compose.CacheOptions;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Callable;

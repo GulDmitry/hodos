@@ -4,14 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.change.Stamps;
 import dev.hodos.core.config.Exemption;
+import dev.hodos.core.finding.Finding;
+import dev.hodos.core.finding.Stamp;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Finding;
-import dev.hodos.core.model.Stamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

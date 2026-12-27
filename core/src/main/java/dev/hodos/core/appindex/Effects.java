@@ -1,6 +1,5 @@
 package dev.hodos.core.appindex;
 
-import dev.hodos.core.config.AppIndexSettings;
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
@@ -11,9 +10,9 @@ public final class Effects {
   private final List<PathMatcher> outward;
   private final List<PathMatcher> irreversible;
 
-  public Effects(AppIndexSettings settings) {
-    outward = matchers(settings.outward());
-    irreversible = matchers(settings.irreversible());
+  public Effects(List<String> outwardGlobs, List<String> irreversibleGlobs) {
+    outward = matchers(outwardGlobs);
+    irreversible = matchers(irreversibleGlobs);
   }
 
   public Effect of(Binding binding, String target) {

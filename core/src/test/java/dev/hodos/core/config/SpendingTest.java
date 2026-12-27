@@ -2,7 +2,6 @@ package dev.hodos.core.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.core.nav.Usage;
 import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;
 
@@ -55,7 +54,7 @@ class SpendingTest {
             OptionalDouble.of(1.25),
             OptionalDouble.of(0.5));
 
-    assertThat(spending.billed(new Usage(1000, 0, 2000, 4000))).isEqualTo(5500.0);
+    assertThat(spending.billed(1000, 2000, 4000)).isEqualTo(5500.0);
   }
 
   @Test
@@ -69,6 +68,6 @@ class SpendingTest {
             OptionalDouble.of(1.5),
             OptionalDouble.of(0.5));
 
-    assertThat(spending.cost(new Usage(1_000_000, 500_000, 1_000_000, 1_000_000))).hasValue(11.0);
+    assertThat(spending.cost(1_000_000, 500_000, 1_000_000, 1_000_000)).hasValue(11.0);
   }
 }

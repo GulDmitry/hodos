@@ -29,7 +29,13 @@ public final class RunLog {
 
   public void append(Ran ran) {
     String cost =
-        spending.cost(ran.transcript().usage()).stream()
+        spending
+            .cost(
+                ran.transcript().usage().inputTokens(),
+                ran.transcript().usage().outputTokens(),
+                ran.transcript().usage().cacheWritten(),
+                ran.transcript().usage().cacheRead())
+            .stream()
             .mapToObj(each -> String.format(Locale.ROOT, "%.4f", each))
             .findFirst()
             .orElse("unknown");

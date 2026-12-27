@@ -1,6 +1,6 @@
 package dev.hodos.adapter.mcp;
 
-import dev.hodos.core.index.Answer;
+import dev.hodos.core.page.Answer;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.json.McpJsonMapper;
 import io.modelcontextprotocol.server.McpServer;

@@ -1,6 +1,5 @@
 package dev.hodos.core.config;
 
-import dev.hodos.core.nav.Usage;
 import java.util.OptionalDouble;
 
 public record Spending(
@@ -28,21 +27,21 @@ public record Spending(
   }
 
   public OptionalDouble cost(int inputTokens, int outputTokens) {
-    return cost(new Usage(inputTokens, outputTokens));
+    return cost(inputTokens, outputTokens, 0, 0);
   }
 
-  public OptionalDouble cost(Usage usage) {
+  public OptionalDouble cost(int inputTokens, int outputTokens, int cacheWritten, int cacheRead) {
     return inputPrice.isPresent() && outputPrice.isPresent()
         ? OptionalDouble.of(
-            (billed(usage) * inputPrice.getAsDouble()
-                    + usage.outputTokens() * outputPrice.getAsDouble())
+            (billed(inputTokens, cacheWritten, cacheRead) * inputPrice.getAsDouble()
+                    + outputTokens * outputPrice.getAsDouble())
                 / MILLION)
         : OptionalDouble.empty();
   }
 
-  public double billed(Usage usage) {
-    return usage.inputTokens()
-        + usage.cacheWritten() * cacheWriteWeight.orElse(1)
-        + usage.cacheRead() * cacheReadWeight.orElse(1);
+  public double billed(int inputTokens, int cacheWritten, int cacheRead) {
+    return inputTokens
+        + cacheWritten * cacheWriteWeight.orElse(1)
+        + cacheRead * cacheReadWeight.orElse(1);
   }
 }

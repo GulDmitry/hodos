@@ -1,5 +1,6 @@
 package dev.hodos.check;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.CanonicalId;
@@ -9,7 +10,6 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.model.Finding;
 import dev.hodos.core.org.Context;
 import dev.hodos.core.org.Ownership;
 import dev.hodos.core.port.SpecTree;

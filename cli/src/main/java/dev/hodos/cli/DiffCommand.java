@@ -3,6 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.GitRevisions;
 import dev.hodos.adapter.filesystem.RevisionException;
 import dev.hodos.adapter.json.ChangesJson;
+import dev.hodos.cli.compose.RevisionAssembly;
 import dev.hodos.core.change.Change;
 import dev.hodos.core.change.GraphDiff;
 import dev.hodos.core.config.ConfigurationException;

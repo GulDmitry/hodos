@@ -1,7 +1,7 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.nav.ModelException;
 import dev.hodos.core.port.Embedder;
+import dev.hodos.core.port.ModelException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

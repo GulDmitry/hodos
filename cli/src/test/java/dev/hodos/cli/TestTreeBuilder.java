@@ -1,5 +1,6 @@
 package dev.hodos.cli;
 
+import dev.hodos.cli.compose.Gates;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URISyntaxException;

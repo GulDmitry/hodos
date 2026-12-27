@@ -1,5 +1,6 @@
 package dev.hodos.core.nav;
 
+import dev.hodos.core.port.ToolCall;
 import java.util.List;
 
 public record Step(

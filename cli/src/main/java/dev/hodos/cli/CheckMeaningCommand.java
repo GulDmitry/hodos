@@ -5,13 +5,15 @@ import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.check.Exemptions;
 import dev.hodos.check.KeptVerdicts;
 import dev.hodos.check.ModelCheck;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.GateRun;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.Navigation;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
-import dev.hodos.core.model.Finding;
-import dev.hodos.core.nav.ModelException;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.ModelException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
@@ -43,7 +45,13 @@ final class CheckMeaningCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     CacheAssembly cache = options.cache();
-    GateRun run = GateRun.of(spec, options.root(), Set.of("duplicates", "outcomes"), cache);
+    GateRun run =
+        GateRun.of(
+            spec,
+            HodosCommand.root(spec).hosting(),
+            options.root(),
+            Set.of("duplicates", "outcomes"),
+            cache);
     Navigation nav = run.configuration().nav();
     try {
       Model model =

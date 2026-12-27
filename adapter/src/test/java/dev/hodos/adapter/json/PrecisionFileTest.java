@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.model.Precision;
+import dev.hodos.core.finding.Precision;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

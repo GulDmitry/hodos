@@ -3,8 +3,8 @@ package dev.hodos.core.index;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.hodos.core.nav.ModelException;
 import dev.hodos.core.port.Embedder;
+import dev.hodos.core.port.ModelException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

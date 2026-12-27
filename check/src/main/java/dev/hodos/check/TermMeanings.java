@@ -1,10 +1,10 @@
 package dev.hodos.check;
 
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.graph.TermName;
 import dev.hodos.core.index.StoreFolders;
-import dev.hodos.core.model.Finding;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;

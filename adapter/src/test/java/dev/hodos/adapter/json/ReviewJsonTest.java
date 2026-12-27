@@ -6,7 +6,7 @@ import dev.hodos.core.advise.Advised;
 import dev.hodos.core.advise.Evidence;
 import dev.hodos.core.advise.Recommendation;
 import dev.hodos.core.advise.Review;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

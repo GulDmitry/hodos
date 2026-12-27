@@ -1,11 +1,11 @@
 package dev.hodos.core.org.draft;
 
-import dev.hodos.core.model.Finding;
-import dev.hodos.core.nav.Conversation;
-import dev.hodos.core.nav.Prompt;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.org.DraftMarkers;
+import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.DraftJudge;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.Prompt;
 import dev.hodos.core.port.SpecFormat;
 import java.time.Duration;
 import java.util.ArrayList;

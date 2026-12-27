@@ -2,8 +2,10 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.json.ReviewJson;
 import dev.hodos.advise.Reviews;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.GateRun;
 import dev.hodos.core.advise.Review;
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -27,7 +29,8 @@ final class ReviewCommand implements Callable<Integer> {
   public Integer call() {
     ReportFormat chosen = options.format().withoutFindings(spec.commandLine());
     CacheAssembly cache = options.cache();
-    GateRun run = GateRun.of(spec, options.root(), Set.of(), cache);
+    GateRun run =
+        GateRun.of(spec, HodosCommand.root(spec).hosting(), options.root(), Set.of(), cache);
     List<Finding> reported = run.reported(spec);
     Review review = Reviews.of(reported, run.advice());
     spec.commandLine()

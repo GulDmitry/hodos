@@ -1,7 +1,7 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.json.NavReportJson;
 import dev.hodos.adapter.nav.CaseReader;
+import dev.hodos.adapter.nav.NavReportJson;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.nav.Arm;
@@ -9,7 +9,7 @@ import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
-import dev.hodos.core.nav.Usage;
+import dev.hodos.core.port.Usage;
 import dev.hodos.nav.ArmTools;
 import dev.hodos.nav.NavRun;
 import dev.hodos.nav.Report;

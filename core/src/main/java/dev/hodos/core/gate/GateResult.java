@@ -1,6 +1,6 @@
 package dev.hodos.core.gate;
 
-import dev.hodos.core.model.Finding;
+import dev.hodos.core.finding.Finding;
 import java.util.List;
 
 public record GateResult(List<Finding> findings, List<String> notices) {

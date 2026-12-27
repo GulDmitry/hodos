@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.advise.Recommendation;
+import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.model.Finding;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;

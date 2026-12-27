@@ -1,7 +1,7 @@
 package dev.hodos.adapter.json;
 
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.model.Stamp;
+import dev.hodos.core.finding.Stamp;
 import dev.hodos.core.port.StampStore;
 import java.io.IOException;
 import java.io.UncheckedIOException;

@@ -1,7 +1,9 @@
 package dev.hodos.cli;
 
-import dev.hodos.core.index.Answer;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.CacheOptions;
 import dev.hodos.core.index.Verb;
+import dev.hodos.core.page.Answer;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;

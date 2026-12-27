@@ -1,7 +1,7 @@
 package dev.hodos.adapter.json;
 
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.model.FrozenFinding;
+import dev.hodos.core.finding.FrozenFinding;
 import dev.hodos.core.port.BaselineStore;
 import java.io.IOException;
 import java.io.UncheckedIOException;

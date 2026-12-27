@@ -8,6 +8,7 @@ import dev.hodos.core.nav.CaseClass;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Transcript;
+import dev.hodos.core.port.Runs;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;

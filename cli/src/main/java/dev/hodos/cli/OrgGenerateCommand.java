@@ -6,6 +6,9 @@ import dev.hodos.adapter.openspec.OpenSpecFormat;
 import dev.hodos.adapter.org.OrgFolder;
 import dev.hodos.adapter.org.ScipInputs;
 import dev.hodos.adapter.scip.ScipIndex;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
+import dev.hodos.cli.compose.Gates;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.OrgSettings;
@@ -33,8 +36,6 @@ import picocli.CommandLine.Spec;
             + " architecture model: fact pages and OpenSpec skeletons, no requirement text.",
     mixinStandardHelpOptions = true)
 final class OrgGenerateCommand implements Callable<Integer> {
-
-  static final String DEFAULT_OUT = "organization";
 
   @Parameters(
       index = "0",
@@ -83,7 +84,7 @@ final class OrgGenerateCommand implements Callable<Integer> {
               .generate(tree.graph(), ScipIndex.references(indexes));
       ScipIndex.notices(indexes)
           .forEach(notice -> spec.commandLine().getErr().printf("%s\n", notice));
-      Path folder = out != null ? out : root.resolve(org.out().orElse(DEFAULT_OUT));
+      Path folder = out != null ? out : root.resolve(org.out().orElse(Gates.DEFAULT_ORG_OUT));
       OrgFolder.Written written = new OrgFolder(folder).write(generated.pages());
       generated.notices().forEach(notice -> spec.commandLine().getErr().printf("%s\n", notice));
       spec.commandLine()

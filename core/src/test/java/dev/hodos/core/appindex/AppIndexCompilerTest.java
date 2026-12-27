@@ -3,7 +3,6 @@ package dev.hodos.core.appindex;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.hodos.core.config.AppIndexSettings;
 import dev.hodos.core.graph.EdgeKind;
 import java.util.List;
 import java.util.Optional;
@@ -11,8 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class AppIndexCompilerTest {
 
-  private final AppIndexCompiler compiler =
-      new AppIndexCompiler(new Effects(AppIndexSettings.defaults()));
+  private final AppIndexCompiler compiler = new AppIndexCompiler(new Effects(List.of(), List.of()));
 
   @Test
   void requirementNamingTwoOperationsGivesOneCardWithTwoStepsInSourceOrder() {

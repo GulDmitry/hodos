@@ -1,6 +1,6 @@
 package dev.hodos.nav;
 
-import dev.hodos.core.nav.ModelException;
+import dev.hodos.core.port.ModelException;
 import java.io.Serial;
 
 public final class SpendException extends ModelException {
