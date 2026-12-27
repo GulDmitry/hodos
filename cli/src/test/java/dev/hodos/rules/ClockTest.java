@@ -17,7 +17,7 @@ class ClockTest {
   }
 
   @Test
-  void whenASecondClassOfTheCommandLineBuildsTheSystemClockThenTheRuleFails() {
+  void whenOneSecondClassOfTheCommandLineBuildsTheSystemClockThenTheRuleFails() {
     noClasses()
         .that()
         .resideInAPackage("dev.hodos.cli..")

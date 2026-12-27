@@ -15,7 +15,7 @@ class OrgCoverageCommandTest {
   @TempDir private Path root;
 
   @Test
-  void coverageOverATreeWithItsGoldPrintsTheTotalsAndTheMissedRowsAndPrivateOnlyTheTotals()
+  void coverageOverOneTreeWithItsGoldPrintsTheTotalsAndTheMissedRowsAndPrivateOnlyTheTotals()
       throws IOException {
     Files.createDirectories(root.resolve("api"));
     Files.writeString(root.resolve("hodos.yml"), "layers:\n  openapi: [api/openapi.yaml]\n");
@@ -31,7 +31,11 @@ class OrgCoverageCommandTest {
     Path gold = root.resolve("gold.tsv");
     Files.writeString(
         gold,
-        "id\tclass\tfacts\ns1#listed\tas-is\t#operation:GET /orders\ns2#paid\tas-is\t#operation:GET /payments\n");
+        """
+        id\tclass\tfacts
+        s1#listed\tas-is\t#operation:GET /orders
+        s2#paid\tas-is\t#operation:GET /payments
+        """);
     StringWriter all = new StringWriter();
     StringWriter totals = new StringWriter();
 

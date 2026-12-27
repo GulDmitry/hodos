@@ -82,23 +82,22 @@ public final class FieldsGate implements Gate {
                     .distinct()
                     .count()
                 > 1)
-        .map(concept -> {
-          Realisations.Realisation last = concept.getValue().getLast();
-          return new Finding(
-              ID,
-              last.node().span().file(),
-              last.node().span().firstLine(),
-              "field `"
-                  + concept.getKey()
-                  + "` is "
-                  + concept.getValue().stream()
-                      .map(each ->
-                          each.node().fields().get(FieldFact.TYPE)
-                              + " in mount `"
-                              + each.mount()
-                              + "`")
-                      .collect(Collectors.joining(" and ")));
-        });
+        .map(concept -> typeConflict(concept.getKey(), concept.getValue()));
+  }
+
+  private static Finding typeConflict(String concept, List<Realisations.Realisation> realisations) {
+    Realisations.Realisation last = realisations.getLast();
+    return new Finding(
+        ID,
+        last.node().span().file(),
+        last.node().span().firstLine(),
+        "field `"
+            + concept
+            + "` is "
+            + realisations.stream()
+                .map(each ->
+                    each.node().fields().get(FieldFact.TYPE) + " in mount `" + each.mount() + "`")
+                .collect(Collectors.joining(" and ")));
   }
 
   private static Stream<Finding> missing(

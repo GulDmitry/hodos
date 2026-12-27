@@ -16,7 +16,7 @@ class DraftChecksTest {
   @TempDir private Path root;
 
   @Test
-  void draftLineCitingAFactTheGraphLacksIsRefusedNamingEvidence() throws IOException {
+  void draftLineCitingOneFactTheGraphLacksIsRefusedNamingEvidence() throws IOException {
     Files.writeString(root.resolve("README.md"), "# Shop\n");
     Files.writeString(root.resolve("hodos.yml"), "index: README.md\norg: {}\n");
     Configuration configuration = new ConfigurationAssembly().configuration(root);

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class FactPageTest {
 
   @Test
-  void factPageHoldsOneRowAFactSortedById() {
+  void factPageHoldsOneRowOneFactSortedById() {
     Capability capability =
         new Capability(
             "order",

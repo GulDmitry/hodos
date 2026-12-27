@@ -17,8 +17,6 @@ import java.util.function.Predicate;
  */
 final class Realisations {
 
-  record Realisation(String mount, Node node) {}
-
   private Realisations() {}
 
   static Map<String, List<Realisation>> of(Graph graph, Predicate<Node> wanted) {
@@ -63,4 +61,6 @@ final class Realisations {
     String local = repository.id().local().orElse(repository.id().value());
     return local.substring(local.indexOf(':') + 1);
   }
+
+  record Realisation(String mount, Node node) {}
 }

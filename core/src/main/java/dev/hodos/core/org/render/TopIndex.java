@@ -13,8 +13,8 @@ final class TopIndex {
   private TopIndex() {}
 
   static String render(List<StorePlan> stores) {
-    return "# Organization specification\n\nOne store a bounded context or system, each with its own"
-        + " index.\n\n"
+    return "# Organization specification\n\n"
+        + "One store a bounded context or system, each with its own index.\n\n"
         + stores.stream().map(TopIndex::line).collect(Collectors.joining());
   }
 

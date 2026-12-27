@@ -9,8 +9,6 @@ import java.util.List;
 
 final class Requirements {
 
-  record Line(int number, String text) {}
-
   private Requirements() {}
 
   static List<Node> in(Graph graph) {
@@ -19,6 +17,15 @@ final class Requirements {
 
   static List<Line> lines(SpecTree tree, Node requirement) {
     return lines(tree, requirement, requirement.span().lastLine());
+  }
+
+  private static List<Line> lines(SpecTree tree, Node requirement, int end) {
+    String[] all = tree.text(requirement.span().file()).orElse("").split("\n", -1);
+    List<Line> held = new ArrayList<>();
+    for (int at = requirement.span().firstLine(); at <= end && at <= all.length; at++) {
+      held.add(new Line(at, all[at - 1]));
+    }
+    return held;
   }
 
   static List<Line> statement(SpecTree tree, Node requirement) {
@@ -34,12 +41,5 @@ final class Requirements {
     return lines(tree, requirement, end);
   }
 
-  private static List<Line> lines(SpecTree tree, Node requirement, int end) {
-    String[] all = tree.text(requirement.span().file()).orElse("").split("\n", -1);
-    List<Line> held = new ArrayList<>();
-    for (int at = requirement.span().firstLine(); at <= end && at <= all.length; at++) {
-      held.add(new Line(at, all[at - 1]));
-    }
-    return held;
-  }
+  record Line(int number, String text) {}
 }

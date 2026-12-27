@@ -58,22 +58,22 @@ public final class PatternsGate implements Gate {
       Arrays.stream(SENTENCE_END.split(text))
           .limit(1)
           .filter(sentence -> !matches(sentence))
-          .forEach(sentence -> {
-            Finding finding =
-                new Finding(
-                    ID,
-                    requirement.span().file(),
-                    lines.getFirst().number(),
-                    SHALL.matcher(sentence).find()
-                        ? "the sentence matches none of the five EARS patterns: `" + sentence + "`"
-                        : "the sentence has no `shall`, so it matches no EARS pattern: `"
-                            + sentence
-                            + "`");
-            found.add(gating ? finding : finding.asAdvisory());
-          });
+          .forEach(sentence -> found.add(refusal(requirement, lines.getFirst(), sentence)));
     }
     found.sort(Comparator.comparing(Finding::path).thenComparingInt(Finding::line));
     return GateResult.of(found);
+  }
+
+  private Finding refusal(Node requirement, Requirements.Line first, String sentence) {
+    Finding finding =
+        new Finding(
+            ID,
+            requirement.span().file(),
+            first.number(),
+            SHALL.matcher(sentence).find()
+                ? "the sentence matches none of the five EARS patterns: `" + sentence + "`"
+                : "the sentence has no `shall`, so it matches no EARS pattern: `" + sentence + "`");
+    return gating ? finding : finding.asAdvisory();
   }
 
   private static boolean matches(String sentence) {

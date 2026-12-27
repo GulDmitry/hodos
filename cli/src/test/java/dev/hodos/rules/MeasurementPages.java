@@ -19,8 +19,6 @@ final class MeasurementPages {
 
   private final Path root = Path.of(System.getProperty("hodos.root")).toAbsolutePath().normalize();
 
-  private record Section(String page, String heading, String body) {}
-
   List<String> headingsNotDatedWithTitle() {
     return sections().stream()
         .map(Section::heading)
@@ -114,10 +112,11 @@ final class MeasurementPages {
   }
 
   private List<Path> pages() {
-    try (Stream<Path> pages = Files.list(root.resolve("docs/measurements"))) {
+    Path folder = root.resolve("docs/measurements");
+    try (Stream<Path> pages = Files.list(folder)) {
       return pages.filter(page -> page.toString().endsWith(".md")).sorted().toList();
     } catch (IOException e) {
-      throw new UncheckedIOException("Cannot list docs/measurements", e);
+      throw new UncheckedIOException("Cannot list " + folder, e);
     }
   }
 
@@ -132,4 +131,6 @@ final class MeasurementPages {
   private static String read(Path page) {
     return String.join("\n", lines(page));
   }
+
+  private record Section(String page, String heading, String body) {}
 }

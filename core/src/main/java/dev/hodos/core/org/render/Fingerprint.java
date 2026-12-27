@@ -13,8 +13,9 @@ final class Fingerprint {
   private Fingerprint() {}
 
   static String of(Stream<String> sources) {
+    String algorithm = "SHA-256";
     try {
-      MessageDigest digest = MessageDigest.getInstance("SHA-256");
+      MessageDigest digest = MessageDigest.getInstance(algorithm);
       sources
           .sorted()
           .forEach(source -> {
@@ -23,7 +24,7 @@ final class Fingerprint {
           });
       return HexFormat.of().formatHex(digest.digest()).substring(0, LENGTH);
     } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every JDK", e);
+      throw new IllegalStateException(algorithm + " is part of every JDK", e);
     }
   }
 

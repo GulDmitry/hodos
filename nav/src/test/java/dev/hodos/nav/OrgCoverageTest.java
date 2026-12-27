@@ -47,7 +47,7 @@ class OrgCoverageTest {
   }
 
   @Test
-  void toBeRowIsCountedApartFromAMiss() {
+  void toBeRowIsCountedApartFromOneMiss() {
     OrgCoverage coverage =
         new OrgCoverage(
             List.of(new OrgRow("s1#r1", RowClass.TO_BE, Set.of("a#route:later"))), Set.of());

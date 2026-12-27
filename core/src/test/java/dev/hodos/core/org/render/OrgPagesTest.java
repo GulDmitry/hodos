@@ -12,7 +12,7 @@ class OrgPagesTest {
   private final TestLimitsBuilder limits = new TestLimitsBuilder();
 
   @Test
-  void everyCapabilityHasASpecAndAFactPageAndEveryStoreAnIndex() {
+  void everyCapabilityHasOneSpecAndOneFactPageAndEveryStoreAnIndex() {
     Generated generated =
         new OrgPages(limits.roomy()).generate(new TestOrgGraphBuilder().shop("An order."));
 
@@ -74,7 +74,7 @@ class OrgPagesTest {
   }
 
   @Test
-  void factsOfNoContextAreSaidInANotice() {
+  void factsOfNoContextAreSaidInOneNotice() {
     Graph graph =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
@@ -86,7 +86,7 @@ class OrgPagesTest {
   }
 
   @Test
-  void requestOfOneRepositoryToAnOperationOfAnotherIsADependencyOnTheSystemsPage() {
+  void requestOfOneRepositoryToAnOperationOfAnotherIsOneDependencyOnTheSystemsPage() {
     Graph graph =
         new TestOrgGraphBuilder()
             .system("Shop", "Api", "Web")

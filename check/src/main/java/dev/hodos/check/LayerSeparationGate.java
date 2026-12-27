@@ -47,28 +47,31 @@ public final class LayerSeparationGate implements Gate {
     for (Node requirement : Requirements.in(graph)) {
       if (BUSINESS.matcher(requirement.span().file()).find()) {
         for (Requirements.Line line : Requirements.lines(tree, requirement)) {
-          deployment.forEach((term, kind) -> {
-            if (Pattern.compile("(?<![\\w-])" + Pattern.quote(term) + "(?![\\w-])")
-                .matcher(line.text())
-                .find()) {
-              Finding finding =
-                  new Finding(
-                      ID,
-                      requirement.span().file(),
-                      line.number(),
-                      "a business requirement names the "
-                          + kind
-                          + " `"
-                          + term
-                          + "`; the infrastructure store of its system holds it");
-              found.add(gating ? finding : finding.asAdvisory());
-            }
-          });
+          deployment.forEach((term, kind) -> judge(requirement, line, term, kind, found));
         }
       }
     }
     found.sort(Comparator.comparing(Finding::path).thenComparingInt(Finding::line));
     return GateResult.of(found);
+  }
+
+  private void judge(
+      Node requirement, Requirements.Line line, String term, String kind, List<Finding> found) {
+    if (Pattern.compile("(?<![\\w-])" + Pattern.quote(term) + "(?![\\w-])")
+        .matcher(line.text())
+        .find()) {
+      Finding finding =
+          new Finding(
+              ID,
+              requirement.span().file(),
+              line.number(),
+              "a business requirement names the "
+                  + kind
+                  + " `"
+                  + term
+                  + "`; the infrastructure store of its system holds it");
+      found.add(gating ? finding : finding.asAdvisory());
+    }
   }
 
   private static Map<String, String> deployment(Graph graph) {

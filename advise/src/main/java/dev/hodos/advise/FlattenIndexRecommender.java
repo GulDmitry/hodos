@@ -46,19 +46,19 @@ public final class FlattenIndexRecommender implements Recommender {
     deep.forEach(
         finding -> byPage.computeIfAbsent(page(finding), _ -> new ArrayList<>()).add(finding));
     return byPage.entrySet().stream()
-        .map(entry -> {
-          List<String> targets = new ArrayList<>(List.of(entry.getKey()));
-          entry.getValue().forEach(finding -> targets.add(required(finding).orElseThrow()));
-          return new Recommendation(
-              "flatten-index",
-              targets,
-              "link every page holding a requirement from `"
-                  + entry.getKey()
-                  + "`: a one-level index",
-              entry.getValue().stream().map(Finding::reference).toList(),
-              EVIDENCE);
-        })
+        .map(entry -> flattened(entry.getKey(), entry.getValue()))
         .toList();
+  }
+
+  private static Recommendation flattened(String index, List<Finding> findings) {
+    List<String> targets = new ArrayList<>(List.of(index));
+    findings.forEach(finding -> targets.add(required(finding).orElseThrow()));
+    return new Recommendation(
+        "flatten-index",
+        targets,
+        "link every page holding a requirement from `" + index + "`: a one-level index",
+        findings.stream().map(Finding::reference).toList(),
+        EVIDENCE);
   }
 
   private static String page(Finding finding) {

@@ -79,7 +79,7 @@ final class OrgAcceptCommand implements Callable<Integer> {
     } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("Cannot accept a draft under " + root, e);
     }
   }
 }

@@ -67,6 +67,15 @@ public final class IndexGate implements Gate {
     return new GateResult(findings(tree, pages), notices);
   }
 
+  private static List<Row> rowsCovering(
+      List<String> pages, Node capability, Map<Row, List<Node>> listed, Map<Row, String> rowPage) {
+    return listed.entrySet().stream()
+        .filter(entry -> entry.getValue().contains(capability))
+        .filter(entry -> covers(pages, rowPage.getOrDefault(entry.getKey(), ""), capability))
+        .map(Map.Entry::getKey)
+        .toList();
+  }
+
   private static List<Finding> findings(SpecTree tree, List<String> pages) {
     List<Node> capabilities =
         tree.graph().nodes().stream().filter(node -> node.kind() == NodeKind.CAPABILITY).toList();
@@ -78,16 +87,7 @@ public final class IndexGate implements Gate {
     }
     capabilities.forEach(capability ->
         found.addAll(
-            listing(
-                pages,
-                capability,
-                listed.entrySet().stream()
-                    .filter(entry -> entry.getValue().contains(capability))
-                    .filter(entry ->
-                        covers(pages, rowPage.getOrDefault(entry.getKey(), ""), capability))
-                    .map(Map.Entry::getKey)
-                    .toList(),
-                rowPage)));
+            listing(pages, capability, rowsCovering(pages, capability, listed, rowPage), rowPage)));
     return found.stream()
         .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
         .toList();

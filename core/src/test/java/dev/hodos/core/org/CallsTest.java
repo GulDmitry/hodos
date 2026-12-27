@@ -15,30 +15,30 @@ import org.junit.jupiter.api.Test;
 
 class CallsTest {
 
-  private final CanonicalId WEB_REPOSITORY = new CanonicalId("#repository:web");
-  private final CanonicalId API_REPOSITORY = new CanonicalId("#repository:api");
-  private final CanonicalId WEB = new CanonicalId("#container:shop/web");
-  private final CanonicalId API = new CanonicalId("#container:shop/api");
-  private final Span AT = new Span("web/src/client.ts", 4, 4);
-  private final List<Edge> OWNS =
+  private final CanonicalId webRepository = new CanonicalId("#repository:web");
+  private final CanonicalId apiRepository = new CanonicalId("#repository:api");
+  private final CanonicalId web = new CanonicalId("#container:shop/web");
+  private final CanonicalId api = new CanonicalId("#container:shop/api");
+  private final Span at = new Span("web/src/client.ts", 4, 4);
+  private final List<Edge> owns =
       List.of(
-          new Edge(WEB_REPOSITORY, EdgeKind.OWNS, WEB, AT, "", ""),
-          new Edge(API_REPOSITORY, EdgeKind.OWNS, API, AT, "", ""));
+          new Edge(webRepository, EdgeKind.OWNS, web, at, "", ""),
+          new Edge(apiRepository, EdgeKind.OWNS, api, at, "", ""));
 
   @Test
   void clientPathMatchingAnotherMountsOperationJoinsTheirContainers() {
     Fragment joined =
         Calls.join(
-            OWNS,
+            owns,
             List.of(
                 new Calls.Surface(
-                    WEB_REPOSITORY,
+                    webRepository,
                     Set.of(),
-                    List.of(new Calls.Call("GET /orders/42?full=1", AT)),
+                    List.of(new Calls.Call("GET /orders/42?full=1", at)),
                     List.of(),
                     Set.of()),
                 new Calls.Surface(
-                    API_REPOSITORY,
+                    apiRepository,
                     Set.of("GET /orders/{id}", "POST /orders"),
                     List.of(),
                     List.of(),
@@ -46,44 +46,44 @@ class CallsTest {
 
     assertThat(joined.edges())
         .extracting(Edge::from, Edge::kind, Edge::to, Edge::span)
-        .containsExactly(tuple(WEB, EdgeKind.DEPENDS_ON, API, AT));
+        .containsExactly(tuple(web, EdgeKind.DEPENDS_ON, api, at));
     assertThat(joined.diagnostics()).isEmpty();
   }
 
   @Test
-  void documentNamingASchemaFieldJoinsTheServingContainer() {
+  void documentNamingOneSchemaFieldJoinsTheServingContainer() {
     Fragment joined =
         Calls.join(
-            OWNS,
+            owns,
             List.of(
                 new Calls.Surface(
-                    WEB_REPOSITORY,
+                    webRepository,
                     Set.of(),
-                    List.of(new Calls.Call("Query.orders", AT)),
+                    List.of(new Calls.Call("Query.orders", at)),
                     List.of(),
                     Set.of()),
                 new Calls.Surface(
-                    API_REPOSITORY, Set.of("Query.orders"), List.of(), List.of(), Set.of())));
+                    apiRepository, Set.of("Query.orders"), List.of(), List.of(), Set.of())));
 
     assertThat(joined.edges())
         .extracting(Edge::from, Edge::kind, Edge::to)
-        .containsExactly(tuple(WEB, EdgeKind.DEPENDS_ON, API));
+        .containsExactly(tuple(web, EdgeKind.DEPENDS_ON, api));
   }
 
   @Test
   void publishedQueueJoinsItsListenersContainer() {
     Fragment joined =
         Calls.join(
-            OWNS,
+            owns,
             List.of(
                 new Calls.Surface(
-                    API_REPOSITORY,
+                    apiRepository,
                     Set.of(),
                     List.of(),
-                    List.of(new Calls.Call("orders.placed", AT)),
+                    List.of(new Calls.Call("orders.placed", at)),
                     Set.of()),
                 new Calls.Surface(
-                    WEB_REPOSITORY,
+                    webRepository,
                     Set.of(),
                     List.of(),
                     List.of(),
@@ -91,23 +91,23 @@ class CallsTest {
 
     assertThat(joined.edges())
         .extracting(Edge::from, Edge::kind, Edge::to)
-        .containsExactly(tuple(WEB, EdgeKind.CONSUMES, API));
+        .containsExactly(tuple(web, EdgeKind.CONSUMES, api));
   }
 
   @Test
   void pathMatchingTwoOperationsGivesNoEdgeAndOneDiagnostic() {
     Fragment joined =
         Calls.join(
-            OWNS,
+            owns,
             List.of(
                 new Calls.Surface(
-                    WEB_REPOSITORY,
+                    webRepository,
                     Set.of(),
-                    List.of(new Calls.Call("GET /orders/new", AT)),
+                    List.of(new Calls.Call("GET /orders/new", at)),
                     List.of(),
                     Set.of()),
                 new Calls.Surface(
-                    API_REPOSITORY,
+                    apiRepository,
                     Set.of("GET /orders/{id}", "GET /orders/{kind}"),
                     List.of(),
                     List.of(),
@@ -116,35 +116,30 @@ class CallsTest {
     assertThat(joined.edges()).isEmpty();
     assertThat(joined.diagnostics())
         .extracting(Diagnostic::code, Diagnostic::subject, Diagnostic::spans)
-        .containsExactly(tuple("ambiguous-call", "GET /orders/new", List.of(AT)));
+        .containsExactly(tuple("ambiguous-call", "GET /orders/new", List.of(at)));
   }
 
   @Test
   void repositoryOwningTwoContainersJoinsNothingAndGivesOneDiagnostic() {
-    List<Edge> owns =
+    List<Edge> shared =
         List.of(
-            OWNS.getFirst(),
+            owns.getFirst(),
             new Edge(
-                WEB_REPOSITORY,
-                EdgeKind.OWNS,
-                new CanonicalId("#container:shop/admin"),
-                AT,
-                "",
-                ""),
-            OWNS.getLast());
+                webRepository, EdgeKind.OWNS, new CanonicalId("#container:shop/admin"), at, "", ""),
+            owns.getLast());
 
     Fragment joined =
         Calls.join(
-            owns,
+            shared,
             List.of(
                 new Calls.Surface(
-                    WEB_REPOSITORY,
+                    webRepository,
                     Set.of(),
-                    List.of(new Calls.Call("GET /orders", AT)),
+                    List.of(new Calls.Call("GET /orders", at)),
                     List.of(),
                     Set.of()),
                 new Calls.Surface(
-                    API_REPOSITORY, Set.of("GET /orders"), List.of(), List.of(), Set.of())));
+                    apiRepository, Set.of("GET /orders"), List.of(), List.of(), Set.of())));
 
     assertThat(joined.edges()).isEmpty();
     assertThat(joined.diagnostics())

@@ -22,8 +22,8 @@ final class CapabilityPlan {
   private final FactPage page;
 
   CapabilityPlan(Limits limits) {
-    this.pageLines = limits.pageLines();
-    this.page = new FactPage(limits.nodeChars());
+    pageLines = limits.pageLines();
+    page = new FactPage(limits.nodeChars());
   }
 
   List<Capability> plan(List<Fact> facts) {

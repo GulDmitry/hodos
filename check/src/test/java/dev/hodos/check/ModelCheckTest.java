@@ -171,7 +171,7 @@ class ModelCheckTest {
   }
 
   @Test
-  void pairSayingShallAndShallNotOnTheSameTargetsIsReportedWithoutACall() {
+  void pairSayingShallAndShallNotOnTheSameTargetsIsReportedWithoutOneCall() {
     FakeSpecTree negated =
         new FakeSpecTree(
             new TestGraphBuilder()

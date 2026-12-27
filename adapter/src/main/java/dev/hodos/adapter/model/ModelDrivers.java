@@ -37,7 +37,7 @@ public final class ModelDrivers {
   }
 
   public Optional<Model> model(Navigation navigation) {
-    return navigation.model().map(settings -> model(settings, navigation.privateCorpus()));
+    return navigation.model().map(settings -> model(settings, navigation.corpus().privateCorpus()));
   }
 
   private Model model(ModelSettings settings, boolean privateCorpus) {
@@ -57,7 +57,7 @@ public final class ModelDrivers {
         .embedding()
         .map(settings -> {
           refuse(settings, EMBEDDING, List.of(CHAT));
-          refuseSending(settings, EMBEDDING, navigation.privateCorpus());
+          refuseSending(settings, EMBEDDING, navigation.corpus().privateCorpus());
           return new EmbeddingModel(
               http,
               settings,

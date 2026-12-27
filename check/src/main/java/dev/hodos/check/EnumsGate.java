@@ -86,30 +86,32 @@ public final class EnumsGate implements Gate {
 
   private static Stream<Finding> mounted(Graph graph) {
     return Realisations.of(graph, node -> !FieldFact.valuesOf(node).isEmpty()).entrySet().stream()
-        .flatMap(concept -> {
-          Realisations.Realisation first = concept.getValue().getFirst();
-          return concept.getValue().stream()
-              .skip(1)
-              .filter(other ->
-                  !folded(FieldFact.valuesOf(other.node()))
-                      .equals(folded(FieldFact.valuesOf(first.node()))))
-              .map(other ->
-                  new Finding(
-                      ID,
-                      other.node().span().file(),
-                      other.node().span().firstLine(),
-                      new ValueSet(
-                              concept.getKey(),
-                              other.node().span(),
-                              folded(FieldFact.valuesOf(other.node())))
-                          .against(
-                              new ValueSet(
-                                  concept.getKey(),
-                                  first.node().span(),
-                                  folded(FieldFact.valuesOf(first.node()))),
-                              "mount `" + other.mount() + "`",
-                              "mount `" + first.mount() + "`")));
-        });
+        .flatMap(concept -> disagreements(concept.getKey(), concept.getValue()));
+  }
+
+  private static Stream<Finding> disagreements(
+      String concept, List<Realisations.Realisation> realisations) {
+    Realisations.Realisation first = realisations.getFirst();
+    return realisations.stream()
+        .skip(1)
+        .filter(other ->
+            !folded(FieldFact.valuesOf(other.node()))
+                .equals(folded(FieldFact.valuesOf(first.node()))))
+        .map(other -> disagreement(concept, first, other));
+  }
+
+  private static Finding disagreement(
+      String concept, Realisations.Realisation first, Realisations.Realisation other) {
+    return new Finding(
+        ID,
+        other.node().span().file(),
+        other.node().span().firstLine(),
+        new ValueSet(concept, other.node().span(), folded(FieldFact.valuesOf(other.node())))
+            .against(
+                new ValueSet(
+                    concept, first.node().span(), folded(FieldFact.valuesOf(first.node()))),
+                "mount `" + other.mount() + "`",
+                "mount `" + first.mount() + "`"));
   }
 
   private static SortedSet<String> folded(Collection<String> values) {

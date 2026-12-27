@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class MoveBetweenLayersRecommenderTest {
 
   @Test
-  void sentenceNamingAHostIsAdvisedToMoveToItsSystemsStore() {
+  void sentenceNamingOneHostIsAdvisedToMoveToItsSystemsStore() {
     GraphBuilder builder = new GraphBuilder();
     CanonicalId instance = new CanonicalId("#instance:Prod/host1/Shop/Api");
     CanonicalId container = new CanonicalId("#container:Shop/Api");

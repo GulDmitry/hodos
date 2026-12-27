@@ -186,7 +186,7 @@ class GraphBuilderTest {
   }
 
   @Test
-  void fragmentHoldingASystemNodeIsAccepted() {
+  void fragmentHoldingOneSystemNodeIsAccepted() {
     Node shop =
         new Node(
             new CanonicalId("#system:shop"),

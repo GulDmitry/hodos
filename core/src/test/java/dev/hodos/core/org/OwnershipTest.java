@@ -21,7 +21,7 @@ class OwnershipTest {
   private final TestArchitectureBuilder architecture = new TestArchitectureBuilder();
 
   @Test
-  void containerNamingAMountsRemoteOwnsIt() {
+  void containerNamingOneMountsRemoteOwnsIt() {
     Node web =
         architecture.container("shop/web", Map.of("url", "https://git.example.org/acme/web.git"));
     Mount mount =
@@ -91,7 +91,7 @@ class OwnershipTest {
   }
 
   @Test
-  void componentOfAContainerIsAContext() {
+  void componentOfOneContainerIsOneContext() {
     Node web = architecture.container("shop/web", Map.of());
     Node cart =
         new Node(
@@ -134,7 +134,7 @@ class OwnershipTest {
   }
 
   @Test
-  void containerOfAGroupIsPartOfTheContextTheGroupNames() {
+  void containerOfOneGroupIsPartOfTheContextTheGroupNames() {
     Node web = architecture.container("shop/web", Map.of("group", "checkout"));
 
     Fragment joined =

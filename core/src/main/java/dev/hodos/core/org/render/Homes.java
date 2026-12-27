@@ -83,8 +83,6 @@ final class Homes {
     return Stream.of(repository, node.span().file()).map(folder -> new Prefix(repository, folder));
   }
 
-  private record Prefix(String repository, String folder) {}
-
   private static String last(String id) {
     return id.substring(id.lastIndexOf('/') + 1);
   }
@@ -93,4 +91,6 @@ final class Homes {
     String local = id.local().orElse(id.value());
     return local.substring(local.indexOf(':') + 1);
   }
+
+  private record Prefix(String repository, String folder) {}
 }

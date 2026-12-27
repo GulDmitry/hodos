@@ -37,7 +37,7 @@ class ProgressTest {
   }
 
   @Test
-  void whenARunIsPastTwoSecondsOnATerminalThenTheLastProgressLineIsClearedBeforeTheFindings()
+  void whenOneRunIsPastTwoSecondsOnOneTerminalThenTheLastProgressLineIsClearedBeforeTheFindings()
       throws IOException {
     Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
     InstantSource ticking = () -> Instant.ofEpochMilli(now.addAndGet(3_000));

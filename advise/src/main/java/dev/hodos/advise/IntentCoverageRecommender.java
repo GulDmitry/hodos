@@ -43,18 +43,22 @@ public final class IntentCoverageRecommender implements Recommender {
     long open = facts.stream().filter(fact -> !specified.contains(fact.id().value())).count();
     return Optional.of(open)
         .filter(count -> count > 0)
-        .map(count ->
-            new Recommendation(
-                "intent-coverage",
-                List.of(file, folder + FACTS),
-                "write requirements specifying the "
-                    + count
-                    + " of "
-                    + facts.size()
-                    + " facts of `"
-                    + capability.id().value()
-                    + "` that no requirement specifies",
-                List.of(),
-                EVIDENCE));
+        .map(count -> uncovered(count, capability, file, folder, facts.size()));
+  }
+
+  private static Recommendation uncovered(
+      long count, Node capability, String file, String folder, int facts) {
+    return new Recommendation(
+        "intent-coverage",
+        List.of(file, folder + FACTS),
+        "write requirements specifying the "
+            + count
+            + " of "
+            + facts
+            + " facts of `"
+            + capability.id().value()
+            + "` that no requirement specifies",
+        List.of(),
+        EVIDENCE);
   }
 }

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class CapabilitySpecTest {
 
   @Test
-  void capabilityWithNoWrittenPurposeCarriesAMarker() {
+  void capabilityWithNoWrittenPurposeCarriesOneMarker() {
     Capability capability =
         new Capability(
             "order",
