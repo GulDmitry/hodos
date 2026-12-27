@@ -22,7 +22,8 @@ final class MeasureLines {
   }
 
   boolean measured(List<String> notes, String what) {
-    return notes.stream().anyMatch(note -> note.strip().startsWith("Measured: " + what + " exit="));
+    return notes.stream()
+        .anyMatch(note -> note.strip().startsWith("Measured: " + what + " exit=0 "));
   }
 
   private Line parse(int number, String text) {

@@ -27,7 +27,7 @@ class ClosedTasksTest {
     Files.writeString(
         repository.resolve("backlog/tasks/abc-4 - four.md"), "---\nstatus: To Do\n---\n");
     FakeRepo repo =
-        new FakeRepo(
+        FakeRepo.scripted(
             "abc123",
             "release",
             List.of(),
@@ -63,7 +63,7 @@ class ClosedTasksTest {
     Files.writeString(
         repository.resolve("backlog/tasks/abc-3 - three.md"), "---\nstatus: Done\n---\n");
     FakeRepo repo =
-        new FakeRepo(
+        FakeRepo.scripted(
             "abc123",
             "release",
             List.of(),

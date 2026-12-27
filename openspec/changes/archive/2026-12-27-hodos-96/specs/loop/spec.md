@@ -20,7 +20,7 @@ it, the earlier picks kept (`MergeVerb`).
 - **THEN** `one`'s commit is skipped and the line names `two` and its paths
 #### Scenario: The suite is the configured one
 - **WHEN** `merge.suites` is `compileJava compileTestJava -q` and two branches pick cleanly
-- **THEN** the suite announced is that value and the line ends `compile_exit=0`
+- **THEN** the line `Merge checks runs now: compileJava compileTestJava -q` is printed and the merge line ends `compile_exit=0`
 #### Scenario: A merged branch breaks a rule test
 - **WHEN** a merged branch breaks a rule test
 - **THEN** the exit is 1, a line names `RingsTest > <method>` and both picks stay on the checked-out branch
@@ -107,13 +107,13 @@ A note line `Measure later: <what> | run: <command> | page: <docs/measurements/<
 ### Requirement: A measurement's result goes to its page
 Each result SHALL go on top of its page as `## <UTC date> <what>` with the command, the exit, the seconds and the
 output's last 20 lines; a row SHALL go into `docs/measurements.md` and the task SHALL get `Measured: <what> exit=<n>
-page=<page>`; a line with its `Measured:` note SHALL not run again (`MeasurementPage`).
+page=<page>`; a line with its `Measured:` note of exit 0 SHALL not run again, one of a non-zero exit SHALL (`MeasurementPage`).
 #### Scenario: A green command
 - **WHEN** the command exits 0
 - **THEN** the page's first section is the new one, the index holds its row and the board got the note
 #### Scenario: A second run
 - **WHEN** `--measure` runs again
-- **THEN** a line with its `Measured:` note does not run
+- **THEN** a line with its `Measured:` note of exit 0 does not run and one of a non-zero exit does
 
 ### Requirement: The help names every option
 The help and the completion SHALL name `--squash` and `--measure`, and `--spawn`'s `--done <command>`. An option not

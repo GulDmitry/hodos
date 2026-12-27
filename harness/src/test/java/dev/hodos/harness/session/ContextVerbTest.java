@@ -119,7 +119,7 @@ class ContextVerbTest {
                 new TestPortsBuilder()
                     .agent(new FakeAgent(Map.of("s-1", transcript)))
                     .repo(
-                        new FakeRepo(
+                        FakeRepo.scripted(
                             "abc123",
                             "release",
                             List.of(),
@@ -148,7 +148,7 @@ class ContextVerbTest {
                 new TestPortsBuilder()
                     .agent(new FakeAgent(Map.of("s-1", transcript)))
                     .repo(
-                        new FakeRepo(
+                        FakeRepo.scripted(
                             "abc123",
                             "release",
                             List.of(),

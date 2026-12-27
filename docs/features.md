@@ -42,5 +42,8 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | `hodos org coverage`: how much of a hand-labelled specification the generated facts cover | built | [org](../openspec/specs/org/spec.md) |
 | `hodos org draft` and `hodos org accept`: a model drafts requirements over the facts of one capability under a draft marker; a person accepts them | experimental | [measurement](measurements/organization.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) |
 | `hodos org generate` facts of Angular screens, Spring message listeners and client calls: test sources, unresolved paths and redirect-only routes give none; not re-measured since | experimental | [measurement](measurements/organization.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
+| `hodos-loop --squash`: folds a task's `fixup!` commits into its commit and proves the tree equal | built | [loop](../openspec/specs/loop/spec.md) |
+| `hodos-loop --measure`: runs a task's `Measure later:` lines and writes each result to its measurements page | built | [loop](../openspec/specs/loop/spec.md) |
+| `hodos-loop --merge` checks: runs `merge.suites`, the rule package last, and names each red test | built | [loop](../openspec/specs/loop/spec.md) |
 
 SARIF output of `hodos review` is planned.

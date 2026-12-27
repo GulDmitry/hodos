@@ -85,7 +85,7 @@ class SpawnVerbTest {
                 new TestPortsBuilder()
                     .agent(agent)
                     .repo(
-                        new FakeRepo(
+                        FakeRepo.scripted(
                             "abc123",
                             "release",
                             List.of(),

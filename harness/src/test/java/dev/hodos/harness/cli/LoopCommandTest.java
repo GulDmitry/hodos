@@ -151,16 +151,4 @@ class LoopCommandTest {
     assertThat(exit).isEqualTo(2);
     assertThat(err).hasToString("hodos-loop -i: not built" + System.lineSeparator());
   }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"--squash", "--measure"})
-  void whenSquashOrMeasureRunsBeforeItIsBuiltThenItSaysSoAndExits2(String option) throws Exception {
-    int exit =
-        new TestLoopCommandBuilder(repository, out, err)
-            .build()
-            .execute(option, option.equals("--measure") ? "ABC-1" : "main");
-
-    assertThat(exit).isEqualTo(2);
-    assertThat(err).hasToString("hodos-loop " + option + ": not built" + System.lineSeparator());
-  }
 }

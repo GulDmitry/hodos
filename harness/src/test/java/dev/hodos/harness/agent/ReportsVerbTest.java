@@ -58,7 +58,7 @@ class ReportsVerbTest {
         new FakeScriptedPrograms(
             Map.of(), new FakeClock(Instant.parse("2026-01-05T08:00:00Z")), Duration.ZERO);
     FakeRepo repo =
-        new FakeRepo(
+        FakeRepo.scripted(
             "abc123",
             "release",
             List.of(),
@@ -96,7 +96,7 @@ class ReportsVerbTest {
         new FakeScriptedPrograms(
             Map.of(), new FakeClock(Instant.parse("2026-01-05T08:00:00Z")), Duration.ZERO);
     FakeRepo repo =
-        new FakeRepo(
+        FakeRepo.scripted(
             "abc123",
             "release",
             List.of(),

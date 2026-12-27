@@ -130,4 +130,27 @@ class MeasureVerbTest {
     assertThat(exit).isZero();
     assertThat(programs.ran()).isEmpty();
   }
+
+  @Test
+  void whenTheEarlierRunExitedNonZeroThenMeasureRunsTheLineAgain() throws Exception {
+    Files.createDirectories(repository.resolve("backlog/tasks"));
+    Files.writeString(
+        repository.resolve("backlog/tasks/abc-7 - t.md"),
+        """
+        <!-- SECTION:NOTES:BEGIN -->
+        Measure later: gate time | run: echo hi | page: docs/measurements/runtime.md
+        Measured: gate time exit=1 page=docs/measurements/runtime.md
+        <!-- SECTION:NOTES:END -->
+        """);
+    FakeClock clock = new FakeClock(Instant.parse("2026-12-27T10:00:00Z"));
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(Map.of(), clock, Duration.ofSeconds(7));
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(new TestPortsBuilder().clock(clock).programs(programs).build());
+
+    new CommandLine(new MeasureVerb(loop.build())).execute("ABC-7");
+
+    assertThat(programs.ran()).hasSize(1);
+  }
 }

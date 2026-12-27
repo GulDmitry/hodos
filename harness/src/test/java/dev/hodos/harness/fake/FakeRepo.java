@@ -5,6 +5,7 @@ import dev.hodos.harness.port.Repo;
 import dev.hodos.harness.port.Worktree;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,23 +18,24 @@ public final class FakeRepo implements Repo {
   private final String head;
   private final String branch;
   private final List<Worktree> worktrees;
-  private final Map<String, Outcome> script;
+  private final Map<String, Outcome> script = new HashMap<>();
   private final List<Call> ran = new ArrayList<>();
 
-  public FakeRepo(
-      String head, String branch, List<Worktree> worktrees, Map<String, Outcome> script) {
+  public FakeRepo(String head, String branch, List<Worktree> worktrees) {
     this.head = head;
     this.branch = branch;
     this.worktrees = List.copyOf(worktrees);
-    this.script = Map.copyOf(script);
-  }
-
-  public FakeRepo(String head, String branch, List<Worktree> worktrees) {
-    this(head, branch, worktrees, Map.of());
   }
 
   public FakeRepo(String head, String branch) {
     this(head, branch, List.of());
+  }
+
+  public static FakeRepo scripted(
+      String head, String branch, List<Worktree> worktrees, Map<String, Outcome> script) {
+    FakeRepo repo = new FakeRepo(head, branch, worktrees);
+    repo.script.putAll(script);
+    return repo;
   }
 
   public List<Call> ran() {

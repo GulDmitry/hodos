@@ -39,7 +39,7 @@ class RefusalWatchTest {
             """);
     Path task = repository.resolve(".claude/worktrees/abc-1-loop");
     FakeRepo repo =
-        new FakeRepo(
+        FakeRepo.scripted(
             "abc123",
             "release",
             List.of(new Worktree(repository, "release"), new Worktree(task, "abc-1-loop")),
