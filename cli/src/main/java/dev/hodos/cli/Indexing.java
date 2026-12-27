@@ -25,7 +25,6 @@ import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.profile.ProfileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.InstantSource;
 import java.util.Optional;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParameterException;
@@ -65,7 +64,7 @@ final class Indexing {
               new Profiles().text(configuration.profile(), root),
               rebuild);
       Optional<Embedder> embedder =
-          new ModelDrivers(System.getenv(), new JdkHttp(), InstantSource.system())
+          new ModelDrivers(System.getenv(), new JdkHttp(), HodosCommand.clockOf(spec))
               .embedder(configuration.nav());
       Summaries summaries =
           new Summaries(new SummariesFile(root, configuration.reach().summaries()).read());

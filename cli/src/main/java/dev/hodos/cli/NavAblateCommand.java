@@ -17,7 +17,6 @@ import dev.hodos.nav.ablate.Injection;
 import dev.hodos.nav.ablate.Injectors;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.InstantSource;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.IntStream;
@@ -139,12 +138,12 @@ final class NavAblateCommand implements Callable<Integer> {
       Spend spend, Navigation nav, List<Case> cases, Path stored, List<Corpus> corpora) {
     Stand stand = new Stand(stored, nav.spending(), NavBenchCommand.names(roots));
     stand.clear();
-    return new Bench(spend, nav.limits(), InstantSource.system())
+    return new Bench(spend, nav.limits(), HodosCommand.clockOf(spec))
         .run(
             NavBenchCommand.benched(roots, corpora, nav),
             cases,
             nav.seeds(),
-            new Pool(1, Duration.ofMinutes((long) minutes * GUARD), InstantSource.system()),
+            new Pool(1, Duration.ofMinutes((long) minutes * GUARD), HodosCommand.clockOf(spec)),
             stand::store)
         .runs();
   }

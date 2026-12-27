@@ -1,8 +1,13 @@
 package dev.hodos.cli;
 
+import java.io.File;
 import java.io.PrintWriter;
 import java.io.Writer;
+import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
@@ -67,8 +72,30 @@ final class HodosCommand implements Callable<Integer> {
   private ColourChoice color = ColourChoice.AUTO;
 
   @Spec private CommandSpec spec;
-  private Progress progress =
-      new Progress(new PrintWriter(Writer.nullWriter()), InstantSource.system(), false);
+  private final InstantSource clock;
+  private final Map<String, String> environment;
+  private Progress progress;
+
+  HodosCommand(InstantSource clock, Map<String, String> environment) {
+    this.clock = clock;
+    this.environment = environment;
+    this.progress = new Progress(new PrintWriter(Writer.nullWriter()), clock, false);
+  }
+
+  static HodosCommand root(CommandSpec spec) {
+    return (HodosCommand) spec.root().userObject();
+  }
+
+  static List<Path> programsOf(CommandSpec spec) {
+    return Arrays.stream(root(spec).environment.getOrDefault("PATH", "").split(File.pathSeparator))
+        .filter(folder -> !folder.isEmpty())
+        .map(Path::of)
+        .toList();
+  }
+
+  static InstantSource clockOf(CommandSpec spec) {
+    return root(spec).clock;
+  }
 
   ColourChoice color() {
     return color;

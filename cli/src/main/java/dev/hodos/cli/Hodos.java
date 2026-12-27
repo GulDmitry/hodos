@@ -29,7 +29,7 @@ public final class Hodos {
 
   static CommandLine commandLine(
       Map<String, String> environment, boolean terminal, InstantSource clock) {
-    CommandLine hodos = new CommandLine(new HodosCommand());
+    CommandLine hodos = new CommandLine(new HodosCommand(clock, environment));
     CommandLine check = Objects.requireNonNull(hodos.getSubcommands().get("check"));
     Gates.descriptions()
         .forEach((id, description) -> {

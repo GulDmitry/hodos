@@ -18,7 +18,6 @@ import dev.hodos.nav.Spend;
 import dev.hodos.nav.SpendException;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.InstantSource;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.IntStream;
@@ -150,13 +149,15 @@ final class NavBenchCommand implements Callable<Integer> {
     Stand stand = new Stand(into, nav.spending(), benched.stream().map(Benched::corpus).toList());
     stand.clear();
     String report =
-        new Bench(new Spend(model, nav.spending()), nav.limits(), InstantSource.system())
+        new Bench(new Spend(model, nav.spending()), nav.limits(), HodosCommand.clockOf(spec))
             .run(
                 benched,
                 cases,
                 nav.seeds(),
                 new Pool(
-                    parallel, Duration.ofMinutes((long) minutes * GUARD), InstantSource.system()),
+                    parallel,
+                    Duration.ofMinutes((long) minutes * GUARD),
+                    HodosCommand.clockOf(spec)),
                 stand::store)
             .text();
     spec.commandLine().getOut().printf("%s", report);

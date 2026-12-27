@@ -15,7 +15,6 @@ import dev.hodos.nav.Report;
 import dev.hodos.nav.Scorer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.InstantSource;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.IntStream;
@@ -90,7 +89,7 @@ final class NavRunCommand implements Callable<Integer> {
           new NavRun(
                   new NavModels(spec).model(arm, configuration.nav(), cases),
                   configuration.nav().limits(),
-                  InstantSource.system())
+                  HodosCommand.clockOf(spec))
               .run(tools, cases);
       Scorer scorer = new Scorer();
       Report report =

@@ -26,9 +26,7 @@ final class Progress {
   }
 
   static Progress of(CommandSpec spec) {
-    return spec.root().userObject() instanceof HodosCommand root
-        ? root.progress()
-        : new Progress(spec.commandLine().getErr(), InstantSource.system(), false);
+    return HodosCommand.root(spec).progress();
   }
 
   void start() {

@@ -17,7 +17,6 @@ import dev.hodos.proof.Proof;
 import dev.hodos.proof.ProofException;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.InstantSource;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 import picocli.CommandLine.Command;
@@ -68,7 +67,7 @@ final class ProofCommand implements Callable<Integer> {
           };
       Proof.Result result =
           new Proof(
-                  new ModelDrivers(System.getenv(), new JdkHttp(), InstantSource.system())
+                  new ModelDrivers(System.getenv(), new JdkHttp(), HodosCommand.clockOf(spec))
                       .model(nav)
                       .orElse(absent),
                   new CommandTestRun(
