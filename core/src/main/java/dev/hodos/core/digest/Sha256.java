@@ -1,4 +1,4 @@
-package dev.hodos.core.cache;
+package dev.hodos.core.digest;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

@@ -29,7 +29,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.SortedMap;
@@ -58,17 +57,6 @@ public final class IndexFolder implements IndexStore, IndexReads {
   private static final String CAPABILITIES = "capabilities";
   private static final String FILE_NODES = "file-nodes";
   private static final String RAW_POSTINGS = "postings-raw";
-  private static final List<String> TABLES =
-      List.of(
-          NODES,
-          EDGES_OUT,
-          EDGES_IN,
-          POSTINGS,
-          TERMS,
-          ROUTES,
-          REQUIREMENTS,
-          CAPABILITIES,
-          FILE_NODES);
   private static final String META = "meta.json";
   private static final String STATS = "stats.json";
   private static final String BUILDING = "building";
@@ -190,12 +178,12 @@ public final class IndexFolder implements IndexStore, IndexReads {
       }
       Map<String, MergedRuns> sorters = new LinkedHashMap<>();
       try {
-        for (String name : Stream.concat(TABLES.stream(), Stream.of(RAW_POSTINGS)).toList()) {
+        for (String name : Stream.concat(tables().stream(), Stream.of(RAW_POSTINGS)).toList()) {
           Path runs = Files.createDirectories(folder.resolve("runs-" + name));
           sorters.put(name, new MergedRuns(runs, RUN_ENTRIES));
         }
         IndexStats stats = feed(sorters, segments, routes, meta);
-        for (String name : TABLES) {
+        for (String name : tables()) {
           Iterator<TableLines.Row> rows =
               name.equals(POSTINGS)
                   ? PostingBlocks.rows(in(sorters, RAW_POSTINGS).merged())
@@ -380,7 +368,7 @@ public final class IndexFolder implements IndexStore, IndexReads {
       return false;
     }
     try {
-      for (String name : TABLES) {
+      for (String name : tables()) {
         if (!table(name).complete()) {
           return false;
         }
@@ -420,11 +408,24 @@ public final class IndexFolder implements IndexStore, IndexReads {
     }
   }
 
+  private static List<String> tables() {
+    return List.of(
+        NODES,
+        EDGES_OUT,
+        EDGES_IN,
+        POSTINGS,
+        TERMS,
+        ROUTES,
+        REQUIREMENTS,
+        CAPABILITIES,
+        FILE_NODES);
+  }
+
   private static Iterator<TableLines.Row> distinct(Iterator<TableLines.Row> rows) {
     return new Distinct(rows);
   }
 
-  private static final class Distinct implements Iterator<TableLines.Row> {
+  private static final class Distinct extends RowIterator {
 
     private final Iterator<TableLines.Row> rows;
     private final List<TableLines.Row> kept = new ArrayList<>();
@@ -446,10 +447,7 @@ public final class IndexFolder implements IndexStore, IndexReads {
     }
 
     @Override
-    public TableLines.Row next() {
-      if (!hasNext()) {
-        throw new NoSuchElementException("No row is left");
-      }
+    TableLines.Row pop() {
       last = kept.removeFirst();
       return last;
     }

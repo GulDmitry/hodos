@@ -1,6 +1,6 @@
 package dev.hodos.check;
 
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import dev.hodos.core.port.Cache;
 import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Model;

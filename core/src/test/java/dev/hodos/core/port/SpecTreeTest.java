@@ -42,7 +42,7 @@ class SpecTreeTest {
             second.id(), EdgeKind.MENTIONS, first.id(), new Span("b.md", 2, 2), "a.md", "a.md");
     Diagnostic broken = new Diagnostic("duplicate-id", "x", List.of(new Span("b.md", 1, 1)));
     SpecTree tree =
-        new TwoPages(
+        new FakeTwoPages(
             new GraphBuilder()
                 .add(new Fragment(List.of(first, second), List.of(leaving, other), List.of(broken)))
                 .build());
@@ -56,7 +56,7 @@ class SpecTreeTest {
     assertThat(tree.page("b.md").diagnostics()).containsExactly(broken);
   }
 
-  private record TwoPages(Graph graph) implements SpecTree {
+  private record FakeTwoPages(Graph graph) implements SpecTree {
 
     @Override
     public boolean holds(String path) {

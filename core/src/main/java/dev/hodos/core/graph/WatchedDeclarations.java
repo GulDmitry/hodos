@@ -1,6 +1,6 @@
 package dev.hodos.core.graph;
 
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

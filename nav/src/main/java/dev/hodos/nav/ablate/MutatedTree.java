@@ -1,13 +1,13 @@
 package dev.hodos.nav.ablate;
 
 import dev.hodos.core.graph.Graph;
-import dev.hodos.core.port.ForwardingSpecTree;
+import dev.hodos.core.port.RewritingSpecTree;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.Objects;
 import java.util.Optional;
 
-public final class MutatedTree extends ForwardingSpecTree {
+public final class MutatedTree extends RewritingSpecTree {
 
   private final Mutation mutation;
 
@@ -21,7 +21,7 @@ public final class MutatedTree extends ForwardingSpecTree {
   }
 
   @Override
-  public Graph graph() {
+  protected Graph rewritten() {
     return mutation.graph();
   }
 

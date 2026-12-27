@@ -11,8 +11,8 @@ import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.port.ForwardingSpecTree;
 import dev.hodos.core.port.LayerSource;
+import dev.hodos.core.port.RewritingSpecTree;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.OwnCode;
@@ -25,7 +25,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class LayerTree extends ForwardingSpecTree {
+public final class LayerTree extends RewritingSpecTree {
 
   private final List<LayerSource> layers;
 
@@ -35,7 +35,7 @@ public final class LayerTree extends ForwardingSpecTree {
   }
 
   @Override
-  public Graph graph() {
+  protected Graph rewritten() {
     Graph graph = delegate().graph();
     List<LayerSource> configured =
         layers.stream().filter(layer -> !layer.kinds().isEmpty()).toList();

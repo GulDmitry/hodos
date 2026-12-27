@@ -748,4 +748,32 @@ class CheckCommandTest {
       assertThat(root.resolve("hodos-baseline.json")).hasBinaryContent(first);
     }
   }
+
+  @Nested
+  class Generated {
+
+    @TempDir private Path small;
+    @TempDir private Path large;
+
+    @Test
+    void
+        whenTheSizeIsTenTimesLargerThenTheGeneratedTreeHoldsTenTimesTheRequirementsAndStructureFindsNothing()
+            throws IOException {
+      new TestGeneratedTreeBuilder(7, 5).write(small);
+      new TestGeneratedTreeBuilder(7, 50).write(large);
+      StringWriter out = new StringWriter();
+      StringWriter err = new StringWriter();
+
+      int exit =
+          Hodos.commandLine()
+              .setOut(new PrintWriter(out))
+              .setErr(new PrintWriter(err))
+              .execute("check", "structure", large.toString());
+
+      assertThat(TestTreeFilesBuilder.requirements(large))
+          .isEqualTo(10 * TestTreeFilesBuilder.requirements(small));
+      assertThat(exit).isZero();
+      assertThat(out.toString() + err).isEmpty();
+    }
+  }
 }

@@ -2,12 +2,12 @@ package dev.hodos.core.code;
 
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.port.ForwardingSpecTree;
+import dev.hodos.core.port.RewritingSpecTree;
 import dev.hodos.core.port.SpecTree;
 import java.util.EnumSet;
 import java.util.Set;
 
-public final class CodeTree extends ForwardingSpecTree {
+public final class CodeTree extends RewritingSpecTree {
 
   private final CodeFacts facts;
 
@@ -17,8 +17,8 @@ public final class CodeTree extends ForwardingSpecTree {
   }
 
   @Override
-  public Graph graph() {
-    return facts.coded(super.graph(), this::document);
+  protected Graph rewritten() {
+    return facts.coded(delegate().graph(), this::document);
   }
 
   @Override

@@ -1,6 +1,6 @@
 package dev.hodos.adapter.index;
 
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import dev.hodos.core.graph.PageDeclarations;
 import dev.hodos.core.index.Segment;
 import java.io.IOException;

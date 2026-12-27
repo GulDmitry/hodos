@@ -1,6 +1,6 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import java.util.Collections;
 import java.util.SortedMap;
 import java.util.TreeMap;

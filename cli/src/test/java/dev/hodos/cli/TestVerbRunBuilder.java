@@ -111,11 +111,13 @@ final class TestVerbRunBuilder {
       List<String> indexed =
           events.stream()
               .map(event -> event.getString("path"))
+              .filter(Objects::nonNull)
               .filter(path -> path.startsWith(index))
               .toList();
       Set<String> sources = new TreeSet<>();
       events.stream()
           .map(event -> event.getString("path"))
+          .filter(Objects::nonNull)
           .filter(path -> path.startsWith(root) && path.endsWith(".md"))
           .forEach(sources::add);
       long lookups = indexed.stream().filter(path -> path.endsWith(".tbl")).count();

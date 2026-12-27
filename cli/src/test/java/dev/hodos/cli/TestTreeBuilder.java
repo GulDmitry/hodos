@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.provider.Arguments;
 
@@ -95,6 +96,13 @@ final class TestTreeBuilder {
               .toList();
     }
     return fixtures.stream();
+  }
+
+  static Stream<Arguments> pageGateFixtures() throws IOException, URISyntaxException {
+    return standFixtures()
+        .filter(fixture ->
+            Set.of("size", "lines", "leaks", "markers", "commands")
+                .contains(String.valueOf(fixture.get()[0])));
   }
 
   Path standWithout(String fixture, String file) {

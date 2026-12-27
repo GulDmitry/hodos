@@ -6,7 +6,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
@@ -41,18 +40,15 @@ final class PostingBlocks {
   static PostingList of(SortedTableReader table, String word) {
     Optional<String> header = table.get(word + HEADER_MARK);
     if (header.isEmpty()) {
-      return new DiskPostingList(table, word, 0, new int[0], new int[0]);
+      return new DiskPostingList(table, word, new Header(0, List.of()));
     }
     String[] parts = header.get().split(String.valueOf(ENTRY), -1);
-    int blocks = parts.length - 1;
-    int[] max = new int[blocks];
-    int[] min = new int[blocks];
-    for (int i = 0; i < blocks; i++) {
-      String[] pair = parts[i + 1].split(String.valueOf(FIELD), -1);
-      max[i] = Integer.parseInt(pair[0]);
-      min[i] = Integer.parseInt(pair[1]);
+    List<Span> blocks = new ArrayList<>();
+    for (int i = 1; i < parts.length; i++) {
+      String[] pair = parts[i].split(String.valueOf(FIELD), -1);
+      blocks.add(new Span(Integer.parseInt(pair[0]), Integer.parseInt(pair[1])));
     }
-    return new DiskPostingList(table, word, Integer.parseInt(parts[0]), max, min);
+    return new DiskPostingList(table, word, new Header(Integer.parseInt(parts[0]), blocks));
   }
 
   static boolean isBlockKey(String key) {
@@ -78,40 +74,40 @@ final class PostingBlocks {
     return word + BLOCK_MARK + "0".repeat(DIGITS - number.length()) + number;
   }
 
+  private record Span(int maxWeight, int minLength) {}
+
+  private record Header(int count, List<Span> blocks) {}
+
   private static final class DiskPostingList implements PostingList {
 
     private final SortedTableReader table;
     private final String word;
-    private final int count;
-    private final int[] max;
-    private final int[] min;
+    private final Header header;
 
-    DiskPostingList(SortedTableReader table, String word, int count, int[] max, int[] min) {
+    DiskPostingList(SortedTableReader table, String word, Header header) {
       this.table = table;
       this.word = word;
-      this.count = count;
-      this.max = max;
-      this.min = min;
+      this.header = header;
     }
 
     @Override
     public int count() {
-      return count;
+      return header.count();
     }
 
     @Override
     public int blockCount() {
-      return max.length;
+      return header.blocks().size();
     }
 
     @Override
     public int blockMaxWeight(int block) {
-      return max[block];
+      return header.blocks().get(block).maxWeight();
     }
 
     @Override
     public int blockMinLength(int block) {
-      return min[block];
+      return header.blocks().get(block).minLength();
     }
 
     @Override
@@ -120,7 +116,7 @@ final class PostingBlocks {
     }
   }
 
-  private static final class Blocks implements Iterator<TableLines.Row> {
+  private static final class Blocks extends RowIterator {
 
     private final Iterator<TableLines.Row> raw;
     private final ArrayDeque<TableLines.Row> ready = new ArrayDeque<>();
@@ -149,10 +145,7 @@ final class PostingBlocks {
     }
 
     @Override
-    public TableLines.Row next() {
-      if (!hasNext()) {
-        throw new NoSuchElementException("No row is left");
-      }
+    TableLines.Row pop() {
       return ready.poll();
     }
 

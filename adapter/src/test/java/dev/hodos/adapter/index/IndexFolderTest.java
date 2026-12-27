@@ -50,7 +50,7 @@ class IndexFolderTest {
       new IndexFolder(two.root())
           .write(shuffled.iterator(), index.routes().reversed().iterator(), index.meta());
       return new IndexFolder(one.root()).read().equals(new IndexFolder(two.root()).read())
-          && sameBytes(one.root().resolve(".hodos/index"), two.root().resolve(".hodos/index"));
+          && one.sameBytesAs(two, ".hodos/index");
     }
   }
 
@@ -88,20 +88,5 @@ class IndexFolderTest {
   @Test
   void whenNothingWasWrittenThenTheFolderReadsAsNoIndex() {
     assertThat(new IndexFolder(root).read()).isEmpty();
-  }
-
-  private static boolean sameBytes(Path one, Path two) throws IOException {
-    try (var names = Files.list(one)) {
-      for (Path name : names.toList()) {
-        if (!java.util.Arrays.equals(
-            Files.readAllBytes(name), Files.readAllBytes(two.resolve(name.getFileName())))) {
-          return false;
-        }
-      }
-    }
-    try (var left = Files.list(one);
-        var right = Files.list(two)) {
-      return left.count() == right.count();
-    }
   }
 }

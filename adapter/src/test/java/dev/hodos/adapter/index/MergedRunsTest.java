@@ -25,8 +25,10 @@ class MergedRunsTest {
     Collections.shuffle(shuffled, new Random(seed));
     try (TestFuzzFolderBuilder one = new TestFuzzFolderBuilder();
         TestFuzzFolderBuilder two = new TestFuzzFolderBuilder()) {
-      SortedTableWriter.write(one.root(), "t", merged(one, rows, runEntries).iterator());
-      SortedTableWriter.write(two.root(), "t", merged(two, shuffled, runEntries).iterator());
+      SortedTableWriter.write(
+          one.root(), "t", TestMergedRunsBuilder.merged(one, rows, runEntries).iterator());
+      SortedTableWriter.write(
+          two.root(), "t", TestMergedRunsBuilder.merged(two, shuffled, runEntries).iterator());
       return Arrays.equals(
               Files.readAllBytes(one.root().resolve("t.tbl")),
               Files.readAllBytes(two.root().resolve("t.tbl")))
@@ -45,21 +47,11 @@ class MergedRunsTest {
             i -> rows.add(new TableLines.Row("k" + new Random(seed + i).nextInt(30), "v" + i)));
     try (TestFuzzFolderBuilder small = new TestFuzzFolderBuilder();
         TestFuzzFolderBuilder whole = new TestFuzzFolderBuilder()) {
-      List<TableLines.Row> inTwos = merged(small, rows, 2);
-      List<TableLines.Row> inOne = merged(whole, rows, 1_000_000);
+      List<TableLines.Row> inTwos = TestMergedRunsBuilder.merged(small, rows, 2);
+      List<TableLines.Row> inOne = TestMergedRunsBuilder.merged(whole, rows, 1_000_000);
       try (var left = Files.list(small.root())) {
         return inTwos.equals(inOne) && left.findAny().isEmpty();
       }
     }
-  }
-
-  private static List<TableLines.Row> merged(
-      TestFuzzFolderBuilder folder, List<TableLines.Row> rows, int runEntries) {
-    List<TableLines.Row> all = new ArrayList<>();
-    try (MergedRuns runs = new MergedRuns(folder.root(), runEntries)) {
-      rows.forEach(row -> runs.add(row.key(), row.value()));
-      runs.merged().forEachRemaining(all::add);
-    }
-    return all;
   }
 }

@@ -53,7 +53,7 @@ class Bm25Test {
             new Postings(new TreeMap<>(Map.of("gate", holding)), lengths),
             List.of(),
             IndexMeta.of("", "", "", new TreeMap<>()));
-    CountingIndexReads counting = new CountingIndexReads(index);
+    FakeCountingIndexReads counting = new FakeCountingIndexReads(index);
 
     List<Map.Entry<String, Double>> top = Bm25.top(counting, List.of("gate"), 2);
 

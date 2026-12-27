@@ -3,6 +3,7 @@ package dev.hodos.adapter.fuzz;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +25,23 @@ public final class TestFuzzFolderBuilder implements AutoCloseable {
 
   public Path file(String name, byte[] content) throws IOException {
     return Files.write(root.resolve(name), content);
+  }
+
+  public boolean sameBytesAs(TestFuzzFolderBuilder other, String subfolder) throws IOException {
+    Path one = root.resolve(subfolder);
+    Path two = other.root.resolve(subfolder);
+    try (Stream<Path> names = Files.list(one)) {
+      for (Path name : names.toList()) {
+        if (!Arrays.equals(
+            Files.readAllBytes(name), Files.readAllBytes(two.resolve(name.getFileName())))) {
+          return false;
+        }
+      }
+    }
+    try (Stream<Path> left = Files.list(one);
+        Stream<Path> right = Files.list(two)) {
+      return left.count() == right.count();
+    }
   }
 
   @Override

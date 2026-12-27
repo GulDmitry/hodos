@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-final class RecordingLines implements Lines {
+final class FakeRecordingLines implements Lines {
 
   private final List<String> lines;
   private final List<Integer> asks = new ArrayList<>();
 
-  RecordingLines(List<String> lines) {
+  FakeRecordingLines(List<String> lines) {
     this.lines = List.copyOf(lines);
   }
 

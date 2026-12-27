@@ -1,6 +1,6 @@
 package dev.hodos.core.change;
 
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.port.SpecTree;
 import java.util.List;

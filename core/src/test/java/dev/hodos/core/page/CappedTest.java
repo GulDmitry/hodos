@@ -50,23 +50,13 @@ class CappedTest {
             .mapToObj(at -> String.format("%03d", at) + "x".repeat(396) + "\n")
             .toList();
     Capped capped = new Capped(2000);
-    record Page(String part, List<Integer> asks) {
-
-      Optional<Continuation> next() {
-        return part.lines()
-            .filter(line -> line.startsWith("continuation: "))
-            .findFirst()
-            .flatMap(line -> Continuation.of(line.substring(14)));
-      }
-    }
-
-    Function<Continuation, Page> page =
+    Function<Continuation, FakePage> page =
         asked -> {
-          RecordingLines source = new RecordingLines(lines);
-          return new Page(capped.part(source, asked), source.asks());
+          FakeRecordingLines source = new FakeRecordingLines(lines);
+          return new FakePage(capped.part(source, asked), source.asks());
         };
 
-    List<Page> pages =
+    List<FakePage> pages =
         Stream.iterate(
                 Optional.of(new Continuation("open", List.of("x"), 0, "ab")),
                 Optional::isPresent,
@@ -103,5 +93,15 @@ class CappedTest {
     assertThat(next).isPresent();
     assertThat(capped.part(whole, next.orElseThrow()))
         .startsWith(whole.substring(body.length(), body.length() + 2));
+  }
+
+  private record FakePage(String part, List<Integer> asks) {
+
+    Optional<Continuation> next() {
+      return part.lines()
+          .filter(line -> line.startsWith("continuation: "))
+          .findFirst()
+          .flatMap(line -> Continuation.of(line.substring(14)));
+    }
   }
 }

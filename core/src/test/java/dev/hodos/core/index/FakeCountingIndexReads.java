@@ -5,12 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-final class CountingIndexReads implements IndexReads {
+final class FakeCountingIndexReads implements IndexReads {
 
   private final IndexReads reads;
   private final List<Integer> blocksRead = new ArrayList<>();
 
-  CountingIndexReads(IndexReads reads) {
+  FakeCountingIndexReads(IndexReads reads) {
     this.reads = reads;
   }
 

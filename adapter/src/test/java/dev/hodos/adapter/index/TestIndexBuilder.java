@@ -24,16 +24,20 @@ import java.util.stream.IntStream;
 
 final class TestIndexBuilder {
 
-  static final List<String> WORDS = List.of("alpha", "beta", "gamma", "delta", "gate", "route");
-  private static final List<NodeKind> KINDS =
-      List.of(NodeKind.REQUIREMENT, NodeKind.CAPABILITY, NodeKind.SECTION, NodeKind.SCENARIO);
-
   private final Random random;
   private final int nodes;
 
   TestIndexBuilder(long seed, int nodes) {
     random = new Random(seed);
     this.nodes = nodes;
+  }
+
+  private static List<String> words() {
+    return List.of("alpha", "beta", "gamma", "delta", "gate", "route");
+  }
+
+  private static List<NodeKind> kinds() {
+    return List.of(NodeKind.REQUIREMENT, NodeKind.CAPABILITY, NodeKind.SECTION, NodeKind.SCENARIO);
   }
 
   Index index() {
@@ -47,7 +51,7 @@ final class TestIndexBuilder {
     SortedMap<String, Integer> lengths = new TreeMap<>();
     for (IndexNode node : held) {
       lengths.put(node.id(), 0);
-      for (String word : WORDS) {
+      for (String word : words()) {
         if (random.nextInt(3) > 0) {
           int weight = 1 + random.nextInt(5);
           words.computeIfAbsent(word, _ -> new TreeMap<>()).put(node.id(), weight);
@@ -110,10 +114,11 @@ final class TestIndexBuilder {
           answers.add(reads.edges(node.id(), Optional.of(EdgeKind.LINKS), 1, 2));
         });
     answers.add(reads.node("absent"));
-    WORDS.forEach(word -> {
-      answers.add(postings(reads.postings(word)));
-      answers.add(reads.terms(word));
-    });
+    words()
+        .forEach(word -> {
+          answers.add(postings(reads.postings(word)));
+          answers.add(reads.terms(word));
+        });
     answers.add(postings(reads.postings("absent")));
     answers.add(reads.routes(""));
     answers.add(reads.routes("f1"));
@@ -148,7 +153,7 @@ final class TestIndexBuilder {
     String file = "f" + (i % 3) + "/spec.md";
     return new IndexNode(
         "f" + (i % 3) + "#" + i,
-        KINDS.get(random.nextInt(KINDS.size())),
+        kinds().get(random.nextInt(kinds().size())),
         new Span(file, i, i + 1),
         "a" + i,
         random.nextInt(50),
@@ -166,8 +171,8 @@ final class TestIndexBuilder {
 
   private IndexTerm term(List<IndexNode> held, int i) {
     return new IndexTerm(
-        WORDS.get(i % WORDS.size()) + " thing",
-        List.of(WORDS.get((i + 1) % WORDS.size())),
+        words().get(i % words().size()) + " thing",
+        List.of(words().get((i + 1) % words().size())),
         held.get(random.nextInt(held.size())).id());
   }
 }

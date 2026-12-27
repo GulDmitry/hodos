@@ -6,6 +6,7 @@ import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import dev.hodos.core.port.ForwardingSpecTree;
+import dev.hodos.core.port.RewritingSpecTree;
 import dev.hodos.core.port.SpecTree;
 import java.util.List;
 import java.util.stream.Stream;
@@ -25,6 +26,21 @@ final class Wrappers {
         .filter(type -> wraps(type, classes.get(SpecTree.class)))
         .filter(type -> !type.isAssignableTo(ForwardingSpecTree.class))
         .map(type -> type.getName() + " wraps a SpecTree and does not extend ForwardingSpecTree")
+        .sorted()
+        .toList();
+  }
+
+  List<String> graphRewritersOutsideTheRewritingTree(JavaClasses classes) {
+    return classes.stream()
+        .filter(type -> type.isAssignableTo(ForwardingSpecTree.class))
+        .filter(type -> !type.isEquivalentTo(ForwardingSpecTree.class))
+        .filter(type -> !type.isEquivalentTo(RewritingSpecTree.class))
+        .filter(type ->
+            type.getMethods().stream()
+                .anyMatch(method ->
+                    method.getName().equals("graph") && method.getRawParameterTypes().isEmpty()))
+        .filter(type -> !type.isAssignableTo(RewritingSpecTree.class))
+        .map(type -> type.getName() + " changes the graph and does not extend RewritingSpecTree")
         .sorted()
         .toList();
   }

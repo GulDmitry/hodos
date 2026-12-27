@@ -3,6 +3,16 @@ package dev.hodos.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.contentOf;
 
+import dev.hodos.adapter.java.DeclaredTypes;
+import dev.hodos.adapter.profile.ProfileReader;
+import dev.hodos.adapter.sarif.FindingsSarif;
+import dev.hodos.cli.compose.ConfigurationAssembly;
+import dev.hodos.cli.compose.Gates;
+import dev.hodos.core.cache.NoCache;
+import dev.hodos.core.config.Configuration;
+import dev.hodos.core.finding.Finding;
+import dev.hodos.core.gate.PageGate;
+import dev.hodos.core.port.SpecTree;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -11,10 +21,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
@@ -217,5 +230,34 @@ class CheckRunTest {
 
     assertThat(exit).isEqualTo(1);
     assertThat(out.toString()).contains("declared 2 times");
+  }
+
+  @ParameterizedTest
+  @MethodSource("dev.hodos.cli.TestTreeBuilder#pageGateFixtures")
+  void whenPageGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings(String id, String fixture)
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand(fixture);
+    ConfigurationAssembly assembly = new ConfigurationAssembly();
+    Configuration configuration = assembly.configuration(tree);
+    ProfileReader reader = assembly.reader(tree, configuration);
+    SpecTree specs =
+        assembly.coded(
+            tree,
+            configuration,
+            assembly.tree(tree, reader),
+            assembly.symbols(tree, configuration, new DeclaredTypes(new NoCache(), "test")));
+    PageGate gate =
+        (PageGate) new Gates(configuration, reader, tree).select(Set.of(id), List.of()).getFirst();
+
+    List<Finding> pageByPage =
+        specs.pages().stream().flatMap(path -> gate.run(specs, path).findings().stream()).toList();
+
+    FindingsSarif sarif = new FindingsSarif("test", Gates.descriptions());
+    assertThat(sarif.write(pageByPage)).isEqualTo(sarif.write(gate.run(specs).findings()));
+    assertThat(
+            pageByPage.stream()
+                .map(finding -> finding.printed() + "\n")
+                .collect(Collectors.joining()))
+        .isEqualTo(Files.readString(tree.resolve("expected.txt")));
   }
 }

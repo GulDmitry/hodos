@@ -5,7 +5,7 @@ import dev.hodos.adapter.json.FindingsJson;
 import dev.hodos.adapter.json.GateResultsJson;
 import dev.hodos.core.advise.Recommendation;
 import dev.hodos.core.cache.AskedTree;
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;

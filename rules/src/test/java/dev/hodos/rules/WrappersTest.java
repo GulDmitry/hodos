@@ -10,9 +10,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class WrappersTest {
 
   private final JavaClasses classes;
+  private final JavaClasses mainClasses;
 
   WrappersTest(CodeBase codeBase) {
     classes = codeBase.classes();
+    mainClasses = codeBase.mainClasses();
   }
 
   @Test
@@ -23,5 +25,10 @@ class WrappersTest {
   @Test
   void whenClassWrapsSpecTreeThenItExtendsTheForwardingTree() {
     assertThat(new Wrappers().treesOutsideTheForwardingTree(classes)).isEmpty();
+  }
+
+  @Test
+  void whenTreeChangesTheGraphItWrapsThenItsPagesComeFromThatGraph() {
+    assertThat(new Wrappers().graphRewritersOutsideTheRewritingTree(mainClasses)).isEmpty();
   }
 }

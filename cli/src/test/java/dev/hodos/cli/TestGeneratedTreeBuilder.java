@@ -13,9 +13,6 @@ final class TestGeneratedTreeBuilder {
 
   static final int REQUIREMENTS = 4;
 
-  private static final List<String> WORDS =
-      List.of("gate", "link", "tree", "index", "page", "node", "edge", "scope", "route", "shape");
-
   private final RandomGenerator random;
   private final int capabilities;
 
@@ -80,10 +77,15 @@ final class TestGeneratedTreeBuilder {
   }
 
   private String word() {
-    return WORDS.get(random.nextInt(WORDS.size()));
+    return words().get(random.nextInt(words().size()));
   }
 
   private static String name(int at) {
     return "capability-" + at;
+  }
+
+  private static List<String> words() {
+    return List.of(
+        "gate", "link", "tree", "index", "page", "node", "edge", "scope", "route", "shape");
   }
 }

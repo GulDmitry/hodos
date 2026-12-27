@@ -3,7 +3,7 @@ package dev.hodos.nav;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
-import dev.hodos.core.port.ForwardingSpecTree;
+import dev.hodos.core.port.RewritingSpecTree;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-final class StoreSlice extends ForwardingSpecTree {
+final class StoreSlice extends RewritingSpecTree {
 
   private final Predicate<String> holdsPath;
 
@@ -23,7 +23,7 @@ final class StoreSlice extends ForwardingSpecTree {
   }
 
   @Override
-  public Graph graph() {
+  protected Graph rewritten() {
     Graph whole = delegate().graph();
     List<Node> nodes =
         whole.nodes().stream().filter(node -> holdsPath.test(node.span().file())).toList();

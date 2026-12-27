@@ -9,8 +9,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(SharedCodeBase.class)
 class GateReadsTest {
 
-  private static final String GATE = "dev.hodos.core.gate.Gate";
-  private static final String SPEC_TREE = "dev.hodos.core.port.SpecTree";
+  private final String gate = "dev.hodos.core.gate.Gate";
+  private final String specTree = "dev.hodos.core.port.SpecTree";
 
   private final JavaClasses classes;
 
@@ -24,7 +24,7 @@ class GateReadsTest {
         .that()
         .implement("dev.hodos.core.gate.PageGate")
         .should()
-        .callMethod(SPEC_TREE, "graph")
+        .callMethod(specTree, "graph")
         .check(classes);
   }
 
@@ -32,13 +32,13 @@ class GateReadsTest {
   void whenGateReadsTheWholeTreeThenItNamesItsReason() {
     noClasses()
         .that()
-        .implement(GATE)
+        .implement(gate)
         .and()
         .doNotImplement("dev.hodos.core.gate.TreeGate")
         .and()
         .areNotInterfaces()
         .should()
-        .callMethod(SPEC_TREE, "graph")
+        .callMethod(specTree, "graph")
         .check(classes);
   }
 }

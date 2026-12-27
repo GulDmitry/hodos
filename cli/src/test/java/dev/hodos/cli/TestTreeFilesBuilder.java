@@ -7,9 +7,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-final class TestTreeFiles {
+final class TestTreeFilesBuilder {
 
-  private TestTreeFiles() {}
+  private TestTreeFilesBuilder() {}
 
   static Map<String, String> read(Path root) throws IOException {
     Map<String, String> files = new TreeMap<>();

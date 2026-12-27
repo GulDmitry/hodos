@@ -3,7 +3,7 @@ package dev.hodos.adapter.java;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.body.TypeDeclaration;
-import dev.hodos.core.cache.Sha256;
+import dev.hodos.core.digest.Sha256;
 import dev.hodos.core.port.Cache;
 import java.util.List;
 import java.util.Optional;
