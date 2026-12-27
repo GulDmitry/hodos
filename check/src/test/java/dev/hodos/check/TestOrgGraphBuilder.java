@@ -184,7 +184,7 @@ final class TestOrgGraphBuilder {
 
   Map<String, String> committed() {
     Map<String, String> pages = new HashMap<>();
-    for (Page page : new OrgPages(LIMITS, new PlainSpecFormat()).generate(build()).pages()) {
+    for (Page page : new OrgPages(LIMITS, new FakeSpecFormat()).generate(build()).pages()) {
       pages.put("organization/" + page.path(), page.text());
     }
     return pages;

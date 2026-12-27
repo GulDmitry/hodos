@@ -29,6 +29,7 @@ import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.OrgSettings;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.org.render.Limits;
+import dev.hodos.core.org.render.OrgPages;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -155,13 +156,12 @@ public final class Gates {
         "generated",
         () ->
             new GeneratedGate(
-                Limits.of(configuration),
+                new OrgPages(Limits.of(configuration), new OpenSpecFormat()),
                 ScipIndex.references(
                     ScipInputs.of(
                         new TreeFiles(root).bytes(configuration.layers().globs(ScipIndex.ID)),
                         org.mounts())),
-                org.out().orElse(DEFAULT_ORG_OUT),
-                new OpenSpecFormat()));
+                org.out().orElse(DEFAULT_ORG_OUT)));
     all.put("correspondence", () -> new CorrespondenceGate(org.contexts()));
     all.put("architecture", () -> new ArchitectureDriftGate());
     all.put("layers", () -> new LayerSeparationGate());

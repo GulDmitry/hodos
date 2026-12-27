@@ -20,9 +20,9 @@ class AgentsGateTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "CLAUDE.md | 1 | CDX-AG-009 | AGENTS.md is past the byte limit",
-        "CLAUDE.md | 231 | CC-MEM-001 | Import target not found: @docs/missing.md",
-        ".claude/skills/b/SKILL.md | 1 | AS-001 | SKILL.md must have YAML frontmatter"
+        "AGENTS.md | 1 | CDX-AG-009 | AGENTS.md is past the byte limit",
+        "AGENTS.md | 231 | CC-MEM-001 | Import target not found: @docs/missing.md",
+        "agents/skills/b/SKILL.md | 1 | AS-001 | SKILL.md must have YAML frontmatter"
       })
   void aDiagnosticOfTheLinterIsOneFindingNamingItsRule(
       String path, int line, String rule, String message) {
@@ -52,13 +52,13 @@ class AgentsGateTest {
                     Optional.of("0.66.2"),
                     List.of(
                         new AgentLint.Diagnostic(
-                            "CLAUDE.md", 1, "CC-MEM-014", "CLAUDE.md has 231 lines", false))),
+                            "AGENTS.md", 1, "CC-MEM-014", "AGENTS.md has 231 lines", false))),
             Optional.empty());
 
     assertThat(gate.run(tree).findings())
         .containsExactly(
             new Finding(
-                "agents", "CLAUDE.md", 1, "CLAUDE.md has 231 lines (agnix CC-MEM-014)", true));
+                "agents", "AGENTS.md", 1, "AGENTS.md has 231 lines (agnix CC-MEM-014)", true));
   }
 
   @Test
@@ -168,13 +168,13 @@ class AgentsGateTest {
   @Test
   void diagnosticsInAnyOrderGiveTheSameFindings() {
     AgentLint.Diagnostic skill =
-        new AgentLint.Diagnostic(".claude/skills/b/SKILL.md", 1, "AS-001", "no front matter", true);
+        new AgentLint.Diagnostic("agents/skills/b/SKILL.md", 1, "AS-001", "no front matter", true);
     AgentLint.Diagnostic limit =
-        new AgentLint.Diagnostic("CLAUDE.md", 1, "CC-MEM-014", "too long", false);
+        new AgentLint.Diagnostic("AGENTS.md", 1, "CC-MEM-014", "too long", false);
     AgentLint.Diagnostic sameLine =
-        new AgentLint.Diagnostic("CLAUDE.md", 1, "CC-MEM-005", "generic", false);
+        new AgentLint.Diagnostic("AGENTS.md", 1, "CC-MEM-005", "generic", false);
     AgentLint.Diagnostic later =
-        new AgentLint.Diagnostic("CLAUDE.md", 9, "CC-MEM-001", "no import", true);
+        new AgentLint.Diagnostic("AGENTS.md", 9, "CC-MEM-001", "no import", true);
 
     assertThat(
             new AgentsGate(

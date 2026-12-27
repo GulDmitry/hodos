@@ -39,7 +39,10 @@ final class CodeBase {
     String outermost = type.getName().split("\\$", -1)[0];
     String name = outermost.substring(outermost.lastIndexOf('.') + 1);
     boolean scanner = "dev.hodos.rules".equals(type.getPackageName()) && !name.endsWith("Test");
-    return scanner || name.matches("Fake\\w+|Test\\w+Builder|package-info");
+    boolean nestedFake =
+        Arrays.stream(type.getName().substring(type.getName().lastIndexOf('.') + 1).split("\\$"))
+            .anyMatch(part -> part.matches("Fake\\w+"));
+    return scanner || nestedFake || name.matches("Test\\w+Builder|package-info");
   }
 
   List<Path> classDirectories() {

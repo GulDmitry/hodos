@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 // The words of gradle/format-names.txt that identifiers and literals of core and check name.
 final class FormatNamings {
 
-  private static final Set<String> RINGS = Set.of("core", "check");
+  private static final String RINGS = "core|check";
 
   private final Path root = Path.of(System.getProperty("hodos.root"));
   private final JavaParser parser =
@@ -36,7 +36,7 @@ final class FormatNamings {
     this.names = Set.of(names.split("\\R"));
     this.sourceRoots =
         sourceRoots.stream()
-            .filter(sourceRoot -> RINGS.contains(sourceRoot.substring(0, sourceRoot.indexOf('/'))))
+            .filter(sourceRoot -> sourceRoot.substring(0, sourceRoot.indexOf('/')).matches(RINGS))
             .toList();
   }
 

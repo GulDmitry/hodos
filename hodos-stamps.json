@@ -145,25 +145,30 @@
     "to" : "#code:RenameCollisionRecommender",
     "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
   }, {
+    "from" : "agent-files#requirement:a-linter-failing-with-no-report-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:AgentsGate",
+    "fingerprint" : "136ad8990563f22b2dd469edb510e463d3c43345cbe1748da8609556406e9eb3"
+  }, {
+    "from" : "agent-files#requirement:a-linter-failing-with-no-report-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:AgnixLint",
+    "fingerprint" : "136ad8990563f22b2dd469edb510e463d3c43345cbe1748da8609556406e9eb3"
+  }, {
     "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:AgentsAssembly",
-    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
+    "fingerprint" : "3ead6f4d36446abd70ae24f5d4d289f76bfc8141dd47b584dbfacf8bfcef4400"
   }, {
     "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:AgentsGate",
-    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
-  }, {
-    "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
-    "kind" : "mentions",
-    "to" : "#code:AgnixLint",
-    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
+    "fingerprint" : "3ead6f4d36446abd70ae24f5d4d289f76bfc8141dd47b584dbfacf8bfcef4400"
   }, {
     "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:Program",
-    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
+    "fingerprint" : "3ead6f4d36446abd70ae24f5d4d289f76bfc8141dd47b584dbfacf8bfcef4400"
   }, {
     "from" : "agent-files#requirement:a-pinned-linter-version-is-the-one-that-ran",
     "kind" : "mentions",
@@ -208,22 +213,27 @@
     "from" : "agent-files#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:Comments",
-    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
+    "fingerprint" : "e96c0c1a1af6998580f828fd16ec366e504d6063c1eddbeab3b197b639420c39"
   }, {
     "from" : "agent-files#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:Cues",
-    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
+    "fingerprint" : "e96c0c1a1af6998580f828fd16ec366e504d6063c1eddbeab3b197b639420c39"
+  }, {
+    "from" : "agent-files#requirement:an-instructing-comment-is-a-lint",
+    "kind" : "mentions",
+    "to" : "#code:Gating",
+    "fingerprint" : "e96c0c1a1af6998580f828fd16ec366e504d6063c1eddbeab3b197b639420c39"
   }, {
     "from" : "agent-files#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:Hidden",
-    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
+    "fingerprint" : "e96c0c1a1af6998580f828fd16ec366e504d6063c1eddbeab3b197b639420c39"
   }, {
     "from" : "agent-files#requirement:an-instructing-comment-is-a-lint",
     "kind" : "mentions",
     "to" : "#code:HiddenGate",
-    "fingerprint" : "00f97e7d6ac9ab77c37c7ac2b02a0f560d435250d160d87781f4aa16ed5e1b0c"
+    "fingerprint" : "e96c0c1a1af6998580f828fd16ec366e504d6063c1eddbeab3b197b639420c39"
   }, {
     "from" : "agent-files#requirement:entry-files-are-read-for-hidden-content",
     "kind" : "mentions",
@@ -335,6 +345,11 @@
     "to" : "#code:CachedGates",
     "fingerprint" : "8e393066a92e7f92f021fcef81ebac7ed67ad9e52df54e753789b36974c0b770"
   }, {
+    "from" : "cache#requirement:a-model-verdict-is-kept-per-model-and-question",
+    "kind" : "mentions",
+    "to" : "#code:KeptVerdicts",
+    "fingerprint" : "694c9fe4220bfd2638c97e976724fe6c73cacf47422bfae6ebd78315439c5f98"
+  }, {
     "from" : "cache#requirement:a-mount-s-files-key-the-run",
     "kind" : "mentions",
     "to" : "#code:ConfigurationAssembly",
@@ -349,6 +364,11 @@
     "kind" : "mentions",
     "to" : "#code:RunKey",
     "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+  }, {
+    "from" : "cache#requirement:a-run-s-key-covers-the-scip-and-app-index-files",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationAssembly",
+    "fingerprint" : "3c1f1c64afbbcbbef8bab773e79449a31eea6621db6dc9587e795e5026598246"
   }, {
     "from" : "cache#requirement:an-entry-is-served-whole",
     "kind" : "mentions",
@@ -413,7 +433,12 @@
     "from" : "change#requirement:a-requirement-and-its-code-move-together",
     "kind" : "mentions",
     "to" : "#code:DriftGate",
-    "fingerprint" : "cefffcb32c438e5a8b210157cbecf8b2fd1c3d4c227fe7ecf095b9b84a556282"
+    "fingerprint" : "544ccd2baf238bf69c7e1b0a43d797fce47791e31154b4ec9645258df7b7a747"
+  }, {
+    "from" : "change#requirement:a-requirement-and-its-code-move-together",
+    "kind" : "mentions",
+    "to" : "#code:Gating",
+    "fingerprint" : "544ccd2baf238bf69c7e1b0a43d797fce47791e31154b4ec9645258df7b7a747"
   }, {
     "from" : "change#requirement:a-reviewed-link-turns-suspect-when-its-specification-changes",
     "kind" : "mentions",
@@ -434,6 +459,11 @@
     "kind" : "mentions",
     "to" : "#code:RevisionAssembly",
     "fingerprint" : "a886fe1cea610361ac4671860402c5d5d31332c996f5b7df7e72bbed6b54954a"
+  }, {
+    "from" : "change#requirement:code-is-compared-as-the-language-prints-it",
+    "kind" : "mentions",
+    "to" : "#code:JavaMembers",
+    "fingerprint" : "b887c46dfdc273343dac659716d1c41fb24a32777594ae62d7d94817d4db6420"
   }, {
     "from" : "change#requirement:hodos-diff-lists-what-changed",
     "kind" : "mentions",
@@ -518,17 +548,27 @@
     "from" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
     "kind" : "mentions",
     "to" : "#code:Depths",
-    "fingerprint" : "464cfbe0374214886e743b713821d2a7ec36f59ebb216fead95e35375ad93698"
+    "fingerprint" : "6edb7c949a9fba469fd9092897740c8614390ef69ba7d459698851a6e64cab0e"
+  }, {
+    "from" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
+    "kind" : "mentions",
+    "to" : "#code:Gating",
+    "fingerprint" : "6edb7c949a9fba469fd9092897740c8614390ef69ba7d459698851a6e64cab0e"
   }, {
     "from" : "check#requirement:a-navigability-lint-reports-without-gating-until-its-ablation",
     "kind" : "mentions",
     "to" : "#code:NavigabilityGate",
-    "fingerprint" : "464cfbe0374214886e743b713821d2a7ec36f59ebb216fead95e35375ad93698"
+    "fingerprint" : "6edb7c949a9fba469fd9092897740c8614390ef69ba7d459698851a6e64cab0e"
   }, {
     "from" : "check#requirement:a-node-that-is-its-page-is-measured-as-the-page",
     "kind" : "mentions",
     "to" : "#code:SizeGate",
     "fingerprint" : "3238db09516b8151200b488bef24484599d446869891e7aedb0abc4c4f8907ce"
+  }, {
+    "from" : "check#requirement:a-php-or-typescript-class-a-spec-names-is-resolved",
+    "kind" : "mentions",
+    "to" : "#code:DeclaredSymbols",
+    "fingerprint" : "1e90a771dffff72f43761ffa24ce50ea45e5dd734321ee0d011bed12f257f1bb"
   }, {
     "from" : "check#requirement:a-word-holds-a-letter-or-a-digit",
     "kind" : "mentions",
@@ -544,6 +584,16 @@
     "kind" : "mentions",
     "to" : "#code:Sentences",
     "fingerprint" : "0ee436943c9bff67fda7270676d73d8a9cf7b39cd719e0aaa022d5cbef4c78ec"
+  }, {
+    "from" : "check#requirement:an-unparsed-code-file-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:DeclaredSymbols",
+    "fingerprint" : "2f6c74716495a0f33987d3fabdd3b21b82b6904752a1a11172aa52d0bc8617cb"
+  }, {
+    "from" : "check#requirement:an-unparsed-code-file-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:SymbolsGate",
+    "fingerprint" : "2f6c74716495a0f33987d3fabdd3b21b82b6904752a1a11172aa52d0bc8617cb"
   }, {
     "from" : "check#requirement:every-code-symbol-a-spec-names-exists",
     "kind" : "mentions",
@@ -688,12 +738,12 @@
     "from" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
     "kind" : "mentions",
     "to" : "#code:CheckRun",
-    "fingerprint" : "6fa5305bae0da5be02aa7a7debfcd117b70c90213efc995eab65b5a911e0eb0b"
+    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
   }, {
     "from" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
     "kind" : "mentions",
     "to" : "#code:ColourPolicy",
-    "fingerprint" : "6fa5305bae0da5be02aa7a7debfcd117b70c90213efc995eab65b5a911e0eb0b"
+    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
   }, {
     "from" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
     "kind" : "mentions",
@@ -704,6 +754,11 @@
     "kind" : "mentions",
     "to" : "#code:HodosCommandTest",
     "fingerprint" : "bc5d1f47f2f022c8311e91cffe35f7ef4a0cf564cb9d520dcde39d3bad47e061"
+  }, {
+    "from" : "cli#requirement:the-help-is-styled-when-colour-is-on",
+    "kind" : "mentions",
+    "to" : "#code:ColourPolicy",
+    "fingerprint" : "c718a48ee4cf9227409c6e280bf2cf149c7154db67c96b9dc353e4658d3bf2b5"
   }, {
     "from" : "cli#requirement:the-root-help-ends-with-examples-exit-codes-and-the-usage-page",
     "kind" : "mentions",
@@ -757,23 +812,28 @@
   }, {
     "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
     "kind" : "mentions",
+    "to" : "#code:Gating",
+    "fingerprint" : "e0d3638eef719f6b33aa941a1c5bb6e8608f3c98635b9669264954545f648b81"
+  }, {
+    "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
+    "kind" : "mentions",
     "to" : "#code:ModelCheck",
-    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+    "fingerprint" : "e0d3638eef719f6b33aa941a1c5bb6e8608f3c98635b9669264954545f648b81"
   }, {
     "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
     "kind" : "mentions",
     "to" : "#code:Mutants",
-    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+    "fingerprint" : "e0d3638eef719f6b33aa941a1c5bb6e8608f3c98635b9669264954545f648b81"
   }, {
     "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
     "kind" : "mentions",
     "to" : "#code:Pairs",
-    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+    "fingerprint" : "e0d3638eef719f6b33aa941a1c5bb6e8608f3c98635b9669264954545f648b81"
   }, {
     "from" : "consistency#requirement:a-model-check-advises-until-its-precision-is-measured",
     "kind" : "mentions",
     "to" : "#code:PrecisionFile",
-    "fingerprint" : "f3cd0c3e7d8c1a8e0f4822f9f2bdb35e902c98dc3f2ebc6dedc4988849361ac1"
+    "fingerprint" : "e0d3638eef719f6b33aa941a1c5bb6e8608f3c98635b9669264954545f648b81"
   }, {
     "from" : "consistency#requirement:a-removed-requirement-leaves-nothing-alive",
     "kind" : "mentions",
@@ -948,7 +1008,7 @@
     "from" : "consistency#requirement:shall-against-shall-not-is-a-contradiction-without-a-model-call",
     "kind" : "mentions",
     "to" : "#code:ModelCheck",
-    "fingerprint" : "6b9278b3c40c6aabe25473853aa9dbfdfd7da9db1a7bfce86e215684fbaa3e67"
+    "fingerprint" : "069283798a98020be04663be92afe0fbea0b51ee1d22ee6add5f7e175dcb361a"
   }, {
     "from" : "consistency#requirement:the-same-situation-has-one-outcome",
     "kind" : "mentions",
@@ -989,6 +1049,11 @@
     "kind" : "mentions",
     "to" : "#code:OpenApiLayer",
     "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+  }, {
+    "from" : "graph#requirement:a-layer-file-repeating-a-key-is-a-parse-error",
+    "kind" : "mentions",
+    "to" : "#code:YamlMappers",
+    "fingerprint" : "d3d327903256de5abbc35d3e6a89c1b8ef600da4f5a53fe988cc5678364cc171"
   }, {
     "from" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
     "kind" : "mentions",
@@ -1460,6 +1525,381 @@
     "to" : "#code:MarkdownReader",
     "fingerprint" : "4f0eb002f121dbff5dbc5ceaf548edcddd2068807e5cfd8ba5066b9bef20a954"
   }, {
+    "from" : "loop#requirement:a-budget-opens-and-rises",
+    "kind" : "mentions",
+    "to" : "#code:Limits",
+    "fingerprint" : "e073ff01baebda51c6e77ab9bf92155a3b28f38b2f2a2affa88baf3b8a3753a6"
+  }, {
+    "from" : "loop#requirement:a-budget-opens-and-rises",
+    "kind" : "mentions",
+    "to" : "#code:WeeklyBudget",
+    "fingerprint" : "e073ff01baebda51c6e77ab9bf92155a3b28f38b2f2a2affa88baf3b8a3753a6"
+  }, {
+    "from" : "loop#requirement:a-done-task-s-file-goes-in-a-commit-its-id-never-reused",
+    "kind" : "mentions",
+    "to" : "#code:ClosedTasks",
+    "fingerprint" : "729f2ec00047da10ef88aef490384ce15d55e5f81e2b32889244f7ed513a49e9"
+  }, {
+    "from" : "loop#requirement:a-done-task-s-file-goes-in-a-commit-its-id-never-reused",
+    "kind" : "mentions",
+    "to" : "#code:IdFloor",
+    "fingerprint" : "729f2ec00047da10ef88aef490384ce15d55e5f81e2b32889244f7ed513a49e9"
+  }, {
+    "from" : "loop#requirement:a-launch-fits-the-machine-and-the-session",
+    "kind" : "mentions",
+    "to" : "#code:LaunchAllowance",
+    "fingerprint" : "f0193f299242e68d2fb775624fba638377cc8d229d66b17eaa0e9182c74b2798"
+  }, {
+    "from" : "loop#requirement:a-launch-fits-the-machine-and-the-session",
+    "kind" : "mentions",
+    "to" : "#code:LaunchRoom",
+    "fingerprint" : "f0193f299242e68d2fb775624fba638377cc8d229d66b17eaa0e9182c74b2798"
+  }, {
+    "from" : "loop#requirement:a-launch-fits-the-machine-and-the-session",
+    "kind" : "mentions",
+    "to" : "#code:MayLaunchVerb",
+    "fingerprint" : "f0193f299242e68d2fb775624fba638377cc8d229d66b17eaa0e9182c74b2798"
+  }, {
+    "from" : "loop#requirement:a-loop-starts-on-release-from-the-last-green-commit-gate",
+    "kind" : "mentions",
+    "to" : "#code:Startup",
+    "fingerprint" : "b8eaceaf19e6bc8da01a517ca98e6e3a1d14735039f8f6687daf555335f25a03"
+  }, {
+    "from" : "loop#requirement:a-measurement-s-result-goes-to-its-page",
+    "kind" : "mentions",
+    "to" : "#code:MeasurementPage",
+    "fingerprint" : "cf24beba9808212bb7a50161c424b7a66a193b9da2a759c9ecb3ce4f027cf08c"
+  }, {
+    "from" : "loop#requirement:a-mode-reads-a-budget-a-pace-and-an-opening-message",
+    "kind" : "mentions",
+    "to" : "#code:Invocation",
+    "fingerprint" : "dcba89256e4edb67ff259dccbba9f0e013402787a496a335c6519990d9ca0eed"
+  }, {
+    "from" : "loop#requirement:a-pace-sets-what-the-loop-spends-first",
+    "kind" : "mentions",
+    "to" : "#code:CommitGate",
+    "fingerprint" : "dfdcf4ebb991ce91bcd628ab839d7cf62e1cbae0dabaa69a253e98f0791bc868"
+  }, {
+    "from" : "loop#requirement:a-program-runs-under-a-time-limit",
+    "kind" : "mentions",
+    "to" : "#code:HostPrograms",
+    "fingerprint" : "db99058ab2ff311b1234446a79403cce573dac865ca1f18d96cd1847d0c14b47"
+  }, {
+    "from" : "loop#requirement:a-refusal-freezes-the-work",
+    "kind" : "mentions",
+    "to" : "#code:Freeze",
+    "fingerprint" : "ae2261339a159b8945d7196e0561dcaf32cdfae0939c89345d50d88223b0e8eb"
+  }, {
+    "from" : "loop#requirement:a-refusal-freezes-the-work",
+    "kind" : "mentions",
+    "to" : "#code:RefusalWatch",
+    "fingerprint" : "ae2261339a159b8945d7196e0561dcaf32cdfae0939c89345d50d88223b0e8eb"
+  }, {
+    "from" : "loop#requirement:a-spawned-agent-runs-under-the-loop-s-guards",
+    "kind" : "mentions",
+    "to" : "#code:SpawnVerb",
+    "fingerprint" : "f653bfe66d6178d85f67afde0fa0b7f242da86a1f2cb191c22a1eb668468ec95"
+  }, {
+    "from" : "loop#requirement:agents-run-headless-beside-the-session",
+    "kind" : "mentions",
+    "to" : "#code:AgentRegistry",
+    "fingerprint" : "fa06cbc8d9bd3549e1123c4328aa67c3814f5a75a12a4512b6917933d36f0fe8"
+  }, {
+    "from" : "loop#requirement:agents-run-headless-beside-the-session",
+    "kind" : "mentions",
+    "to" : "#code:IssuesVerb",
+    "fingerprint" : "fa06cbc8d9bd3549e1123c4328aa67c3814f5a75a12a4512b6917933d36f0fe8"
+  }, {
+    "from" : "loop#requirement:agents-run-headless-beside-the-session",
+    "kind" : "mentions",
+    "to" : "#code:ReportsVerb",
+    "fingerprint" : "fa06cbc8d9bd3549e1123c4328aa67c3814f5a75a12a4512b6917933d36f0fe8"
+  }, {
+    "from" : "loop#requirement:agents-run-headless-beside-the-session",
+    "kind" : "mentions",
+    "to" : "#code:SpawnVerb",
+    "fingerprint" : "fa06cbc8d9bd3549e1123c4328aa67c3814f5a75a12a4512b6917933d36f0fe8"
+  }, {
+    "from" : "loop#requirement:brief-writes-one-file-for-a-build-agent",
+    "kind" : "mentions",
+    "to" : "#code:Brief",
+    "fingerprint" : "06344b0e50665f1199f515246e93ead21b15fc04fa9d63a5c0d4d4a7a44d7216"
+  }, {
+    "from" : "loop#requirement:brief-writes-one-file-for-a-build-agent",
+    "kind" : "mentions",
+    "to" : "#code:BriefVerb",
+    "fingerprint" : "06344b0e50665f1199f515246e93ead21b15fc04fa9d63a5c0d4d4a7a44d7216"
+  }, {
+    "from" : "loop#requirement:context-says-when-to-hand-off",
+    "kind" : "mentions",
+    "to" : "#code:ContextVerb",
+    "fingerprint" : "c8c200f8d71822a1a8b6e1e53e219464c07a8021b337dd3c80e6b4c4621286e8"
+  }, {
+    "from" : "loop#requirement:context-says-when-to-hand-off",
+    "kind" : "mentions",
+    "to" : "#code:HandoffVerdict",
+    "fingerprint" : "c8c200f8d71822a1a8b6e1e53e219464c07a8021b337dd3c80e6b4c4621286e8"
+  }, {
+    "from" : "loop#requirement:done-stops-the-loop-only-on-a-spent-budget",
+    "kind" : "mentions",
+    "to" : "#code:DoneVerb",
+    "fingerprint" : "aea7ca8e14d6cb09313cd221f401ed2aacaded8c3f8053b43b3bb1624630332a"
+  }, {
+    "from" : "loop#requirement:every-git-call-goes-through-one-port",
+    "kind" : "mentions",
+    "to" : "#code:GitCallsTest",
+    "fingerprint" : "4c35788c51930e475f0d321fb49d4612f371d12f379b8d738df4e33b27ad00e6"
+  }, {
+    "from" : "loop#requirement:every-git-call-goes-through-one-port",
+    "kind" : "mentions",
+    "to" : "#code:GitRepo",
+    "fingerprint" : "4c35788c51930e475f0d321fb49d4612f371d12f379b8d738df4e33b27ad00e6"
+  }, {
+    "from" : "loop#requirement:every-git-call-goes-through-one-port",
+    "kind" : "mentions",
+    "to" : "#code:Repo",
+    "fingerprint" : "4c35788c51930e475f0d321fb49d4612f371d12f379b8d738df4e33b27ad00e6"
+  }, {
+    "from" : "loop#requirement:handoff-ends-the-session-for-a-fresh-one",
+    "kind" : "mentions",
+    "to" : "#code:HandoffVerb",
+    "fingerprint" : "662f7de75c26d46695a1b3eeed8c9b3bc8b9a98581c734baf870d074e6fa80ca"
+  }, {
+    "from" : "loop#requirement:handoff-ends-the-session-for-a-fresh-one",
+    "kind" : "mentions",
+    "to" : "#code:LoopSession",
+    "fingerprint" : "662f7de75c26d46695a1b3eeed8c9b3bc8b9a98581c734baf870d074e6fa80ca"
+  }, {
+    "from" : "loop#requirement:measure-runs-a-task-s-measurement-lines",
+    "kind" : "mentions",
+    "to" : "#code:MeasureLines",
+    "fingerprint" : "5ee43d05d38491ad66bfcc3248598c647b2f838edcc706e1f855c90ca5d4d2bc"
+  }, {
+    "from" : "loop#requirement:measure-runs-a-task-s-measurement-lines",
+    "kind" : "mentions",
+    "to" : "#code:MeasureVerb",
+    "fingerprint" : "5ee43d05d38491ad66bfcc3248598c647b2f838edcc706e1f855c90ca5d4d2bc"
+  }, {
+    "from" : "loop#requirement:merge-lands-build-branches-in-order",
+    "kind" : "mentions",
+    "to" : "#code:DecisionNumbers",
+    "fingerprint" : "a15efabec775d9d93bac9021be654d69795151830048d0eda4c110a5d991d0cc"
+  }, {
+    "from" : "loop#requirement:merge-lands-build-branches-in-order",
+    "kind" : "mentions",
+    "to" : "#code:Merge",
+    "fingerprint" : "a15efabec775d9d93bac9021be654d69795151830048d0eda4c110a5d991d0cc"
+  }, {
+    "from" : "loop#requirement:merge-lands-build-branches-in-order",
+    "kind" : "mentions",
+    "to" : "#code:MergeChecks",
+    "fingerprint" : "a15efabec775d9d93bac9021be654d69795151830048d0eda4c110a5d991d0cc"
+  }, {
+    "from" : "loop#requirement:merge-lands-build-branches-in-order",
+    "kind" : "mentions",
+    "to" : "#code:MergeVerb",
+    "fingerprint" : "a15efabec775d9d93bac9021be654d69795151830048d0eda4c110a5d991d0cc"
+  }, {
+    "from" : "loop#requirement:one-command-with-modes-and-options",
+    "kind" : "mentions",
+    "to" : "#code:LoopCommand",
+    "fingerprint" : "814feffe06a65a36ef06f4ee4609a7279a622150c51906508443f57c0603a484"
+  }, {
+    "from" : "loop#requirement:one-command-with-modes-and-options",
+    "kind" : "mentions",
+    "to" : "#code:UsageError",
+    "fingerprint" : "814feffe06a65a36ef06f4ee4609a7279a622150c51906508443f57c0603a484"
+  }, {
+    "from" : "loop#requirement:one-command-with-modes-and-options",
+    "kind" : "mentions",
+    "to" : "#code:VersionCommand",
+    "fingerprint" : "814feffe06a65a36ef06f4ee4609a7279a622150c51906508443f57c0603a484"
+  }, {
+    "from" : "loop#requirement:ready-compacts-the-notes-and-lints-the-plan",
+    "kind" : "mentions",
+    "to" : "#code:NotesCompaction",
+    "fingerprint" : "80843dae6db608309bff921ad2e33f33a0bf8ccbbb12668734d4bbbc01a1a9bd"
+  }, {
+    "from" : "loop#requirement:ready-compacts-the-notes-and-lints-the-plan",
+    "kind" : "mentions",
+    "to" : "#code:Readiness",
+    "fingerprint" : "80843dae6db608309bff921ad2e33f33a0bf8ccbbb12668734d4bbbc01a1a9bd"
+  }, {
+    "from" : "loop#requirement:ready-compacts-the-notes-and-lints-the-plan",
+    "kind" : "mentions",
+    "to" : "#code:ReadyVerb",
+    "fingerprint" : "80843dae6db608309bff921ad2e33f33a0bf8ccbbb12668734d4bbbc01a1a9bd"
+  }, {
+    "from" : "loop#requirement:sessions-run-back-to-back-on-the-budget-s-verdict",
+    "kind" : "mentions",
+    "to" : "#code:SessionLoop",
+    "fingerprint" : "32f93a0ea047cad52f1524443c6684adb27c63146d90ce0a80ec4c1df317fdef"
+  }, {
+    "from" : "loop#requirement:sessions-run-back-to-back-on-the-budget-s-verdict",
+    "kind" : "mentions",
+    "to" : "#code:Verdicts",
+    "fingerprint" : "32f93a0ea047cad52f1524443c6684adb27c63146d90ce0a80ec4c1df317fdef"
+  }, {
+    "from" : "loop#requirement:shell-completion",
+    "kind" : "mentions",
+    "to" : "#code:CompletionCommand",
+    "fingerprint" : "f44c9f7636e571f8740a0ffd7e346fdb00302972ef67026b35a5a555364680bf"
+  }, {
+    "from" : "loop#requirement:squash-folds-a-task-s-fixups-into-its-commit",
+    "kind" : "mentions",
+    "to" : "#code:Squash",
+    "fingerprint" : "d94170652ffa2e9c325ca279280d65b9958df6b7269d29ffaa8ed2463c181627"
+  }, {
+    "from" : "loop#requirement:squash-folds-a-task-s-fixups-into-its-commit",
+    "kind" : "mentions",
+    "to" : "#code:SquashVerb",
+    "fingerprint" : "d94170652ffa2e9c325ca279280d65b9958df6b7269d29ffaa8ed2463c181627"
+  }, {
+    "from" : "loop#requirement:suites-run-under-a-soft-ceiling-and-a-red-one-notes-its-task",
+    "kind" : "mentions",
+    "to" : "#code:RedGate",
+    "fingerprint" : "93af1389aba6d7148c6dedbb1725b558bb9da1028c33de586af7b9f0d73389f9"
+  }, {
+    "from" : "loop#requirement:suites-run-under-a-soft-ceiling-and-a-red-one-notes-its-task",
+    "kind" : "mentions",
+    "to" : "#code:Suites",
+    "fingerprint" : "93af1389aba6d7148c6dedbb1725b558bb9da1028c33de586af7b9f0d73389f9"
+  }, {
+    "from" : "loop#requirement:the-budget-s-verdict",
+    "kind" : "mentions",
+    "to" : "#code:Limits",
+    "fingerprint" : "1404dc175227946bb0d7785503ef0e02d3ef9c7e524d4f28dd0f7e29508cae23"
+  }, {
+    "from" : "loop#requirement:the-commit-gate-marks-where-the-next-batch-starts",
+    "kind" : "mentions",
+    "to" : "#code:CommitGate",
+    "fingerprint" : "5a5d6d40f1c4ff9105a78472120a4a11c4b40e49537576b9f668887211883b6e"
+  }, {
+    "from" : "loop#requirement:the-end-gate-runs-in-a-detached-worktree",
+    "kind" : "mentions",
+    "to" : "#code:WorktreeEndGate",
+    "fingerprint" : "8f8fad7728deb22948de87e961561ede3b46b9351f96b91b4711bc5f3750a065"
+  }, {
+    "from" : "loop#requirement:the-end-gate-runs-in-a-detached-worktree",
+    "kind" : "mentions",
+    "to" : "#code:Worktrees",
+    "fingerprint" : "8f8fad7728deb22948de87e961561ede3b46b9351f96b91b4711bc5f3750a065"
+  }, {
+    "from" : "loop#requirement:the-end-leaves-nothing-running",
+    "kind" : "mentions",
+    "to" : "#code:Sessions",
+    "fingerprint" : "2aebb15732d9c284825e2d54668b27a929e5e909aa3730a707deaa96ba9cd691"
+  }, {
+    "from" : "loop#requirement:the-end-leaves-nothing-running",
+    "kind" : "mentions",
+    "to" : "#code:StopAll",
+    "fingerprint" : "2aebb15732d9c284825e2d54668b27a929e5e909aa3730a707deaa96ba9cd691"
+  }, {
+    "from" : "loop#requirement:the-harness-writes-the-spawn-report",
+    "kind" : "mentions",
+    "to" : "#code:SpawnReport",
+    "fingerprint" : "4db0431afb5cd4d01938c9378bda1cae662148515005dfd5bfae26f1dfc09f0e"
+  }, {
+    "from" : "loop#requirement:the-harness-writes-the-spawn-report",
+    "kind" : "mentions",
+    "to" : "#code:SpawnVerb",
+    "fingerprint" : "4db0431afb5cd4d01938c9378bda1cae662148515005dfd5bfae26f1dfc09f0e"
+  }, {
+    "from" : "loop#requirement:the-help-fits-the-terminal-and-colours-only-a-terminal",
+    "kind" : "mentions",
+    "to" : "#code:Colour",
+    "fingerprint" : "b7e9a5630b148dea4b369ae9d7884160c53f0ec93448e5161ad7de3362217d6a"
+  }, {
+    "from" : "loop#requirement:the-help-fits-the-terminal-and-colours-only-a-terminal",
+    "kind" : "mentions",
+    "to" : "#code:HelpText",
+    "fingerprint" : "b7e9a5630b148dea4b369ae9d7884160c53f0ec93448e5161ad7de3362217d6a"
+  }, {
+    "from" : "loop#requirement:the-loop-s-log",
+    "kind" : "mentions",
+    "to" : "#code:LoopLog",
+    "fingerprint" : "3e391f1bfcbc13d3108466f0bfa1d2e43ea020c6fc184de7557d542713f1288d"
+  }, {
+    "from" : "loop#requirement:the-machine-stays-awake-while-the-loop-runs",
+    "kind" : "mentions",
+    "to" : "#code:Companions",
+    "fingerprint" : "3ddd365e9fc1b170f4fa36470caa5915dfab580a8363e65c3f4ed01d62dc1397"
+  }, {
+    "from" : "loop#requirement:the-pace-and-the-slots",
+    "kind" : "mentions",
+    "to" : "#code:FreeSlotsVerb",
+    "fingerprint" : "60bf275561a83eedcfd146901f7830ed319e9eb3f42cda45c3b81402ec4d73aa"
+  }, {
+    "from" : "loop#requirement:the-pace-and-the-slots",
+    "kind" : "mentions",
+    "to" : "#code:MachineSlots",
+    "fingerprint" : "60bf275561a83eedcfd146901f7830ed319e9eb3f42cda45c3b81402ec4d73aa"
+  }, {
+    "from" : "loop#requirement:the-pace-and-the-slots",
+    "kind" : "mentions",
+    "to" : "#code:PaceVerb",
+    "fingerprint" : "60bf275561a83eedcfd146901f7830ed319e9eb3f42cda45c3b81402ec4d73aa"
+  }, {
+    "from" : "loop#requirement:the-running-work-and-what-outlived-its-session",
+    "kind" : "mentions",
+    "to" : "#code:RunningBuilds",
+    "fingerprint" : "c71c00bd3fc02b6c672b581e57c44dc867cfe2a50285b104c3303df7a52dd508"
+  }, {
+    "from" : "loop#requirement:the-running-work-and-what-outlived-its-session",
+    "kind" : "mentions",
+    "to" : "#code:Stopper",
+    "fingerprint" : "c71c00bd3fc02b6c672b581e57c44dc867cfe2a50285b104c3303df7a52dd508"
+  }, {
+    "from" : "loop#requirement:the-session-s-prompt",
+    "kind" : "mentions",
+    "to" : "#code:LoopPrompt",
+    "fingerprint" : "f270858c1f789a8770c7346323b90467337db98e643de98adae0f9b7fbc55811"
+  }, {
+    "from" : "loop#requirement:the-settings-and-the-state-live-in-the-repository",
+    "kind" : "mentions",
+    "to" : "#code:LoopConfig",
+    "fingerprint" : "28f922ee0639dff3e112ff733b44363dae74d651c257efb7b8c58416e04b521a"
+  }, {
+    "from" : "loop#requirement:the-settings-and-the-state-live-in-the-repository",
+    "kind" : "mentions",
+    "to" : "#code:StateDir",
+    "fingerprint" : "28f922ee0639dff3e112ff733b44363dae74d651c257efb7b8c58416e04b521a"
+  }, {
+    "from" : "loop#requirement:the-transcript-tells-context-growth-idle-time-and-late-messages",
+    "kind" : "mentions",
+    "to" : "#code:AgentTraffic",
+    "fingerprint" : "71c59c263b3c2b2d548c711337213610a2d90ddd4a894a001c344a4a0cb79d03"
+  }, {
+    "from" : "loop#requirement:the-transcript-tells-context-growth-idle-time-and-late-messages",
+    "kind" : "mentions",
+    "to" : "#code:LoopSessionLoad",
+    "fingerprint" : "71c59c263b3c2b2d548c711337213610a2d90ddd4a894a001c344a4a0cb79d03"
+  }, {
+    "from" : "loop#requirement:the-transcript-tells-context-growth-idle-time-and-late-messages",
+    "kind" : "mentions",
+    "to" : "#code:Transcript",
+    "fingerprint" : "71c59c263b3c2b2d548c711337213610a2d90ddd4a894a001c344a4a0cb79d03"
+  }, {
+    "from" : "loop#requirement:the-usage-is-read-or-the-call-fails",
+    "kind" : "mentions",
+    "to" : "#code:Limits",
+    "fingerprint" : "4a691a5f4d71a229055c27346a616de76a2413491bbd2f496aeea92530407d51"
+  }, {
+    "from" : "loop#requirement:the-usage-is-read-or-the-call-fails",
+    "kind" : "mentions",
+    "to" : "#code:UsageCache",
+    "fingerprint" : "4a691a5f4d71a229055c27346a616de76a2413491bbd2f496aeea92530407d51"
+  }, {
+    "from" : "loop#requirement:the-usage-is-read-or-the-call-fails",
+    "kind" : "mentions",
+    "to" : "#code:WeeklyBudget",
+    "fingerprint" : "4a691a5f4d71a229055c27346a616de76a2413491bbd2f496aeea92530407d51"
+  }, {
+    "from" : "loop#requirement:tick-is-one-bookkeeping-call",
+    "kind" : "mentions",
+    "to" : "#code:TickVerb",
+    "fingerprint" : "61897781cd36febdc1b5f88991f01ec3e92272cede7469f4224df8e7283081b6"
+  }, {
     "from" : "mcp#requirement:a-git-source-is-served-at-its-resolved-commit",
     "kind" : "mentions",
     "to" : "#code:GitSource",
@@ -1675,6 +2115,11 @@
     "to" : "#code:Variant",
     "fingerprint" : "f19d4e871ee447a532943342c6638360a1d41fbac9d8f4965b5a3e9d2f0f514e"
   }, {
+    "from" : "nav#requirement:a-case-id-is-held-by-one-file",
+    "kind" : "mentions",
+    "to" : "#code:CaseReader",
+    "fingerprint" : "bf2e20618bccff728c0f81f9309a9ba7bbbbee5112d147408377b65fcc499646"
+  }, {
     "from" : "nav#requirement:a-case-names-a-task-and-its-gold-requirements",
     "kind" : "mentions",
     "to" : "#code:CaseReader",
@@ -1734,6 +2179,11 @@
     "kind" : "mentions",
     "to" : "#code:ThresholdFile",
     "fingerprint" : "6e14948960d9294b2475e8f7107faf742fc8854c279e948a9dc1812ab1e54741"
+  }, {
+    "from" : "nav#requirement:a-model-answers-through-the-claude-code-cli-at-least-cost",
+    "kind" : "mentions",
+    "to" : "#code:ClaudeCliModel",
+    "fingerprint" : "47004ad1f79fb72ea157372fd0ae98232014a0459ff6369b9769ac05a35f29a6"
   }, {
     "from" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
     "kind" : "mentions",
@@ -1800,6 +2250,16 @@
     "to" : "#code:Scorer",
     "fingerprint" : "707bb1a3567e6aefa488da298ec612941b07b3d5b08ce5002838e8716ca4f4d8"
   }, {
+    "from" : "nav#requirement:a-run-s-report-is-one-json-document-on-request",
+    "kind" : "mentions",
+    "to" : "#code:NavReportJson",
+    "fingerprint" : "145d109f65ab342851cb34151b4d923e3b046ecbac8dc9c08fd695171afb7027"
+  }, {
+    "from" : "nav#requirement:a-run-s-report-is-one-json-document-on-request",
+    "kind" : "mentions",
+    "to" : "#code:NavRunCommand",
+    "fingerprint" : "145d109f65ab342851cb34151b4d923e3b046ecbac8dc9c08fd695171afb7027"
+  }, {
     "from" : "nav#requirement:a-shortlist-arm-gives-the-lines-ranked-for-the-task",
     "kind" : "mentions",
     "to" : "#code:Shortlist",
@@ -1819,6 +2279,11 @@
     "kind" : "mentions",
     "to" : "#code:StoreArm",
     "fingerprint" : "d1bd5e9031812b11f0effd9f13ff9a19d86113bdbfbae1c61048d6f6abf899bd"
+  }, {
+    "from" : "nav#requirement:a-turn-calling-no-tool-is-asked-for-one",
+    "kind" : "mentions",
+    "to" : "#code:NavRun",
+    "fingerprint" : "19a3f32599ee6e4cc71a47d12abdc95ef46c6a8c1faf8a00155bb4dc1adda15a"
   }, {
     "from" : "nav#requirement:a-two-level-arm-opens-a-capability-s-lines-on-demand",
     "kind" : "mentions",
@@ -1890,6 +2355,21 @@
     "to" : "#code:Drafter",
     "fingerprint" : "726eba59b13ff3667f470f106ef3ace0835032d71245bfae96860818811ee2fc"
   }, {
+    "from" : "nav#requirement:hodos-s-own-stand-holds-its-cases-to-rules",
+    "kind" : "mentions",
+    "to" : "#code:MeasurementStandTest",
+    "fingerprint" : "2ed29847e3fc0e3d0ee2b3d3fa6e7fbe57f79950a56610cfa5916757194e9149"
+  }, {
+    "from" : "nav#requirement:hodos-s-own-stand-holds-its-cases-to-rules",
+    "kind" : "mentions",
+    "to" : "#code:StandCasesTest",
+    "fingerprint" : "2ed29847e3fc0e3d0ee2b3d3fa6e7fbe57f79950a56610cfa5916757194e9149"
+  }, {
+    "from" : "nav#requirement:raw-files-are-the-tree-s-pages-read-whole-or-by-grep",
+    "kind" : "mentions",
+    "to" : "#code:Pages",
+    "fingerprint" : "fb4d36138466b9b96281e4b4200cae16c473fe4677325f6851747ddeb64a2b86"
+  }, {
     "from" : "nav#requirement:the-ceiling-ranks-requirements-alone",
     "kind" : "mentions",
     "to" : "#code:NavCeilingCommand",
@@ -1910,10 +2390,20 @@
     "to" : "#code:NavCeilingCommand",
     "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
   }, {
+    "from" : "nav#requirement:the-cli-s-keys-belong-to-its-driver",
+    "kind" : "mentions",
+    "to" : "#code:ModelDrivers",
+    "fingerprint" : "69a759cb6ab01e103b24041aa3dc288714bf13645732f275cdbbea1ac5a6172b"
+  }, {
+    "from" : "openspec/changes#change:hodos-88-p4-jag",
+    "kind" : "specifies",
+    "to" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+    "fingerprint" : "f72156d0bd2e817d1ee67438926d5ddecd88bd8d0b6a5fb02be1b27366b07059"
+  }, {
     "from" : "org#requirement:a-business-requirement-names-no-deployment",
     "kind" : "mentions",
     "to" : "#code:LayerSeparationGate",
-    "fingerprint" : "6a2816b6a9cdb37571217fc3df76d520d51bda12716f153a0149c688619686a8"
+    "fingerprint" : "255d6b520240c13e4e1b6c6cc5c27ca67c77d7cd7b14fd26be2c204c7fa86552"
   }, {
     "from" : "org#requirement:a-call-to-another-service-is-a-fact-of-its-request-or-queue",
     "kind" : "mentions",
@@ -1940,6 +2430,16 @@
     "to" : "#code:GeneratedGate",
     "fingerprint" : "b5ae297dbfc10d41eb37cd6c13837a4e853d971b0a5bb3c45173c39c36d6859c"
   }, {
+    "from" : "org#requirement:a-container-s-description-is-a-fact-of-its-summary-page",
+    "kind" : "mentions",
+    "to" : "#code:Stores",
+    "fingerprint" : "5f88db5bf1f35009c32ba7af41bf5cc6541eab37ca47cbb8bca6237254645840"
+  }, {
+    "from" : "org#requirement:a-container-s-description-is-a-fact-of-its-summary-page",
+    "kind" : "mentions",
+    "to" : "#code:WorkspaceLayer",
+    "fingerprint" : "5f88db5bf1f35009c32ba7af41bf5cc6541eab37ca47cbb8bca6237254645840"
+  }, {
     "from" : "org#requirement:a-drafted-requirement-cites-the-facts-it-rests-on",
     "kind" : "mentions",
     "to" : "#code:DraftMarkers",
@@ -1950,10 +2450,30 @@
     "to" : "#code:EvidenceGate",
     "fingerprint" : "b03532939cf4cb480f7d8816435ff858ddc15dd20d242675811990d150372ee1"
   }, {
+    "from" : "org#requirement:a-drafted-requirement-names-only-what-it-cites",
+    "kind" : "mentions",
+    "to" : "#code:Citations",
+    "fingerprint" : "19cbfe5a098741051c3898c8c669b0aec4237c6277c36daaad7f89fde9c39a2f"
+  }, {
+    "from" : "org#requirement:a-drafted-requirement-names-only-what-it-cites",
+    "kind" : "mentions",
+    "to" : "#code:Drafts",
+    "fingerprint" : "19cbfe5a098741051c3898c8c669b0aec4237c6277c36daaad7f89fde9c39a2f"
+  }, {
     "from" : "org#requirement:a-dsl-workspace-is-read-where-no-export-is-committed",
     "kind" : "mentions",
     "to" : "#code:DslWorkspace",
     "fingerprint" : "29b76e5da75c88931ce02de3acd1e3e599358f39044d3b891acb8258d38de424"
+  }, {
+    "from" : "org#requirement:a-fact-page-past-the-token-cap-is-drafted-in-parts",
+    "kind" : "mentions",
+    "to" : "#code:DraftRequest",
+    "fingerprint" : "98443d7810f6f1097c6c930db150cb17df5c0e16ce0e51ec701832ca8eaff5e1"
+  }, {
+    "from" : "org#requirement:a-fact-page-past-the-token-cap-is-drafted-in-parts",
+    "kind" : "mentions",
+    "to" : "#code:Drafts",
+    "fingerprint" : "98443d7810f6f1097c6c930db150cb17df5c0e16ce0e51ec701832ca8eaff5e1"
   }, {
     "from" : "org#requirement:a-field-two-layers-name-is-two-facts",
     "kind" : "mentions",
@@ -2048,7 +2568,7 @@
     "from" : "org#requirement:a-requirement-sentence-is-linted-against-the-ears-patterns",
     "kind" : "mentions",
     "to" : "#code:PatternsGate",
-    "fingerprint" : "042bf9b496831f466b0dfe000b75a67e19040ffa1d353ace2bcd047a97549c46"
+    "fingerprint" : "578d526b5c64aaeded9e43c19d2570a50b1305ecbe8b58d1fcb8b330c303351b"
   }, {
     "from" : "org#requirement:a-scip-index-joins-repositories-and-is-never-run",
     "kind" : "mentions",
@@ -2178,12 +2698,17 @@
     "from" : "org#requirement:the-model-s-relationships-match-the-code-s-calls",
     "kind" : "mentions",
     "to" : "#code:ArchitectureDriftGate",
-    "fingerprint" : "ebdbf5b1d817e23cd3e2c3fe0a98e750a3358f223ad34abe603fb09b78cc89b8"
+    "fingerprint" : "48aa5e1646d03a493bd944600141a58e5716a94e7f58553abb15157a085d1b75"
+  }, {
+    "from" : "org#requirement:the-org-keys-are-checked-when-read",
+    "kind" : "mentions",
+    "to" : "#code:Gating",
+    "fingerprint" : "941d4b769b5fc4a721c8e814b9b80b349ccb502dcac33d562b6a84297127794e"
   }, {
     "from" : "org#requirement:the-org-keys-are-checked-when-read",
     "kind" : "mentions",
     "to" : "#code:OrgKey",
-    "fingerprint" : "db0caf813d94924b5b68647ab88f1070f8a64376704267b1adf5a38da3c707b0"
+    "fingerprint" : "941d4b769b5fc4a721c8e814b9b80b349ccb502dcac33d562b6a84297127794e"
   }, {
     "from" : "org#requirement:typescript-facts-come-from-route-arrays",
     "kind" : "mentions",
@@ -2530,6 +3055,11 @@
     "to" : "#code:WorkflowsTest",
     "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
   }, {
+    "from" : "release#requirement:the-main-branch-publishes-the-public-page-after-the-gate",
+    "kind" : "mentions",
+    "to" : "#code:WorkflowsTest",
+    "fingerprint" : "a9cf5157a054533ecba1e2b66dda729bd5cec94f9621851940ed73be599ab9b3"
+  }, {
     "from" : "release#requirement:the-native-binary-can-ask-for-a-terminal",
     "kind" : "mentions",
     "to" : "#code:NativeMetadataTest",
@@ -2540,6 +3070,16 @@
     "to" : "#code:StandardErrorProbe",
     "fingerprint" : "b35e5636f6a8fce6a77f0a9573a160e45f4c3ac262429488bbdcdae3158befd0"
   }, {
+    "from" : "release#requirement:the-public-pages-lead-only-to-tracked-pages",
+    "kind" : "mentions",
+    "to" : "#code:PublicPagesTest",
+    "fingerprint" : "e042b9d339503286d6bc3a75c359007daa50f3e250f24ff5ca07686a2474de8e"
+  }, {
+    "from" : "release#requirement:the-public-pages-lead-only-to-tracked-pages",
+    "kind" : "mentions",
+    "to" : "#code:SiteTest",
+    "fingerprint" : "e042b9d339503286d6bc3a75c359007daa50f3e250f24ff5ca07686a2474de8e"
+  }, {
     "from" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
     "kind" : "mentions",
     "to" : "#code:RulesGate",
@@ -2548,12 +3088,12 @@
     "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
     "kind" : "mentions",
     "to" : "#code:FixTrailers",
-    "fingerprint" : "23d25d95ff3be35b827e11b633b187fbbc6f93a302e1a9eb60b8bf7aecf74304"
+    "fingerprint" : "f72156d0bd2e817d1ee67438926d5ddecd88bd8d0b6a5fb02be1b27366b07059"
   }, {
     "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
     "kind" : "mentions",
     "to" : "#code:UncaughtLayer",
-    "fingerprint" : "23d25d95ff3be35b827e11b633b187fbbc6f93a302e1a9eb60b8bf7aecf74304"
+    "fingerprint" : "f72156d0bd2e817d1ee67438926d5ddecd88bd8d0b6a5fb02be1b27366b07059"
   }, {
     "from" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
     "kind" : "mentions",

@@ -213,7 +213,7 @@ Depth SHALL count links as `reachable` follows them (`Depths`), from the key `in
 naming a start that matches no document.
 Fan-out SHALL count the files and folders an index page links, once each, against `navigability.fan-out`, 50 by
 default, unmeasured.
-Its findings SHALL be advisory until `navigability.gating` is `true`.
+Its findings SHALL be advisory until `gating` names `navigability` (`Gating`).
 #### Scenario: Two links with one text
 - **WHEN** a page links `details` twice to two different files
 - **THEN** one finding names the page and both targets, and the exit code is 0
@@ -221,7 +221,7 @@ Its findings SHALL be advisory until `navigability.gating` is `true`.
 - **WHEN** a requirement is reached only through two pages from the index
 - **THEN** one finding names it and the depth 2
 #### Scenario: The lint set gating
-- **WHEN** `navigability.gating` is `true` and a finding exists
+- **WHEN** `gating` names `navigability` and a finding exists
 - **THEN** the exit code is 1
 #### Scenario: An index page past its fan-out budget
 - **WHEN** the fan-out budget is 2 and the index links two files, one of them twice, and a folder of three

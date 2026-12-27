@@ -7,6 +7,7 @@ import dev.hodos.adapter.mcp.ToolServer;
 import dev.hodos.cli.compose.AppIndexTasks;
 import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.CacheOptions;
+import dev.hodos.cli.compose.HostedCommand;
 import dev.hodos.cli.compose.McpJudging;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.Index;
@@ -75,7 +76,10 @@ final class Serving {
           new OptIns(
               switched.check()
                   ? Optional.of(
-                      new McpJudging(spec, HodosCommand.root(spec).hosting(), folder, options))
+                      new McpJudging(
+                          new HostedCommand(spec, HodosCommand.root(spec).hosting()),
+                          folder,
+                          options))
                   : Optional.empty(),
               switched.appIndex()
                   ? Optional.of(

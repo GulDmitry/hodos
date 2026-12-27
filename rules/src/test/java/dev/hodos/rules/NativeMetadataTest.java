@@ -11,7 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ExtendWith(SharedCodeBase.class)
 class NativeMetadataTest {
 
-  private static final String METADATA =
+  private final String metadataFile =
       "cli/src/main/resources/META-INF/native-image/dev.hodos/hodos/reachability-metadata.json";
 
   private final JsonMapper mapper = JsonMapper.builder().build();
@@ -23,7 +23,7 @@ class NativeMetadataTest {
 
   @Test
   void reflectionMetadataOpensExactlyTheRecordsAndEnumsTheBinaryHolds() {
-    JsonNode metadata = mapper.readTree(codeBase.text(METADATA));
+    JsonNode metadata = mapper.readTree(codeBase.text(metadataFile));
 
     assertThat(metadata.path("reflection").values())
         .as(
@@ -41,7 +41,7 @@ class NativeMetadataTest {
 
   @Test
   void foreignMetadataHoldsTheIntegerDowncallOfTheTerminalProbe() {
-    JsonNode metadata = mapper.readTree(codeBase.text(METADATA));
+    JsonNode metadata = mapper.readTree(codeBase.text(metadataFile));
 
     assertThat(metadata.path("foreign").path("downcalls"))
         .as("a native image links a libc call only when its signature is listed")

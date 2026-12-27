@@ -11,20 +11,16 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParameterException;
 
 public final class McpJudging implements Judging {
 
-  private final CommandSpec spec;
+  private final HostedCommand command;
   private final Supplier<Path> folder;
   private final CacheOptions options;
-  private final Hosting hosting;
 
-  public McpJudging(
-      CommandSpec spec, Hosting hosting, Supplier<Path> folder, CacheOptions options) {
-    this.hosting = hosting;
-    this.spec = spec;
+  public McpJudging(HostedCommand command, Supplier<Path> folder, CacheOptions options) {
+    this.command = command;
     this.folder = folder;
     this.options = options;
   }
@@ -34,12 +30,12 @@ public final class McpJudging implements Judging {
     Path root = folder.get();
     CacheAssembly cache = CacheAssembly.of(root, options);
     try {
-      GateRun run = GateRun.of(spec, hosting, root, Set.of(), cache);
+      GateRun run = GateRun.of(command.spec(), command.hosting(), root, Set.of(), cache);
       Optional<Predicate<Finding>> inside = inside(run, root, scope);
       return inside
           .map(within ->
               Answer.of(
-                  run.reported(spec).stream()
+                  run.reported(command.spec()).stream()
                       .filter(within)
                       .map(finding -> finding.printed() + "\n")
                       .collect(Collectors.joining())))

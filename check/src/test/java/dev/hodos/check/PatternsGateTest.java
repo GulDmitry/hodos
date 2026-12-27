@@ -3,11 +3,8 @@ package dev.hodos.check;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.port.ForwardingSpecTree;
 import dev.hodos.core.port.SpecTree;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -106,20 +103,7 @@ class PatternsGateTest {
             .tree(NodeKind.REQUIREMENT);
     AtomicInteger reads = new AtomicInteger();
     AtomicInteger graphs = new AtomicInteger();
-    SpecTree counting =
-        new ForwardingSpecTree(held) {
-          @Override
-          public Optional<String> text(String path) {
-            reads.incrementAndGet();
-            return super.text(path);
-          }
-
-          @Override
-          public Graph graph() {
-            graphs.incrementAndGet();
-            return super.graph();
-          }
-        };
+    SpecTree counting = new FakeCountingSpecTree(held, reads, graphs);
 
     new PatternsGate().run(counting);
 

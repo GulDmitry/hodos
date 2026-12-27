@@ -3,7 +3,7 @@ package dev.hodos.check;
 import dev.hodos.core.port.SpecFormat;
 import java.util.List;
 
-final class PlainSpecFormat implements SpecFormat {
+final class FakeSpecFormat implements SpecFormat {
 
   @Override
   public String requirement(String name, String statement, List<Scenario> scenarios) {

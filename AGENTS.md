@@ -68,8 +68,9 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 ## Code
 
 - Gradle, **Groovy DSL only**. Never Maven, never Kotlin, `.kts` included.
-- **The rings are modules**: `core` sees nothing, `check` and `nav` see `core`, `adapter` sees `core`, `cli` sees all (`RingsTest`).
-- **Only `adapter` names a format or a vendor.** `core` imports the JDK and JSpecify alone.
+- **The rings are modules**: `core` sees nothing, `check` and `nav` see `core`, `adapter` sees `core`, `cli` sees all (`RingsTest`); a class of `cli` that implements a port lives in `cli/compose`
+  (`CompositionsTest`); an `adapter` package serves one kind (`AdapterPackagesTest`).
+- **Only `adapter` names a format or a vendor** (`FormatNamesTest`). `core` imports the JDK and JSpecify alone.
 - **A model is called through a port in `core`**, its driver in `adapter`, chosen by configuration, never guessed.
 - **No static state**: a static field is final and holds no collection or array (`StaticStateTest`).
 - **Three collaborators per class at most**; a value record is exempt (`CollaboratorsTest`).

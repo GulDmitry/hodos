@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.org.render.OrgPages;
 import dev.hodos.core.org.render.Page;
 import java.util.List;
 import java.util.Map;
@@ -14,10 +15,9 @@ class GeneratedGateTest {
 
   private final GeneratedGate gate =
       new GeneratedGate(
-          TestOrgGraphBuilder.LIMITS,
+          new OrgPages(TestOrgGraphBuilder.LIMITS, new FakeSpecFormat()),
           new Fragment(List.of(), List.of(), List.of()),
-          "organization",
-          new PlainSpecFormat());
+          "organization");
 
   @Test
   void pageWhoseFactChangedIsReportedStaleNamingTheFact() {

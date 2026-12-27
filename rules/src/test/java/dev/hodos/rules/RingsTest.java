@@ -4,13 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.domain.JavaMethod;
-import com.tngtech.archunit.lang.ArchCondition;
-import com.tngtech.archunit.lang.ConditionEvents;
-import com.tngtech.archunit.lang.SimpleConditionEvent;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -195,23 +189,7 @@ class RingsTest {
     classes()
         .that()
         .haveFullyQualifiedName("dev.hodos.core.port.Model")
-        .should(
-            new ArchCondition<JavaClass>("have signature types in its own package") {
-              @Override
-              public void check(JavaClass port, ConditionEvents events) {
-                for (JavaMethod method : port.getMethods()) {
-                  Stream.concat(
-                          Stream.of(method.getRawReturnType()),
-                          method.getRawParameterTypes().stream())
-                      .filter(type -> type.getPackageName().startsWith("dev.hodos.core"))
-                      .filter(type -> !type.getPackageName().equals(port.getPackageName()))
-                      .forEach(type ->
-                          events.add(
-                              SimpleConditionEvent.violated(
-                                  method, method.getFullName() + " uses " + type.getName())));
-                }
-              }
-            })
+        .should(Conditions.hasSignatureTypesInItsOwnPackage())
         .check(classes);
   }
 

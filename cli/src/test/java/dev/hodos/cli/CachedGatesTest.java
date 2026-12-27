@@ -239,18 +239,7 @@ class CachedGatesTest {
                 root,
                 new ConfigurationAssembly()
                     .reader(root, new ConfigurationAssembly().configuration(root)));
-    Gate failing =
-        new Gate() {
-          @Override
-          public String id() {
-            return "failing";
-          }
-
-          @Override
-          public GateResult run(SpecTree asked) {
-            throw new IllegalStateException("gate failing broke");
-          }
-        };
+    Gate failing = new FakeFailingGate();
 
     assertThatThrownBy(() ->
             new CachedGates(new NoCache(), "key")
