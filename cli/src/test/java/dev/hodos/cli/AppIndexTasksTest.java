@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,6 +70,25 @@ class AppIndexTasksTest {
 
     assertThat(answer.refusal())
         .hasValue("the app index holds no card `shop requirement a`; `tasks` lists them");
+  }
+
+  @Test
+  void taskLinesPastTheCapAreCutAndOneContinuationReadsTheRest() throws IOException {
+    String lines =
+        IntStream.range(0, 40)
+            .mapToObj(each -> "shop#requirement:r" + each + " · R · read\n")
+            .collect(Collectors.joining());
+    Files.writeString(folder.resolve("app-index.md"), lines);
+    AppIndexTasks tasks = new AppIndexTasks(() -> folder, 60);
+
+    String first = tasks.tasks(Optional.empty()).text();
+    String id = first.substring(first.lastIndexOf("continuation: ") + 14).strip();
+    String second = tasks.tasks(Optional.of(id)).text();
+
+    assertThat(first).contains("\ncontinuation: ").hasSizeLessThan(lines.length());
+    assertThat(second).isNotEmpty().hasSizeLessThan(lines.length());
+    assertThat(second).doesNotStartWith("shop#requirement:r0 ");
+    assertThat(lines).contains(second.lines().findFirst().orElse("?"));
   }
 
   private static Card card(String id, int preconditions) {
