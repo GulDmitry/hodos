@@ -11,12 +11,17 @@ import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.port.Cache;
 import dev.hodos.core.port.SpecTree;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
@@ -70,13 +75,36 @@ public final class CachedGates {
   private Map<String, GateResult> ran(List<Gate> gates, SpecTree tree, Optional<String> entry) {
     AskedTree asked = new AskedTree(tree);
     List<Gate> cached = gates.stream().filter(gate -> !uncached.contains(gate.id())).toList();
-    List<GateResult> results = cached.parallelStream().map(gate -> gate.run(asked)).toList();
+    List<GateResult> results = together(cached, asked);
     Map<String, GateResult> ran = new LinkedHashMap<>();
     IntStream.range(0, cached.size()).forEach(at -> ran.put(cached.get(at).id(), results.get(at)));
     if (clean) {
       entry.ifPresent(key -> cache.write(key, new GateResultsJson().write(ran, asked.asked())));
     }
     return ran;
+  }
+
+  private static List<GateResult> together(List<Gate> gates, SpecTree tree) {
+    try (ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor()) {
+      List<Future<GateResult>> started =
+          gates.stream().map(gate -> threads.submit(() -> gate.run(tree))).toList();
+      List<GateResult> results = new ArrayList<>();
+      for (Future<GateResult> future : started) {
+        results.add(future.get());
+      }
+      return results;
+    } catch (ExecutionException failed) {
+      if (failed.getCause() instanceof RuntimeException error) {
+        throw error;
+      }
+      if (failed.getCause() instanceof Error error) {
+        throw error;
+      }
+      throw new IllegalStateException(failed.getCause());
+    } catch (InterruptedException interrupted) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException(interrupted);
+    }
   }
 
   public List<Recommendation> advice(List<Finding> kept, Supplier<List<Recommendation>> advised) {

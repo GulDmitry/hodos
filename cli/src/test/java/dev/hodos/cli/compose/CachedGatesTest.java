@@ -28,12 +28,12 @@ class CachedGatesTest {
                 root,
                 new ConfigurationAssembly()
                     .reader(root, new ConfigurationAssembly().configuration(root)));
-    CountDownLatch together = new CountDownLatch(2);
+    CountDownLatch together = new CountDownLatch(3);
     List<Gate> gates =
         List.of(
             new FakeGate("one", together),
             new FakeGate("two", together),
-            new FakeGate("three", new CountDownLatch(0)));
+            new FakeGate("three", together));
 
     List<GateResult> results = new CachedGates(new NoCache(), "key").run(gates, tree, false);
 
@@ -52,13 +52,15 @@ class CachedGatesTest {
                 root,
                 new ConfigurationAssembly()
                     .reader(root, new ConfigurationAssembly().configuration(root)));
-    Gate failing = new FakeFailingGate();
+    CountDownLatch together = new CountDownLatch(2);
+    Gate failing = new FakeFailingGate(together);
+    Gate fine = new FakeGate("fine", together);
 
-    assertThatThrownBy(() ->
-            new CachedGates(new NoCache(), "key")
-                .run(List.of(failing, new FakeGate("fine", new CountDownLatch(0))), tree, false))
+    assertThatThrownBy(
+            () -> new CachedGates(new NoCache(), "key").run(List.of(failing, fine), tree, false))
         .isInstanceOf(IllegalStateException.class)
-        .hasMessage("gate failing broke");
+        .hasMessage("gate failing broke")
+        .hasNoCause();
   }
 
   private record FakeGate(String id, CountDownLatch together) implements Gate {
@@ -66,12 +68,12 @@ class CachedGatesTest {
     @Override
     public GateResult run(SpecTree tree) {
       together.countDown();
-      long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-      while (together.getCount() > 0 && System.nanoTime() < deadline) {
-        Thread.onSpinWait();
-      }
-      if (together.getCount() > 0) {
-        throw new IllegalStateException("gate " + id + " ran alone");
+      try {
+        if (!together.await(5, TimeUnit.SECONDS)) {
+          throw new IllegalStateException("gate " + id + " ran alone");
+        }
+      } catch (InterruptedException interrupted) {
+        throw new IllegalStateException(interrupted);
       }
       return GateResult.of(List.of(new Finding(id, "a.md", 1, "found")));
     }
