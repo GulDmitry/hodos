@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.org.DraftMarkers;
@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * A drafted requirement cites the facts it rests on, and every one exists. A requirement still
  * under the draft marker is not accepted; a person accepts it with {@code hodos org accept}.
  */
-public final class EvidenceGate implements Gate {
+public final class EvidenceGate implements TreeGate {
 
   private static final String ID = "evidence";
   private static final Pattern CITED = Pattern.compile("`([^`]+)`");
@@ -26,6 +26,11 @@ public final class EvidenceGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it looks up each cited fact among the nodes of every page";
   }
 
   @Override

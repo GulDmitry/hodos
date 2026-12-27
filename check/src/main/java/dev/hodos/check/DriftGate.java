@@ -3,8 +3,8 @@ package dev.hodos.check;
 import dev.hodos.core.change.Fingerprints;
 import dev.hodos.core.change.Revision;
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -24,7 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class DriftGate implements Gate {
+public final class DriftGate implements TreeGate {
 
   private static final String ID = "drift";
 
@@ -39,6 +39,11 @@ public final class DriftGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares the requirements of two revisions with the code they name";
   }
 
   @Override

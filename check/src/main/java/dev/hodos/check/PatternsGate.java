@@ -1,9 +1,11 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
+import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.port.SpecTree;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,7 +21,7 @@ import java.util.stream.Collectors;
  * ubiquitous, event-driven, state-driven, unwanted behaviour, optional feature; a sentence may join
  * them. Advisory and unmeasured: its precision decides whether the check stays.
  */
-public final class PatternsGate implements Gate {
+public final class PatternsGate implements PageGate {
 
   private static final String ID = "patterns";
   private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+");
@@ -37,9 +39,10 @@ public final class PatternsGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
     List<Finding> found = new ArrayList<>();
-    Map<Node, List<Requirements.Line>> statements = Requirements.statements(tree, tree.graph());
+    Map<Node, List<Requirements.Line>> statements =
+        Requirements.statements(tree, held(tree.page(path)));
     for (Map.Entry<Node, List<Requirements.Line>> held : statements.entrySet()) {
       Node requirement = held.getKey();
       List<Requirements.Line> lines =
@@ -59,6 +62,10 @@ public final class PatternsGate implements Gate {
     }
     found.sort(Comparator.comparing(Finding::path).thenComparingInt(Finding::line));
     return GateResult.of(found);
+  }
+
+  private static Graph held(SpecPage page) {
+    return new Graph(page.nodes(), page.edges(), page.diagnostics());
   }
 
   private Finding refusal(Node requirement, Requirements.Line first, String sentence) {

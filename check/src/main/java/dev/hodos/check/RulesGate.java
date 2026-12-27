@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
@@ -16,7 +16,7 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public final class RulesGate implements Gate {
+public final class RulesGate implements TreeGate {
 
   private static final String ID = "rules";
 
@@ -32,6 +32,11 @@ public final class RulesGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "its shapes relate nodes of different pages";
   }
 
   @Override

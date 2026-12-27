@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -25,13 +25,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class EnumsGate implements Gate {
+public final class EnumsGate implements TreeGate {
 
   private static final String ID = "enums";
 
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares the values of one concept across the layers that hold it";
   }
 
   @Override

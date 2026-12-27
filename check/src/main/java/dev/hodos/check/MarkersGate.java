@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class MarkersGate implements Gate {
+public final class MarkersGate implements PageGate {
 
   private static final String ID = "markers";
 
@@ -31,7 +31,7 @@ public final class MarkersGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
     if (markers.isEmpty()) {
       return new GateResult(
           List.of(), List.of("the profile declares no marker, so no page was read for one"));
@@ -41,11 +41,11 @@ public final class MarkersGate implements Gate {
             "(?<![\\w\\[?])(?:"
                 + markers.stream().map(Pattern::quote).collect(Collectors.joining("|"))
                 + ")(?![\\w?])");
-    List<Node> nodes = tree.graph().nodes();
+    List<Node> nodes = tree.page(path).nodes();
     return GateResult.of(
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
-            .flatMap(node -> tree.document(node.span().file()).stream())
+            .flatMap(_ -> tree.document(path).stream())
             .flatMap(Prose::texts)
             .flatMap(text -> found(text, marker, nodes))
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))

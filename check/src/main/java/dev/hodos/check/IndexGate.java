@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Node;
@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class IndexGate implements Gate {
+public final class IndexGate implements TreeGate {
 
   private static final String ID = "index";
 
@@ -35,6 +35,11 @@ public final class IndexGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares the index page with every capability";
   }
 
   @Override

@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class LeakGate implements Gate {
+public final class LeakGate implements PageGate {
 
   private static final String ID = "leaks";
 
@@ -32,17 +32,16 @@ public final class LeakGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
     if (terms.isEmpty()) {
       return new GateResult(
           List.of(),
           List.of("the leak gate ran without terms: `" + source + "` holds none or is absent"));
     }
     return GateResult.of(
-        tree.graph().nodes().stream()
+        tree.page(path).nodes().stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
-            .map(node -> node.span().file())
-            .flatMap(path -> leaks(path, tree.text(path).stream().flatMap(String::lines).toList()))
+            .flatMap(_ -> leaks(path, tree.text(path).stream().flatMap(String::lines).toList()))
             .toList());
   }
 

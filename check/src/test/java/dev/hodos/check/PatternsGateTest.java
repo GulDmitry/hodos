@@ -109,6 +109,6 @@ class PatternsGateTest {
     new PatternsGate().run(counting);
 
     assertThat(counting.reads()).isEqualTo(1);
-    assertThat(counting.graphs()).isEqualTo(1);
+    assertThat(counting.graphs()).isZero();
   }
 }

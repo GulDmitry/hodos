@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -25,13 +25,18 @@ import java.util.Set;
  * agree, whichever way each points. A relationship to a data store or an external system is not
  * judged: the code gives no call for it, and nor is one between containers a mount does not hold.
  */
-public final class ArchitectureDriftGate implements Gate {
+public final class ArchitectureDriftGate implements TreeGate {
 
   private static final String ID = "architecture";
 
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares the model's relationships with the calls between containers";
   }
 
   @Override

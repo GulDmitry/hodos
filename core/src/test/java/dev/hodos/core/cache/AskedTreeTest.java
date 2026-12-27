@@ -6,6 +6,7 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.layer.FakeSpecTree;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.List;
@@ -72,5 +73,22 @@ class AskedTreeTest {
     assertThat(tree.asked()).hasSize(10_000);
     assertThat(tree.asked().firstKey()).isEqualTo("a00000");
     assertThat(tree.asked().lastKey()).isEqualTo("b04999");
+  }
+
+  @Test
+  void whenPageIsAskedThenTheKeptRunIsServedOnlyWhileThatPageAnswersTheSame() {
+    Graph graph = new Graph(List.of(), List.of(), List.of());
+    AskedTree tree =
+        new AskedTree(
+            new FakeSpecTree(graph, Set.of(), Map.of(), Map.of("README.md", "# hodos\n")));
+
+    SpecPage held = tree.page("README.md");
+    SpecPage absent = tree.page("gone.md");
+
+    assertThat(held).isEqualTo(new SpecPage(List.of(), List.of(), List.of()));
+    assertThat(absent).isEqualTo(held);
+    assertThat(tree.asked())
+        .containsExactly(Map.entry("README.md", true), Map.entry("gone.md", false));
+    assertThat(tree.pages()).isEmpty();
   }
 }

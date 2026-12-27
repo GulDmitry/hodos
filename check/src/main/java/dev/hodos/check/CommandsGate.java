@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.BuildTargets;
 import dev.hodos.core.port.SpecTree;
@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class CommandsGate implements Gate {
+public final class CommandsGate implements PageGate {
 
   private static final String ID = "commands";
   private final Set<String> shells = Set.of("sh", "bash", "shell", "zsh", "console");
@@ -34,15 +34,15 @@ public final class CommandsGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
     if (!targets.holdsBuildFile()) {
       return new GateResult(
           List.of(), List.of("the tree holds no build file, so no cited command was checked"));
     }
     return GateResult.of(
-        tree.graph().nodes().stream()
+        tree.page(path).nodes().stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
-            .flatMap(node -> tree.document(node.span().file()).stream())
+            .flatMap(_ -> tree.document(path).stream())
             .flatMap(document ->
                 Stream.concat(
                     spans(document.file(), document.blocks()),

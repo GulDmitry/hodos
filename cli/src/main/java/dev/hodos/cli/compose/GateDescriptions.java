@@ -1,11 +1,32 @@
 package dev.hodos.cli.compose;
 
+import dev.hodos.check.AdvisoryGate;
+import dev.hodos.core.gate.Gate;
+import dev.hodos.core.gate.TreeGate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.SequencedMap;
 
 final class GateDescriptions {
 
   private GateDescriptions() {}
+
+  static SequencedMap<String, String> listed(List<Gate> gates) {
+    SequencedMap<String, String> listed = all();
+    gates.stream()
+        .map(GateDescriptions::unwrapped)
+        .filter(TreeGate.class::isInstance)
+        .map(TreeGate.class::cast)
+        .forEach(gate ->
+            listed.computeIfPresent(
+                gate.id(),
+                (_, description) -> description + " Reads the whole tree: " + gate.reason() + "."));
+    return listed;
+  }
+
+  private static Gate unwrapped(Gate gate) {
+    return gate instanceof AdvisoryGate advisory ? unwrapped(advisory.wrapped()) : gate;
+  }
 
   static SequencedMap<String, String> all() {
     SequencedMap<String, String> gates = new LinkedHashMap<>();

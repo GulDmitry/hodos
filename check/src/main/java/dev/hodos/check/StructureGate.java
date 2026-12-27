@@ -1,21 +1,26 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.SpecTree;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public final class StructureGate implements Gate {
+public final class StructureGate implements TreeGate {
 
   private static final String ID = "structure";
 
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "a diagnostic can name a file that holds no page, which no page lists";
   }
 
   @Override

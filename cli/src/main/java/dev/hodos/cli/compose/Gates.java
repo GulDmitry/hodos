@@ -48,6 +48,10 @@ public final class Gates {
     return GateDescriptions.all();
   }
 
+  public static SequencedMap<String, String> descriptions(List<Gate> gates) {
+    return GateDescriptions.listed(gates);
+  }
+
   public List<Gate> select(Set<String> ids, List<Path> programs) {
     SequencedMap<String, Supplier<Gate>> all = new LinkedHashMap<>();
     ContentGates.put(all, configuration, reader, root, programs);

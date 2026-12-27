@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
@@ -11,13 +11,18 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-public final class StatesGate implements Gate {
+public final class StatesGate implements TreeGate {
 
   private static final String ID = "states";
 
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares every state a scenario names with the states declared across pages";
   }
 
   @Override

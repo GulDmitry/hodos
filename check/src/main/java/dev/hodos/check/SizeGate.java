@@ -2,8 +2,8 @@ package dev.hodos.check;
 
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public final class SizeGate implements Gate {
+public final class SizeGate implements PageGate {
 
   private static final String ID = "size";
   private static final int SHOWN_WORDS = 6;
@@ -37,8 +37,8 @@ public final class SizeGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
-    List<Node> nodes = tree.graph().nodes();
+  public GateResult run(SpecTree tree, String path) {
+    List<Node> nodes = tree.page(path).nodes();
     Stream<Finding> pages =
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
@@ -69,7 +69,7 @@ public final class SizeGate implements Gate {
     Stream<Finding> sentences =
         nodes.stream()
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
-            .flatMap(node -> tree.document(node.span().file()).stream())
+            .flatMap(_ -> tree.document(path).stream())
             .flatMap(this::sentences);
     return GateResult.of(
         Stream.of(pages, parts, sentences)

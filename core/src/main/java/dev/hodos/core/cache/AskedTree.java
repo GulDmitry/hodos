@@ -1,6 +1,7 @@
 package dev.hodos.core.cache;
 
 import dev.hodos.core.port.ForwardingSpecTree;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.port.SpecTree;
 import java.util.Collections;
 import java.util.SortedMap;
@@ -24,5 +25,12 @@ public final class AskedTree extends ForwardingSpecTree {
     boolean held = super.holds(path);
     asked.put(path, held);
     return held;
+  }
+
+  @Override
+  public SpecPage page(String path) {
+    SpecPage page = super.page(path);
+    asked.put(path, super.holds(path));
+    return page;
   }
 }

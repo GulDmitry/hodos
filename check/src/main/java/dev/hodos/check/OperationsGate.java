@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class OperationsGate implements Gate {
+public final class OperationsGate implements TreeGate {
 
   private static final String ID = "operations";
   private static final String NAMESPACE = NodeKind.OPERATION.label() + ":";
@@ -23,6 +23,11 @@ public final class OperationsGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares each operation of an API description with the requirements that name it";
   }
 
   @Override

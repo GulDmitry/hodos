@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -17,13 +17,18 @@ import java.util.Optional;
 import java.util.SortedSet;
 import java.util.stream.Stream;
 
-public final class TermsGate implements Gate {
+public final class TermsGate implements TreeGate {
 
   private static final String ID = "terms";
 
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares every definition of a term with its uses across pages";
   }
 
   @Override

@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -24,7 +24,7 @@ import java.util.Set;
  * The architecture model and the mounted code agree: every container that holds code has a mount,
  * every mount an owner, every instance a container, every declared context a container.
  */
-public final class CorrespondenceGate implements Gate {
+public final class CorrespondenceGate implements TreeGate {
 
   private static final String ID = "correspondence";
 
@@ -37,6 +37,11 @@ public final class CorrespondenceGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares code containers, mounts and instances with one another";
   }
 
   @Override

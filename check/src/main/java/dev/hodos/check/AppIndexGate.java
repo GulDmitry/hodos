@@ -6,8 +6,8 @@ import dev.hodos.core.appindex.Card;
 import dev.hodos.core.appindex.Step;
 import dev.hodos.core.appindex.UnreadableAppIndex;
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.port.AppIndexStore;
 import dev.hodos.core.port.SpecTree;
 import java.util.List;
@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class AppIndexGate implements Gate {
+public final class AppIndexGate implements TreeGate {
 
   private static final String ID = "app-index";
 
@@ -33,6 +33,11 @@ public final class AppIndexGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it compares the stored app index with the steps and states of every requirement";
   }
 
   @Override

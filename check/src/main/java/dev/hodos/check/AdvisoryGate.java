@@ -22,6 +22,10 @@ public final class AdvisoryGate implements Gate {
     return gate.id();
   }
 
+  public Gate wrapped() {
+    return gate;
+  }
+
   @Override
   public GateResult run(SpecTree tree) {
     GateResult result = gate.run(tree);

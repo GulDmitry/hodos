@@ -3,8 +3,8 @@ package dev.hodos.check;
 import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
@@ -23,7 +23,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class NavigabilityGate implements Gate {
+public final class NavigabilityGate implements TreeGate {
 
   private static final String ID = "navigability";
 
@@ -38,6 +38,11 @@ public final class NavigabilityGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "it counts the links from the index to each requirement across pages";
   }
 
   @Override

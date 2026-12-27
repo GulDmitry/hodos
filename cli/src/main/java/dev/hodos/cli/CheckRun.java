@@ -9,6 +9,7 @@ import dev.hodos.cli.compose.Gates;
 import dev.hodos.core.change.Stamps;
 import dev.hodos.core.finding.Finding;
 import java.util.List;
+import java.util.SequencedMap;
 import java.util.Set;
 import picocli.CommandLine.Help.Ansi.Style;
 import picocli.CommandLine.Help.ColorScheme;
@@ -49,12 +50,16 @@ final class CheckRun {
       return 0;
     }
     List<Finding> reported = run.reported(spec);
-    print(reported);
+    print(reported, Gates.descriptions(run.gates()));
     cache.finish();
     return exit(reported);
   }
 
   void print(List<Finding> reported) {
+    print(reported, Gates.descriptions());
+  }
+
+  private void print(List<Finding> reported, SequencedMap<String, String> rules) {
     switch (options.format()) {
       case JSON -> spec.commandLine().getOut().printf("%s", new FindingsJson().write(reported));
       case SARIF ->
@@ -62,8 +67,7 @@ final class CheckRun {
               .getOut()
               .printf(
                   "%s",
-                  new FindingsSarif(new ManifestVersion().getVersion()[0], Gates.descriptions())
-                      .write(reported));
+                  new FindingsSarif(new ManifestVersion().getVersion()[0], rules).write(reported));
       case HUMAN -> {
         ColorScheme scheme = spec.commandLine().getColorScheme();
         reported.forEach(finding -> spec.commandLine().getOut().println(styled(scheme, finding)));
