@@ -7,16 +7,23 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
-public record Continuation(String verb, List<String> arguments, int offset, String index) {
+public record Continuation(
+    String verb, List<String> arguments, String line, int place, String index) {
 
   private static final String SEPARATOR = "\u0000";
+  private static final int FIXED = 4;
 
   public Continuation {
     arguments = List.copyOf(arguments);
   }
 
-  public Continuation at(int next) {
-    return new Continuation(verb, arguments, next, index);
+  /** A place in the first line of an answer: place 0 is its start. */
+  public Continuation(String verb, List<String> arguments, int place, String index) {
+    this(verb, arguments, "", place, index);
+  }
+
+  public Continuation at(String after, int next) {
+    return new Continuation(verb, arguments, after, next, index);
   }
 
   public Optional<String> refused(String label, boolean takesArguments, String now) {
@@ -33,7 +40,8 @@ public record Continuation(String verb, List<String> arguments, int offset, Stri
     List<String> parts = new ArrayList<>();
     parts.add(verb);
     parts.add(index);
-    parts.add(Integer.toString(offset));
+    parts.add(line);
+    parts.add(Integer.toString(place));
     parts.addAll(arguments);
     return Base64.getUrlEncoder()
         .withoutPadding()
@@ -46,13 +54,15 @@ public record Continuation(String verb, List<String> arguments, int offset, Stri
           Arrays.asList(
               new String(Base64.getUrlDecoder().decode(id), StandardCharsets.UTF_8)
                   .split(SEPARATOR, -1));
-      return parts.size() < 3 || parts.get(2).startsWith("-")
+      int place = parts.size() < FIXED ? -1 : Integer.parseInt(parts.get(3));
+      return place < 0
           ? Optional.empty()
           : Optional.of(
               new Continuation(
                   parts.get(0),
-                  parts.subList(3, parts.size()),
-                  Integer.parseInt(parts.get(2)),
+                  parts.subList(FIXED, parts.size()),
+                  parts.get(2),
+                  place,
                   parts.get(1)));
     } catch (IllegalArgumentException _) {
       return Optional.empty();

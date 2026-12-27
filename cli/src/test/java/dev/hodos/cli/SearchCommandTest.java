@@ -85,4 +85,24 @@ class SearchCommandTest {
     assertThat(err.toString())
         .startsWith("the index changed since this continuation id was given; ask again without it");
   }
+
+  @Test
+  void whenPageTokensIsZeroThenTheExitCodeIsTwoNamingIt() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    StringWriter out = new StringWriter();
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .setErr(new PrintWriter(err))
+            .execute("search", "gate", "--page-tokens", "0", "--tree", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(out.toString()).isEmpty();
+    assertThat(err.toString()).contains("--page-tokens");
+  }
 }

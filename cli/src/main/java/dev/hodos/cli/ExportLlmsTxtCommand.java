@@ -32,9 +32,9 @@ final class ExportLlmsTxtCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     CacheAssembly cache = CacheAssembly.of(root, options);
-    spec.commandLine()
-        .getOut()
-        .printf("%s", LlmsTxt.render(new Indexing(spec).index(root, false, cache).index()));
+    LlmsTxt.write(
+        new Indexing(spec).index(root, false, cache).index(),
+        piece -> spec.commandLine().getOut().printf("%s", piece));
     cache.finish();
     return 0;
   }

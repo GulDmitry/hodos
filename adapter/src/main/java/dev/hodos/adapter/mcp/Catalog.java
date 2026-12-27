@@ -97,7 +97,14 @@ final class Catalog {
             asking.answer(
                 verb,
                 given,
-                Optional.of(text(arguments.get(Definition.CONTINUE))).filter(id -> !id.isEmpty())));
+                Optional.of(text(arguments.get(Definition.CONTINUE))).filter(id -> !id.isEmpty()),
+                pageTokens(arguments.get(Definition.PAGE_TOKENS))));
+  }
+
+  private static Optional<Integer> pageTokens(@Nullable Object value) {
+    return value instanceof Number number && number.intValue() >= 1
+        ? Optional.of(number.intValue())
+        : Optional.empty();
   }
 
   private static Answer judged(Judging judging, String scope) {

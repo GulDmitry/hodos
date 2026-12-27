@@ -17,7 +17,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
+            (_, _, _, _) -> Answer.of(""),
             new Surface("1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
             OptIns.none())
         .serve(
@@ -41,7 +41,9 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
+            (_, _, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -79,7 +81,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
+            (_, _, _, _) -> Answer.of(""),
             new Surface("1.0", "", List.of("requirement", "scenario"), List.of("links")),
             OptIns.none())
         .serve(
@@ -104,7 +106,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
+            (_, _, _, _) -> Answer.of(""),
             new Surface("1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
             OptIns.none())
         .serve(
@@ -142,7 +144,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
+            (_, _, _, _) -> Answer.of(""),
             new Surface("1.0", "", List.of(), List.of()),
             new OptIns(Optional.empty(), Optional.of(new FakeTasking())))
         .serve(
@@ -173,7 +175,9 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
+            (_, _, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -193,7 +197,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""),
+            (_, _, _, _) -> Answer.of(""),
             new Surface("1.0", "", List.of(), List.of()),
             OptIns.checking(scope -> Answer.of("a.md:1: broken [links] in " + scope + "\n")))
         .serve(
@@ -224,7 +228,9 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (_, _, _) -> Answer.of(""), new Surface("1.0", "", List.of(), List.of()), OptIns.none())
+            (_, _, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            OptIns.none())
         .serve(
             new StringReader(
                 """
@@ -242,7 +248,7 @@ class ToolServerTest {
     StringWriter out = new StringWriter();
 
     new ToolServer(
-            (verb, given, continued) ->
+            (verb, given, continued, _) ->
                 Answer.of(verb.label() + " " + given + " " + continued.orElse("none")),
             new Surface("1.0", "", List.of(), List.of()),
             OptIns.none())
@@ -266,6 +272,35 @@ class ToolServerTest {
             open -> assertThat(open).contains("\"text\":\"open [x] none\""));
   }
 
+  @Test
+  void whenToolGetsPageTokensThenItsAnswerIsCutThere() {
+    StringWriter out = new StringWriter();
+
+    new ToolServer(
+            (verb, _, _, pageTokens) ->
+                Answer.of(verb.label() + " page " + pageTokens.map(String::valueOf).orElse("none")),
+            new Surface("1.0", "", List.of(), List.of()),
+            OptIns.none())
+        .serve(
+            new StringReader(
+                """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search",\
+                "arguments":{"query":"gates","page_tokens":100000},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"open",\
+                "arguments":{"id":["x"]},"_meta":{\
+                "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+                "io.modelcontextprotocol/clientCapabilities":{}}}}
+                """),
+            out);
+
+    assertThat(out.toString().lines())
+        .satisfiesExactly(
+            search -> assertThat(search).contains("\"text\":\"search page 100000\""),
+            open -> assertThat(open).contains("\"text\":\"open page none\""));
+  }
+
   @Nested
   class Refusal {
 
@@ -274,7 +309,7 @@ class ToolServerTest {
       StringWriter out = new StringWriter();
 
       new ToolServer(
-              (_, _, _) -> Answer.refused("no node has the id `x`"),
+              (_, _, _, _) -> Answer.refused("no node has the id `x`"),
               new Surface("1.0", "", List.of(), List.of()),
               OptIns.none())
           .serve(
@@ -296,7 +331,7 @@ class ToolServerTest {
       StringWriter out = new StringWriter();
 
       new ToolServer(
-              (_, _, _) -> Answer.of(""),
+              (_, _, _, _) -> Answer.of(""),
               new Surface("1.0", "", List.of(), List.of()),
               OptIns.none())
           .serve(
@@ -324,7 +359,7 @@ class ToolServerTest {
       StringWriter out = new StringWriter();
 
       new ToolServer(
-              (_, _, _) -> Answer.of(""),
+              (_, _, _, _) -> Answer.of(""),
               new Surface(
                   "1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
               OptIns.none())
@@ -346,7 +381,7 @@ class ToolServerTest {
       StringWriter out = new StringWriter();
 
       new ToolServer(
-              (_, _, _) -> Answer.of(""),
+              (_, _, _, _) -> Answer.of(""),
               new Surface(
                   "1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
               OptIns.none())

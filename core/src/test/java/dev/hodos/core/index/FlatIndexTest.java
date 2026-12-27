@@ -2,6 +2,10 @@ package dev.hodos.core.index;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.page.Capped;
+import dev.hodos.core.page.Continuation;
+import dev.hodos.core.page.Tokens;
+import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -66,7 +70,7 @@ class FlatIndexTest {
     assertThat(flat.stores(index).keySet())
         .containsExactly("business/ordering", "infrastructure/shop");
     assertThat(flat.stores(index).values())
-        .allSatisfy(each -> assertThat(flat.over(each)).isEmpty());
+        .allSatisfy(each -> assertThat(Tokens.of(each)).isLessThanOrEqualTo(40));
     assertThat(flat.renderAll(index).lines())
         .containsExactly(
             "# business/ordering",
@@ -203,8 +207,6 @@ class FlatIndexTest {
                   .build());
 
       assertThat(rendered).isEqualTo("check#requirement:links-reach-files\n");
-      assertThat(flat.over(rendered)).contains("the flat index holds 9 tokens, over its cap of 5");
-      assertThat(new FlatIndex(9).over(rendered)).isEmpty();
     }
 
     @Test
@@ -231,7 +233,7 @@ class FlatIndexTest {
               "check#requirement:anchors-reach-headings An anchor SHALL reach a heading in the",
               "check#requirement:gates-read-trees A gate SHALL read its tree.",
               "check#requirement:links-reach-files A link SHALL reach a file that the tree");
-      assertThat(flat.over(rendered)).isEmpty();
+      assertThat(Tokens.of(rendered)).isLessThanOrEqualTo(56);
     }
 
     @Test
@@ -246,30 +248,26 @@ class FlatIndexTest {
     }
 
     @Test
-    void overAnyNamesTheFirstFlatIndexOverItsCap() {
-      Index one =
-          new TestIndexBuilder()
-              .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-              .build();
-
-      assertThat(new FlatIndex(5).overAny(one))
-          .contains("the flat index holds 9 tokens, over its cap of 5");
-      assertThat(new FlatIndex(9).overAny(one)).isEmpty();
-    }
-
-    @Test
-    void overAnyJudgesEachStoreByItsOwnCapNotAllStoresTogether() {
+    void whenTheIndexFitsItsCapThenItsBytesAreThoseOfTheWholeRender() {
       Index index =
           new TestIndexBuilder()
-              .requirement(
-                  "business/ordering/cart/spec.md", "Carts hold items", 3, "check: A cart.")
-              .requirement(
-                  "infrastructure/shop/api/spec.md", "Api serves carts", 3, "check: An api.")
+              .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+              .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
               .build();
 
-      assertThat(new FlatIndex(9).overAny(index)).isEmpty();
-      assertThat(new FlatIndex(8).overAny(index))
-          .contains("the flat index holds 9 tokens, over its cap of 8");
+      String paged =
+          new Capped(100000)
+              .part(
+                  new FlatIndex(8000).requirements(index, ""),
+                  new Continuation("index", List.of(), 0, "ab"));
+
+      assertThat(paged)
+          .isEqualTo(
+              """
+              check#requirement:gates-read-trees A gate SHALL read its tree.
+              check#requirement:links-reach-files A link SHALL reach a file.
+              """)
+          .isEqualTo(new FlatIndex(8000).render(index));
     }
   }
 }

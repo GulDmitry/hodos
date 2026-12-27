@@ -23,7 +23,7 @@ final class TestCatalogBuilder {
 
   Catalog build() {
     return new Catalog(
-        (_, _, _) -> Answer.of(""),
+        (_, _, _, _) -> Answer.of(""),
         new Surface("1.0", "", List.of(), List.of()),
         new OptIns(judging, tasking));
   }

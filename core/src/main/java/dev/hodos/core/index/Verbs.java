@@ -27,6 +27,12 @@ public final class Verbs {
   }
 
   public Answer answer(Verb verb, List<String> given, Optional<String> continued) {
+    return answer(verb, given, continued, Optional.empty());
+  }
+
+  /** A page of {@code pageTokens} tokens, or of the verb's cap when none is given. */
+  public Answer answer(
+      Verb verb, List<String> given, Optional<String> continued, Optional<Integer> pageTokens) {
     String label = verb.label();
     if (continued.isEmpty()) {
       Optional<String> refused = unasked(verb, given);
@@ -44,10 +50,12 @@ public final class Verbs {
     if (refused.isPresent()) {
       return Answer.refused(refused.get());
     }
+    Capped capped = new Capped(pageTokens.orElseGet(() -> cap(verb)));
+    if (verb == Verb.INDEX) {
+      return Answer.of(capped.part(new FlatIndex(caps.flatIndexTokens()).flat(index), asked));
+    }
     Answer whole = whole(verb, asked.arguments());
-    return whole.refusal().isPresent()
-        ? whole
-        : Answer.of(new Capped(cap(verb)).part(whole.text(), asked));
+    return whole.refusal().isPresent() ? whole : Answer.of(capped.part(whole.text(), asked));
   }
 
   private static Optional<String> unasked(Verb verb, List<String> given) {
@@ -84,7 +92,7 @@ public final class Verbs {
   private Answer whole(Verb verb, List<String> arguments) {
     Lookup lookup = new Lookup(index);
     return switch (verb) {
-      case INDEX -> Answer.of(new FlatIndex(caps.flatIndexTokens()).renderAll(index));
+      case INDEX -> throw new IllegalStateException("`index` is answered by its lines");
       case ROUTE ->
           Answer.of(
               new Routes(index, caps.routeCapabilities(), caps.routeRequirements())

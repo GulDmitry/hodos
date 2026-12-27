@@ -277,7 +277,8 @@ class IndexCommandTest {
     @TempDir private Path root;
 
     @Test
-    void idsAlonePastTheCapExitOneNamingSizeAndCap() throws IOException {
+    void whenTheIdsAlonePassTheCapThenHodosIndexExitsZeroAndPrintsEveryIdWithNoSummary()
+        throws IOException {
       Files.createDirectories(root.resolve("openspec/specs/check"));
       Files.writeString(
           root.resolve("openspec/specs/check/spec.md"),
@@ -297,9 +298,9 @@ class IndexCommandTest {
 
       int exit = hodos.execute("index", root.toString());
 
-      assertThat(exit).isOne();
-      assertThat(out.toString()).isEmpty();
-      assertThat(err.toString()).isEqualTo("the flat index holds 6 tokens, over its cap of 5\n");
+      assertThat(exit).isZero();
+      assertThat(out.toString()).isEqualTo("check#requirement:gates\n");
+      assertThat(err.toString()).isEmpty();
     }
 
     @Test

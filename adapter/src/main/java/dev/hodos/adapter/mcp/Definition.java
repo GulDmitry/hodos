@@ -9,6 +9,7 @@ import java.util.Map;
 record Definition(String name, String description, Map<String, Object> schema) {
 
   static final String CONTINUE = "continue";
+  static final String PAGE_TOKENS = "page_tokens";
   static final String CHECK = "check";
   static final String SCOPE = "scope";
   static final String TASKS = "tasks";
@@ -28,6 +29,12 @@ record Definition(String name, String description, Map<String, Object> schema) {
         described(
             STRING,
             "The continuation id a cut answer ends with, given beside the same arguments."));
+    Map<String, Object> page =
+        described(
+            "integer",
+            "The size of the answer's page in tokens; default the verb's cap, no maximum.");
+    page.put("minimum", 1);
+    properties.put(PAGE_TOKENS, page);
     return new Definition(
         verb.label(),
         verb.description(),

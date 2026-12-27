@@ -71,7 +71,8 @@ final class Serving {
                 + ": run hodos app-index first");
       }
       return new ToolServer(
-          (verb, given, continued) -> answer(folder.get(), verb, given, continued),
+          (verb, given, continued, pageTokens) ->
+              answer(folder.get(), verb, given, continued, pageTokens),
           surface,
           new OptIns(
               switched.check()
@@ -92,10 +93,18 @@ final class Serving {
     }
   }
 
-  private Answer answer(Path root, Verb verb, List<String> given, Optional<String> continued) {
+  private Answer answer(
+      Path root,
+      Verb verb,
+      List<String> given,
+      Optional<String> continued,
+      Optional<Integer> pageTokens) {
     CacheAssembly cache = CacheAssembly.of(root, options);
     try {
-      return new Indexing(spec).index(root, false, cache).verbs().answer(verb, given, continued);
+      return new Indexing(spec)
+          .index(root, false, cache)
+          .verbs()
+          .answer(verb, given, continued, pageTokens);
     } catch (ParameterException e) {
       return Answer.refused(String.valueOf(e.getMessage()));
     } finally {

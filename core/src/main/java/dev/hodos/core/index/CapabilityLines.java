@@ -1,38 +1,57 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.page.Answer;
-import java.util.stream.Collectors;
+import dev.hodos.core.page.Lines;
+import java.util.List;
+import java.util.Optional;
 
 public final class CapabilityLines {
 
-  private final Index index;
+  private static final int BATCH = 256;
+
+  private final IndexReads reads;
   private final FlatIndex flat;
 
-  public CapabilityLines(Index index, FlatIndex flat) {
-    this.index = index;
+  public CapabilityLines(IndexReads reads, FlatIndex flat) {
+    this.reads = reads;
     this.flat = flat;
   }
 
   public String all() {
-    return index.nodes().stream()
-        .filter(node -> node.kind() == NodeKind.CAPABILITY)
-        .map(node -> {
-          String purpose = purpose(node);
-          return name(node) + (purpose.isEmpty() ? "" : " " + purpose) + "\n";
-        })
-        .collect(Collectors.joining());
+    StringBuilder lines = new StringBuilder();
+    String after = "";
+    List<IndexNode> batch = reads.capabilities(after, BATCH);
+    while (!batch.isEmpty()) {
+      for (IndexNode node : batch) {
+        String purpose = purpose(node);
+        lines.append(name(node)).append(purpose.isEmpty() ? "" : " " + purpose).append("\n");
+        after = node.id();
+      }
+      batch = reads.capabilities(after, BATCH);
+    }
+    return lines.toString();
   }
 
   public Answer of(String capability) {
-    boolean known =
-        index.nodes().stream()
-            .anyMatch(node -> node.kind() == NodeKind.CAPABILITY && name(node).equals(capability));
-    if (!known) {
-      return Answer.refused("no capability is named `" + capability + "`");
-    }
+    return lines(capability)
+        .map(lines -> {
+          StringBuilder text = new StringBuilder();
+          lines.forEach(text::append);
+          return Answer.of(text.toString());
+        })
+        .orElseGet(() -> unknown(capability));
+  }
+
+  /** The lines of one capability's requirements, or none when no capability has the name. */
+  public Optional<Lines> lines(String capability) {
     String prefix = capability + "#";
-    return Answer.of(flat.render(index.where(node -> node.id().startsWith(prefix))));
+    boolean known =
+        reads.capabilities(prefix, 1).stream().anyMatch(node -> node.id().startsWith(prefix));
+    return known ? Optional.of(flat.requirements(reads, prefix)) : Optional.empty();
+  }
+
+  private static Answer unknown(String capability) {
+    return Answer.refused("no capability is named `" + capability + "`");
   }
 
   private static String name(IndexNode node) {

@@ -1,9 +1,10 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.page.Lines;
 import dev.hodos.core.page.Tokens;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -13,6 +14,7 @@ public final class FlatIndex {
 
   private static final int LINE_MARKS = 2;
   private static final int MIN_STORES = 2;
+  private static final int BATCH = 512;
 
   private final int cap;
   private final IndexShape shape;
@@ -30,37 +32,20 @@ public final class FlatIndex {
     return cap;
   }
 
-  public String render(Index index) {
-    List<IndexNode> requirements =
-        index.nodes().stream().filter(node -> node.kind() == NodeKind.REQUIREMENT).toList();
-    List<Prose> summaries = requirements.stream().map(shape::prose).toList();
-    int budget =
-        Tokens.chars(cap)
-            - requirements.stream().mapToInt(node -> shape.name(node).length() + LINE_MARKS).sum()
-            - headings(requirements).stream().mapToInt(String::length).sum();
-    Summary cut = new Summary(level(summaries, budget));
+  public String render(IndexReads reads) {
     StringBuilder rendered = new StringBuilder();
-    String heading = null;
-    for (int at = 0; at < requirements.size(); at++) {
-      IndexNode node = requirements.get(at);
-      String capability = shape.capability(node);
-      if (shape.grouped() && !capability.equals(heading)) {
-        heading = capability;
-        rendered.append(heading(capability));
-      }
-      rendered.append(line(shape.name(node), cut.cut(summaries.get(at)).orElse("")));
-    }
+    requirements(reads, "").forEach(rendered::append);
     return rendered.toString();
   }
 
-  private List<String> headings(List<IndexNode> requirements) {
-    return shape.grouped()
-        ? requirements.stream().map(shape::capability).distinct().map(FlatIndex::heading).toList()
-        : List.of();
-  }
-
-  private static String heading(String capability) {
-    return "## " + capability + "#requirement:\n";
+  /**
+   * The lines of the requirements whose id starts with the prefix, read from the index by range. A
+   * summary is cut so that the lines fit the cap, and when the ids alone pass it every line is its
+   * id alone: the index is never refused.
+   */
+  public Lines requirements(IndexReads reads, String prefix) {
+    int level = level(reads, prefix);
+    return key -> line(reads, prefix, level, key);
   }
 
   /** One flat index a store, each under its own cap; empty for a tree of fewer than two stores. */
@@ -84,35 +69,80 @@ public final class FlatIndex {
     return flats;
   }
 
-  public String renderAll(Index index) {
+  /** The flat index of a tree: one list, or one list a store, each headed by its store. */
+  public Lines flat(Index index) {
     SortedMap<String, String> flats = stores(index);
     return flats.isEmpty()
-        ? render(index)
-        : flats.entrySet().stream()
-            .map(flat -> "# " + flat.getKey() + "\n" + flat.getValue())
-            .collect(Collectors.joining());
+        ? requirements(index, "")
+        : Lines.of(
+            flats.entrySet().stream()
+                .map(flat -> "# " + flat.getKey() + "\n" + flat.getValue())
+                .collect(Collectors.joining()));
   }
 
-  public Optional<String> overAny(Index index) {
-    SortedMap<String, String> flats = stores(index);
-    return (flats.isEmpty() ? List.of(render(index)) : List.copyOf(flats.values()))
-        .stream().map(this::over).flatMap(Optional::stream).findFirst();
+  public String renderAll(Index index) {
+    StringBuilder rendered = new StringBuilder();
+    flat(index).forEach(rendered::append);
+    return rendered.toString();
   }
 
-  public Optional<String> over(String flat) {
-    int tokens = Tokens.of(flat);
-    return tokens > cap
-        ? Optional.of("the flat index holds " + tokens + " tokens, over its cap of " + cap)
-        : Optional.empty();
+  private int level(IndexReads reads, String prefix) {
+    SortedMap<Integer, Integer> lengths = new TreeMap<>();
+    int fixed = 0;
+    String heading = null;
+    String after = prefix;
+    List<IndexNode> batch = reads.requirements(after, BATCH);
+    while (!batch.isEmpty() && batch.getFirst().id().startsWith(prefix)) {
+      for (IndexNode node : batch) {
+        if (!node.id().startsWith(prefix)) {
+          return fit(lengths, Tokens.chars(cap) - fixed);
+        }
+        fixed += shape.name(node).length() + LINE_MARKS;
+        String capability = shape.capability(node);
+        if (shape.grouped() && !capability.equals(heading)) {
+          heading = capability;
+          fixed += heading(capability).length();
+        }
+        lengths.merge(shape.prose(node).text().length(), 1, Integer::sum);
+        after = node.id();
+      }
+      batch = reads.requirements(after, BATCH);
+    }
+    return fit(lengths, Tokens.chars(cap) - fixed);
   }
 
-  private static int level(List<Prose> summaries, int budget) {
-    List<Integer> lengths = summaries.stream().map(summary -> summary.text().length()).toList();
+  private Optional<Lines.Line> line(IndexReads reads, String prefix, int level, String key) {
+    List<IndexNode> next = reads.requirements(key.compareTo(prefix) < 0 ? prefix : key, 2);
+    if (next.isEmpty() || !next.getFirst().id().startsWith(prefix)) {
+      return Optional.empty();
+    }
+    IndexNode node = next.getFirst();
+    String capability = shape.capability(node);
+    boolean heads =
+        shape.grouped()
+            && (key.isEmpty()
+                || reads.node(key).map(shape::capability).filter(capability::equals).isEmpty());
+    String text =
+        (heads ? heading(capability) : "")
+            + rendered(shape.name(node), new Summary(level).cut(shape.prose(node)).orElse(""));
+    boolean last = next.size() < 2 || !next.get(1).id().startsWith(prefix);
+    return Optional.of(new Lines.Line(node.id(), text, last));
+  }
+
+  private static String heading(String capability) {
+    return "## " + capability + "#requirement:\n";
+  }
+
+  private static int fit(SortedMap<Integer, Integer> lengths, int budget) {
     int low = 0;
-    int high = lengths.stream().mapToInt(Integer::intValue).max().orElse(0);
+    int high = lengths.isEmpty() ? 0 : lengths.lastKey();
     while (low < high) {
       int middle = (low + high + 1) / 2;
-      if (lengths.stream().mapToInt(each -> Math.min(each, middle)).sum() <= budget) {
+      long sum = 0;
+      for (Map.Entry<Integer, Integer> each : lengths.entrySet()) {
+        sum += (long) Math.min(each.getKey(), middle) * each.getValue();
+      }
+      if (sum <= budget) {
         low = middle;
       } else {
         high = middle - 1;
@@ -121,7 +151,7 @@ public final class FlatIndex {
     return low;
   }
 
-  private static String line(String id, String summary) {
+  private static String rendered(String id, String summary) {
     return summary.isEmpty() ? id + "\n" : id + " " + summary + "\n";
   }
 }

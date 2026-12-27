@@ -88,7 +88,7 @@ class VerbsTest {
                             + " gates the tree, zero when none does, two when the question was"
                             + " wrong.")
                     .build())
-            .verbs(new Caps(200, 8000, new TokenCaps(50, 2000, 2000, 2000, 2000), 5, 3, 10));
+            .verbs(new Caps(200, 8000, new TokenCaps(70, 2000, 2000, 2000, 2000), 5, 3, 10));
 
     String answer = verbs.answer(Verb.INDEX, List.of(), Optional.empty()).text();
 
@@ -200,5 +200,43 @@ class VerbsTest {
         .contains(
             "the query's vector holds 2 values and the vector of `adr#d7` 1; refresh the vectors"
                 + " with one embedding model");
+  }
+
+  @Test
+  void whenTheCallerSetsOnePageOfThreeHundredThousandTokensThenTheAnswerComesWholeUpToThatSize() {
+    TestIndexBuilder tree = new TestIndexBuilder();
+    for (int at = 0; at < 300; at++) {
+      tree = tree.node("adr#d" + at, NodeKind.DECISION, "D" + at, "gates ".repeat(100));
+    }
+    Verbs verbs =
+        new TestVerbsBuilder(tree.build())
+            .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 50, 2000, 2000), 5, 3, 10));
+
+    Answer cut = verbs.answer(Verb.SEARCH, List.of("gates", "decision"), Optional.empty());
+    Answer whole =
+        verbs.answer(
+            Verb.SEARCH, List.of("gates", "decision"), Optional.empty(), Optional.of(300000));
+
+    assertThat(cut.text()).contains("\ncontinuation: ");
+    assertThat(whole.text()).doesNotContain("continuation").hasSizeGreaterThan(cut.text().length());
+  }
+
+  @Test
+  void whenContinuationIsAskedWithAnotherPageSizeThenThePartsStillJoinToTheWhole() {
+    TestIndexBuilder tree = new TestIndexBuilder();
+    for (int at = 0; at < 60; at++) {
+      tree = tree.node("adr#d" + at, NodeKind.DECISION, "D" + at, "gates ".repeat(20));
+    }
+    Verbs verbs =
+        new TestVerbsBuilder(tree.build())
+            .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 400, 2000, 2000), 5, 3, 10));
+    List<String> asked = List.of("gates", "decision");
+    String whole = verbs.answer(Verb.SEARCH, asked, Optional.empty(), Optional.of(300000)).text();
+
+    String first = verbs.answer(Verb.SEARCH, asked, Optional.empty(), Optional.of(100)).text();
+    String id = first.substring(first.lastIndexOf("continuation: ") + 14).strip();
+    String second = verbs.answer(Verb.SEARCH, asked, Optional.of(id), Optional.of(300000)).text();
+
+    assertThat(first.substring(0, first.indexOf("\ncontinuation: ")) + second).isEqualTo(whole);
   }
 }

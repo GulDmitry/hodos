@@ -8,5 +8,6 @@ import java.util.Optional;
 @FunctionalInterface
 public interface Asking {
 
-  Answer answer(Verb verb, List<String> given, Optional<String> continued);
+  Answer answer(
+      Verb verb, List<String> given, Optional<String> continued, Optional<Integer> pageTokens);
 }

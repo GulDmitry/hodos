@@ -5,7 +5,6 @@ import dev.hodos.cli.compose.CacheOptions;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexShape;
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
@@ -59,13 +58,10 @@ final class IndexCommand implements Callable<Integer> {
       cache.finish();
       return exit;
     }
-    FlatIndex flat = new FlatIndex(indexed.configuration().caps().flatIndexTokens(), shape);
-    String rendered = flat.renderAll(indexed.index());
-    Optional<String> over = flat.overAny(indexed.index());
-    over.ifPresentOrElse(
-        message -> spec.commandLine().getErr().printf("%s\n", message),
-        () -> spec.commandLine().getOut().printf("%s", rendered));
+    new FlatIndex(indexed.configuration().caps().flatIndexTokens(), shape)
+        .flat(indexed.index())
+        .forEach(line -> spec.commandLine().getOut().printf("%s", line));
     cache.finish();
-    return over.isPresent() ? 1 : 0;
+    return 0;
   }
 }

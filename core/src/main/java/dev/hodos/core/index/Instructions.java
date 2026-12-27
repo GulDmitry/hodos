@@ -1,6 +1,5 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.graph.NodeKind;
 import java.util.List;
 
 public final class Instructions {
@@ -8,6 +7,7 @@ public final class Instructions {
   private static final int MOST = 2000;
   private static final int NAME = 64;
   private static final int TAIL = 80;
+  private static final int BATCH = 256;
 
   private final String name;
 
@@ -21,7 +21,7 @@ public final class Instructions {
         + "` through its MCP tools: `route` names what a task touches, `open` reads it.\n";
   }
 
-  public String of(Index index) {
+  public String of(IndexReads reads) {
     String preamble =
         "`"
             + name
@@ -32,24 +32,28 @@ public final class Instructions {
             + " cut answer ends with a continuation id to pass as `continue`.\n\n"
             + "Capabilities:\n";
     StringBuilder text = new StringBuilder(preamble);
-    List<IndexNode> capabilities =
-        index.nodes().stream().filter(node -> node.kind() == NodeKind.CAPABILITY).toList();
-    int listed = 0;
-    for (IndexNode capability : capabilities) {
-      String line =
-          "- "
-              + capability.title()
-              + (capability.summary().isEmpty() ? "" : ": " + capability.summary())
-              + "\n";
-      if (text.length() + line.length() > MOST - TAIL) {
-        break;
+    int unlisted = 0;
+    String after = "";
+    List<IndexNode> batch = reads.capabilities(after, BATCH);
+    while (!batch.isEmpty()) {
+      for (IndexNode capability : batch) {
+        String line =
+            "- "
+                + capability.title()
+                + (capability.summary().isEmpty() ? "" : ": " + capability.summary())
+                + "\n";
+        if (unlisted == 0 && text.length() + line.length() <= MOST - TAIL) {
+          text.append(line);
+        } else {
+          unlisted++;
+        }
       }
-      text.append(line);
-      listed++;
+      after = batch.getLast().id();
+      batch = reads.capabilities(after, BATCH);
     }
-    if (listed < capabilities.size()) {
+    if (unlisted > 0) {
       text.append("- and ")
-          .append(capabilities.size() - listed)
+          .append(unlisted)
           .append(" more: `route` finds the one a task touches.\n");
     }
     return text.toString();

@@ -21,6 +21,12 @@ final class VerbOptions {
   @Option(names = "--continue", paramLabel = "<id>", description = "The rest of an answer.")
   private Optional<String> continued = Optional.empty();
 
+  @Option(
+      names = "--page-tokens",
+      paramLabel = "<n>",
+      description = "The size of the page in tokens; default the verb's cap, no maximum.")
+  private Optional<Integer> pageTokens = Optional.empty();
+
   @Mixin private final CacheOptions cache = new CacheOptions();
 
   @Spec(Spec.Target.MIXEE)
@@ -31,9 +37,16 @@ final class VerbOptions {
   }
 
   void answer(Verb verb, List<String> given) {
+    if (pageTokens.filter(tokens -> tokens < 1).isPresent()) {
+      throw new ParameterException(
+          spec.commandLine(), "`--page-tokens` is " + pageTokens.get() + ", not 1 or more");
+    }
     CacheAssembly opened = CacheAssembly.of(root, cache);
     Answer answer =
-        new Indexing(spec).index(root, false, opened).verbs().answer(verb, given, continued);
+        new Indexing(spec)
+            .index(root, false, opened)
+            .verbs()
+            .answer(verb, given, continued, pageTokens);
     opened.finish();
     answer
         .refusal()
