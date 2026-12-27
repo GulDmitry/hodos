@@ -28,4 +28,13 @@ class CappedTest {
   void partWhoseOnlyLineIsTheContinuationIsCut() {
     assertThat(Capped.cut("\ncontinuation: ab\n")).isTrue();
   }
+
+  @Test
+  void partOfLongAnswerHoldsNoMoreThanTheCapWithItsContinuationLine() {
+    String part =
+        new Capped(40).part("x".repeat(500), new Continuation("open", List.of("x"), 0, "ab"));
+
+    assertThat(part).hasSize(160).endsWith("\n");
+    assertThat(Capped.cut(part)).isTrue();
+  }
 }

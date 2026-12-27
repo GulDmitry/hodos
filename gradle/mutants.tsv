@@ -52,3 +52,4 @@ dev.hodos.core.graph.TermName	folded	EmptyObjectReturnValsMutator	the empty name
 dev.hodos.core.index.Routes	better	ConditionalsBoundaryMutator	a tie needs two capabilities of one id, and a graph holds each capability id once
 dev.hodos.core.layer.FieldFact	lambda$layer$0	ConditionalsBoundaryMutator	indexOf starts past the namespace, so it is never 0 and greater than 0 and at least 0 agree
 dev.hodos.core.index.IndexShape	capability	ConditionalsBoundaryMutator	an id with the hash at index 0 names the empty capability either way
+dev.hodos.core.index.SummaryWriter	write	VoidMethodCallMutator	an index holds its nodes sorted by id, so the entries are sorted before the sort runs
