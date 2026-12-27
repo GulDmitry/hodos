@@ -10,13 +10,13 @@ class RecommendersTest {
 
   @Test
   void everyKindOfAdviceHasItsRecommender() {
-    assertThat(Recommenders.all(_ -> false, List.of())).hasSize(13);
+    assertThat(Recommenders.all(_ -> false, List.of())).hasSize(12);
   }
 
   @Test
-  void whenTheRecommendersAreListedThenTheSplitOfSubjectsIsAmongThem() {
+  void whenTheDefaultRecommendersAreListedThenTheUnmeasuredSplitOfSubjectsIsNotAmongThem() {
     assertThat(Recommenders.all(_ -> false, List.of()))
         .extracting(Recommender::getClass)
-        .contains(SplitSubjectsRecommender.class);
+        .doesNotContain(SplitSubjectsRecommender.class);
   }
 }

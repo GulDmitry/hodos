@@ -118,7 +118,7 @@
     "from" : "advise#requirement:a-requirement-of-two-subjects-is-advised-to-split",
     "kind" : "mentions",
     "to" : "#code:SplitSubjectsRecommender",
-    "fingerprint" : "a867203507a9592e275e4f82ad2309696f6c137458c600971d1a339c61d55e9a"
+    "fingerprint" : "1af739538dbd1ad813ac7fc013afa24cd9eb641f9b4a7bdbf41b4109de46e17b"
   }, {
     "from" : "advise#requirement:advise-never-edits-a-file",
     "kind" : "mentions",
