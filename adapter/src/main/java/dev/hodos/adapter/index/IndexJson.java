@@ -11,6 +11,10 @@ final class IndexJson {
 
   private IndexJson() {}
 
+  static JsonMapper compact() {
+    return mapper().rebuild().disable(SerializationFeature.INDENT_OUTPUT).build();
+  }
+
   static JsonMapper mapper() {
     return JsonMapper.builder()
         .enable(SerializationFeature.INDENT_OUTPUT)

@@ -33,7 +33,7 @@ class FreshIndexTest {
         "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
     FreshIndex index =
-        new FreshIndex(new IndexFile(root), new IndexCompiler(new Summary(200)), "abc-25");
+        new FreshIndex(new IndexFolder(root), new IndexCompiler(new Summary(200)), "abc-25");
     index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
     Files.writeString(
         spec,
@@ -47,7 +47,7 @@ class FreshIndexTest {
     assertThat(answered.nodes())
         .extracting(IndexNode::summary)
         .containsExactly("", "check: A gate SHALL stop.", "");
-    assertThat(new IndexFile(root).read()).contains(answered);
+    assertThat(new IndexFolder(root).read()).contains(answered);
   }
 
   @ParameterizedTest
@@ -63,7 +63,7 @@ class FreshIndexTest {
     Files.createDirectories(spec.getParent());
     Files.writeString(spec, "# check Specification\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexFile file = new IndexFile(root);
+    IndexFolder file = new IndexFolder(root);
     FreshIndex index = new FreshIndex(file, new IndexCompiler(new Summary(200)), "abc-25");
     file.write(
         new Index(
@@ -85,7 +85,7 @@ class FreshIndexTest {
     Files.createDirectories(spec.getParent());
     Files.writeString(spec, "# check Specification\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexFile file = new IndexFile(root);
+    IndexFolder file = new IndexFolder(root);
     file.write(
         new Index(
             List.of(),

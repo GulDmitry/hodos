@@ -3,7 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.index.FreshIndex;
-import dev.hodos.adapter.index.IndexFile;
+import dev.hodos.adapter.index.IndexFolder;
 import dev.hodos.adapter.index.SummariesFile;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.model.ModelDrivers;
@@ -50,7 +50,7 @@ final class Indexing {
       Configuration configuration = assembly.configuration(root);
       FreshIndex index =
           new FreshIndex(
-              new IndexFile(root),
+              new IndexFolder(root),
               new IndexCompiler(new Summary(configuration.caps().summaryChars())),
               new ToolKey().value());
       DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
