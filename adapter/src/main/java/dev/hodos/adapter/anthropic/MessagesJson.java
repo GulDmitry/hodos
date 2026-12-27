@@ -29,9 +29,13 @@ final class MessagesJson {
 
   String request(String model, Conversation conversation) {
     ObjectNode root = mapper.createObjectNode();
-    root.put("model", model)
-        .put("max_tokens", ModelEndpoint.OUTPUT_TOKENS)
-        .put("system", conversation.system());
+    root.put("model", model).put("max_tokens", ModelEndpoint.OUTPUT_TOKENS);
+    root.putArray("system")
+        .addObject()
+        .put(TYPE, TEXT)
+        .put(TEXT, conversation.system())
+        .putObject("cache_control")
+        .put(TYPE, "ephemeral");
     ArrayNode messages = root.putArray("messages");
     String role = "";
     ArrayNode blocks = mapper.createArrayNode();
@@ -70,11 +74,14 @@ final class MessagesJson {
     StringBuilder text = new StringBuilder();
     List<ToolCall> calls = new ArrayList<>();
     root.path(CONTENT).forEach(block -> block(block, text, calls));
+    JsonNode usage = root.path("usage");
     return new Turn(
         text.toString(),
         calls,
-        root.path("usage").path("input_tokens").asInt(0),
-        root.path("usage").path("output_tokens").asInt(0));
+        usage.path("input_tokens").asInt(0),
+        usage.path("output_tokens").asInt(0),
+        usage.path("cache_creation_input_tokens").asInt(0),
+        usage.path("cache_read_input_tokens").asInt(0));
   }
 
   private void block(JsonNode block, StringBuilder text, List<ToolCall> calls) {

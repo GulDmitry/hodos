@@ -7,6 +7,7 @@ import dev.hodos.core.nav.Effort;
 import dev.hodos.core.nav.Ending;
 import dev.hodos.core.nav.Score;
 import dev.hodos.core.nav.Totals;
+import dev.hodos.core.nav.Usage;
 import dev.hodos.core.nav.Walking;
 import java.util.List;
 import java.util.OptionalInt;
@@ -91,5 +92,21 @@ class NavReportJsonTest {
               }
             }
             """);
+  }
+
+  @Test
+  void whenTheRunReadTokensFromTheCacheThenTheReportNamesThemApart() {
+    String json =
+        new NavReportJson()
+            .write(
+                List.of(),
+                new Totals(0, 0, 0, 0, 0, 0, new Walking(0, 0, 0, 0)),
+                new Usage(70, 30, 500, 900));
+
+    assertThat(json)
+        .contains("\"usage\" : {")
+        .contains("\"inputTokens\" : 70")
+        .contains("\"cacheWritten\" : 500")
+        .contains("\"cacheRead\" : 900");
   }
 }

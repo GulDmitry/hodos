@@ -9,6 +9,7 @@ import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
+import dev.hodos.core.nav.Usage;
 import dev.hodos.nav.ArmTools;
 import dev.hodos.nav.NavRun;
 import dev.hodos.nav.Report;
@@ -102,12 +103,20 @@ final class NavRunCommand implements Callable<Integer> {
           .printf(
               "%s",
               chosen == ReportFormat.JSON
-                  ? new NavReportJson().write(report.rows(), report.totals())
+                  ? new NavReportJson().write(report.rows(), report.totals(), spent(runs))
                   : report.text());
     } catch (CaseException | ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;
+  }
+
+  private static Usage spent(List<Transcript> runs) {
+    return new Usage(
+        runs.stream().mapToInt(run -> run.usage().inputTokens()).sum(),
+        runs.stream().mapToInt(run -> run.usage().outputTokens()).sum(),
+        runs.stream().mapToInt(run -> run.usage().cacheWritten()).sum(),
+        runs.stream().mapToInt(run -> run.usage().cacheRead()).sum());
   }
 
   static List<Case> chosen(List<Case> read, List<String> only, CommandSpec spec) {

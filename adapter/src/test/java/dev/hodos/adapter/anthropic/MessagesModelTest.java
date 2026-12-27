@@ -77,7 +77,7 @@ class MessagesModelTest {
     assertThat(http.sent().getFirst().body())
         .isEqualTo(
             """
-            {"model":"abc-small","max_tokens":4096,"system":"Find.","messages":[\
+            {"model":"abc-small","max_tokens":4096,"system":[{"type":"text","text":"Find.","cache_control":{"type":"ephemeral"}}],"messages":[\
             {"role":"user","content":[{"type":"text","text":"Which rule holds?"}]},\
             {"role":"assistant","content":[{"type":"text","text":"Opening."},\
             {"type":"tool_use","id":"c1","name":"open","input":{"id":"check#a"}},\
