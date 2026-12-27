@@ -2,12 +2,15 @@ package dev.hodos.core.org.draft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.model.Finding;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.DraftJudge;
 import dev.hodos.core.port.Model;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class DraftsTest {
 
@@ -220,5 +223,38 @@ class DraftsTest {
     assertThat(result.page("orders", existing))
         .contains("Specifies: `get-orders`", "### Requirement: Fresh")
         .doesNotContain("Stale");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"3,First", "10,First", "11,Second", "18,Second", "19,Third", "99,Third"})
+  void findingOnOneLineOfTheJudgedPageRefusesTheRequirementHoldingThatLine(
+      int line, String refused) {
+    String answer =
+        new TestDraftBuilder()
+            .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
+            .requirement("Second", "The system SHALL count orders.", "`op:get-orders`")
+            .requirement("Third", "The system SHALL show orders.", "`op:get-orders`")
+            .build();
+    DraftJudge judge =
+        _ -> List.of(new Finding("evidence", "draft.md", line, "unsupported", false));
+
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), judge).draft(new TestDraftBuilder().request());
+
+    assertThat(result.refused()).extracting(Drafts.Refusal::requirement).containsExactly(refused);
+  }
+
+  @Test
+  void findingAboveEveryRequirementRefusesNone() {
+    String answer =
+        new TestDraftBuilder()
+            .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
+            .build();
+    DraftJudge judge = _ -> List.of(new Finding("evidence", "draft.md", 2, "title", false));
+
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), judge).draft(new TestDraftBuilder().request());
+
+    assertThat(result.refused()).isEmpty();
   }
 }

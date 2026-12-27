@@ -37,3 +37,10 @@ dev.hodos.adapter.java.JavaSymbols	declaration	ConditionalsBoundaryMutator	a sym
 dev.hodos.adapter.java.JavaSymbols	text	ConditionalsBoundaryMutator	a symbol starting with the member mark names no type either way
 dev.hodos.core.index.Instructions	<init>	ConditionalsBoundaryMutator	a 64-character name cut to 64 is itself
 dev.hodos.adapter.java.JavaMembers	lambda$type$3	BooleanTrueReturnValsMutator	of several types of one name the declared one is the first, which is also the first the parser finds
+dev.hodos.core.graph.TermName	folded	EmptyObjectReturnValsMutator	an empty name returns itself, which is the empty string
+dev.hodos.core.org.Calls	lambda$queues$0	BooleanTrueReturnValsMutator	a publisher listening to its own queue joins its container to itself, which edge drops
+dev.hodos.core.org.Calls	shape	ConditionalsBoundaryMutator	the text is stripped, so a space cannot be at index 0; the path starts with a slash, so a question mark cannot be at index 0
+dev.hodos.core.org.Calls	untrailed	ConditionalsBoundaryMutator	a lone slash becomes the empty path on both sides of every match alike
+dev.hodos.core.org.render.Homes	lambda$new$0	BooleanTrueReturnValsMutator	an id starting with #container: is a container node's, so the kind filter drops nothing the lookup reads
+dev.hodos.core.org.render.Stores	lambda$infrastructure$2	BooleanTrueReturnValsMutator	the lookup of a node that is no container gives null, which Optional.ofNullable drops
+dev.hodos.core.org.render.Stores	fitted	ConditionalsBoundaryMutator	with one capability left, one part and two parts give the same single store

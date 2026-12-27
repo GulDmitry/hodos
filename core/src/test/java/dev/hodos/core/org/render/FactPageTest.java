@@ -86,4 +86,50 @@ class FactPageTest {
         .contains("## Named in other contexts")
         .contains("[business/billing/order](../../../business/billing/order/facts.md)");
   }
+
+  @Test
+  void rowOfExactlyTheNodeBudgetKeepsItsWholeSummary() {
+    Fact fact =
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+
+    String page = new FactPage(58).render(new Capability("order", List.of(fact), List.of()));
+
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` | An order |");
+  }
+
+  @Test
+  void rowWithRoomForNothingButTheCutMarkLosesItsSummary() {
+    Fact fact =
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+
+    String page = new FactPage(53).render(new Capability("order", List.of(fact), List.of()));
+
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` |  |");
+  }
+
+  @Test
+  void rowWithRoomForOneCharacterMoreThanTheCutMarkKeepsItAndTheMark() {
+    Fact fact =
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+
+    String page = new FactPage(54).render(new Capability("order", List.of(fact), List.of()));
+
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` | A... |");
+  }
+
+  @Test
+  void factsNamedInOneHomeAreCountedInThePluralAndOneInTheSingular() {
+    Capability capability =
+        new Capability(
+            "order",
+            List.of(),
+            List.of(
+                new Capability.Link("#entity:A", "business/billing", "order"),
+                new Capability.Link("#entity:B", "business/billing", "order"),
+                new Capability.Link("#entity:C", "business/cart", "cart")));
+
+    assertThat(new FactPage(400).render(capability))
+        .contains("- 2 facts are homed in [business/billing/order]")
+        .contains("- 1 fact is homed in [business/cart/cart]");
+  }
 }

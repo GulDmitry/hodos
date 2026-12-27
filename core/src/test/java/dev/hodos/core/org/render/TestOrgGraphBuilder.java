@@ -90,6 +90,30 @@ final class TestOrgGraphBuilder {
     return fact(NodeKind.MESSAGE, repository, name, Map.of("request", request));
   }
 
+  TestOrgGraphBuilder linked(String from, EdgeKind kind, String to, String text) {
+    edges.add(
+        new Edge(
+            new CanonicalId(from),
+            kind,
+            new CanonicalId(to),
+            new Span("model/workspace.json", 1, 1),
+            text,
+            text));
+    return this;
+  }
+
+  TestOrgGraphBuilder publishing(String repository, String name, String queue) {
+    return fact(NodeKind.MESSAGE, repository, name, Map.of("publishes", queue));
+  }
+
+  TestOrgGraphBuilder listening(String repository, String name, String queue) {
+    return fact(NodeKind.MESSAGE, repository, name, Map.of("listens", queue));
+  }
+
+  TestOrgGraphBuilder serving(String repository, String name, Map<String, String> fields) {
+    return fact(NodeKind.OPERATION, repository, name, fields);
+  }
+
   TestOrgGraphBuilder fact(String repository, NodeKind kind, String name) {
     return fact(kind, repository, name, Map.of());
   }

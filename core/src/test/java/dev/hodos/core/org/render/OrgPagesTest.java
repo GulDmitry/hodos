@@ -2,8 +2,12 @@ package dev.hodos.core.org.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.Diagnostic;
+import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -129,5 +133,72 @@ class OrgPagesTest {
                         != 1)
                 .count())
         .isZero();
+  }
+
+  @Test
+  void diagnosticOfTheReferencesIsOneNoticeWithItsCodeAndSubject() {
+    Fragment references =
+        new Fragment(
+            List.of(),
+            List.of(),
+            List.of(new Diagnostic("unowned-container", "#container:Shop/Api", List.of())));
+
+    assertThat(
+            new OrgPages(limits.roomy())
+                .generate(new TestOrgGraphBuilder().shop("An order."), references)
+                .notices())
+        .containsExactly("unowned-container: #container:Shop/Api");
+  }
+
+  @Test
+  void sourceThatDoesNotParseIsOneNoticeNamingItsFirstLineWhateverTheOtherDiagnostics() {
+    Span at = new Span("shop/Order.java", 7, 9);
+    Graph read = new TestOrgGraphBuilder().shop("An order.");
+    Graph graph =
+        new Graph(
+            read.nodes(),
+            read.edges(),
+            List.of(
+                new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.java", List.of(at)),
+                new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.java", List.of(at)),
+                new Diagnostic("unresolved-reference", "shop/Other.java", List.of(at))));
+
+    assertThat(new OrgPages(limits.roomy()).generate(graph).notices())
+        .containsExactly("unparsed-source: shop/Order.java:7 does not parse");
+  }
+
+  @Test
+  void topIndexOverItsFanOutBudgetIsOneNotice() {
+    Graph graph = new TestOrgGraphBuilder().contexts("Alpha", "Beta");
+
+    assertThat(new OrgPages(new Limits(200, 400, 1000, 1)).generate(graph).notices())
+        .containsExactly("the top index links 2 stores, past its fan-out budget of 1");
+  }
+
+  @Test
+  void aChangedFactChangesTheFingerprintOfTheTopIndex() {
+    OrgPages pages = new OrgPages(limits.roomy());
+    Graph changed =
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .entity("shop-api", "Order", "An order.")
+            .operation("shop-api", "Place", "Order")
+            .operation("shop-api", "Cancel", "Order")
+            .build();
+
+    Generated before = pages.generate(new TestOrgGraphBuilder().shop("An order."));
+    Generated after = pages.generate(changed);
+
+    assertThat(after.pages())
+        .filteredOn(page -> page.path().equals(TopIndex.PATH))
+        .singleElement()
+        .satisfies(page ->
+            assertThat(page.fingerprint())
+                .isNotEqualTo(
+                    before.pages().stream()
+                        .filter(each -> each.path().equals(TopIndex.PATH))
+                        .findFirst()
+                        .orElseThrow()
+                        .fingerprint()));
   }
 }

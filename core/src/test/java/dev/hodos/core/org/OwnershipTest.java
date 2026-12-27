@@ -147,4 +147,118 @@ class OwnershipTest {
         .extracting(Node::id)
         .containsExactly(new CanonicalId("#context:checkout"));
   }
+
+  @Test
+  void nodeOfAnotherKindIsNoContainerAndGivesNoDiagnostic() {
+    Node cart =
+        new Node(
+            new CanonicalId("#component:shop/web/cart"),
+            NodeKind.COMPONENT,
+            "architecture",
+            architecture.span());
+
+    Fragment joined =
+        new Ownership(
+                new Organization(
+                    new Graph(List.of(cart), List.of(), List.of()), List.of(), List.of()))
+            .join();
+
+    assertThat(joined.diagnostics()).isEmpty();
+    assertThat(joined.edges()).isEmpty();
+  }
+
+  @Test
+  void componentOfOneContainerIsNoContextOfAnother() {
+    Node web = architecture.container("shop/web", Map.of());
+    Node api = architecture.container("shop/api", Map.of());
+    Node cart =
+        new Node(
+            new CanonicalId("#component:shop/web/cart"),
+            NodeKind.COMPONENT,
+            "architecture",
+            architecture.span());
+    Edge partOf = new Edge(cart.id(), EdgeKind.PART_OF, web.id(), architecture.span(), "", "");
+
+    Fragment joined =
+        new Ownership(
+                new Organization(
+                    new Graph(List.of(web, api, cart), List.of(partOf), List.of()),
+                    List.of(),
+                    List.of()))
+            .join();
+
+    assertThat(joined.edges())
+        .extracting(Edge::from, Edge::kind)
+        .containsExactly(tuple(web.id(), EdgeKind.PART_OF));
+  }
+
+  @Test
+  void containerNoGlobOfOneContextMatchesIsPartOfNoContext() {
+    Node web = architecture.container("shop/web", Map.of());
+    Context billing = new Context("billing", Store.BUSINESS, List.of("billing-*", "api"));
+
+    Fragment joined =
+        new Ownership(
+                new Organization(
+                    new Graph(List.of(web), List.of(), List.of()), List.of(), List.of(billing)))
+            .join();
+
+    assertThat(joined.edges()).isEmpty();
+    assertThat(joined.nodes()).isEmpty();
+  }
+
+  @Test
+  void containerWhosePathOneGlobMatchesInFullIsPartOfItsContext() {
+    Node web = architecture.container("shop/web", Map.of());
+    Context shop = new Context("storefront", Store.BUSINESS, List.of("shop/*"));
+
+    Fragment joined =
+        new Ownership(
+                new Organization(
+                    new Graph(List.of(web), List.of(), List.of()), List.of(), List.of(shop)))
+            .join();
+
+    assertThat(joined.edges())
+        .extracting(Edge::to)
+        .containsExactly(new CanonicalId("#context:storefront"));
+  }
+
+  @Test
+  void containerWhosePathIsTheModuleExactlyIsOwnedByItsMount() {
+    Node billing = architecture.container("billing", Map.of());
+    Mount mount =
+        new Mount(
+            "mono-billing",
+            "../mono/billing",
+            Optional.of("billing"),
+            Optional.empty(),
+            Optional.empty());
+
+    Fragment joined =
+        new Ownership(
+                new Organization(
+                    new Graph(List.of(billing), List.of(), List.of()), List.of(mount), List.of()))
+            .join();
+
+    assertThat(joined.edges()).extracting(Edge::to).containsExactly(billing.id());
+  }
+
+  @Test
+  void mountWithOneReasonCarriesItOnItsRepositoryNode() {
+    Mount mount =
+        new Mount(
+            "legacy",
+            "../legacy",
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of("frozen until the move"));
+
+    Fragment joined =
+        new Ownership(
+                new Organization(
+                    new Graph(List.of(), List.of(), List.of()), List.of(mount), List.of()))
+            .join();
+
+    assertThat(joined.nodes().getFirst().fields()).containsEntry("reason", "frozen until the move");
+  }
 }
