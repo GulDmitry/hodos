@@ -41,7 +41,7 @@ class AppIndexTasksTest {
   }
 
   @Test
-  void cardPastTheCapIsServedCutWithAContinuationThatReadsTheRest() throws IOException {
+  void cardPastTheCapIsServedCutWithOneContinuationThatReadsTheRest() throws IOException {
     Files.createDirectories(folder.resolve("cards"));
     String card = "# A\n" + "step one of the card\n".repeat(40);
     Files.writeString(folder.resolve("cards/shop-requirement-a.md"), card);

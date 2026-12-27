@@ -163,7 +163,7 @@ class LayerTreeTest {
   }
 
   @Test
-  void edgeOfALayerReachesTheGraphBesideItsNodes() {
+  void edgeOfOneLayerReachesTheGraphBesideItsNodes() {
     CanonicalId web = new CanonicalId("#container:shop/web");
     Edge partOf =
         new Edge(
