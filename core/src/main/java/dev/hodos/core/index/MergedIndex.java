@@ -1,20 +1,12 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.EdgeKind;
-import dev.hodos.core.graph.NodeKind;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 /** The index of a set of segments, held in memory; the sum is the same whatever the order. */
 public final class MergedIndex {
-
-  private static final String GLOB = "glob:";
 
   private MergedIndex() {}
 
@@ -38,21 +30,8 @@ public final class MergedIndex {
   }
 
   private static List<Route> routes(List<IndexNode> nodes, List<IndexEdge> edges) {
-    Set<String> capabilities =
-        nodes.stream()
-            .filter(node -> node.kind() == NodeKind.CAPABILITY)
-            .map(IndexNode::id)
-            .collect(Collectors.toSet());
-    return edges.stream()
-        .filter(edge -> edge.kind() == EdgeKind.GOVERNS && capabilities.contains(edge.from()))
-        .flatMap(edge -> glob(edge.to()).map(glob -> new Route(glob, edge.from())).stream())
-        .toList();
-  }
-
-  private static Optional<String> glob(String id) {
-    return new CanonicalId(id)
-        .local()
-        .filter(local -> local.startsWith(GLOB))
-        .map(local -> local.substring(GLOB.length()));
+    RouteCollector routes = new RouteCollector();
+    routes.see(nodes, edges);
+    return routes.routes();
   }
 }

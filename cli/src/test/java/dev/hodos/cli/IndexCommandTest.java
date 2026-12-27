@@ -39,7 +39,7 @@ class IndexCommandTest {
       Hodos.commandLine()
           .setOut(new PrintWriter(new StringWriter()))
           .execute("index", root.toString());
-      byte[] first = Files.readAllBytes(root.resolve(".hodos/index.json"));
+      String first = TestIndexFolderBuilder.bytes(root);
 
       int exit =
           Hodos.commandLine()
@@ -47,7 +47,7 @@ class IndexCommandTest {
               .execute("index", root.toString());
 
       assertThat(exit).isZero();
-      assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isEqualTo(first);
+      assertThat(TestIndexFolderBuilder.bytes(root)).isEqualTo(first);
     }
 
     @Test
@@ -94,13 +94,13 @@ class IndexCommandTest {
           .setOut(new PrintWriter(new StringWriter()))
           .execute("index", other.toString());
 
-      assertThat(Files.readString(other.resolve(".hodos/index.json")))
-          .isEqualTo(Files.readString(root.resolve(".hodos/index.json")))
+      assertThat(TestIndexFolderBuilder.bytes(other))
+          .isEqualTo(TestIndexFolderBuilder.bytes(root))
           .doesNotContain(root.toString(), other.toString());
     }
 
     @Test
-    void indexOverStoredIndexOfTheSameTreeCompilesItAgain() throws IOException {
+    void rebuildOverStoredIndexOfTheSameTreeCompilesItAgain() throws IOException {
       Files.createDirectories(root.resolve("openspec/specs/check"));
       Files.writeString(
           root.resolve("openspec/specs/check/spec.md"),
@@ -115,15 +115,16 @@ class IndexCommandTest {
       Hodos.commandLine()
           .setOut(new PrintWriter(new StringWriter()))
           .execute("index", root.toString());
-      Path file = root.resolve(".hodos/index.json");
-      String first = Files.readString(file);
-      Files.writeString(file, first.replace("A gate SHALL read.", "A gate SHALL lie."));
+      Path file = root.resolve(".hodos/index/nodes.tbl");
+      String first = TestIndexFolderBuilder.bytes(root);
+      Files.writeString(
+          file, Files.readString(file).replace("A gate SHALL read.", "A gate SHALL lie."));
 
       Hodos.commandLine()
           .setOut(new PrintWriter(new StringWriter()))
-          .execute("index", root.toString());
+          .execute("index", "--rebuild", root.toString());
 
-      assertThat(Files.readString(file)).isEqualTo(first);
+      assertThat(TestIndexFolderBuilder.bytes(root)).isEqualTo(first);
     }
 
     @Test
@@ -146,7 +147,7 @@ class IndexCommandTest {
               .execute("index", "--no-cache", root.toString());
 
       assertThat(exit).isZero();
-      assertThat(root.resolve(".hodos/index.json")).exists();
+      assertThat(root.resolve(".hodos/index/meta.json")).exists();
       assertThat(root.resolve(".hodos/cache")).doesNotExist();
     }
   }
@@ -208,12 +209,12 @@ class IndexCommandTest {
           """);
       Files.writeString(root.resolve("hodos.yml"), "code: {governs: {check: ['tools/**']}}\n");
       Hodos.commandLine().execute("index", root.toString());
-      byte[] written = Files.readAllBytes(root.resolve(".hodos/index.json"));
+      String written = TestIndexFolderBuilder.bytes(root);
       Files.writeString(root.resolve("tools/run.sh"), "echo\n");
 
       Hodos.commandLine().execute("route", "gates", "--tree", root.toString());
 
-      assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
+      assertThat(TestIndexFolderBuilder.bytes(root)).isNotEqualTo(written);
     }
   }
 
@@ -239,12 +240,12 @@ class IndexCommandTest {
       Files.writeString(root.resolve("hodos.yml"), "layers: {proto: ['api/*.binpb']}\n");
       Files.write(root.resolve("api/orders.binpb"), new byte[0]);
       Hodos.commandLine().execute("index", root.toString());
-      byte[] written = Files.readAllBytes(root.resolve(".hodos/index.json"));
+      String written = TestIndexFolderBuilder.bytes(root);
       Files.write(root.resolve("api/orders.binpb"), new byte[] {10, 0});
 
       Hodos.commandLine().execute("route", "gates", "--tree", root.toString());
 
-      assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
+      assertThat(TestIndexFolderBuilder.bytes(root)).isNotEqualTo(written);
     }
 
     @Test
@@ -262,12 +263,12 @@ class IndexCommandTest {
           """);
       Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src/main/java]}\n");
       Hodos.commandLine().execute("index", root.toString());
-      byte[] written = Files.readAllBytes(root.resolve(".hodos/index.json"));
+      String written = TestIndexFolderBuilder.bytes(root);
       Files.createDirectories(root.resolve("src/main/java"));
 
       Hodos.commandLine().execute("route", "gates", "--tree", root.toString());
 
-      assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(written);
+      assertThat(TestIndexFolderBuilder.bytes(root)).isNotEqualTo(written);
     }
   }
 

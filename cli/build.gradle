@@ -152,7 +152,7 @@ tasks.named('test') {
 // of them). Every environment variable hodos reads is one hodos.yml names as a key-variable, or the PATH.
 def ownTree = fileTree(rootDir) {
     exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**', '**/.jqwik-database'
-    exclude '.hodos/index.json', '.hodos/cache/**', '.hodos/revisions/**'
+    exclude '.hodos/index/**', '.hodos/cache/**', '.hodos/revisions/**'
 }
 def gitFiles = fileTree(rootDir) {
     include '**/.gitignore', '**/.gitattributes'
@@ -242,6 +242,8 @@ tasks.register('indexOwn', JavaExec) {
     description = 'Runs hodos index over hodos\'s own tree: the flat index stays under its cap.'
     // A cap passed is said on standard error and fails the task; the flat index is the report.
     ownRun(it, 'index', "hodos index fails over hodos's own tree", false, false)
+    // The tree indexed twice, the second time with --rebuild into a second folder: the two folders are the same bytes.
+    mainClass = 'dev.hodos.cli.IndexOwn'
 }
 
 tasks.register('adviseOwn', JavaExec) {

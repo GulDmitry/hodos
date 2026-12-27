@@ -28,13 +28,13 @@ class IndexingTest {
     Files.writeString(root.resolve("hodos.yml"), "layers: {openapi: [api/openapi.json]}\n");
     Files.writeString(api, "{\"openapi\": \"3.1.0\", \"paths\": {\"/a\": {\"get\": {}}}}");
     Hodos.commandLine().execute("index", root.toString());
-    byte[] before = Files.readAllBytes(root.resolve(".hodos/index.json"));
+    String before = TestIndexFolderBuilder.bytes(root);
     Files.writeString(
         api, "{\"openapi\": \"3.1.0\", \"paths\": {\"/a\": {\"get\": {}}, \"/b\": {\"get\": {}}}}");
 
     Hodos.commandLine().execute("search", "list", "--tree", root.toString());
 
-    assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isNotEqualTo(before);
+    assertThat(TestIndexFolderBuilder.bytes(root)).isNotEqualTo(before);
   }
 
   @Test
@@ -48,7 +48,7 @@ class IndexingTest {
         .setOut(new PrintWriter(new StringWriter()))
         .execute("index", root.toString());
 
-    assertThat(Files.readString(root.resolve(".hodos/index.json")))
+    assertThat(Files.readString(root.resolve(".hodos/index/meta.json")))
         .containsPattern("\"tool\" ?: \"" + new ToolKey().value() + "\"");
   }
 }

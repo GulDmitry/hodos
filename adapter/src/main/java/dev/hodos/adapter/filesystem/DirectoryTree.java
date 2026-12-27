@@ -7,6 +7,7 @@ import dev.hodos.adapter.profile.manifest.ManifestFacts;
 import dev.hodos.core.graph.Declarations;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.GraphBuilder;
+import dev.hodos.core.graph.MemoryDeclarations;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.PageDeclarations;
 import dev.hodos.core.port.PagedTree;
@@ -36,6 +37,7 @@ public final class DirectoryTree implements PagedTree {
   private final DocumentTreeBuilder documents = new DocumentTreeBuilder();
   private final Map<String, Optional<String>> texts = new ConcurrentHashMap<>();
   private final Map<String, ManifestFacts> manifests = new ConcurrentHashMap<>();
+  private final Map<String, Declarations> lookups = new ConcurrentHashMap<>();
 
   public DirectoryTree(Path root, ProfileReader reader) {
     this(root, reader, Map.of());
@@ -83,6 +85,19 @@ public final class DirectoryTree implements PagedTree {
   @Override
   public PageDeclarations declared(String path) {
     return reader.declarations(path, text(path).orElseThrow(), manifests());
+  }
+
+  /** One page resolved against the declarations of every page, read once for the tree. */
+  @Override
+  public SpecPage page(String path) {
+    if (text(path).isEmpty()) {
+      return new SpecPage(List.of(), List.of(), List.of());
+    }
+    return page(path, lookups.computeIfAbsent("", this::everyDeclaration));
+  }
+
+  private Declarations everyDeclaration(String key) {
+    return MemoryDeclarations.of(paths().stream().map(this::declared).toList());
   }
 
   @Override

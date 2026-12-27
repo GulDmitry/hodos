@@ -6,11 +6,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedMap;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public final class Routes {
 
@@ -22,6 +26,8 @@ public final class Routes {
           .thenComparing(Ranked::capability);
 
   private static final int CHUNK = 256;
+  private static final int MIN_WINDOW = 64;
+  private static final int WINDOW_FACTOR = 4;
 
   private final IndexReads reads;
   private final Synonyms synonyms;
@@ -43,7 +49,6 @@ public final class Routes {
    * Lines {@code from} to {@code from + most - 1} of the whole ranking, each ending in a newline.
    */
   public List<String> lines(String task, int from, int most) {
-    List<IndexNode> capabilities = capabilities();
     List<Route> routes = reads.routes("");
     List<String> paths =
         Arrays.stream(SPACE.split(task.strip()))
@@ -51,6 +56,92 @@ public final class Routes {
             .map(word -> word.startsWith("./") ? word.substring(2) : word)
             .filter(word -> !word.isEmpty())
             .toList();
+    Set<String> matched =
+        routes.stream()
+            .filter(route -> paths.stream().anyMatch(new Glob(route.glob())::matches))
+            .map(Route::capability)
+            .collect(Collectors.toCollection(TreeSet::new));
+    if (reads.stats().stores().size() > 1 || matched.size() > 1) {
+      return exhaustive(task, from, most, routes, paths);
+    }
+    return bounded(task, from, most, routes, paths, matched);
+  }
+
+  /**
+   * The ranking read from the best nodes alone: the window of nodes grows until the capabilities
+   * asked for are all in it and none can tie with a node past it.
+   */
+  private List<String> bounded(
+      String task,
+      int from,
+      int most,
+      List<Route> routes,
+      List<String> paths,
+      Set<String> matched) {
+    List<String> words = synonyms.expanded(Words.of(task));
+    int needed = Math.max(0, from + most - matched.size());
+    int window = Math.max(MIN_WINDOW, (from + most) * WINDOW_FACTOR);
+    while (true) {
+      List<Map.Entry<String, Double>> got = Bm25.top(reads, words, window);
+      Map<String, Double> scores = new HashMap<>();
+      got.forEach(each -> scores.put(each.getKey(), each.getValue()));
+      Map<String, IndexNode> found = new LinkedHashMap<>();
+      Map<String, Double> best = new LinkedHashMap<>();
+      Map<String, Optional<IndexNode>> capabilityOfFile = new HashMap<>();
+      double cutoff = Double.NaN;
+      boolean settled = false;
+      for (Map.Entry<String, Double> each : got) {
+        if (!Double.isNaN(cutoff) && each.getValue() < cutoff) {
+          settled = true;
+          break;
+        }
+        Optional<IndexNode> capability =
+            reads
+                .node(each.getKey())
+                .map(node -> node.span().file())
+                .flatMap(file ->
+                    capabilityOfFile.computeIfAbsent(
+                        file,
+                        name ->
+                            reads.fileNodes(name).stream()
+                                .filter(node -> node.kind() == NodeKind.CAPABILITY)
+                                .findFirst()));
+        capability.ifPresent(each2 -> {
+          found.putIfAbsent(each2.id(), each2);
+          best.putIfAbsent(each2.id(), each.getValue());
+        });
+        if (Double.isNaN(cutoff)
+            && best.keySet().stream().filter(id -> !matched.contains(id)).count() >= needed) {
+          cutoff = each.getValue();
+        }
+      }
+      if (needed == 0 && !got.isEmpty()) {
+        settled = true;
+      }
+      if (got.size() < window || settled) {
+        matched.forEach(id ->
+            reads.node(id).ifPresent(capability -> found.putIfAbsent(capability.id(), capability)));
+        return found.values().stream()
+            .sorted(
+                Comparator.comparing((IndexNode capability) -> !matched.contains(capability.id()))
+                    .thenComparing(
+                        capability -> best.getOrDefault(capability.id(), 0.0),
+                        Comparator.reverseOrder())
+                    .thenComparing(IndexNode::id))
+            .filter(capability ->
+                matched.contains(capability.id()) || best.containsKey(capability.id()))
+            .skip(from)
+            .limit(most)
+            .map(capability -> ranked(capability, routes, paths, scores).line(false))
+            .toList();
+      }
+      window *= WINDOW_FACTOR;
+    }
+  }
+
+  private List<String> exhaustive(
+      String task, int from, int most, List<Route> routes, List<String> paths) {
+    List<IndexNode> capabilities = capabilities();
     SortedMap<String, Double> scores = Bm25.scores(reads, synonyms.expanded(Words.of(task)));
     List<Ranked> found =
         capabilities.stream()

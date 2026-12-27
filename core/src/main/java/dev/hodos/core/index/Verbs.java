@@ -16,11 +16,11 @@ import java.util.stream.Collectors;
 
 public final class Verbs {
 
-  private final Index index;
+  private final IndexReads index;
   private final Reading reading;
   private final Caps caps;
 
-  public Verbs(Index index, Reading reading, Caps caps) {
+  public Verbs(IndexReads index, Reading reading, Caps caps) {
     this.index = index;
     this.reading = reading;
     this.caps = caps;
@@ -40,7 +40,7 @@ public final class Verbs {
         return Answer.refused(refused.get());
       }
     }
-    String hash = index.meta().hash();
+    String hash = index.stats().hash();
     Optional<Continuation> decoded = continued.flatMap(Continuation::of);
     if (continued.isPresent() && decoded.isEmpty()) {
       return Answer.refused("`" + continued.get() + "` is no continuation id");
@@ -53,6 +53,9 @@ public final class Verbs {
     Capped capped = new Capped(pageTokens.orElseGet(() -> cap(verb)));
     if (verb == Verb.INDEX) {
       return Answer.of(capped.part(new FlatIndex(caps.flatIndexTokens()).flat(index), asked));
+    }
+    if (verb == Verb.SEARCH) {
+      return streamed(capped, asked);
     }
     Answer whole = whole(verb, asked.arguments());
     return whole.refusal().isPresent() ? whole : Answer.of(capped.part(whole.text(), asked));
@@ -80,9 +83,20 @@ public final class Verbs {
                 + given.size());
   }
 
-  private Answer searched(String query, Optional<NodeKind> kind) {
+  private Answer streamed(Capped capped, Continuation asked) {
+    List<String> arguments = asked.arguments();
+    return kind(
+        arguments.get(1),
+        "kind",
+        NodeKind::named,
+        kind -> searched(arguments.getFirst(), kind, capped, asked));
+  }
+
+  private Answer searched(
+      String query, Optional<NodeKind> kind, Capped capped, Continuation asked) {
     try {
-      return Answer.of(new Search(index, reading.dense()).answer(query, kind));
+      return Answer.of(
+          capped.part(new Search(index, reading.dense()).streamed(query, kind), asked));
     } catch (ModelException e) {
       return Answer.refused(
           Objects.requireNonNullElse(e.getMessage(), "the embedding model failed"));
@@ -97,12 +111,7 @@ public final class Verbs {
           Answer.of(
               new Routes(index, caps.routeCapabilities(), caps.routeRequirements())
                   .answer(arguments.getFirst()));
-      case SEARCH ->
-          kind(
-              arguments.get(1),
-              "kind",
-              NodeKind::named,
-              kind -> searched(arguments.getFirst(), kind));
+      case SEARCH -> throw new IllegalStateException("`search` is answered by its lines");
       case OPEN -> opened(lookup, arguments);
       case NEIGHBOURS ->
           lookup.node(arguments.getFirst()).isEmpty()

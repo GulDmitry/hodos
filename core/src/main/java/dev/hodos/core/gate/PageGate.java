@@ -17,6 +17,9 @@ public interface PageGate extends Gate {
   default GateResult run(SpecTree tree) {
     List<Finding> findings = new ArrayList<>();
     List<String> notices = new ArrayList<>();
+    if (tree.pages().isEmpty()) {
+      return run(tree, "");
+    }
     tree.pages()
         .forEach(path -> {
           GateResult result = run(tree, path);

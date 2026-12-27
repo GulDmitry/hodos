@@ -68,6 +68,11 @@ public final class ConfigurationAssembly {
     return SourceTexts.of(root, read, tree, symbols);
   }
 
+  public SortedMap<String, String> otherSources(
+      Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {
+    return SourceTexts.others(root, read, tree, symbols);
+  }
+
   public Gates gates(Path root, Configuration read, ProfileReader reader) {
     return new Gates(read, reader, root);
   }

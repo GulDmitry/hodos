@@ -44,3 +44,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0029 — The flat index stays the default; every shape is a nav arm](0029-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)
 - [0030 — Mutants are judged on changed lines only](0030-mutants-are-judged-on-changed-lines-only.md)
 - [0031 — The rule tests are a module beside the rings](0031-the-rule-tests-are-a-module-beside-the-rings.md)
+- [0032 — The index is a folder of sorted tables read by lookup](0032-the-index-is-a-folder-of-sorted-tables-read-by-lookup.md)

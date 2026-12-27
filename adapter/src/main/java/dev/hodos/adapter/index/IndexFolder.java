@@ -2,6 +2,7 @@ package dev.hodos.adapter.index;
 
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.index.FlatSums;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexEdge;
 import dev.hodos.core.index.IndexMeta;
@@ -18,8 +19,10 @@ import dev.hodos.core.index.Segment;
 import dev.hodos.core.index.Words;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -33,6 +36,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -78,12 +82,43 @@ public final class IndexFolder implements IndexStore, IndexReads {
           .thenComparing(IndexEdge::resolved);
 
   private final Path folder;
-  private final Path legacy;
+  private final Optional<Path> legacy;
   private final JsonMapper mapper = IndexJson.compact();
 
   public IndexFolder(Path root) {
-    folder = root.resolve(".hodos").resolve("index");
-    legacy = root.resolve(".hodos").resolve("index.json");
+    this(
+        root.resolve(".hodos").resolve("index"),
+        Optional.of(root.resolve(".hodos").resolve("index.json")));
+  }
+
+  private IndexFolder(Path folder, Optional<Path> legacy) {
+    this.folder = folder;
+    this.legacy = legacy;
+  }
+
+  /** An index kept in {@code folder}, which no tree's own index shares. */
+  public static IndexFolder at(Path folder) {
+    return new IndexFolder(folder, Optional.empty());
+  }
+
+  /**
+   * Runs {@code work} while no other process writes this index: the lock is a file beside the
+   * folder, which a write deletes and makes again.
+   */
+  public <T> T locked(Supplier<T> work) {
+    Path lock = folder.resolveSibling(folder.getFileName() + ".lock");
+    synchronized (lock.toString().intern()) {
+      try {
+        Files.createDirectories(lock.getParent());
+        try (FileChannel channel =
+            FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+          channel.lock();
+          return work.get();
+        }
+      } catch (IOException e) {
+        throw new UncheckedIOException("Cannot lock " + lock, e);
+      }
+    }
   }
 
   /** The reads, or none while the folder holds no complete index. */
@@ -150,7 +185,9 @@ public final class IndexFolder implements IndexStore, IndexReads {
       clear();
       Files.createDirectories(folder);
       Files.createFile(folder.resolve(BUILDING));
-      Files.deleteIfExists(legacy);
+      for (Path old : legacy.stream().toList()) {
+        Files.deleteIfExists(old);
+      }
       Map<String, MergedRuns> sorters = new LinkedHashMap<>();
       try {
         for (String name : Stream.concat(TABLES.stream(), Stream.of(RAW_POSTINGS)).toList()) {
@@ -250,7 +287,7 @@ public final class IndexFolder implements IndexStore, IndexReads {
       IndexMeta meta) {
     int nodes = 0;
     long summed = 0;
-    SortedMap<Integer, Integer> summaries = new TreeMap<>();
+    FlatSums sums = new FlatSums();
     while (segments.hasNext()) {
       Segment segment = segments.next();
       for (IndexNode node : segment.nodes()) {
@@ -262,7 +299,7 @@ public final class IndexFolder implements IndexStore, IndexReads {
         } else if (node.kind() == NodeKind.CAPABILITY) {
           in(sorters, CAPABILITIES).add(node.id(), json);
         }
-        summaries.merge(node.summary().length(), 1, Integer::sum);
+        sums.add(node);
       }
       for (IndexEdge edge : segment.edges()) {
         String json = mapper.writeValueAsString(edge);
@@ -292,7 +329,7 @@ public final class IndexFolder implements IndexStore, IndexReads {
       Route route = routes.next();
       in(sorters, ROUTES).add(route.glob() + END + route.capability(), "");
     }
-    return new IndexStats(nodes, summed, summaries, meta.hash());
+    return sums.stats(nodes, summed, meta.hash());
   }
 
   private static MergedRuns in(Map<String, MergedRuns> sorters, String name) {

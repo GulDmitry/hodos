@@ -8,13 +8,18 @@ import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.MergedIndex;
+import dev.hodos.core.index.Route;
+import dev.hodos.core.index.RouteCollector;
 import dev.hodos.core.index.Segment;
 import dev.hodos.core.port.PagedTree;
-import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
  * Builds an index page by page: a page whose text, tree context and answers of the declarations it
@@ -37,43 +42,80 @@ public final class PagedIndex {
 
   /** The index of {@code tree}; with {@code rebuild}, every page is compiled again. */
   public Index build(PagedTree tree, IndexMeta meta, boolean rebuild) {
+    Plan plan = plan(tree, meta, rebuild);
+    List<Segment> built = segments(plan).toList();
+    segments.retain(meta.tool(), meta.profileHash(), plan.paths());
+    return MergedIndex.of(built, meta);
+  }
+
+  /**
+   * Writes the index of {@code tree} into {@code folder} as the segments stream past: no page's
+   * segment is held after its tables take it.
+   */
+  public void write(PagedTree tree, IndexMeta meta, boolean rebuild, IndexFolder folder) {
+    Plan plan = plan(tree, meta, rebuild);
+    RouteCollector routes = new RouteCollector();
+    Iterator<Segment> seen = segments(plan).peek(routes::see).iterator();
+    Iterator<Route> found = Stream.of(routes).flatMap(each -> each.routes().stream()).iterator();
+    folder.write(seen, found, meta);
+    segments.retain(meta.tool(), meta.profileHash(), plan.paths());
+  }
+
+  private Plan plan(PagedTree tree, IndexMeta meta, boolean rebuild) {
     List<String> paths = tree.paths();
     String context = Sha256.of(tree.context());
-    SortedMap<String, SegmentsFolder.Kept> kept = new TreeMap<>();
+    Set<String> same = new HashSet<>();
     SortedMap<String, PageDeclarations> declared = new TreeMap<>();
     for (String path : paths) {
       Optional<SegmentsFolder.Kept> old =
           rebuild ? Optional.empty() : segments.read(meta.tool(), meta.profileHash(), path);
-      boolean same =
+      boolean unchanged =
           old.filter(each -> each.text().equals(meta.sources().get(path)))
               .filter(each -> each.context().equals(context))
               .isPresent();
-      old.filter(_ -> same).ifPresent(each -> kept.put(path, each));
-      declared.put(path, same ? old.orElseThrow().declared() : tree.declared(path));
-    }
-    MemoryDeclarations lookup = MemoryDeclarations.of(declared.values());
-    List<Segment> built = new ArrayList<>();
-    for (String path : paths) {
-      SegmentsFolder.Kept old = kept.get(path);
-      if (old != null && WatchedDeclarations.holds(lookup, old.asked())) {
-        built.add(old.segment());
-      } else {
-        WatchedDeclarations watched = new WatchedDeclarations(lookup);
-        Segment segment = compiler.segment(tree, path, watched);
-        segments.write(
-            meta.tool(),
-            meta.profileHash(),
-            path,
-            new SegmentsFolder.Kept(
-                meta.sources().getOrDefault(path, ""),
-                context,
-                declared.getOrDefault(path, PageDeclarations.NONE),
-                watched.asked(),
-                segment));
-        built.add(segment);
+      if (unchanged) {
+        same.add(path);
       }
+      declared.put(path, unchanged ? old.orElseThrow().declared() : tree.declared(path));
     }
-    segments.retain(meta.tool(), meta.profileHash(), paths);
-    return MergedIndex.of(built, meta);
+    return new Plan(
+        tree, meta, paths, context, same, declared, MemoryDeclarations.of(declared.values()));
   }
+
+  private Stream<Segment> segments(Plan plan) {
+    return plan.paths().stream().map(path -> segment(plan, path));
+  }
+
+  private Segment segment(Plan plan, String path) {
+    IndexMeta meta = plan.meta();
+    Optional<SegmentsFolder.Kept> old =
+        plan.same().contains(path)
+            ? segments.read(meta.tool(), meta.profileHash(), path)
+            : Optional.empty();
+    if (old.isPresent() && WatchedDeclarations.holds(plan.lookup(), old.get().asked())) {
+      return old.get().segment();
+    }
+    WatchedDeclarations watched = new WatchedDeclarations(plan.lookup());
+    Segment segment = compiler.segment(plan.tree(), path, watched);
+    segments.write(
+        meta.tool(),
+        meta.profileHash(),
+        path,
+        new SegmentsFolder.Kept(
+            meta.sources().getOrDefault(path, ""),
+            plan.context(),
+            plan.declared().getOrDefault(path, PageDeclarations.NONE),
+            watched.asked(),
+            segment));
+    return segment;
+  }
+
+  private record Plan(
+      PagedTree tree,
+      IndexMeta meta,
+      List<String> paths,
+      String context,
+      Set<String> same,
+      SortedMap<String, PageDeclarations> declared,
+      MemoryDeclarations lookup) {}
 }

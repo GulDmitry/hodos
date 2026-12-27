@@ -128,12 +128,11 @@ final class TestCacheTreeBuilder {
   }
 
   static String printed(Path tree, String... flags) throws IOException {
-    Path index = tree.resolve(".hodos/index.json");
     String runs =
         run(tree, flags, "index")
             + run(tree, flags, "check", "--format", "json")
             + run(tree, flags, "advise", "--format", "json");
-    return runs + (Files.exists(index) ? Files.readString(index) : "");
+    return runs + TestIndexFolderBuilder.bytes(tree);
   }
 
   private static String run(Path tree, String[] flags, String... command) {

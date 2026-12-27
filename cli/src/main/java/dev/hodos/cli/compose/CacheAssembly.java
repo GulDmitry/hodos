@@ -27,6 +27,11 @@ public record CacheAssembly(Cache cache, String toolKey) {
     return new CacheAssembly(new NoCache(), ToolKey.DEVELOPMENT);
   }
 
+  /** Whether answers are kept between runs: the stamps and segments of an index are. */
+  public boolean keeps() {
+    return !(cache instanceof NoCache);
+  }
+
   public DeclaredTypes declaredTypes() {
     return new DeclaredTypes(cache, toolKey);
   }

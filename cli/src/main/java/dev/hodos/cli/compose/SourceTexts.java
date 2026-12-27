@@ -32,6 +32,14 @@ final class SourceTexts {
   static SortedMap<String, String> of(
       Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {
     SortedMap<String, String> sources = new TreeMap<>(tree.sources());
+    sources.putAll(others(root, read, tree, symbols));
+    return sources;
+  }
+
+  /** The sources that are no page of the tree: its pages are named by their stamps instead. */
+  static SortedMap<String, String> others(
+      Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {
+    SortedMap<String, String> sources = new TreeMap<>();
     SourceCode code = read.layers().code();
     TreeFiles files = new TreeFiles(root);
     sources.putAll(symbols.texts());

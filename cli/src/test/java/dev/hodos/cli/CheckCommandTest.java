@@ -103,6 +103,17 @@ class CheckCommandTest {
     }
 
     @Test
+    void whenTheTreeIsEmptyThenAPageGateStillGivesItsTreeLevelNotice() {
+      StringWriter err = new StringWriter();
+      CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
+
+      int exit = hodos.execute("check", "anchors", root.toString(), "--no-cache");
+
+      assertThat(exit).isZero();
+      assertThat(err.toString()).contains("the profile declares no code mention");
+    }
+
+    @Test
     void whenThePathIsEmptyThenTheNoLinterNoticeAndAnotherGatesFindingBothPrint()
         throws IOException {
       Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");

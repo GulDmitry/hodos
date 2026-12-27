@@ -1,10 +1,12 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.index.IndexFolder;
 import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.CacheOptions;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexShape;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
@@ -16,7 +18,7 @@ import picocli.CommandLine.Spec;
 @Command(
     name = "index",
     description =
-        "Compiles the tree into .hodos/index.json and prints the flat index: one line per"
+        "Compiles the tree into .hodos/index/ and prints the flat index: one line per"
             + " requirement.",
     mixinStandardHelpOptions = true)
 final class IndexCommand implements Callable<Integer> {
@@ -45,6 +47,19 @@ final class IndexCommand implements Callable<Integer> {
               + " check; no gate runs it.")
   private boolean write;
 
+  @Option(
+      names = "--rebuild",
+      description =
+          "Compiles every page again, whatever is kept: the index is the one an unchanged tree"
+              + " would give.")
+  private boolean rebuild;
+
+  @Option(
+      names = "--into",
+      paramLabel = "<folder>",
+      description = "Writes the index tables into this folder, not .hodos/index of the tree.")
+  private Optional<Path> into = Optional.empty();
+
   @Mixin private final CacheOptions options = new CacheOptions();
 
   @Spec private CommandSpec spec;
@@ -52,7 +67,13 @@ final class IndexCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     CacheAssembly cache = CacheAssembly.of(root, options);
-    Indexing.Indexed indexed = new Indexing(spec).index(root, true, cache);
+    Indexing.Indexed indexed =
+        new Indexing(spec)
+            .index(
+                root,
+                rebuild,
+                cache,
+                into.map(IndexFolder::at).orElseGet(() -> new IndexFolder(root)));
     if (write) {
       int exit = new IndexWrite(spec, root).run(indexed);
       cache.finish();

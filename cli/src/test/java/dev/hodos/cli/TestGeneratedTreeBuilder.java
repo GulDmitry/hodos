@@ -61,7 +61,12 @@ final class TestGeneratedTreeBuilder {
           .append(word())
           .append(" of `")
           .append(name(other))
-          .append("`.\n\n#### Scenario: ")
+          .append("`")
+          .append(
+              IntStream.range(0, random.nextInt(8))
+                  .mapToObj(_ -> " and " + word())
+                  .collect(Collectors.joining()))
+          .append(".\n\n#### Scenario: ")
           .append(word())
           .append("\n- **WHEN** a ")
           .append(word())

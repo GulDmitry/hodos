@@ -63,6 +63,11 @@ final class CountingIndexReads implements IndexReads {
     return reads.stats();
   }
 
+  @Override
+  public Optional<IndexStats> flatStats() {
+    return reads.flatStats();
+  }
+
   private final class Counted implements PostingList {
 
     private final PostingList list;

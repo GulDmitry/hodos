@@ -1400,11 +1400,6 @@
     "to" : "#code:IndexCompiler",
     "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
   }, {
-    "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
-    "kind" : "mentions",
-    "to" : "#code:IndexFile",
-    "fingerprint" : "43d49148a0dbe6af4067851997e7ccd1072841c4b8f9db19eb3f70b3b36b525c"
-  }, {
     "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
     "kind" : "mentions",
     "to" : "#code:CodeTree",

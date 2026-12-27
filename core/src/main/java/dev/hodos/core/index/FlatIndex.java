@@ -2,17 +2,19 @@ package dev.hodos.core.index;
 
 import dev.hodos.core.page.Lines;
 import dev.hodos.core.page.Tokens;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableSet;
 import java.util.Optional;
 import java.util.SortedMap;
+import java.util.SortedSet;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public final class FlatIndex {
 
-  private static final int LINE_MARKS = 2;
+  static final int LINE_MARKS = 2;
   private static final int MIN_STORES = 2;
   private static final int BATCH = 512;
 
@@ -45,48 +47,56 @@ public final class FlatIndex {
    */
   public Lines requirements(IndexReads reads, String prefix) {
     int level = level(reads, prefix);
-    return key -> line(reads, prefix, level, key);
+    RequirementWindow window = new RequirementWindow(reads);
+    return key -> line(reads, window, prefix, level, key);
   }
 
   /** One flat index a store, each under its own cap; empty for a tree of fewer than two stores. */
-  public SortedMap<String, String> stores(Index index) {
-    SortedMap<String, List<IndexNode>> grouped = new TreeMap<>();
-    index
-        .nodes()
-        .forEach(node ->
-            StoreFolders.of(node.span().file())
-                .ifPresent(
-                    store -> grouped.computeIfAbsent(store, _ -> new ArrayList<>()).add(node)));
+  public SortedMap<String, String> stores(IndexReads reads) {
+    SortedSet<String> held =
+        reads.flatStats().map(IndexStats::stores).orElseGet(() -> scanned(reads));
     SortedMap<String, String> flats = new TreeMap<>();
-    if (grouped.size() >= MIN_STORES) {
-      grouped.forEach((store, nodes) ->
-          flats.put(
-              store,
-              render(
-                  new Index(
-                      nodes, List.of(), List.of(), index.postings(), List.of(), index.meta()))));
+    if (held.size() >= MIN_STORES) {
+      held.forEach(store -> flats.put(store, render(new StoreReads(reads, store))));
     }
     return flats;
   }
 
   /** The flat index of a tree: one list, or one list a store, each headed by its store. */
-  public Lines flat(Index index) {
-    SortedMap<String, String> flats = stores(index);
+  public Lines flat(IndexReads reads) {
+    SortedMap<String, String> flats = stores(reads);
     return flats.isEmpty()
-        ? requirements(index, "")
+        ? requirements(reads, "")
         : Lines.of(
             flats.entrySet().stream()
                 .map(flat -> "# " + flat.getKey() + "\n" + flat.getValue())
                 .collect(Collectors.joining()));
   }
 
-  public String renderAll(Index index) {
+  public String renderAll(IndexReads reads) {
     StringBuilder rendered = new StringBuilder();
-    flat(index).forEach(rendered::append);
+    flat(reads).forEach(rendered::append);
     return rendered.toString();
   }
 
+  private SortedSet<String> scanned(IndexReads reads) {
+    NavigableSet<String> held = new TreeSet<>();
+    String after = "";
+    List<IndexNode> batch = reads.requirements(after, BATCH);
+    while (!batch.isEmpty()) {
+      batch.forEach(node -> StoreFolders.of(node.span().file()).ifPresent(held::add));
+      after = batch.getLast().id();
+      batch = reads.requirements(after, BATCH);
+    }
+    return held;
+  }
+
   private int level(IndexReads reads, String prefix) {
+    Optional<IndexStats> sums =
+        prefix.isEmpty() && shape == IndexShape.FULL ? reads.flatStats() : Optional.empty();
+    if (sums.isPresent()) {
+      return fit(sums.get().proseLengths(), Tokens.chars(cap) - sums.get().fixedChars());
+    }
     SortedMap<Integer, Integer> lengths = new TreeMap<>();
     int fixed = 0;
     String heading = null;
@@ -111,8 +121,9 @@ public final class FlatIndex {
     return fit(lengths, Tokens.chars(cap) - fixed);
   }
 
-  private Optional<Lines.Line> line(IndexReads reads, String prefix, int level, String key) {
-    List<IndexNode> next = reads.requirements(key.compareTo(prefix) < 0 ? prefix : key, 2);
+  private Optional<Lines.Line> line(
+      IndexReads reads, RequirementWindow window, String prefix, int level, String key) {
+    List<IndexNode> next = window.after(key.compareTo(prefix) < 0 ? prefix : key, 2);
     if (next.isEmpty() || !next.getFirst().id().startsWith(prefix)) {
       return Optional.empty();
     }
@@ -133,7 +144,7 @@ public final class FlatIndex {
     return "## " + capability + "#requirement:\n";
   }
 
-  private static int fit(SortedMap<Integer, Integer> lengths, int budget) {
+  private static int fit(SortedMap<Integer, Integer> lengths, long budget) {
     int low = 0;
     int high = lengths.isEmpty() ? 0 : lengths.lastKey();
     while (low < high) {

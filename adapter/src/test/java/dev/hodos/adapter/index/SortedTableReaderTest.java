@@ -73,8 +73,8 @@ class SortedTableReaderTest {
     }
     long count = 0;
     for (RecordedEvent event : RecordingFile.readAllEvents(file)) {
-      String path = event.getString("path");
-      if (path != null && path.startsWith(folder.toString())) {
+      if ("jdk.FileRead".equals(event.getEventType().getName())
+          && event.getString("path").startsWith(folder.toString())) {
         count++;
       }
     }

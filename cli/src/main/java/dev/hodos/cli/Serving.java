@@ -9,13 +9,14 @@ import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.CacheOptions;
 import dev.hodos.cli.compose.HostedCommand;
 import dev.hodos.cli.compose.McpJudging;
+import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.index.Index;
 import dev.hodos.core.index.Instructions;
 import dev.hodos.core.index.Verb;
 import dev.hodos.core.page.Answer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -49,14 +50,13 @@ final class Serving {
     CacheAssembly cache = CacheAssembly.of(root, options);
     try {
       Indexing.Indexed indexed = new Indexing(spec).index(root, false, cache);
-      Index index = indexed.index();
       String version = new ManifestVersion().getVersion()[0];
       Surface surface =
           new Surface(
               version,
-              new Instructions(name).of(index),
+              new Instructions(name).of(indexed.reads()),
               indexed.tree().kinds().stream().map(NodeKind::label).sorted().toList(),
-              index.edges().stream().map(edge -> edge.kind().label()).distinct().sorted().toList());
+              Arrays.stream(EdgeKind.values()).map(EdgeKind::label).sorted().toList());
       String stored = indexed.configuration().appIndex().path();
       if (switched.appIndex()
           && !Files.isRegularFile(root.resolve(stored).resolve(AppIndexFolder.JSON))) {

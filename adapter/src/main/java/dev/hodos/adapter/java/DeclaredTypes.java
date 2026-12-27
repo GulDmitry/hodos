@@ -28,7 +28,7 @@ public final class DeclaredTypes {
     return cache.read(key).flatMap(DeclaredTypes::stored).orElseGet(() -> parsed(key, text));
   }
 
-  private List<DeclaredType> parsed(String key, String text) {
+  private synchronized List<DeclaredType> parsed(String key, String text) {
     List<DeclaredType> types =
         parser.parse(text).getResult().stream()
             .flatMap(unit -> unit.findAll(TypeDeclaration.class).stream())

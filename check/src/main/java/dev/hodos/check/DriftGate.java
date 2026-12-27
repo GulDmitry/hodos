@@ -57,18 +57,27 @@ public final class DriftGate implements TreeGate {
     Map<CanonicalId, Node> was = requirements(before.tree().graph());
     Fingerprints then = new Fingerprints(before.tree());
     Fingerprints now = new Fingerprints(tree);
+    Graph current = tree.graph();
+    Graph earlierGraph = before.tree().graph();
     return GateResult.of(
-        requirements(tree.graph()).values().stream()
+        requirements(current).values().stream()
             .flatMap(node ->
                 Optional.ofNullable(was.get(node.id())).stream()
-                    .flatMap(prior -> drifted(node, prior, tree, before, then, now).stream()))
+                    .flatMap(prior ->
+                        drifted(node, prior, current, earlierGraph, before, then, now).stream()))
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
   }
 
   private Optional<Finding> drifted(
-      Node node, Node prior, SpecTree tree, Revision before, Fingerprints then, Fingerprints now) {
-    SortedSet<String> named = named(node.id(), tree.graph(), before.tree().graph());
+      Node node,
+      Node prior,
+      Graph current,
+      Graph earlierGraph,
+      Revision before,
+      Fingerprints then,
+      Fingerprints now) {
+    SortedSet<String> named = named(node.id(), current, earlierGraph);
     SortedSet<String> changed =
         named.stream()
             .filter(symbol -> !before.symbols().text(symbol).equals(later.text(symbol)))

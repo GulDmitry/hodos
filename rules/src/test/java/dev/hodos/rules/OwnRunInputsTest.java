@@ -47,7 +47,14 @@ class OwnRunInputsTest {
   void theCacheFolderIsNoInputOfTheCachedOwnTasks() throws IOException {
     String build = Files.readString(root.resolve("cli/build.gradle"));
 
-    assertThat(build).contains("exclude '.hodos/index.json', '.hodos/cache/**'");
+    assertThat(build).contains("'.hodos/cache/**'");
+  }
+
+  @Test
+  void whenTheOwnRunsAreDeclaredThenTheIndexFolderIsNoInputOfTheirs() throws IOException {
+    String build = Files.readString(root.resolve("cli/build.gradle"));
+
+    assertThat(build).contains("exclude '.hodos/index/**'").doesNotContain(".hodos/index.json");
   }
 
   @Test

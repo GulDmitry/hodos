@@ -1,7 +1,7 @@
 # The corpora the stand runs on, each named as the folder a bench reads it from; docs/sources.md#corpora holds their
 # sources and licences. hodos is read at the commit under test. Every other corpus is read at its commit, at its
 # repository root with no hodos.yml, and is present in the gate as corpora/<name>.ids alone: the ids of the REQUIREMENT
-# nodes of the .hodos/index.json that hodos index writes there, sorted, one per line.
+# nodes of the .hodos/index/ folder that hodos index writes there, sorted, one per line.
 hodos: {}
 jagt: {commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63}
 OpenSpec: {commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239}

@@ -1,6 +1,7 @@
 package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.page.Lines;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -33,11 +34,16 @@ public final class Search {
     return ranked(query, kind, needed).stream().skip(from).limit(most).map(Search::line).toList();
   }
 
+  /** The lines of the answer, ranked only as far as a reader goes: a page is never the whole. */
+  public Lines streamed(String query, Optional<NodeKind> kind) {
+    return new RankedLines(this, query, kind);
+  }
+
   public List<String> ranked(String query, Optional<NodeKind> kind) {
     return ranked(query, kind, Integer.MAX_VALUE).stream().map(IndexNode::id).toList();
   }
 
-  private List<IndexNode> ranked(String query, Optional<NodeKind> kind, long needed) {
+  List<IndexNode> ranked(String query, Optional<NodeKind> kind, long needed) {
     List<String> words = synonyms.expanded(Words.of(query));
     Predicate<IndexNode> keep = node -> kind.map(node.kind()::equals).orElse(true);
     List<String> nearest = dense.ranked(query);
@@ -59,7 +65,7 @@ public final class Search {
         .collect(Collectors.toList());
   }
 
-  private static String line(IndexNode node) {
+  static String line(IndexNode node) {
     return node.id()
         + " "
         + node.kind().label()

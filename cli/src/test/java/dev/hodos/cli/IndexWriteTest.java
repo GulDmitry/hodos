@@ -85,7 +85,7 @@ class IndexWriteTest {
     StringWriter second = new StringWriter();
     StringWriter search = new StringWriter();
     Hodos.commandLine().setOut(new PrintWriter(first)).execute("index", root.toString());
-    byte[] file = Files.readAllBytes(root.resolve(".hodos/index.json"));
+    String file = TestIndexFolderBuilder.bytes(root);
 
     int exit =
         Hodos.commandLine().setOut(new PrintWriter(second)).execute("index", root.toString());
@@ -94,6 +94,6 @@ class IndexWriteTest {
     assertThat(exit).isZero();
     assertThat(second.toString()).isEqualTo(first.toString()).isEqualTo(without.toString());
     assertThat(search.toString()).isEqualTo(withoutSearch.toString());
-    assertThat(Files.readAllBytes(root.resolve(".hodos/index.json"))).isEqualTo(file);
+    assertThat(TestIndexFolderBuilder.bytes(root)).isEqualTo(file);
   }
 }

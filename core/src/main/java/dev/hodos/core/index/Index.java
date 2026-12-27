@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -121,12 +120,11 @@ public record Index(
 
   @Override
   public IndexStats stats() {
-    SortedMap<Integer, Integer> summaries = new TreeMap<>();
-    nodes.forEach(node -> summaries.merge(node.summary().length(), 1, Integer::sum));
-    return new IndexStats(
+    FlatSums sums = new FlatSums();
+    nodes.forEach(sums::add);
+    return sums.stats(
         postings.lengths().size(),
         postings.lengths().values().stream().mapToLong(Integer::longValue).sum(),
-        summaries,
         meta.hash());
   }
 

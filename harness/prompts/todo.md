@@ -46,9 +46,9 @@ affords. You orchestrate; agents write the code.
    worktree kept. Planning stays fable; specs, reviews and decisions stay opus.
 9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
    continues with what does not depend on it.
-10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down"),
-    its "chosen unasked" and "Decided unasked" lines moved, never copied, under its id into the open task "After the release: the owner reviews every choice the loop made unasked",
-    its fixups squashed into its one commit by `harness/bin/hodos-loop --squash` (AGENTS.md "Git"). `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
+10. DONE: a task whose acceptance holds is set Done. Its facts move to their homes (AGENTS.md "Where things are written down").
+    Its "chosen unasked" and "Decided unasked" lines move, never copied, under its id into the open task "After the release: the owner reviews every choice the loop made unasked".
+    Its fixups are squashed into its one commit by `harness/bin/hodos-loop --squash` (AGENTS.md "Git"). `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
 11. HAND-OFF: after each committed step the HAND-OFF RULE decides.
 12. END: only when `--tick` exits 4 (`--done` refuses otherwise), or every task is Done and no draft is ready. Nothing may still
     run: run `harness/bin/hodos-loop --gate` in the background and wait for it; red is worked first. Green: ScheduleWakeup stop, one reply

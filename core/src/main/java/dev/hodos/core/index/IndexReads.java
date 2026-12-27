@@ -31,4 +31,9 @@ public interface IndexReads {
   List<IndexNode> fileNodes(String file);
 
   IndexStats stats();
+
+  /** The sums the whole flat index is cut by; none for a view of part of the index. */
+  default Optional<IndexStats> flatStats() {
+    return Optional.of(stats());
+  }
 }
