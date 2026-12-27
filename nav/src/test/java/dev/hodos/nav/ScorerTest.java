@@ -267,7 +267,7 @@ class ScorerTest {
   }
 
   @Test
-  void pricedCacheWriteOneAndAQuarterAndReadATenthBillTheTokensAsThreeThousandOneHundred() {
+  void pricedCacheWriteOneAndOneQuarterAndReadOneTenthBillTheTokensAsThreeThousandOneHundred() {
     Transcript run =
         new Transcript(
             "abc-1",

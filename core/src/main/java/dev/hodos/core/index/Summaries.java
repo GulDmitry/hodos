@@ -33,6 +33,21 @@ public final class Summaries {
         index.meta());
   }
 
+  private IndexNode served(IndexNode node, Open open) {
+    return Optional.ofNullable(generated.get(node.id()))
+        .filter(summary -> summary.freshFor(open.answer(node)))
+        .map(summary ->
+            new IndexNode(
+                node.id(),
+                node.kind(),
+                node.span(),
+                node.anchor(),
+                node.tokens(),
+                summary.text(),
+                node.fields()))
+        .orElse(node);
+  }
+
   public Index expanded(Index index, SpecTree tree) {
     Open open = new Open(tree);
     Map<String, String> fresh = new TreeMap<>();
@@ -49,20 +64,5 @@ public final class Summaries {
         index.postings().plus(fresh),
         index.routes(),
         index.meta());
-  }
-
-  private IndexNode served(IndexNode node, Open open) {
-    return Optional.ofNullable(generated.get(node.id()))
-        .filter(summary -> summary.freshFor(open.answer(node)))
-        .map(summary ->
-            new IndexNode(
-                node.id(),
-                node.kind(),
-                node.span(),
-                node.anchor(),
-                node.tokens(),
-                summary.text(),
-                node.fields()))
-        .orElse(node);
   }
 }

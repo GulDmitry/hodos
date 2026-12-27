@@ -172,7 +172,7 @@ class FlatIndexTest {
   }
 
   @Test
-  void capabilityPrefixShapeStartsEachSummaryWithItsCapabilityAndAColon() {
+  void capabilityPrefixShapeStartsEachSummaryWithItsCapabilityAndOneColon() {
     Index index = new TestIndexBuilder().linkAndGateRequirements().build();
 
     assertThat(new FlatIndex(8000, IndexShape.CAPABILITY_PREFIX).render(index).lines())

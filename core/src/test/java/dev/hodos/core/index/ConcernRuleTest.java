@@ -12,7 +12,7 @@ class ConcernRuleTest {
   }
 
   @Test
-  void requirementNamingAButtonOrACodeNameIsNotBusiness() {
+  void requirementNamingOneButtonOrOneCodeNameIsNotBusiness() {
     assertThat(ConcernRule.business("The page SHALL show a button.")).isFalse();
     assertThat(ConcernRule.business("`FlatIndex` SHALL cut summaries.")).isFalse();
   }

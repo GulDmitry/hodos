@@ -1,6 +1,7 @@
 package dev.hodos.adapter.model;
 
 import dev.hodos.core.config.Advisory;
+import dev.hodos.core.config.CorpusSettings;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
@@ -39,7 +40,7 @@ final class TestNavigationBuilder {
         new NavLimits(12, 40_000, 600),
         model,
         embedding,
-        privateCorpus,
+        new CorpusSettings(privateCorpus, Optional.empty()),
         List.of(ArmSpec.of(Arm.ORACLE)),
         3,
         new Spending(
@@ -47,7 +48,6 @@ final class TestNavigationBuilder {
             OptionalDouble.empty(),
             OptionalDouble.empty(),
             OptionalDouble.empty()),
-        new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600)),
-        Optional.empty());
+        new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600)));
   }
 }

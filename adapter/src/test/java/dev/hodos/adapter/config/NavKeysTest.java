@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Advisory;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.CorpusSettings;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.NavLimits;
@@ -40,7 +41,7 @@ class NavKeysTest {
                 new NavLimits(12, 40_000, 600),
                 Optional.empty(),
                 Optional.empty(),
-                false,
+                new CorpusSettings(false, Optional.empty()),
                 List.of(ArmSpec.of(Arm.ORACLE)),
                 3,
                 new Spending(
@@ -48,8 +49,7 @@ class NavKeysTest {
                     OptionalDouble.empty(),
                     OptionalDouble.empty(),
                     OptionalDouble.empty()),
-                new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600)),
-                Optional.empty()));
+                new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600))));
   }
 
   @Test
@@ -96,7 +96,7 @@ class NavKeysTest {
                         Optional.empty(),
                         Optional.empty(),
                         Optional.empty())),
-                true,
+                new CorpusSettings(true, Optional.empty()),
                 List.of(ArmSpec.of(Arm.FLAT), ArmSpec.of(Arm.ORACLE)),
                 5,
                 new Spending(
@@ -105,8 +105,7 @@ class NavKeysTest {
                     OptionalDouble.of(0.01),
                     OptionalDouble.of(3)),
                 new Advisory(
-                    new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900)),
-                Optional.empty()));
+                    new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900))));
   }
 
   @Test

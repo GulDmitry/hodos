@@ -18,7 +18,7 @@ class SummaryWriterTest {
   void secondRunOverAnUnchangedTreeCallsNoModelAndKeepsTheEntries() {
     AtomicInteger calls = new AtomicInteger();
     Model model =
-        (conversation, within) -> {
+        (_, _) -> {
           calls.incrementAndGet();
           return new Turn("check: Gates read.\n- gate reading\n2) tree access", List.of(), 1, 1);
         };
@@ -48,7 +48,7 @@ class SummaryWriterTest {
   void oneChangedRequirementMakesOneCall() {
     AtomicInteger calls = new AtomicInteger();
     Model model =
-        (conversation, within) -> {
+        (_, _) -> {
           calls.incrementAndGet();
           return new Turn("check: Gates read.", List.of(), 1, 1);
         };
@@ -86,7 +86,7 @@ class SummaryWriterTest {
   @Test
   void answerLineAndQueriesAreKeptWithTheModelNameAndCapabilityPrefix() {
     Model model =
-        (conversation, within) ->
+        (_, _) ->
             new Turn("A gate reads the tree.\n- gate reading\n2) tree access", List.of(), 1, 1);
     SummaryWriter writer =
         new SummaryWriter(
@@ -114,7 +114,7 @@ class SummaryWriterTest {
   void modelThatFailsStopsTheCallsAndNamesTheRequirement() {
     AtomicInteger calls = new AtomicInteger();
     Model model =
-        (conversation, within) -> {
+        (_, _) -> {
           calls.incrementAndGet();
           throw new ModelException("no answer");
         };

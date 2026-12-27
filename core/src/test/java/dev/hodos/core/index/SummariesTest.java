@@ -53,7 +53,7 @@ class SummariesTest {
   }
 
   @Test
-  void keptQueryWordOfARequirementRanksThatRequirementFirst() {
+  void keptQueryWordOfOneRequirementRanksThatRequirementFirst() {
     Index index =
         new TestIndexBuilder()
             .node("check#requirement:gates", NodeKind.REQUIREMENT, "Gates", "A heading slug.")
@@ -81,7 +81,7 @@ class SummariesTest {
   }
 
   @Test
-  void queriesOfARequirementWhoseTextChangedAfterTheyWereWrittenAreNotSearched() {
+  void queriesOfOneRequirementWhoseTextChangedAfterTheyWereWrittenAreNotSearched() {
     Index index =
         new TestIndexBuilder()
             .node("check#requirement:gates", NodeKind.REQUIREMENT, "Gates", "A heading slug.")

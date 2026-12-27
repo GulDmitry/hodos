@@ -8,12 +8,11 @@ public record Navigation(
     NavLimits limits,
     Optional<ModelSettings> model,
     Optional<ModelSettings> embedding,
-    boolean privateCorpus,
+    CorpusSettings corpus,
     List<ArmSpec> arms,
     int seeds,
     Spending spending,
-    Advisory advisory,
-    Optional<String> concernIds) {
+    Advisory advisory) {
 
   public static final int SEEDS = 3;
 
