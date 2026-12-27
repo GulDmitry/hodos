@@ -94,14 +94,16 @@ public final class Program {
       return Optional.of(new Run(process.exitValue(), output.get(), error.get(), false));
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      throw new UncheckedIOException(
-          new InterruptedIOException("Interrupted while " + name + " ran"));
+      InterruptedIOException interrupted =
+          new InterruptedIOException("Interrupted while " + name + " ran");
+      interrupted.initCause(e);
+      throw new UncheckedIOException(interrupted);
     } catch (ExecutionException e) {
       throw new UncheckedIOException(new IOException("Cannot read the output of " + name, e));
     }
   }
 
-  private static CompletableFuture<String> drained(boolean keep, Supplier<InputStream> stream) {
+  private CompletableFuture<String> drained(boolean keep, Supplier<InputStream> stream) {
     if (!keep) {
       return CompletableFuture.completedFuture("");
     }
@@ -109,17 +111,18 @@ public final class Program {
       try (InputStream in = stream.get()) {
         return new String(in.readAllBytes(), StandardCharsets.UTF_8);
       } catch (IOException e) {
-        throw new UncheckedIOException("Cannot read the output of a program", e);
+        throw new UncheckedIOException("Cannot read the output of " + name, e);
       }
     });
   }
 
   // The child may exit before it reads its input; its exit code tells what happened.
-  private static void feed(Process process, String input) {
+  private static boolean feed(Process process, String input) {
     try (OutputStream stdin = process.getOutputStream()) {
       stdin.write(input.getBytes(StandardCharsets.UTF_8));
+      return true;
     } catch (IOException _) {
-      return;
+      return false;
     }
   }
 

@@ -80,8 +80,8 @@ final class NavRunCommand implements Callable<Integer> {
           new ArmTools(
               ArmSpec.of(arm),
               List.of(
-                  NavBenchCommand.corpus(
-                      NavBenchCommand.names(List.of(root)).getFirst(),
+                  BenchCorpora.corpus(
+                      BenchCorpora.names(List.of(root)).getFirst(),
                       root,
                       indexed,
                       configuration.nav(),

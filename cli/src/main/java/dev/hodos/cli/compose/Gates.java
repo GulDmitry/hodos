@@ -90,6 +90,6 @@ public final class Gates {
     if (!Gating.advisory().contains(gate.id()) || gating.sets(gate.id())) {
       return gate;
     }
-    return new AdvisoryGate(gate, "hidden".equals(gate.id()) ? HiddenGate::isComment : any -> true);
+    return new AdvisoryGate(gate, "hidden".equals(gate.id()) ? HiddenGate::isComment : _ -> true);
   }
 }

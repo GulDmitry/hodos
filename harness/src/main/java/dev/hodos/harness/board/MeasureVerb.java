@@ -6,6 +6,7 @@ import dev.hodos.harness.port.Program;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.verb.Loop;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,13 +50,16 @@ public final class MeasureVerb implements Callable<Integer> {
     MeasureLines lines = new MeasureLines();
     int exit = 0;
     for (MeasureLines.Line line : lines.of(notes)) {
-      if (!line.runnable()) {
-        say(0, "left for an agent: " + line.what());
-      } else if (!lines.measured(notes, line.what())) {
-        exit = Math.max(exit, measure(key, line));
-      }
+      exit = Math.max(exit, handled(key, notes, lines, line));
     }
     return exit;
+  }
+
+  private int handled(String key, List<String> notes, MeasureLines lines, MeasureLines.Line line) {
+    if (line.runnable()) {
+      return lines.measured(notes, line.what()) ? 0 : measure(key, line);
+    }
+    return say(0, "left for an agent: " + line.what());
   }
 
   private int measure(String key, MeasureLines.Line line) {
@@ -104,9 +108,12 @@ public final class MeasureVerb implements Callable<Integer> {
   }
 
   private int say(int exit, String text) {
-    var out = exit == 2 ? loop.context().terminal().err() : loop.context().terminal().out();
+    print(exit == 2 ? loop.context().terminal().err() : loop.context().terminal().out(), text);
+    return exit;
+  }
+
+  private static void print(PrintWriter out, String text) {
     out.println(text);
     out.flush();
-    return exit;
   }
 }

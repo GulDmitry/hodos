@@ -56,8 +56,7 @@ class ConfigurationPageTest {
   @Test
   void everyKeyTheReaderAcceptsHasItsLineOnTheConfigurationPage() throws Exception {
     List<String> paths =
-        new ConfigurationKeys(Class.forName("dev.hodos.adapter.config.ConfigurationReader$Keys"))
-            .paths();
+        new ConfigurationKeys(Class.forName("dev.hodos.adapter.config.Keys")).paths();
     String page = codeBase.text("docs/configuration.md").split("(?m)^```yaml\\n", 2)[1];
     Map<String, String> sections =
         Arrays.stream(page.split("(?m)^(?=[a-z])"))

@@ -4,7 +4,7 @@
 A summary a model wrote SHALL be kept with its source's hash in the file the key `index-summaries` names,
 `.hodos/summaries.json` by default (`GeneratedSummary`, `SummariesFile`). The `nav` arm `flat+generated` alone SHALL serve
 it, while that hash is the source's; otherwise the extracted one SHALL be served. `hodos index`, the verbs and MCP SHALL
-serve the extracted line ([0029](../../../docs/decisions/0029-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)).
+serve the extracted line ([0029](../../../../../../docs/decisions/0029-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)).
 #### Scenario: The requirement changed
 - **WHEN** a requirement's text changes after its summary was generated and the arm is `flat+generated`
 - **THEN** the arm's index holds its extracted summary

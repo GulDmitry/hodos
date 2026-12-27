@@ -3,7 +3,6 @@ package dev.hodos.cli;
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.adapter.nav.ThresholdFile;
 import dev.hodos.cli.compose.BenchException;
-import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.cli.compose.Pool;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Arm;
@@ -16,13 +15,10 @@ import dev.hodos.nav.Corpus;
 import dev.hodos.nav.Spend;
 import dev.hodos.nav.SpendException;
 import dev.hodos.nav.ablate.Ablation;
-import dev.hodos.nav.ablate.Injection;
-import dev.hodos.nav.ablate.Injectors;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -94,8 +90,7 @@ final class NavAblateCommand implements Callable<Integer> {
           spec.commandLine(), "the option `--minutes` needs 1 or more, and names " + minutes);
     }
     try {
-      Injection injection =
-          new Injection(Injectors.named(defect), new ConfigurationAssembly().mutator(), seed);
+      InjectedCorpora injection = new InjectedCorpora(defect, seed);
       Threshold threshold =
           new ThresholdFile(
                   thresholds == null ? roots.getFirst().resolve("stand/thresholds") : thresholds)
@@ -106,12 +101,8 @@ final class NavAblateCommand implements Callable<Integer> {
       Spend spend = spend(nav);
       List<Case> cases = new CaseReader().read(directory);
       Path stand = out == null ? roots.getFirst().resolve(".hodos/stand") : out;
-      List<Corpus> clean = NavBenchCommand.corpora(roots, trees, nav);
-      List<Corpus> injected =
-          IntStream.range(0, trees.size())
-              .mapToObj(
-                  at -> injection.into(clean.get(at), trees.get(at).summaries(), threshold.rate()))
-              .toList();
+      List<Corpus> clean = BenchCorpora.corpora(roots, trees, nav);
+      List<Corpus> injected = injection.into(clean, trees, threshold);
       List<Ran> cleanRuns = bench(spend, nav, cases, stand.resolve("clean"), clean);
       List<Ran> injectedRuns = bench(spend, nav, cases, stand.resolve(defect), injected);
       spec.commandLine()
@@ -139,11 +130,11 @@ final class NavAblateCommand implements Callable<Integer> {
 
   private List<Ran> bench(
       Spend spend, Navigation nav, List<Case> cases, Path stored, List<Corpus> corpora) {
-    Stand stand = new Stand(stored, nav.spending(), NavBenchCommand.names(roots));
+    Stand stand = new Stand(stored, nav.spending(), BenchCorpora.names(roots));
     stand.clear();
     return new Bench(spend, nav.limits(), HodosCommand.clockOf(spec))
         .run(
-            NavBenchCommand.benched(roots, corpora, nav),
+            BenchCorpora.benched(roots, corpora, nav),
             cases,
             nav.seeds(),
             new Pool(1, Duration.ofMinutes((long) minutes * GUARD), HodosCommand.clockOf(spec)),

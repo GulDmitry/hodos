@@ -34,13 +34,16 @@ class QueryRunTest {
   void closedRunClosesEveryParseItHeldAndParsesAgainWhenAskedAfterwards() {
     FakeCountingQueries counting = new FakeCountingQueries();
     SortedMap<String, String> sources = new TreeMap<>(Map.of("src/A.java", "class A {}\n"));
+
     QueryRun run = new QueryRun(counting, sources);
-    run.hits("java", "java/constants");
+    try (run) {
+      run.hits("java", "java/constants");
+    }
+    try (run) {
+      run.hits("java", "jpa/classes");
+    }
 
-    run.close();
-    run.hits("java", "jpa/classes");
-
-    assertThat(counting.closedFiles()).containsExactly("src/A.java");
+    assertThat(counting.closedFiles()).containsExactly("src/A.java", "src/A.java");
     assertThat(counting.parsedFiles()).containsExactly("src/A.java", "src/A.java");
   }
 }

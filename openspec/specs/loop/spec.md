@@ -452,8 +452,9 @@ A note line `Measure later: <what> | run: <command> | page: <docs/measurements/<
 
 ### Requirement: A measurement's result goes to its page
 Each result SHALL go on top of its page as `## <UTC date> <what>` with the command, the exit, the seconds and the
-output's last 20 lines; a row SHALL go into `docs/measurements.md` and the task SHALL get `Measured: <what> exit=<n>
-page=<page>`; a line with its `Measured:` note of exit 0 SHALL not run again, one of a non-zero exit SHALL (`MeasurementPage`).
+output's last 20 lines. A row SHALL go into `docs/measurements.md`. The task SHALL get `Measured: <what> exit=<n>
+page=<page>`. A line with its `Measured:` note of exit 0 SHALL not run again; one of a non-zero exit SHALL
+(`MeasurementPage`).
 #### Scenario: A green command
 - **WHEN** the command exits 0
 - **THEN** the page's first section is the new one, the index holds its row and the board got the note

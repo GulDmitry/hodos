@@ -2,6 +2,8 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.mcp.Limits;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.io.Reader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -13,15 +15,23 @@ final class McpOwn {
   private McpOwn() {}
 
   public static void main(String[] args) {
+    System.exit(
+        run(
+            args,
+            new InputStreamReader(System.in, StandardCharsets.UTF_8),
+            new PrintWriter(System.out, true, StandardCharsets.UTF_8)));
+  }
+
+  static int run(String[] args, Reader requests, PrintWriter out) {
     CommandLine hodos = Hodos.commandLine();
     hodos.parseArgs(args);
     StringWriter answers = new StringWriter();
     Objects.requireNonNull(hodos.getSubcommands().get("mcp"))
         .<McpCommand>getCommand()
         .server()
-        .serve(new InputStreamReader(System.in, StandardCharsets.UTF_8), answers);
+        .serve(requests, answers);
     List<String> failures = new Limits().failures(answers.toString().lines().toList());
-    failures.forEach(System.out::println);
-    System.exit(failures.isEmpty() ? 0 : 1);
+    failures.forEach(out::println);
+    return failures.isEmpty() ? 0 : 1;
   }
 }

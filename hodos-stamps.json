@@ -115,6 +115,11 @@
     "to" : "#code:TypedFieldRecommender",
     "fingerprint" : "2a49a77f2d364288b56b011246d8275099383c8ce2b42821bd0d431e1dc75d8e"
   }, {
+    "from" : "advise#requirement:a-requirement-of-two-subjects-is-advised-to-split",
+    "kind" : "mentions",
+    "to" : "#code:SplitSubjectsRecommender",
+    "fingerprint" : "a867203507a9592e275e4f82ad2309696f6c137458c600971d1a339c61d55e9a"
+  }, {
     "from" : "advise#requirement:advise-never-edits-a-file",
     "kind" : "mentions",
     "to" : "#code:AdviseCommand",
@@ -348,7 +353,7 @@
     "from" : "cache#requirement:a-model-verdict-is-kept-per-model-and-question",
     "kind" : "mentions",
     "to" : "#code:KeptVerdicts",
-    "fingerprint" : "694c9fe4220bfd2638c97e976724fe6c73cacf47422bfae6ebd78315439c5f98"
+    "fingerprint" : "f91a09c9498b73b9b2e1be5e82fece16057b1da23e864e02cf3736d6581409b1"
   }, {
     "from" : "cache#requirement:a-mount-s-files-key-the-run",
     "kind" : "mentions",
@@ -500,6 +505,16 @@
     "to" : "#code:StructureGate",
     "fingerprint" : "6ea55eff0fb7d96b476b72d0c728562ce8ec86823adce7129c7967cb1591b02d"
   }, {
+    "from" : "check#requirement:a-file-that-is-not-text-is-skipped",
+    "kind" : "mentions",
+    "to" : "#code:EntryFiles",
+    "fingerprint" : "42a014c0a6aa4d657d9fca67be5d08a393ad7068365d2d228db52aea7908fe80"
+  }, {
+    "from" : "check#requirement:a-file-that-is-not-text-is-skipped",
+    "kind" : "mentions",
+    "to" : "#code:GitPaths",
+    "fingerprint" : "42a014c0a6aa4d657d9fca67be5d08a393ad7068365d2d228db52aea7908fe80"
+  }, {
     "from" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
     "kind" : "mentions",
     "to" : "#code:CheckRun",
@@ -522,8 +537,13 @@
   }, {
     "from" : "check#requirement:a-gate-is-deterministic",
     "kind" : "mentions",
+    "to" : "#code:CachedGates",
+    "fingerprint" : "49df6079aeddbc3e3ed43cfd55fc57c92dc3e795712ef658275dc8813737a7d2"
+  }, {
+    "from" : "check#requirement:a-gate-is-deterministic",
+    "kind" : "mentions",
     "to" : "#code:Gate",
-    "fingerprint" : "b5506dae53e7528d4bb2a5c09b5560274c282cf33b53d5788e607995ec398372"
+    "fingerprint" : "49df6079aeddbc3e3ed43cfd55fc57c92dc3e795712ef658275dc8813737a7d2"
   }, {
     "from" : "check#requirement:a-gate-reads-the-graph",
     "kind" : "mentions",
@@ -1568,7 +1588,7 @@
     "from" : "loop#requirement:a-measurement-s-result-goes-to-its-page",
     "kind" : "mentions",
     "to" : "#code:MeasurementPage",
-    "fingerprint" : "cf24beba9808212bb7a50161c424b7a66a193b9da2a759c9ecb3ce4f027cf08c"
+    "fingerprint" : "56de83d7d120cee83086b7aecf333d222bb0d79e4f4a6be90a32ad5420e52fc2"
   }, {
     "from" : "loop#requirement:a-mode-reads-a-budget-a-pace-and-an-opening-message",
     "kind" : "mentions",
@@ -1718,17 +1738,17 @@
     "from" : "loop#requirement:ready-compacts-the-notes-and-lints-the-plan",
     "kind" : "mentions",
     "to" : "#code:NotesCompaction",
-    "fingerprint" : "80843dae6db608309bff921ad2e33f33a0bf8ccbbb12668734d4bbbc01a1a9bd"
+    "fingerprint" : "d1b1f2b0279f78d8dc5d16d8954b0aa1e8b28b936ce3cc687f100e460dfb3f01"
   }, {
     "from" : "loop#requirement:ready-compacts-the-notes-and-lints-the-plan",
     "kind" : "mentions",
     "to" : "#code:Readiness",
-    "fingerprint" : "80843dae6db608309bff921ad2e33f33a0bf8ccbbb12668734d4bbbc01a1a9bd"
+    "fingerprint" : "d1b1f2b0279f78d8dc5d16d8954b0aa1e8b28b936ce3cc687f100e460dfb3f01"
   }, {
     "from" : "loop#requirement:ready-compacts-the-notes-and-lints-the-plan",
     "kind" : "mentions",
     "to" : "#code:ReadyVerb",
-    "fingerprint" : "80843dae6db608309bff921ad2e33f33a0bf8ccbbb12668734d4bbbc01a1a9bd"
+    "fingerprint" : "d1b1f2b0279f78d8dc5d16d8954b0aa1e8b28b936ce3cc687f100e460dfb3f01"
   }, {
     "from" : "loop#requirement:sessions-run-back-to-back-on-the-budget-s-verdict",
     "kind" : "mentions",
@@ -2003,17 +2023,17 @@
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
     "to" : "#code:AppIndexTasks",
-    "fingerprint" : "2799ee4e490822636f65bb4d3e6d7f367aa563656fdbb138a2f1c19adc8aa8c2"
+    "fingerprint" : "bb43757d7085a033452fb3f5812f0c69f1717fe7955f2b18a060c92437ead992"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
     "to" : "#code:Catalog",
-    "fingerprint" : "2799ee4e490822636f65bb4d3e6d7f367aa563656fdbb138a2f1c19adc8aa8c2"
+    "fingerprint" : "bb43757d7085a033452fb3f5812f0c69f1717fe7955f2b18a060c92437ead992"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
     "to" : "#code:Serving",
-    "fingerprint" : "2799ee4e490822636f65bb4d3e6d7f367aa563656fdbb138a2f1c19adc8aa8c2"
+    "fingerprint" : "bb43757d7085a033452fb3f5812f0c69f1717fe7955f2b18a060c92437ead992"
   }, {
     "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
     "kind" : "mentions",
@@ -2395,10 +2415,15 @@
     "to" : "#code:ModelDrivers",
     "fingerprint" : "69a759cb6ab01e103b24041aa3dc288714bf13645732f275cdbbea1ac5a6172b"
   }, {
-    "from" : "openspec/changes#change:hodos-88-p4-jag",
-    "kind" : "specifies",
-    "to" : "spec-changes#requirement:a-fix-carries-its-postmortem",
-    "fingerprint" : "f72156d0bd2e817d1ee67438926d5ddecd88bd8d0b6a5fb02be1b27366b07059"
+    "from" : "nav#requirement:the-driver-marks-its-prompt-cacheable",
+    "kind" : "mentions",
+    "to" : "#code:MessagesJson",
+    "fingerprint" : "94741ca9a0c5cb19c48c2eeb24ddf81cb212c3cea37c47f4a7151d219210aa3b"
+  }, {
+    "from" : "nav#requirement:the-driver-marks-its-prompt-cacheable",
+    "kind" : "mentions",
+    "to" : "#code:NavReportJson",
+    "fingerprint" : "94741ca9a0c5cb19c48c2eeb24ddf81cb212c3cea37c47f4a7151d219210aa3b"
   }, {
     "from" : "org#requirement:a-business-requirement-names-no-deployment",
     "kind" : "mentions",
@@ -2453,12 +2478,12 @@
     "from" : "org#requirement:a-drafted-requirement-names-only-what-it-cites",
     "kind" : "mentions",
     "to" : "#code:Citations",
-    "fingerprint" : "19cbfe5a098741051c3898c8c669b0aec4237c6277c36daaad7f89fde9c39a2f"
+    "fingerprint" : "fccd7a2b086b363271a4380a14ec9d06c37814c736a0950ec1e278f7c82a6c2b"
   }, {
     "from" : "org#requirement:a-drafted-requirement-names-only-what-it-cites",
     "kind" : "mentions",
     "to" : "#code:Drafts",
-    "fingerprint" : "19cbfe5a098741051c3898c8c669b0aec4237c6277c36daaad7f89fde9c39a2f"
+    "fingerprint" : "fccd7a2b086b363271a4380a14ec9d06c37814c736a0950ec1e278f7c82a6c2b"
   }, {
     "from" : "org#requirement:a-dsl-workspace-is-read-where-no-export-is-committed",
     "kind" : "mentions",

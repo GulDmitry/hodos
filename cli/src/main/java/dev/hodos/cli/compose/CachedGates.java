@@ -84,6 +84,9 @@ public final class CachedGates {
     return ran;
   }
 
+  // Gates run at once on virtual threads: the executor is the one structured way to wait for all of
+  // them; restoring the interrupt flag is the one way to honour a thread's interruption.
+  @SuppressWarnings("PMD.DoNotUseThreads")
   private static List<GateResult> together(List<Gate> gates, SpecTree tree) {
     try (ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor()) {
       List<Future<GateResult>> started =
@@ -94,17 +97,22 @@ public final class CachedGates {
       }
       return results;
     } catch (ExecutionException failed) {
-      if (failed.getCause() instanceof RuntimeException error) {
-        throw error;
-      }
-      if (failed.getCause() instanceof Error error) {
-        throw error;
-      }
-      throw new IllegalStateException(failed.getCause());
+      throw unwrapped(failed);
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();
-      throw new IllegalStateException(interrupted);
+      throw new IllegalStateException(
+          "Interrupted while " + gates.size() + " gates ran", interrupted);
     }
+  }
+
+  private static RuntimeException unwrapped(ExecutionException failed) {
+    Throwable cause = failed.getCause();
+    if (cause instanceof Error error) {
+      throw error;
+    }
+    return cause instanceof RuntimeException error
+        ? error
+        : new IllegalStateException("A gate failed with " + cause, cause);
   }
 
   public List<Recommendation> advice(List<Finding> kept, Supplier<List<Recommendation>> advised) {

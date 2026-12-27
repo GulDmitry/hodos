@@ -22,6 +22,6 @@ public final class Hosting {
   }
 
   public void progress(Progress shown) {
-    this.progress = shown;
+    progress = shown;
   }
 }

@@ -7,6 +7,7 @@ import dev.hodos.harness.fake.TestLauncherBuilder.Ran;
 import dev.hodos.harness.host.TestGitRepoBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,146 +16,158 @@ import org.junit.jupiter.params.provider.ValueSource;
 // The launcher and the two guards read the folder StateDir keeps, so their cases are pinned here.
 class StateDirTest {
 
-  @TempDir private Path repository;
+  @Nested
+  class Launcher {
 
-  @Test
-  void whenTheStateFolderIsAbsentThenItIsCreatedUnderLocalLoopOfTheRepository() {
-    StateDir state = StateDir.open(repository);
+    @TempDir private Path repository;
 
-    assertThat(state.folder()).isEqualTo(repository.resolve("local/loop")).isDirectory();
+    @Test
+    void whenTheStateFolderIsAbsentThenItIsCreatedUnderLocalLoopOfTheRepository() {
+      StateDir state = StateDir.open(repository);
+
+      assertThat(state.folder()).isEqualTo(repository.resolve("local/loop")).isDirectory();
+    }
+
+    @Test
+    void whenTheDistributionIsMissingThenTheLauncherBuildsItWithLoopInstallDist() throws Exception {
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
+
+      launcher.run("hodos-loop", "", "--tick");
+
+      assertThat(launcher.calls("gradlew"))
+          .isEqualTo("-p " + repository + " -q :harness:installDist\n");
+    }
+
+    @Test
+    void whenOneModeStartsThenItRunsFromOneCopyOfTheJarsInLocalLoopAndOneDeadLoopsCopyGoes()
+        throws Exception {
+      TestLauncherBuilder launcher =
+          new TestLauncherBuilder(repository).distribution().state("lib.999999/hodos-loop.jar", "");
+
+      Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+      assertThat(ran.exit()).isZero();
+      assertThat(launcher.calls("fake/java"))
+          .matches(
+              """
+              -Dhodos.loop.repository=\\S+ -cp \\S+/local/loop/lib\\.\\d+/\\* dev.hodos.harness.Main todo 20
+              hodos-loop.jar
+              """);
+      assertThat(repository.resolve("local/loop/lib.999999")).doesNotExist();
+    }
+
+    @Test
+    void whenTheJvmEndsUnexpectedlyThenTheLauncherStartsItAgainAtMost3TimesIn60MinKeepingAgents() {
+      TestLauncherBuilder launcher =
+          new TestLauncherBuilder(repository).distribution().javaExits("1\n143\n1\n1\n");
+
+      Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+      assertThat(ran.exit()).isEqualTo(1);
+      assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("Main todo 20")))
+          .hasSize(4);
+      assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("--stop-all")))
+          .hasSize(1);
+      assertThat(ran.err())
+          .contains("status 143; restarting, 2 of 3 in 60 min", "restart limit reached");
+      assertThat(repository.resolve("local/loop/restarting")).exists();
+      assertThat(repository.resolve("local/loop/loop.log")).content().contains("restart limit");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 130})
+    void whenTheOwnersInterruptOrOneBudgetStopEndsItThenNoRestart(int exit) {
+      TestLauncherBuilder launcher =
+          new TestLauncherBuilder(repository).distribution().javaExits(exit + "\n");
+
+      Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+
+      assertThat(ran.exit()).isEqualTo(exit);
+      assertThat(launcher.calls("fake/java").lines().filter(line -> line.contains("Main ")))
+          .hasSize(1);
+      assertThat(repository.resolve("local/loop/restarting")).doesNotExist();
+    }
+
+    @Test
+    void whenOneVerbRunsWhileOneLoopLivesThenItUsesTheDistributionAndNotThatLoopsCopy()
+        throws Exception {
+      long live = ProcessHandle.current().pid();
+      TestLauncherBuilder launcher =
+          new TestLauncherBuilder(repository)
+              .distribution()
+              .state("pid", live + "\n")
+              .state("lib." + live + "/hodos-loop.jar", "");
+
+      launcher.run("hodos-loop", "", "--handoff");
+
+      assertThat(launcher.calls("fake/java"))
+          .contains(
+              "-cp "
+                  + repository
+                  + "/harness/build/install/hodos-loop/lib/* dev.hodos.harness.Main --handoff\n");
+    }
   }
 
-  @Test
-  void whenTheDistributionIsMissingThenTheLauncherBuildsItWithLoopInstallDist() throws Exception {
-    TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
+  @Nested
+  class Hook {
 
-    launcher.run("hodos-loop", "", "--tick");
+    @TempDir private Path repository;
 
-    assertThat(launcher.calls("gradlew"))
-        .isEqualTo("-p " + repository + " -q :harness:installDist\n");
-  }
+    @Test
+    void whenTheHookReadsTheLoopsSessionIdThenItRefusesWithExit2() {
+      TestLauncherBuilder launcher =
+          new TestLauncherBuilder(repository).state("session", "abc-1\n");
 
-  @Test
-  void whenOneModeStartsThenItRunsFromOneCopyOfTheJarsInLocalLoopAndOneDeadLoopsCopyGoes()
-      throws Exception {
-    TestLauncherBuilder launcher =
-        new TestLauncherBuilder(repository).distribution().state("lib.999999/hodos-loop.jar", "");
+      Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-1\"}");
 
-    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+      assertThat(ran.exit()).isEqualTo(2);
+      assertThat(ran.err()).startsWith("Refused: the question dialog blocks the loop");
+    }
 
-    assertThat(ran.exit()).isZero();
-    assertThat(launcher.calls("fake/java"))
-        .matches(
-            """
-            -Dhodos.loop.repository=\\S+ -cp \\S+/local/loop/lib\\.\\d+/\\* dev.hodos.harness.Main todo 20
-            hodos-loop.jar
-            """);
-    assertThat(repository.resolve("local/loop/lib.999999")).doesNotExist();
-  }
+    @Test
+    void whenTheHookReadsAnotherSessionIdThenItPasses() {
+      TestLauncherBuilder launcher =
+          new TestLauncherBuilder(repository).state("session", "abc-1\n");
 
-  @Test
-  void whenTheJvmEndsUnexpectedlyThenTheLauncherStartsItAgainAtMost3TimesIn60MinKeepingAgents() {
-    TestLauncherBuilder launcher =
-        new TestLauncherBuilder(repository).distribution().javaExits("1\n143\n1\n1\n");
+      Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-2\"}");
 
-    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+      assertThat(ran).isEqualTo(new Ran(0, "", ""));
+    }
 
-    assertThat(ran.exit()).isEqualTo(1);
-    assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("Main todo 20")))
-        .hasSize(4);
-    assertThat(launcher.calls("fake/java").lines().filter(line -> line.endsWith("--stop-all")))
-        .hasSize(1);
-    assertThat(ran.err())
-        .contains("status 143; restarting, 2 of 3 in 60 min", "restart limit reached");
-    assertThat(repository.resolve("local/loop/restarting")).exists();
-    assertThat(repository.resolve("local/loop/loop.log")).content().contains("restart limit");
-  }
+    @Test
+    void whenOneStagedDiffHoldsOneListedTermAndAgentRunsGitCommitThenHookExits2NamingFileAndTerm()
+        throws Exception {
+      new TestGitRepoBuilder(repository).stage("notes/plan.md", "one line\nvisit Acme today\n");
+      Files.writeString(repository.resolve("leak-terms.local.txt"), "# terms\nacme\nzeta\n");
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
 
-  @ParameterizedTest
-  @ValueSource(ints = {0, 130})
-  void whenTheOwnersInterruptOrOneBudgetStopEndsItThenNoRestart(int exit) {
-    TestLauncherBuilder launcher =
-        new TestLauncherBuilder(repository).distribution().javaExits(exit + "\n");
+      Ran ran = launcher.run("commit-guard", launcher.hookInput("git commit -m \"x\""));
 
-    Ran ran = launcher.run("hodos-loop", "", "todo", "20");
+      assertThat(ran.exit()).isEqualTo(2);
+      assertThat(ran.err()).contains("notes/plan.md: acme");
+    }
 
-    assertThat(ran.exit()).isEqualTo(exit);
-    assertThat(launcher.calls("fake/java").lines().filter(line -> line.contains("Main ")))
-        .hasSize(1);
-    assertThat(repository.resolve("local/loop/restarting")).doesNotExist();
-  }
+    @Test
+    void whenNoListedTermMatchesTheStagedDiffThenTheHookExits0() throws Exception {
+      new TestGitRepoBuilder(repository).stage("notes/plan.md", "one line\n");
+      Files.writeString(repository.resolve("leak-terms.local.txt"), "acme\n");
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
 
-  @Test
-  void whenOneVerbRunsWhileOneLoopLivesThenItUsesTheDistributionAndNotThatLoopsCopy()
-      throws Exception {
-    long live = ProcessHandle.current().pid();
-    TestLauncherBuilder launcher =
-        new TestLauncherBuilder(repository)
-            .distribution()
-            .state("pid", live + "\n")
-            .state("lib." + live + "/hodos-loop.jar", "");
+      Ran ran = launcher.run("commit-guard", launcher.hookInput("git commit -m \"x\""));
 
-    launcher.run("hodos-loop", "", "--handoff");
+      assertThat(ran).isEqualTo(new Ran(0, "", ""));
+    }
 
-    assertThat(launcher.calls("fake/java"))
-        .contains(
-            "-cp "
-                + repository
-                + "/harness/build/install/hodos-loop/lib/* dev.hodos.harness.Main --handoff\n");
-  }
+    @Test
+    void whenTheCommandIsNotOneGitCommitThenTheHookExits0EvenWithOneListedTermStaged()
+        throws Exception {
+      new TestGitRepoBuilder(repository).stage("notes/plan.md", "visit Acme\n");
+      Files.writeString(repository.resolve("leak-terms.local.txt"), "acme\n");
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
 
-  @Test
-  void whenTheHookReadsTheLoopsSessionIdThenItRefusesWithExit2() {
-    TestLauncherBuilder launcher = new TestLauncherBuilder(repository).state("session", "abc-1\n");
+      Ran ran = launcher.run("commit-guard", launcher.hookInput("git status"));
 
-    Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-1\"}");
-
-    assertThat(ran.exit()).isEqualTo(2);
-    assertThat(ran.err()).startsWith("Refused: the question dialog blocks the loop");
-  }
-
-  @Test
-  void whenTheHookReadsAnotherSessionIdThenItPasses() {
-    TestLauncherBuilder launcher = new TestLauncherBuilder(repository).state("session", "abc-1\n");
-
-    Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-2\"}");
-
-    assertThat(ran).isEqualTo(new Ran(0, "", ""));
-  }
-
-  @Test
-  void whenOneStagedDiffHoldsOneListedTermAndAgentRunsGitCommitThenHookExits2NamingFileAndTerm()
-      throws Exception {
-    new TestGitRepoBuilder(repository).stage("notes/plan.md", "one line\nvisit Acme today\n");
-    Files.writeString(repository.resolve("leak-terms.local.txt"), "# terms\nacme\nzeta\n");
-    TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
-
-    Ran ran = launcher.run("commit-guard", launcher.hookInput("git commit -m \"x\""));
-
-    assertThat(ran.exit()).isEqualTo(2);
-    assertThat(ran.err()).contains("notes/plan.md: acme");
-  }
-
-  @Test
-  void whenNoListedTermMatchesTheStagedDiffThenTheHookExits0() throws Exception {
-    new TestGitRepoBuilder(repository).stage("notes/plan.md", "one line\n");
-    Files.writeString(repository.resolve("leak-terms.local.txt"), "acme\n");
-    TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
-
-    Ran ran = launcher.run("commit-guard", launcher.hookInput("git commit -m \"x\""));
-
-    assertThat(ran).isEqualTo(new Ran(0, "", ""));
-  }
-
-  @Test
-  void whenTheCommandIsNotOneGitCommitThenTheHookExits0EvenWithOneListedTermStaged()
-      throws Exception {
-    new TestGitRepoBuilder(repository).stage("notes/plan.md", "visit Acme\n");
-    Files.writeString(repository.resolve("leak-terms.local.txt"), "acme\n");
-    TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
-
-    Ran ran = launcher.run("commit-guard", launcher.hookInput("git status"));
-
-    assertThat(ran.exit()).isZero();
+      assertThat(ran.exit()).isZero();
+    }
   }
 }

@@ -5,7 +5,6 @@ import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.index.FreshIndex;
 import dev.hodos.adapter.index.IndexFile;
 import dev.hodos.adapter.index.SummariesFile;
-import dev.hodos.adapter.index.VectorsFile;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.adapter.profile.Profiles;
@@ -17,11 +16,9 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
-import dev.hodos.core.index.Open;
 import dev.hodos.core.index.Reading;
 import dev.hodos.core.index.Summaries;
 import dev.hodos.core.index.Summary;
-import dev.hodos.core.index.Vectors;
 import dev.hodos.core.index.Verbs;
 import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.SpecTree;
@@ -77,7 +74,7 @@ final class Indexing {
               tree,
               () ->
                   embedder
-                      .map(each -> dense(new Ranked(root, configuration, compiled, tree), each))
+                      .map(each -> DenseVectors.of(root, configuration, compiled, tree, each))
                       .orElseGet(Dense::off)),
           compiled,
           summaries);
@@ -85,22 +82,6 @@ final class Indexing {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
   }
-
-  private static Dense dense(Ranked ranked, Embedder embedder) {
-    VectorsFile file = new VectorsFile(ranked.root());
-    Vectors stored = file.read();
-    Vectors now =
-        stored.refreshed(
-            ranked.configuration().nav().embedding().orElseThrow().name(),
-            new Open(ranked.tree()).texts(ranked.index()),
-            embedder);
-    if (!now.equals(stored)) {
-      file.write(now);
-    }
-    return new Dense(now, embedder, ranked.configuration().caps().denseNodes());
-  }
-
-  private record Ranked(Path root, Configuration configuration, Index index, SpecTree tree) {}
 
   record Indexed(Configuration configuration, Reading reading, Index index, Summaries summaries) {
 

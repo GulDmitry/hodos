@@ -73,7 +73,7 @@ class CachedGatesTest {
           throw new IllegalStateException("gate " + id + " ran alone");
         }
       } catch (InterruptedException interrupted) {
-        throw new IllegalStateException(interrupted);
+        throw new IllegalStateException("gate " + id + " interrupted on " + tree, interrupted);
       }
       return GateResult.of(List.of(new Finding(id, "a.md", 1, "found")));
     }

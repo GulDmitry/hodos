@@ -23,6 +23,7 @@ import dev.hodos.core.org.Store;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 final class TestConfigurationBuilder {
@@ -88,7 +89,7 @@ final class TestConfigurationBuilder {
   }
 
   static Configuration everyKey(Configuration read) {
-    TreeMap<String, List<String>> globs = new TreeMap<>();
+    SortedMap<String, List<String>> globs = new TreeMap<>();
     globs.put("openapi", List.of("api/*.yaml"));
     globs.put("migrations", List.of("db/*.sql"));
     globs.put("entities", List.of("src/**/*.java"));

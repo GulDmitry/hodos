@@ -13,181 +13,192 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class StartupTest {
 
-  @TempDir private Path repository;
+  @Nested
+  class Start {
 
-  @Test
-  void whenTheBranchIsNotReleaseThenExit2BeforeAnyStateIsWritten() {
-    StringWriter terminal = new StringWriter();
+    @TempDir private Path repository;
 
-    int exit =
-        new Startup(
-                new TestContextBuilder(repository)
-                    .ports(new TestPortsBuilder().repo(new FakeRepo("abc123", "main")).build())
-                    .build(terminal))
-            .open(Invocation.parse(List.of("todo", "20", "ship it")).orElseThrow());
+    @Test
+    void whenTheBranchIsNotReleaseThenExit2BeforeAnyStateIsWritten() {
+      StringWriter terminal = new StringWriter();
 
-    assertThat(exit).isEqualTo(2);
-    assertThat(terminal).hasToString("hodos-loop: not on release\n");
-    assertThat(repository.resolve("local/loop")).isEmptyDirectory();
+      int exit =
+          new Startup(
+                  new TestContextBuilder(repository)
+                      .ports(new TestPortsBuilder().repo(new FakeRepo("abc123", "main")).build())
+                      .build(terminal))
+              .open(Invocation.parse(List.of("todo", "20", "ship it")).orElseThrow());
+
+      assertThat(exit).isEqualTo(2);
+      assertThat(terminal).hasToString("hodos-loop: not on release\n");
+      assertThat(repository.resolve("local/loop")).isEmptyDirectory();
+    }
+
+    @Test
+    void whenOneLoopStartsThenStartIsTheLastGreenCommitGateTheBudgetOpensAndSettingsNameTheGuard()
+        throws Exception {
+      Files.createDirectories(repository.resolve("local/loop"));
+      Files.writeString(repository.resolve("local/loop/commit-gated"), "c0ffee\n");
+      Files.createDirectories(repository.resolve("harness/prompts"));
+      Files.writeString(repository.resolve("harness/prompts/todo.md"), "TODO\n");
+      Files.writeString(repository.resolve("harness/prompts/handoff.md"), "HANDOFF\n");
+
+      int exit =
+          new Startup(
+                  new TestContextBuilder(repository)
+                      .ports(
+                          new TestPortsBuilder()
+                              .usage(new FakeUsage(Optional.of(new TestCodexbarBuilder().build())))
+                              .build())
+                      .build(new StringWriter()))
+              .open(Invocation.parse(List.of("todo", "20", "turbo", "ship it")).orElseThrow());
+
+      assertThat(exit).isZero();
+      assertThat(repository.resolve("local/loop/start")).hasContent("c0ffee\n");
+      assertThat(repository.resolve("local/loop/pace")).hasContent("turbo\n");
+      assertThat(repository.resolve("local/loop/pending")).hasContent("ship it");
+      assertThat(repository.resolve("local/loop/budget.json")).content().contains("\"budget\":20");
+      assertThat(repository.resolve("local/loop/settings.json"))
+          .content()
+          .contains(
+              "\"command\":\"" + repository.resolve("harness/bin/question-guard") + "\"",
+              "\"matcher\":\"Bash\"",
+              "\"command\":\"" + repository.resolve("harness/bin/commit-guard") + "\"");
+      assertThat(repository.resolve("local/loop/prompt.md")).content().contains("TODO", "HANDOFF");
+    }
+
+    @Test
+    void whenOneLoopRestartsThenItKeepsStartPaceAndBudget() throws Exception {
+      Path state = Files.createDirectories(repository.resolve("local/loop"));
+      Files.writeString(state.resolve("restarting"), "");
+      Files.writeString(state.resolve("start"), "0ld5tart\n");
+      Files.writeString(state.resolve("pace"), "turbo\n");
+      Files.writeString(state.resolve("budget.json"), "{\"baseline\":30,\"budget\":5}\n");
+      Files.createDirectories(repository.resolve("harness/prompts"));
+      Files.writeString(repository.resolve("harness/prompts/todo.md"), "TODO\n");
+      Files.writeString(repository.resolve("harness/prompts/handoff.md"), "HANDOFF\n");
+
+      int exit =
+          new Startup(new TestContextBuilder(repository).build(new StringWriter()))
+              .open(Invocation.parse(List.of("todo", "20")).orElseThrow());
+
+      assertThat(exit).isZero();
+      assertThat(state.resolve("start")).hasContent("0ld5tart\n");
+      assertThat(state.resolve("pace")).hasContent("turbo\n");
+      assertThat(state.resolve("budget.json")).hasContent("{\"baseline\":30,\"budget\":5}\n");
+      assertThat(state.resolve("restarting")).doesNotExist();
+    }
   }
 
-  @Test
-  void whenOneLoopStartsThenStartIsTheLastGreenCommitGateTheBudgetOpensAndSettingsNameTheGuard()
-      throws Exception {
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/commit-gated"), "c0ffee\n");
-    Files.createDirectories(repository.resolve("harness/prompts"));
-    Files.writeString(repository.resolve("harness/prompts/todo.md"), "TODO\n");
-    Files.writeString(repository.resolve("harness/prompts/handoff.md"), "HANDOFF\n");
+  @Nested
+  class CommitGuard {
 
-    int exit =
-        new Startup(
-                new TestContextBuilder(repository)
-                    .ports(
-                        new TestPortsBuilder()
-                            .usage(new FakeUsage(Optional.of(new TestCodexbarBuilder().build())))
-                            .build())
-                    .build(new StringWriter()))
-            .open(Invocation.parse(List.of("todo", "20", "turbo", "ship it")).orElseThrow());
+    @TempDir private Path repository;
 
-    assertThat(exit).isZero();
-    assertThat(repository.resolve("local/loop/start")).hasContent("c0ffee\n");
-    assertThat(repository.resolve("local/loop/pace")).hasContent("turbo\n");
-    assertThat(repository.resolve("local/loop/pending")).hasContent("ship it");
-    assertThat(repository.resolve("local/loop/budget.json")).content().contains("\"budget\":20");
-    assertThat(repository.resolve("local/loop/settings.json"))
-        .content()
-        .contains(
-            "\"command\":\"" + repository.resolve("harness/bin/question-guard") + "\"",
-            "\"matcher\":\"Bash\"",
-            "\"command\":\"" + repository.resolve("harness/bin/commit-guard") + "\"");
-    assertThat(repository.resolve("local/loop/prompt.md")).content().contains("TODO", "HANDOFF");
-  }
+    @Test
+    void whenTheStagedDiffHoldsOneTermThenTheCommitIsRefusedNamingFileAndTerm() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .stage("notes/plan.md", "visit Zebra today\n")
+              .run("git commit -m \"plan\"");
 
-  @Test
-  void whenOneLoopRestartsThenItKeepsStartPaceAndBudget() throws Exception {
-    Path state = Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(state.resolve("restarting"), "");
-    Files.writeString(state.resolve("start"), "0ld5tart\n");
-    Files.writeString(state.resolve("pace"), "turbo\n");
-    Files.writeString(state.resolve("budget.json"), "{\"baseline\":30,\"budget\":5}\n");
-    Files.createDirectories(repository.resolve("harness/prompts"));
-    Files.writeString(repository.resolve("harness/prompts/todo.md"), "TODO\n");
-    Files.writeString(repository.resolve("harness/prompts/handoff.md"), "HANDOFF\n");
+      assertThat(outcome.exit()).isEqualTo(2);
+      assertThat(outcome.error()).contains("notes/plan.md: zebra");
+    }
 
-    int exit =
-        new Startup(new TestContextBuilder(repository).build(new StringWriter()))
-            .open(Invocation.parse(List.of("todo", "20")).orElseThrow());
+    @Test
+    void whenOneCleanCommitHasStagedPathsThenItPasses() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .stage("notes/plan.md", "visit the lake\n")
+              .run("git commit -m \"plan\"");
 
-    assertThat(exit).isZero();
-    assertThat(state.resolve("start")).hasContent("0ld5tart\n");
-    assertThat(state.resolve("pace")).hasContent("turbo\n");
-    assertThat(state.resolve("budget.json")).hasContent("{\"baseline\":30,\"budget\":5}\n");
-    assertThat(state.resolve("restarting")).doesNotExist();
-  }
+      assertThat(outcome.exit()).isZero();
+    }
 
-  @Test
-  void whenTheStagedDiffHoldsOneTermThenTheCommitIsRefusedNamingFileAndTerm() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .stage("notes/plan.md", "visit Zebra today\n")
-            .run("git commit -m \"plan\"");
+    @Test
+    void whenTheCommandIsNotOneCommitThenOneStagedTermPasses() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .stage("notes/plan.md", "visit zebra\n")
+              .run("git status");
 
-    assertThat(outcome.exit()).isEqualTo(2);
-    assertThat(outcome.error()).contains("notes/plan.md: zebra");
-  }
+      assertThat(outcome.exit()).isZero();
+    }
 
-  @Test
-  void whenOneCleanCommitHasStagedPathsThenItPasses() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .stage("notes/plan.md", "visit the lake\n")
-            .run("git commit -m \"plan\"");
+    @Test
+    void whenOneCommitUsesAllAndOneTrackedFileHoldsOneTermUnstagedThenItIsRefused() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .track("notes/plan.md", "lake\n")
+              .edit("notes/plan.md", "zebra\n")
+              .run("git commit -am \"plan\"");
 
-    assertThat(outcome.exit()).isZero();
-  }
+      assertThat(outcome.exit()).isEqualTo(2);
+      assertThat(outcome.error()).contains("notes/plan.md: zebra");
+    }
 
-  @Test
-  void whenTheCommandIsNotOneCommitThenOneStagedTermPasses() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .stage("notes/plan.md", "visit zebra\n")
-            .run("git status");
+    @Test
+    void whenOneCommitUsesLongAllThenAnUnstagedTermIsRefused() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .track("notes/plan.md", "lake\n")
+              .edit("notes/plan.md", "zebra\n")
+              .run("git commit --all -m plan");
 
-    assertThat(outcome.exit()).isZero();
-  }
+      assertThat(outcome.exit()).isEqualTo(2);
+    }
 
-  @Test
-  void whenOneCommitUsesAllAndOneTrackedFileHoldsOneTermUnstagedThenItIsRefused() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .track("notes/plan.md", "lake\n")
-            .edit("notes/plan.md", "zebra\n")
-            .run("git commit -am \"plan\"");
+    @Test
+    void whenOneCommitNamesOnePathspecThenItsUnstagedTermIsRefused() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .track("notes/plan.md", "lake\n")
+              .edit("notes/plan.md", "zebra\n")
+              .run("git commit -m plan notes/plan.md");
 
-    assertThat(outcome.exit()).isEqualTo(2);
-    assertThat(outcome.error()).contains("notes/plan.md: zebra");
-  }
+      assertThat(outcome.exit()).isEqualTo(2);
+      assertThat(outcome.error()).contains("notes/plan.md: zebra");
+    }
 
-  @Test
-  void whenOneCommitUsesLongAllThenAnUnstagedTermIsRefused() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .track("notes/plan.md", "lake\n")
-            .edit("notes/plan.md", "zebra\n")
-            .run("git commit --all -m plan");
+    @Test
+    void whenTheMessageOfDashEmHoldsOneTermThenTheCommitIsRefused() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .stage("notes/plan.md", "lake\n")
+              .run("git commit -m \"visit the ZEBRA\"");
 
-    assertThat(outcome.exit()).isEqualTo(2);
-  }
+      assertThat(outcome.exit()).isEqualTo(2);
+      assertThat(outcome.error()).contains("commit message: zebra");
+    }
 
-  @Test
-  void whenOneCommitNamesOnePathspecThenItsUnstagedTermIsRefused() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .track("notes/plan.md", "lake\n")
-            .edit("notes/plan.md", "zebra\n")
-            .run("git commit -m plan notes/plan.md");
+    @Test
+    void whenOneHeredocMessageHoldsOneTermThenTheCommitIsRefused() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .stage("notes/plan.md", "lake\n")
+              .run("git commit -m \"$(cat <<'EOF'\nplan\n\nzebra herd\nEOF\n)\"");
 
-    assertThat(outcome.exit()).isEqualTo(2);
-    assertThat(outcome.error()).contains("notes/plan.md: zebra");
-  }
+      assertThat(outcome.exit()).isEqualTo(2);
+    }
 
-  @Test
-  void whenTheMessageOfDashEmHoldsOneTermThenTheCommitIsRefused() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .stage("notes/plan.md", "lake\n")
-            .run("git commit -m \"visit the ZEBRA\"");
+    @Test
+    void whenTheMessageFileOfDashEfHoldsOneTermThenTheCommitIsRefused() throws Exception {
+      Files.writeString(repository.resolve("message.txt"), "plan\nzebra\n");
 
-    assertThat(outcome.exit()).isEqualTo(2);
-    assertThat(outcome.error()).contains("commit message: zebra");
-  }
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .stage("notes/plan.md", "lake\n")
+              .run("git commit -F message.txt");
 
-  @Test
-  void whenOneHeredocMessageHoldsOneTermThenTheCommitIsRefused() {
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .stage("notes/plan.md", "lake\n")
-            .run("git commit -m \"$(cat <<'EOF'\nplan\n\nzebra herd\nEOF\n)\"");
-
-    assertThat(outcome.exit()).isEqualTo(2);
-  }
-
-  @Test
-  void whenTheMessageFileOfDashEfHoldsOneTermThenTheCommitIsRefused() throws Exception {
-    Files.writeString(repository.resolve("message.txt"), "plan\nzebra\n");
-
-    Outcome outcome =
-        new TestCommitGuardBuilder(repository)
-            .stage("notes/plan.md", "lake\n")
-            .run("git commit -F message.txt");
-
-    assertThat(outcome.exit()).isEqualTo(2);
-    assertThat(outcome.error()).contains("commit message: zebra");
+      assertThat(outcome.exit()).isEqualTo(2);
+      assertThat(outcome.error()).contains("commit message: zebra");
+    }
   }
 }

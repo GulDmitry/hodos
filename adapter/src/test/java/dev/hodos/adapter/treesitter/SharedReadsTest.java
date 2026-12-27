@@ -47,29 +47,31 @@ class SharedReadsTest {
   @Test
   void parsedFileStaysOpenForEveryLayerUntilTheSharingEndsAndIsParsedAgainAfterIt() {
     FakeCountingQueries counting = new FakeCountingQueries();
+
     SharedReads shared = new SharedReads(counting);
-    shared.parse("java", "A.java", "class A {}\n").close();
-
-    assertThat(counting.closedFiles()).isEmpty();
-
-    shared.close();
-    shared.parse("java", "A.java", "class A {}\n");
-
+    try (shared) {
+      shared.parse("java", "A.java", "class A {}\n").close();
+      assertThat(counting.closedFiles()).isEmpty();
+    }
     assertThat(counting.closedFiles()).containsExactly("A.java");
-    shared.close();
+    try (shared) {
+      shared.parse("java", "A.java", "class A {}\n");
+    }
+
     assertThat(counting.parsedFiles()).containsExactly("A.java", "A.java");
   }
 
   @Test
   void fileWhoseTextChangedIsParsedAgainAndItsOldParseIsClosed() {
     FakeCountingQueries counting = new FakeCountingQueries();
-    SharedReads shared = new SharedReads(counting);
 
-    shared.parse("java", "A.java", "class A {}\n");
-    shared.parse("java", "A.java", "class A { int x; }\n");
+    try (SharedReads shared = new SharedReads(counting)) {
+      shared.parse("java", "A.java", "class A {}\n");
+      shared.parse("java", "A.java", "class A { int x; }\n");
 
-    assertThat(counting.parsedFiles()).containsExactly("A.java", "A.java");
-    assertThat(counting.closedFiles()).containsExactly("A.java");
+      assertThat(counting.parsedFiles()).containsExactly("A.java", "A.java");
+      assertThat(counting.closedFiles()).containsExactly("A.java");
+    }
   }
 
   @Test

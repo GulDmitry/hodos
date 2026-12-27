@@ -7,9 +7,6 @@ import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.cli.compose.DraftChecks;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.graph.Node;
-import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.org.draft.DraftRequest;
 import dev.hodos.core.org.draft.Drafts;
 import dev.hodos.core.port.Model;
 import dev.hodos.core.port.SpecTree;
@@ -40,7 +37,6 @@ import picocli.CommandLine.Spec;
 final class OrgDraftCommand implements Callable<Integer> {
 
   private static final String FACTS = "facts.md";
-  private static final int TOKEN_CAP = 6000;
   private static final int SINGLE_PAGE = 1;
   private static final Pattern ROW = Pattern.compile("^\\| `(#[^`]+)` \\|", Pattern.MULTILINE);
 
@@ -71,7 +67,7 @@ final class OrgDraftCommand implements Callable<Integer> {
                   model,
                   new DraftChecks(root, configuration, draftPage(page)),
                   new OpenSpecFormat())
-              .draft(request(tree, page, store));
+              .draft(DraftRequests.of(capability, tree, page, store));
       report(result, page);
       return 0;
     } catch (ConfigurationException | ProfileException e) {
@@ -133,33 +129,5 @@ final class OrgDraftCommand implements Callable<Integer> {
 
   private static String draftPage(String factPage) {
     return factPage.substring(0, factPage.length() - FACTS.length()) + Drafts.PAGE;
-  }
-
-  private DraftRequest request(SpecTree tree, String page, String store) {
-    List<Node> nodes = tree.graph().nodes();
-    return new DraftRequest(
-        capability,
-        tree.text(page).orElse(""),
-        names(nodes, NodeKind.CONTAINER, "description"),
-        names(nodes, NodeKind.COPY_KEY, ""),
-        names(nodes, NodeKind.TEST, ""),
-        nodes.stream()
-            .filter(node -> node.kind() == NodeKind.TERM)
-            .filter(node -> node.span().file().startsWith(store + "/"))
-            .map(node -> node.id().value())
-            .toList(),
-        TOKEN_CAP,
-        new OpenSpecFormat());
-  }
-
-  private static List<String> names(List<Node> nodes, NodeKind kind, String field) {
-    return nodes.stream()
-        .filter(node -> node.kind() == kind)
-        .filter(node -> field.isEmpty() || !node.fields().getOrDefault(field, "").isBlank())
-        .map(node ->
-            field.isEmpty()
-                ? node.id().value()
-                : node.id().value() + ": " + node.fields().get(field))
-        .toList();
   }
 }

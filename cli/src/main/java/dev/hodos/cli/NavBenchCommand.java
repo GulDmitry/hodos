@@ -1,7 +1,5 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.index.ConcernIdsFile;
-import dev.hodos.adapter.index.ConcernWords;
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.cli.compose.BenchException;
 import dev.hodos.cli.compose.ConfigurationAssembly;
@@ -9,22 +7,17 @@ import dev.hodos.cli.compose.Pool;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Spending;
-import dev.hodos.core.index.Dense;
-import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.port.Model;
-import dev.hodos.nav.ArmTools;
 import dev.hodos.nav.Bench;
 import dev.hodos.nav.Benched;
-import dev.hodos.nav.Corpus;
 import dev.hodos.nav.Spend;
 import dev.hodos.nav.SpendException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -116,7 +109,7 @@ final class NavBenchCommand implements Callable<Integer> {
             trees,
             cases,
             modelled(first, folder),
-            stands.resolve(names(List.of(folder)).getFirst()));
+            stands.resolve(BenchCorpora.names(List.of(folder)).getFirst()));
       }
     } catch (CaseException | ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
@@ -147,7 +140,8 @@ final class NavBenchCommand implements Callable<Integer> {
   }
 
   private void bench(List<Indexing.Indexed> trees, List<Case> cases, Navigation nav, Path into) {
-    List<Benched> benched = benched(roots, corpora(roots, trees, nav), nav);
+    List<Benched> benched =
+        BenchCorpora.benched(roots, BenchCorpora.corpora(roots, trees, nav), nav);
     Model model = new NavModels(spec).benched(nav);
     Stand stand = new Stand(into, nav.spending(), benched.stream().map(Benched::corpus).toList());
     stand.clear();
@@ -171,57 +165,5 @@ final class NavBenchCommand implements Callable<Integer> {
       throw new ParameterException(
           spec.commandLine(), "the option `" + option + "` needs 1 or more, and names " + value);
     }
-  }
-
-  static List<Corpus> corpora(List<Path> roots, List<Indexing.Indexed> trees, Navigation nav) {
-    List<String> names = names(roots);
-    return IntStream.range(0, trees.size())
-        .mapToObj(at ->
-            corpus(
-                names.get(at),
-                roots.get(at),
-                trees.get(at),
-                nav,
-                nav.arms().stream().anyMatch(spec -> spec.arm() == Arm.HYBRID)))
-        .toList();
-  }
-
-  static Corpus corpus(
-      String name, Path root, Indexing.Indexed tree, Navigation nav, boolean hybrid) {
-    Dense dense = hybrid ? tree.reading().dense() : Dense.off();
-    return new Corpus(
-        name,
-        tree.index(),
-        tree.tree(),
-        tree.configuration().caps(),
-        tree.configuration().reach().index().stream().findFirst(),
-        () -> dense,
-        tree.summaries(),
-        new Corpus.Concern(
-            nav.corpus().concernIds().flatMap(named -> new ConcernIdsFile(root, named).read()),
-            ConcernWords.rule()));
-  }
-
-  static List<Benched> benched(List<Path> roots, List<Corpus> corpora, Navigation nav) {
-    List<String> names = names(roots);
-    return IntStream.range(0, roots.size())
-        .mapToObj(at ->
-            new Benched(
-                names.get(at),
-                nav.arms().stream().map(arm -> new ArmTools(arm, served(corpora, at))).toList()))
-        .toList();
-  }
-
-  private static List<Corpus> served(List<Corpus> corpora, int home) {
-    return IntStream.concat(
-            IntStream.of(home), IntStream.range(0, corpora.size()).filter(at -> at != home))
-        .mapToObj(corpora::get)
-        .toList();
-  }
-
-  static List<String> names(List<Path> roots) {
-    return roots.stream()
-        .map(root -> String.valueOf(root.toAbsolutePath().normalize().getFileName()))
-        .toList();
   }
 }

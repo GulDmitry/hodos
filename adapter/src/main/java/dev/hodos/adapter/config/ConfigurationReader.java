@@ -1,8 +1,5 @@
 package dev.hodos.adapter.config;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.profile.load.ProfileLoader;
 import dev.hodos.adapter.yaml.StrictYaml;
@@ -23,16 +20,10 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 public final class ConfigurationReader {
 
@@ -176,17 +167,17 @@ public final class ConfigurationReader {
   private Optional<Keys> parse(Path file) {
     try {
       return bind(yaml.read(Files.readString(file)), file);
-    } catch (UnrecognizedPropertyException e) {
-      throw unknownKey(e, file);
-    } catch (DatabindException e) {
-      throw wrongShape(e, file);
     } catch (JacksonException e) {
-      throw new ConfigurationException(file + ": " + e.getOriginalMessage(), e);
+      throw KeyFailures.of(e, file, this::knownKeys);
     } catch (CharacterCodingException e) {
       throw new ConfigurationException(file + ": is not UTF-8 text", e);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + file, e);
     }
+  }
+
+  private List<String> knownKeys() {
+    return yaml.tree(NONE).propertyNames().stream().sorted().toList();
   }
 
   private Optional<Keys> bind(JsonNode tree, Path file) {
@@ -201,90 +192,4 @@ public final class ConfigurationReader {
         });
     return Optional.of(yaml.bind(tree, Keys.class));
   }
-
-  private ConfigurationException unknownKey(UnrecognizedPropertyException e, Path file) {
-    List<String> owners =
-        e.getPath().stream()
-            .map(JacksonException.Reference::getPropertyName)
-            .filter(Objects::nonNull)
-            .filter(name -> !name.equals(e.getPropertyName()))
-            .toList();
-    boolean old = "gating".equals(e.getPropertyName()) && !owners.isEmpty();
-    if (old || "drift".equals(e.getPropertyName())) {
-      return new ConfigurationException(
-          file
-              + ": key `"
-              + Stream.concat(owners.stream(), Stream.of(e.getPropertyName()))
-                  .collect(Collectors.joining("."))
-              + "` is no key; the top-level key `gating` lists the gates",
-          e);
-    }
-    return new ConfigurationException(
-        file
-            + ": key `"
-            + e.getPropertyName()
-            + "` is not one hodos knows; it knows: "
-            + String.join(", ", yaml.tree(NONE).propertyNames().stream().sorted().toList()),
-        e);
-  }
-
-  private static ConfigurationException wrongShape(DatabindException e, Path file) {
-    return new ConfigurationException(
-        file
-            + e.getPath().stream()
-                .findFirst()
-                .map(
-                    key -> ": key `" + key.getPropertyName() + "` holds a value of the wrong shape")
-                .orElse(": holds no mapping of keys to values"),
-        e);
-  }
-
-  private record Keys(
-      @Nullable String profile,
-      @JsonUnwrapped ReachKeys reach,
-      @JsonUnwrapped BudgetKeys budgets,
-      @JsonUnwrapped DisclosureKeys disclosure,
-      @JsonUnwrapped LayerKeys layers,
-      @JsonUnwrapped NavigationKeys navigation,
-      @JsonUnwrapped WordingKeys wording,
-      @JsonUnwrapped SectionKeys sections) {}
-
-  private record SectionKeys(
-      @Nullable List<ExemptKey> exempt,
-      @Nullable CapsKey caps,
-      @Nullable CommandsKey commands,
-      @Nullable AppIndexKey appIndex,
-      @Nullable OrgKey org,
-      @Nullable List<String> gating) {}
-
-  private record LayerKeys(
-      @Nullable CodeKey code,
-      @Nullable Map<String, @Nullable List<String>> layers,
-      @Nullable List<String> rules,
-      @Nullable List<String> locales,
-      @Nullable EnumsKey enums) {}
-
-  private record EnumsKey(@Nullable Map<String, String> catalogs) {}
-
-  private record NavigationKeys(
-      @Nullable NavKeys nav,
-      @Nullable ModelKey model,
-      @Nullable ModelKey embedding,
-      @Nullable CorpusKey corpus,
-      @Nullable MeaningKey meaning,
-      @Nullable ProofKey proof) {}
-
-  private record CorpusKey(@JsonProperty("private") boolean privateCorpus) {}
-
-  private record ReachKeys(
-      @Nullable List<String> roots,
-      @Nullable String siteRoot,
-      @Nullable List<String> siteUrls,
-      @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-          @Nullable List<String> index,
-      @Nullable NavigabilityKey navigability,
-      @Nullable String indexSummaries) {}
-
-  private record BudgetKeys(
-      @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}
 }

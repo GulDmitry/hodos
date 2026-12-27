@@ -18,11 +18,11 @@ record FakeFailingGate(CountDownLatch together) implements Gate {
     together.countDown();
     try {
       if (!together.await(5, TimeUnit.SECONDS)) {
-        throw new IllegalStateException("gate failing ran alone");
+        throw new IllegalStateException("gate " + id() + " ran alone");
       }
     } catch (InterruptedException interrupted) {
-      throw new IllegalStateException(interrupted);
+      throw new IllegalStateException("gate " + id() + " interrupted on " + tree, interrupted);
     }
-    throw new IllegalStateException("gate failing broke");
+    throw new IllegalStateException("gate " + id() + " broke");
   }
 }

@@ -70,18 +70,7 @@ public final class SpawnVerb implements Callable<Integer> {
       return refuse(USAGE);
     }
     String text = Files.isRegularFile(brief) ? read(brief) : "";
-    if (text.isBlank()) {
-      return refuse(
-          "hodos-loop --spawn: brief %s is missing or holds no text; %s starts no agent."
-              .formatted(brief, key));
-    }
-    List<String> live = loop.agents().live();
-    if (live.contains(key)) {
-      return refuse("hodos-loop --spawn: %s already has a running agent.".formatted(key));
-    }
-    // The session's own background agents take slots too, so one machine-wide limit holds.
-    int session = loop.sessionLoad().load().map(ContextLoad::running).orElse(0);
-    Optional<String> refusal = loop.room().refusal(live.size() + session);
+    Optional<String> refusal = refusal(key, text);
     if (refusal.isPresent()) {
       return refuse(refusal.get());
     }
@@ -94,18 +83,37 @@ public final class SpawnVerb implements Callable<Integer> {
           "hodos-loop --spawn: no worktree for %s (a branch %s-<slug>); cut it first or pass --cwd."
               .formatted(key, key.toLowerCase(Locale.ROOT)));
     }
+    return start(context, key, text, worktree.get());
+  }
+
+  private Optional<String> refusal(String key, String text) {
+    if (text.isBlank()) {
+      return Optional.of(
+          "hodos-loop --spawn: brief %s is missing or holds no text; %s starts no agent."
+              .formatted(brief, key));
+    }
+    List<String> live = loop.agents().live();
+    if (live.contains(key)) {
+      return Optional.of("hodos-loop --spawn: %s already has a running agent.".formatted(key));
+    }
+    // The session's own background agents take slots too, so one machine-wide limit holds.
+    int session = loop.sessionLoad().load().map(ContextLoad::running).orElse(0);
+    return loop.room().refusal(live.size() + session);
+  }
+
+  private int start(Context context, String key, String text, Path worktree) {
     AgentRegistry registry = new AgentRegistry(context);
     registry.files().reset(key);
     String prompt = text + FOOTER.replace("TASK", key);
     registry.files().write(key, "brief", prompt);
-    registry.files().write(key, "worktree", worktree.get().toString());
-    Outcome head = context.ports().repo().git(worktree.get(), List.of("rev-parse", "HEAD"));
+    registry.files().write(key, "worktree", worktree.toString());
+    Outcome head = context.ports().repo().git(worktree, List.of("rev-parse", "HEAD"));
     registry.files().write(key, "base", head.output().strip());
     if (!done.isEmpty()) {
       registry.files().write(key, "done", done);
     }
     Path log = registry.files().folder(key).resolve("log");
-    long pid = context.ports().agent().headless(worktree.get(), flags(), prompt, log);
+    long pid = context.ports().agent().headless(worktree, flags(), prompt, log);
     registry.files().write(key, "pid", Long.toString(pid));
     registry.files().write(key, "model", model.isEmpty() ? "default" : model);
     registry.files().write(key, "started", context.ports().clock().instant().toString());
@@ -115,7 +123,7 @@ public final class SpawnVerb implements Callable<Integer> {
         .printf(
             "hodos-loop --spawn: %s running as pid %d model=%s in %s; log %s; its report lands in"
                 + " the task's notes (read: hodos-loop --reports).%n",
-            key, pid, model.isEmpty() ? "default" : model, worktree.get(), log);
+            key, pid, model.isEmpty() ? "default" : model, worktree, log);
     context.terminal().out().flush();
     return 0;
   }
