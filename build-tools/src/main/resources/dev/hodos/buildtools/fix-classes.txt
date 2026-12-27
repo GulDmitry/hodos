@@ -4,6 +4,7 @@ doc-drift
 fatal-on-one-bad-input
 format-misread
 id-formed-twice
+left-red
 measurement
 naming-from-memory
 parsing

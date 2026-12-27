@@ -93,6 +93,20 @@ class FixTrailersTest {
             "commit f8 carries a fix trailer but no `Uncaught`");
   }
 
+  @ParameterizedTest
+  @CsvSource({"scenario An anchor renamed, 1", "rule-test CommitGateTest, 0"})
+  void aFixOfARedAnEarlierCommitLeftIsPreventedByMoreThanAScenarioAtFirstSight(
+      String prevents, int findings) {
+    String change =
+        "c3\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cleft-red\u001d"
+            + "Uncaught\u001cgate-blind the commit gate skipped the rule test\u001d"
+            + "Prevents\u001c"
+            + prevents
+            + "\u001e";
+
+    assertThat(new FixTrailers(change).judge(change)).hasSize(findings);
+  }
+
   @Test
   void aClassOutsideTheVocabularyIsRefusedNamingTheVocabulary() {
     String log =

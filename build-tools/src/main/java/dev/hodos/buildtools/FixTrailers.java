@@ -20,6 +20,7 @@ public final class FixTrailers {
   private static final String CLASS = "Class";
   private static final String UNCAUGHT = "Uncaught";
   private static final String PREVENTS = "Prevents";
+  private static final String LEFT_RED = "left-red";
   private static final Duration REPEAT = Duration.ofDays(14);
 
   private final List<String> classes = vocabulary();
@@ -41,7 +42,13 @@ public final class FixTrailers {
     return Commit.log(changeLog).stream()
         .filter(FixTrailers::isFix)
         .flatMap(fix ->
-            Stream.of(missing(fix), outsideVocabulary(fix), layers(fix), kinds(fix), repeats(fix))
+            Stream.of(
+                    missing(fix),
+                    outsideVocabulary(fix),
+                    layers(fix),
+                    kinds(fix),
+                    repeats(fix),
+                    leftRed(fix))
                 .flatMap(s -> s))
         .toList();
   }
@@ -99,6 +106,20 @@ public final class FixTrailers {
                         ("commit %s repeats class `%s` of commit %s: `Prevents` names a rule test,"
                                 + " a linter row or a type, not a scenario alone")
                             .formatted(fix.sha(), defect, earlier.sha())));
+  }
+
+  private static Stream<String> leftRed(Commit fix) {
+    boolean scenarioAlone =
+        fix.values(PREVENTS).stream()
+            .map(value -> named(firstWord(value), Prevention.class))
+            .noneMatch(kind -> kind.isPresent() && kind.get() != Prevention.SCENARIO);
+    return fix.values(CLASS).stream().map(FixTrailers::firstWord).anyMatch(LEFT_RED::equals)
+            && scenarioAlone
+        ? Stream.of(
+            ("commit %s fixes a red an earlier commit left: `Prevents` names a rule test, a linter"
+                    + " row or a type, not a scenario alone")
+                .formatted(fix.sha()))
+        : Stream.empty();
   }
 
   private static boolean isRepeatedBy(Commit earlier, Commit fix, String defect) {

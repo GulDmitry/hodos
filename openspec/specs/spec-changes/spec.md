@@ -79,6 +79,9 @@ A `Class` a fix of the 14 days before carries SHALL be prevented by a rule test,
 #### Scenario: A repeated class prevented by a scenario alone
 - **WHEN** a fix's `Class` matches a fix of the 14 days before it and its `Prevents` names only a scenario
 - **THEN** the gate fails asking for a rule test, a linter row or a type
+#### Scenario: A fix of a red an earlier commit left
+- **WHEN** a fix's `Class` is `left-red` and its `Prevents` names only a scenario
+- **THEN** the gate fails asking for a rule test, a linter row or a type, with no 14-day wait
 #### Scenario: A commit that is no fix
 - **WHEN** a commit carries none of the four trailers
 - **THEN** no postmortem trailer is asked
