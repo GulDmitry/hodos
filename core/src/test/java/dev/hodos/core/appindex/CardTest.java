@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class CardTest {
 
   @Test
-  void cardsAreFingerprintedByTheirTitleAndStepsAlone() {
+  void cardsAreFingerprintedByTheirTitlePreconditionsStepsAndStates() {
     assertThat(new TestCardBuilder().title("X").target("POST /x").build().fingerprint())
         .isEqualTo(new TestCardBuilder().title("X").target("POST /x").build().fingerprint())
         .isNotEqualTo(new TestCardBuilder().title("Y").target("POST /x").build().fingerprint())
