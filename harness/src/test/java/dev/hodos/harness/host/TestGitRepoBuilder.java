@@ -28,6 +28,13 @@ public final class TestGitRepoBuilder {
     git(root, "commit", "-q", "-m", "start");
   }
 
+  public TestGitRepoBuilder gradlew(String script) {
+    write(root.resolve("gradlew"), script);
+    git(root, "add", "gradlew");
+    git(root, "commit", "-q", "-m", "gradlew");
+    return this;
+  }
+
   public TestGitRepoBuilder onRelease(String file, String text, String subject) {
     write(root.resolve(file), text);
     git(root, "add", file);

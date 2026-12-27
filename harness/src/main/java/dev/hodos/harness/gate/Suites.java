@@ -29,6 +29,7 @@ public final class Suites {
   private final Context context;
   private final RedGate redGate;
   private final SuiteLimit limit;
+  private Path lastLog = Path.of("");
 
   public Suites(Context context) {
     this.context = context;
@@ -43,6 +44,7 @@ public final class Suites {
     terminal.err().println("hodos-loop: " + name + " runs now: " + String.join("; ", suites));
     terminal.err().flush();
     append(log, "");
+    lastLog = log;
     List<String> red = new ArrayList<>();
     for (String suite : suites) {
       if (!passes(suite, tree, log)) {
@@ -55,6 +57,11 @@ public final class Suites {
     }
     redGate.report(name, red, log);
     return 1;
+  }
+
+  // The log of the last run; kept on disk only when that run was red.
+  Path lastLog() {
+    return lastLog;
   }
 
   private boolean passes(String suite, Path tree, Path log) {

@@ -71,7 +71,7 @@ public final class TestContextBuilder {
             List.of("gate --rerun-tasks"),
             List.of("gate"),
             List.of("gate -Pquick"),
-            List.of("compileJava compileTestJava -q"),
+            List.of("compileJava compileTestJava -q", ":cli:test --tests dev.hodos.rules.*"),
             List.of("--verbose")),
         new Terminal(new PrintWriter(terminal), new PrintWriter(terminal), Ansi.OFF));
   }

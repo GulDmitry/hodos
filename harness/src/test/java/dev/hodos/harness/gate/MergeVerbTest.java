@@ -45,7 +45,7 @@ class MergeVerbTest {
     assertThat(repository.resolve("local/note.txt")).hasContent("from the tree");
     assertThat(repository.resolve("local/keep.txt")).hasContent("main");
     assertThat(loop.terminal())
-        .contains("Merge compile runs now: compileJava compileTestJava -q")
+        .contains("Merge checks runs now: compileJava compileTestJava -q")
         .contains(
             "merged 2 branches head="
                 + git.git("rev-parse", "--short", "HEAD")
