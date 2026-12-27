@@ -89,6 +89,7 @@ where real models run, and what does hodos take from it.
 | 13 | A finding goes one layer down | a stand miss becomes a deterministic fixture or a new case, in the commit that fixes it |
 | 14 | Planted-defect fixtures | generated synthetic spec trees: one clean, one per defect class with its plant listed; each `check` gate is pinned on its pair, and the pair is jagt's parity proof |
 | 15 | A predicted run | [`testing`](../rules/testing.md) gains: a new test's result is predicted before its first run |
+| 16 | Gold in a fixed order | `hodos nav draft <cases> --tree <corpus>` writes the cases first; a model labels only the tasks no archive gives; the second labeller stays |
 
 ## What hodos rejects
 

@@ -6,6 +6,7 @@ import dev.hodos.harness.fake.FakeAgent;
 import dev.hodos.harness.fake.FakeMachine;
 import dev.hodos.harness.fake.FakeRepo;
 import dev.hodos.harness.fake.TestPortsBuilder;
+import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.ProcessRow;
 import dev.hodos.harness.port.Worktree;
 import dev.hodos.harness.verb.Loop;
@@ -71,6 +72,45 @@ class SpawnVerbTest {
         .containsSequence("--settings", repository.resolve("local/loop/settings.json").toString());
     assertThat(loop.agents().live()).containsExactly("ABC-7");
     assertThat(loop.runningWork().stopDetached()).isEmpty();
+  }
+
+  @Test
+  void whenSpawnRunsWithDoneThenTheAgentsFilesHoldDoneAndBaseAndThePromptAsksForNoShaBranchOrGate()
+      throws Exception {
+    Path brief = Files.writeString(repository.resolve("brief.md"), "Build the loop.\n");
+    FakeAgent agent = new FakeAgent(Map.of());
+    TestLoopBuilder builder =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .agent(agent)
+                    .repo(
+                        new FakeRepo(
+                            "abc123",
+                            "release",
+                            List.of(),
+                            Map.of("rev-parse HEAD", new Outcome(0, "f00dcafe\n", "", false))))
+                    .build())
+            .realAgents(AgentRegistry::new);
+    Loop loop = builder.build();
+
+    int exit =
+        new CommandLine(new SpawnVerb(loop))
+            .execute(
+                "ABC-7",
+                brief.toString(),
+                "--cwd",
+                repository.toString(),
+                "--done",
+                "./gradlew :harness:test");
+
+    Path files = repository.resolve("local/loop/agents/ABC-7");
+    assertThat(exit).isZero();
+    assertThat(files.resolve("done")).hasContent("./gradlew :harness:test");
+    assertThat(files.resolve("base")).hasContent("f00dcafe");
+    assertThat(agent.prompts().getFirst())
+        .contains("OPEN QUESTIONS:")
+        .doesNotContain("sha", "branch", "gate");
   }
 
   @Test

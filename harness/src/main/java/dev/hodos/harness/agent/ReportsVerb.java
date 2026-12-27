@@ -16,7 +16,9 @@ public final class ReportsVerb implements Callable<Integer> {
   @Override
   public Integer call() {
     AgentRegistry registry = new AgentRegistry(loop.context());
+    SpawnReport report = new SpawnReport(loop.context(), registry.files());
     for (String task : registry.unread()) {
+      report.write(task);
       loop.context().terminal().out().println(registry.line(task));
       registry.files().write(task, "reported", "yes");
     }

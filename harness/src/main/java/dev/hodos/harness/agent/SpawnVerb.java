@@ -1,5 +1,6 @@
 package dev.hodos.harness.agent;
 
+import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.seam.ContextLoad;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.verb.Loop;
@@ -23,17 +24,18 @@ import picocli.CommandLine.Parameters;
 public final class SpawnVerb implements Callable<Integer> {
 
   private static final String USAGE =
-      "usage: hodos-loop --spawn <task> <brief-file> [--model <m>] [--effort <e>] [--cwd <dir>]";
+      "usage: hodos-loop --spawn <task> <brief-file> [--model <m>] [--effort <e>] [--cwd <dir>]"
+          + " [--done <command>]";
   private static final String FOOTER =
       """
 
 
       ---
-      Implement, never only plan. When the work is committed and its gate has run, report and exit: run
-      `backlog task edit TASK --append-notes "<report>"` once, the report being the commit sha, the branch,
-      each gate command with its exit, and one OPEN QUESTIONS: line. Nobody answers questions: take your
-      recommendation, write it `Decided: ... (chosen unasked)` and go on; stop only before an outside
-      effect (a push, a delete, a publish, a spend), the blocker in the same notes.
+      Implement, never only plan. When the work is committed, exit: the loop records what was committed and
+      its check itself. Run
+      `backlog task edit TASK --append-notes "OPEN QUESTIONS: <one line>"` once. Nobody answers questions:
+      take your recommendation, write it `Decided: ... (chosen unasked)` and go on; stop only before an
+      outside effect (a push, a delete, a publish, a spend), the blocker in the same notes.
       """;
 
   private final Loop loop;
@@ -52,6 +54,9 @@ public final class SpawnVerb implements Callable<Integer> {
 
   @Option(names = "--cwd")
   private @Nullable Path cwd;
+
+  @Option(names = "--done")
+  private String done = "";
 
   public SpawnVerb(Loop loop) {
     this.loop = loop;
@@ -91,9 +96,15 @@ public final class SpawnVerb implements Callable<Integer> {
     }
     AgentRegistry registry = new AgentRegistry(context);
     registry.files().reset(key);
-    Path log = registry.files().folder(key).resolve("log");
     String prompt = text + FOOTER.replace("TASK", key);
     registry.files().write(key, "brief", prompt);
+    registry.files().write(key, "worktree", worktree.get().toString());
+    Outcome head = context.ports().repo().git(worktree.get(), List.of("rev-parse", "HEAD"));
+    registry.files().write(key, "base", head.output().strip());
+    if (!done.isEmpty()) {
+      registry.files().write(key, "done", done);
+    }
+    Path log = registry.files().folder(key).resolve("log");
     long pid = context.ports().agent().headless(worktree.get(), flags(), prompt, log);
     registry.files().write(key, "pid", Long.toString(pid));
     registry.files().write(key, "model", model.isEmpty() ? "default" : model);
