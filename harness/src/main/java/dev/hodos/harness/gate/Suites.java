@@ -38,6 +38,10 @@ public final class Suites {
   }
 
   public int run(String name, Path tree, List<String> suites) {
+    return run(name, tree, suites, List.of());
+  }
+
+  public int run(String name, Path tree, List<String> suites, List<String> branches) {
     Path log =
         context.state().file("gate-" + STAMP.format(context.ports().clock().instant()) + ".log");
     Terminal terminal = context.terminal();
@@ -55,7 +59,7 @@ public final class Suites {
       remove(log);
       return 0;
     }
-    redGate.report(name, red, log);
+    redGate.report(name, red, log, branches);
     return 1;
   }
 

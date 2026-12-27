@@ -21,10 +21,10 @@ final class MergeChecks {
     this.context = context;
   }
 
-  int run() {
+  int run(List<String> branches) {
     for (String suite : context.config().mergeSuites()) {
       Suites suites = new Suites(context);
-      if (suites.run("Merge checks", context.repository(), List.of(suite)) != 0) {
+      if (suites.run("Merge checks", context.repository(), List.of(suite), branches) != 0) {
         name(suites.lastLog());
         return 1;
       }

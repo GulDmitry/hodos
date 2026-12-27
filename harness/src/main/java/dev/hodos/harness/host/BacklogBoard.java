@@ -27,6 +27,11 @@ public final class BacklogBoard implements Board {
   }
 
   @Override
+  public String notes(String task) {
+    return backlog(List.of("backlog", "task", task, "--plain")).output();
+  }
+
+  @Override
   public void note(String task, String text) {
     backlog(List.of("backlog", "task", "edit", task, "--append-notes", text));
   }

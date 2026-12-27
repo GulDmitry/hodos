@@ -11,27 +11,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 // A red gate creates no task: a defect is fixed in the task that found it, so the note joins the
-// newest In Progress task, else the board's first open one.
+// task `RedTask` finds.
 final class RedGate {
 
   private final Context context;
+  private final RedTask redTask;
 
   RedGate(Context context) {
     this.context = context;
+    this.redTask = new RedTask(context);
   }
 
-  void report(String name, List<String> red, Path log) {
+  void report(String name, List<String> red, Path log, List<String> branches) {
     String excerpt = excerpt(read(log));
     Terminal terminal = context.terminal();
     terminal.err().println(excerpt);
     terminal.err().println("hodos-loop: gate log " + log);
-    Optional<String> task = openTask();
+    Optional<String> task = redTask.of(branches);
     if (task.isEmpty()) {
       terminal.err().println("hodos-loop: the gate is red and no task is open; read " + log);
     } else {
@@ -58,15 +57,6 @@ final class RedGate {
                   + ", which the next session works first.");
     }
     terminal.err().flush();
-  }
-
-  private Optional<String> openTask() {
-    Pattern id = Pattern.compile("\\b" + Pattern.quote(context.config().taskPrefix()) + "-\\d+");
-    return Stream.of("In Progress", "To Do")
-        .map(status -> id.matcher(context.ports().board().tasks(status)))
-        .filter(Matcher::find)
-        .map(Matcher::group)
-        .findFirst();
   }
 
   // Each failing test with its first cause line; with none, what Gradle says went wrong.

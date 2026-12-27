@@ -50,7 +50,7 @@ final class Merge {
       settle(branch);
       merged++;
     }
-    int compile = checks.run();
+    int compile = checks.run(branches);
     print(
         "merged %d branches head=%s compile_exit=%d"
             .formatted(merged, out("rev-parse", "--short", "HEAD"), compile));
