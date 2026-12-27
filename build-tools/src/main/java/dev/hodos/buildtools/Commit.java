@@ -12,12 +12,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-record Commit(String sha, Instant date, Map<String, List<String>> trailers) {
+record Commit(String sha, Instant date, Map<String, List<String>> trailers, List<String> files) {
 
   Commit {
     trailers =
         trailers.entrySet().stream()
             .collect(toUnmodifiableMap(Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+    files = List.copyOf(files);
   }
 
   static List<Commit> log(String text) {
@@ -42,6 +43,7 @@ record Commit(String sha, Instant date, Map<String, List<String>> trailers) {
             .collect(
                 groupingBy(
                     pair -> pair[0].toLowerCase(Locale.ROOT),
-                    mapping(pair -> pair[1].strip(), toList()))));
+                    mapping(pair -> pair[1].strip(), toList()))),
+        fields.length > 3 ? fields[3].lines().filter(file -> !file.isBlank()).toList() : List.of());
   }
 }

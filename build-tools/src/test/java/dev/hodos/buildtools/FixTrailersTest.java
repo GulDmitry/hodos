@@ -95,7 +95,7 @@ class FixTrailersTest {
 
   @ParameterizedTest
   @CsvSource({"scenario An anchor renamed, 1", "rule-test CommitGateTest, 0"})
-  void aFixOfARedAnEarlierCommitLeftIsPreventedByMoreThanAScenarioAtFirstSight(
+  void aFixOfTheRedAnEarlierCommitLeftIsPreventedByMoreThanOneScenarioAtFirstSight(
       String prevents, int findings) {
     String change =
         "c3\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cleft-red\u001d"
