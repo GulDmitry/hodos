@@ -3,6 +3,7 @@ package dev.hodos.core.org.render;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
+import dev.hodos.core.port.SpecFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -14,9 +15,11 @@ public final class OrgPages {
 
   private final Limits limits;
   private final Stores stores;
+  private final CapabilitySpec skeleton;
 
-  public OrgPages(Limits limits) {
+  public OrgPages(Limits limits, SpecFormat format) {
     this.limits = limits;
+    this.skeleton = new CapabilitySpec(format);
     this.stores = new Stores(limits);
   }
 
@@ -41,7 +44,7 @@ public final class OrgPages {
       for (Capability capability : store.capabilities()) {
         String folder = store.folder() + "/" + capability.name();
         String fingerprint = Fingerprint.of(capability);
-        pages.add(new Page(folder + "/spec.md", CapabilitySpec.render(capability), fingerprint));
+        pages.add(new Page(folder + "/spec.md", skeleton.render(capability), fingerprint));
         pages.add(new Page(folder + "/facts.md", facts.render(capability), fingerprint));
       }
       pages.add(

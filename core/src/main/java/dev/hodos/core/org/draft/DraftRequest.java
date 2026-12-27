@@ -1,5 +1,6 @@
 package dev.hodos.core.org.draft;
 
+import dev.hodos.core.port.SpecFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,22 +17,11 @@ public record DraftRequest(
     List<String> copyKeys,
     List<String> testNames,
     List<String> glossary,
-    int tokenCap) {
+    int tokenCap,
+    SpecFormat format) {
 
   static final int CHARS_PER_TOKEN = 4;
-  static final String SHAPE =
-      """
-      Write requirements in OpenSpec's shape, nothing else:
-      ### Requirement: <name>
-      The system SHALL <one sentence>.
-      Cites: `<fact id>` `<fact id>`
-
-      #### Scenario: <name>
-      - **WHEN** <condition>
-      - **THEN** <result>
-
-      Cite only fact ids of the fact page.
-      """;
+  static final String CITES = "Cites: `<fact id>` `<fact id>`";
 
   public DraftRequest {
     descriptions = List.copyOf(descriptions);
@@ -41,11 +31,12 @@ public record DraftRequest(
   }
 
   public List<String> prompts() {
-    int room = Math.max(0, tokenCap * CHARS_PER_TOKEN - SHAPE.length() - 1);
+    String shape = format.template(CITES);
+    int room = Math.max(0, tokenCap * CHARS_PER_TOKEN - shape.length() - 1);
     int fixed = text("").length();
     List<String> pages =
         text(factPage).length() <= room || fixed >= room ? List.of(factPage) : parts(room - fixed);
-    return pages.stream().map(page -> cut(text(page), room) + "\n\n" + SHAPE).toList();
+    return pages.stream().map(page -> cut(text(page), room) + "\n\n" + shape).toList();
   }
 
   private String text(String page) {

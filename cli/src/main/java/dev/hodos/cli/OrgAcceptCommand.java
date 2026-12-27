@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.adapter.openspec.OpenSpecFormat;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.graph.Node;
@@ -66,7 +67,8 @@ final class OrgAcceptCommand implements Callable<Integer> {
               .toList();
       for (String page : pages) {
         Optional<String> accepted =
-            tree.text(page).flatMap(text -> Acceptance.accept(text, requirement));
+            tree.text(page)
+                .flatMap(text -> new Acceptance(new OpenSpecFormat()).accept(text, requirement));
         if (accepted.isPresent()) {
           Files.writeString(root.resolve(page), accepted.get());
           spec.commandLine().getOut().printf("accepted `%s` in %s\n", requirement, page);

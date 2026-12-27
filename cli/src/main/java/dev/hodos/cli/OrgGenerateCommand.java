@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.adapter.openspec.OpenSpecFormat;
 import dev.hodos.adapter.org.OrgFolder;
 import dev.hodos.adapter.org.ScipInputs;
 import dev.hodos.adapter.scip.ScipIndex;
@@ -78,7 +79,7 @@ final class OrgGenerateCommand implements Callable<Integer> {
           ScipInputs.of(
               new TreeFiles(root).bytes(configuration.layers().globs(ScipIndex.ID)), org.mounts());
       Generated generated =
-          new OrgPages(Limits.of(configuration))
+          new OrgPages(Limits.of(configuration), new OpenSpecFormat())
               .generate(tree.graph(), ScipIndex.references(indexes));
       ScipIndex.notices(indexes)
           .forEach(notice -> spec.commandLine().getErr().printf("%s\n", notice));

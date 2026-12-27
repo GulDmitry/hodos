@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.filesystem.TreeFiles;
+import dev.hodos.adapter.openspec.OpenSpecFormat;
 import dev.hodos.adapter.org.ScipInputs;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.scip.ScipIndex;
@@ -154,7 +155,8 @@ final class Gates {
                     ScipInputs.of(
                         new TreeFiles(root).bytes(configuration.layers().globs(ScipIndex.ID)),
                         org.mounts())),
-                org.out().orElse(OrgGenerateCommand.DEFAULT_OUT)));
+                org.out().orElse(OrgGenerateCommand.DEFAULT_OUT),
+                new OpenSpecFormat()));
     all.put("correspondence", () -> new CorrespondenceGate(org.contexts()));
     all.put("architecture", () -> new ArchitectureDriftGate());
     all.put("layers", () -> new LayerSeparationGate());

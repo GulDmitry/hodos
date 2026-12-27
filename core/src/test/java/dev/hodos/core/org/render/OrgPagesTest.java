@@ -7,6 +7,7 @@ import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.port.FakeSpecFormat;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,8 @@ class OrgPagesTest {
   @Test
   void everyCapabilityHasOneSpecAndOneFactPageAndEveryStoreAnIndex() {
     Generated generated =
-        new OrgPages(limits.roomy()).generate(new TestOrgGraphBuilder().shop("An order."));
+        new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"))
+            .generate(new TestOrgGraphBuilder().shop("An order."));
 
     assertThat(generated.pages())
         .extracting(Page::path)
@@ -32,7 +34,7 @@ class OrgPagesTest {
 
   @Test
   void generatingTwiceGivesEqualPages() {
-    OrgPages pages = new OrgPages(limits.roomy());
+    OrgPages pages = new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"));
 
     assertThat(pages.generate(new TestOrgGraphBuilder().shop("An order.")))
         .isEqualTo(pages.generate(new TestOrgGraphBuilder().shop("An order.")));
@@ -40,7 +42,7 @@ class OrgPagesTest {
 
   @Test
   void aChangedFactChangesTheFingerprintOfItsPagesOnly() {
-    OrgPages pages = new OrgPages(limits.roomy());
+    OrgPages pages = new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"));
     Graph changed =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
@@ -59,7 +61,7 @@ class OrgPagesTest {
   @Test
   void pageTextStartsWithTheHeaderNamingItsSourcesAndNothingElseIsGenerated() {
     Page page =
-        new OrgPages(limits.roomy())
+        new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"))
             .generate(new TestOrgGraphBuilder().shop("An order."))
             .pages()
             .getFirst();
@@ -73,7 +75,10 @@ class OrgPagesTest {
 
   @Test
   void treeWithNoFactsGeneratesNoPage() {
-    assertThat(new OrgPages(limits.roomy()).generate(new TestOrgGraphBuilder().build()).pages())
+    assertThat(
+            new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"))
+                .generate(new TestOrgGraphBuilder().build())
+                .pages())
         .isEmpty();
   }
 
@@ -85,7 +90,10 @@ class OrgPagesTest {
             .fact("stray", NodeKind.ENTITY, "Ghost")
             .build();
 
-    assertThat(new OrgPages(limits.roomy()).generate(graph).notices())
+    assertThat(
+            new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"))
+                .generate(graph)
+                .notices())
         .containsExactly("1 facts belong to no context and are on no page");
   }
 
@@ -100,7 +108,8 @@ class OrgPagesTest {
             .requesting("shop-web", "Orders", "GET /orders")
             .build();
 
-    Generated generated = new OrgPages(limits.roomy()).generate(graph);
+    Generated generated =
+        new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:")).generate(graph);
 
     assertThat(generated.pages())
         .filteredOn(page -> page.path().equals("infrastructure/shop/shop-containers/facts.md"))
@@ -118,7 +127,9 @@ class OrgPagesTest {
     IntStream.range(0, 150)
         .forEach(index -> builder.entity("shop-api", "Entity" + (1000 + index), "d"));
 
-    Generated generated = new OrgPages(new Limits(30, 400, 1000, 20)).generate(builder.build());
+    Generated generated =
+        new OrgPages(new Limits(30, 400, 1000, 20), new FakeSpecFormat("### Requirement:"))
+            .generate(builder.build());
 
     assertThat(generated.pages())
         .filteredOn(page -> page.path().endsWith("/facts.md"))
@@ -144,7 +155,7 @@ class OrgPagesTest {
             List.of(new Diagnostic("unowned-container", "#container:Shop/Api", List.of())));
 
     assertThat(
-            new OrgPages(limits.roomy())
+            new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"))
                 .generate(new TestOrgGraphBuilder().shop("An order."), references)
                 .notices())
         .containsExactly("unowned-container: #container:Shop/Api");
@@ -163,7 +174,10 @@ class OrgPagesTest {
                 new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.src", List.of(at)),
                 new Diagnostic("unresolved-reference", "shop/Other.src", List.of(at))));
 
-    assertThat(new OrgPages(limits.roomy()).generate(graph).notices())
+    assertThat(
+            new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"))
+                .generate(graph)
+                .notices())
         .containsExactly("unparsed-source: shop/Order.src:7 does not parse");
   }
 
@@ -171,13 +185,16 @@ class OrgPagesTest {
   void topIndexOverItsFanOutBudgetIsOneNotice() {
     Graph graph = new TestOrgGraphBuilder().contexts("Alpha", "Beta");
 
-    assertThat(new OrgPages(new Limits(200, 400, 1000, 1)).generate(graph).notices())
+    assertThat(
+            new OrgPages(new Limits(200, 400, 1000, 1), new FakeSpecFormat("### Requirement:"))
+                .generate(graph)
+                .notices())
         .containsExactly("the top index links 2 stores, past its fan-out budget of 1");
   }
 
   @Test
   void aChangedFactChangesTheFingerprintOfTheTopIndex() {
-    OrgPages pages = new OrgPages(limits.roomy());
+    OrgPages pages = new OrgPages(limits.roomy(), new FakeSpecFormat("### Requirement:"));
     Graph changed =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")

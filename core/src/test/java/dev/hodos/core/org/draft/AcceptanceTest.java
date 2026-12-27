@@ -2,6 +2,7 @@ package dev.hodos.core.org.draft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.port.FakeSpecFormat;
 import org.junit.jupiter.api.Test;
 
 class AcceptanceTest {
@@ -23,7 +24,8 @@ class AcceptanceTest {
         The system SHALL do more.
         """;
 
-    String accepted = Acceptance.accept(page, "list").orElseThrow();
+    String accepted =
+        new Acceptance(new FakeSpecFormat("### Requirement:")).accept(page, "list").orElseThrow();
 
     assertThat(accepted)
         .contains("### Requirement: List\nSpecifies: `op:get-orders` `op:post-orders`\n")
@@ -40,7 +42,8 @@ class AcceptanceTest {
         The system SHALL list orders.
         """;
 
-    assertThat(Acceptance.accept(page, "List")).isEmpty();
+    assertThat(new Acceptance(new FakeSpecFormat("### Requirement:")).accept(page, "List"))
+        .isEmpty();
   }
 
   @Test
@@ -53,7 +56,10 @@ class AcceptanceTest {
         The system SHALL number invoices.
         """;
 
-    assertThat(Acceptance.accept(page, "number").orElseThrow())
+    assertThat(
+            new Acceptance(new FakeSpecFormat("### Requirement:"))
+                .accept(page, "number")
+                .orElseThrow())
         .contains("Specifies: `invoice.number`\n");
   }
 
@@ -66,11 +72,15 @@ class AcceptanceTest {
         <!-- hodos:cites `op:get-orders` -->
         """;
 
-    assertThat(Acceptance.accept(page, "Missing")).isEmpty();
+    assertThat(new Acceptance(new FakeSpecFormat("### Requirement:")).accept(page, "Missing"))
+        .isEmpty();
   }
 
   @Test
   void requirementAtTheEndOfThePageWithoutTheMarkerIsNotAccepted() {
-    assertThat(Acceptance.accept("### Requirement: List", "List")).isEmpty();
+    assertThat(
+            new Acceptance(new FakeSpecFormat("### Requirement:"))
+                .accept("### Requirement: List", "List"))
+        .isEmpty();
   }
 }

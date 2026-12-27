@@ -16,7 +16,8 @@ class GeneratedGateTest {
       new GeneratedGate(
           TestOrgGraphBuilder.LIMITS,
           new Fragment(List.of(), List.of(), List.of()),
-          "organization");
+          "organization",
+          new PlainSpecFormat());
 
   @Test
   void pageWhoseFactChangedIsReportedStaleNamingTheFact() {

@@ -3,6 +3,7 @@ package dev.hodos.core.org.draft;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.org.DraftMarkers;
+import dev.hodos.core.port.SpecFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,21 +17,26 @@ import java.util.regex.Pattern;
  */
 public final class Acceptance {
 
-  private static final String HEADING = "### Requirement:";
   private static final Pattern CITED = Pattern.compile("`([^`]+)`");
   private static final Pattern KIND = Pattern.compile("^#[a-z-]+:");
 
-  private Acceptance() {}
+  private final SpecFormat format;
 
-  public static Optional<String> accept(String page, String requirement) {
+  public Acceptance(SpecFormat format) {
+    this.format = format;
+  }
+
+  public Optional<String> accept(String page, String requirement) {
     List<String> lines = new ArrayList<>(page.lines().toList());
-    int heading = heading(lines, requirement);
-    if (heading < 0) {
+    Optional<SpecFormat.Requirement> block = find(page, requirement);
+    if (block.isEmpty()) {
       return Optional.empty();
     }
+    int heading = block.get().line();
+    int end = heading + (int) block.get().text().lines().count();
     int marker = -1;
     List<String> cited = new ArrayList<>();
-    for (int at = heading + 1; at < lines.size() && !lines.get(at).startsWith("### "); at++) {
+    for (int at = heading + 1; at < end; at++) {
       if (lines.get(at).strip().equals(DraftMarkers.DRAFT)) {
         marker = at;
       }
@@ -52,17 +58,10 @@ public final class Acceptance {
         .orElseGet(() -> KIND.matcher(fact).replaceFirst(""));
   }
 
-  private static int heading(List<String> lines, String requirement) {
-    for (int at = 0; at < lines.size(); at++) {
-      String line = lines.get(at);
-      if (line.startsWith(HEADING)
-          && line.substring(HEADING.length())
-              .strip()
-              .toLowerCase(Locale.ROOT)
-              .equals(requirement.strip().toLowerCase(Locale.ROOT))) {
-        return at;
-      }
-    }
-    return -1;
+  private Optional<SpecFormat.Requirement> find(String page, String requirement) {
+    String wanted = requirement.strip().toLowerCase(Locale.ROOT);
+    return format.requirements(page).stream()
+        .filter(found -> found.name().toLowerCase(Locale.ROOT).equals(wanted))
+        .findFirst();
   }
 }

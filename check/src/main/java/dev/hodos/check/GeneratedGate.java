@@ -10,6 +10,7 @@ import dev.hodos.core.org.render.Generated;
 import dev.hodos.core.org.render.Limits;
 import dev.hodos.core.org.render.OrgPages;
 import dev.hodos.core.org.render.Page;
+import dev.hodos.core.port.SpecFormat;
 import dev.hodos.core.port.SpecTree;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -35,11 +36,13 @@ public final class GeneratedGate implements Gate {
   private final Limits limits;
   private final Fragment references;
   private final String out;
+  private final SpecFormat format;
 
-  public GeneratedGate(Limits limits, Fragment references, String out) {
+  public GeneratedGate(Limits limits, Fragment references, String out, SpecFormat format) {
     this.limits = limits;
     this.references = references;
     this.out = out;
+    this.format = format;
   }
 
   @Override
@@ -56,7 +59,7 @@ public final class GeneratedGate implements Gate {
       return new GateResult(
           List.of(), List.of("the tree holds no organization, so no generated page was compared"));
     }
-    Generated generated = new OrgPages(limits).generate(graph, references);
+    Generated generated = new OrgPages(limits, format).generate(graph, references);
     Map<String, Page> planned = new TreeMap<>();
     generated.pages().forEach(page -> planned.put(out + "/" + page.path(), page));
     List<Finding> found = new ArrayList<>();

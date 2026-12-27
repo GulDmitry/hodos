@@ -3,6 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.model.ModelDrivers;
+import dev.hodos.adapter.openspec.OpenSpecFormat;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.graph.Node;
@@ -101,7 +102,10 @@ final class OrgDraftCommand implements Callable<Integer> {
       }
       String store = page.substring(0, page.lastIndexOf('/', page.length() - FACTS.length() - 2));
       Drafts.Result result =
-          new Drafts(model, new DraftChecks(root, configuration, draftPage(page)))
+          new Drafts(
+                  model,
+                  new DraftChecks(root, configuration, draftPage(page)),
+                  new OpenSpecFormat())
               .draft(request(tree, page, store));
       result
           .refused()
@@ -139,7 +143,8 @@ final class OrgDraftCommand implements Callable<Integer> {
             .filter(node -> node.span().file().startsWith(store + "/"))
             .map(node -> node.id().value())
             .toList(),
-        TOKEN_CAP);
+        TOKEN_CAP,
+        new OpenSpecFormat());
   }
 
   private static List<String> names(List<Node> nodes, NodeKind kind, String field) {

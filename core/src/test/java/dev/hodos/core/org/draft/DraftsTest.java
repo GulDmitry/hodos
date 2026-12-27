@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.model.Finding;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.DraftJudge;
+import dev.hodos.core.port.FakeSpecFormat;
 import dev.hodos.core.port.Model;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,10 @@ class DraftsTest {
             .build();
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "op:missing"))
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("evidence", "op:missing"),
+                new FakeSpecFormat("### Requirement:"))
             .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept()).isEmpty();
@@ -52,7 +56,8 @@ class DraftsTest {
             List.of(),
             List.of(),
             List.of(),
-            300);
+            300,
+            new FakeSpecFormat("### Requirement:"));
     List<Integer> asked = new ArrayList<>();
     Model sequence =
         (_, _) -> {
@@ -67,7 +72,11 @@ class DraftsTest {
         };
 
     Drafts.Result result =
-        new Drafts(sequence, new FakeReport("evidence", "op:missing")).draft(oversized);
+        new Drafts(
+                sequence,
+                new FakeReport("evidence", "op:missing"),
+                new FakeSpecFormat("### Requirement:"))
+            .draft(oversized);
 
     assertThat(asked).hasSize(2);
     assertThat(result.kept())
@@ -96,7 +105,8 @@ class DraftsTest {
         };
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), recording).draft(new TestDraftBuilder().request());
+        new Drafts(new FakeAnswer(answer), recording, new FakeSpecFormat("### Requirement:"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Kept");
     assertThat(result.refused())
@@ -119,7 +129,10 @@ class DraftsTest {
             .build();
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "op:missing"))
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("evidence", "op:missing"),
+                new FakeSpecFormat("### Requirement:"))
             .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept())
@@ -142,7 +155,8 @@ class DraftsTest {
         };
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), judge).draft(new TestDraftBuilder().request());
+        new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.page("orders"))
         .contains(
@@ -159,7 +173,10 @@ class DraftsTest {
             .build();
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), new FakeReport("duplicates", "List Orders"))
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("duplicates", "List Orders"),
+                new FakeSpecFormat("### Requirement:"))
             .draft(new TestDraftBuilder().request());
 
     assertThat(result.refused())
@@ -183,7 +200,10 @@ class DraftsTest {
             .build();
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "nothing"))
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("evidence", "nothing"),
+                new FakeSpecFormat("### Requirement:"))
             .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Place");
@@ -217,7 +237,10 @@ class DraftsTest {
         """;
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "nothing"))
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("evidence", "nothing"),
+                new FakeSpecFormat("### Requirement:"))
             .draft(new TestDraftBuilder().request());
 
     assertThat(result.page("orders", existing))
@@ -239,7 +262,8 @@ class DraftsTest {
         _ -> List.of(new Finding("evidence", "draft.md", line, "unsupported", false));
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), judge).draft(new TestDraftBuilder().request());
+        new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.refused()).extracting(Drafts.Refusal::requirement).containsExactly(refused);
   }
@@ -253,7 +277,8 @@ class DraftsTest {
     DraftJudge judge = _ -> List.of(new Finding("evidence", "draft.md", 2, "title", false));
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), judge).draft(new TestDraftBuilder().request());
+        new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
+            .draft(new TestDraftBuilder().request());
 
     assertThat(result.refused()).isEmpty();
   }
@@ -267,7 +292,10 @@ class DraftsTest {
                 .build();
 
     Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "nothing"))
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("evidence", "nothing"),
+                new FakeSpecFormat("### Requirement:"))
             .draft(new TestDraftBuilder().request());
 
     assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("List");
@@ -275,10 +303,36 @@ class DraftsTest {
 
   @Test
   void redraftKeepsNoTextBeforeTheFirstRequirementOfTheExistingPage() {
-    Drafts.Result result = new Drafts.Result(List.of(), List.of());
+    Drafts.Result result =
+        new Drafts.Result(List.of(), List.of(), new FakeSpecFormat("### Requirement:"));
 
     assertThat(result.page("orders", "Notes of the team\n\n### Requirement: Old\nbody\n"))
         .doesNotContain("Notes of the team")
         .contains("### Requirement: Old");
+  }
+
+  @Test
+  void whenDraftIsParsedThenItsRequirementsComeFromTheSpecFormat() {
+    String answer =
+        """
+        ## Need: Listed
+        The system SHALL list.
+        Cites: `op:get-orders`
+
+        ### Requirement: Heading Of Another Format
+        Cites: `op:get-orders`
+        """;
+
+    Drafts.Result result =
+        new Drafts(
+                new FakeAnswer(answer),
+                new FakeReport("evidence", "nothing"),
+                new FakeSpecFormat("## Need:"))
+            .draft(new TestDraftBuilder().request());
+
+    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Listed");
+    assertThat(result.page("orders"))
+        .contains("## Need: Listed")
+        .doesNotContain("### Requirement: Listed");
   }
 }

@@ -6,6 +6,7 @@ import dev.hodos.core.nav.Prompt;
 import dev.hodos.core.org.DraftMarkers;
 import dev.hodos.core.port.DraftJudge;
 import dev.hodos.core.port.Model;
+import dev.hodos.core.port.SpecFormat;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,16 +26,16 @@ public final class Drafts {
   private static final String SYSTEM =
       "You draft requirements from facts of code. You invent none.";
   private static final Duration WITHIN = Duration.ofMinutes(5);
-  private static final String HEADING = "### Requirement:";
   private static final Pattern CITED = Pattern.compile("`([^`]+)`");
-  private static final Pattern BLOCKS = Pattern.compile("(?m)^(?=" + HEADING + ")");
 
   private final Model model;
   private final DraftJudge judge;
+  private final SpecFormat format;
 
-  public Drafts(Model model, DraftJudge judge) {
+  public Drafts(Model model, DraftJudge judge, SpecFormat format) {
     this.model = model;
     this.judge = judge;
+    this.format = format;
   }
 
   public Result draft(DraftRequest request) {
@@ -47,9 +48,7 @@ public final class Drafts {
             .collect(Collectors.joining("\n"));
     List<Requirement> parsed = new ArrayList<>();
     List<Refusal> refused = new ArrayList<>();
-    BLOCKS
-        .splitAsStream(answer)
-        .filter(Drafts::isBlock)
+    format.requirements(answer).stream()
         .map(Drafts::parse)
         .forEach(requirement ->
             Citations.uncited(requirement)
@@ -61,7 +60,7 @@ public final class Drafts {
                                 Citations.GATE,
                                 "the body names `" + named + "`, no fact it cites")),
                     () -> parsed.add(requirement)));
-    List<Finding> findings = judge.judge(render(request.capability(), parsed, false));
+    List<Finding> findings = judge.judge(render(format, request.capability(), parsed, false));
     List<Requirement> kept = new ArrayList<>();
     for (int at = 0; at < parsed.size(); at++) {
       int first = firstLine(parsed, at);
@@ -73,33 +72,31 @@ public final class Drafts {
           each -> refused.add(new Refusal(requirement.name(), each.gate(), each.message())),
           () -> kept.add(requirement));
     }
-    return new Result(kept, refused);
+    return new Result(kept, refused, format);
   }
 
-  private static boolean isBlock(String block) {
-    return block.startsWith(HEADING);
-  }
-
-  private static Requirement parse(String block) {
-    String name = block.lines().findFirst().orElse("").substring(HEADING.length()).strip();
+  private static Requirement parse(SpecFormat.Requirement block) {
+    String name = block.name();
     List<String> cites =
         block
+            .body()
             .lines()
             .filter(line -> line.startsWith("Cites:"))
             .flatMap(line -> CITED.matcher(line).results().map(found -> found.group(1)))
             .toList();
     String body =
-        String.join("\n", block.lines().skip(1).filter(line -> !line.startsWith("Cites:")).toList())
+        String.join("\n", block.body().lines().filter(line -> !line.startsWith("Cites:")).toList())
             .strip();
     return new Requirement(name, body, cites);
   }
 
   // The judged page leaves out the marker: the gate `evidence` reports a marked draft as
   // unaccepted.
-  private static String render(String capability, List<Requirement> requirements, boolean marked) {
+  private static String render(
+      SpecFormat format, String capability, List<Requirement> requirements, boolean marked) {
     StringBuilder page = new StringBuilder("# " + capability + " draft requirements\n");
     requirements.forEach(requirement -> {
-      page.append('\n').append(HEADING).append(' ').append(requirement.name()).append('\n');
+      page.append('\n').append(format.heading(requirement.name())).append('\n');
       if (marked) {
         page.append(DraftMarkers.DRAFT).append('\n');
       }
@@ -109,8 +106,8 @@ public final class Drafts {
     return page.toString();
   }
 
-  private static int firstLine(List<Requirement> requirements, int index) {
-    String head = render("x", requirements.subList(0, index), false);
+  private int firstLine(List<Requirement> requirements, int index) {
+    String head = render(format, "x", requirements.subList(0, index), false);
     return (int) head.lines().count() + 2;
   }
 
@@ -128,7 +125,7 @@ public final class Drafts {
     }
   }
 
-  public record Result(List<Requirement> kept, List<Refusal> refused) {
+  public record Result(List<Requirement> kept, List<Refusal> refused, SpecFormat format) {
 
     public Result {
       kept = List.copyOf(kept);
@@ -136,16 +133,15 @@ public final class Drafts {
     }
 
     public String page(String capability) {
-      return render(capability, kept, true);
+      return render(format, capability, kept, true);
     }
 
     public String page(String capability, String existing) {
       StringBuilder page = new StringBuilder(page(capability));
-      BLOCKS
-          .splitAsStream(existing)
-          .filter(Drafts::isBlock)
-          .filter(block -> block.lines().noneMatch(line -> line.strip().equals(DraftMarkers.DRAFT)))
-          .forEach(block -> page.append('\n').append(block.strip()).append('\n'));
+      format.requirements(existing).stream()
+          .filter(found ->
+              found.text().lines().noneMatch(line -> line.strip().equals(DraftMarkers.DRAFT)))
+          .forEach(found -> page.append('\n').append(found.text().strip()).append('\n'));
       return page.toString();
     }
   }

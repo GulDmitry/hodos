@@ -1,5 +1,6 @@
 package dev.hodos.core.org.draft;
 
+import dev.hodos.core.port.FakeSpecFormat;
 import java.util.List;
 
 final class TestDraftBuilder {
@@ -25,6 +26,13 @@ final class TestDraftBuilder {
 
   DraftRequest request() {
     return new DraftRequest(
-        "orders", "| `op:get-orders` |", List.of(), List.of(), List.of(), List.of(), 500);
+        "orders",
+        "| `op:get-orders` |",
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        500,
+        new FakeSpecFormat("### Requirement:"));
   }
 }
