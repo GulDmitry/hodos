@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class RewritingSpecTreeTest {
 
   @Test
-  void whenATreeRewritesTheGraphThenItsPagesAndEachPageComeFromTheRewrittenGraph() {
+  void whenTreeRewritesTheGraphThenItsPagesAndEachPageComeFromTheRewrittenGraph() {
     Node first =
         new Node(
             new CanonicalId("a#requirement:x"),

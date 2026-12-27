@@ -19,7 +19,7 @@ class SummaryLevelTest {
   }
 
   @Test
-  void whenTheIndexIsReadFromAPrefixThenTheSameLevelIsFoundByScanningItsLines() {
+  void whenTheIndexIsReadFromPrefixThenTheSameLevelIsFoundByScanningItsLines() {
     assertThat(new SummaryLevel(23, IndexShape.FULL).of(index, "check#")).isEqualTo(9);
   }
 
@@ -34,7 +34,7 @@ class SummaryLevelTest {
   }
 
   @Test
-  void whenManySummariesShareALengthThenEachOfThemCountsAgainstTheCap() {
+  void whenManySummariesShareLengthThenEachOfThemCountsAgainstTheCap() {
     Index twins =
         new TestIndexBuilder()
             .requirement("Aa", 3, "check: abcdefghij")
@@ -45,7 +45,7 @@ class SummaryLevelTest {
   }
 
   @Test
-  void whenALineSitsOutsideThePrefixThenItsIdDoesNotShrinkTheLevel() {
+  void whenLineSitsOutsideThePrefixThenItsIdDoesNotShrinkTheLevel() {
     Index mixed =
         new TestIndexBuilder()
             .requirement("Links reach files", 3, "check: A link SHALL reach a file.")

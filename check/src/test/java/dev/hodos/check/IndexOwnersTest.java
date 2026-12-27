@@ -40,7 +40,7 @@ class IndexOwnersTest {
   }
 
   @Test
-  void whenAPageSitsAtTheRootThenItOwnsEveryCapabilityBesideTheFolderPages() {
+  void whenPageSitsAtTheRootThenItOwnsEveryCapabilityBesideTheFolderPages() {
     List<String> pages = List.of("README.md", "b/README.md");
 
     assertThat(IndexOwners.covers(pages, "README.md", capability)).isTrue();
@@ -48,7 +48,7 @@ class IndexOwnersTest {
   }
 
   @Test
-  void whenPagesNestThenTheDeeperFolderIsNotTheOwnerOfAShallowerCapability() {
+  void whenPagesNestThenTheDeeperFolderIsNotTheOwnerOfShallowerCapability() {
     List<String> pages = List.of("a/b/README.md", "a/README.md");
 
     assertThat(IndexOwners.covers(pages, "a/README.md", capability)).isTrue();

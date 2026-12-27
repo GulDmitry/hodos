@@ -103,7 +103,7 @@ class CheckCommandTest {
     }
 
     @Test
-    void whenTheTreeIsEmptyThenAPageGateStillGivesItsTreeLevelNotice() {
+    void whenTheTreeIsEmptyThenPageGateStillGivesItsTreeLevelNotice() {
       StringWriter err = new StringWriter();
       CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
 
@@ -756,9 +756,8 @@ class CheckCommandTest {
     @TempDir private Path large;
 
     @Test
-    void
-        whenTheSizeIsTenTimesLargerThenTheGeneratedTreeHoldsTenTimesTheRequirementsAndStructureFindsNothing()
-            throws IOException {
+    void whenTheSizeIsTenTimesLargerThenTheTreeHasTenTimesTheRequirementsAndStructureFindsNothing()
+        throws IOException {
       new TestGeneratedTreeBuilder(7, 5).write(small);
       new TestGeneratedTreeBuilder(7, 50).write(large);
       StringWriter out = new StringWriter();

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class RouteCollectorTest {
 
   @Test
-  void whenACapabilityGovernsAGlobInAnotherSegmentThenItIsARouteOfTheCapability() {
+  void whenCapabilityGovernsGlobInAnotherSegmentThenItIsRouteOfTheCapability() {
     RouteCollector routes = new RouteCollector();
 
     routes.see(
@@ -37,7 +37,7 @@ class RouteCollectorTest {
   }
 
   @Test
-  void whenAnEdgeIsNoGovernsOfACapabilityThenItIsNoRoute() {
+  void whenAnEdgeIsNoGovernsOfCapabilityThenItIsNoRoute() {
     RouteCollector routes = new RouteCollector();
 
     routes.see(

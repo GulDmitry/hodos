@@ -244,7 +244,7 @@ class RoutesTest {
     }
 
     @Test
-    void requirementHitRanksTheCapabilityOfItsFileEvenWhenARequirementIdSortsBeforeIt() {
+    void requirementHitRanksTheCapabilityOfItsFileEvenWhenRequirementIdSortsBeforeIt() {
       Index index =
           new TestIndexBuilder()
               .capability("zeta", "specs/a/spec.md", "gates")

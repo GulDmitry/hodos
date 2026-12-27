@@ -30,9 +30,6 @@ final class TestVerbRunBuilder {
 
   static final int PAGE_TOKENS = 100;
 
-  record Run(
-      String answer, long indexReads, long lookups, Set<String> sourcesOpened, long allocated) {}
-
   /** The arguments each verb is asked with; {@code <first>} stands for a requirement id. */
   private static List<String> given(Verb verb) {
     return switch (verb) {
@@ -77,7 +74,7 @@ final class TestVerbRunBuilder {
                   .answer(verb, asked, Optional.empty(), Optional.of(PAGE_TOKENS))
                   .text());
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("cannot measure " + verb + " over " + tree, e);
     }
   }
 
@@ -96,8 +93,8 @@ final class TestVerbRunBuilder {
       recording.enable("jdk.FileRead").withThreshold(Duration.ZERO).withoutStackTrace();
       recording.start();
       long before = threads.getCurrentThreadAllocatedBytes();
-      String answer = work.get();
-      long allocated = threads.getCurrentThreadAllocatedBytes() - before;
+      final String answer = work.get();
+      final long allocated = threads.getCurrentThreadAllocatedBytes() - before;
       recording.stop();
       Path dump = tree.resolve("any-size.jfr");
       recording.dump(dump);
@@ -108,7 +105,7 @@ final class TestVerbRunBuilder {
       Files.delete(dump);
       return counted(answer, allocated, tree, events);
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("cannot measure the run over " + tree, e);
     }
   }
 
@@ -130,4 +127,7 @@ final class TestVerbRunBuilder {
     long lookups = indexed.stream().filter(path -> path.endsWith(".tbl")).count();
     return new Run(answer, indexed.size(), lookups, sources, allocated);
   }
+
+  record Run(
+      String answer, long indexReads, long lookups, Set<String> sourcesOpened, long allocated) {}
 }

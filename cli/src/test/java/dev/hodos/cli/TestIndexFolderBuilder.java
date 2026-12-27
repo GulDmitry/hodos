@@ -29,7 +29,7 @@ final class TestIndexFolderBuilder {
       }
       return all.toString();
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("cannot read the folder " + folder, e);
     }
   }
 }

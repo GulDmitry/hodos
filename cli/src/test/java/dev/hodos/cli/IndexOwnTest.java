@@ -15,7 +15,7 @@ class IndexOwnTest {
   @TempDir private Path root;
 
   @Test
-  void whenATreeIsIndexedAndRebuiltThenTheTwoFoldersAreTheSameAndTheRunExitsZero()
+  void whenTreeIsIndexedAndRebuiltThenTheTwoFoldersAreTheSameAndTheRunExitsZero()
       throws IOException {
     new TestGeneratedTreeBuilder(5, 6).write(root);
     ByteArrayOutputStream err = new ByteArrayOutputStream();

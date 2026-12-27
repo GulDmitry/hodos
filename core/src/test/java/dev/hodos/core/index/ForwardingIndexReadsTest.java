@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class ForwardingIndexReadsTest {
 
   @Test
-  void whenReadsAreAskedThroughAForwardingViewThenTheWrappedIndexAnswers() {
+  void whenReadsAreAskedThroughForwardingViewThenTheWrappedIndexAnswers() {
     Index index =
         new TestRoutesBuilder(
                 new TestIndexBuilder()

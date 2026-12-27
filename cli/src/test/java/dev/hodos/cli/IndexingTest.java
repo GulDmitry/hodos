@@ -60,7 +60,7 @@ class IndexingTest {
 
   @ParameterizedTest
   @EnumSource(Verb.class)
-  void whenTheTreeIsTenTimesLargerThenAVerbsAnswerPageIsNoLarger(Verb verb) throws IOException {
+  void whenTheTreeIsTenTimesLargerThenVerbsAnswerPageIsNoLarger(Verb verb) throws IOException {
     new TestGeneratedTreeBuilder(7, 10).write(small);
     new TestGeneratedTreeBuilder(7, 100).write(large);
 
@@ -75,7 +75,7 @@ class IndexingTest {
   @ParameterizedTest
   @EnumSource(Verb.class)
   void
-      whenTheTreeIsTenTimesLargerThenAVerbReadsAtMostFourMoreIndexBlocksALookupAndOpensNoMoreSourceFiles(
+      whenTreeIsTenTimesLargerThenVerbReadsAtMostFourMoreIndexBlocksLookupAndOpensNoMoreSourceFiles(
           Verb verb) throws IOException {
     new TestGeneratedTreeBuilder(7, 10).write(small);
     new TestGeneratedTreeBuilder(7, 100).write(large);
@@ -89,7 +89,7 @@ class IndexingTest {
 
   @ParameterizedTest
   @EnumSource(Verb.class)
-  void whenTheTreeIsTenTimesLargerThenAVerbAllocatesAtMostTwiceTheBytes(Verb verb)
+  void whenTheTreeIsTenTimesLargerThenVerbAllocatesAtMostTwiceTheBytes(Verb verb)
       throws IOException {
     new TestGeneratedTreeBuilder(7, 10).write(small);
     new TestGeneratedTreeBuilder(7, 100).write(large);
@@ -101,7 +101,7 @@ class IndexingTest {
   }
 
   @Test
-  void whenATreeIsTenTimesLargerThenAPageGateStillHoldsOnePageAtATime() throws IOException {
+  void whenTreeIsTenTimesLargerThenPageGateStillHoldsOnePageAtTime() throws IOException {
     new TestGeneratedTreeBuilder(7, 10).write(small);
     new TestGeneratedTreeBuilder(7, 100).write(large);
 
