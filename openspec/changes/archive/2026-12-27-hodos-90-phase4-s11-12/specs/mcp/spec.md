@@ -20,3 +20,15 @@ refuse more than five ids, naming the limit (`Catalog`).
 #### Scenario: Switched on with none
 - **WHEN** `hodos mcp --app-index` runs over a tree with no stored app index
 - **THEN** it exits 2 naming the missing file
+
+## ADDED Requirements
+
+### Requirement: The app index answers follow the steering lines
+A cut `tasks` or `task` answer SHALL end naming its continuation and a narrower call; an empty one SHALL say so and name
+the next tool (`Catalog`, `Steering`).
+#### Scenario: A cut answer
+- **WHEN** a `tasks` or `task` answer is cut at the cap
+- **THEN** it ends naming its continuation and a narrower call
+#### Scenario: An empty answer
+- **WHEN** `tasks` finds no task lines
+- **THEN** the answer says so and names the next tool

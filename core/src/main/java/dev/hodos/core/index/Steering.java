@@ -5,19 +5,23 @@ import dev.hodos.core.page.Capped;
 public final class Steering {
 
   public Answer steered(Verb verb, Answer answer) {
+    return steered(verb.label(), "Nothing matched. " + empty(verb), narrower(verb), answer);
+  }
+
+  public Answer steered(String call, String whenEmpty, String narrower, Answer answer) {
     if (answer.refusal().isPresent()) {
       return answer;
     }
     if (answer.text().isBlank()) {
-      return Answer.of("Nothing matched. " + empty(verb) + "\n");
+      return Answer.of(whenEmpty + "\n");
     }
     return Capped.cut(answer.text())
         ? Answer.of(
             answer.text()
                 + "Cut at the cap: call `"
-                + verb.label()
+                + call
                 + "` with `continue` set to the id above for the rest, or "
-                + narrower(verb)
+                + narrower
                 + ".\n")
         : answer;
   }

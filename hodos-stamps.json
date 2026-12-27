@@ -248,12 +248,12 @@
     "from" : "app-index#requirement:a-rebuild-writes-only-the-cards-the-tree-gives",
     "kind" : "mentions",
     "to" : "#code:AppIndexCommand",
-    "fingerprint" : "b6d5a47fdcce48123878abb87e4a9de681b1a1ad1a9d56d5f0c8acec2d7958c0"
+    "fingerprint" : "360f00d5222dea44ebbe925c52c256d8c2551e0643c1d6671c1952aa84af5edc"
   }, {
     "from" : "app-index#requirement:a-rebuild-writes-only-the-cards-the-tree-gives",
     "kind" : "mentions",
     "to" : "#code:AppIndexFolder",
-    "fingerprint" : "b6d5a47fdcce48123878abb87e4a9de681b1a1ad1a9d56d5f0c8acec2d7958c0"
+    "fingerprint" : "360f00d5222dea44ebbe925c52c256d8c2551e0643c1d6671c1952aa84af5edc"
   }, {
     "from" : "app-index#requirement:a-results-table-is-read-strictly",
     "kind" : "mentions",
@@ -1535,6 +1535,16 @@
     "to" : "#code:OriginFilter",
     "fingerprint" : "f228aebfd99b46c39a6f694184bd4c22e38094828a607fbe7882fe472754264e"
   }, {
+    "from" : "mcp#requirement:the-app-index-answers-follow-the-steering-lines",
+    "kind" : "mentions",
+    "to" : "#code:Catalog",
+    "fingerprint" : "6ad5f5fbe951c529d8c577040fdcbf0bd5f635b57694339e53a96a9e932a5c52"
+  }, {
+    "from" : "mcp#requirement:the-app-index-answers-follow-the-steering-lines",
+    "kind" : "mentions",
+    "to" : "#code:Steering",
+    "fingerprint" : "6ad5f5fbe951c529d8c577040fdcbf0bd5f635b57694339e53a96a9e932a5c52"
+  }, {
     "from" : "mcp#requirement:the-app-index-tools-are-opt-in",
     "kind" : "mentions",
     "to" : "#code:AppIndexTasks",
@@ -1553,17 +1563,17 @@
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
     "to" : "#code:AppIndexTasks",
-    "fingerprint" : "683407548ad6571442dfc8c964245384016efcafbb0265cb70316a84ba2f7f8c"
+    "fingerprint" : "2799ee4e490822636f65bb4d3e6d7f367aa563656fdbb138a2f1c19adc8aa8c2"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
     "to" : "#code:Catalog",
-    "fingerprint" : "683407548ad6571442dfc8c964245384016efcafbb0265cb70316a84ba2f7f8c"
+    "fingerprint" : "2799ee4e490822636f65bb4d3e6d7f367aa563656fdbb138a2f1c19adc8aa8c2"
   }, {
     "from" : "mcp#requirement:the-app-index-tools-refuse-what-they-cannot-answer",
     "kind" : "mentions",
     "to" : "#code:Serving",
-    "fingerprint" : "683407548ad6571442dfc8c964245384016efcafbb0265cb70316a84ba2f7f8c"
+    "fingerprint" : "2799ee4e490822636f65bb4d3e6d7f367aa563656fdbb138a2f1c19adc8aa8c2"
   }, {
     "from" : "mcp#requirement:the-check-tool-is-opt-in-and-no-tool-writes",
     "kind" : "mentions",

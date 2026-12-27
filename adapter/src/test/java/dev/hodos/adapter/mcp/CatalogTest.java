@@ -26,4 +26,61 @@ class CatalogTest {
         .extracting(Answer::refusal)
         .isEqualTo(Optional.of("`task` takes at most 5 of `id`, not 6"));
   }
+
+  @Test
+  void cutTasksAnswerNamesTheNarrowerCallAndAnEmptyOneSaysSoAndNamesTheNextTool() {
+    Catalog cut = catalogAnswering("shop#requirement:a · A · read\ncontinuation: tasks~1\n");
+    Catalog empty = catalogAnswering("");
+
+    assertThat(cut.call("tasks", Map.of()))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("Cut at the cap: call `tasks` with `continue`")
+        .contains("`task` with the ids of the lines read");
+    assertThat(empty.call("tasks", Map.of()))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("holds no task lines")
+        .contains("`search`");
+  }
+
+  @Test
+  void cutTaskAnswerNamesTheNarrowerCallAndAnEmptyOneNamesTasks() {
+    Catalog cut = catalogAnswering("# A\ncontinuation: task~1\n");
+    Catalog empty = catalogAnswering("");
+
+    assertThat(cut.call("task", Map.of("id", List.of("a"))))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("Cut at the cap: call `task` with `continue`")
+        .contains("`task` with fewer ids");
+    assertThat(empty.call("task", Map.of("id", List.of("a"))))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("`tasks`");
+  }
+
+  private static Catalog catalogAnswering(String text) {
+    return new Catalog(
+        (_, _, _) -> Answer.of(""),
+        new Surface("1.0", "", List.of(), List.of()),
+        new OptIns(
+            Optional.empty(),
+            Optional.of(
+                new Tasking() {
+                  @Override
+                  public Answer tasks(Optional<String> continued) {
+                    return Answer.of(text);
+                  }
+
+                  @Override
+                  public Answer task(List<String> ids, Optional<String> continued) {
+                    return Answer.of(text);
+                  }
+                })));
+  }
 }

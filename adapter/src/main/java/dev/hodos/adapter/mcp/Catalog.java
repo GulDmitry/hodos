@@ -44,11 +44,16 @@ final class Catalog {
     Optional<Tasking> tasking = optIns.tasking();
     if (tasking.isPresent() && Definition.TASKS.equals(name)) {
       return Optional.of(
-          tasking
-              .get()
-              .tasks(
-                  Optional.of(text(arguments.get(Definition.CONTINUE)))
-                      .filter(id -> !id.isEmpty())));
+          new Steering()
+              .steered(
+                  Definition.TASKS,
+                  "The app index holds no task lines. Call `search` with the task's words.",
+                  "`task` with the ids of the lines read",
+                  tasking
+                      .get()
+                      .tasks(
+                          Optional.of(text(arguments.get(Definition.CONTINUE)))
+                              .filter(id -> !id.isEmpty()))));
     }
     if (tasking.isPresent() && Definition.TASK.equals(name)) {
       List<String> ids = ids(arguments.get(Definition.ID));
@@ -56,12 +61,17 @@ final class Catalog {
           ids.size() > Definition.MOST_CARDS
               ? Answer.refused(
                   "`task` takes at most " + Definition.MOST_CARDS + " of `id`, not " + ids.size())
-              : tasking
-                  .get()
-                  .task(
-                      ids,
-                      Optional.of(text(arguments.get(Definition.CONTINUE)))
-                          .filter(id -> !id.isEmpty())));
+              : new Steering()
+                  .steered(
+                      Definition.TASK,
+                      "The cards are empty. Call `tasks` to list the card ids.",
+                      "`task` with fewer ids",
+                      tasking
+                          .get()
+                          .task(
+                              ids,
+                              Optional.of(text(arguments.get(Definition.CONTINUE)))
+                                  .filter(id -> !id.isEmpty()))));
     }
     return Arrays.stream(Verb.values())
         .filter(verb -> verb.label().equals(name))

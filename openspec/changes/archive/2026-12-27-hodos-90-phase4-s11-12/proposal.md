@@ -13,4 +13,4 @@ index answers ended with a bare continuation line or an empty text, unlike the f
 
 ## Impact
 
-`mcp` spec: 2 requirements modified. `app-index` spec: 1 modified.
+`mcp` spec: 1 requirement modified, 1 added. `app-index` spec: 1 modified.
