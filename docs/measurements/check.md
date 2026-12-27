@@ -4,6 +4,31 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-28 the split-subjects advice over hodos's and jagt's specs, and its precision
+
+- Its stand: [`stand/measurements/2026-12-28-split-subjects/`](../../stand/measurements/2026-12-28-split-subjects/).
+
+- Command: `hodos advise --no-cache --format json .` with the recommender of the commit before its deletion (`6a00205e`)
+  and one line registering it in `Recommenders.all`, over hodos's specs at `628ab160` and a copy of jagt's `openspec`
+  folder at `f9f4f3930`. The advice is deterministic (regexes on the text before each `SHALL`); no model call.
+
+| tree | requirements | split-subjects advices |
+|------|--------------|------------------------|
+| hodos `openspec/specs` | 338 | 261 (77 %) |
+| jagt `openspec/specs` | 799 | 422 (53 %) |
+
+- Precision: 30 of hodos's 261, drawn with `random.seed(28)` over the advices sorted by id, labelled by one reader (Claude,
+  from the requirement's own text, unreviewed). True: the `SHALL` sentences name two different actors a reader would
+  split; false: one actor with several objects. 6 true, 24 false: precision 20 % (an estimate; with 30 labels the 95 %
+  interval is about 8 % to 39 %). The true ones set a gate against the run that prints its notices, a command against
+  the others that refuse its format, an arm against the index and MCP that serve another line. The false ones are one
+  command or reader whose clauses name its inputs, outputs and errors: the recommender takes each noun before `SHALL`
+  for a subject.
+- Read: fired only where the subjects are different actors, it would flag few requirements; as built it flags most
+  requirements, so the advice is noise there. The borderline labels are 6 and 28 (true), 14 and 24 (false):
+  moving 14 and 24 to true gives 8 of 30 (27 %), the verdict holds.
+- Led to: the owner's question whether the advice fires only for different actors; the advice stays deleted until then.
+
 ## 2026-12-27 the split-subjects advice over the `loop` spec
 
 - Command: `hodos advise` with the `split-subjects` recommender over the `loop` spec (37 requirements). One judge, on the

@@ -17,6 +17,9 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 
 | date | what was measured | page |
 |------|-------------------|------|
+| 2026-12-28 | [the split-subjects advice over hodos's and jagt's specs, and its precision](measurements/check.md#2026-12-28-the-split-subjects-advice-over-hodoss-and-jagts-specs-and-its-precision) | [check](measurements/check.md) |
+| 2026-12-28 | [the prompt cache of the `claude-cli` driver, one case twice](measurements/nav.md#2026-12-28-the-prompt-cache-of-the-claude-cli-driver-one-case-twice) | [nav](measurements/nav.md) |
+| 2026-12-28 | [the first whole-run mutation score](measurements/tests.md#2026-12-28-the-first-whole-run-mutation-score) | [tests](measurements/tests.md) |
 | 2026-12-27 | [the split-subjects advice over the `loop` spec](measurements/check.md#2026-12-27-the-split-subjects-advice-over-the-loop-spec) | [check](measurements/check.md) |
 | 2026-12-27 | [`hodos check patterns` over hodos's own tree: one graph read, not one a requirement](measurements/runtime.md#2026-12-27-hodos-check-patterns-over-hodoss-own-tree-one-graph-read-not-one-a-requirement) | [runtime](measurements/runtime.md) |
 | 2026-12-27 | [the cached gates run at once](measurements/runtime.md#2026-12-27-the-cached-gates-run-at-once) | [runtime](measurements/runtime.md) |

@@ -4,6 +4,20 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-28 the first whole-run mutation score
+
+- Command: `./gradlew :build-tools:pitest`, then `dev.hodos.buildtools.MutationScore gradle/mutants.tsv
+  build-tools/build/reports/pitest/mutations.xml` on `628ab160`, an Apple M4; one module only, since no whole-run report
+  of the six other modules exists on this machine (their reports hold changed-line runs of a few mutants), and a whole
+  run of one of them is a side check ([0030](../decisions/0030-mutants-are-judged-on-changed-lines-only.md)).
+- Result: `build-tools` ran in 21 s of PIT (65 s with Gradle): 305 mutants, 280 killed, 12 without coverage, 13 alive;
+  mutation score 93.3 % (280 of 305, less 5 rows of `gradle/mutants.tsv`); test strength 96 %, line coverage of the mutated
+  classes 91 %. The nightly's figure over all modules stays unknown: "no whole-run report yet: the nightly produces it".
+- Defect found, not fixed: `:build-tools:mutationScore` throws `UncheckedIOException` when one module has no
+  `mutations.xml`, so it prints no score unless every module ran pitest; the run above called the class by hand with the one
+  report. A missing report should be skipped with a notice, or named as the reason for no score.
+- Led to: nothing yet; the figure is one module's, the first, and the number for the refresh (gate 10) waits for the nightly.
+
 ## 2026-12-27 hot spots: fix commits a class holds in the last 300 commits
 
 - Command: `./gradlew :build-tools:hotSpots` on `hodos-97-int`; its window is a count of commits, not days, so the gate

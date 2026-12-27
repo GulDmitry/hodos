@@ -4,6 +4,28 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-28 the prompt cache of the `claude-cli` driver, one case twice
+
+- Its stand: [`stand/measurements/2026-12-28-nav-cache/`](../../stand/measurements/2026-12-28-nav-cache/).
+
+- `hodos nav run stand/cases/hodos --cases hodos-control-graph-diagram --tree . --format json` run twice in a row, flat
+  arm, one seed, on `628ab160`, Claude Haiku through `claude-cli` ([0026](../decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)),
+  the second run a minute after the first, inside the five-minute cache. `nav bench` was not used: it refuses fewer than
+  three seeds.
+
+| run | input | output | cache written | cache read | cost, USD (estimate) |
+|-----|-------|--------|---------------|------------|----------------------|
+| 1 | 2 | 1072 | 15584 | 0 | 0.0025 |
+| 2 | 2 | 703 | 0 | 15584 | 0.0005 |
+
+- Run 2 read the whole 15584-token prompt from the cache and wrote none: the cache works through this driver, and the
+  billed cost of run 2 is about a fifth of run 1's. The cost is an estimate: the cache prices (`cache-write` 0.125,
+  `cache-read` 0.01 per million tokens, 1.25 and 0.1 times the input price) are assumed, not read from a price page.
+- What it does not show: the `cache_control` breakpoint on the system block is set by the `anthropic` driver
+  (`MessagesJson`), which needs an API key and was not run; here the CLI places its own breakpoints. One run each, no error
+  bound; the answers differ by sampling (output 1072 against 703).
+- Led to: nothing changes; the breakpoint of the `anthropic` driver stays unmeasured.
+
 ## 2026-12-26 the nav arms rerun on Claude Haiku (M1)
 
 - Its stand: [`stand/measurements/2026-12-26-nav-arms-haiku/`](../../stand/measurements/2026-12-26-nav-arms-haiku/).
