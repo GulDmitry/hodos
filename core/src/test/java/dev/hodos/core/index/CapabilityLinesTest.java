@@ -56,4 +56,15 @@ class CapabilityLinesTest {
     assertThat(lines.all()).isEqualTo("check Holds the gates.\n");
     assertThat(lines.of("check").refusal()).isEmpty();
   }
+
+  @Test
+  void requirementOfFolderWithoutCapabilityDoesNotMakeThatFolderAskable() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+            .build();
+
+    assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("check").refusal())
+        .contains("no capability is named `check`");
+  }
 }

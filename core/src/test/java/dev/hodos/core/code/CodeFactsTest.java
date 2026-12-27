@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.graph.CanonicalId;
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
@@ -388,5 +389,30 @@ class CodeFactsTest {
     assertThatThrownBy(() -> facts.coded(graph, _ -> Optional.empty()))
         .isInstanceOf(ConfigurationException.class)
         .hasMessageContaining("key `code.governs.check` names no capability");
+  }
+
+  @Test
+  void sourceFileThatDoesNotParseIsReportedOnlyWhenTheTreeHasSourceRoot() {
+    Diagnostic unparsed =
+        new Diagnostic(Diagnostic.UNPARSED_SOURCE, "A.java", List.of(new Span("src/A.java", 1, 1)));
+    SourceCode source = new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>());
+    Graph none = new Graph(List.of(), List.of(), List.of());
+
+    assertThat(
+            new CodeFacts(
+                    new FakeSymbols(Set.of(), Map.of(), Set.of(), true, List.of(unparsed)),
+                    source,
+                    List::of)
+                .coded(none, _ -> Optional.empty())
+                .diagnostics())
+        .containsExactly(unparsed);
+    assertThat(
+            new CodeFacts(
+                    new FakeSymbols(Set.of(), Map.of(), Set.of(), false, List.of(unparsed)),
+                    source,
+                    List::of)
+                .coded(none, _ -> Optional.empty())
+                .diagnostics())
+        .isEmpty();
   }
 }

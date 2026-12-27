@@ -190,4 +190,56 @@ class FlatIndexTest {
           .isEqualTo(flat.render(new TestIndexBuilder().linkAndGateRequirements().build()));
     }
   }
+
+  @Test
+  void flatIndexKeepsTheCapItWasMadeWith() {
+    assertThat(new FlatIndex(40).cap()).isEqualTo(40);
+  }
+
+  @Test
+  void summaryThatFillsTheBudgetExactlyIsKeptWhole() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Gates read trees", 15, "check: A gate SHALL read its trees.")
+            .build();
+
+    assertThat(new FlatIndex(16).render(index))
+        .isEqualTo("check#requirement:gates-read-trees A gate SHALL read its trees.\n");
+  }
+
+  @Test
+  void groupedShapeSpendsItsHeadingsFromTheBudgetOfTheSummaries() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Gates read trees", 15, "check: A gate SHALL read its trees.")
+            .build();
+
+    assertThat(new FlatIndex(13, IndexShape.GROUPED).render(index))
+        .isEqualTo("## check#requirement:\ngates-read-trees A gate SHALL\n");
+  }
+
+  @Test
+  void overAnyNamesTheFirstFlatIndexOverItsCap() {
+    Index one =
+        new TestIndexBuilder()
+            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+            .build();
+
+    assertThat(new FlatIndex(5).overAny(one))
+        .contains("the flat index holds 9 tokens, over its cap of 5");
+    assertThat(new FlatIndex(9).overAny(one)).isEmpty();
+  }
+
+  @Test
+  void overAnyJudgesEachStoreByItsOwnCapNotAllStoresTogether() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement("business/ordering/cart/spec.md", "Carts hold items", 3, "check: A cart.")
+            .requirement("infrastructure/shop/api/spec.md", "Api serves carts", 3, "check: An api.")
+            .build();
+
+    assertThat(new FlatIndex(9).overAny(index)).isEmpty();
+    assertThat(new FlatIndex(8).overAny(index))
+        .contains("the flat index holds 9 tokens, over its cap of 8");
+  }
 }

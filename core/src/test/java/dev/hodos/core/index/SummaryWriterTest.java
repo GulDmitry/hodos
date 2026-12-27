@@ -80,6 +80,7 @@ class SummaryWriterTest {
             first.entries());
 
     assertThat(calls).hasValue(1);
+    assertThat(second.calls()).isEqualTo(1);
     assertThat(second.entries()).hasSize(2);
   }
 
@@ -135,7 +136,61 @@ class SummaryWriterTest {
     SummaryWriter.Written written = writer.write(index, tree, List.of());
 
     assertThat(calls).hasValue(1);
+    assertThat(written.calls()).isEqualTo(1);
     assertThat(written.failure()).hasValue("check#requirement:gates: no answer");
     assertThat(written.entries()).isEmpty();
+  }
+
+  @Test
+  void entriesComeInOrderOfRequirementIdWhateverTheOrderOfTheIndex() {
+    Model model = (_, _) -> new Turn("A sentence.", List.of(), 1, 1);
+    SummaryWriter writer =
+        new SummaryWriter(
+            model, new Summary(200), new SummaryWriter.Asking("haiku", Duration.ofSeconds(1)));
+    Index index =
+        new TestIndexBuilder()
+            .requirement("Links", 6, "check: Links.")
+            .requirement("Gates", 1, "check: Gates.")
+            .build();
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nb\n"));
+
+    SummaryWriter.Written written = writer.write(index, tree, List.of());
+
+    assertThat(written.entries())
+        .extracting(GeneratedSummary::id)
+        .containsExactly("check#requirement:gates", "check#requirement:links");
+  }
+
+  @Test
+  void capabilityIsNotAskedAndBlankLinesOfTheAnswerAreNotQueries() {
+    AtomicInteger calls = new AtomicInteger();
+    Model model =
+        (_, _) -> {
+          calls.incrementAndGet();
+          return new Turn("A gate reads.\n\n- gate reading\n   \n- tree access", List.of(), 1, 1);
+        };
+    SummaryWriter writer =
+        new SummaryWriter(
+            model, new Summary(200), new SummaryWriter.Asking("haiku", Duration.ofSeconds(1)));
+    Index index =
+        new TestIndexBuilder()
+            .capability("check", "specs/check/spec.md", "gates")
+            .requirement("Gates", 1, "check: Gates.")
+            .build();
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new Graph(List.of(), List.of(), List.of()),
+            Map.of(),
+            Map.of("specs/check/spec.md", "A\na\na\na\na\nB\nb\nb\nb\nb\n"));
+
+    SummaryWriter.Written written = writer.write(index, tree, List.of());
+
+    assertThat(calls).hasValue(1);
+    assertThat(written.entries().getFirst().queries())
+        .containsExactly("gate reading", "tree access");
   }
 }

@@ -107,4 +107,12 @@ class SummariesTest {
 
     assertThat(found).isEmpty();
   }
+
+  @Test
+  void keptSummariesComeInOrderOfRequirementId() {
+    GeneratedSummary links = GeneratedSummary.of("check#requirement:links", "L\n", "check: L.");
+    GeneratedSummary gates = GeneratedSummary.of("check#requirement:gates", "G\n", "check: G.");
+
+    assertThat(new Summaries(List.of(links, gates)).kept()).containsExactly(gates, links);
+  }
 }

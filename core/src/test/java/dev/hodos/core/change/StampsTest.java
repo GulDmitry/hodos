@@ -49,7 +49,8 @@ class StampsTest {
             new Stamps(_ -> false)
                 .of(
                     pay()
-                        .node("#field:price", NodeKind.CODE_SYMBOL, "pay.md")
+                        .page("price.md", "price: integer")
+                        .node("#field:price", NodeKind.CODE_SYMBOL, "price.md")
                         .edge("#field:price", EdgeKind.SPECIFIES, "pay#requirement:post", "post")
                         .tree())
                 .keySet())

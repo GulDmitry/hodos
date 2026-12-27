@@ -72,4 +72,16 @@ class ShortlistTest {
         .asString()
         .startsWith(shortlist.rankedIds("shared").getFirst());
   }
+
+  @Test
+  void capabilityMatchingTheTaskBetterTakesNoPlaceInTheShortlist() {
+    Index index =
+        new TestIndexBuilder()
+            .node("check#capability:check", NodeKind.CAPABILITY, "Shared shared", "shared")
+            .node("check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Shared", "")
+            .build();
+
+    assertThat(new Shortlist(index, new FlatIndex(8000)).rankedIds("shared"))
+        .containsExactly("check#requirement:gates-read-trees");
+  }
 }

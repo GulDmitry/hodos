@@ -12,7 +12,9 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.tree.Block;
 import dev.hodos.core.tree.Code;
+import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Passage;
 import java.util.List;
@@ -184,5 +186,123 @@ class LayerTreeTest {
                     Map.of())));
 
     assertThat(tree.graph().edges()).containsExactly(partOf);
+  }
+
+  @Test
+  void requirementSpecifiesOnlyCodeOfItsOwnScenariosOfItsOwnFile() {
+    Node held =
+        new Node(
+            new CanonicalId("#operation:GET /orders"),
+            NodeKind.OPERATION,
+            "api",
+            new Span("api/openapi.yaml", 4, 7));
+    String file = "specs/orders/spec.md";
+    List<Code> codes =
+        List.of(
+            new Code("GET /orders", new Span(file, 1, 1)),
+            new Code("GET /orders", new Span(file, 3, 3)),
+            new Code("GET /orders", new Span(file, 5, 5)),
+            new Code("GET /orders", new Span(file, 8, 8)));
+    LayerTree tree =
+        new LayerTree(
+            new FakeSpecTree(
+                new Graph(
+                    List.of(
+                        new Node(
+                            new CanonicalId("orders#requirement:list"),
+                            NodeKind.REQUIREMENT,
+                            "spec",
+                            new Span(file, 1, 5)),
+                        new Node(
+                            new CanonicalId("orders#requirement:list/first"),
+                            NodeKind.SCENARIO,
+                            "spec",
+                            new Span(file, 1, 2)),
+                        new Node(
+                            new CanonicalId("orders#requirement:list/last"),
+                            NodeKind.SCENARIO,
+                            "spec",
+                            new Span(file, 4, 5)),
+                        new Node(
+                            new CanonicalId("orders#requirement:list/after"),
+                            NodeKind.SCENARIO,
+                            "spec",
+                            new Span(file, 7, 8)),
+                        new Node(
+                            new CanonicalId("specs/other/spec.md"),
+                            NodeKind.SCENARIO,
+                            "spec",
+                            new Span("specs/other/spec.md", 2, 3)),
+                        new Node(
+                            new CanonicalId("specs/orders/note"),
+                            NodeKind.DOCUMENT,
+                            "spec",
+                            new Span(file, 3, 3))),
+                    List.of(),
+                    List.of()),
+                Set.of(NodeKind.REQUIREMENT),
+                Map.of(
+                    file,
+                    new DocumentTree(
+                        file,
+                        Optional.empty(),
+                        codes.stream()
+                            .<Block>map(code -> new Passage(List.of(code), code.span()))
+                            .toList()),
+                    "specs/other/spec.md",
+                    new DocumentTree(
+                        "specs/other/spec.md",
+                        Optional.empty(),
+                        List.of(
+                            new Passage(
+                                List.of(
+                                    new Code("GET /orders", new Span("specs/other/spec.md", 2, 2))),
+                                new Span("specs/other/spec.md", 2, 2))))),
+                Map.of()),
+            List.of(
+                new FakeLayerSource(
+                    Set.of(NodeKind.OPERATION),
+                    new Graph(List.of(held), List.of(), List.of()),
+                    Map.of("GET /orders", held.id()))));
+
+    assertThat(tree.graph().edges())
+        .extracting(edge -> edge.span().file() + ":" + edge.span().firstLine())
+        .containsExactlyInAnyOrder(file + ":1", file + ":5");
+  }
+
+  @Test
+  void layerThatReadNoFileUnparsedStaysInTheGraphAndStopsNothing() {
+    Diagnostic unparsed =
+        new Diagnostic(Diagnostic.UNPARSED_SOURCE, "a.java", List.of(new Span("a.java", 1, 1)));
+    Diagnostic broken = new Diagnostic("parse-error", "b.yaml", List.of(new Span("b.yaml", 1, 1)));
+    LayerTree tree =
+        new LayerTree(
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of()),
+            List.of(
+                new FakeLayerSource(
+                    Set.of(NodeKind.OPERATION),
+                    new Graph(List.of(), List.of(), List.of(unparsed)),
+                    Map.of()),
+                new FakeLayerSource(
+                    Set.of(), new Graph(List.of(), List.of(), List.of(broken)), Map.of())));
+
+    assertThat(tree.graph().diagnostics()).containsExactly(unparsed);
+  }
+
+  @Test
+  void commentsOfOnePageComeFromTheTreeItWraps() {
+    Comment note = new Comment("todo", new Span("README.md", 2, 2));
+    LayerTree tree =
+        new LayerTree(
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()),
+                Set.of(),
+                Map.of(),
+                Map.of(),
+                Map.of("README.md", List.of(note))),
+            List.of());
+
+    assertThat(tree.comments("README.md")).containsExactly(note);
   }
 }
