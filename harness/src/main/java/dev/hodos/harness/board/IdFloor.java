@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 // The backlog CLI numbers a new task past the files present, so a deleted task's id came back:
-// the highest id git ever saw stays as one emptied stub.
+// the highest id git ever saw stays as one emptied stub, unless a task that stays holds it: a stub
+// beside it would be a second file with one id.
 public final class IdFloor {
 
   private static final String STUBS = "backlog/archive/tasks";
@@ -25,7 +26,7 @@ public final class IdFloor {
     this.context = context;
   }
 
-  public Optional<Path> stub() {
+  public Optional<Path> stub(List<String> closing) {
     String prefix = context.config().taskPrefix().toLowerCase(Locale.ROOT);
     Pattern id = Pattern.compile("(?i)(?:^|/)" + Pattern.quote(prefix) + "-(\\d+)");
     String seen =
@@ -49,15 +50,27 @@ public final class IdFloor {
     if (top.isEmpty()) {
       return Optional.empty();
     }
+    List<String> leaving =
+        closing.stream().map(file -> Path.of(file).getFileName().toString()).toList();
+    boolean held =
+        Stream.of("backlog/tasks", "backlog/drafts")
+            .flatMap(this::names)
+            .filter(name -> !leaving.contains(name))
+            .map(id::matcher)
+            .filter(Matcher::find)
+            .anyMatch(found -> Long.parseLong(found.group(1)) == top.get());
     Path folder = context.repository().resolve(STUBS);
     Path stub = folder.resolve(prefix + "-" + top.get() + " - closed.md");
-    if (Files.exists(stub)) {
+    if (!held && Files.exists(stub)) {
       return Optional.empty();
     }
     try {
       Files.createDirectories(folder);
       for (String old : names(STUBS).filter(name -> name.endsWith(" - closed.md")).toList()) {
         Files.delete(folder.resolve(old));
+      }
+      if (held) {
+        return Optional.empty();
       }
       Files.writeString(
           stub,

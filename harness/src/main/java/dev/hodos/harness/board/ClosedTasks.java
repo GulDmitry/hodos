@@ -41,7 +41,7 @@ public final class ClosedTasks {
             .filter(Matcher::find)
             .map(found -> found.group().toUpperCase(Locale.ROOT))
             .toList();
-    new IdFloor(context).stub();
+    new IdFloor(context).stub(done);
     Repo repo = context.ports().repo();
     Path root = context.repository();
     List<String> tracked = new ArrayList<>();

@@ -58,6 +58,36 @@ class ClosedTasksTest {
   }
 
   @Test
+  void whenAnOpenTaskHoldsTheHighestIdThenNoStubSharesItsId() throws Exception {
+    Files.createDirectories(repository.resolve("backlog/tasks"));
+    Files.createDirectories(repository.resolve("backlog/archive/tasks"));
+    Files.writeString(
+        repository.resolve("backlog/tasks/abc-3 - three.md"), "---\nstatus: Done\n---\n");
+    Files.writeString(
+        repository.resolve("backlog/tasks/abc-9 - nine.md"), "---\nstatus: To Do\n---\n");
+    Files.writeString(
+        repository.resolve("backlog/archive/tasks/abc-9 - closed.md"),
+        "---\nid: ABC-9\ntitle: closed\nstatus: Done\n---\n");
+    FakeRepo repo =
+        FakeRepo.scripted(
+            "abc123",
+            "release",
+            List.of(),
+            Map.of(
+                "log --all --name-only --format= -- backlog",
+                new Outcome(0, "backlog/archive/tasks/abc-9 - closed.md\n", "", false)));
+
+    new ClosedTasks(
+            new TestLoopBuilder(repository)
+                .ports(new TestPortsBuilder().repo(repo).build())
+                .build()
+                .context())
+        .close();
+
+    assertThat(repository.resolve("backlog/archive/tasks")).isEmptyDirectory();
+  }
+
+  @Test
   void whenOneDoneTaskHoldsUncommittedEditsThenTheEndIsRefusedNamingIt() throws Exception {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
