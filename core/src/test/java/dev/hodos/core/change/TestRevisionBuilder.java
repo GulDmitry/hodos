@@ -94,11 +94,11 @@ final class TestRevisionBuilder {
 
   SpecTree tree() {
     Graph built = graph.build();
-    Map<String, String> pages = Map.copyOf(texts);
-    return new Revision(built, pages);
+    Map<String, String> documents = Map.copyOf(texts);
+    return new Revision(built, documents);
   }
 
-  private record Revision(Graph built, Map<String, String> pages) implements SpecTree {
+  private record Revision(Graph built, Map<String, String> documents) implements SpecTree {
     @Override
     public Graph graph() {
       return built;
@@ -106,7 +106,7 @@ final class TestRevisionBuilder {
 
     @Override
     public boolean holds(String path) {
-      return pages.containsKey(path);
+      return documents.containsKey(path);
     }
 
     @Override
@@ -121,7 +121,7 @@ final class TestRevisionBuilder {
 
     @Override
     public Optional<String> text(String path) {
-      return Optional.ofNullable(pages.get(path));
+      return Optional.ofNullable(documents.get(path));
     }
   }
 }

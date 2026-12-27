@@ -13,7 +13,7 @@ import java.util.Set;
 public record FakeSpecTree(
     Graph graph,
     Set<NodeKind> kinds,
-    Map<String, DocumentTree> pages,
+    Map<String, DocumentTree> documents,
     Map<String, String> texts,
     Map<String, List<Comment>> notes)
     implements SpecTree {
@@ -21,9 +21,9 @@ public record FakeSpecTree(
   public FakeSpecTree(
       Graph graph,
       Set<NodeKind> kinds,
-      Map<String, DocumentTree> pages,
+      Map<String, DocumentTree> documents,
       Map<String, String> texts) {
-    this(graph, kinds, pages, texts, Map.of());
+    this(graph, kinds, documents, texts, Map.of());
   }
 
   @Override
@@ -33,7 +33,7 @@ public record FakeSpecTree(
 
   @Override
   public Optional<DocumentTree> document(String path) {
-    return Optional.ofNullable(pages.get(path));
+    return Optional.ofNullable(documents.get(path));
   }
 
   @Override

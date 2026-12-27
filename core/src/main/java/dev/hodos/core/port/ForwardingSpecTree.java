@@ -28,6 +28,16 @@ public abstract class ForwardingSpecTree implements SpecTree {
   }
 
   @Override
+  public List<String> pages() {
+    return tree.pages();
+  }
+
+  @Override
+  public SpecPage page(String path) {
+    return tree.page(path);
+  }
+
+  @Override
   public boolean holds(String path) {
     return tree.holds(path);
   }

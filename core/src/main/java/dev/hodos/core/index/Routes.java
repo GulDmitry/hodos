@@ -2,6 +2,7 @@ package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.tree.Glob;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -10,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.SortedMap;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public final class Routes {
 
@@ -21,31 +21,40 @@ public final class Routes {
           .thenComparing(Ranked::score, Comparator.reverseOrder())
           .thenComparing(Ranked::capability);
 
-  private final Index index;
+  private static final int CHUNK = 256;
+
+  private final IndexReads reads;
   private final Synonyms synonyms;
   private final int top;
   private final int requirements;
 
-  public Routes(Index index, int top, int requirements) {
-    this.index = index;
+  public Routes(IndexReads reads, int top, int requirements) {
+    this.reads = reads;
     this.top = top;
     this.requirements = requirements;
-    synonyms = new Synonyms(index.terms());
+    synonyms = new Synonyms(reads);
   }
 
   public String answer(String task) {
+    return String.join("", lines(task, 0, top));
+  }
+
+  /**
+   * Lines {@code from} to {@code from + most - 1} of the whole ranking, each ending in a newline.
+   */
+  public List<String> lines(String task, int from, int most) {
+    List<IndexNode> capabilities = capabilities();
+    List<Route> routes = reads.routes("");
     List<String> paths =
         Arrays.stream(SPACE.split(task.strip()))
             .map(word -> WRAP.matcher(word).replaceAll(""))
             .map(word -> word.startsWith("./") ? word.substring(2) : word)
             .filter(word -> !word.isEmpty())
             .toList();
-    SortedMap<String, Double> scores =
-        Bm25.scores(index.postings(), synonyms.expanded(Words.of(task)));
+    SortedMap<String, Double> scores = Bm25.scores(reads, synonyms.expanded(Words.of(task)));
     List<Ranked> found =
-        index.nodes().stream()
-            .filter(node -> node.kind() == NodeKind.CAPABILITY)
-            .map(capability -> ranked(capability, paths, scores))
+        capabilities.stream()
+            .map(capability -> ranked(capability, routes, paths, scores))
             .filter(ranked -> !ranked.glob().isEmpty() || ranked.score() > 0)
             .toList();
     Map<String, Ranked> bestOfStore = new HashMap<>();
@@ -53,8 +62,7 @@ public final class Routes {
         .filter(ranked -> !ranked.store().isEmpty())
         .forEach(ranked -> bestOfStore.merge(ranked.store(), ranked, Routes::better));
     boolean stores =
-        index.nodes().stream()
-                .filter(node -> node.kind() == NodeKind.CAPABILITY)
+        capabilities.stream()
                 .map(node -> StoreFolders.of(node.span().file()))
                 .flatMap(Optional::stream)
                 .distinct()
@@ -69,23 +77,32 @@ public final class Routes {
             : ORDER;
     return found.stream()
         .sorted(order)
-        .limit(top)
+        .skip(from)
+        .limit(most)
         .map(ranked -> ranked.line(stores))
-        .collect(Collectors.joining());
+        .toList();
   }
 
-  private Ranked ranked(IndexNode capability, List<String> paths, Map<String, Double> scores) {
+  private List<IndexNode> capabilities() {
+    List<IndexNode> all = new ArrayList<>();
+    List<IndexNode> chunk;
+    do {
+      chunk = reads.capabilities(all.isEmpty() ? "" : all.getLast().id(), CHUNK);
+      all.addAll(chunk);
+    } while (chunk.size() == CHUNK);
+    return all;
+  }
+
+  private Ranked ranked(
+      IndexNode capability, List<Route> routes, List<String> paths, Map<String, Double> scores) {
     String glob =
-        index.routes().stream()
+        routes.stream()
             .filter(route -> route.capability().equals(capability.id()))
             .map(Route::glob)
             .filter(each -> paths.stream().anyMatch(new Glob(each)::matches))
             .findFirst()
             .orElse("");
-    List<IndexNode> file =
-        index.nodes().stream()
-            .filter(node -> node.span().file().equals(capability.span().file()))
-            .toList();
+    List<IndexNode> file = reads.fileNodes(capability.span().file());
     double score =
         file.stream()
             .map(node -> scores.getOrDefault(node.id(), 0.0))

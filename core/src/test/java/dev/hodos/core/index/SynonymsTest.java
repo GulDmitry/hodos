@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.graph.NodeKind;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class SynonymsTest {
@@ -31,9 +32,15 @@ class SynonymsTest {
   void queryHoldingMultiWordAliasAddsTheNameAndEveryAliasAndWordlessAliasIsNone() {
     Synonyms synonyms =
         new Synonyms(
-            List.of(
-                new IndexTerm("cart", List.of("shopping basket"), "glossary#term:cart"),
-                new IndexTerm("bag", List.of("sack", "–"), "glossary#term:bag")));
+            new Index(
+                List.of(),
+                List.of(),
+                List.of(
+                    new IndexTerm("cart", List.of("shopping basket"), "glossary#term:cart"),
+                    new IndexTerm("bag", List.of("sack", "–"), "glossary#term:bag")),
+                new Postings(new TreeMap<>(), new TreeMap<>()),
+                List.of(),
+                IndexMeta.of("", "", "", new TreeMap<>())));
 
     List<String> expanded = synonyms.expanded(List.of("a", "shopping", "basket"));
 

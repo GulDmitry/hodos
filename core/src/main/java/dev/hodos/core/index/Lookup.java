@@ -1,24 +1,28 @@
 package dev.hodos.core.index;
 
+import java.util.Comparator;
 import java.util.Optional;
 
 public final class Lookup {
 
-  private final Index index;
+  private final IndexReads reads;
 
-  public Lookup(Index index) {
-    this.index = index;
+  public Lookup(IndexReads reads) {
+    this.reads = reads;
   }
 
   public Optional<IndexNode> node(String id) {
-    return index.nodes().stream().filter(node -> node.id().equals(id)).findFirst();
+    return reads.node(id);
   }
 
   public String unknown(String id) {
     return "no node has the id `"
         + id
         + "`"
-        + index.terms().stream()
+        + Words.of(id).stream()
+            .flatMap(word -> reads.terms(word).stream())
+            .distinct()
+            .sorted(Comparator.comparing(IndexTerm::name).thenComparing(IndexTerm::node))
             .filter(term -> term.aliases().contains(id))
             .findFirst()
             .map(term ->

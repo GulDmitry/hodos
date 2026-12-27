@@ -3,9 +3,11 @@ package dev.hodos.core.index;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class Bm25Test {
@@ -17,10 +19,55 @@ class Bm25Test {
             new TreeMap<>(Map.of("gate", new TreeMap<>(Map.of("a", 3, "b", 1)))),
             new TreeMap<>(Map.of("a", 6, "b", 2, "c", 4)));
 
-    Map<String, Double> scores = Bm25.scores(postings, List.of("gate", "gate", "anchor"));
+    Index index =
+        new Index(
+            List.of(),
+            List.of(),
+            List.of(),
+            postings,
+            List.of(),
+            IndexMeta.of("", "", "", new TreeMap<>()));
+
+    Map<String, Double> scores = Bm25.scores(index, List.of("gate", "gate", "anchor"));
 
     assertThat(scores).containsOnlyKeys("a", "b");
     assertThat(scores.get("a")).isCloseTo(0.667_101_925_381_044_1, within(1e-12));
     assertThat(scores.get("b")).isCloseTo(0.590_861_705_337_496_3, within(1e-12));
+  }
+
+  @Test
+  void whenTheBestNodesStandInTheFirstBlockThenTopEqualsExhaustiveRankingAndNoOtherBlockIsRead() {
+    TreeMap<String, Integer> holding = new TreeMap<>();
+    TreeMap<String, Integer> lengths = new TreeMap<>();
+    IntStream.range(0, 300)
+        .forEach(at -> {
+          String id = String.format("n%03d", at);
+          holding.put(id, at < 2 ? 9 : 1);
+          lengths.put(id, 10);
+        });
+    Index index =
+        new Index(
+            List.of(),
+            List.of(),
+            List.of(),
+            new Postings(new TreeMap<>(Map.of("gate", holding)), lengths),
+            List.of(),
+            IndexMeta.of("", "", "", new TreeMap<>()));
+    CountingIndexReads counting = new CountingIndexReads(index);
+
+    List<Map.Entry<String, Double>> top = Bm25.top(counting, List.of("gate"), 2);
+
+    assertThat(PostingList.BLOCK).isEqualTo(128);
+    assertThat(index.postings("gate").blockCount()).isEqualTo(3);
+    assertThat(top)
+        .isEqualTo(
+            Bm25.scores(index, List.of("gate")).entrySet().stream()
+                .sorted(
+                    Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(2)
+                .toList());
+    assertThat(top).extracting(Map.Entry::getKey).containsExactly("n000", "n001");
+    assertThat(counting.blocksRead()).containsExactly(0);
   }
 }

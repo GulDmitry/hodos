@@ -6,35 +6,45 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SortedMap;
-import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public final class Search {
 
-  private final Index index;
+  private final IndexReads reads;
   private final Synonyms synonyms;
   private final Dense dense;
 
-  public Search(Index index, Dense dense) {
-    this.index = index;
-    synonyms = new Synonyms(index.terms());
+  public Search(IndexReads reads, Dense dense) {
+    this.reads = reads;
+    synonyms = new Synonyms(reads);
     this.dense = dense;
   }
 
   public String answer(String query, Optional<NodeKind> kind) {
-    Map<String, IndexNode> nodes =
-        index.nodes().stream().collect(Collectors.toMap(IndexNode::id, Function.identity()));
-    return ranked(query, kind).stream()
-        .map(nodes::get)
-        .map(Search::line)
-        .collect(Collectors.joining());
+    return String.join("", lines(query, kind, 0, Integer.MAX_VALUE));
+  }
+
+  /**
+   * Lines {@code from} to {@code from + most - 1} of the whole answer, each ending in a newline.
+   */
+  public List<String> lines(String query, Optional<NodeKind> kind, int from, int most) {
+    long needed = (long) from + most;
+    return ranked(query, kind, needed).stream().skip(from).limit(most).map(Search::line).toList();
   }
 
   public List<String> ranked(String query, Optional<NodeKind> kind) {
-    Map<String, IndexNode> nodes =
-        index.nodes().stream().collect(Collectors.toMap(IndexNode::id, Function.identity()));
-    SortedMap<String, Double> scores =
-        Bm25.scores(index.postings(), synonyms.expanded(Words.of(query)));
+    return ranked(query, kind, Integer.MAX_VALUE).stream().map(IndexNode::id).toList();
+  }
+
+  private List<IndexNode> ranked(String query, Optional<NodeKind> kind, long needed) {
+    List<String> words = synonyms.expanded(Words.of(query));
+    Predicate<IndexNode> keep = node -> kind.map(node.kind()::equals).orElse(true);
+    List<String> nearest = dense.ranked(query);
+    if (nearest.isEmpty()) {
+      return Bm25.best(reads, words, keep, needed);
+    }
+    SortedMap<String, Double> scores = Bm25.scores(reads, words);
     List<String> lexical =
         scores.entrySet().stream()
             .sorted(
@@ -42,11 +52,11 @@ public final class Search {
                     .thenComparing(Map.Entry.comparingByKey()))
             .map(Map.Entry::getKey)
             .toList();
-    return Hybrid.fused(lexical, dense.ranked(query)).stream()
-        .map(nodes::get)
-        .filter(node -> node != null && kind.map(node.kind()::equals).orElse(true))
-        .map(IndexNode::id)
-        .toList();
+    return Hybrid.fused(lexical, nearest).stream()
+        .map(reads::node)
+        .flatMap(Optional::stream)
+        .filter(keep)
+        .collect(Collectors.toList());
   }
 
   private static String line(IndexNode node) {

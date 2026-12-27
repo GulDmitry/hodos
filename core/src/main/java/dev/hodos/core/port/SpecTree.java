@@ -22,6 +22,22 @@ public interface SpecTree {
 
   Graph graph();
 
+  /** The paths of the pages the graph holds, sorted. */
+  default List<String> pages() {
+    return graph().nodes().stream().map(node -> node.span().file()).distinct().sorted().toList();
+  }
+
+  /** One page's nodes, the edges written in it and its diagnostics; none of another page's. */
+  default SpecPage page(String path) {
+    Graph graph = graph();
+    return new SpecPage(
+        graph.nodes().stream().filter(node -> node.span().file().equals(path)).toList(),
+        graph.edges().stream().filter(edge -> edge.span().file().equals(path)).toList(),
+        graph.diagnostics().stream()
+            .filter(diagnostic -> diagnostic.spans().getFirst().file().equals(path))
+            .toList());
+  }
+
   boolean holds(String path);
 
   Set<NodeKind> kinds();
