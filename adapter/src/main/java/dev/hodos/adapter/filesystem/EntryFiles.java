@@ -7,11 +7,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 
 /**
@@ -39,18 +41,24 @@ public final class EntryFiles {
         .map(path -> path.toString().replace('\\', '/'))
         .sorted()
         .map(this::entry)
+        .flatMap(Optional::stream)
         .toList();
   }
 
-  private EntryFile entry(String path) {
+  private Optional<EntryFile> entry(String path) {
     String text;
     try {
       text = Files.readString(root.resolve(path));
+    } catch (NoSuchFileException _) {
+      return Optional.empty();
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + path, e);
     }
-    return new EntryFile(
-        path, text, marked.stream().anyMatch(path::endsWith) ? comments.of(path, text) : List.of());
+    return Optional.of(
+        new EntryFile(
+            path,
+            text,
+            marked.stream().anyMatch(path::endsWith) ? comments.of(path, text) : List.of()));
   }
 
   private boolean page(Path path) {
@@ -62,6 +70,8 @@ public final class EntryFiles {
   private boolean linkedInside(Path file) {
     try {
       return Files.isSymbolicLink(file) && file.toRealPath().startsWith(root.toRealPath());
+    } catch (NoSuchFileException _) {
+      return false;
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot resolve the link " + file, e);
     }
@@ -77,6 +87,7 @@ public final class EntryFiles {
             public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
               return folder.equals(root)
                       || (!".git".equals(folder.getFileName().toString())
+                          && !GitPaths.nestedWorktree(folder)
                           && !git.leavesOut(folder, true))
                   ? FileVisitResult.CONTINUE
                   : FileVisitResult.SKIP_SUBTREE;

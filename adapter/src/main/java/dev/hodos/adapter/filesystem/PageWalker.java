@@ -31,7 +31,8 @@ final class PageWalker {
           new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
-              return folder.equals(root) || isRead(folder, true)
+              return folder.equals(root)
+                      || (isRead(folder, true) && !GitPaths.nestedWorktree(folder))
                   ? FileVisitResult.CONTINUE
                   : FileVisitResult.SKIP_SUBTREE;
             }

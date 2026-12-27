@@ -97,7 +97,7 @@ public final class TreeFiles {
           new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) {
-              return folder.equals(root) || kept(folder, true)
+              return folder.equals(root) || (kept(folder, true) && !GitPaths.nestedWorktree(folder))
                   ? FileVisitResult.CONTINUE
                   : FileVisitResult.SKIP_SUBTREE;
             }

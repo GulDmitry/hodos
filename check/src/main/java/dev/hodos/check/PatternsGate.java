@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -44,9 +45,11 @@ public final class PatternsGate implements Gate {
   @Override
   public GateResult run(SpecTree tree) {
     List<Finding> found = new ArrayList<>();
-    for (Node requirement : Requirements.in(tree.graph())) {
+    Map<Node, List<Requirements.Line>> statements = Requirements.statements(tree, tree.graph());
+    for (Map.Entry<Node, List<Requirements.Line>> held : statements.entrySet()) {
+      Node requirement = held.getKey();
       List<Requirements.Line> lines =
-          Requirements.statement(tree, requirement).stream()
+          held.getValue().stream()
               .skip(1)
               .filter(line -> !line.text().isBlank() && !line.text().strip().startsWith("<!--"))
               .toList();

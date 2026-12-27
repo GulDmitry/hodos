@@ -79,4 +79,27 @@ class EntryFilesTest {
         .extracting(EntryFile::path)
         .containsExactly(".cursor/rules/own.txt");
   }
+
+  @Test
+  void whenFileGoesMidWalkThenItIsReadAsAbsent() throws IOException {
+    Files.createDirectories(root.resolve(".claude"));
+    Files.createSymbolicLink(root.resolve(".claude/gone.md"), root.resolve("missing.md"));
+    Files.writeString(root.resolve(".claude/kept.md"), "Kept.\n");
+
+    assertThat(new EntryFiles(root).read(List.of(".claude/**")))
+        .extracting(EntryFile::path)
+        .containsExactly(".claude/kept.md");
+  }
+
+  @Test
+  void whenFolderHoldsGitFileThenItsEntryFilesAreNotRead() throws IOException {
+    Files.createDirectories(root.resolve(".claude/worktrees/other/.claude"));
+    Files.writeString(root.resolve(".claude/worktrees/other/.git"), "gitdir: elsewhere\n");
+    Files.writeString(root.resolve(".claude/worktrees/other/.claude/notes.md"), "Other.\n");
+    Files.writeString(root.resolve(".claude/notes.md"), "Mine.\n");
+
+    assertThat(new EntryFiles(root).read(List.of(".claude/**")))
+        .extracting(EntryFile::path)
+        .containsExactly(".claude/notes.md");
+  }
 }

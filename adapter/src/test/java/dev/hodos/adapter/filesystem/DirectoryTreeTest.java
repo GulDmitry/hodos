@@ -71,6 +71,18 @@ class DirectoryTreeTest {
   }
 
   @Test
+  void whenFolderHoldsGitFileThenItIsSkippedAsNestedWorktree() throws IOException {
+    Files.createDirectories(root.resolve("checkout"));
+    Files.writeString(root.resolve("checkout/.git"), "gitdir: elsewhere\n");
+    Files.writeString(root.resolve("checkout/README.md"), "# Other\n");
+    Files.writeString(root.resolve("README.md"), "# hodos\n");
+
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
+
+    assertThat(tree.sources()).containsOnlyKeys("README.md");
+  }
+
+  @Test
   void aFileNestedRuleReIncludesIsRead() throws IOException {
     Files.createDirectories(root.resolve(".git"));
     Files.writeString(root.resolve(".gitignore"), "*.md\n");
