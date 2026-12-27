@@ -42,6 +42,15 @@ class MarkdownMutatorTest {
   }
 
   @Test
+  void linkWithoutTextIsRelinkedRetextedAndUnlinkedAtItsOwnPlace() {
+    assertThat(mutator.relink("see [](a.md) now", "a.md", "gone.md"))
+        .contains("see [](gone.md) now");
+    assertThat(mutator.retext("see [](a.md) now", "a.md", "Terms"))
+        .contains("see [Terms](a.md) now");
+    assertThat(mutator.unlink("see [](a.md) now", "a.md")).contains("see  now");
+  }
+
+  @Test
   void lineWithoutTheLinkIsNotChanged() {
     assertThat(mutator.relink("[x](a.md) and ![y](b.png)", "b.png", "gone.md")).isEmpty();
   }

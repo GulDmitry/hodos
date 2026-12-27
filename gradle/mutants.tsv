@@ -53,3 +53,18 @@ dev.hodos.core.index.Routes	better	ConditionalsBoundaryMutator	a tie needs two c
 dev.hodos.core.layer.FieldFact	lambda$layer$0	ConditionalsBoundaryMutator	indexOf starts past the namespace, so it is never 0 and greater than 0 and at least 0 agree
 dev.hodos.core.index.IndexShape	capability	ConditionalsBoundaryMutator	an id with the hash at index 0 names the empty capability either way
 dev.hodos.core.index.SummaryWriter	write	VoidMethodCallMutator	an index holds its nodes sorted by id, so the entries are sorted before the sort runs
+dev.hodos.adapter.filesystem.MountedTree	lambda$collect$0	BooleanTrueReturnValsMutator	the method reference Files::isRegularFile compiles to this lambda; a directory it lets through reads as no text, so the texts are the same
+dev.hodos.adapter.filesystem.MountedTree	mountedFile	ConditionalsBoundaryMutator	a slash at index 0 gives an empty mount id, which names no mount, so the id and the rest of the path are never used
+dev.hodos.adapter.filesystem.MountedTree	refuseSecondCheckouts	ConditionalsBoundaryMutator	the first index at the end of the list has no later mount to compare, so the inner loop does not run
+dev.hodos.adapter.markdown.MarkdownMutator	retitle	ConditionalsBoundaryMutator	a heading line starts with its marker, so the title is never at index 0 of it
+dev.hodos.adapter.markdown.MarkdownMutator	relinked	ConditionalsBoundaryMutator	the text after the label starts with the closing bracket, so the reference is never at index 0 of it
+dev.hodos.adapter.markdown.MarkdownMutator$1	visit	VoidMethodCallMutator	CommonMark forbids a link inside a link, so the children of a link hold no other link
+dev.hodos.adapter.markdown.MarkdownMutator	lambda$link$1	BooleanTrueReturnValsMutator	the parser is built to include inline source spans, so every link has one
+dev.hodos.adapter.structurizr.Element	value	PrimitiveReturnsMutator	an element's last line is the closing brace's line when that is later than any value, and it always is
+dev.hodos.adapter.structurizr.Element	array	PrimitiveReturnsMutator	an element's last line is the closing brace's line when that is later than any value, and it always is
+dev.hodos.adapter.structurizr.Element	array	NegateConditionalsMutator	the JSON parser throws at the end of input inside an array, so it never returns null there
+dev.hodos.adapter.structurizr.Element	lambda$array$1	EmptyObjectReturnValsMutator	no property the layer reads is an array of scalars, so the joined text is read by nothing
+dev.hodos.adapter.treesitter.PhpRoutes	chain	VoidMethodCallMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
+dev.hodos.adapter.treesitter.PhpRoutes	lambda$chain$0	PrimitiveReturnsMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
+dev.hodos.adapter.treesitter.PhpRoutes	lambda$chain$1	PrimitiveReturnsMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
+dev.hodos.adapter.bpmn.BpmnReader	parse	VoidMethodCallMutator	ProcessLayer refuses a document type declaration before BpmnReader runs, so each of the three XMLInputFactory hardening properties backs up the other two and none is reached alone; closing a reader over a StringReader frees nothing

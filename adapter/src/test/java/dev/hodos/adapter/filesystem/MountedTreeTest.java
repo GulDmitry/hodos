@@ -203,4 +203,43 @@ class MountedTreeTest {
     assertThat(tree.holds("web/Missing.java")).isFalse();
     assertThat(tree.text("web/Missing.java")).isEmpty();
   }
+
+  @Test
+  void orgIgnoreGlobLeavesOutOnlyTheFilesItMatches() throws IOException, GitAPIException {
+    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+    Files.createDirectories(web.resolve("legacy"));
+    Files.createDirectories(web.resolve("app"));
+    Files.writeString(web.resolve("legacy/b.txt"), "listed\n");
+    Files.writeString(web.resolve("app/d.txt"), "kept\n");
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of("legacy/**"));
+
+    assertThat(tree.text("web/legacy/b.txt")).isEmpty();
+    assertThat(tree.text("web/app/d.txt")).contains("kept\n");
+    assertThat(tree.texts(List.of(".txt"))).containsOnlyKeys("web/app/d.txt");
+  }
+
+  @Test
+  void pathOfNoMountIsAnsweredByTheStoreItself() throws IOException, GitAPIException {
+    builder.repository("web", "git@git.example.org:acme/web.git");
+    Files.createDirectories(root.resolve("store"));
+    Files.writeString(root.resolve("store/notes.md"), "store note\n");
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.holds("notes.md")).isTrue();
+    assertThat(tree.text("notes.md")).contains("store note\n");
+    assertThat(tree.holds("other.md")).isFalse();
+    assertThat(tree.text("other.md")).isEmpty();
+  }
+
+  @Test
+  void mountPathThatIsNoValidPathIsNotHeldAndHasNoText() throws IOException, GitAPIException {
+    builder.repository("web", "git@git.example.org:acme/web.git");
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.holds("web/bad\0name")).isFalse();
+    assertThat(tree.text("web/bad\0name")).isEmpty();
+  }
 }

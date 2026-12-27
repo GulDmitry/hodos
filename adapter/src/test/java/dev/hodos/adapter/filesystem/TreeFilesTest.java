@@ -34,4 +34,16 @@ class TreeFilesTest {
     assertThat(new TreeFiles(root).texts(List.of("api/*.yaml")))
         .isEqualTo(Map.of("api/orders.yaml", "openapi: 3.1.0\n"));
   }
+
+  @Test
+  void bytesOfTheGlobsAreTheMatchedFilesByTheirPathLeavingTheOthersOut() throws IOException {
+    Files.createDirectories(root.resolve("data"));
+    Files.write(root.resolve("data/a.bin"), new byte[] {1, 0, 2});
+    Files.write(root.resolve("data/b.bin"), new byte[] {3});
+    Files.writeString(root.resolve("data/c.txt"), "c\n");
+
+    assertThat(new TreeFiles(root).bytes(List.of("data/*.bin", "data/none")))
+        .containsOnlyKeys("data/a.bin", "data/b.bin")
+        .containsEntry("data/a.bin", new byte[] {1, 0, 2});
+  }
 }

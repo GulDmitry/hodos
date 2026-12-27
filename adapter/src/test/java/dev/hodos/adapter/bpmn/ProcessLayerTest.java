@@ -125,4 +125,62 @@ class ProcessLayerTest {
     assertThat(layer.kinds()).contains(NodeKind.ENTITY);
     assertThat(new ProcessLayer(new TreeMap<>()).kinds()).isEmpty();
   }
+
+  @Test
+  void twoProcessesOfOneFileEachHoldOnlyTheirOwnStatesAndFlows() {
+    String text =
+        """
+        <definitions>
+          <process id="first">
+            <startEvent id="a" name="A"/>
+            <sequenceFlow id="fa" sourceRef="a" targetRef="a"/>
+          </process>
+          <process id="second">
+            <endEvent id="b" name="B"/>
+          </process>
+        </definitions>
+        """;
+
+    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/two.bpmn", text))).facts();
+
+    assertThat(facts.nodes())
+        .filteredOn(node -> node.kind() != NodeKind.ENTITY)
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("#state:first/a", "#transition:first/fa", "#state:second/b");
+  }
+
+  @Test
+  void onlyClassDelegateExpressionAndExpressionOfAnExtensionNamespaceRealizeCode() {
+    String text =
+        """
+        <definitions xmlns:flowable="http://flowable.org/bpmn">
+          <process id="p">
+            <serviceTask id="byClass" flowable:class="com.acme.ByClass"/>
+            <serviceTask id="byDelegate" flowable:delegateExpression="${byDelegate}"/>
+            <serviceTask id="byExpression" flowable:expression="${byExpression.run()}"/>
+            <serviceTask id="async" flowable:async="true"/>
+            <serviceTask id="plainClass" class="com.acme.Plain"/>
+            <serviceTask id="bare"/>
+          </process>
+        </definitions>
+        """;
+
+    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/p.bpmn", text))).facts();
+
+    assertThat(facts.edges())
+        .extracting(edge -> edge.from().value() + ">" + edge.to().value())
+        .containsExactlyInAnyOrder(
+            "#state:p/byClass>#code:ByClass",
+            "#state:p/byDelegate>#code:byDelegate",
+            "#state:p/byExpression>#code:byExpression");
+  }
+
+  @Test
+  void aWordNamesTheNodeWhoseLocalNameItIsAndNothingElse() {
+    ProcessLayer layer = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order)));
+
+    assertThat(layer.named("order/pay")).contains(new CanonicalId("#state:order/pay"));
+    assertThat(layer.named("process:order")).contains(new CanonicalId("#entity:process:order"));
+    assertThat(layer.named("ghost")).isEmpty();
+  }
 }

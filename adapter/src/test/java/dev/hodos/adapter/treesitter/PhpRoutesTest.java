@@ -36,6 +36,9 @@ class PhpRoutesTest {
     assertThat(routes.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#operation:php:ANY /home", "#operation:php:ANY /home/x/:id");
+
+    assertThat(routes.facts().nodes())
+        .allSatisfy(node -> assertThat(node.fields()).doesNotContainKey("unresolved"));
   }
 
   @Test
@@ -82,6 +85,9 @@ class PhpRoutesTest {
     assertThat(routes.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#operation:php:GET /api/orders");
+
+    assertThat(routes.facts().nodes())
+        .allSatisfy(node -> assertThat(node.fields()).doesNotContainKey("unresolved"));
   }
 
   @Test
@@ -186,6 +192,9 @@ class PhpRoutesTest {
             "#operation:php:ANY /insurer",
             "#operation:php:ANY /insurer/gcc",
             "#operation:php:ANY /insurer/gcc/list");
+
+    assertThat(routes.facts().nodes())
+        .allSatisfy(node -> assertThat(node.fields()).doesNotContainKey("unresolved"));
   }
 
   @Test

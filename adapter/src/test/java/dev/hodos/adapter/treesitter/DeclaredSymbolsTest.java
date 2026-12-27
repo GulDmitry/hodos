@@ -51,4 +51,55 @@ class DeclaredSymbolsTest {
         .extracting(Diagnostic::code, Diagnostic::subject)
         .containsExactly(tuple("unparsed-source", "src/Bad.php"));
   }
+
+  @Test
+  void sourceRootExistsOnlyWhenOneConfiguredFolderIsDirectory(@TempDir Path root)
+      throws IOException {
+    Files.createDirectories(root.resolve("src"));
+    Files.writeString(root.resolve("file"), "x");
+
+    assertThat(
+            new DeclaredSymbols(root, List.of("gone", "src"), new TreeSitterQueries())
+                .hasSourceRoot())
+        .isTrue();
+    assertThat(
+            new DeclaredSymbols(root, List.of("gone", "file"), new TreeSitterQueries())
+                .hasSourceRoot())
+        .isFalse();
+    assertThat(new DeclaredSymbols(root, List.of(), new TreeSitterQueries()).hasSourceRoot())
+        .isFalse();
+  }
+
+  @Test
+  void wordIsSymbolOnlyWhenCapitalisedMixedCase(@TempDir Path root) {
+    DeclaredSymbols symbols = new DeclaredSymbols(root, List.of(), new TreeSitterQueries());
+
+    assertThat(symbols.isSymbol("OrderService")).isTrue();
+    assertThat(symbols.isSymbol("orderService")).isFalse();
+    assertThat(symbols.isSymbol("ORDER")).isFalse();
+    assertThat(symbols.isSymbol("order")).isFalse();
+  }
+
+  @Test
+  void onlyPhpAndTypescriptFilesAreReadAndFolderNamedLikeOneIsSkipped(@TempDir Path root)
+      throws IOException {
+    Files.createDirectories(root.resolve("src/folder.php"));
+    Files.writeString(root.resolve("src/notes.txt"), "class NotesText {}");
+    Files.writeString(root.resolve("src/types.d.ts"), "export class Declared {}");
+    Files.writeString(root.resolve("src/Order.php"), "<?php\nclass OrderService {\n}\n");
+
+    DeclaredSymbols symbols = new DeclaredSymbols(root, List.of("src"), new TreeSitterQueries());
+
+    assertThat(symbols.texts()).containsOnlyKeys("src/Order.php");
+  }
+
+  @Test
+  void globMatchesWhenFileOfTheTreeFitsIt(@TempDir Path root) throws IOException {
+    Files.createDirectories(root.resolve("src"));
+    Files.writeString(root.resolve("src/Order.php"), "<?php\n");
+    DeclaredSymbols symbols = new DeclaredSymbols(root, List.of("src"), new TreeSitterQueries());
+
+    assertThat(symbols.matches("src/*.php")).isTrue();
+    assertThat(symbols.matches("src/*.ts")).isFalse();
+  }
 }
