@@ -1,27 +1,28 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Declarations;
+import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.page.Tokens;
+import dev.hodos.core.port.PagedTree;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.port.SpecTree;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BinaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public final class IndexCompiler {
 
   private static final String SUMMARY = "summary";
-  private static final String GLOB = "glob:";
   private static final Pattern CODE = Pattern.compile("`([^`\\n]+)`");
 
   private final Summary summary;
@@ -32,26 +33,48 @@ public final class IndexCompiler {
 
   public Index compile(SpecTree tree, IndexMeta meta) {
     Graph graph = tree.graph();
+    Map<String, List<Node>> nodes =
+        graph.nodes().stream().collect(Collectors.groupingBy(node -> node.span().file()));
+    Map<String, List<Edge>> edges =
+        graph.edges().stream().collect(Collectors.groupingBy(edge -> edge.span().file()));
+    return MergedIndex.of(
+        Stream.concat(nodes.keySet().stream(), edges.keySet().stream())
+            .distinct()
+            .sorted()
+            .map(file ->
+                segment(
+                    tree,
+                    file,
+                    nodes.getOrDefault(file, List.of()),
+                    edges.getOrDefault(file, List.of())))
+            .toList(),
+        meta);
+  }
+
+  /** The segment of one page, resolved against {@code declarations}. */
+  public Segment segment(PagedTree tree, String path, Declarations declarations) {
+    SpecPage page = tree.page(path, declarations);
+    return segment(tree, path, page.nodes(), page.edges());
+  }
+
+  private Segment segment(SpecTree tree, String path, List<Node> inFile, List<Edge> written) {
     Map<Span, String> anchors =
-        graph.nodes().stream()
+        inFile.stream()
             .filter(node -> node.kind() == NodeKind.SECTION)
             .collect(
                 Collectors.toMap(
                     node -> heading(node.span()),
                     node -> node.id().local().orElse(""),
                     BinaryOperator.minBy(Comparator.<String>naturalOrder())));
-    Map<String, List<Node>> files =
-        graph.nodes().stream().collect(Collectors.groupingBy(node -> node.span().file()));
-    List<Node> kept =
-        graph.nodes().stream().filter(node -> node.kind() != NodeKind.SECTION).toList();
+    List<Node> kept = inFile.stream().filter(node -> node.kind() != NodeKind.SECTION).toList();
     List<IndexNode> nodes =
-        kept.stream()
-            .map(node ->
-                indexed(tree, node, anchors, files.getOrDefault(node.span().file(), List.of())))
-            .toList();
-    return new Index(
+        kept.stream().map(node -> indexed(tree, node, anchors, inFile)).toList();
+    Postings postings =
+        Postings.of(nodes.stream().map(node -> searched(tree, node, nodes)).toList());
+    return new Segment(
+        path,
         nodes,
-        graph.edges().stream()
+        written.stream()
             .map(edge ->
                 new IndexEdge(
                     edge.from().value(),
@@ -61,26 +84,12 @@ public final class IndexCompiler {
                     edge.text(),
                     edge.resolved()))
             .toList(),
+        postings.words(),
+        postings.lengths(),
         kept.stream()
             .filter(node -> node.kind() == NodeKind.TERM)
             .map(IndexCompiler::term)
-            .toList(),
-        Postings.of(nodes.stream().map(node -> searched(tree, node, nodes)).toList()),
-        routes(graph, kept),
-        meta);
-  }
-
-  private static List<Route> routes(Graph graph, List<Node> kept) {
-    Set<CanonicalId> capabilities =
-        kept.stream()
-            .filter(node -> node.kind() == NodeKind.CAPABILITY)
-            .map(Node::id)
-            .collect(Collectors.toSet());
-    return graph.edges().stream()
-        .filter(edge -> edge.kind() == EdgeKind.GOVERNS && capabilities.contains(edge.from()))
-        .filter(edge -> edge.to().local().orElse("").startsWith(GLOB))
-        .map(edge -> new Route(edge.reference(), edge.from().value()))
-        .toList();
+            .toList());
   }
 
   private static String name(Node capability) {

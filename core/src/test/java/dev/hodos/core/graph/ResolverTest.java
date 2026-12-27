@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.TreeSet;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import org.junit.jupiter.api.Test;
@@ -395,5 +396,64 @@ class ResolverTest {
     return new Resolver(new ScopeGraph(shuffledScopes, shuffled))
         .resolve(reference)
         .equals(new Resolver(new ScopeGraph(scopes, declarations)).resolve(reference));
+  }
+
+  @Property
+  boolean
+      whenOnePagesMentionsAreResolvedThroughTheLookupThenItsEdgesEqualTheWholeGraphsEdgesOfThatPage(
+          @ForAll long seed) {
+    Scope root = new Scope("", Optional.empty(), true, "");
+    Scope billing = new Scope("billing", Optional.of(""), true, "Billing");
+    Scope orders = new Scope("orders", Optional.of(""), true, "Orders");
+    Declaration billingFour =
+        new Declaration(
+            new Node(
+                CanonicalId.namespaced("billing", "decision", "D4"),
+                NodeKind.DECISION,
+                "spec",
+                new Span("billing/05-decisions.md", 2, 6)),
+            "decision",
+            "");
+    Declaration ordersFour =
+        new Declaration(
+            new Node(
+                CanonicalId.namespaced("orders", "requirement", "D4"),
+                NodeKind.REQUIREMENT,
+                "spec",
+                new Span("orders/03-rules.md", 5, 5)),
+            "requirement",
+            "");
+    List<PageDeclarations> pages =
+        new ArrayList<>(
+            List.of(
+                new PageDeclarations(
+                    List.of(root, billing),
+                    List.of(billingFour),
+                    new TreeSet<>(List.of(billingFour.node().id().value()))),
+                new PageDeclarations(
+                    List.of(orders),
+                    List.of(ordersFour),
+                    new TreeSet<>(List.of(ordersFour.node().id().value())))));
+    Collections.shuffle(pages, new Random(seed));
+    Reference reference =
+        new Reference(
+            new CanonicalId("orders/01-intake.md"),
+            EdgeKind.MENTIONS,
+            "decision",
+            "orders",
+            Optional.of("Billing"),
+            "D4",
+            new Span("orders/01-intake.md", 9, 9),
+            "Billing D4");
+    WatchedDeclarations lookup = new WatchedDeclarations(MemoryDeclarations.of(pages));
+
+    return new Resolver(new ScopeGraph(lookup))
+            .resolve(List.of(reference))
+            .equals(
+                new Resolver(
+                        new ScopeGraph(
+                            List.of(root, billing, orders), List.of(billingFour, ordersFour)))
+                    .resolve(List.of(reference)))
+        && WatchedDeclarations.holds(MemoryDeclarations.of(pages), lookup.asked());
   }
 }

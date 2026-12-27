@@ -22,6 +22,11 @@ public record IndexMeta(
       String tool, String profile, String profileText, SortedMap<String, String> texts) {
     SortedMap<String, String> hashes = new TreeMap<>();
     texts.forEach((path, text) -> hashes.put(path, Sha256.of(text)));
+    return hashed(tool, profile, profileText, hashes);
+  }
+
+  public static IndexMeta hashed(
+      String tool, String profile, String profileText, SortedMap<String, String> hashes) {
     return new IndexMeta(SCHEMA, tool, profile, Sha256.of(profileText), hashes);
   }
 

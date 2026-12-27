@@ -9,12 +9,15 @@ import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
+import dev.hodos.core.graph.MemoryDeclarations;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.port.SpecPage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,6 +50,17 @@ class DirectoryTreeTest {
         .extracting(Edge::from, Edge::to, edge -> edge.span().firstLine())
         .containsExactly(
             tuple(new CanonicalId("specs/check/spec.md"), new CanonicalId("specs/README.md"), 2));
+  }
+
+  @Test
+  void whenOnePageOfTenPagesIsAskedThenOneFileIsRead() throws IOException {
+    new TestSpecPagesBuilder(root).parts(10).unreadableBut("specs/part1/spec.md");
+    DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
+
+    SpecPage page = tree.page("specs/part1/spec.md", new MemoryDeclarations(List.of(), List.of()));
+
+    assertThat(page.nodes()).extracting(node -> node.id().value()).contains("specs/part1/spec.md");
+    assertThat(tree.paths()).hasSize(10);
   }
 
   @Test

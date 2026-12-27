@@ -7,14 +7,19 @@ import dev.hodos.adapter.profile.role.Roled;
 import dev.hodos.adapter.profile.role.Roles;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Declaration;
+import dev.hodos.core.graph.Declarations;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.profile.Profile;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,13 +50,14 @@ public final class TreeNodes {
         manifests,
         new Fragment(
             built,
-            hooked.stream().map(edge -> checked(edge, ids)).toList(),
+            hooked.stream().map(edge -> checked(edge, ids::contains)).toList(),
             Stream.of(
                     owners.diagnostics(manifests.prefixes(), declarations).stream(),
                     declared.stream().flatMap(file -> file.hooked().diagnostics().stream()),
                     hooked.stream()
                         .filter(edge ->
-                            !(edge.declares() && ids.contains(edge.from())) && !joins(edge, ids))
+                            !(edge.declares() && ids.contains(edge.from()))
+                                && !joins(edge, ids::contains))
                         .map(edge ->
                             new Diagnostic(
                                 "dangling-reference", edge.reference(), List.of(edge.span()))))
@@ -59,7 +65,43 @@ public final class TreeNodes {
                 .toList()));
   }
 
-  private static Edge checked(Edge edge, Set<CanonicalId> ids) {
+  public List<String> manifestPaths(Collection<String> files) {
+    return roles.manifestPaths(files);
+  }
+
+  public ManifestFacts manifests(SortedMap<String, String> files) {
+    return roles.manifests(roles.roled(files));
+  }
+
+  public List<Roled> roled(String path, String text) {
+    return roles.roled(new TreeMap<>(Map.of(path, text)));
+  }
+
+  public Declared declare(Roled file, ManifestFacts manifests) {
+    return nodes.declare(file, manifests.aliases());
+  }
+
+  /** The facts of one declared page, its hooked edges joined against {@code lookup}. */
+  public Fragment facts(Declared file, ManifestFacts manifests, Declarations lookup) {
+    Predicate<CanonicalId> exists = id -> lookup.declares(id.value());
+    List<Edge> hooked = file.hooked().edges();
+    return new Fragment(
+        file.nodes(),
+        hooked.stream().map(edge -> checked(edge, exists)).toList(),
+        Stream.of(
+                owners.diagnostics(manifests.prefixes(), file.declarations()).stream(),
+                file.hooked().diagnostics().stream(),
+                hooked.stream()
+                    .filter(edge ->
+                        !(edge.declares() && exists.test(edge.from())) && !joins(edge, exists))
+                    .map(edge ->
+                        new Diagnostic(
+                            "dangling-reference", edge.reference(), List.of(edge.span()))))
+            .flatMap(each -> each)
+            .toList());
+  }
+
+  private static Edge checked(Edge edge, Predicate<CanonicalId> ids) {
     return joins(edge, ids)
         ? edge
         : new Edge(
@@ -73,7 +115,7 @@ public final class TreeNodes {
             edge.attributes());
   }
 
-  private static boolean joins(Edge edge, Set<CanonicalId> ids) {
-    return ids.contains(edge.from()) && ids.contains(edge.to());
+  private static boolean joins(Edge edge, Predicate<CanonicalId> ids) {
+    return ids.test(edge.from()) && ids.test(edge.to());
   }
 }

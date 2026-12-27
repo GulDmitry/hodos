@@ -11,6 +11,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 final class FileSelectors {
 
@@ -25,6 +27,16 @@ final class FileSelectors {
             .flatMap(Optional::stream)
             .map(Glob::new)
             .toList();
+  }
+
+  Set<String> idsOf(String file) {
+    Path path = Path.of(file);
+    return ignores.stream().anyMatch(ignore -> ignore.matches(path))
+        ? Set.of()
+        : selectors.stream()
+            .filter(selector -> selector.glob().matches(path))
+            .map(Selector::id)
+            .collect(Collectors.toSet());
   }
 
   Optional<FileRole> role(DocumentTree tree) {

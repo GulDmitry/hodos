@@ -2,52 +2,22 @@ package dev.hodos.core.graph;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class ScopeGraph {
 
-  private static final Comparator<Declaration> ORDER =
-      Comparator.comparing((Declaration declaration) -> declaration.node().id())
-          .thenComparing(Declaration::namespace)
-          .thenComparing(Declaration::name)
-          .thenComparing(declaration -> declaration.node().span());
-
-  private final Map<String, Scope> scopes;
-  private final Map<String, List<Declaration>> declarations;
+  private final Declarations declarations;
 
   public ScopeGraph(Collection<Scope> scopes, Collection<Declaration> declarations) {
-    Map<String, Scope> byId = new TreeMap<>();
-    scopes.forEach(scope -> byId.putIfAbsent(scope.id(), scope));
-    this.scopes = Collections.unmodifiableMap(byId);
-    this.declarations =
-        declarations.stream()
-            .sorted(ORDER)
-            .collect(
-                Collectors.toMap(
-                    declaration ->
-                        declaration.namespace()
-                            + " "
-                            + declaration.node().id()
-                            + " "
-                            + declaration.name(),
-                    Function.identity(),
-                    (first, _) -> first,
-                    LinkedHashMap::new))
-            .values()
-            .stream()
-            .collect(
-                Collectors.groupingBy(
-                    declaration -> key(declaration.namespace(), declaration.name()),
-                    Collectors.toUnmodifiableList()));
+    this(new MemoryDeclarations(scopes, declarations));
+  }
+
+  public ScopeGraph(Declarations declarations) {
+    this.declarations = declarations;
   }
 
   public List<Declaration> visible(String from, String namespace, String name) {
@@ -64,18 +34,11 @@ public final class ScopeGraph {
   }
 
   public List<String> aliased(String alias) {
-    return scopes.values().stream()
-        .filter(scope -> scope.alias().equals(alias))
-        .map(Scope::id)
-        .toList();
+    return declarations.aliased(alias);
   }
 
   private Stream<Declaration> named(String namespace, String name) {
-    return declarations.getOrDefault(key(namespace, name), List.of()).stream();
-  }
-
-  private static String key(String namespace, String name) {
-    return namespace + " " + (TermName.NAMESPACE.equals(namespace) ? TermName.folded(name) : name);
+    return declarations.named(namespace, name).stream();
   }
 
   private List<Declaration> nearest(List<String> from, Stream<Declaration> candidates) {
@@ -102,7 +65,7 @@ public final class ScopeGraph {
   }
 
   private boolean exports(String scope) {
-    return Optional.ofNullable(scopes.get(scope)).map(Scope::exports).orElse(true);
+    return declarations.scope(scope).map(Scope::exports).orElse(true);
   }
 
   private List<String> chain(String scope) {
@@ -110,7 +73,7 @@ public final class ScopeGraph {
     Optional<String> next = Optional.of(scope);
     while (next.isPresent() && !chain.contains(next.get())) {
       chain.add(next.get());
-      next = Optional.ofNullable(scopes.get(next.get())).flatMap(Scope::parent);
+      next = declarations.scope(next.get()).flatMap(Scope::parent);
     }
     return chain;
   }

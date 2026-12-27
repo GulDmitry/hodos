@@ -8,6 +8,7 @@ import dev.hodos.core.profile.Profile;
 import dev.hodos.core.profile.ScopeRule;
 import dev.hodos.core.profile.Source;
 import dev.hodos.core.tree.DocumentTree;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,13 @@ public final class Roles {
                   : new DocumentTree(file.getKey(), Optional.empty(), List.of());
           return selectors.role(tree).stream().map(role -> new Roled(tree, role, file.getValue()));
         })
+        .toList();
+  }
+
+  /** The files that may hold a manifest, by their path alone. */
+  public List<String> manifestPaths(Collection<String> files) {
+    return files.stream()
+        .filter(file -> selectors.idsOf(file).stream().anyMatch(manifests::contains))
         .toList();
   }
 

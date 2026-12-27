@@ -5,15 +5,20 @@ import dev.hodos.adapter.profile.coverage.RuleCoverage;
 import dev.hodos.adapter.profile.declare.DeclaredTree;
 import dev.hodos.adapter.profile.declare.TreeNodes;
 import dev.hodos.adapter.profile.hook.Hook;
+import dev.hodos.adapter.profile.manifest.ManifestFacts;
 import dev.hodos.adapter.profile.mention.Linked;
 import dev.hodos.adapter.profile.mention.Links;
+import dev.hodos.core.graph.Declarations;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.PageDeclarations;
 import dev.hodos.core.graph.Resolver;
 import dev.hodos.core.graph.ScopeGraph;
 import dev.hodos.core.profile.MentionRule;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Profile;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
@@ -90,6 +95,50 @@ public final class ProfileReader {
     declared.files().forEach(file -> fired.addAll(file.ruled().fired()));
     linked.forEach(file -> fired.addAll(file.fired()));
     return new Reading(read, facts, fired);
+  }
+
+  public List<String> manifestPaths(Collection<String> files) {
+    return nodes.manifestPaths(files);
+  }
+
+  public ManifestFacts manifests(SortedMap<String, String> manifestFiles) {
+    return nodes.manifests(manifestFiles);
+  }
+
+  /** What one page declares; reads that page alone. */
+  public PageDeclarations declarations(String path, String text, ManifestFacts manifests) {
+    return nodes.roled(path, text).stream()
+        .map(file -> nodes.declare(file, manifests))
+        .map(declared ->
+            new PageDeclarations(
+                declared.chain(),
+                declared.declarations(),
+                declared.nodes().stream()
+                    .map(node -> node.id().value())
+                    .collect(Collectors.toCollection(TreeSet::new))))
+        .findFirst()
+        .orElse(PageDeclarations.NONE);
+  }
+
+  /** One page read alone, its names resolved against {@code lookup}. */
+  public Reading page(String path, String text, ManifestFacts manifests, Declarations lookup) {
+    Fragment read =
+        path.endsWith(".md")
+            ? pages.read(path, text)
+            : new Fragment(List.of(), List.of(), List.of());
+    Resolver resolver = new Resolver(new ScopeGraph(lookup));
+    List<Fragment> facts = new ArrayList<>();
+    SortedSet<String> fired = new TreeSet<>();
+    nodes.roled(path, text).stream()
+        .map(file -> nodes.declare(file, manifests))
+        .forEach(declared -> {
+          Linked linked = links.link(declared, resolver, manifests.namespaces(path));
+          facts.add(nodes.facts(declared, manifests, lookup));
+          facts.add(linked.facts());
+          fired.addAll(declared.ruled().fired());
+          fired.addAll(linked.fired());
+        });
+    return new Reading(read, joined(facts.stream()), fired);
   }
 
   public SortedMap<String, String> aliases(SortedMap<String, String> files) {

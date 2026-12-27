@@ -3,6 +3,7 @@ package dev.hodos.adapter.index;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.adapter.filesystem.TestSpecPagesBuilder;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
@@ -13,8 +14,14 @@ import dev.hodos.core.index.Summary;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.stream.Stream;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.constraints.IntRange;
+import net.jqwik.api.constraints.Size;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,14 +37,28 @@ class FreshIndexTest {
     Files.createDirectories(spec.getParent());
     Files.writeString(
         spec,
-        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL read.
+        """);
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
     FreshIndex index =
         new FreshIndex(new IndexFolder(root), new IndexCompiler(new Summary(200)), "abc-25");
     index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
     Files.writeString(
         spec,
-        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL stop.\n");
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL stop.
+        """);
 
     DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
 
@@ -100,5 +121,197 @@ class FreshIndexTest {
 
     assertThat(answered.nodes()).isNotEmpty();
     assertThat(answered.meta().tool()).isEqualTo("abd-25");
+  }
+
+  @Test
+  void whenOnePagesProseChangesThenOneSegmentIsCompiledAndTheFolderEqualsFullRebuild() {
+    TestSpecPagesBuilder pages =
+        new TestSpecPagesBuilder(root)
+            .page(
+                "specs/check/spec.md",
+                """
+                # check Specification
+
+                ## Requirements
+
+                ### Requirement: Gates
+                A gate SHALL read.
+                """)
+            .page("specs/links/spec.md", "# links Specification\n");
+    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    IndexCompiler compiler = new IndexCompiler(new Summary(200));
+    FreshIndex index =
+        new FreshIndex(
+            new IndexFile(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+    index.index(first, first.sources(), "openspec@1", "files: []", false);
+    pages.page(
+        "specs/check/spec.md",
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Gates
+        A gate SHALL stop.
+        """);
+    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    FakeCountingPagedTree counted = new FakeCountingPagedTree(next);
+
+    Index answered = index.index(counted, next.sources(), "openspec@1", "files: []", false);
+
+    assertThat(counted.compiled()).containsExactly("specs/check/spec.md");
+    assertThat(answered).isEqualTo(compiler.compile(next, answered.meta()));
+  }
+
+  @Test
+  void whenOnePageRenamesWhatTheOtherMentionsThenBothAreCompiledAndTheFolderEqualsFullRebuild() {
+    TestSpecPagesBuilder pages =
+        new TestSpecPagesBuilder(root)
+            .page(
+                "specs/check/spec.md",
+                """
+                # check Specification
+
+                ## Requirements
+
+                ### Requirement: Gates
+                A gate SHALL read.
+                """)
+            .page("specs/links/spec.md", "# links Specification\n")
+            .page("changes/c1/proposal.md", "# abc-42: gates\n\n## Why\n\nNeed.\n")
+            .page(
+                "changes/c1/specs/check/spec.md",
+                "## MODIFIED Requirements\n\n### Requirement: Gates\nA gate SHALL read more.\n");
+    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    IndexCompiler compiler = new IndexCompiler(new Summary(200));
+    FreshIndex index =
+        new FreshIndex(
+            new IndexFile(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+    index.index(first, first.sources(), "openspec@1", "files: []", false);
+    pages.page(
+        "specs/check/spec.md",
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Checks
+        A gate SHALL read.
+        """);
+    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    FakeCountingPagedTree counted = new FakeCountingPagedTree(next);
+
+    Index answered = index.index(counted, next.sources(), "openspec@1", "files: []", false);
+
+    assertThat(counted.compiled())
+        .containsExactly("changes/c1/specs/check/spec.md", "specs/check/spec.md");
+    assertThat(answered).isEqualTo(compiler.compile(next, answered.meta()));
+  }
+
+  @Test
+  void whenOnePageIsDeletedThenItsSegmentGoesAndTheFolderEqualsFullRebuild() throws IOException {
+    TestSpecPagesBuilder pages =
+        new TestSpecPagesBuilder(root)
+            .page("specs/check/spec.md", "# check Specification\n")
+            .page("specs/links/spec.md", "# links Specification\n");
+    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    IndexCompiler compiler = new IndexCompiler(new Summary(200));
+    FreshIndex index =
+        new FreshIndex(
+            new IndexFile(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+    index.index(first, first.sources(), "openspec@1", "files: []", false);
+    pages.remove("specs/links/spec.md");
+    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    FakeCountingPagedTree counted = new FakeCountingPagedTree(next);
+
+    Index answered = index.index(counted, next.sources(), "openspec@1", "files: []", false);
+
+    assertThat(counted.compiled()).isEmpty();
+    try (Stream<Path> kept = Files.list(root.resolve(".hodos/cache/index/segments"))) {
+      assertThat(kept.filter(file -> file.toString().endsWith(".json"))).hasSize(1);
+    }
+    assertThat(answered).isEqualTo(compiler.compile(next, answered.meta()));
+  }
+
+  @Property(tries = 15)
+  boolean whenAnySequenceOfEditsIsIndexedStepByStepThenTheFolderEqualsFullRebuild(
+      @ForAll @Size(max = 6) List<@IntRange(min = 0, max = 11) Integer> edits) {
+    List<String> paths =
+        List.of(
+            "specs/check/spec.md",
+            "specs/links/spec.md",
+            "changes/c1/specs/check/spec.md",
+            "changes/c1/proposal.md");
+    List<List<String>> texts =
+        List.of(
+            List.of(
+                """
+                # check Specification
+
+                ## Requirements
+
+                ### Requirement: Gates
+                A gate SHALL read.
+                """,
+                """
+                # check Specification
+
+                ## Requirements
+
+                ### Requirement: Checks
+                A gate SHALL run.
+                """),
+            List.of(
+                "# links Specification\n",
+                "# links Specification\n\nSee [check](../check/spec.md).\n"),
+            List.of(
+                "## MODIFIED Requirements\n\n### Requirement: Gates\nA gate SHALL read more.\n",
+                "## ADDED Requirements\n\n### Requirement: Checks\nA check SHALL run.\n"),
+            List.of(
+                "# abc-42: gates\n\n## Why\n\nNeed.\n", "# abc-42: checks\n\n## Why\n\nLate.\n"));
+    IndexCompiler compiler = new IndexCompiler(new Summary(200));
+    try (TestSpecPagesBuilder pages = TestSpecPagesBuilder.temporary()) {
+      FreshIndex index =
+          new FreshIndex(
+              new IndexFile(pages.root()),
+              new PagedIndex(compiler, new SegmentsFolder(pages.root())),
+              "abc-25");
+      for (int edit : edits) {
+        String path = paths.get(edit / 3);
+        if (edit % 3 == 2) {
+          pages.remove(path);
+        } else {
+          pages.page(path, texts.get(edit / 3).get(edit % 3));
+        }
+        DirectoryTree tree =
+            new DirectoryTree(pages.root(), new Profiles().reader("openspec", pages.root()));
+        Index answered = index.index(tree, tree.sources(), "openspec@1", "files: []", false);
+        if (!answered.equals(compiler.compile(tree, answered.meta()))) {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
+  @Test
+  void whenNoSourceChangedThenTheStoredIndexIsServedAndNoSourceIsOpened() {
+    new TestSpecPagesBuilder(root)
+        .page("specs/check/spec.md", "# check Specification\n")
+        .modified("specs/check/spec.md", Instant.now().minusSeconds(3600));
+    FreshIndex index =
+        new FreshIndex(
+            new IndexFile(root),
+            new PagedIndex(new IndexCompiler(new Summary(200)), new SegmentsFolder(root)),
+            "abc-25");
+    SourceStamps stamps = new SourceStamps(root, true);
+    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    Index built = index.index(first, stamps, "openspec@1", "files: []", false);
+    new TestSpecPagesBuilder(root).unreadable("specs/check/spec.md");
+    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+
+    Index answered = index.index(next, stamps, "openspec@1", "files: []", false);
+
+    assertThat(answered).isEqualTo(built);
   }
 }

@@ -4,16 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.adapter.fuzz.TestMutatedTextBuilder;
+import dev.hodos.adapter.profile.manifest.ManifestFacts;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.MemoryDeclarations;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
@@ -23,6 +26,58 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class ProfileReaderTest {
+
+  @Test
+  void whenEveryPageIsReadAloneThenTheirNodesTogetherAreThoseOfTheWholeRead() {
+    ProfileReader reader =
+        new Profiles()
+            .loaded(
+                "acme/profile.yml",
+                """
+                {profile: acme, version: 1, schema: hodos-profile/1,
+                files: [{id: manifest, glob: '*/manifest.yml'}, {id: part, glob: '*/*.md'}],
+                scopes: {corpus: {}, folder: {parent: corpus, from: directory,
+                alias-from: {file: manifest, path: /alias}}},
+                namespaces: {requirement: {declared-in: folder, reach: corpus,
+                prefixes-from: {file: manifest, path: /prefixes}}},
+                nodes: [{kind: requirement, in: part, select: table-row,
+                id: {column: 1, pattern: '^R\\d+$'}, namespace: requirement}],
+                mentions: [{pattern: '(?:(?P<qualifier>[A-Z][a-z]+) )?(?P<id>R\\d+)',
+                namespace: requirement, edge: mentions}]}
+                """);
+    SortedMap<String, String> files =
+        new TreeMap<>(
+            Map.of(
+                "billing/manifest.yml",
+                "alias: Ledger\nprefixes: [{prefix: R, from: 1, to: 9, file: rules.md}]",
+                "billing/rules.md",
+                "| Id | Rule |\n|----|------|\n| R1 | paid once |\n| R2 | late |\n",
+                "shipping/notes.md",
+                "# Notes\n\nLedger R1 holds, R7 does not.\n"));
+    ManifestFacts manifests =
+        reader.manifests(
+            new TreeMap<>(Map.of("billing/manifest.yml", files.get("billing/manifest.yml"))));
+    MemoryDeclarations lookup =
+        MemoryDeclarations.of(
+            files.entrySet().stream()
+                .map(file -> reader.declarations(file.getKey(), file.getValue(), manifests))
+                .toList());
+
+    List<Reading> alone =
+        files.entrySet().stream()
+            .map(file -> reader.page(file.getKey(), file.getValue(), manifests, lookup))
+            .toList();
+
+    Reading whole = reader.read(files);
+    assertThat(alone.stream().flatMap(page -> page.pages().nodes().stream()))
+        .containsExactlyInAnyOrderElementsOf(whole.pages().nodes());
+    assertThat(alone.stream().flatMap(page -> page.facts().nodes().stream()))
+        .containsExactlyInAnyOrderElementsOf(whole.facts().nodes());
+    assertThat(alone.stream().flatMap(page -> page.facts().edges().stream()))
+        .containsExactlyInAnyOrderElementsOf(whole.facts().edges());
+    assertThat(alone.stream().flatMap(page -> page.facts().diagnostics().stream()))
+        .containsExactlyInAnyOrderElementsOf(whole.facts().diagnostics());
+  }
 
   @Test
   void manifestAliasQualifiesMentionAcrossFoldersAndIdOutsideItsOwnerFileIsRangeOwner() {
