@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
 
-class CommandPagesTest {
+class HodosCommandTest {
 
   private final Path root = Path.of(System.getProperty("hodos.root"));
   private final CommandLine hodos =
@@ -85,18 +85,20 @@ class CommandPagesTest {
   }
 
   @Test
-  void everyGateHasOneUsageRow() throws IOException {
-    String usage = Files.readString(root.resolve("docs/usage.md"));
+  void everyTopLevelCommandHasItsFeatureRowNamingIt() throws IOException {
+    List<String> rows =
+        Files.readString(root.resolve("docs/features.md"))
+            .lines()
+            .filter(line -> line.startsWith("| ") && !line.startsWith("| feature"))
+            .toList();
 
-    assertThat(Gates.descriptions().keySet())
-        .allSatisfy(gate ->
-            assertThat(
-                    usage
-                        .lines()
-                        .filter(
-                            Pattern.compile("^\\| `" + Pattern.quote(gate) + "` \\|.*")
-                                .asMatchPredicate()))
-                .as("usage row of gate %s", gate)
-                .hasSize(1));
+    assertThat(hodos.getSubcommands().keySet().stream().filter(name -> !"help".equals(name)))
+        .isNotEmpty()
+        .allSatisfy(command ->
+            assertThat(rows)
+                .as("feature row of hodos %s", command)
+                .anyMatch(
+                    Pattern.compile(".*`hodos " + Pattern.quote(command) + "[ `].*")
+                        .asMatchPredicate()));
   }
 }

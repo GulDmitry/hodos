@@ -697,8 +697,13 @@
   }, {
     "from" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
     "kind" : "mentions",
-    "to" : "#code:CommandPagesTest",
-    "fingerprint" : "915c3128402b538c844821ede96546a58a8b1844d59aee21e203a93e5fcf2383"
+    "to" : "#code:GatesTest",
+    "fingerprint" : "bc5d1f47f2f022c8311e91cffe35f7ef4a0cf564cb9d520dcde39d3bad47e061"
+  }, {
+    "from" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
+    "kind" : "mentions",
+    "to" : "#code:HodosCommandTest",
+    "fingerprint" : "bc5d1f47f2f022c8311e91cffe35f7ef4a0cf564cb9d520dcde39d3bad47e061"
   }, {
     "from" : "cli#requirement:the-root-help-ends-with-examples-exit-codes-and-the-usage-page",
     "kind" : "mentions",

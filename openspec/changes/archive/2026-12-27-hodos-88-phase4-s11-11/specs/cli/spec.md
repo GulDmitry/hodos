@@ -3,7 +3,7 @@
 ### Requirement: Every command has a README row and a usage section
 Every top-level command of hodos, `help` excepted, SHALL have one row in the README's command table and one `##` heading
 naming `hodos <command>` in `docs/usage.md`. Every second-level command, a gate of `hodos check` excepted, SHALL have a
-usage line starting with `hodos <command> <subcommand>`, and every gate one row in the gate table (`CommandPagesTest`).
+usage line starting with `hodos <command> <subcommand>`, and every gate one row in the gate table (`HodosCommandTest`, `GatesTest`).
 #### Scenario: A command without its README row
 - **WHEN** a command is added and the README's command table holds no row naming it
 - **THEN** a rule test fails naming the command
