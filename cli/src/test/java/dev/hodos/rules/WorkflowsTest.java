@@ -152,4 +152,29 @@ class WorkflowsTest {
         .extracting(Workflows.Job::id)
         .containsExactlyInAnyOrder("site", "pages");
   }
+
+  @Test
+  void siteJobDeletesEveryPagesDeploymentButTheNewestWithTheDeploymentsWritePermission() {
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "site".equals(job.id()))
+        .singleElement()
+        .satisfies(site -> {
+          assertThat(site.permissions()).containsEntry("deployments", "write");
+          assertThat(site.runs())
+              .anySatisfy(run ->
+                  assertThat(run)
+                      .contains("deployments?environment=github-pages")
+                      .contains(".[1:][]")
+                      .contains("-f state=inactive")
+                      .contains("-X DELETE"));
+        });
+  }
+
+  @Test
+  void onlyTheSiteJobHoldsTheDeploymentsWritePermission() {
+    assertThat(workflows.jobs())
+        .filteredOn(job -> "write".equals(job.permissions().get("deployments")))
+        .extracting(Workflows.Job::id)
+        .containsExactly("site");
+  }
 }
