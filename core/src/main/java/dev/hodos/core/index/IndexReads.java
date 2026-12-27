@@ -32,7 +32,7 @@ public interface IndexReads {
 
   IndexStats stats();
 
-  /** The sums the whole flat index is cut by; none for a view of part of the index. */
+  /** The sums the flat index of this view is cut by; none when the index holds none. */
   default Optional<IndexStats> flatStats() {
     return Optional.of(stats());
   }

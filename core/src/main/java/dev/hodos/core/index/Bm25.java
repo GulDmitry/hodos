@@ -39,12 +39,13 @@ final class Bm25 {
   /** The first {@code needed} nodes of the ranking that {@code keep} accepts. */
   static List<IndexNode> best(
       IndexReads reads, Collection<String> query, Predicate<IndexNode> keep, long needed) {
+    IndexReads once = new OneSearchReads(reads);
     long asked = Math.max(1, Math.min(needed, Integer.MAX_VALUE));
     while (true) {
-      List<Map.Entry<String, Double>> got = top(reads, query, (int) asked);
+      List<Map.Entry<String, Double>> got = top(once, query, (int) asked);
       List<IndexNode> kept =
           got.stream()
-              .map(each -> reads.node(each.getKey()))
+              .map(each -> once.node(each.getKey()))
               .flatMap(Optional::stream)
               .filter(keep)
               .toList();

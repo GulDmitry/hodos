@@ -4,10 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.page.Capped;
 import dev.hodos.core.page.Continuation;
+import dev.hodos.core.page.Lines;
 import dev.hodos.core.page.Tokens;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class FlatIndexTest {
 
@@ -67,16 +71,70 @@ class FlatIndexTest {
             .build();
     FlatIndex flat = new FlatIndex(40);
 
-    assertThat(flat.stores(index).keySet())
-        .containsExactly("business/ordering", "infrastructure/shop");
-    assertThat(flat.stores(index).values())
-        .allSatisfy(each -> assertThat(Tokens.of(each)).isLessThanOrEqualTo(40));
+    assertThat(Tokens.of(flat.render(new StoreReads(index, "business/ordering"))))
+        .isLessThanOrEqualTo(40);
+    assertThat(Tokens.of(flat.render(new StoreReads(index, "infrastructure/shop"))))
+        .isLessThanOrEqualTo(40);
     assertThat(flat.renderAll(index).lines())
         .containsExactly(
             "# business/ordering",
             "check#requirement:carts-hold-items A cart SHALL hold items.",
             "# infrastructure/shop",
             "check#requirement:api-serves-carts An api SHALL serve carts.");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {50, 500})
+  void whenATwoStoreIndexGrowsTenfoldThenOnePageReadsNoMoreRows(int each) {
+    TestIndexBuilder tree = new TestIndexBuilder();
+    IntStream.range(0, each)
+        .forEach(at -> {
+          tree.requirement(
+              "business/ordering/cart/spec.md",
+              "Item " + at + " cart",
+              at + 1,
+              "check: A cart SHALL " + at);
+          tree.requirement(
+              "infrastructure/shop/api/spec.md",
+              "Item " + at + " shop",
+              at + 1,
+              "check: An api SHALL " + at);
+        });
+    FakeCountingIndexReads counted = new FakeCountingIndexReads(tree.build());
+    Lines lines = new FlatIndex(8000).flat(counted);
+
+    Lines.Line header = lines.after("").orElseThrow();
+    Lines.Line first = lines.after(header.key()).orElseThrow();
+    Lines.Line second = lines.after(first.key()).orElseThrow();
+
+    assertThat(second.text()).isNotEmpty();
+    assertThat(counted.requirementRowsRead()).isLessThanOrEqualTo(96);
+  }
+
+  @Test
+  void pagesOfATwoStoreIndexJoinedEqualTheWholeRenderAndAPageResumesFromItsLastKey() {
+    Index index =
+        new TestIndexBuilder()
+            .requirement("business/ordering/cart/spec.md", "Carts hold items", 3, "check: A cart.")
+            .requirement("infrastructure/shop/api/spec.md", "Api serves carts", 3, "check: An api.")
+            .requirement("business/ordering/cart/spec.md", "Carts pay", 9, "check: A pay.")
+            .build();
+    FlatIndex flat = new FlatIndex(8000);
+    Lines lines = flat.flat(index);
+    Lines.Line header = lines.after("").orElseThrow();
+    Lines.Line first = lines.after(header.key()).orElseThrow();
+
+    assertThat(flat.renderAll(index))
+        .isEqualTo(
+            """
+            # business/ordering
+            check#requirement:carts-hold-items A cart.
+            check#requirement:carts-pay A pay.
+            # infrastructure/shop
+            check#requirement:api-serves-carts An api.
+            """);
+    assertThat(flat.flat(index).after(first.key()).orElseThrow().text())
+        .isEqualTo("check#requirement:carts-pay A pay.\n");
   }
 
   @Test
@@ -91,7 +149,6 @@ class FlatIndexTest {
             .build();
     FlatIndex flat = new FlatIndex(8000);
 
-    assertThat(flat.stores(index)).isEmpty();
     assertThat(flat.renderAll(index)).isEqualTo(flat.render(index));
   }
 

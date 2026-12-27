@@ -258,6 +258,7 @@
     { "type": "dev.hodos.core.index.Route", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.index.Routes$Ranked", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.index.Segment", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.core.index.StoreSums", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.index.SummaryWriter$Asking", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.index.SummaryWriter$Written", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.index.Vector", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

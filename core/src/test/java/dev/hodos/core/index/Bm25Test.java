@@ -3,6 +3,9 @@ package dev.hodos.core.index;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -70,5 +73,44 @@ class Bm25Test {
                 .toList());
     assertThat(top).extracting(Map.Entry::getKey).containsExactly("n000", "n001");
     assertThat(counting.blocksRead()).containsExactly(0);
+  }
+
+  @Test
+  void
+      whenAKindFilteredSearchNeedsThreeDoublingRoundsThenEachBlockIsReadOnceAndTheTopEqualsTheRanking() {
+    SortedMap<String, Integer> holding = new TreeMap<>();
+    SortedMap<String, Integer> lengths = new TreeMap<>();
+    List<IndexNode> nodes = new ArrayList<>();
+    IntStream.range(0, 300)
+        .forEach(at -> {
+          String id = String.format("n%03d", at);
+          holding.put(id, at < 4 ? 9 - at : 1);
+          lengths.put(id, 10);
+          nodes.add(
+              new IndexNode(
+                  id,
+                  at == 3 ? NodeKind.REQUIREMENT : NodeKind.SCENARIO,
+                  new Span("specs/a/spec.md", 1, 1),
+                  "",
+                  1,
+                  "",
+                  new TreeMap<>()));
+        });
+    Index index =
+        new Index(
+            nodes,
+            List.of(),
+            List.of(),
+            new Postings(new TreeMap<>(Map.of("gate", holding)), lengths),
+            List.of(),
+            IndexMeta.of("", "", "", new TreeMap<>()));
+    FakeCountingIndexReads counting = new FakeCountingIndexReads(index);
+
+    List<IndexNode> best =
+        Bm25.best(counting, List.of("gate"), node -> node.kind() == NodeKind.REQUIREMENT, 1);
+
+    assertThat(best).extracting(IndexNode::id).containsExactly("n003");
+    assertThat(counting.blocksRead()).containsExactly(0);
+    assertThat(counting.headerEntriesRead()).isEqualTo(6);
   }
 }

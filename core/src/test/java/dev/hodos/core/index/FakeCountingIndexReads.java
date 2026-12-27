@@ -8,6 +8,7 @@ final class FakeCountingIndexReads extends ForwardingIndexReads {
   private final IndexReads reads;
   private final List<Integer> blocksRead = new ArrayList<>();
   private int requirementRowsRead;
+  private int headerEntriesRead;
 
   FakeCountingIndexReads(IndexReads reads) {
     super(reads);
@@ -16,6 +17,10 @@ final class FakeCountingIndexReads extends ForwardingIndexReads {
 
   List<Integer> blocksRead() {
     return blocksRead;
+  }
+
+  int headerEntriesRead() {
+    return headerEntriesRead;
   }
 
   int requirementRowsRead() {
@@ -54,11 +59,13 @@ final class FakeCountingIndexReads extends ForwardingIndexReads {
 
     @Override
     public int blockMaxWeight(int block) {
+      headerEntriesRead++;
       return list.blockMaxWeight(block);
     }
 
     @Override
     public int blockMinLength(int block) {
+      headerEntriesRead++;
       return list.blockMinLength(block);
     }
 

@@ -4,11 +4,7 @@ import dev.hodos.core.page.Lines;
 import java.util.List;
 import java.util.NavigableSet;
 import java.util.Optional;
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 public final class FlatIndex {
 
@@ -49,26 +45,14 @@ public final class FlatIndex {
     return key -> line(reads, window, prefix, level, key);
   }
 
-  /** One flat index a store, each under its own cap; empty for a tree of fewer than two stores. */
-  public SortedMap<String, String> stores(IndexReads reads) {
-    SortedSet<String> held =
-        reads.flatStats().map(IndexStats::stores).orElseGet(() -> scanned(reads));
-    SortedMap<String, String> flats = new TreeMap<>();
-    if (held.size() >= MIN_STORES) {
-      held.forEach(store -> flats.put(store, render(new StoreReads(reads, store))));
-    }
-    return flats;
-  }
-
-  /** The flat index of a tree: one list, or one list a store, each headed by its store. */
+  /**
+   * The flat index of a tree: one list, or for two stores or more one list a store, each headed by
+   * its store and under its own cap, read by range.
+   */
   public Lines flat(IndexReads reads) {
-    SortedMap<String, String> flats = stores(reads);
-    return flats.isEmpty()
-        ? requirements(reads, "")
-        : Lines.of(
-            flats.entrySet().stream()
-                .map(flat -> "# " + flat.getKey() + "\n" + flat.getValue())
-                .collect(Collectors.joining()));
+    NavigableSet<String> held =
+        new TreeSet<>(reads.flatStats().map(IndexStats::stores).orElseGet(() -> scanned(reads)));
+    return held.size() >= MIN_STORES ? new StoreLines(this, reads, held) : requirements(reads, "");
   }
 
   public String renderAll(IndexReads reads) {
@@ -77,7 +61,7 @@ public final class FlatIndex {
     return rendered.toString();
   }
 
-  private SortedSet<String> scanned(IndexReads reads) {
+  private NavigableSet<String> scanned(IndexReads reads) {
     NavigableSet<String> held = new TreeSet<>();
     String after = "";
     List<IndexNode> batch = reads.requirements(after, BATCH);
