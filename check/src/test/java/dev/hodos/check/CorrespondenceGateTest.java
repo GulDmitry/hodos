@@ -48,7 +48,7 @@ class CorrespondenceGateTest {
   }
 
   @Test
-  void mountNoContainerOwnsHavingARowGivingItsReasonIsNotReported() {
+  void mountNoContainerOwnsHavingOneRowGivingItsReasonIsNotReported() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
@@ -70,7 +70,7 @@ class CorrespondenceGateTest {
   }
 
   @Test
-  void instanceOfARemovedContainerIsReported() {
+  void instanceOfOneRemovedContainerIsReported() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")

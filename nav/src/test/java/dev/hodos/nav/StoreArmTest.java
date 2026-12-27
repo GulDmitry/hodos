@@ -61,7 +61,7 @@ class StoreArmTest {
   }
 
   @Test
-  void armOverATreeWithOneStoreIsRefusedNamingIt() {
+  void armOverOneTreeWithOneStoreIsRefusedNamingIt() {
     Corpus whole =
         new TestCorpusBuilder()
             .rule("business/billing/spec.md", "billing#requirement:rule")

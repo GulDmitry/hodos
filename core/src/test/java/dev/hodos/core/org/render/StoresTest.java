@@ -13,7 +13,7 @@ class StoresTest {
   private final TestLimitsBuilder limits = new TestLimitsBuilder();
 
   @Test
-  void businessStoreIsAContextAndInfrastructureStoreIsASystem() {
+  void businessStoreIsOneContextAndInfrastructureStoreIsOneSystem() {
     Graph graph =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
@@ -106,7 +106,7 @@ class StoresTest {
   }
 
   @Test
-  void storePastTheFanOutBudgetGetsNoSecondLevelButASecondStore() {
+  void storePastTheFanOutBudgetGetsNoSecondLevelButOneSecondStore() {
     TestOrgGraphBuilder builder =
         new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout");
     for (String name : new String[] {"Order", "Cart", "Invoice", "Payment", "Refund"}) {

@@ -81,13 +81,13 @@ final class ConfigurationAssembly {
     List<LayerSource> layers = new ArrayList<>(CodeFactLayers.of(mounted));
     layers.addAll(
         List.of(
-            new OpenApiLayer(files.texts(read.layers().openapi())),
-            new SqlLayer(files.texts(read.layers().migrations())),
-            new EntityLayer(files.texts(read.layers().entities())),
-            new AsyncApiLayer(files.texts(read.layers().asyncapi())),
-            new ProtoLayer(files.bytes(read.layers().proto())),
-            new SdlLayer(files.texts(read.layers().graphql())),
-            new ProcessLayer(files.texts(read.layers().processes())),
+            new OpenApiLayer(files.texts(read.layers().contracts().openapi())),
+            new SqlLayer(files.texts(read.layers().contracts().migrations())),
+            new EntityLayer(files.texts(read.layers().contracts().entities())),
+            new AsyncApiLayer(files.texts(read.layers().contracts().asyncapi())),
+            new ProtoLayer(files.bytes(read.layers().contracts().proto())),
+            new SdlLayer(files.texts(read.layers().models().graphql())),
+            new ProcessLayer(files.texts(read.layers().models().processes())),
             new CatalogLayer(
                 files.texts(read.layers().copy().catalogs()), read.layers().copy().concepts()),
             new RouteInventory(files.texts(read.layers().copy().routes())),
@@ -105,19 +105,19 @@ final class ConfigurationAssembly {
       sources.putAll(new MountedTree(tree, root, read.org()).texts(CodeFactLayers.extensions()));
     }
     sources.putAll(files.governed(code.governs().values().stream().flatMap(List::stream).toList()));
-    sources.putAll(files.texts(read.layers().openapi()));
-    sources.putAll(files.texts(read.layers().migrations()));
-    sources.putAll(files.texts(read.layers().entities()));
-    sources.putAll(files.texts(read.layers().asyncapi()));
-    sources.putAll(files.texts(read.layers().graphql()));
-    sources.putAll(files.texts(read.layers().processes()));
+    sources.putAll(files.texts(read.layers().contracts().openapi()));
+    sources.putAll(files.texts(read.layers().contracts().migrations()));
+    sources.putAll(files.texts(read.layers().contracts().entities()));
+    sources.putAll(files.texts(read.layers().contracts().asyncapi()));
+    sources.putAll(files.texts(read.layers().models().graphql()));
+    sources.putAll(files.texts(read.layers().models().processes()));
     sources.putAll(files.texts(read.layers().copy().catalogs()));
     sources.putAll(files.texts(read.layers().copy().routes()));
     sources.putAll(files.texts(read.layers().rules()));
     sources.putAll(files.texts(List.of("hodos-stamps.json")));
     read.org().model().ifPresent(model -> sources.putAll(files.texts(List.of(model))));
     files
-        .bytes(read.layers().proto())
+        .bytes(read.layers().contracts().proto())
         .forEach((path, bytes) -> sources.put(path, Base64.getEncoder().encodeToString(bytes)));
     code.sources().stream()
         .filter(folder -> Files.isDirectory(root.resolve(folder)))

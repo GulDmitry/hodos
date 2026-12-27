@@ -130,29 +130,32 @@ public final class Stores {
         .filter(edge -> edge.kind() == EdgeKind.OWNS && containers.containsKey(edge.to().value()))
         .forEach(edge -> reached.merge(edge.from().value(), edge.to().value(), (_, _) -> ""));
     List<StorePlan> stores = new ArrayList<>();
-    systems.forEach((system, facts) -> {
-      Set<String> held = facts.stream().map(Fact::id).collect(Collectors.toSet());
-      List<String> dependencies =
-          graph.edges().stream()
-              .filter(
-                  edge -> edge.kind() == EdgeKind.DEPENDS_ON || edge.kind() == EdgeKind.CONSUMES)
-              .filter(edge ->
-                  held.contains(reached.getOrDefault(edge.from().value(), edge.from().value())))
-              .filter(edge ->
-                  containers.containsKey(
-                      reached.getOrDefault(edge.to().value(), edge.to().value())))
-              .map(edge -> dependency(edge, reached))
-              .distinct()
-              .toList();
-      stores.addAll(
-          fitted(
-              Slug.of(system),
-              Store.INFRASTRUCTURE,
-              List.of(
-                  new Capability(
-                      Slug.of(system) + "-containers", facts, List.of(), dependencies))));
-    });
+    systems.forEach((system, facts) ->
+        stores.addAll(containerStores(system, facts, graph, containers.keySet(), reached)));
     return stores;
+  }
+
+  private List<StorePlan> containerStores(
+      String system,
+      List<Fact> facts,
+      Graph graph,
+      Set<String> containers,
+      Map<String, String> reached) {
+    Set<String> held = facts.stream().map(Fact::id).collect(Collectors.toSet());
+    List<String> dependencies =
+        graph.edges().stream()
+            .filter(edge -> edge.kind() == EdgeKind.DEPENDS_ON || edge.kind() == EdgeKind.CONSUMES)
+            .filter(edge ->
+                held.contains(reached.getOrDefault(edge.from().value(), edge.from().value())))
+            .filter(edge ->
+                containers.contains(reached.getOrDefault(edge.to().value(), edge.to().value())))
+            .map(edge -> dependency(edge, reached))
+            .distinct()
+            .toList();
+    return fitted(
+        Slug.of(system),
+        Store.INFRASTRUCTURE,
+        List.of(new Capability(Slug.of(system) + "-containers", facts, List.of(), dependencies)));
   }
 
   private static String dependency(Edge edge, Map<String, String> reached) {

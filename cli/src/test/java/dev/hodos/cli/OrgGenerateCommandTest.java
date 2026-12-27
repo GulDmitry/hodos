@@ -29,7 +29,7 @@ class OrgGenerateCommandTest {
   }
 
   @Test
-  void treeWithAModelAndAMountWritesOneStorePerContextAndAnIndexOverThem() throws IOException {
+  void treeWithOneModelAndOneMountWritesOneStorePerContextAndAnIndexOverThem() throws IOException {
     Files.createDirectories(root.resolve("model"));
     Files.createDirectories(root.resolve("code/api"));
     Files.writeString(
@@ -128,11 +128,13 @@ class OrgGenerateCommandTest {
             Files.readString(
                 root.resolve("organization/infrastructure/shop/shop-containers/facts.md")))
         .contains(
-            "- `#container:Shop/ShopApi` depends on `#container:Billing/BillingApi`: POST /invoices");
+            "- `#container:Shop/ShopApi` depends on `#container:Billing/BillingApi`:"
+                + " POST /invoices");
   }
 
   @Test
-  void twoMountsServingOnePathGiveTwoFactsAndARequestMatchingBothJoinsNothing() throws IOException {
+  void twoMountsServingOnePathGiveTwoFactsAndOneRequestMatchingBothJoinsNothing()
+      throws IOException {
     Files.createDirectories(root.resolve("model"));
     for (String mount : new String[] {"shop", "billing", "web"}) {
       Files.createDirectories(root.resolve("code/" + mount + "/src"));
@@ -199,7 +201,7 @@ class OrgGenerateCommandTest {
   }
 
   @Test
-  void oneMountPublishingToAQueueAnotherListensOnIsOneConsumesLink() throws IOException {
+  void oneMountPublishingToOneQueueAnotherListensOnIsOneConsumesLink() throws IOException {
     Files.createDirectories(root.resolve("model"));
     Files.createDirectories(root.resolve("code/shop/src"));
     Files.createDirectories(root.resolve("code/billing/src"));

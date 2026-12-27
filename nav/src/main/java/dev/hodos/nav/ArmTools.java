@@ -77,7 +77,7 @@ public final class ArmTools {
     this.spec = spec;
     this.trees = List.copyOf(trees);
     this.indexes = StoreArm.of(arm).map(store -> store.indexes(corpus)).orElse(List.of());
-    this.pages = new Pages(corpus);
+    pages = new Pages(corpus);
     verbs = new VerbTools(spec, trees);
   }
 
@@ -153,27 +153,30 @@ public final class ArmTools {
     FlatIndex whole = new FlatIndex(corpus.caps().flatIndexTokens());
     Index index = corpus.index();
     return spec.variant()
-        .map(variant ->
-            switch (variant) {
-              case IDS -> new FlatIndex(whole.cap(), IndexShape.IDS).render(index);
-              case GROUPED -> new FlatIndex(whole.cap(), IndexShape.GROUPED).render(index);
-              case TERMS -> new FlatIndex(whole.cap(), IndexShape.TERMS).render(index);
-              case CAPABILITY_PREFIX ->
-                  new FlatIndex(whole.cap(), IndexShape.CAPABILITY_PREFIX).render(index);
-              case INDEX_4000 -> new FlatIndex(HALF_CAP).render(index);
-              case SHORTLIST -> new Shortlist(index, whole).top(task, SHORTLIST_LINES);
-              case SHORTLIST_EXPANDED ->
-                  new Shortlist(corpus.generated().expanded(index, corpus.tree()), whole)
-                      .top(task, SHORTLIST_LINES);
-              case TWO_LEVEL -> new CapabilityLines(index, whole).all();
-              case GENERATED -> whole.render(corpus.generated().served(index, corpus.tree()));
-              case CONCERN ->
-                  whole.render(
-                      index.where(node -> corpus.concerns().orElseThrow().contains(node.id())));
-              case CONCERN_RULE -> whole.render(index.where(business(corpus.tree())));
-              default -> whole.render(index);
-            })
+        .map(variant -> ofVariant(variant, corpus, whole, task))
         .orElseGet(() -> whole.render(index));
+  }
+
+  private static String ofVariant(Variant variant, Corpus corpus, FlatIndex whole, String task) {
+    Index index = corpus.index();
+    return switch (variant) {
+      case IDS -> new FlatIndex(whole.cap(), IndexShape.IDS).render(index);
+      case GROUPED -> new FlatIndex(whole.cap(), IndexShape.GROUPED).render(index);
+      case TERMS -> new FlatIndex(whole.cap(), IndexShape.TERMS).render(index);
+      case CAPABILITY_PREFIX ->
+          new FlatIndex(whole.cap(), IndexShape.CAPABILITY_PREFIX).render(index);
+      case INDEX_4000 -> new FlatIndex(HALF_CAP).render(index);
+      case SHORTLIST -> new Shortlist(index, whole).top(task, SHORTLIST_LINES);
+      case SHORTLIST_EXPANDED ->
+          new Shortlist(corpus.generated().expanded(index, corpus.tree()), whole)
+              .top(task, SHORTLIST_LINES);
+      case TWO_LEVEL -> new CapabilityLines(index, whole).all();
+      case GENERATED -> whole.render(corpus.generated().served(index, corpus.tree()));
+      case CONCERN ->
+          whole.render(index.where(node -> corpus.concerns().orElseThrow().contains(node.id())));
+      case CONCERN_RULE -> whole.render(index.where(business(corpus.tree())));
+      default -> whole.render(index);
+    };
   }
 
   private static Predicate<IndexNode> business(SpecTree tree) {

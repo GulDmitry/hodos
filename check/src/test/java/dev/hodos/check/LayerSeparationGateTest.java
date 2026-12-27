@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class LayerSeparationGateTest {
 
   @Test
-  void businessRequirementNamingADeploymentNodeIsAnAdvisoryFinding() {
+  void businessRequirementNamingOneDeploymentNodeIsAnAdvisoryFinding() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")

@@ -30,12 +30,12 @@ final class TestOrgTreeBuilder {
   }
 
   String check(String... gates) {
-    StringWriter out = new StringWriter();
-    CommandLine command = Hodos.commandLine().setOut(new PrintWriter(out));
     String[] arguments = new String[gates.length + 2];
     arguments[0] = "check";
     System.arraycopy(gates, 0, arguments, 1, gates.length);
     arguments[arguments.length - 1] = directory.toString();
+    StringWriter out = new StringWriter();
+    CommandLine command = Hodos.commandLine().setOut(new PrintWriter(out));
     command.execute(arguments);
     return out.toString();
   }

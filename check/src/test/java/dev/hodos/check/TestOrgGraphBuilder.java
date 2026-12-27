@@ -115,6 +115,18 @@ final class TestOrgGraphBuilder {
     return fact(kind, repository, name, Map.of());
   }
 
+  private TestOrgGraphBuilder fact(
+      NodeKind kind, String repository, String name, Map<String, String> fields) {
+    put(
+        new Node(
+            id(kind, name),
+            kind,
+            "code",
+            new Span(repository + "/src/" + name + ".java", 3, 9),
+            new TreeMap<>(fields)));
+    return this;
+  }
+
   TestOrgGraphBuilder requirement(String file, int first, int last) {
     put(
         new Node(
@@ -176,18 +188,6 @@ final class TestOrgGraphBuilder {
 
   Graph build() {
     return new Graph(new ArrayList<>(nodes.values()), edges, List.of());
-  }
-
-  private TestOrgGraphBuilder fact(
-      NodeKind kind, String repository, String name, Map<String, String> fields) {
-    put(
-        new Node(
-            id(kind, name),
-            kind,
-            "code",
-            new Span(repository + "/src/" + name + ".java", 3, 9),
-            new TreeMap<>(fields)));
-    return this;
   }
 
   private void put(Node node) {

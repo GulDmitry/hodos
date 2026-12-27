@@ -145,8 +145,8 @@ class CheckRunTest {
     assertThat(out.toString().lines())
         .contains(
             "organization/business/checkout/general/facts.md:1: generated-stale: fact"
-                + " `#operation:spring:shop-api/POST /orders` is no longer read from the code; run `hodos"
-                + " org generate` [generated]");
+                + " `#operation:spring:shop-api/POST /orders` is no longer read from the code;"
+                + " run `hodos org generate` [generated]");
   }
 
   @Test
@@ -190,7 +190,7 @@ class CheckRunTest {
   }
 
   @Test
-  void twoRouteFilesDeclaringOnePathAreAFindingAndTheRunEndsNormally() throws IOException {
+  void twoRouteFilesDeclaringOnePathAreOneFindingAndTheRunEndsNormally() throws IOException {
     Files.createDirectories(root.resolve("code/web/app"));
     Files.writeString(root.resolve("README.md"), "# Shop\n");
     Files.writeString(

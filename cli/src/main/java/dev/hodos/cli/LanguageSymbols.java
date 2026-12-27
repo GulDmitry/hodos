@@ -11,7 +11,7 @@ final class LanguageSymbols implements Symbols {
   private final List<Symbols> languages;
 
   LanguageSymbols(Symbols first, Symbols second) {
-    this.languages = List.of(first, second);
+    languages = List.of(first, second);
   }
 
   @Override

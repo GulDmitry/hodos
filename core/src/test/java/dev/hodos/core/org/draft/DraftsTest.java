@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class DraftsTest {
 
   @Test
-  void draftCitingAFactTheGraphLacksIsRefusedNamingTheGate() {
+  void draftCitingOneFactTheGraphLacksIsRefusedNamingTheGate() {
     String answer =
         new TestDraftBuilder()
             .requirement("List", "The system SHALL list orders.", "`op:missing`")

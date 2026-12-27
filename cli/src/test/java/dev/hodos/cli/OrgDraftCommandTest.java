@@ -16,7 +16,7 @@ class OrgDraftCommandTest {
   @TempDir private Path root;
 
   @Test
-  void draftOverAPrivateTreeWithAHostedDriverIsRefusedNamingTheKey() throws IOException {
+  void draftOverOnePrivateTreeWithOneHostedDriverIsRefusedNamingTheKey() throws IOException {
     new TestOrgDraftBuilder(root)
         .write(
             """
@@ -33,7 +33,7 @@ class OrgDraftCommandTest {
   }
 
   @Test
-  void draftOverAFactPageListingAFactTheTreeNoLongerHoldsIsRefusedNamingTheGenerator()
+  void draftOverOneFactPageListingOneFactTheTreeNoLongerHoldsIsRefusedNamingTheGenerator()
       throws IOException {
     new TestOrgDraftBuilder(root).write("model: {driver: claude-cli, name: abc-1}\n");
     Path page = root.resolve("organization/business/shop/orders/facts.md");
@@ -54,7 +54,7 @@ class OrgDraftCommandTest {
   }
 
   @Test
-  void draftWritesNothingIntoAGeneratedPage() throws IOException {
+  void draftWritesNothingIntoOneGeneratedPage() throws IOException {
     new TestOrgDraftBuilder(root)
         .write(
             """

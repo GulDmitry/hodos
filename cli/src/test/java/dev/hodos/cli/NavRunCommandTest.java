@@ -209,7 +209,14 @@ class NavRunCommandTest {
     Files.createDirectories(root.resolve("business/billing/invoice"));
     Files.writeString(
         root.resolve("business/billing/invoice/spec.md"),
-        "# invoice Specification\n\n## Requirements\n\n### Requirement: Rule\nA rule SHALL hold.\n");
+        """
+        # invoice Specification
+
+        ## Requirements
+
+        ### Requirement: Rule
+        A rule SHALL hold.
+        """);
     StringWriter err = new StringWriter();
 
     int exit =

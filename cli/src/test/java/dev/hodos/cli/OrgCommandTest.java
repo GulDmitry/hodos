@@ -33,11 +33,13 @@ class OrgCommandTest {
             "organization/business/billing/invoice/draft.md");
     assertThat(new TestOrgTreeBuilder(TestOrgTreeBuilder.EXAMPLE).check("evidence"))
         .contains(
-            "organization/business/checkout/checkout/draft.md:12: the requirement is an unaccepted draft");
+            "organization/business/checkout/checkout/draft.md:12:"
+                + " the requirement is an unaccepted draft");
   }
 
   @Test
-  void acceptedRequirementNamingAnEntityAFieldAndAMessageSpecifiesEachOnce() throws IOException {
+  void acceptedRequirementNamingAnEntityOneFieldAndOneMessageSpecifiesEachOnce()
+      throws IOException {
     Files.writeString(root.resolve("README.md"), "# Shop\n");
     Files.writeString(
         root.resolve("hodos.yml"),

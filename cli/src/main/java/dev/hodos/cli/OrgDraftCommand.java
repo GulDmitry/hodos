@@ -60,7 +60,7 @@ final class OrgDraftCommand implements Callable<Integer> {
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
       Configuration configuration = assembly.configuration(root);
-      Model model =
+      final Model model =
           new ModelDrivers(System.getenv(), new JdkHttp(), HodosCommand.clockOf(spec))
               .model(configuration.nav())
               .orElseThrow(() ->
@@ -117,7 +117,7 @@ final class OrgDraftCommand implements Callable<Integer> {
     } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("Cannot draft under " + root, e);
     }
   }
 

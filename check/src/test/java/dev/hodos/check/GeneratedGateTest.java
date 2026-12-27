@@ -53,7 +53,7 @@ class GeneratedGateTest {
   }
 
   @Test
-  void pageWithoutTheHeaderIsAPersonsAndNeverCompared() {
+  void pageWithoutTheHeaderIsOnePersonsAndNeverCompared() {
     TestOrgGraphBuilder shop = new TestOrgGraphBuilder().shop();
     Map<String, String> texts = shop.committed();
     texts.put("organization/business/checkout/order/spec.md", "# Written by a person\n");

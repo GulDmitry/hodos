@@ -21,7 +21,7 @@ final class Containers {
   private static boolean isStore(String tag) {
     return switch (tag) {
       case "database", "datastore", "data store", "queue", "broker", "cache", "storage" -> true;
-      default -> false;
+      case null, default -> false;
     };
   }
 

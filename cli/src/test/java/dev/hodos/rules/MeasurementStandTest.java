@@ -17,7 +17,7 @@ class MeasurementStandTest {
   }
 
   @Test
-  void everyTopicHeadingIsADateAndATitle() {
+  void everyTopicHeadingIsOneDateAndOneTitle() {
     assertThat(pages.headingsNotDatedWithTitle())
         .as("headings that are not `## YYYY-MM-DD title`")
         .isEmpty();

@@ -262,7 +262,7 @@ class ArmToolsTest {
   }
 
   @Test
-  void twoLevelVariantAnswersACapabilitysLinesToIndexCalledWithIt() {
+  void twoLevelVariantAnswersOneCapabilitysLinesToIndexCalledWithIt() {
     ArmTools tools = new TestCorpusBuilder().capability("check").flatArm(Variant.TWO_LEVEL);
 
     ToolAnswer answer =
@@ -334,7 +334,7 @@ class ArmToolsTest {
   }
 
   @Test
-  void generatedVariantGivesAFreshKeptLineInPlaceOfTheExtractedOne() {
+  void generatedVariantGivesOneFreshKeptLineInPlaceOfTheExtractedOne() {
     TestCorpusBuilder builder = new TestCorpusBuilder();
     String id = "check#requirement:links-resolve";
     String source = new Open(builder.tree()).answer(builder.node(id));

@@ -129,7 +129,7 @@ final class NavBenchCommand implements Callable<Integer> {
         first.limits(),
         model.model(),
         first.embedding(),
-        first.privateCorpus(),
+        first.corpus(),
         first.arms(),
         first.seeds(),
         new Spending(
@@ -139,8 +139,7 @@ final class NavBenchCommand implements Callable<Integer> {
             first.spending().runCeiling(),
             model.spending().cacheWriteWeight(),
             model.spending().cacheReadWeight()),
-        first.advisory(),
-        first.concernIds());
+        first.advisory());
   }
 
   private void bench(List<Indexing.Indexed> trees, List<Case> cases, Navigation nav, Path into) {
@@ -194,7 +193,7 @@ final class NavBenchCommand implements Callable<Integer> {
         tree.configuration().reach().index().stream().findFirst(),
         () -> dense,
         tree.summaries(),
-        nav.concernIds().flatMap(named -> new ConcernIdsFile(root, named).read()));
+        nav.corpus().concernIds().flatMap(named -> new ConcernIdsFile(root, named).read()));
   }
 
   static List<Benched> benched(List<Path> roots, List<Corpus> corpora, Navigation nav) {

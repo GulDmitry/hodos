@@ -37,32 +37,6 @@ public final class Drafts {
     this.judge = judge;
   }
 
-  public record Requirement(String name, String body, List<String> cites) {
-
-    public Requirement {
-      cites = List.copyOf(cites);
-    }
-  }
-
-  public record Refusal(String requirement, String gate, String reason) {
-
-    public String text() {
-      return "refused `" + requirement + "` by the gate `" + gate + "`: " + reason;
-    }
-  }
-
-  public record Result(List<Requirement> kept, List<Refusal> refused) {
-
-    public Result {
-      kept = List.copyOf(kept);
-      refused = List.copyOf(refused);
-    }
-
-    public String page(String capability) {
-      return render(capability, kept, true);
-    }
-  }
-
   public Result draft(DraftRequest request) {
     String answer =
         request.prompts().stream()
@@ -138,5 +112,31 @@ public final class Drafts {
   private static int firstLine(List<Requirement> requirements, int index) {
     String head = render("x", requirements.subList(0, index), false);
     return (int) head.lines().count() + 2;
+  }
+
+  public record Requirement(String name, String body, List<String> cites) {
+
+    public Requirement {
+      cites = List.copyOf(cites);
+    }
+  }
+
+  public record Refusal(String requirement, String gate, String reason) {
+
+    public String text() {
+      return "refused `" + requirement + "` by the gate `" + gate + "`: " + reason;
+    }
+  }
+
+  public record Result(List<Requirement> kept, List<Refusal> refused) {
+
+    public Result {
+      kept = List.copyOf(kept);
+      refused = List.copyOf(refused);
+    }
+
+    public String page(String capability) {
+      return render(capability, kept, true);
+    }
   }
 }

@@ -48,7 +48,7 @@ class ArchitectureDriftGateTest {
   }
 
   @Test
-  void relationshipFromAContainerNoMountHoldsIsNotJudged() {
+  void relationshipFromOneContainerNoMountHoldsIsNotJudged() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-web", "Web", "Checkout")

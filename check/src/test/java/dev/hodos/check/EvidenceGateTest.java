@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class EvidenceGateTest {
 
   @Test
-  void acceptedRequirementCitingARemovedFactIsReported() {
+  void acceptedRequirementCitingOneRemovedFactIsReported() {
     String file = "organization/business/checkout/order/spec.md";
     String text =
         """

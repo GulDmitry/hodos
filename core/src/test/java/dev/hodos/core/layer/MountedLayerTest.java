@@ -30,25 +30,25 @@ class MountedLayerTest {
               Map.of("GET /health", held, "GET /other", unheld)));
 
   @Test
-  void factOfAMountCarriesTheMountAfterItsLayer() {
+  void factOfOneMountCarriesTheMountAfterItsLayer() {
     assertThat(layer.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#operation:spring:shop/GET /health");
   }
 
   @Test
-  void wordNamesTheFactWholeOrWithTheMountAsAPrefix() {
+  void wordNamesTheFactWholeOrWithTheMountAsOnePrefix() {
     assertThat(layer.named("GET /health")).contains(layer.facts().nodes().getFirst().id());
     assertThat(layer.named("shop/GET /health")).contains(layer.facts().nodes().getFirst().id());
   }
 
   @Test
-  void wordNoFactOfTheMountHoldsNamesTheIdWithoutAMount() {
+  void wordNoFactOfTheMountHoldsNamesTheIdWithoutOneMount() {
     assertThat(layer.named("GET /other")).contains(unheld);
   }
 
   @Test
-  void pathStartingWithASlashJoinsTheMountWithExactlyOne() {
+  void pathStartingWithOneSlashJoinsTheMountWithExactlyOne() {
     CanonicalId screen = CanonicalId.namespaced("", "screen", "angular:/cart");
     MountedLayer web =
         new MountedLayer(

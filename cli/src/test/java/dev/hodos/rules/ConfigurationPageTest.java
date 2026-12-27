@@ -19,7 +19,7 @@ class ConfigurationPageTest {
   }
 
   @Test
-  void everyOrganizationKeyHasARowOnTheConfigurationPage() throws Exception {
+  void everyOrganizationKeyHasOneRowOnTheConfigurationPage() throws Exception {
     List<String> keys =
         Arrays.stream(Class.forName("dev.hodos.adapter.config.OrgKey").getRecordComponents())
             .map(RecordComponent::getName)
@@ -35,7 +35,7 @@ class ConfigurationPageTest {
   }
 
   @Test
-  void everyMountKeyHasARowOnTheConfigurationPage() throws Exception {
+  void everyMountKeyHasOneRowOnTheConfigurationPage() throws Exception {
     List<String> keys =
         Arrays.stream(
                 Class.forName("dev.hodos.adapter.config.OrgKey$MountKey").getRecordComponents())
