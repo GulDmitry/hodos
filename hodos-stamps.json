@@ -698,7 +698,7 @@
     "from" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
     "kind" : "mentions",
     "to" : "#code:CommandPagesTest",
-    "fingerprint" : "e7aa285a07da3516fbb5ce50b403ad8dcafd3c698b4cc6e433c71f9b729e9618"
+    "fingerprint" : "915c3128402b538c844821ede96546a58a8b1844d59aee21e203a93e5fcf2383"
   }, {
     "from" : "cli#requirement:the-root-help-ends-with-examples-exit-codes-and-the-usage-page",
     "kind" : "mentions",

@@ -6,7 +6,7 @@ Every command of `hodos --help`, with its arguments, its output and its exit cod
 
 | command | what it does | state |
 |---------|--------------|-------|
-| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | `links`, `structure`, `reachable`, `size`, `lines`, `leaks`, `hidden`, `agents`, `references`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers`, `commands`, `anchors`, `symbols`, `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` built, `navigability` advisory; the rest planned |
+| `hodos check` | Deterministic gates: no model, the same tree gives the same findings. | every gate of the table below, one at a time as `hodos check <gate>`; the advisory ones say so |
 | `hodos diff` | Each requirement added, removed, changed or renamed between two revisions, by canonical id. | `<earlier> [<later>]`, `--format json` built |
 | `hodos impact` | The requirements, capabilities and pages that touched files or symbols reach, each with its reason. | `<path or symbol>...`, `--since <revision>`, `--format json` built |
 | `hodos check meaning` | A model judges the requirement pairs the gates leave undecided; outside `hodos check` and `gate`. | built, advisory: its precision unmeasured |
@@ -25,7 +25,7 @@ Every command of `hodos --help`, with its arguments, its output and its exit cod
 | `hodos source` | Keeps the git sources a server reads: `refresh`. | built |
 | `hodos profile` | Tests and suggests the profile a format is read through. | `profile test`, `profile suggest` built |
 | `hodos app-index` | Writes the app index of the tree and scores a results table of runs. | `app-index`, `app-index score` built |
-| `hodos org` | Reads an organization tree of stores. | `org generate`, `org coverage` built; more planned |
+| `hodos org` | Reads an organization tree of stores. | `org generate`, `org coverage`, `org accept` built; `org draft` experimental |
 | `hodos completion` | Prints the shell script that completes hodos. | `bash`, `zsh` built |
 
 ## `hodos check`
@@ -66,9 +66,16 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `enums` | one concept with other values in two layers: the `one of` list of a requirement, a column's `ENUM`, `CHECK ... IN` or enum type, an entity's enum, an API schema's `enum` |
 | `copy` | a UI state a requirement names whose copy key a catalog of a configured locale lacks |
 | `rules` | a node breaking a SHACL shape of the files `rules` names, over the graph as RDF in `urn:hodos:graph:` |
+| `app-index` | a step or state of the stored app index that no longer exists, a card that no longer matches its requirement |
 | `navigability` | a requirement two links or more below the index, an index page past its fan-out, one link text leading to two files; advisory, the exit code left alone, until set gating |
 | `drift` | a requirement reworded while the code it names stood still since `--since`, or the reverse; advisory unless `drift.gating`; a notice without `--since` |
 | `stamps` | a link stamped in `hodos-stamps.json` whose specification end changed since, a stamp whose link is gone; a notice without the file |
+| `generated` | a committed generated page that differs from the render of this tree, or that a person edited |
+| `correspondence` | a code container with no mount, a mount with no owner, an instance with no container |
+| `architecture` | a relationship of the model that no call between containers supports, or a call it does not name; advisory unless `org.gating` names it |
+| `layers` | a business requirement naming an instance, an environment, a host or a queue; advisory unless `org.gating` names it |
+| `evidence` | a requirement still an unaccepted draft, a fact a drafted requirement cites that does not exist |
+| `patterns` | a requirement statement following no EARS pattern; advisory unless `org.gating` names it |
 
 ```text
 $ hodos check .
@@ -148,7 +155,9 @@ hodos review [<directory>] [--format json]
 Prints each finding `hodos check` reports, each followed by the recommendations of `hodos advise` that clear it, then the
 recommendations clearing none. It analyses nothing of its own and exits as `hodos check`.
 
-## `hodos profile test`
+## `hodos profile`
+
+### `hodos profile test`
 
 ```text
 hodos profile test <name> [<directory>] [--coverage]
@@ -166,7 +175,7 @@ rule `/mentions/1` is fired by no fixture
 Exit 0 when every fixture equals its expected graph, 1 naming each missing or extra node, edge and diagnostic, 2 when the
 profile cannot load. `--coverage` lists each rule no fixture fires, by its JSON Pointer into the profile.
 
-## `hodos profile suggest`
+### `hodos profile suggest`
 
 ```text
 hodos profile suggest [<directory>]
@@ -235,7 +244,11 @@ working tree. Both exit 0, or 2 when they could not run.
 
 ```text
 hodos nav run <cases> [--arm <arm>] [--cases <ids>] [--tree <directory>] [--format json]
-hodos nav draft | bench | score | ablate
+hodos nav draft <cases> [--tree <directory>]
+hodos nav bench <cases> [options]
+hodos nav score <cases> <transcripts> [options]
+hodos nav ablate <cases> --defect <class> [options]
+hodos nav ceiling <cases> [--tree <directory>] [--k <sizes>]
 ```
 
 `run` scores each case under one arm (`raw`, `own`, `flat`, `search`, `neighbours` or `oracle`; default `flat`) and
@@ -261,13 +274,18 @@ first arm; `--private` prints totals only.
 ```text
 hodos org generate [<directory>] [--out <dir>]
 hodos org coverage <gold> [--tree <directory>] [--private]
+hodos org draft <capability> [--tree <directory>]
+hodos org accept <requirement> [--tree <directory>]
 ```
 
 Reads an organization tree of stores. `generate` writes one store a bounded context and a system from the facts of the
 mounted code, its committed SCIP indexes and the architecture model: fact pages and OpenSpec skeletons, no requirement
 text. `--out` names the folder, `org.out` of `hodos.yml` when left out. A file with no generator header is never
 touched. `coverage` scores how much of a hand-labelled written specification the generated
-facts cover; `<gold>` is a TSV with the columns `id`, `class` and `facts`, and `--private` prints totals only.
+facts cover; `<gold>` is a TSV with the columns `id`, `class` and `facts`, and `--private` prints totals only. `draft`
+asks the model of the key `model` for requirements over the facts of one capability and writes those that pass the
+gates, under the draft marker, beside its fact page. `accept` removes a drafted requirement's marker and stamps the
+facts it specifies.
 
 ## `hodos mcp`
 
@@ -300,7 +318,11 @@ without it. An `Origin` other than the bound host gets 403.
   "headers": {"Authorization": "Bearer ${HODOS_MCP_TOKEN}"}}}}
 ```
 
-`hodos source refresh <git URL> --ref <ref>` fetches and serves the ref's new commit; a running server answers from it at
+```text
+hodos source refresh <git URL> --ref <ref>
+```
+
+`refresh` fetches and serves the ref's new commit; a running server answers from it at
 its next call. A webhook runs it; no timer does.
 
 ## Help, colour and `hodos completion`
