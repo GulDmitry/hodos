@@ -63,7 +63,12 @@ public final class TestContextBuilder {
         ports,
         StateDir.open(repository),
         new LoopConfig(
-            "ABC", "release", List.of("gate --rerun-tasks"), List.of("gate"), List.of("--verbose")),
+            "ABC",
+            "release",
+            List.of("gate --rerun-tasks"),
+            List.of("gate"),
+            List.of("gate -Pquick"),
+            List.of("--verbose")),
         new Terminal(new PrintWriter(terminal), new PrintWriter(terminal), Ansi.OFF));
   }
 }

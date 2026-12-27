@@ -1,5 +1,7 @@
 package dev.hodos.harness.gate;
 
+import dev.hodos.harness.launch.Pace;
+import dev.hodos.harness.launch.PaceFile;
 import dev.hodos.harness.verb.Context;
 import java.util.List;
 
@@ -19,12 +21,18 @@ public final class CommitGate {
 
   public int run(List<String> named) {
     String head = context.ports().repo().head();
-    List<String> chosen = named.isEmpty() ? context.config().commitGateSuites() : named;
+    List<String> chosen = named.isEmpty() ? defaultSuites() : named;
     int exit = suites.run("Commit gate", context.repository(), chosen);
     if (exit == 0) {
       context.state().write(GATED, head + "\n");
     }
     return exit;
+  }
+
+  private List<String> defaultSuites() {
+    List<String> turbo = context.config().turboCommitGateSuites();
+    boolean quick = new PaceFile(context.state()).read() == Pace.TURBO && !turbo.isEmpty();
+    return quick ? turbo : context.config().commitGateSuites();
   }
 
   public String batchStart() {

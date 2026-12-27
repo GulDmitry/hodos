@@ -5,17 +5,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-// harness/loop.properties: a suite list is split on `;`, the session flags on spaces.
+// harness/loop.properties: `gate.commit.suites.turbo` replaces the commit suites under turbo; a
+// suite list is split on `;`, the session flags on spaces.
 public record LoopConfig(
     String taskPrefix,
     String branch,
     List<String> endGateSuites,
     List<String> commitGateSuites,
+    List<String> turboCommitGateSuites,
     List<String> sessionFlags) {
 
   public LoopConfig {
     endGateSuites = List.copyOf(endGateSuites);
     commitGateSuites = List.copyOf(commitGateSuites);
+    turboCommitGateSuites = List.copyOf(turboCommitGateSuites);
     sessionFlags = List.copyOf(sessionFlags);
   }
 
@@ -32,6 +35,7 @@ public record LoopConfig(
         properties.getOrDefault("branch", "").strip(),
         split(properties.getOrDefault("gate.end.suites", ""), ";"),
         split(properties.getOrDefault("gate.commit.suites", ""), ";"),
+        split(properties.getOrDefault("gate.commit.suites.turbo", ""), ";"),
         split(properties.getOrDefault("session.flags", ""), " "));
   }
 

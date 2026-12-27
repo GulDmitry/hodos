@@ -192,6 +192,15 @@ reset when the session window has 5 % or less left (`STOP-SESSION`), and 4 on ba
 - **WHEN** the session window has 5 % left
 - **THEN** the exit is 3 and the line names the reset
 
+### Requirement: A pace sets what the loop spends first
+`balanced` SHALL save tokens first (early hand-off, cheapest model that fits, no repeated run); `turbo` SHALL save wall
+time first (larger contexts, `-Pquick` builds, more agents). Both SHALL run independent streams in parallel up to the
+slots and keep every safety rule. The turbo commit gate SHALL run `gate.commit.suites.turbo` (`gate -Pquick`); the end
+gate SHALL run `gate.end.suites` (`CommitGate`). `-Pquick` SHALL turn off property tests, JaCoCo and `pitestDiff`.
+#### Scenario: Turbo commit gate
+- **WHEN** the pace is `turbo` and the commit gate runs
+- **THEN** it runs `gate -Pquick`, and the end gate runs `gate --rerun-tasks`
+
 ### Requirement: The pace and the slots
 `--pace` SHALL print the pace, or keep `balanced` or `turbo` and print it; another word SHALL exit 2 and keep the pace
 (`PaceVerb`). The pace's slots SHALL shrink in proportion when free memory drops under half, never under one

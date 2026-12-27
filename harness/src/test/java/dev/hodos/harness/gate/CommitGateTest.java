@@ -73,4 +73,24 @@ class CommitGateTest {
         .containsExactly(List.of(repository.resolve("gradlew").toString(), "lint"));
     assertThat(gate.batchStart()).isEqualTo("def456");
   }
+
+  @Test
+  void whenPaceIsTurboThenTheCommitGateRunsGateWithQuick() throws Exception {
+    FakeScriptedPrograms programs = new FakeScriptedPrograms(Map.of(), clock, Duration.ZERO);
+    TestContextBuilder builder =
+        new TestContextBuilder(repository)
+            .state("pace", "turbo\n")
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .repo(new FakeRepo("abc123", "release"))
+                    .clock(clock)
+                    .build());
+
+    new CommitGate(builder.build(terminal)).run(List.of());
+
+    assertThat(programs.ran())
+        .extracting(Program::command)
+        .containsExactly(List.of(repository.resolve("gradlew").toString(), "gate", "-Pquick"));
+  }
 }
