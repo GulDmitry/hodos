@@ -23,7 +23,7 @@ final class RouteCommand implements Callable<Integer> {
       index = "0",
       arity = "0..1",
       paramLabel = "<task>",
-      description = "The task in words, not a folder or a file.")
+      description = "Words or a changed file, never a folder.")
   private String task = "";
 
   @Mixin private final VerbOptions options = new VerbOptions();
@@ -33,11 +33,11 @@ final class RouteCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     if (task.isBlank()
-        || Files.exists(Path.of(task))
-        || Files.exists(options.root().resolve(task))) {
+        || Files.isDirectory(Path.of(task))
+        || Files.isDirectory(options.root().resolve(task))) {
       throw new ParameterException(
           spec.commandLine(),
-          "<task> takes words, not a folder or a file, and not nothing: `"
+          "<task> takes words or a file path it changes, never a folder or nothing: `"
               + task
               + "`.\nExample:\n"
               + String.join("\n", spec.usageMessage().footer()));

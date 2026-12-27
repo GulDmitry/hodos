@@ -98,6 +98,21 @@ class RouteCommandTest {
   }
 
   @Test
+  void taskNamingAnExistingFileIsRoutedWithExitZero() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(new StringWriter()))
+            .execute("route", "openspec/specs/check/spec.md", "--tree", root.toString());
+
+    assertThat(exit).isZero();
+  }
+
+  @Test
   void capOfZeroExitsTwoNamingTheKey() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(
@@ -133,15 +148,15 @@ class RouteCommandTest {
 
     assertThat(out.toString())
         .contains("<task>")
-        .contains("words, not a folder or a file")
+        .contains("Words or a changed file, never a folder")
         .contains("hodos route \"fix the links of check/src/LinksGate.java\"");
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {".", "spec.md", ""})
-  void taskNamingTheTreeAnExistingFileOrNothingExitsTwoWithShapeAndExample(String given)
+  @ValueSource(strings = {".", "specs", ""})
+  void taskNamingTheTreeOrFolderOrNothingExitsTwoWithShapeAndExample(String given)
       throws IOException {
-    Files.writeString(root.resolve("spec.md"), "# a\n");
+    Files.createDirectories(root.resolve("specs"));
     StringWriter err = new StringWriter();
 
     int exit =
@@ -151,7 +166,7 @@ class RouteCommandTest {
 
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString())
-        .contains("words, not a folder or a file")
+        .contains("words or a file path it changes, never a folder or nothing")
         .contains("hodos route \"fix the links of check/src/LinksGate.java\"");
   }
 }
