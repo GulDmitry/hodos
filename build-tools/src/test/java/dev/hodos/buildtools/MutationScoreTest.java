@@ -39,4 +39,40 @@ class MutationScoreTest {
     assertThat(result.percent()).isCloseTo(66.67, offset(0.01));
     assertThat(result.line()).isEqualTo("mutation score 66.7%: 2 killed of 4, less 1 equivalent");
   }
+
+  @Test
+  void whenOneModuleHasOneReportAndAnotherHasNoneThenTheScoreIsTakenOverTheOneAndTheOtherIsNamed()
+      throws IOException {
+    Path reported = directory.resolve("core/build/reports/pitest");
+    Files.createDirectories(reported);
+    Files.writeString(
+        reported.resolve("mutations.xml"),
+        """
+        <mutations>
+        <mutation detected='true' status='KILLED'><sourceFile>A.java</sourceFile><mutatedClass>a.A</mutatedClass><mutatedMethod>run</mutatedMethod><lineNumber>1</lineNumber><mutator>org.pitest.X.NegateConditionalsMutator</mutator><description>d</description></mutation>
+        </mutations>
+        """);
+    MutationScore score = new MutationScore("class\tmethod\tmutator\treason\n");
+
+    List<String> lines =
+        score.lines(
+            List.of(
+                reported.resolve("mutations.xml"),
+                directory.resolve("cli/build/reports/pitest/mutations.xml")));
+
+    assertThat(lines)
+        .containsExactly(
+            "no mutation report: cli", "mutation score 100.0%: 1 killed of 1, less 0 equivalent");
+  }
+
+  @Test
+  void whenNoModuleHasAnyReportThenItSaysNoReportAndGivesNoScore() {
+    MutationScore score = new MutationScore("class\tmethod\tmutator\treason\n");
+
+    List<String> lines =
+        score.lines(List.of(directory.resolve("cli/build/reports/pitest/mutations.xml")));
+
+    assertThat(lines)
+        .containsExactly("no mutation report: cli", "no mutation report in any module: no score");
+  }
 }

@@ -2,6 +2,7 @@ package dev.hodos.buildtools;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -31,10 +32,26 @@ public final class MutationScore {
   }
 
   public static void main(String[] args) {
-    Score score =
-        new MutationScore(PitestDiff.read(args[0]))
-            .of(Arrays.stream(args).skip(1).map(Path::of).toList());
-    Stream.of(score.line()).forEach(System.out::println);
+    new MutationScore(PitestDiff.read(args[0]))
+        .lines(Arrays.stream(args).skip(1).map(Path::of).toList())
+        .forEach(System.out::println);
+  }
+
+  List<String> lines(List<Path> reports) {
+    List<Path> present = reports.stream().filter(Files::exists).toList();
+    Stream<String> missing =
+        reports.stream()
+            .filter(report -> !Files.exists(report))
+            .map(report -> "no mutation report: " + module(report));
+    Stream<String> score =
+        present.isEmpty()
+            ? Stream.of("no mutation report in any module: no score")
+            : Stream.of(of(present).line());
+    return Stream.concat(missing, score).toList();
+  }
+
+  private static String module(Path report) {
+    return report.getName(report.getNameCount() - 5).toString();
   }
 
   Score of(List<Path> reports) {
