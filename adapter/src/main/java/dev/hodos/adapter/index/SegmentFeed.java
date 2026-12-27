@@ -9,6 +9,7 @@ import static dev.hodos.adapter.index.FolderTables.NODES;
 import static dev.hodos.adapter.index.FolderTables.RAW_POSTINGS;
 import static dev.hodos.adapter.index.FolderTables.REQUIREMENTS;
 import static dev.hodos.adapter.index.FolderTables.ROUTES;
+import static dev.hodos.adapter.index.FolderTables.STORE_REQUIREMENTS;
 import static dev.hodos.adapter.index.FolderTables.TERMS;
 
 import dev.hodos.core.graph.NodeKind;
@@ -20,6 +21,7 @@ import dev.hodos.core.index.IndexStats;
 import dev.hodos.core.index.IndexTerm;
 import dev.hodos.core.index.Route;
 import dev.hodos.core.index.Segment;
+import dev.hodos.core.index.StoreFolders;
 import java.util.Iterator;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -57,6 +59,8 @@ final class SegmentFeed {
     sorters.add(FILE_NODES, node.span().file() + END + node.id(), json);
     if (node.kind() == NodeKind.REQUIREMENT) {
       sorters.add(REQUIREMENTS, node.id(), json);
+      StoreFolders.of(node.span().file())
+          .ifPresent(store -> sorters.add(STORE_REQUIREMENTS, store + END + node.id(), json));
     } else if (node.kind() == NodeKind.CAPABILITY) {
       sorters.add(CAPABILITIES, node.id(), json);
     }

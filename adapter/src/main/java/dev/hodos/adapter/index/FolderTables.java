@@ -21,6 +21,7 @@ final class FolderTables {
   static final String TERMS = "terms";
   static final String ROUTES = "routes";
   static final String REQUIREMENTS = "requirements";
+  static final String STORE_REQUIREMENTS = "store-requirements";
   static final String CAPABILITIES = "capabilities";
   static final String FILE_NODES = "file-nodes";
   static final String RAW_POSTINGS = "postings-raw";
@@ -44,6 +45,7 @@ final class FolderTables {
         TERMS,
         ROUTES,
         REQUIREMENTS,
+        STORE_REQUIREMENTS,
         CAPABILITIES,
         FILE_NODES);
   }
@@ -62,6 +64,11 @@ final class FolderTables {
 
   List<TableLines.Row> after(String name, String afterId, int most) {
     return table(name).scan(afterId + END, _ -> true, most);
+  }
+
+  List<TableLines.Row> afterIn(String name, String store, String afterId, int most) {
+    String prefix = store + END;
+    return table(name).scan(prefix + afterId + END, key -> key.startsWith(prefix), most);
   }
 
   <T> T parse(String json, Class<T> type) {

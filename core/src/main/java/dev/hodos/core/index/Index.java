@@ -109,6 +109,17 @@ public record Index(
   }
 
   @Override
+  public List<IndexNode> requirements(String store, String afterId, int most) {
+    return nodes.stream()
+        .filter(node ->
+            node.kind() == NodeKind.REQUIREMENT
+                && node.id().compareTo(afterId) > 0
+                && StoreFolders.of(node.span().file()).filter(store::equals).isPresent())
+        .limit(most)
+        .toList();
+  }
+
+  @Override
   public List<IndexNode> capabilities(String afterId, int most) {
     return of(NodeKind.CAPABILITY, afterId, most);
   }

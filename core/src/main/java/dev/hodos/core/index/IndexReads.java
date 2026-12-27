@@ -25,6 +25,11 @@ public interface IndexReads {
 
   List<IndexNode> requirements(String afterId, int most);
 
+  /**
+   * The requirements whose file is in one store of an organization tree, after an id, in id order.
+   */
+  List<IndexNode> requirements(String store, String afterId, int most);
+
   List<IndexNode> capabilities(String afterId, int most);
 
   /** The nodes whose span is in one file, in id order. */

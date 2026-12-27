@@ -125,6 +125,11 @@ final class TestIndexBuilder {
     answers.add(reads.requirements("", 5));
     answers.add(reads.requirements(index.nodes().get(index.nodes().size() / 2).id(), 3));
     answers.add(reads.capabilities("", Integer.MAX_VALUE));
+    List<String> stores = List.of("business/s0", "business/s1", "business/s2", "business/absent");
+    stores.forEach(store -> {
+      answers.add(reads.requirements(store, "", Integer.MAX_VALUE));
+      answers.add(reads.requirements(store, index.nodes().get(index.nodes().size() / 2).id(), 2));
+    });
     index.nodes().stream()
         .map(node -> node.span().file())
         .distinct()
@@ -150,7 +155,7 @@ final class TestIndexBuilder {
   private IndexNode node(int i) {
     SortedMap<String, String> fields = new TreeMap<>();
     fields.put("title", "Node " + i + "\twith\ttabs");
-    String file = "f" + (i % 3) + "/spec.md";
+    String file = "business/s" + (i % 3) + "/c/spec.md";
     return new IndexNode(
         "f" + (i % 3) + "#" + i,
         kinds().get(random.nextInt(kinds().size())),

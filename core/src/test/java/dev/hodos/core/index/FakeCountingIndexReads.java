@@ -35,6 +35,13 @@ final class FakeCountingIndexReads extends ForwardingIndexReads {
   }
 
   @Override
+  public List<IndexNode> requirements(String store, String afterId, int most) {
+    List<IndexNode> rows = reads.requirements(store, afterId, most);
+    requirementRowsRead += rows.size();
+    return rows;
+  }
+
+  @Override
   public PostingList postings(String word) {
     return new Counted(reads.postings(word));
   }

@@ -10,6 +10,7 @@ import static dev.hodos.adapter.index.FolderTables.POSTINGS;
 import static dev.hodos.adapter.index.FolderTables.REQUIREMENTS;
 import static dev.hodos.adapter.index.FolderTables.ROUTES;
 import static dev.hodos.adapter.index.FolderTables.STATS;
+import static dev.hodos.adapter.index.FolderTables.STORE_REQUIREMENTS;
 import static dev.hodos.adapter.index.FolderTables.TERMS;
 
 import dev.hodos.core.graph.EdgeKind;
@@ -85,6 +86,11 @@ final class FolderReads implements IndexReads {
   @Override
   public List<IndexNode> requirements(String afterId, int most) {
     return nodes(tables.after(REQUIREMENTS, afterId, most));
+  }
+
+  @Override
+  public List<IndexNode> requirements(String store, String afterId, int most) {
+    return nodes(tables.afterIn(STORE_REQUIREMENTS, store, afterId, most));
   }
 
   @Override

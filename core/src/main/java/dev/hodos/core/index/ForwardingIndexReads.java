@@ -43,6 +43,11 @@ abstract class ForwardingIndexReads implements IndexReads {
   }
 
   @Override
+  public List<IndexNode> requirements(String store, String afterId, int most) {
+    return reads.requirements(store, afterId, most);
+  }
+
+  @Override
   public List<IndexNode> capabilities(String afterId, int most) {
     return reads.capabilities(afterId, most);
   }
