@@ -1,2 +1,2 @@
 model: {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: m, local: true}
-meaning: {gating: true}
+gating: [meaning]

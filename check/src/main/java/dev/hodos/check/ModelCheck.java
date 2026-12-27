@@ -1,6 +1,7 @@
 package dev.hodos.check;
 
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.Node;
@@ -77,7 +78,7 @@ public final class ModelCheck {
   }
 
   private boolean gating() {
-    if (!calibration.meaning().gating()) {
+    if (!calibration.gating().sets(ID)) {
       return false;
     }
     Optional<Precision> stored =
@@ -176,7 +177,7 @@ public final class ModelCheck {
     return gating && !verdict.rule() ? finding : finding.asAdvisory();
   }
 
-  public record Calibration(String model, Meaning meaning, List<Precision> stored) {
+  public record Calibration(String model, Meaning meaning, Gating gating, List<Precision> stored) {
 
     public Calibration {
       stored = List.copyOf(stored);

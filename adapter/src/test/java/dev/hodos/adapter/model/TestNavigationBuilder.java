@@ -48,6 +48,6 @@ final class TestNavigationBuilder {
             OptionalDouble.empty(),
             OptionalDouble.empty(),
             OptionalDouble.empty()),
-        new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600)));
+        new Advisory(new Meaning(0.9), new Proving(List.of(), 600)));
   }
 }

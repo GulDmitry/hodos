@@ -82,7 +82,7 @@ record GateRun(
                           earlier.map(folder ->
                               new RevisionAssembly().revision(folder, cache.declaredTypes())),
                           symbols,
-                          configuration.drift(),
+                          configuration.gating(),
                           new StampsFile(root),
                           new Exemptions(configuration.exempt()))
                       .select(selected).stream())

@@ -7,10 +7,9 @@ import dev.hodos.core.config.Caps;
 import dev.hodos.core.config.Commands;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.Disclosure;
-import dev.hodos.core.config.Drift;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.GateSettings;
-import dev.hodos.core.config.Hidden;
+import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.Layers;
 import dev.hodos.core.config.Navigability;
 import dev.hodos.core.config.OrgSettings;
@@ -49,7 +48,7 @@ final class TestConfigurationBuilder {
             Optional.empty(),
             List.of(),
             List.of(),
-            new Navigability(false, 50)),
+            new Navigability(50)),
         List.of(
             new Exemption(
                 "**/changes/archive/**",
@@ -71,7 +70,7 @@ final class TestConfigurationBuilder {
                 List.of("reachable"),
                 "a template is copied into a change, not read in place")),
         new Budgets(500, 1200, 40),
-        new Disclosure("leak-terms.local.txt", Hidden.defaults(), AgentFiles.defaults()),
+        new Disclosure("leak-terms.local.txt", HiddenKey.defaults(), AgentFiles.defaults()),
         new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
         new Layers(
             new SourceCode(List.of("src/main/java"), new TreeMap<>(), new TreeMap<>()),
@@ -83,7 +82,7 @@ final class TestConfigurationBuilder {
             read.nav(),
             read.wording(),
             Commands.none(),
-            new Drift(false),
+            Gating.none(),
             AppIndexSettings.defaults(),
             OrgSettings.none()));
   }
@@ -107,12 +106,12 @@ final class TestConfigurationBuilder {
             Optional.of("docs/site"),
             List.of("https://example.com/acme/blob/main/"),
             List.of("openspec/specs/README.md"),
-            new Navigability(true, 12)),
+            new Navigability(12)),
         List.of(new Exemption("backlog/**", List.of("reachable"), "a task is read from the board")),
         new Budgets(200, 900, 30),
         new Disclosure(
             "terms.local.txt",
-            new Hidden(true, Hidden.defaults().cues(), Hidden.defaults().files()),
+            HiddenKey.defaults(),
             new AgentFiles(Optional.of("0.66.2"), Optional.of("agnix.json"))),
         new Caps(120, 4000, new TokenCaps(600, 1000, 900, 800, 700), 3, 2, 4),
         new Layers(
@@ -130,7 +129,7 @@ final class TestConfigurationBuilder {
             new Commands(
                 List.of(
                     new Commands.KnownTarget("gradle", "test", "the java plugin registers it"))),
-            new Drift(true),
+            Gating.of("hidden", "drift", "navigability", "layers"),
             new AppIndexSettings(
                 "build/app-index", List.of("POST /orders/*/send"), List.of("POST /orders/*/void")),
             new OrgSettings(
@@ -144,7 +143,6 @@ final class TestConfigurationBuilder {
                         Optional.of("the shop front end"))),
                 List.of(new Context("ordering", Store.BUSINESS, List.of("cart-*"))),
                 Optional.of("org"),
-                List.of("**/legacy/**"),
-                List.of("layers"))));
+                List.of("**/legacy/**"))));
   }
 }

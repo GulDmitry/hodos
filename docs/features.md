@@ -23,7 +23,7 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | The `navigability` gate | advisory | [check](../openspec/specs/check/spec.md) |
 | The `app-index` gate: the stored app index against its requirements | built | [app-index](../openspec/specs/app-index/spec.md) |
 | The organization gates `generated`, `correspondence`, `evidence` | built | [org](../openspec/specs/org/spec.md) |
-| The organization gates `architecture`, `layers`, `patterns` | advisory unless `org.gating` names them | [org](../openspec/specs/org/spec.md) |
+| The organization gates `architecture`, `layers`, `patterns` | advisory unless `gating` names them | [org](../openspec/specs/org/spec.md) |
 | `hodos check meaning`: a model judges requirement pairs the gates leave undecided | advisory | [consistency](../openspec/specs/consistency/spec.md) |
 | The compiled index and `hodos index`, `hodos route`, `hodos search`, `hodos open`, `hodos neighbours`, `hodos export llms-txt` | built | [index](../openspec/specs/index/spec.md) |
 | `hodos index --write`: a model writes a line and queries of each requirement, kept for the `nav` arms | built, a `nav` variant only | [index-cost](research/index-cost.md#verdict) |

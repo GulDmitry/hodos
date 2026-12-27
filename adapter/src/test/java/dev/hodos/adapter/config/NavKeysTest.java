@@ -49,7 +49,7 @@ class NavKeysTest {
                     OptionalDouble.empty(),
                     OptionalDouble.empty(),
                     OptionalDouble.empty()),
-                new Advisory(new Meaning(false, 0.9), new Proving(List.of(), 600))));
+                new Advisory(new Meaning(0.9), new Proving(List.of(), 600))));
   }
 
   @Test
@@ -67,7 +67,7 @@ class NavKeysTest {
           {driver: openai-compatible, endpoint: 'http://localhost:11434/v1',
            name: nomic-embed-text, local: true}
         corpus: {private: true}
-        meaning: {gating: true, floor: 0.95}
+        meaning: {floor: 0.95}
         proof: {command: [./gradlew, test], time-limit: 900}
         """);
 
@@ -104,8 +104,7 @@ class NavKeysTest {
                     OptionalDouble.of(2),
                     OptionalDouble.of(0.01),
                     OptionalDouble.of(3)),
-                new Advisory(
-                    new Meaning(true, 0.95), new Proving(List.of("./gradlew", "test"), 900))));
+                new Advisory(new Meaning(0.95), new Proving(List.of("./gradlew", "test"), 900))));
   }
 
   @Test

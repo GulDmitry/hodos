@@ -6,6 +6,7 @@ import dev.hodos.adapter.org.ScipInputs;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.scip.ScipIndex;
 import dev.hodos.adapter.targets.TextTargets;
+import dev.hodos.check.AdvisoryGate;
 import dev.hodos.check.AnchorsGate;
 import dev.hodos.check.AppIndexGate;
 import dev.hodos.check.ArchitectureDriftGate;
@@ -13,6 +14,7 @@ import dev.hodos.check.CommandsGate;
 import dev.hodos.check.CorrespondenceGate;
 import dev.hodos.check.EvidenceGate;
 import dev.hodos.check.GeneratedGate;
+import dev.hodos.check.HiddenGate;
 import dev.hodos.check.LayerSeparationGate;
 import dev.hodos.check.NavigabilityGate;
 import dev.hodos.check.OutcomesGate;
@@ -22,6 +24,7 @@ import dev.hodos.check.SymbolsGate;
 import dev.hodos.core.appindex.AppIndexCompiler;
 import dev.hodos.core.appindex.Effects;
 import dev.hodos.core.config.Configuration;
+import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.OrgSettings;
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.org.render.Limits;
@@ -153,13 +156,20 @@ final class Gates {
                         org.mounts())),
                 org.out().orElse(OrgGenerateCommand.DEFAULT_OUT)));
     all.put("correspondence", () -> new CorrespondenceGate(org.contexts()));
-    all.put("architecture", () -> new ArchitectureDriftGate(org.isGating("architecture")));
-    all.put("layers", () -> new LayerSeparationGate(org.isGating("layers")));
+    all.put("architecture", () -> new ArchitectureDriftGate());
+    all.put("layers", () -> new LayerSeparationGate());
     all.put("evidence", EvidenceGate::new);
-    all.put("patterns", () -> new PatternsGate(org.isGating("patterns")));
+    all.put("patterns", () -> new PatternsGate());
     return all.entrySet().stream()
         .filter(entry -> ids.isEmpty() || ids.contains(entry.getKey()))
-        .map(entry -> entry.getValue().get())
+        .map(entry -> demoted(entry.getValue().get(), configuration.gating()))
         .toList();
+  }
+
+  static Gate demoted(Gate gate, Gating gating) {
+    if (!Gating.advisory().contains(gate.id()) || gating.sets(gate.id())) {
+      return gate;
+    }
+    return new AdvisoryGate(gate, "hidden".equals(gate.id()) ? HiddenGate::isComment : any -> true);
   }
 }

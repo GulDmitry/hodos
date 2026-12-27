@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Gating;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -117,7 +118,7 @@ class ConfigurationReaderTest {
           .hasMessage(
               root.resolve("hodos.yml")
                   + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
-                  + " commands, corpus, drift, embedding, enums, exempt, hidden, index,"
+                  + " commands, corpus, embedding, enums, exempt, gating, hidden, index,"
                   + " index-summaries, layers, leak-terms, locales, markers, meaning, model, nav,"
                   + " navigability, node-chars, org, page-lines, profile, proof, roots, rules,"
                   + " sentence-words, site-root, site-urls");
@@ -263,8 +264,8 @@ class ConfigurationReaderTest {
               + " text",
           "'org: {mounts: {web: {path: x, reason: '' ''}}}'"
               + " | key `org.mounts.web.reason` holds no text",
-          "'org: {gating: [generated]}' | key `org.gating` names `generated`, none of"
-              + " [architecture, layers, patterns]"
+          "'org: {gating: [layers]}' | key `org.gating` is no key; the top-level key `gating`"
+              + " lists the gates"
         })
     void organizationKeyWithoutItsFolderGlobOrTextExitsTwoNamingIt(String text, String problem)
         throws IOException {
@@ -276,6 +277,60 @@ class ConfigurationReaderTest {
           .isInstanceOf(ConfigurationException.class)
           .hasMessageStartingWith(file.toString())
           .hasMessageEndingWith(problem);
+    }
+  }
+
+  @Nested
+  class GatingKey {
+
+    @TempDir private Path root;
+
+    @Test
+    void whenGatingNamesAnAdvisoryGateThenThatGateIsSetGating() throws IOException {
+      Files.writeString(root.resolve("hodos.yml"), "gating: [patterns, hidden]\n");
+
+      Gating gating =
+          new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+              .read(root)
+              .gating();
+
+      assertThat(gating.sets("patterns")).isTrue();
+      assertThat(gating.sets("hidden")).isTrue();
+      assertThat(gating.sets("layers")).isFalse();
+    }
+
+    @Test
+    void whenGatingNamesGateThatIsNeverAdvisoryThenReadingFailsNamingTheKeyAndTheSeven()
+        throws IOException {
+      Path file = Files.writeString(root.resolve("hodos.yml"), "gating: [links]\n");
+      ConfigurationReader reader =
+          new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"));
+
+      assertThatThrownBy(() -> reader.read(root))
+          .isInstanceOf(ConfigurationException.class)
+          .hasMessage(
+              file
+                  + ": key `gating` names `links`, none of [hidden, drift, navigability,"
+                  + " meaning, architecture, layers, patterns]");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "drift: {gating: true}, drift",
+      "hidden: {gating: true}, hidden.gating",
+      "navigability: {gating: true}, navigability.gating",
+      "meaning: {gating: true}, meaning.gating"
+    })
+    void whenKeyOfGateHoldsGatingThenReadingFailsNamingTheTopLevelKey(String text, String key)
+        throws IOException {
+      Path file = Files.writeString(root.resolve("hodos.yml"), text + "\n");
+      ConfigurationReader reader =
+          new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"));
+
+      assertThatThrownBy(() -> reader.read(root))
+          .isInstanceOf(ConfigurationException.class)
+          .hasMessage(
+              file + ": key `" + key + "` is no key; the top-level key `gating` lists the gates");
     }
   }
 
@@ -324,13 +379,11 @@ class ConfigurationReaderTest {
           rules: ['rules/*.ttl']
           locales: [en, de]
           enums: {catalogs: {orders.status: order.status}}
-          navigability: {gating: true, fan-out: 12}
-          hidden: {gating: true}
+          navigability: {fan-out: 12}
           markers: [TBD]
           agents: {version: 0.66.2, report: agnix.json}
           commands:
             known: [{runner: gradle, target: test, reason: the java plugin registers it}]
-          drift: {gating: true}
           app-index: {path: build/app-index, outward: ['POST /orders/*/send'], irreversible: ['POST /orders/*/void']}
           org:
             model: model/workspace.json
@@ -338,7 +391,7 @@ class ConfigurationReaderTest {
             contexts: {ordering: ['cart-*']}
             out: org
             ignore: ['**/legacy/**']
-            gating: [layers]
+          gating: [hidden, drift, navigability, layers]
           """);
 
       Configuration read =

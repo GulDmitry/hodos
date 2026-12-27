@@ -24,17 +24,10 @@ import java.util.Set;
  * The model's relationships between containers and the calls and queues the code holds between them
  * agree, whichever way each points. A relationship to a data store or an external system is not
  * judged: the code gives no call for it, and nor is one between containers a mount does not hold.
- * Advisory until its precision is measured, unless set gating.
  */
 public final class ArchitectureDriftGate implements Gate {
 
   private static final String ID = "architecture";
-
-  private final boolean gating;
-
-  public ArchitectureDriftGate(boolean gating) {
-    this.gating = gating;
-  }
 
   @Override
   public String id() {
@@ -107,8 +100,7 @@ public final class ArchitectureDriftGate implements Gate {
   }
 
   private Finding finding(Edge edge, String message) {
-    Finding finding = new Finding(ID, edge.span().file(), edge.span().firstLine(), message);
-    return gating ? finding : finding.asAdvisory();
+    return new Finding(ID, edge.span().file(), edge.span().firstLine(), message);
   }
 
   private static Set<Pair> pairs(List<Edge> edges) {

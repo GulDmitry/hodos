@@ -19,7 +19,6 @@ sentence-words: 40
 leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
 markers: [TBD, TBC, TODO]  # the words the `markers` gate reports in prose; replaces the profile's list, an empty list gives a notice
 hidden:                    # the `hidden` gate
-  gating: false            # true: a comment reading as an instruction fails the run; false, the default: advisory
   cues: ['ignore|instructions']   # the patterns of a comment reading as an instruction; replaces the built-in cues
   files: ['.claude/**']    # the entry files and folders it reads; the defaults are built in, one per agent tool
 agents:                    # the `agents` gate
@@ -41,13 +40,12 @@ caps:                      # the index's caps; these are the defaults
   dense-nodes: 10           # the nearest nodes an embedding ranks into search; unmeasured
   index-tokens: 2000        # the cap of the index verb's answer; unmeasured
   route-requirements: 3     # the most requirement ids a route line names; unmeasured
-drift: {gating: false}     # true: drift findings fail the run
+gating: [layers]           # the advisory gates whose findings fail the run: hidden, drift, navigability, meaning, architecture, layers, patterns; none by default
 app-index:                 # `hodos app-index` and its gate
   path: app-index         # the folder the app index is written to; the default
   outward: ['POST /orders/*/send']   # operations and routes of the effect class outward; none by default
   irreversible: ['DELETE /orders/*'] # likewise irreversible, taken before outward; none by default
 navigability:              # the navigability lint; these are the defaults
-  gating: false            # true: its findings fail the run
   fan-out: 50              # the most files and folders an index page links; unmeasured
 code:
   sources: [src/main/java]         # where a named symbol is looked up; the default
@@ -70,8 +68,7 @@ locales: [en, de]                  # the locales every UI state needs its text i
 enums:
   catalogs: { orders.status: order.status } # a concept's key prefix: `enums` reads the keys under it as values
 meaning:                   # the model check; these are the defaults
-  gating: false            # true: its findings fail the run, once its stored precision holds the floor
-  floor: 0.9               # the least stored precision to gate; an estimate
+  floor: 0.9               # the least stored precision `meaning` fails the run at, when `gating` names it; an estimate
 proof:                     # what hodos proof runs
   command: [./gradlew, test]       # the tests, writing JUnit XML reports; none by default
   time-limit: 600          # seconds one test run may take; the default, unmeasured
@@ -111,13 +108,14 @@ org:                       # an organization tree; its presence makes `organizat
     billing: ['billing/**']
   out: organization                # the folder `org generate` writes the stores to; the default
   ignore: ['**/vendor/**']         # globs a mount's scan leaves out; none by default
-  gating: [layers]                 # the advisory gates whose findings fail the run: architecture, layers, patterns; none by default
 corpus:
   private: false           # true: only a model marked local is called
 ```
 
 The profile `openspec` roots `README.md`, every spec and every active change, and exempts archived changes; a key
 written replaces that default.
+
+The old keys `drift.gating`, `hidden.gating`, `navigability.gating`, `meaning.gating` and `org.gating` exit 2 naming `gating`.
 
 A key hodos does not know, a repeated key, a value of the wrong shape, an exemption without a reason or a profile hodos
 does not have exits 2 and says what is wrong. So does a cap or a nav limit of zero or less.

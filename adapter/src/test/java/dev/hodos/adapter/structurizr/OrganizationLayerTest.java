@@ -33,12 +33,7 @@ class OrganizationLayerTest {
         OrganizationLayer.of(
             root,
             new OrgSettings(
-                Optional.of("workspace.json"),
-                List.of(),
-                List.of(),
-                Optional.empty(),
-                List.of(),
-                List.of()),
+                Optional.of("workspace.json"), List.of(), List.of(), Optional.empty(), List.of()),
             List.of(
                 new Mount(
                     "api", "api", Optional.of("Shop/Api"), Optional.empty(), Optional.empty())));
@@ -59,8 +54,7 @@ class OrganizationLayerTest {
     OrganizationLayer layer =
         OrganizationLayer.of(
             Path.of("."),
-            new OrgSettings(
-                Optional.empty(), List.of(), List.of(), Optional.empty(), List.of(), List.of()),
+            new OrgSettings(Optional.empty(), List.of(), List.of(), Optional.empty(), List.of()),
             List.of());
 
     assertThat(layer.kinds()).isEmpty();
@@ -72,12 +66,7 @@ class OrganizationLayerTest {
             OrganizationLayer.of(
                 root,
                 new OrgSettings(
-                    Optional.of("missing.json"),
-                    List.of(),
-                    List.of(),
-                    Optional.empty(),
-                    List.of(),
-                    List.of()),
+                    Optional.of("missing.json"), List.of(), List.of(), Optional.empty(), List.of()),
                 List.of()))
         .isInstanceOf(ConfigurationException.class)
         .hasMessageContaining("missing.json");
@@ -96,7 +85,6 @@ class OrganizationLayerTest {
                     List.of(),
                     List.of(),
                     Optional.empty(),
-                    List.of(),
                     List.of()),
                 List.of(
                     new Mount(

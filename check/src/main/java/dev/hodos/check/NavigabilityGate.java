@@ -66,9 +66,7 @@ public final class NavigabilityGate implements Gate {
                 ambiguous(graph))
             .flatMap(each -> each)
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line));
-    return new GateResult(
-        found.map(finding -> navigability.gating() ? finding : finding.asAdvisory()).toList(),
-        notices);
+    return new GateResult(found.toList(), notices);
   }
 
   private static Stream<Finding> depths(

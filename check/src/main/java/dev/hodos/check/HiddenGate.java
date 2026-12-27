@@ -20,16 +20,15 @@ public final class HiddenGate implements Gate {
 
   private static final String ID = "hidden";
   private static final int QUOTED = 60;
+  private static final String COMMENT = "comment `";
   private static final int NEWLINE = '\n';
 
   private final Invisible invisible = new Invisible();
   private final Cues cues;
-  private final boolean gating;
   private final List<EntryFile> entries;
 
   public HiddenGate(Hidden hidden, List<EntryFile> entries) {
     cues = new Cues(hidden.cues());
-    this.gating = hidden.gating();
     this.entries = List.copyOf(entries);
   }
 
@@ -114,12 +113,15 @@ public final class HiddenGate implements Gate {
                 ID,
                 comment.span().file(),
                 comment.span().firstLine(),
-                "comment `"
+                COMMENT
                     + quoted(comment)
                     + "` reads as an instruction to an agent: `"
                     + cue
-                    + "`",
-                !gating));
+                    + "`"));
+  }
+
+  public static boolean isComment(Finding finding) {
+    return finding.message().startsWith(COMMENT);
   }
 
   private static String quoted(Comment comment) {

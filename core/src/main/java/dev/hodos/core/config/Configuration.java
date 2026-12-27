@@ -28,8 +28,8 @@ public record Configuration(
     return settings.commands();
   }
 
-  public Drift drift() {
-    return settings.drift();
+  public Gating gating() {
+    return settings.gating();
   }
 
   public AppIndexSettings appIndex() {

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class NavigabilityGateTest {
 
   @Test
-  void oneTextLinkedTwiceToTwoFilesGivesOneAdvisoryFindingNamingThePageAndBothTargets() {
+  void oneTextLinkedTwiceToTwoFilesGivesOneFindingNamingThePageAndBothTargets() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
@@ -85,7 +85,7 @@ class NavigabilityGateTest {
                     Optional.empty(),
                     List.of(),
                     List.of("README.md"),
-                    new Navigability(false, 50)))
+                    new Navigability(50)))
             .run(tree);
 
     assertThat(result)
@@ -96,8 +96,7 @@ class NavigabilityGateTest {
                         "navigability",
                         "README.md",
                         3,
-                        "link text `details` leads to 2 files on one page: `a.md`, `b.md`",
-                        true)),
+                        "link text `details` leads to 2 files on one page: `a.md`, `b.md`")),
                 List.of(
                     "the profile gives no requirements, so no requirement's depth was measured")));
   }
@@ -140,7 +139,7 @@ class NavigabilityGateTest {
                     Optional.empty(),
                     List.of(),
                     List.of("README.md"),
-                    new Navigability(false, 50)))
+                    new Navigability(50)))
             .run(tree);
 
     assertThat(result.findings())
@@ -149,40 +148,7 @@ class NavigabilityGateTest {
                 "navigability",
                 "specs/pay.md",
                 4,
-                "requirement `specs/pay.md#settle` is 2 links from the index `README.md`",
-                true));
-  }
-
-  @Test
-  void lintSetGatingGivesItsFindingNotAdvisory() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .document("README.md")
-                .document("a.md")
-                .document("b.md")
-                .link("README.md", 3, "a.md", "a.md")
-                .link("README.md", 4, "b.md", "b.md")
-                .build(),
-            Set.of());
-
-    GateResult result =
-        new NavigabilityGate(
-                new Reach(
-                    List.of("AGENTS.md"),
-                    Optional.empty(),
-                    List.of(),
-                    List.of("README.md"),
-                    new Navigability(true, 1)))
-            .run(tree);
-
-    assertThat(result.findings())
-        .containsExactly(
-            new Finding(
-                "navigability",
-                "README.md",
-                1,
-                "index page `README.md` links 2 targets, past its fan-out budget of 1"));
+                "requirement `specs/pay.md#settle` is 2 links from the index `README.md`"));
   }
 
   @Test
@@ -217,7 +183,7 @@ class NavigabilityGateTest {
                     Optional.empty(),
                     List.of(),
                     List.of("README.md"),
-                    new Navigability(false, 2)))
+                    new Navigability(2)))
             .run(tree);
 
     assertThat(result.findings())
@@ -226,8 +192,7 @@ class NavigabilityGateTest {
                 "navigability",
                 "README.md",
                 1,
-                "index page `README.md` links 3 targets, past its fan-out budget of 2",
-                true));
+                "index page `README.md` links 3 targets, past its fan-out budget of 2"));
   }
 
   @Test
@@ -257,7 +222,7 @@ class NavigabilityGateTest {
                     Optional.empty(),
                     List.of(),
                     List.of(),
-                    new Navigability(false, 1)))
+                    new Navigability(1)))
             .run(tree);
 
     assertThat(result)
@@ -268,8 +233,7 @@ class NavigabilityGateTest {
                         "navigability",
                         "specs/pay.md",
                         4,
-                        "requirement `specs/pay.md#settle` is 2 links from the index `AGENTS.md`",
-                        true)),
+                        "requirement `specs/pay.md#settle` is 2 links from the index `AGENTS.md`")),
                 List.of(
                     "no index page is configured, so depth and fan-out are counted"
                         + " from the roots")));
@@ -284,7 +248,7 @@ class NavigabilityGateTest {
                         Optional.empty(),
                         List.of(),
                         List.of(),
-                        new Navigability(false, 50)))
+                        new Navigability(50)))
                 .id())
         .isEqualTo("navigability");
   }
@@ -301,7 +265,7 @@ class NavigabilityGateTest {
                     Optional.empty(),
                     List.of(),
                     List.of("specs/README.md"),
-                    new Navigability(false, 50)))
+                    new Navigability(50)))
             .run(tree);
 
     assertThat(result.notices())
@@ -340,7 +304,7 @@ class NavigabilityGateTest {
                     Optional.empty(),
                     List.of(),
                     List.of("business/*/index.md"),
-                    new Navigability(true, 50)))
+                    new Navigability(50)))
             .run(tree);
 
     assertThat(result).isEqualTo(new GateResult(List.of(), List.of()));

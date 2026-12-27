@@ -17,18 +17,12 @@ import java.util.regex.Pattern;
 
 /**
  * A requirement of a business store speaks of the business, so it names no instance, environment,
- * host or queue of the deployment. Advisory until its precision is measured, unless set gating.
+ * host or queue of the deployment.
  */
 public final class LayerSeparationGate implements Gate {
 
   private static final String ID = "layers";
   private static final Pattern BUSINESS = Pattern.compile("(^|/)business/[^/]+/");
-
-  private final boolean gating;
-
-  public LayerSeparationGate(boolean gating) {
-    this.gating = gating;
-  }
 
   @Override
   public String id() {
@@ -60,7 +54,7 @@ public final class LayerSeparationGate implements Gate {
     if (Pattern.compile("(?<![\\w-])" + Pattern.quote(term) + "(?![\\w-])")
         .matcher(line.text())
         .find()) {
-      Finding finding =
+      found.add(
           new Finding(
               ID,
               requirement.span().file(),
@@ -69,8 +63,7 @@ public final class LayerSeparationGate implements Gate {
                   + kind
                   + " `"
                   + term
-                  + "`; the infrastructure store of its system holds it");
-      found.add(gating ? finding : finding.asAdvisory());
+                  + "`; the infrastructure store of its system holds it"));
     }
   }
 

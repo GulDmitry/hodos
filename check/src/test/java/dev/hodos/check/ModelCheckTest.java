@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.Meaning;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
@@ -76,7 +77,10 @@ class ModelCheckTest {
             new FakeModel(),
             Duration.ofMinutes(10),
             new ModelCheck.Calibration(
-                "m", new Meaning(true, 0.9), List.of(new Precision("m", "1", 0.8, 0.62))));
+                "m",
+                new Meaning(0.9),
+                Gating.of("meaning"),
+                List.of(new Precision("m", "1", 0.8, 0.62))));
 
     assertThatThrownBy(() -> check.run(tree, List.of()))
         .isInstanceOf(ConfigurationException.class)
@@ -95,7 +99,8 @@ class ModelCheckTest {
             Duration.ofMinutes(10),
             new ModelCheck.Calibration(
                 "m",
-                new Meaning(true, 0.9),
+                new Meaning(0.9),
+                Gating.of("meaning"),
                 List.of(new Precision(model, prompt, 0.8, precision))));
 
     assertThat(check.run(tree, List.of()).findings())
@@ -110,7 +115,7 @@ class ModelCheckTest {
     new ModelCheck(
             model,
             Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
         .run(tree, List.of());
 
     assertThat(model.asked())
@@ -134,7 +139,7 @@ class ModelCheckTest {
     new ModelCheck(
             model,
             Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
         .run(
             tree,
             List.of(
@@ -164,7 +169,7 @@ class ModelCheckTest {
     new ModelCheck(
             model,
             Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
         .run(tree, List.of(new Finding(gate, path, line, "requirements " + named + " clash")));
 
     assertThat(model.asked()).hasSize(1);
@@ -205,7 +210,7 @@ class ModelCheckTest {
         new ModelCheck(
                 model,
                 Duration.ofMinutes(10),
-                new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+                new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
             .run(negated, List.of())
             .findings();
 
@@ -252,7 +257,7 @@ class ModelCheckTest {
         new ModelCheck(
                 model,
                 Duration.ofMinutes(10),
-                new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+                new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
             .run(negated, List.of())
             .findings();
 
@@ -296,7 +301,10 @@ class ModelCheckTest {
                 model,
                 Duration.ofMinutes(10),
                 new ModelCheck.Calibration(
-                    "m", new Meaning(true, 0.9), List.of(new Precision("m", "1", 0.8, 0.95))))
+                    "m",
+                    new Meaning(0.9),
+                    Gating.of("meaning"),
+                    List.of(new Precision("m", "1", 0.8, 0.95))))
             .run(negated, List.of())
             .findings();
 
@@ -335,7 +343,7 @@ class ModelCheckTest {
     new ModelCheck(
             model,
             Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
         .run(linked, List.of());
 
     assertThat(model.asked()).isEmpty();
@@ -347,7 +355,7 @@ class ModelCheckTest {
         new ModelCheck(
             new FakeModel("none"),
             Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()));
+            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()));
 
     assertThat(check.run(tree, List.of()).notices())
         .containsExactly("the check `meaning` is advisory: its findings leave the exit code alone");
@@ -359,7 +367,7 @@ class ModelCheckTest {
         new ModelCheck(
             new FakeModel("Duplicate: both keep open orders"),
             Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()));
+            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()));
 
     assertThat(check.run(tree, List.of()).findings())
         .containsExactly(
@@ -381,7 +389,7 @@ class ModelCheckTest {
         new ModelCheck(
                 model,
                 Duration.ofMinutes(10),
-                new ModelCheck.Calibration("m", new Meaning(false, 0.9), List.of()))
+                new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
             .recall(tree);
 
     assertThat(recall).isEqualTo(new ModelCheck.Recall(3, 5));

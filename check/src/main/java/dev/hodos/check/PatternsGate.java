@@ -31,12 +31,6 @@ public final class PatternsGate implements Gate {
   private static final Pattern UBIQUITOUS =
       Pattern.compile("^(?!(when|while|if|where)\\b)\\S+.*\\b(shall|must|should|may)\\b.*$");
 
-  private final boolean gating;
-
-  public PatternsGate(boolean gating) {
-    this.gating = gating;
-  }
-
   @Override
   public String id() {
     return ID;
@@ -68,15 +62,13 @@ public final class PatternsGate implements Gate {
   }
 
   private Finding refusal(Node requirement, Requirements.Line first, String sentence) {
-    Finding finding =
-        new Finding(
-            ID,
-            requirement.span().file(),
-            first.number(),
-            SHALL.matcher(sentence).find()
-                ? "the sentence matches none of the five EARS patterns: `" + sentence + "`"
-                : "the sentence has no `shall`, so it matches no EARS pattern: `" + sentence + "`");
-    return gating ? finding : finding.asAdvisory();
+    return new Finding(
+        ID,
+        requirement.span().file(),
+        first.number(),
+        SHALL.matcher(sentence).find()
+            ? "the sentence matches none of the five EARS patterns: `" + sentence + "`"
+            : "the sentence has no `shall`, so it matches no EARS pattern: `" + sentence + "`");
   }
 
   private static boolean matches(String sentence) {

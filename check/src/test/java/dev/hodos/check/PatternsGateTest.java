@@ -26,7 +26,7 @@ class PatternsGateTest {
       })
   void shallSentenceOpeningWhenOrWhileOrIfOrWhereOrAnySubjectMatchesItsPattern(String sentence) {
     assertThat(
-            new PatternsGate(false)
+            new PatternsGate()
                 .run(
                     new TestOrgGraphBuilder()
                         .requirement("spec.md", 1, 6)
@@ -42,9 +42,9 @@ class PatternsGateTest {
   }
 
   @Test
-  void sentenceWithNoShallIsAnAdvisoryFinding() {
+  void sentenceWithNoShallIsAFinding() {
     assertThat(
-            new PatternsGate(false)
+            new PatternsGate()
                 .run(
                     new TestOrgGraphBuilder()
                         .requirement("spec.md", 1, 6)
@@ -62,14 +62,13 @@ class PatternsGateTest {
                 "spec.md",
                 2,
                 "the sentence has no `shall`, so it matches no EARS pattern: `The system keeps the"
-                    + " order.`",
-                true));
+                    + " order.`"));
   }
 
   @Test
   void keywordSentenceWithNoCommaMatchesNoPattern() {
     assertThat(
-            new PatternsGate(false)
+            new PatternsGate()
                 .run(
                     new TestOrgGraphBuilder()
                         .requirement("spec.md", 1, 6)
@@ -82,7 +81,7 @@ class PatternsGateTest {
                         .tree(NodeKind.REQUIREMENT))
                 .findings())
         .extracting(Finding::advisory)
-        .containsExactly(true);
+        .containsExactly(false);
   }
 
   @Test
@@ -122,7 +121,7 @@ class PatternsGateTest {
           }
         };
 
-    new PatternsGate(false).run(counting);
+    new PatternsGate().run(counting);
 
     assertThat(reads).hasValue(1);
     assertThat(graphs).hasValue(1);

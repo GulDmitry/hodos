@@ -4,6 +4,6 @@ public record GateSettings(
     Navigation nav,
     Wording wording,
     Commands commands,
-    Drift drift,
+    Gating gating,
     AppIndexSettings appIndex,
     OrgSettings org) {}

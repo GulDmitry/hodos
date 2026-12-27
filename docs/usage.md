@@ -68,14 +68,14 @@ the profile `hodos.yml` names, and runs every gate, or the one named:
 | `rules` | a node breaking a SHACL shape of the files `rules` names, over the graph as RDF in `urn:hodos:graph:` |
 | `app-index` | a step or state of the stored app index that no longer exists, a card that no longer matches its requirement |
 | `navigability` | a requirement two links or more below the index, an index page past its fan-out, one link text leading to two files; advisory, the exit code left alone, until set gating |
-| `drift` | a requirement reworded while the code it names stood still since `--since`, or the reverse; advisory unless `drift.gating`; a notice without `--since` |
+| `drift` | a requirement reworded while the code it names stood still since `--since`, or the reverse; advisory unless `gating` names it; a notice without `--since` |
 | `stamps` | a link stamped in `hodos-stamps.json` whose specification end changed since, a stamp whose link is gone; a notice without the file |
 | `generated` | a committed generated page that differs from the render of this tree, or that a person edited |
 | `correspondence` | a code container with no mount, a mount with no owner, an instance with no container |
-| `architecture` | a relationship of the model that no call between containers supports, or a call it does not name; advisory unless `org.gating` names it |
-| `layers` | a business requirement naming an instance, an environment, a host or a queue; advisory unless `org.gating` names it |
+| `architecture` | a relationship of the model that no call between containers supports, or a call it does not name; advisory unless `gating` names it |
+| `layers` | a business requirement naming an instance, an environment, a host or a queue; advisory unless `gating` names it |
 | `evidence` | a requirement still an unaccepted draft, a fact a drafted requirement cites that does not exist |
-| `patterns` | a requirement statement following no EARS pattern; advisory unless `org.gating` names it |
+| `patterns` | a requirement statement following no EARS pattern; advisory unless `gating` names it |
 
 ```text
 $ hodos check .

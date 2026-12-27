@@ -13,6 +13,7 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.CorpusSettings;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.GateSettings;
+import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.config.Reach;
 import dev.hodos.core.config.Wording;
@@ -24,8 +25,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
@@ -87,7 +91,7 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.reach().siteUrls()).orElse(List.of()),
             Optional.ofNullable(keys.reach().index()).orElse(List.of()),
             Optional.ofNullable(keys.reach().navigability())
-                .orElseGet(() -> new NavigabilityKey(null, null))
+                .orElseGet(() -> new NavigabilityKey(null))
                 .read(file),
             summaries(keys.reach().indexSummaries(), file)),
         Optional.ofNullable(keys.sections().exempt())
@@ -113,13 +117,25 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.sections().commands())
                 .orElseGet(() -> new CommandsKey(null))
                 .read(file),
-            Optional.ofNullable(keys.sections().drift()).orElseGet(() -> new DriftKey(null)).read(),
+            gating(keys.sections(), file),
             Optional.ofNullable(keys.sections().appIndex())
                 .orElseGet(() -> new AppIndexKey(null, null, null))
                 .read(file),
             Optional.ofNullable(keys.sections().org())
-                .orElseGet(() -> new OrgKey(null, null, null, null, null, null))
+                .orElseGet(() -> new OrgKey(null, null, null, null, null))
                 .read(file)));
+  }
+
+  private static Gating gating(SectionKeys sections, Path file) {
+    List<String> written = Optional.ofNullable(sections.gating()).orElse(List.of());
+    written.stream()
+        .filter(gate -> !Gating.advisory().contains(gate))
+        .findFirst()
+        .ifPresent(gate -> {
+          throw new ConfigurationException(
+              file + ": key `gating` names `" + gate + "`, none of " + Gating.advisory());
+        });
+    return new Gating(written);
   }
 
   private static String summaries(@Nullable String written, Path file) {
@@ -144,9 +160,7 @@ public final class ConfigurationReader {
         nav.seeds(file),
         nav.spending(file),
         new Advisory(
-            Optional.ofNullable(keys.meaning())
-                .orElseGet(() -> new MeaningKey(null, null))
-                .read(file),
+            Optional.ofNullable(keys.meaning()).orElseGet(() -> new MeaningKey(null)).read(file),
             Optional.ofNullable(keys.proof())
                 .orElseGet(() -> new ProofKey(null, null))
                 .read(file)));
@@ -204,6 +218,22 @@ public final class ConfigurationReader {
   }
 
   private ConfigurationException unknownKey(UnrecognizedPropertyException e, Path file) {
+    List<String> owners =
+        e.getPath().stream()
+            .map(JacksonException.Reference::getPropertyName)
+            .filter(Objects::nonNull)
+            .filter(name -> !name.equals(e.getPropertyName()))
+            .toList();
+    boolean old = "gating".equals(e.getPropertyName()) && !owners.isEmpty();
+    if (old || "drift".equals(e.getPropertyName())) {
+      return new ConfigurationException(
+          file
+              + ": key `"
+              + Stream.concat(owners.stream(), Stream.of(e.getPropertyName()))
+                  .collect(Collectors.joining("."))
+              + "` is no key; the top-level key `gating` lists the gates",
+          e);
+    }
     return new ConfigurationException(
         file
             + ": key `"
@@ -238,9 +268,9 @@ public final class ConfigurationReader {
       @Nullable List<ExemptKey> exempt,
       @Nullable CapsKey caps,
       @Nullable CommandsKey commands,
-      @Nullable DriftKey drift,
       @Nullable AppIndexKey appIndex,
-      @Nullable OrgKey org) {}
+      @Nullable OrgKey org,
+      @Nullable List<String> gating) {}
 
   private record LayerKeys(
       @Nullable CodeKey code,

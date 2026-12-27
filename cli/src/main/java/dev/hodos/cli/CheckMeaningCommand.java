@@ -60,7 +60,10 @@ final class CheckMeaningCommand implements Callable<Integer> {
               new KeptVerdicts(model, cache.cache(), name),
               Duration.ofSeconds(nav.limits().seconds()),
               new ModelCheck.Calibration(
-                  name, nav.advisory().meaning(), options.precision().read()));
+                  name,
+                  nav.advisory().meaning(),
+                  run.configuration().gating(),
+                  options.precision().read()));
       if (recall) {
         ModelCheck.Recall found = check.recall(run.tree());
         spec.commandLine()

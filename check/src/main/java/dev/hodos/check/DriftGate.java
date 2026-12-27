@@ -30,12 +30,10 @@ public final class DriftGate implements Gate {
 
   private final Optional<Revision> earlier;
   private final Symbols later;
-  private final boolean gating;
 
-  public DriftGate(Optional<Revision> earlier, Symbols later, boolean gating) {
+  public DriftGate(Optional<Revision> earlier, Symbols later) {
     this.earlier = earlier;
     this.later = later;
-    this.gating = gating;
   }
 
   @Override
@@ -59,7 +57,6 @@ public final class DriftGate implements Gate {
             .flatMap(node ->
                 Optional.ofNullable(was.get(node.id())).stream()
                     .flatMap(prior -> drifted(node, prior, tree, before, then, now).stream()))
-            .map(finding -> gating ? finding : finding.asAdvisory())
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
   }

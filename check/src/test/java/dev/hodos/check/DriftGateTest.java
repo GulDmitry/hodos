@@ -51,15 +51,12 @@ class DriftGateTest {
     FakeSpecTree later = requirement.tree(is);
 
     GateResult result =
-        new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", codeIs)), false)
-            .run(later);
+        new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", codeIs))).run(later);
 
     assertThat(result.findings())
         .as(situation)
         .isEqualTo(
-            message == null
-                ? List.of()
-                : List.of(new Finding("drift", span.file(), 1, message, true)));
+            message == null ? List.of() : List.of(new Finding("drift", span.file(), 1, message)));
   }
 
   @ParameterizedTest
@@ -86,10 +83,7 @@ class DriftGateTest {
     Revision earlier = requirement.revision("charge", Map.of());
     FakeSpecTree later = requirement.tree("bill");
 
-    assertThat(
-            new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of()), false)
-                .run(later)
-                .findings())
+    assertThat(new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of())).run(later).findings())
         .isEmpty();
   }
 
@@ -102,7 +96,7 @@ class DriftGateTest {
     FakeSpecTree later = new TestRevisionBuilder(requirementNode, namesLedger).tree("charge");
 
     assertThat(
-            new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", "post(c)")), false)
+            new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", "post(c)")))
                 .run(later)
                 .findings())
         .isEmpty();
@@ -111,7 +105,7 @@ class DriftGateTest {
   @Test
   void noEarlierRevisionGivesOneNotice() {
     GateResult result =
-        new DriftGate(Optional.empty(), new FakeSymbols(Map.of()), false)
+        new DriftGate(Optional.empty(), new FakeSymbols(Map.of()))
             .run(new FakeSpecTree(new TestGraphBuilder().build(), Set.of()));
 
     assertThat(result)
@@ -122,22 +116,7 @@ class DriftGateTest {
   }
 
   @Test
-  void driftSetGatingFailsTheRun() {
-    TestRevisionBuilder requirement = new TestRevisionBuilder(requirementNode, namesLedger);
-    Revision earlier = requirement.revision("charge", Map.of("Ledger", "post()"));
-    FakeSpecTree later = requirement.tree("bill");
-
-    assertThat(
-            new DriftGate(Optional.of(earlier), new FakeSymbols(Map.of("Ledger", "post()")), true)
-                .run(later)
-                .findings())
-        .extracting(Finding::advisory)
-        .containsExactly(false);
-  }
-
-  @Test
   void theGateIsNamedDrift() {
-    assertThat(new DriftGate(Optional.empty(), new FakeSymbols(Map.of()), false).id())
-        .isEqualTo("drift");
+    assertThat(new DriftGate(Optional.empty(), new FakeSymbols(Map.of())).id()).isEqualTo("drift");
   }
 }

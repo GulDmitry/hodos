@@ -16,7 +16,7 @@ Proposed 2026-12-25; its acceptance is the owner's.
 - A revision is written once to `.hodos/revisions/<commit>/` and read by the assembly reading the working tree.
 - Two revisions are matched by canonical id only; a rename counts where the format records it, never guessed.
 - A fingerprint is SHA-256 over a node's text, white space collapsed; a code symbol's text comes from `Symbols`.
-- Drift is advisory until `drift.gating`: its precision is unmeasured, and a refactoring that keeps behaviour still
+- Drift is advisory until `gating` names `drift`: its precision is unmeasured, and a refactoring that keeps behaviour still
   changes a declaration.
 - Review stamps are opt-in, in one sorted `hodos-stamps.json`, written by `--stamp` as `--freeze` writes the baseline.
 - The earlier commit is part of the run key, so a kept run never answers for another base.

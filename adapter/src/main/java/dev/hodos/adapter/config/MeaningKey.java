@@ -6,9 +6,9 @@ import java.nio.file.Path;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-record MeaningKey(@Nullable Boolean gating, @Nullable Double floor) {
+record MeaningKey(@Nullable Double floor) {
 
-  private static final Meaning DEFAULTS = new Meaning(false, 0.9);
+  private static final Meaning DEFAULTS = new Meaning(0.9);
 
   Meaning read(Path file) {
     double read = Optional.ofNullable(floor).orElse(DEFAULTS.floor());
@@ -16,6 +16,6 @@ record MeaningKey(@Nullable Boolean gating, @Nullable Double floor) {
       throw new ConfigurationException(
           file + ": key `meaning.floor` holds no number above 0 and at most 1");
     }
-    return new Meaning(Optional.ofNullable(gating).orElse(DEFAULTS.gating()), read);
+    return new Meaning(read);
   }
 }
