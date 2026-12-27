@@ -1,6 +1,7 @@
 package dev.hodos.adapter.process;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -11,7 +12,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public final class Program {
@@ -53,8 +57,6 @@ public final class Program {
 
   private Optional<Run> started(
       Path folder, String executable, List<String> arguments, Options options) {
-    Path output = created(".out");
-    Path error = created(".err");
     try {
       ProcessBuilder builder =
           new ProcessBuilder(
@@ -64,43 +66,24 @@ public final class Program {
                       .toList())
               .directory(folder.toFile());
       builder.environment().putAll(options.environment());
-      if (options.keep()) {
-        builder.redirectOutput(output.toFile()).redirectError(error.toFile());
-      } else {
+      if (!options.keep()) {
         builder
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             .redirectError(ProcessBuilder.Redirect.DISCARD);
       }
-      return finished(builder.start(), options, output, error);
+      return finished(builder.start(), options);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot run " + executable, e);
-    } finally {
-      remove(output);
-      remove(error);
     }
   }
 
-  private Path created(String suffix) {
-    try {
-      return Files.createTempFile("hodos-" + Path.of(name).getFileName(), suffix);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot create a file for the output of " + name, e);
-    }
-  }
-
-  // A leftover temporary file must not hide the failure of the run it served.
-  private static void remove(Path file) {
-    try {
-      Files.deleteIfExists(file);
-    } catch (IOException _) {
-      return;
-    }
-  }
-
+  // Output passes through pipes drained as the run goes and never touches a file: a run may print a
+  // credential.
   // Restoring the interrupt flag is the one way to honour a thread's interruption.
   @SuppressWarnings("PMD.DoNotUseThreads")
-  private Optional<Run> finished(Process process, Options options, Path output, Path error)
-      throws IOException {
+  private Optional<Run> finished(Process process, Options options) {
+    CompletableFuture<String> output = drained(options.keep(), process::getInputStream);
+    CompletableFuture<String> error = drained(options.keep(), process::getErrorStream);
     feed(process, options.input());
     try {
       if (!process.waitFor(limit.toMillis(), TimeUnit.MILLISECONDS)) {
@@ -108,17 +91,27 @@ public final class Program {
         process.destroyForcibly().waitFor();
         return Optional.of(new Run(-1, "", "", true));
       }
+      return Optional.of(new Run(process.exitValue(), output.get(), error.get(), false));
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new UncheckedIOException(
           new InterruptedIOException("Interrupted while " + name + " ran"));
+    } catch (ExecutionException e) {
+      throw new UncheckedIOException(new IOException("Cannot read the output of " + name, e));
     }
-    return Optional.of(
-        new Run(
-            process.exitValue(),
-            options.keep() ? Files.readString(output, StandardCharsets.UTF_8) : "",
-            options.keep() ? Files.readString(error, StandardCharsets.UTF_8) : "",
-            false));
+  }
+
+  private static CompletableFuture<String> drained(boolean keep, Supplier<InputStream> stream) {
+    if (!keep) {
+      return CompletableFuture.completedFuture("");
+    }
+    return CompletableFuture.supplyAsync(() -> {
+      try (InputStream in = stream.get()) {
+        return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+      } catch (IOException e) {
+        throw new UncheckedIOException("Cannot read the output of a program", e);
+      }
+    });
   }
 
   // The child may exit before it reads its input; its exit code tells what happened.

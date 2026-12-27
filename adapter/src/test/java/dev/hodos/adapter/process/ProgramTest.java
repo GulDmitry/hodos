@@ -145,4 +145,24 @@ class ProgramTest {
                 .run(folder, List.of()))
         .contains(new Program.Run(0, "named\n", "", false));
   }
+
+  @Test
+  void
+      whenCommandRunsWithKeptOutputThenNoFileIsCreatedInTheTempFolderAndTheOutputIsReturnedWhole() {
+    Optional<Program.Run> run =
+        new Program("sh", List.of(Path.of("/bin")), Duration.ofMinutes(1))
+            .run(
+                folder,
+                List.of(
+                    "-c",
+                    "ls -1 \"$1\" | grep hodos-sh; head -c 200000 /dev/zero | tr '\\0' x",
+                    "sh",
+                    System.getProperty("java.io.tmpdir")));
+
+    assertThat(run)
+        .hasValueSatisfying(kept -> {
+          assertThat(kept.output()).doesNotContain("hodos-sh");
+          assertThat(kept.output().replaceAll("[^x]", "")).hasSize(200000);
+        });
+  }
 }
