@@ -11,28 +11,36 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 |---------|-------|------|
 | One typed graph of the tree: kinds, canonical ids, spans, scopes, name resolution | built | [graph](../openspec/specs/graph/spec.md) |
 | A cache of what a run may reuse, kept in `.hodos/cache/` | built | [cache](../openspec/specs/cache/spec.md) |
-| Format profiles: `openspec` built in, any other format described as data; `profile test` and `profile suggest` | built | [profile](../openspec/specs/profile/spec.md) |
-| `hodos diff` and `hodos impact`: what changed between two revisions, and what a file or symbol reaches; review stamps and drift | built | [change](../openspec/specs/change/spec.md) |
-| `hodos check`: deterministic gates over structure, links, size, leaks, code symbols; a baseline; JSON and SARIF output | built | [check](../openspec/specs/check/spec.md) |
-| The `links` and `reachable` gates: relative links, anchors, site routes, paths in code | built | [links](../openspec/specs/links/spec.md) |
-| Cross-layer gates: states, outcomes, operations, fields, enums, copy, rules | built | [consistency](../openspec/specs/consistency/spec.md) |
-| `hodos check meaning`: a model judges requirement pairs the gates leave undecided | advisory | [consistency](../openspec/specs/consistency/spec.md) |
+| Format profiles: `openspec` built in, any other format described as data; `hodos profile test` and `hodos profile suggest` | built | [profile](../openspec/specs/profile/spec.md) |
+| `hodos diff` and `hodos impact`: what changed between two revisions, and what a file or symbol reaches | built | [change](../openspec/specs/change/spec.md) |
+| The `drift` gate: a requirement reworded while the code it names stood still since `--since`, or the reverse | advisory | [change](../openspec/specs/change/spec.md) |
+| The `stamps` gate and `hodos check --stamp`: a reviewed link whose specification end changed since | built | [change](../openspec/specs/change/spec.md) |
+| `hodos check`: the gates, a baseline, `--since`, JSON and SARIF output | built | [check](../openspec/specs/check/spec.md) |
+| The gates `structure`, `size`, `lines`, `leaks`, `shape`, `duplicates`, `index`, `terms`, `supersession`, `cycles`, `markers` | built | [check](../openspec/specs/check/spec.md), [consistency](../openspec/specs/consistency/spec.md) |
+| The gates `links`, `reachable`, `references`, `anchors`, `symbols`, `commands`: relative links, anchors, site routes, mentions, ids and symbols in code, build targets | built | [links](../openspec/specs/links/spec.md), [consistency](../openspec/specs/consistency/spec.md) |
+| The gates `hidden` and `agents`: invisible characters, instructing comments, the files an agent loads first read by agnix | advisory, an invisible character and an agnix error gating | [agent-files](../openspec/specs/agent-files/spec.md) |
+| Cross-layer gates `states`, `outcomes`, `operations`, `fields`, `removed`, `enums`, `copy`, `rules` | built | [consistency](../openspec/specs/consistency/spec.md) |
 | The `navigability` gate | advisory | [check](../openspec/specs/check/spec.md) |
-| The compiled index and `route`, `search`, `open`, `neighbours`, `export llms-txt` | built | [index](../openspec/specs/index/spec.md) |
-| `hodos mcp` and `hodos serve`: the verbs as read-only MCP tools | built | [mcp](../openspec/specs/mcp/spec.md) |
-| `hodos nav`: a small model walks the specification by links, scored on recall, precision, tokens and hops | built | [nav](../openspec/specs/nav/spec.md) |
+| The `app-index` gate: the stored app index against its requirements | built | [app-index](../openspec/specs/app-index/spec.md) |
+| The organization gates `generated`, `correspondence`, `evidence` | built | [org](../openspec/specs/org/spec.md) |
+| The organization gates `architecture`, `layers`, `patterns` | advisory unless `org.gating` names them | [org](../openspec/specs/org/spec.md) |
+| `hodos check meaning`: a model judges requirement pairs the gates leave undecided | advisory | [consistency](../openspec/specs/consistency/spec.md) |
+| The compiled index and `hodos index`, `hodos route`, `hodos search`, `hodos open`, `hodos neighbours`, `hodos export llms-txt` | built | [index](../openspec/specs/index/spec.md) |
+| `hodos index --write`: a model writes a line and queries of each requirement, kept for the `nav` arms | built, a `nav` variant only | [index-cost](research/index-cost.md#verdict) |
+| `hodos mcp` and `hodos serve`: the verbs as read-only MCP tools; `hodos source refresh` keeps the git sources a server reads | built | [mcp](../openspec/specs/mcp/spec.md) |
+| `hodos nav`: a small model walks the specification by links, scored on recall, precision, tokens and hops; `ceiling`, `ablate` | built | [nav](../openspec/specs/nav/spec.md) |
 | Index shapes as `nav` arms: ids, grouped, terms, half cap, old line, shortlist, two-level, generated line and queries, concern filter; none passed the go rule, `flat` stays the default | built, a `nav` variant only | [index-cost](research/index-cost.md#verdict) |
-| `hodos advise` and `hodos review`: the restructurings that clear the most findings; two kinds built | advisory | [advise](../openspec/specs/advise/spec.md) |
-| `hodos proof`: a model's code mutant says whether each scenario is pinned | advisory | [proof](../openspec/specs/proof/spec.md) |
-| `hodos --help` by group, an error that names its fix, colour by terminal and variables, progress on a slow run | built | [research](research/cli-usability.md) |
-| `hodos completion bash\|zsh`: a script completing the commands, the gates and the options, shipped in the distribution | built | [research](research/cli-usability.md) |
+| `hodos advise` and `hodos review`: the restructurings that clear the most findings, each by its own recommender | advisory | [advise](../openspec/specs/advise/spec.md) |
+| `hodos proof`: a model's code mutant says whether each scenario is pinned; `hodos proof accept` stores one | advisory | [proof](../openspec/specs/proof/spec.md) |
+| `hodos app-index`: the app index of a tree, and `app-index score` of a results table | built | [app-index](../openspec/specs/app-index/spec.md) |
+| `hodos --help` by group, an error that names its fix, colour by terminal and variables, progress on a slow run | built | [cli](../openspec/specs/cli/spec.md) |
+| `hodos completion bash\|zsh`: a script completing the commands, the gates and the options, shipped in the distribution | built | [cli](../openspec/specs/cli/spec.md) |
 | A web interface | deferred: [recommendation](research/cli-usability.md#a-web-interface), reopened by two requests from distinct users to read findings or the index with neither a terminal nor an editor | [research](research/cli-usability.md#a-web-interface) |
 | The distribution zip, and a native binary for Linux and macOS | built, the native binary experimental; its progress line unverified, the downcall metadata added with no GraalVM to build it (2026-12-27) | [release](../openspec/specs/release/spec.md) |
 | The change workflow of hodos itself: a change per behaviour, a postmortem per fix | built | [spec-changes](../openspec/specs/spec-changes/spec.md) |
-| `hodos org generate` stores for an agent's task success: +0.27, error 0.22 over 30 runs; the benefit is unmeasured | experimental | [measurement](measurements/organization.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17) |
-| `hodos org draft`: a model drafts requirements over the facts of one capability, under a draft marker | experimental | [measurement](measurements/organization.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) |
-| `hodos org generate` facts of Angular screens: 1 of 15 right; fix: constant resolution of route paths, a redirect-only route is no screen | experimental | [measurement](measurements/organization.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
-| `hodos org generate` facts of Spring message listeners: 3 of 15 right; fix: constant resolution of queue names | experimental | [measurement](measurements/organization.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
-| `hodos org generate` facts of client calls: 8 of 15 right; fix: leave test sources out, recognise a client by its type | experimental | [measurement](measurements/organization.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
+| `hodos org generate`: fact pages and OpenSpec skeletons of an organization tree; the agent task success of its stores measured on a synthetic organization, its benefit not shown | experimental | [measurement](measurements/organization.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17) |
+| `hodos org coverage`: how much of a hand-labelled specification the generated facts cover | built | [org](../openspec/specs/org/spec.md) |
+| `hodos org draft` and `hodos org accept`: a model drafts requirements over the facts of one capability under a draft marker; a person accepts them | experimental | [measurement](measurements/organization.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) |
+| `hodos org generate` facts of Angular screens, Spring message listeners and client calls: test sources, unresolved paths and redirect-only routes give none; not re-measured since | experimental | [measurement](measurements/organization.md#2026-12-26-fact-precision-and-recall-client-call-false-positives-layers-and-architecture-precision-organization-coverage-m11-m12-m22-m23) |
 
-SARIF output of `hodos review` and the remaining gates of `check` are planned.
+SARIF output of `hodos review` is planned.
