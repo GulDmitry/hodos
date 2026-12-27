@@ -35,6 +35,8 @@ The gates run in order; each ends with one line: what it found, or nothing found
 
 ## Closing
 
+- 18 gate lines exist before the entry: gates 0 to 17, one file `local/refresh/<NN>.md` each, written in the main
+  checkout and never in a stream's worktree, which is removed with the stream. Fewer than 18 files stop the closing.
 - One entry in [`measurements.md`](measurements.md): the date, each gate's line, what each finding became.
 - `./gradlew gate --rerun-tasks -PnoCache` exits 0.
 - The work is one commit on `release`.
