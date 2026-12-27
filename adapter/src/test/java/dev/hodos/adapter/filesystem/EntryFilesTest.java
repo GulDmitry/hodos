@@ -40,7 +40,7 @@ class EntryFilesTest {
   }
 
   @Test
-  void markdownFileInsideOneDotFolderIsAnEntryFileAndOneOutsideItIsAPage() throws IOException {
+  void markdownFileInsideOneDotFolderIsAnEntryFileAndOneOutsideItIsNone() throws IOException {
     Files.createDirectories(root.resolve(".claude/rules"));
     Files.writeString(root.resolve(".claude/rules/style.md"), "Rules.\n");
     Files.writeString(root.resolve("guide.md"), "Guide.\n");
