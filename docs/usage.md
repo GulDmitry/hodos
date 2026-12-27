@@ -209,8 +209,8 @@ check#requirement:a-gate-is-deterministic A gate SHALL read only the tree it is 
 `--shape` changes how the printed index reads: `full` (default), `ids`, `grouped`, `terms` or `capability-prefix`; each
 is measured by `nav` before it becomes a default. `grouped` lists bare slugs, which `hodos open` refuses: use it to measure,
 not to open.
-`--write` asks the model of the key `model` for a line and queries of each requirement with none kept or with changed
-text, keeps them in the file `index-summaries` names, and prints no index; exit 0, or 1 when the model fails. No gate runs it.
+`--write` prints no index. It asks the model of the key `model` for a line and queries of each requirement with none kept
+or with changed text, and keeps them in the file `index-summaries` names. It exits 1 when the model fails. No gate runs it.
 Exit 0, or 1 when the flat index passes its token cap; 2 for an unknown shape. `hodos export llms-txt` prints the same index as llms.txt: a
 title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
 
