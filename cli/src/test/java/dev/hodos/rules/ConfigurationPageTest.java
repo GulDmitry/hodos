@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -49,5 +51,27 @@ class ConfigurationPageTest {
             assertThat(page)
                 .as("row of org.mounts.<id>.%s", key)
                 .containsPattern(Pattern.compile("(?m)^      " + Pattern.quote(key) + ":")));
+  }
+
+  @Test
+  void everyKeyTheReaderAcceptsHasItsLineOnTheConfigurationPage() throws Exception {
+    List<String> paths =
+        new ConfigurationKeys(Class.forName("dev.hodos.adapter.config.ConfigurationReader$Keys"))
+            .paths();
+    String page = codeBase.text("docs/configuration.md").split("(?m)^```yaml\\n", 2)[1];
+    Map<String, String> sections =
+        Arrays.stream(page.split("(?m)^(?=[a-z])"))
+            .collect(Collectors.toMap(section -> section.split(":", 2)[0], section -> section));
+
+    assertThat(paths).isNotEmpty();
+    assertThat(paths)
+        .allSatisfy(path ->
+            assertThat(sections.getOrDefault(path.split("\\.", 2)[0], ""))
+                .as("line of key %s", path)
+                .containsPattern(
+                    Pattern.compile(
+                        "(?m)(^|[\\s{,.])"
+                            + Pattern.quote(path.substring(path.lastIndexOf('.') + 1))
+                            + ":")));
   }
 }

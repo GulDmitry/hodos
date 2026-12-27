@@ -17,6 +17,17 @@ page-lines: 500            # the size budgets; these are the defaults
 node-chars: 1200
 sentence-words: 40
 leak-terms: leak-terms.local.txt   # one term per line; must be git-ignored
+markers: [TBD, TBC, TODO]  # the words the `markers` gate reports in prose; replaces the profile's list, an empty list gives a notice
+hidden:                    # the `hidden` gate
+  gating: false            # true: a comment reading as an instruction fails the run; false, the default: advisory
+  cues: ['ignore|instructions']   # the patterns of a comment reading as an instruction; replaces the built-in cues
+  files: ['.claude/**']    # the entry files and folders it reads; the defaults are built in, one per agent tool
+agents:                    # the `agents` gate
+  version: 0.67.0          # pins the agnix release: another version, or none on the PATH, is one gating finding; none by default
+  report: agnix-report.json   # an agnix report read in place of a run; none by default
+commands:
+  known:                   # a target a plugin registers, which no build file declares; none by default
+    - { runner: gradle, target: build, reason: the base plugin registers it }   # runner, target and reason are required
 index: openspec/specs/README.md    # the page, glob or list of pages listing every capability, one a store in an organization tree; none by default
 index-summaries: .hodos/summaries.json   # where `hodos index --write` keeps a model-written line and queries a requirement; point it at a tracked path to share them
 caps:                      # the index's caps; these are the defaults
@@ -31,6 +42,10 @@ caps:                      # the index's caps; these are the defaults
   index-tokens: 2000        # the cap of the index verb's answer; unmeasured
   route-requirements: 3     # the most requirement ids a route line names; unmeasured
 drift: {gating: false}     # true: drift findings fail the run
+app-index:                 # `hodos app-index` and its gate
+  path: app-index         # the folder the app index is written to; the default
+  outward: ['POST /orders/*/send']   # operations and routes of the effect class outward; none by default
+  irreversible: ['DELETE /orders/*'] # likewise irreversible, taken before outward; none by default
 navigability:              # the navigability lint; these are the defaults
   gating: false            # true: its findings fail the run
   fan-out: 50              # the most files and folders an index page links; unmeasured
@@ -80,6 +95,7 @@ model:                     # the model every arm but the oracle calls; none by d
   # command: claude                # claude-cli alone: the CLI, default `claude`, logged in by its own login
   # keychain: abc-claude-token     # claude-cli alone: a keychain item whose value the CLI gets as its OAuth token
 embedding:                 # the model search ranks by vector too, its keys those of `model`; none by default
+  # key-variable:, command: and keychain: read as under `model`
   driver: openai-compatible        # the only driver with embeddings
   endpoint: http://localhost:11434/v1
   name: nomic-embed-text
