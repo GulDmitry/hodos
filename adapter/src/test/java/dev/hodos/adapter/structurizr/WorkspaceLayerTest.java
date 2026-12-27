@@ -176,4 +176,16 @@ class WorkspaceLayerTest {
           assertThat(diagnostic.spans().getFirst().file()).isEqualTo("model/workspace.json");
         });
   }
+
+  @Test
+  void exportRepeatingOneKeyIsParseErrorNamingTheKey() {
+    Graph facts = TestWorkspaceBuilder.facts("{\"model\": {}, \"model\": {}}");
+
+    assertThat(facts.diagnostics())
+        .singleElement()
+        .satisfies(diagnostic -> {
+          assertThat(diagnostic.code()).isEqualTo("parse-error");
+          assertThat(diagnostic.subject()).contains("Duplicate").contains("model");
+        });
+  }
 }

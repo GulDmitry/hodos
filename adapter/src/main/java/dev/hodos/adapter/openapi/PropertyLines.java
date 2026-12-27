@@ -1,5 +1,6 @@
 package dev.hodos.adapter.openapi;
 
+import dev.hodos.adapter.yaml.YamlMappers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +16,7 @@ final class PropertyLines {
   private static final Pattern PROPERTIES =
       Pattern.compile("components/schemas/([^/]+)/properties");
 
-  private final YAMLMapper mapper = new YAMLMapper();
+  private final YAMLMapper mapper = YamlMappers.readingLayerFiles();
 
   Map<String, Integer> of(String text) {
     Map<String, Integer> lines = new HashMap<>();

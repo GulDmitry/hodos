@@ -74,4 +74,18 @@ class RouteInventoryTest {
                 "state `paid` of route `/checkout` names no copy key",
                 java.util.List.of(new Span("ui/routes.yaml", 2, 2))));
   }
+
+  @Test
+  void routeFileRepeatingOneKeyGivesParseDiagnosticNamingTheKey() {
+    RouteInventory inventory =
+        new RouteInventory(
+            new TreeMap<>(Map.of("ui/routes.yaml", "/checkout: {}\n/checkout: {}\n")));
+
+    assertThat(inventory.facts().diagnostics())
+        .singleElement()
+        .satisfies(diagnostic -> {
+          assertThat(diagnostic.code()).isEqualTo("parse-error");
+          assertThat(diagnostic.subject()).contains("Duplicate").contains("/checkout");
+        });
+  }
 }

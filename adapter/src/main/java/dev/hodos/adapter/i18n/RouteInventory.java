@@ -1,5 +1,6 @@
 package dev.hodos.adapter.i18n;
 
+import dev.hodos.adapter.yaml.YamlMappers;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Graph;
@@ -24,7 +25,7 @@ public final class RouteInventory implements LayerSource {
   private static final String LAYER = "ui";
   private static final String ROUTE = "route";
 
-  private final YAMLMapper mapper = new YAMLMapper();
+  private final YAMLMapper mapper = YamlMappers.readingLayerFiles();
   private final FileFacts inventories;
 
   public RouteInventory(SortedMap<String, String> inventories) {

@@ -154,4 +154,56 @@ class OpenApiLayerTest {
   void noDescriptionGivesNoKind() {
     assertThat(new OpenApiLayer(new TreeMap<>()).kinds()).isEmpty();
   }
+
+  @Test
+  void descriptionRepeatingOneKeyGivesParseDiagnosticNamingTheKeyAndNoOperation() {
+    OpenApiLayer layer =
+        new OpenApiLayer(
+            new TreeMap<>(
+                Map.of(
+                    "api/openapi.yaml",
+                    """
+                    openapi: 3.1.0
+                    paths:
+                      /orders:
+                        get:
+                          responses: {}
+                      /orders:
+                        post:
+                          responses: {}
+                    """)));
+
+    Graph facts = layer.facts();
+
+    assertThat(facts.nodes()).isEmpty();
+    assertThat(facts.diagnostics())
+        .singleElement()
+        .satisfies(diagnostic -> {
+          assertThat(diagnostic.code()).isEqualTo("parse-error");
+          assertThat(diagnostic.subject()).contains("Duplicate").contains("/orders");
+        });
+  }
+
+  @Test
+  void descriptionHoldingAnUnknownPropertyStillGivesItsOperation() {
+    OpenApiLayer layer =
+        new OpenApiLayer(
+            new TreeMap<>(
+                Map.of(
+                    "api/openapi.yaml",
+                    """
+                    openapi: 3.1.0
+                    x-owner: orders
+                    paths:
+                      /orders:
+                        get:
+                          x-audit: true
+                          responses: {}
+                    """)));
+
+    assertThat(layer.facts().diagnostics()).isEmpty();
+    assertThat(layer.facts().nodes())
+        .extracting(Node::id)
+        .containsExactly(new CanonicalId("#operation:GET /orders"));
+  }
 }

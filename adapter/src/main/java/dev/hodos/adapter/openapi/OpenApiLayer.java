@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import tools.jackson.core.JacksonException;
 
 public final class OpenApiLayer implements LayerSource {
 
@@ -80,7 +81,16 @@ public final class OpenApiLayer implements LayerSource {
               List.of(new Span(file, 1, 1))));
       return;
     }
-    Map<String, Span> spans = new OperationSpans().of(file, text);
+    Map<String, Span> spans;
+    List<FieldFact> schemaFields;
+    try {
+      spans = new OperationSpans().of(file, text);
+      schemaFields = new SchemaFields(LAYER).of(file, text, read);
+    } catch (JacksonException e) {
+      diagnostics.add(
+          new Diagnostic("parse-error", e.getOriginalMessage(), List.of(new Span(file, 1, 1))));
+      return;
+    }
     Map<String, PathItem> named =
         Optional.ofNullable(read.getComponents()).map(Components::getPathItems).orElseGet(Map::of);
     Optional.ofNullable(read.getPaths())
@@ -94,7 +104,7 @@ public final class OpenApiLayer implements LayerSource {
                       id(title), NodeKind.OPERATION, LAYER, spans.getOrDefault(title, reference)))
               .forEach(nodes::add);
         });
-    fields.addAll(new SchemaFields(LAYER).of(file, text, read));
+    fields.addAll(schemaFields);
   }
 
   private static PathItem resolved(PathItem item, Map<String, PathItem> named) {

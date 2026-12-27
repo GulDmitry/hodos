@@ -1,5 +1,6 @@
 package dev.hodos.adapter.structurizr;
 
+import dev.hodos.adapter.yaml.YamlMappers;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
@@ -41,7 +42,7 @@ public final class WorkspaceLayer implements LayerSource {
   private static final String NAME = "name";
   private static final String ID = "id";
 
-  private final YAMLMapper mapper = new YAMLMapper();
+  private final YAMLMapper mapper = YamlMappers.readingLayerFiles();
   private final SortedMap<String, String> exports;
   private @Nullable Graph read;
 

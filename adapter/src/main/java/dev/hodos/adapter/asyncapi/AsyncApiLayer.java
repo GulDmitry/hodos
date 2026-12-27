@@ -1,5 +1,6 @@
 package dev.hodos.adapter.asyncapi;
 
+import dev.hodos.adapter.yaml.YamlMappers;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Graph;
@@ -23,7 +24,7 @@ public final class AsyncApiLayer implements LayerSource {
   private static final String CHANNELS = "channels";
   private static final String ADDRESS = "address";
 
-  private final YAMLMapper mapper = new YAMLMapper();
+  private final YAMLMapper mapper = YamlMappers.readingLayerFiles();
   private final FileFacts contracts;
 
   public AsyncApiLayer(SortedMap<String, String> contracts) {

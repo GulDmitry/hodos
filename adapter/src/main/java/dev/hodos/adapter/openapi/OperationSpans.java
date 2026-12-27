@@ -1,5 +1,6 @@
 package dev.hodos.adapter.openapi;
 
+import dev.hodos.adapter.yaml.YamlMappers;
 import dev.hodos.core.graph.Span;
 import java.util.Locale;
 import java.util.Map;
@@ -11,7 +12,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 
 final class OperationSpans {
 
-  private final YAMLMapper mapper = new YAMLMapper();
+  private final YAMLMapper mapper = YamlMappers.readingLayerFiles();
 
   Map<String, Span> of(String file, String text) {
     Map<String, Span> spans = new TreeMap<>();

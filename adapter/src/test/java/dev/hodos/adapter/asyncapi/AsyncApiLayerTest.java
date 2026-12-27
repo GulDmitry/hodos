@@ -94,4 +94,18 @@ class AsyncApiLayerTest {
   void noContractConfiguredGivesNoKind() {
     assertThat(new AsyncApiLayer(new TreeMap<>()).kinds()).isEmpty();
   }
+
+  @Test
+  void contractRepeatingOneKeyGivesParseDiagnosticNamingTheKey() {
+    AsyncApiLayer layer =
+        new AsyncApiLayer(
+            new TreeMap<>(Map.of("events/asyncapi.yaml", "channels: {}\nchannels: {}\n")));
+
+    assertThat(layer.facts().diagnostics())
+        .singleElement()
+        .satisfies(diagnostic -> {
+          assertThat(diagnostic.code()).isEqualTo("parse-error");
+          assertThat(diagnostic.subject()).contains("Duplicate").contains("channels");
+        });
+  }
 }
