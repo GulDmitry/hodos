@@ -110,8 +110,6 @@ parser (`LayerSource`).
 The code layer SHALL give a code-symbol node `#code:<name>` at the declaration of each symbol a requirement names (`CodeTree`).
 The API layer SHALL give a node `#operation:<METHOD> <path>` per OpenAPI operation, from its method's key to its last
 line (`OpenApiLayer`). A `parse-error` SHALL stop the run with exit 2 naming the file (`LayerTree`).
-A YAML or JSON layer file repeating a key at one level SHALL be a `parse-error` naming the key (`YamlMappers`); a key
-the layer does not read SHALL pass.
 #### Scenario: An API description
 - **WHEN** an API description declares `GET /orders`
 - **THEN** the graph gains one operation node with its span, and no finding
@@ -124,6 +122,10 @@ the layer does not read SHALL pass.
 #### Scenario: A description that does not parse
 - **WHEN** an API description is not YAML
 - **THEN** the run exits 2 naming the file
+
+### Requirement: A layer file repeating a key is a parse error
+A YAML or JSON layer file repeating a key at one level SHALL be a `parse-error` naming the key (`YamlMappers`); a key
+the layer does not read SHALL pass.
 #### Scenario: A layer file repeating a key
 - **WHEN** a layer file repeats a key at one level
 - **THEN** the read fails naming the key, and a key the layer does not read still passes
