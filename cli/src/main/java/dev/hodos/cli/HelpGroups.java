@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.core.index.Verb;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,6 +83,11 @@ final class HelpGroups {
         + label
         + " ".repeat(Math.max(1, NAME_WIDTH - name.length()))
         + firstSentence(described)
-        + System.lineSeparator();
+        + System.lineSeparator()
+        + String.join(
+            "",
+            Arrays.stream(spec.usageMessage().footer())
+                .map(line -> "  " + line + System.lineSeparator())
+                .toList());
   }
 }

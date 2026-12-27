@@ -59,7 +59,7 @@ class HelpGroupsTest {
     String help = new TestRunBuilder().run("--help").out();
 
     assertThat(help)
-        .contains("hodos check .", "hodos route \"<task>\"", "hodos mcp --tree .")
+        .contains("hodos check .", "hodos mcp --tree .")
         .contains("Exit codes:", "0  ", "1  ", "2  ")
         .contains("Documentation: https://");
   }
@@ -69,5 +69,15 @@ class HelpGroupsTest {
     assertThat(new TestRunBuilder().run("check", "--help").out())
         .doesNotContain("--version")
         .contains("--help");
+  }
+
+  @Test
+  void rootHelpListsRouteSearchAndOpenEachWithOneExampleCall() {
+    String help = new TestRunBuilder().run("--help").out();
+
+    assertThat(help)
+        .contains("hodos route \"fix the links of check/src/LinksGate.java\"")
+        .contains("hodos search \"continuation id\" --kind requirement")
+        .contains("hodos open 'index#requirement:open-returns-one-to-five-nodes-verbatim'");
   }
 }

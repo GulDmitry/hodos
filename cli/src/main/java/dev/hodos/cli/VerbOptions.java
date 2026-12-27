@@ -26,6 +26,10 @@ final class VerbOptions {
   @Spec(Spec.Target.MIXEE)
   private CommandSpec spec;
 
+  Path root() {
+    return root;
+  }
+
   void answer(Verb verb, List<String> given) {
     CacheAssembly opened = CacheAssembly.of(root, cache);
     Answer answer =

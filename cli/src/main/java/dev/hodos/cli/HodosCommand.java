@@ -32,7 +32,6 @@ import picocli.CommandLine.Spec;
     footerHeading = "%nExamples:%n",
     footer = {
       "  hodos check .",
-      "  hodos route \"<task>\"",
       "  hodos mcp --tree .",
       "",
       "Documentation: https://github.com/GulDmitry/hodos/blob/main/docs/usage.md"

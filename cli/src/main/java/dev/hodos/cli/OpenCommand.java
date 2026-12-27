@@ -8,7 +8,11 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Parameters;
 
-@Command(name = "open", mixinStandardHelpOptions = true)
+@Command(
+    name = "open",
+    mixinStandardHelpOptions = true,
+    footerHeading = "%nExample:%n",
+    footer = "  hodos open 'index#requirement:open-returns-one-to-five-nodes-verbatim'")
 final class OpenCommand implements Callable<Integer> {
 
   @Parameters(

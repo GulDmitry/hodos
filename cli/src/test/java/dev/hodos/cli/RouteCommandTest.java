@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class RouteCommandTest {
 
@@ -121,5 +123,35 @@ class RouteCommandTest {
 
     assertThat(exit).isZero();
     assertThat(out.toString()).contains("Ranks the capabilities a task touches");
+  }
+
+  @Test
+  void helpOfRouteNamesTheArgumentShapeAndShowsOneExampleCall() {
+    StringWriter out = new StringWriter();
+
+    Hodos.commandLine().setOut(new PrintWriter(out)).execute("route", "--help");
+
+    assertThat(out.toString())
+        .contains("<task>")
+        .contains("words, not a folder or a file")
+        .contains("hodos route \"fix the links of check/src/LinksGate.java\"");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {".", "spec.md", ""})
+  void taskNamingTheTreeAnExistingFileOrNothingExitsTwoWithShapeAndExample(String given)
+      throws IOException {
+    Files.writeString(root.resolve("spec.md"), "# a\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("route", given, "--tree", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString())
+        .contains("words, not a folder or a file")
+        .contains("hodos route \"fix the links of check/src/LinksGate.java\"");
   }
 }
