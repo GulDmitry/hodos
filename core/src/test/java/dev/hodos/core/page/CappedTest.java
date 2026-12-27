@@ -23,4 +23,9 @@ class CappedTest {
 
     assertThat(part.indexOf("\ncontinuation")).isEqualTo(125);
   }
+
+  @Test
+  void partWhoseOnlyLineIsTheContinuationIsCut() {
+    assertThat(Capped.cut("\ncontinuation: ab\n")).isTrue();
+  }
 }

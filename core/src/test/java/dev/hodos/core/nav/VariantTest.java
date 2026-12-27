@@ -44,4 +44,11 @@ class VariantTest {
     assertThat(List.of(variant.routeIds(), variant.manyIds(), variant.index()))
         .containsExactly(routeIds, manyIds, index);
   }
+
+  @Test
+  void onlyTheVariantsThatShapeTheFlatIndexSaySo() {
+    assertThat(Variant.IDS.shapesIndex()).isTrue();
+    assertThat(Variant.CONCERN_RULE.shapesIndex()).isTrue();
+    assertThat(Variant.PLAIN.shapesIndex()).isFalse();
+  }
 }
