@@ -31,7 +31,8 @@ public final class SplitSubjectsRecommender implements Recommender {
   private static final Pattern CLAUSES = Pattern.compile(",|\\s(?:and|but)\\s");
   private static final Pattern LEAD_IN =
       Pattern.compile(
-          "^(?:if|when|while|once|unless|otherwise|without|with|whether|for|on|over|past|before|after|as)\\b.*",
+          "^(?:if|when|while|once|unless|otherwise|without|with|whether"
+              + "|for|on|over|past|before|after|as)\\b.*",
           Pattern.CASE_INSENSITIVE);
   private static final Pattern ANAPHORA =
       Pattern.compile(
@@ -86,35 +87,44 @@ public final class SplitSubjectsRecommender implements Recommender {
   }
 
   private static Set<String> subjects(String text) {
+    return SENTENCES
+        .splitAsStream(withoutCodePunctuation(text))
+        .flatMap(sentence -> sentenceSubjects(sentence).stream())
+        .collect(Collectors.toCollection(TreeSet::new));
+  }
+
+  private static Set<String> sentenceSubjects(String sentence) {
     Set<String> subjects = new TreeSet<>();
-    for (String sentence : SENTENCES.splitAsStream(withoutCodePunctuation(text)).toList()) {
-      boolean seenShall = false;
-      int sentenceStart = 0;
-      int start = 0;
-      Matcher separator = CLAUSES.matcher(sentence);
-      boolean more = true;
-      while (more) {
-        more = separator.find();
-        int end = more ? separator.start() : sentence.length();
-        var shall = SHALL.matcher(sentence.substring(start, end));
-        if (shall.find()) {
-          boolean wholeList =
-              !seenShall
-                  && start > 0
-                  && !LEAD_IN.matcher(sentence.substring(0, start).strip()).matches();
-          String head =
-              sentence.substring(wholeList ? sentenceStart : start, start + shall.start());
-          String subject = LEAD.matcher(head.strip()).replaceFirst("").strip();
-          if (!subject.isEmpty()
-              && !PRONOUN.matcher(subject).matches()
-              && !ANAPHORA.matcher(subject).matches()) {
-            subjects.add(subject.toLowerCase(Locale.ROOT));
-          }
-          seenShall = true;
-        }
-        start = more ? separator.end() : end;
+    boolean seenShall = false;
+    int start = 0;
+    Matcher separator = CLAUSES.matcher(sentence);
+    boolean more = true;
+    while (more) {
+      more = separator.find();
+      int end = more ? separator.start() : sentence.length();
+      Matcher shall = SHALL.matcher(sentence.substring(start, end));
+      if (shall.find()) {
+        boolean wholeList = !seenShall && followsList(sentence, start);
+        subjectOf(sentence.substring(wholeList ? 0 : start, start + shall.start()))
+            .ifPresent(subjects::add);
+        seenShall = true;
       }
+      start = more ? separator.end() : end;
     }
     return subjects;
+  }
+
+  private static boolean followsList(String sentence, int start) {
+    return start > 0 && !LEAD_IN.matcher(sentence.substring(0, start).strip()).matches();
+  }
+
+  private static Optional<String> subjectOf(String head) {
+    String subject = LEAD.matcher(head.strip()).replaceFirst("").strip();
+    if (subject.isEmpty()
+        || PRONOUN.matcher(subject).matches()
+        || ANAPHORA.matcher(subject).matches()) {
+      return Optional.empty();
+    }
+    return Optional.of(subject.toLowerCase(Locale.ROOT));
   }
 }

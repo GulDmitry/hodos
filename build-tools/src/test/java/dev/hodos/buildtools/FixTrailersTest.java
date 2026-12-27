@@ -122,7 +122,8 @@ class FixTrailersTest {
     void aClassOutsideTheVocabularyIsRefusedNamingTheVocabulary() {
       String log =
           "g7\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cmystery\u001d"
-              + "Uncaught\u001cscenario-unpinned no test held it\u001dPrevents\u001ctype Flag\u001e";
+              + "Uncaught\u001cscenario-unpinned no test held it\u001d"
+              + "Prevents\u001ctype Flag\u001e";
 
       assertThat(new FixTrailers(log).judge(log))
           .singleElement()
@@ -170,7 +171,8 @@ class FixTrailersTest {
       assertThatThrownBy(() -> FixTrailers.main(new String[] {log.toString(), log.toString()}))
           .isInstanceOf(IllegalStateException.class)
           .hasMessage(
-              "fixes without their postmortem:\n  commit a1 carries a fix trailer but no `Prevents`");
+              "fixes without their postmortem:\n"
+                  + "  commit a1 carries a fix trailer but no `Prevents`");
     }
 
     @Test

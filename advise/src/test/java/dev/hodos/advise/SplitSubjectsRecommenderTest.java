@@ -44,7 +44,7 @@ class SplitSubjectsRecommenderTest {
   }
 
   @Test
-  void whenAScenarioNamesOtherSubjectsThenOnlyTheStatementCounts() {
+  void whenScenarioNamesOtherSubjectsThenOnlyTheStatementCounts() {
     assertThat(
             new TestSplitAdviceBuilder(
                     """
@@ -68,10 +68,11 @@ class SplitSubjectsRecommenderTest {
   }
 
   @Test
-  void whenTheSecondShallClauseIsOneMissingAKeyThenNothingIsRecommended() {
+  void whenTheSecondShallClauseIsOneMissingItsKeyThenNothingIsRecommended() {
     assertThat(
             new TestSplitAdviceBuilder(
-                    "### Requirement: R1\nA record SHALL name a key. One missing a key SHALL fail.\n")
+                    "### Requirement: R1\nA record SHALL name a key."
+                        + " One missing a key SHALL fail.\n")
                 .build())
         .isEmpty();
   }
@@ -86,10 +87,11 @@ class SplitSubjectsRecommenderTest {
   }
 
   @Test
-  void whenTheSubjectIsAListThenTheWholeListIsOneSubject() {
+  void whenTheSubjectIsListThenTheWholeListIsOneSubject() {
     List<Recommendation> advised =
         new TestSplitAdviceBuilder(
-                "### Requirement: R1\nThe parser SHALL read a page. Exit 0 and 1 SHALL be a report.\n")
+                "### Requirement: R1\nThe parser SHALL read a page."
+                    + " Exit 0 and 1 SHALL be a report.\n")
             .build();
 
     assertThat(advised.get(0).change()).contains("`the parser`", "`exit 0 and 1`");
@@ -97,10 +99,11 @@ class SplitSubjectsRecommenderTest {
   }
 
   @Test
-  void whenALeadInPrecedesTheSubjectThenOnlyTheSubjectIsNamed() {
+  void whenLeadInPrecedesTheSubjectThenOnlyTheSubjectIsNamed() {
     List<Recommendation> advised =
         new TestSplitAdviceBuilder(
-                "### Requirement: R1\nIf a page is missing, the parser SHALL stop. The writer SHALL save.\n")
+                "### Requirement: R1\nIf a page is missing, the parser SHALL stop."
+                    + " The writer SHALL save.\n")
             .build();
 
     assertThat(advised.get(0).change()).contains("`the parser`", "`the writer`");
