@@ -12,8 +12,8 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
   fragments such as `130`, `zsh's` and `otherwise it`. An earlier, noisier build gave 265 hits over the whole hodos tree,
   scenario lines included; the final build was not run over the whole tree (load average about 70).
 - The second corpus (jagt's OpenSpec tree) was started and gave no result: unmeasured.
-- Led to: the advice stays advisory and unmeasured; its density (30 of 37) is the finding. INCOSE R18 is its source
-  ([peer-features](../research/peer-features.md), row of the singular requirement: unverified).
+- Led to: the advice was deleted unmeasured (change `hodos-97-split-subjects-removed`); its density (30 of 37) is the
+  finding. INCOSE R18 is its source ([peer-features](../research/peer-features.md), row of the singular requirement: unverified).
 
 ## 2026-12-26 EARS pattern lint over five corpora
 
