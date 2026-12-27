@@ -4,6 +4,18 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-27 mutants on changed lines only
+
+- Wall time of `./gradlew pitestDiff -PpitestBase=HEAD -q`, one run each, a one-file diff of `check` (six lines of
+  `ArchitectureDriftGate`) on a fresh worktree of `4027d957`: before, PIT mutated the whole class against every test of
+  the module; after, only the changed lines, by `ArchitectureDriftGateTest`.
+
+| before | after |
+|--------|-------|
+| 69 s | 16 s |
+
+- Build-cache state not controlled, a shared machine; one run each, no error bound. Led to [0030](../decisions/0030-mutants-are-judged-on-changed-lines-only.md).
+
 ## 2026-12-25 linters off the test path
 
 - Wall time of `./gradlew :core:test --rerun-tasks -q`, build cache as configured, one run each: before at `0aca460`,

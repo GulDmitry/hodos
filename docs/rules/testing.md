@@ -59,7 +59,7 @@
 - JaCoCo fails a module under 0.80 line coverage of its own main code by its own tests, and a class with a branch
   none of them reaches.
 - A block CPD finds copied in a test is fixed as in main: by the shared builder, fake or parameterized test.
-- A mutant surviving on a line you changed is killed by a test ([the build](../../ARCHITECTURE.md#the-build)).
+- A mutant surviving on a line you changed is killed by a test, one named after the changed class ([the build](../../ARCHITECTURE.md#the-build)).
 - A new test's result is predicted before its first run; a run that differs is understood before anything changes.
 - A test never calls a model or the network; a model is a fake of its port. The stand calls one: it runs before a
   release, as gate 9 of [the refresh](../refresh.md), never in `gate` or CI (`GateReachTest`).

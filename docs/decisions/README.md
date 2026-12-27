@@ -42,3 +42,4 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0027 — The flat index holds without the close-distractor claim](0027-the-flat-index-holds-without-the-close-distractor-claim.md)
 - [0028 — The loop is a module beside the rings](0028-the-loop-is-a-module-beside-the-rings.md)
 - [0029 — The flat index stays the default; every shape is a nav arm](0029-the-flat-index-stays-the-default-every-shape-a-nav-arm.md)
+- [0030 — Mutants are judged on changed lines only](0030-mutants-are-judged-on-changed-lines-only.md)
