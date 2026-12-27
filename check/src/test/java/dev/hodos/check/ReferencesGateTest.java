@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Span;
-import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -91,11 +90,10 @@ class ReferencesGateTest {
     FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
     ReferencesGate gate = new ReferencesGate(Set.of());
 
-    List<Finding> pageByPage =
-        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+    TestPageByPageBuilder run = new TestPageByPageBuilder(gate, tree);
 
-    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
-    assertThat(pageByPage)
+    assertThat(run.pageByPage())
+        .isEqualTo(run.whole())
         .extracting(Finding::path, Finding::line)
         .containsExactly(tuple("b.md", 9));
   }

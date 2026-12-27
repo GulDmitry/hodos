@@ -139,12 +139,8 @@ class FreshIndexTest {
                 A gate SHALL read.
                 """)
             .page("specs/links/spec.md", "# links Specification\n");
-    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexCompiler compiler = new IndexCompiler(new Summary(200));
-    FreshIndex index =
-        new FreshIndex(
-            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
-    index.index(first, first.sources(), "openspec@1", "files: []", false);
+    TestFreshIndexBuilder fresh = new TestFreshIndexBuilder(root);
+    FreshIndex index = fresh.indexed();
     pages.page(
         "specs/check/spec.md",
         """
@@ -155,13 +151,13 @@ class FreshIndexTest {
         ### Requirement: Gates
         A gate SHALL stop.
         """);
-    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    DirectoryTree next = fresh.tree();
     FakeCountingPagedTree counted = new FakeCountingPagedTree(next);
 
     Index answered = index.index(counted, next.sources(), "openspec@1", "files: []", false);
 
     assertThat(counted.compiled()).containsExactly("specs/check/spec.md");
-    assertThat(answered).isEqualTo(compiler.compile(next, answered.meta()));
+    assertThat(answered).isEqualTo(fresh.compiler().compile(next, answered.meta()));
   }
 
   @Test
@@ -183,12 +179,8 @@ class FreshIndexTest {
             .page(
                 "changes/c1/specs/check/spec.md",
                 "## MODIFIED Requirements\n\n### Requirement: Gates\nA gate SHALL read more.\n");
-    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexCompiler compiler = new IndexCompiler(new Summary(200));
-    FreshIndex index =
-        new FreshIndex(
-            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
-    index.index(first, first.sources(), "openspec@1", "files: []", false);
+    TestFreshIndexBuilder fresh = new TestFreshIndexBuilder(root);
+    FreshIndex index = fresh.indexed();
     pages.page(
         "specs/check/spec.md",
         """
@@ -199,14 +191,14 @@ class FreshIndexTest {
         ### Requirement: Checks
         A gate SHALL read.
         """);
-    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    DirectoryTree next = fresh.tree();
     FakeCountingPagedTree counted = new FakeCountingPagedTree(next);
 
     Index answered = index.index(counted, next.sources(), "openspec@1", "files: []", false);
 
     assertThat(counted.compiled())
         .containsExactly("changes/c1/specs/check/spec.md", "specs/check/spec.md");
-    assertThat(answered).isEqualTo(compiler.compile(next, answered.meta()));
+    assertThat(answered).isEqualTo(fresh.compiler().compile(next, answered.meta()));
   }
 
   @Test
@@ -215,14 +207,10 @@ class FreshIndexTest {
         new TestSpecPagesBuilder(root)
             .page("specs/check/spec.md", "# check Specification\n")
             .page("specs/links/spec.md", "# links Specification\n");
-    DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexCompiler compiler = new IndexCompiler(new Summary(200));
-    FreshIndex index =
-        new FreshIndex(
-            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
-    index.index(first, first.sources(), "openspec@1", "files: []", false);
+    TestFreshIndexBuilder fresh = new TestFreshIndexBuilder(root);
+    FreshIndex index = fresh.indexed();
     pages.remove("specs/links/spec.md");
-    DirectoryTree next = new DirectoryTree(root, new Profiles().reader("openspec", root));
+    DirectoryTree next = fresh.tree();
     FakeCountingPagedTree counted = new FakeCountingPagedTree(next);
 
     Index answered = index.index(counted, next.sources(), "openspec@1", "files: []", false);
@@ -231,7 +219,7 @@ class FreshIndexTest {
     try (Stream<Path> kept = Files.list(root.resolve(".hodos/cache/index/segments"))) {
       assertThat(kept.filter(file -> file.toString().endsWith(".json"))).hasSize(1);
     }
-    assertThat(answered).isEqualTo(compiler.compile(next, answered.meta()));
+    assertThat(answered).isEqualTo(fresh.compiler().compile(next, answered.meta()));
   }
 
   @Property(tries = 15)

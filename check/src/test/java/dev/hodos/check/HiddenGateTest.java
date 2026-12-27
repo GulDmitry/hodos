@@ -192,11 +192,10 @@ class HiddenGateTest {
             Map.of("a.md", "ab\u200Bc\n", "b.md", "# Title\nd\u202Ee\n"));
     HiddenGate gate = new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of());
 
-    List<Finding> pageByPage =
-        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+    TestPageByPageBuilder run = new TestPageByPageBuilder(gate, tree);
 
-    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
-    assertThat(pageByPage)
+    assertThat(run.pageByPage())
+        .isEqualTo(run.whole())
         .extracting(Finding::path, Finding::line)
         .containsExactly(tuple("a.md", 1), tuple("b.md", 2));
   }

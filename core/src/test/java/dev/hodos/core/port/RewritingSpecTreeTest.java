@@ -9,10 +9,7 @@ import dev.hodos.core.graph.GraphBuilder;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.tree.DocumentTree;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RewritingSpecTreeTest {
@@ -32,7 +29,7 @@ class RewritingSpecTreeTest {
             "code",
             new Span("b.src", 1, 2));
     SpecTree wrapped =
-        new FakeTree(
+        new FakeGraphTree(
             new GraphBuilder().add(new Fragment(List.of(first), List.of(), List.of())).build());
 
     SpecTree rewriting =
@@ -46,29 +43,6 @@ class RewritingSpecTreeTest {
     assertThat(rewriting.pages()).containsExactly("a.md", "b.src");
     assertThat(rewriting.page("b.src").nodes()).containsExactly(added);
     assertThat(wrapped.page("b.src").nodes()).isEmpty();
-  }
-
-  private record FakeTree(Graph graph) implements SpecTree {
-
-    @Override
-    public boolean holds(String path) {
-      return true;
-    }
-
-    @Override
-    public Set<NodeKind> kinds() {
-      return Set.of();
-    }
-
-    @Override
-    public Optional<DocumentTree> document(String path) {
-      return Optional.empty();
-    }
-
-    @Override
-    public Optional<String> text(String path) {
-      return Optional.empty();
-    }
   }
 
   private static final class FakeRewriting extends RewritingSpecTree {

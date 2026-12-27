@@ -9,7 +9,6 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Span;
-import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -93,11 +92,10 @@ class AnchorsGateTest {
     FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
     AnchorsGate gate = new AnchorsGate(true);
 
-    List<Finding> pageByPage =
-        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+    TestPageByPageBuilder run = new TestPageByPageBuilder(gate, tree);
 
-    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
-    assertThat(pageByPage)
+    assertThat(run.pageByPage())
+        .isEqualTo(run.whole())
         .extracting(Finding::path, Finding::line)
         .containsExactly(tuple("src/A.src", 2));
   }

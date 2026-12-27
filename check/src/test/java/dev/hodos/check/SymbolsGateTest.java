@@ -10,7 +10,6 @@ import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -164,13 +163,11 @@ class SymbolsGateTest {
   @Test
   void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
     FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
-    SymbolsGate gate = this.gate;
 
-    List<Finding> pageByPage =
-        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+    TestPageByPageBuilder run = new TestPageByPageBuilder(gate, tree);
 
-    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
-    assertThat(pageByPage)
+    assertThat(run.pageByPage())
+        .isEqualTo(run.whole())
         .extracting(Finding::path, Finding::line)
         .containsExactly(tuple("a.md", 6));
   }
