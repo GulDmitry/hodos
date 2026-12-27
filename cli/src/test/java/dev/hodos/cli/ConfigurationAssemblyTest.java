@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
@@ -37,6 +38,30 @@ class ConfigurationAssemblyTest {
                     assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()))
                 .keySet())
         .contains("api/A.java");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "layers: {scip: ['index.scip']}|index.scip",
+        "layers: {scip: ['*.scip']}|a.scip",
+        "{}|app-index/app-index.json",
+        "app-index: {path: cards}|cards/app-index.json"
+      })
+  void aChangedScipIndexOrStoredAppIndexChangesTheSourcesSoTheCachedGateReruns(
+      String configuration, String file) throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), configuration + "\n");
+    Files.createDirectories(root.resolve(file).getParent());
+    Files.write(root.resolve(file), new byte[] {1});
+    ConfigurationAssembly assembly = new ConfigurationAssembly();
+    var read = assembly.configuration(root);
+    var files = assembly.tree(root, assembly.reader(root, read));
+    var symbols = assembly.symbols(root, read, CacheAssembly.off().declaredTypes());
+    var before = assembly.sources(root, read, files, symbols);
+    Files.write(root.resolve(file), new byte[] {2});
+
+    assertThat(assembly.sources(root, read, files, symbols)).isNotEqualTo(before);
   }
 
   @ParameterizedTest

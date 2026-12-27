@@ -1,5 +1,6 @@
 package dev.hodos.cli;
 
+import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.asyncapi.AsyncApiLayer;
 import dev.hodos.adapter.bpmn.ProcessLayer;
 import dev.hodos.adapter.config.ConfigurationReader;
@@ -37,6 +38,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 final class ConfigurationAssembly {
 
@@ -115,9 +117,14 @@ final class ConfigurationAssembly {
     sources.putAll(files.texts(read.layers().copy().routes()));
     sources.putAll(files.texts(read.layers().rules()));
     sources.putAll(files.texts(List.of("hodos-stamps.json")));
+    sources.putAll(files.texts(List.of(read.appIndex().path() + "/" + AppIndexFolder.JSON)));
     read.org().model().ifPresent(model -> sources.putAll(files.texts(List.of(model))));
     files
-        .bytes(read.layers().contracts().proto())
+        .bytes(
+            Stream.concat(
+                    read.layers().contracts().proto().stream(),
+                    read.layers().models().scip().stream())
+                .toList())
         .forEach((path, bytes) -> sources.put(path, Base64.getEncoder().encodeToString(bytes)));
     code.sources().stream()
         .filter(folder -> Files.isDirectory(root.resolve(folder)))
