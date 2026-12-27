@@ -181,6 +181,26 @@ class HiddenGateTest {
         .isEmpty();
   }
 
+  @Test
+  void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("a.md").document("b.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT),
+            Map.of(),
+            Map.of("a.md", "ab\u200Bc\n", "b.md", "# Title\nd\u202Ee\n"));
+    HiddenGate gate = new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of());
+
+    List<Finding> pageByPage =
+        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+
+    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
+    assertThat(pageByPage)
+        .extracting(Finding::path, Finding::line)
+        .containsExactly(tuple("a.md", 1), tuple("b.md", 2));
+  }
+
   @Nested
   class Comments {
 

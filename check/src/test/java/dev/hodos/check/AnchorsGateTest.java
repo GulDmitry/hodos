@@ -1,6 +1,7 @@
 package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
@@ -8,6 +9,7 @@ import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,7 @@ class AnchorsGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("src/shop/Checkout.src")
                 .edge(
                     new Edge(
                         CanonicalId.namespaced("", "code", "Checkout"),
@@ -52,7 +55,8 @@ class AnchorsGateTest {
   @Test
   void aProfileDeclaringNoCodeMentionGivesOneNotice() {
     GateResult result =
-        new AnchorsGate(false).run(new FakeSpecTree(new TestGraphBuilder().build(), Set.of()));
+        new AnchorsGate(false)
+            .run(new FakeSpecTree(new TestGraphBuilder().document("a.md").build(), Set.of()));
 
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices()).hasSize(1);
@@ -82,5 +86,19 @@ class AnchorsGateTest {
             Set.of());
 
     assertThat(new AnchorsGate(true).run(tree).findings()).isEmpty();
+  }
+
+  @Test
+  void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
+    FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
+    AnchorsGate gate = new AnchorsGate(true);
+
+    List<Finding> pageByPage =
+        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+
+    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
+    assertThat(pageByPage)
+        .extracting(Finding::path, Finding::line)
+        .containsExactly(tuple("src/A.src", 2));
   }
 }

@@ -1,6 +1,7 @@
 package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
@@ -9,6 +10,7 @@ import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -23,6 +25,7 @@ class SymbolsGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("specs/check/spec.md")
                 .edge(
                     new Edge(
                         new CanonicalId("check#requirement:links"),
@@ -68,6 +71,7 @@ class SymbolsGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("src/Bad.php")
                 .diagnostic("unparsed-source", "src/Bad.php", new Span("src/Bad.php", 2, 2))
                 .build(),
             Set.of(),
@@ -86,6 +90,7 @@ class SymbolsGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("specs/check/spec.md")
                 .edge(
                     new Edge(
                         new CanonicalId("check#capability:check"),
@@ -154,5 +159,19 @@ class SymbolsGateTest {
   @Test
   void theGateIsNamedSymbols() {
     assertThat(gate.id()).isEqualTo("symbols");
+  }
+
+  @Test
+  void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
+    FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
+    SymbolsGate gate = this.gate;
+
+    List<Finding> pageByPage =
+        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+
+    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
+    assertThat(pageByPage)
+        .extracting(Finding::path, Finding::line)
+        .containsExactly(tuple("a.md", 6));
   }
 }

@@ -168,4 +168,18 @@ class LinksGateTest {
   void theGateIsNamedLinks() {
     assertThat(gate.id()).isEqualTo("links");
   }
+
+  @Test
+  void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
+    FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
+    LinksGate gate = this.gate;
+
+    List<Finding> pageByPage =
+        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+
+    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
+    assertThat(pageByPage)
+        .extracting(Finding::path, Finding::line)
+        .containsExactly(tuple("a.md", 3), tuple("b.md", 4));
+  }
 }

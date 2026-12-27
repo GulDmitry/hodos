@@ -1,14 +1,14 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
 import java.util.List;
 
-public final class AnchorsGate implements Gate {
+public final class AnchorsGate implements PageGate {
 
   private static final String ID = "anchors";
 
@@ -24,13 +24,13 @@ public final class AnchorsGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
     if (!declared) {
       return new GateResult(
           List.of(), List.of("the profile declares no code mention, so no id in code was read"));
     }
     return GateResult.of(
-        tree.graph().edges().stream()
+        tree.page(path).edges().stream()
             .filter(edge -> edge.kind() == EdgeKind.REALIZES && !edge.resolved())
             .filter(edge -> edge.from().local().orElse("").startsWith("code:"))
             .map(edge ->
@@ -42,7 +42,7 @@ public final class AnchorsGate implements Gate {
                         + edge.reference()
                         + "` named in code is declared by no node, or by more than one"))
             .distinct()
-            .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
+            .sorted(Comparator.comparingInt(Finding::line))
             .toList());
   }
 }

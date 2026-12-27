@@ -2,8 +2,8 @@ package dev.hodos.check;
 
 import dev.hodos.core.config.Hidden;
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Comment;
@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class HiddenGate implements Gate {
+public final class HiddenGate implements PageGate {
 
   private static final String ID = "hidden";
   private static final int QUOTED = 60;
@@ -38,23 +38,28 @@ public final class HiddenGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
-    List<String> pages =
-        tree.graph().nodes().stream()
-            .filter(node -> node.kind() == NodeKind.DOCUMENT)
-            .map(node -> node.span().file())
-            .toList();
-    Stream<Finding> characters =
-        Stream.concat(
-            pages.stream()
-                .flatMap(path -> tree.text(path).stream().flatMap(text -> characters(path, text))),
-            entries.stream().flatMap(entry -> characters(entry.path(), entry.text())));
+  public GateResult run(SpecTree tree, String path) {
+    if (tree.page(path).nodes().stream().noneMatch(node -> node.kind() == NodeKind.DOCUMENT)) {
+      return GateResult.of(List.of());
+    }
+    Stream<Finding> characters = tree.text(path).stream().flatMap(text -> characters(path, text));
     Stream<Finding> comments =
-        Stream.concat(
-                pages.stream().flatMap(path -> tree.comments(path).stream()),
-                entries.stream().flatMap(entry -> entry.comments().stream()))
-            .flatMap(comment -> instruction(comment).stream());
+        tree.comments(path).stream().flatMap(comment -> instruction(comment).stream());
     return GateResult.of(Stream.concat(characters, comments).toList());
+  }
+
+  @Override
+  public GateResult run(SpecTree tree) {
+    GateResult pages = PageGate.super.run(tree);
+    Stream<Finding> characters =
+        entries.stream().flatMap(entry -> characters(entry.path(), entry.text()));
+    Stream<Finding> comments =
+        entries.stream()
+            .flatMap(entry -> entry.comments().stream())
+            .flatMap(comment -> instruction(comment).stream());
+    return new GateResult(
+        Stream.concat(pages.findings().stream(), Stream.concat(characters, comments)).toList(),
+        pages.notices());
   }
 
   private Stream<Finding> characters(String path, String text) {

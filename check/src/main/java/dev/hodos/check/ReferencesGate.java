@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.SpecTree;
@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public final class ReferencesGate implements Gate {
+public final class ReferencesGate implements PageGate {
 
   private static final String ID = "references";
 
@@ -27,9 +27,9 @@ public final class ReferencesGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
     return GateResult.of(
-        tree.graph().diagnostics().stream()
+        tree.page(path).diagnostics().stream()
             .filter(diagnostic -> !allowed.contains(diagnostic.subject()))
             .flatMap(diagnostic -> finding(diagnostic).stream())
             .toList());

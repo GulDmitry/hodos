@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * is stale; one whose sources are the same but whose text is not was edited by hand. A page without
  * the generator's header is a person's and is never compared.
  */
-public final class GeneratedGate implements Gate {
+public final class GeneratedGate implements TreeGate {
 
   private static final String ID = "generated";
   private static final Pattern ROW = Pattern.compile("^\\| `(#[^`]+)` \\|", Pattern.MULTILINE);
@@ -44,6 +44,11 @@ public final class GeneratedGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "the render of a generated page reads every container and repository of the tree";
   }
 
   @Override

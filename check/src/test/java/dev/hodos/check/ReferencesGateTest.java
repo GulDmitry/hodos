@@ -1,9 +1,11 @@
 package dev.hodos.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.Span;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +16,7 @@ class ReferencesGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("billing/rules.md")
                 .diagnostic("dangling-reference", "R99", new Span("billing/rules.md", 7, 7))
                 .build(),
             Set.of());
@@ -29,6 +32,7 @@ class ReferencesGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("notes.md")
                 .diagnostic(
                     "ambiguous-reference",
                     "D4",
@@ -53,6 +57,7 @@ class ReferencesGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
+                .document("billing/rules.md")
                 .diagnostic("dangling-reference", "R99", new Span("billing/rules.md", 7, 7))
                 .diagnostic("dangling-reference", "R98", new Span("billing/rules.md", 8, 8))
                 .build(),
@@ -79,5 +84,19 @@ class ReferencesGateTest {
   @Test
   void theGateIsNamedReferences() {
     assertThat(new ReferencesGate(Set.of()).id()).isEqualTo("references");
+  }
+
+  @Test
+  void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
+    FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
+    ReferencesGate gate = new ReferencesGate(Set.of());
+
+    List<Finding> pageByPage =
+        tree.pages().stream().flatMap(path -> gate.run(tree, path).findings().stream()).toList();
+
+    assertThat(pageByPage).isEqualTo(gate.run(tree).findings());
+    assertThat(pageByPage)
+        .extracting(Finding::path, Finding::line)
+        .containsExactly(tuple("b.md", 9));
   }
 }

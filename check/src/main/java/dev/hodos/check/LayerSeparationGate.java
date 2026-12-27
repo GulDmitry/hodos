@@ -1,8 +1,8 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.TreeGate;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * A requirement of a business store speaks of the business, so it names no instance, environment,
  * host or queue of the deployment.
  */
-public final class LayerSeparationGate implements Gate {
+public final class LayerSeparationGate implements TreeGate {
 
   private static final String ID = "layers";
   private static final Pattern BUSINESS = Pattern.compile("(^|/)business/[^/]+/");
@@ -27,6 +27,11 @@ public final class LayerSeparationGate implements Gate {
   @Override
   public String id() {
     return ID;
+  }
+
+  @Override
+  public String reason() {
+    return "a business requirement is judged against the instances and queues of every other page";
   }
 
   @Override

@@ -82,4 +82,9 @@ class GeneratedGateTest {
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices()).hasSize(1);
   }
+
+  @Test
+  void whenTheGateReadsAcrossPagesThenItsReasonNamesWhatItReads() {
+    assertThat(gate.reason()).contains("every container and repository");
+  }
 }

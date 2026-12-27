@@ -1,18 +1,19 @@
 package dev.hodos.check;
 
 import dev.hodos.core.finding.Finding;
-import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;
+import dev.hodos.core.gate.PageGate;
 import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.port.SpecTree;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-public final class SymbolsGate implements Gate {
+public final class SymbolsGate implements PageGate {
 
   private static final String ID = "symbols";
 
@@ -22,20 +23,21 @@ public final class SymbolsGate implements Gate {
   }
 
   @Override
-  public GateResult run(SpecTree tree) {
+  public GateResult run(SpecTree tree, String path) {
+    SpecPage page = tree.page(path);
     return new GateResult(
-        tree.graph().edges().stream()
+        page.edges().stream()
             .filter(edge -> !edge.resolved())
             .map(SymbolsGate::finding)
             .flatMap(Optional::stream)
             .distinct()
-            .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
+            .sorted(Comparator.comparingInt(Finding::line))
             .toList(),
         Stream.concat(
                 tree.kinds().contains(NodeKind.CODE_SYMBOL)
                     ? Stream.<String>empty()
                     : Stream.of("no configured source root exists, so no code symbol was checked"),
-                tree.graph().diagnostics().stream()
+                page.diagnostics().stream()
                     .filter(each -> Diagnostic.UNPARSED_SOURCE.equals(each.code()))
                     .map(each ->
                         each.code()

@@ -90,4 +90,9 @@ class LayerSeparationGateTest {
             "a business requirement names the queue `orders-out`; the infrastructure store of its"
                 + " system holds it");
   }
+
+  @Test
+  void whenTheGateReadsAcrossPagesThenItsReasonNamesWhatItReads() {
+    assertThat(new LayerSeparationGate().reason()).contains("every other page");
+  }
 }
