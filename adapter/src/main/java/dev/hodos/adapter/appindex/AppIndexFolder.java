@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.Binding;
 import dev.hodos.core.appindex.Card;
+import dev.hodos.core.appindex.CardFileCollision;
 import dev.hodos.core.appindex.CardText;
 import dev.hodos.core.appindex.Effect;
 import dev.hodos.core.appindex.Step;
@@ -14,8 +15,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import tools.jackson.core.JacksonException;
@@ -91,6 +94,14 @@ public final class AppIndexFolder implements AppIndexStore {
 
   @Override
   public void write(AppIndex index) {
+    Map<String, String> owners = new HashMap<>();
+    for (Card card : index.cards()) {
+      String other = owners.put(file(card.id()), card.id());
+      if (other != null) {
+        throw new CardFileCollision(
+            "cards `" + other + "` and `" + card.id() + "` share the file name " + file(card.id()));
+      }
+    }
     Path cards = folder.resolve(CARDS);
     try {
       Files.createDirectories(cards);

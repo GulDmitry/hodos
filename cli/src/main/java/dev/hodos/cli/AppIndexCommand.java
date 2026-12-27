@@ -4,6 +4,7 @@ import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.AppIndexCompiler;
+import dev.hodos.core.appindex.CardFileCollision;
 import dev.hodos.core.appindex.Effects;
 import dev.hodos.core.appindex.TaskLines;
 import dev.hodos.core.config.Configuration;
@@ -75,7 +76,7 @@ final class AppIndexCommand implements Callable<Integer> {
       new AppIndexFolder(folder).write(index);
       spec.commandLine().getOut().printf("%s", TaskLines.render(index));
       return 0;
-    } catch (ConfigurationException | ProfileException e) {
+    } catch (ConfigurationException | ProfileException | CardFileCollision e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
   }

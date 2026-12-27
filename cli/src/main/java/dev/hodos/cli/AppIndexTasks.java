@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.adapter.mcp.Tasking;
+import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.index.Answer;
 import dev.hodos.core.page.Capped;
 import dev.hodos.core.page.Continuation;
@@ -43,7 +44,8 @@ final class AppIndexTasks implements Tasking {
   @Override
   public Answer task(List<String> ids, Optional<String> continued) {
     AppIndexFolder cards = new AppIndexFolder(folder.get());
-    Optional<String> missing = ids.stream().filter(id -> cards.card(id).isEmpty()).findFirst();
+    AppIndex held = cards.read().orElseGet(() -> new AppIndex(List.of()));
+    Optional<String> missing = ids.stream().filter(id -> held.card(id).isEmpty()).findFirst();
     if (missing.isPresent()) {
       return Answer.refused(
           "the app index holds no card `" + missing.get() + "`; `tasks` lists them");

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.Binding;
 import dev.hodos.core.appindex.Card;
+import dev.hodos.core.appindex.CardFileCollision;
 import dev.hodos.core.appindex.Effect;
 import dev.hodos.core.appindex.Step;
 import dev.hodos.core.appindex.UnreadableAppIndex;
@@ -114,5 +115,20 @@ class AppIndexFolderTest {
 
     assertThat(first.resolve("cards").resolve("shop-requirement-an-order-is-placed.md"))
         .doesNotExist();
+  }
+
+  @Test
+  void twoCardsSharingTheFileNameRefuseTheWriteNamingBothAndLeaveTheFolderUnchanged() {
+    AppIndexFolder folder = new AppIndexFolder(first);
+    folder.write(index);
+    Card held = index.cards().getFirst();
+    Card alike =
+        new Card("shop#requirement:an order is placed", "Other", List.of(), List.of(), List.of());
+
+    assertThatThrownBy(() -> folder.write(new AppIndex(List.of(held, alike))))
+        .isInstanceOf(CardFileCollision.class)
+        .hasMessageContaining("shop#requirement:an-order-is-placed")
+        .hasMessageContaining("shop#requirement:an order is placed");
+    assertThat(folder.card(held.id())).isPresent();
   }
 }
