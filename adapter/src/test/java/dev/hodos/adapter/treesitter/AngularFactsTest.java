@@ -256,6 +256,7 @@ class AngularFactsTest {
                     """)));
 
     assertThat(facts.facts().nodes()).hasSize(1);
+    assertThat(facts.facts().nodes().getFirst().kind()).isEqualTo(NodeKind.SCREEN);
     assertThat(facts.kinds()).containsExactlyInAnyOrder(NodeKind.SCREEN, NodeKind.FIELD);
   }
 

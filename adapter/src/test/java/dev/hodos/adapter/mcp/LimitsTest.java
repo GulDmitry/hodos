@@ -77,4 +77,18 @@ class LimitsTest {
     assertThat(new Limits().failures(answers.lines().toList()))
         .containsExactly("the tool `check` finds:\nm.md:3: broken\n");
   }
+
+  @Test
+  void instructionsOf2000CharactersAndDescriptionOf600CharactersFailNothing() {
+    String answers =
+        """
+        {"id":1,"result":{"instructions":"%s"}}
+        {"id":2,"result":{"tools":[{"name":"open","description":"%s"}]}}
+        {"id":3,"result":{"isError":false,"content":[{"type":"text","text":"a"}]}}
+        {"id":4,"result":{"isError":false,"content":[{"type":"text","text":"No finding.\\n"}]}}
+        """
+            .formatted("x".repeat(2000), "y".repeat(600));
+
+    assertThat(new Limits().failures(answers.lines().toList())).isEmpty();
+  }
 }
