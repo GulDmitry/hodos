@@ -18,6 +18,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 final class CachedGates {
 
@@ -68,10 +69,10 @@ final class CachedGates {
 
   private Map<String, GateResult> ran(List<Gate> gates, SpecTree tree, Optional<String> entry) {
     AskedTree asked = new AskedTree(tree);
+    List<Gate> cached = gates.stream().filter(gate -> !uncached.contains(gate.id())).toList();
+    List<GateResult> results = cached.parallelStream().map(gate -> gate.run(asked)).toList();
     Map<String, GateResult> ran = new LinkedHashMap<>();
-    gates.stream()
-        .filter(gate -> !uncached.contains(gate.id()))
-        .forEach(gate -> ran.put(gate.id(), gate.run(asked)));
+    IntStream.range(0, cached.size()).forEach(at -> ran.put(cached.get(at).id(), results.get(at)));
     if (clean) {
       entry.ifPresent(key -> cache.write(key, new GateResultsJson().write(ran, asked.asked())));
     }

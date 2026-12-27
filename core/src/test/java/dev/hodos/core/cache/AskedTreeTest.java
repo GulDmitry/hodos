@@ -12,6 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class AskedTreeTest {
@@ -53,5 +58,37 @@ class AskedTreeTest {
     assertThat(tree.text("README.md")).contains("# hodos\n");
     assertThat(tree.comments("README.md")).containsExactly(note);
     assertThat(tree.asked()).isEmpty();
+  }
+
+  @Test
+  void whenTwoGatesAskAtOnceThenEveryAskedPathIsKept() throws Exception {
+    AskedTree tree =
+        new AskedTree(
+            new FakeSpecTree(
+                new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of()));
+    CountDownLatch start = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      List<Future<?>> asks =
+          List.of("a", "b").stream()
+              .map(prefix ->
+                  pool.submit(() -> {
+                    start.await();
+                    IntStream.range(0, 5000)
+                        .forEach(n -> tree.holds(prefix + String.format("%05d", n)));
+                    return null;
+                  }))
+              .collect(java.util.stream.Collectors.toList());
+      start.countDown();
+      for (Future<?> ask : asks) {
+        ask.get();
+      }
+    } finally {
+      pool.shutdown();
+    }
+
+    assertThat(tree.asked()).hasSize(10000);
+    assertThat(tree.asked().firstKey()).isEqualTo("a00000");
+    assertThat(tree.asked().lastKey()).isEqualTo("b04999");
   }
 }

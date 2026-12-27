@@ -5,10 +5,11 @@ import dev.hodos.core.port.SpecTree;
 import java.util.Collections;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 
 public final class AskedTree extends ForwardingSpecTree {
 
-  private final SortedMap<String, Boolean> asked = new TreeMap<>();
+  private final SortedMap<String, Boolean> asked = new ConcurrentSkipListMap<>();
 
   public AskedTree(SpecTree tree) {
     super(tree);
