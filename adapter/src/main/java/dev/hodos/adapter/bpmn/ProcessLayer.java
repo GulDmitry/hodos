@@ -25,6 +25,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ProcessLayer implements LayerSource {
 
+  public static final String ID = "processes";
+
   private final SortedMap<String, String> files;
   private @Nullable Graph read;
 

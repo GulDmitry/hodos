@@ -3,6 +3,7 @@ package dev.hodos.cli;
 import dev.hodos.adapter.filesystem.EntryFiles;
 import dev.hodos.adapter.filesystem.LeakTerms;
 import dev.hodos.adapter.profile.ProfileReader;
+import dev.hodos.adapter.targets.CitedExtensions;
 import dev.hodos.check.CitedLinesGate;
 import dev.hodos.check.CyclesGate;
 import dev.hodos.check.DuplicatesGate;
@@ -42,7 +43,7 @@ final class ContentGates {
     all.put("structure", StructureGate::new);
     all.put("reachable", () -> new ReachableGate(configuration.reach().roots(), routes));
     all.put("size", () -> new SizeGate(configuration.budgets()));
-    all.put("lines", CitedLinesGate::new);
+    all.put("lines", () -> new CitedLinesGate(CitedExtensions.all()));
     all.put(
         "leaks",
         () ->

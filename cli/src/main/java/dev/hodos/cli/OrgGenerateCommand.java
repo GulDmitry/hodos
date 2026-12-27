@@ -76,7 +76,7 @@ final class OrgGenerateCommand implements Callable<Integer> {
               assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
       List<ScipIndex.Input> indexes =
           ScipInputs.of(
-              new TreeFiles(root).bytes(configuration.layers().models().scip()), org.mounts());
+              new TreeFiles(root).bytes(configuration.layers().globs(ScipIndex.ID)), org.mounts());
       Generated generated =
           new OrgPages(Limits.of(configuration))
               .generate(tree.graph(), ScipIndex.references(indexes));

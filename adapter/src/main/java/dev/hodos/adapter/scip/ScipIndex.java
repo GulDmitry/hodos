@@ -23,6 +23,8 @@ import java.util.TreeMap;
  */
 public final class ScipIndex {
 
+  public static final String ID = "scip";
+
   private static final int DEFINITION = 1;
   private static final String LOCAL = "local ";
 

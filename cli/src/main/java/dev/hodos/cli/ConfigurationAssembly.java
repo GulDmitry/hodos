@@ -19,6 +19,7 @@ import dev.hodos.adapter.openapi.OpenApiLayer;
 import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.adapter.proto.ProtoLayer;
+import dev.hodos.adapter.scip.ScipIndex;
 import dev.hodos.adapter.sql.SqlLayer;
 import dev.hodos.adapter.structurizr.OrganizationLayer;
 import dev.hodos.adapter.treesitter.DeclaredSymbols;
@@ -83,16 +84,16 @@ final class ConfigurationAssembly {
     List<LayerSource> layers = new ArrayList<>(CodeFactLayers.of(mounted));
     layers.addAll(
         List.of(
-            new OpenApiLayer(files.texts(read.layers().contracts().openapi())),
-            new SqlLayer(files.texts(read.layers().contracts().migrations())),
-            new EntityLayer(files.texts(read.layers().contracts().entities())),
-            new AsyncApiLayer(files.texts(read.layers().contracts().asyncapi())),
-            new ProtoLayer(files.bytes(read.layers().contracts().proto())),
-            new SdlLayer(files.texts(read.layers().models().graphql())),
-            new ProcessLayer(files.texts(read.layers().models().processes())),
+            new OpenApiLayer(files.texts(read.layers().globs(OpenApiLayer.ID))),
+            new SqlLayer(files.texts(read.layers().globs(SqlLayer.ID))),
+            new EntityLayer(files.texts(read.layers().globs(EntityLayer.ID))),
+            new AsyncApiLayer(files.texts(read.layers().globs(AsyncApiLayer.ID))),
+            new ProtoLayer(files.bytes(read.layers().globs(ProtoLayer.ID))),
+            new SdlLayer(files.texts(read.layers().globs(SdlLayer.ID))),
+            new ProcessLayer(files.texts(read.layers().globs(ProcessLayer.ID))),
             new CatalogLayer(
-                files.texts(read.layers().copy().catalogs()), read.layers().copy().concepts()),
-            new RouteInventory(files.texts(read.layers().copy().routes())),
+                files.texts(read.layers().globs(CatalogLayer.ID)), read.layers().concepts()),
+            new RouteInventory(files.texts(read.layers().globs(RouteInventory.ID))),
             OrganizationLayer.of(root, read.org(), mounted.mounted())));
     return new LayerTree(mounted, layers);
   }
@@ -107,14 +108,14 @@ final class ConfigurationAssembly {
       sources.putAll(new MountedTree(tree, root, read.org()).texts(CodeFactLayers.extensions()));
     }
     sources.putAll(files.governed(code.governs().values().stream().flatMap(List::stream).toList()));
-    sources.putAll(files.texts(read.layers().contracts().openapi()));
-    sources.putAll(files.texts(read.layers().contracts().migrations()));
-    sources.putAll(files.texts(read.layers().contracts().entities()));
-    sources.putAll(files.texts(read.layers().contracts().asyncapi()));
-    sources.putAll(files.texts(read.layers().models().graphql()));
-    sources.putAll(files.texts(read.layers().models().processes()));
-    sources.putAll(files.texts(read.layers().copy().catalogs()));
-    sources.putAll(files.texts(read.layers().copy().routes()));
+    sources.putAll(files.texts(read.layers().globs(OpenApiLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(SqlLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(EntityLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(AsyncApiLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(SdlLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(ProcessLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(CatalogLayer.ID)));
+    sources.putAll(files.texts(read.layers().globs(RouteInventory.ID)));
     sources.putAll(files.texts(read.layers().rules()));
     sources.putAll(files.texts(List.of("hodos-stamps.json")));
     sources.putAll(files.texts(List.of(read.appIndex().path() + "/" + AppIndexFolder.JSON)));
@@ -122,8 +123,8 @@ final class ConfigurationAssembly {
     files
         .bytes(
             Stream.concat(
-                    read.layers().contracts().proto().stream(),
-                    read.layers().models().scip().stream())
+                    read.layers().globs(ProtoLayer.ID).stream(),
+                    read.layers().globs(ScipIndex.ID).stream())
                 .toList())
         .forEach((path, bytes) -> sources.put(path, Base64.getEncoder().encodeToString(bytes)));
     code.sources().stream()

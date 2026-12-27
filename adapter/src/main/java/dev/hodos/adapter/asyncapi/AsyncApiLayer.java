@@ -20,6 +20,8 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 
 public final class AsyncApiLayer implements LayerSource {
 
+  public static final String ID = "asyncapi";
+
   private static final String LAYER = "messages";
   private static final String CHANNELS = "channels";
   private static final String ADDRESS = "address";

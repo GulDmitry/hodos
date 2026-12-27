@@ -2,6 +2,7 @@ package dev.hodos.nav;
 
 import dev.hodos.core.index.IndexCompiler;
 import dev.hodos.core.index.StoreFolders;
+import dev.hodos.core.index.Summaries;
 import dev.hodos.core.index.Summary;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.CaseException;
@@ -93,6 +94,9 @@ public enum StoreArm {
         tree,
         whole.caps(),
         Optional.empty(),
-        whole.dense());
+        whole.dense(),
+        new Summaries(List.of()),
+        Optional.empty(),
+        whole.concernRule());
   }
 }

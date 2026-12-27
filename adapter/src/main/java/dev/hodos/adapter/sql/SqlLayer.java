@@ -20,6 +20,8 @@ import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 
 public final class SqlLayer implements LayerSource {
 
+  public static final String ID = "migrations";
+
   private static final String LAYER = "schema";
   private static final Pattern AT_LINE = Pattern.compile("at line (\\d+)");
 

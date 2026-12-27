@@ -244,7 +244,7 @@ public final class ConfigurationReader {
 
   private record LayerKeys(
       @Nullable CodeKey code,
-      @Nullable LayersKey layers,
+      @Nullable Map<String, @Nullable List<String>> layers,
       @Nullable List<String> rules,
       @Nullable List<String> locales,
       @Nullable EnumsKey enums) {}

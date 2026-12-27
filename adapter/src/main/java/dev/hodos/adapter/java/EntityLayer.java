@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 
 public final class EntityLayer implements LayerSource {
 
+  public static final String ID = "entities";
+
   private static final String LAYER = "entity";
 
   private final Set<NodeKind> kinds;

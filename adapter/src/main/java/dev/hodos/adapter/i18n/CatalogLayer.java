@@ -21,6 +21,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 public final class CatalogLayer implements LayerSource {
 
+  public static final String ID = "catalogs";
+
   private static final String LAYER = "copy";
   private static final String PROPERTIES = ".properties";
 

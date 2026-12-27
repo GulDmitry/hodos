@@ -17,7 +17,7 @@ public final class Sha256 {
           .formatHex(
               MessageDigest.getInstance(DIGEST).digest(text.getBytes(StandardCharsets.UTF_8)));
     } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("No " + DIGEST + " on this Java platform", e);
+      throw new IllegalStateException("No " + DIGEST + " on this platform", e);
     }
   }
 }

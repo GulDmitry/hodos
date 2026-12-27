@@ -8,29 +8,34 @@ import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.Prose;
 import dev.hodos.core.tree.Text;
 import java.util.Comparator;
+import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 public final class CitedLinesGate implements Gate {
 
   private static final String ID = "lines";
-  private static final String FILE =
-      "(?:[\\w.-]+/)*[\\w-]+\\."
-          + "(?:java|kt|kts|groovy|gradle|py|js|jsx|ts|tsx|go|rs|rb|c|h|cc|cpp|hpp|cs|swift"
-          + "|scala|php|sh|sql|xml|yml|yaml|json|toml|md|txt)";
   private static final String LINE = "(?i:lines?) \\d+";
-  private static final Pattern CITATION =
-      Pattern.compile(
-          "(?<![\\w./-])"
-              + FILE
-              + "(?:(?::|#L)\\d+|,? "
-              + LINE
-              + "\\b)"
-              + "|\\b"
-              + LINE
-              + " (?:of|in) "
-              + FILE
-              + "\\b");
+
+  private final Pattern citation;
+
+  public CitedLinesGate(List<String> extensions) {
+    String file = "(?:[\\w.-]+/)*[\\w-]+\\.(?:" + String.join("|", extensions) + ")";
+    citation =
+        extensions.isEmpty()
+            ? Pattern.compile("(?!)")
+            : Pattern.compile(
+                "(?<![\\w./-])"
+                    + file
+                    + "(?:(?::|#L)\\d+|,? "
+                    + LINE
+                    + "\\b)"
+                    + "|\\b"
+                    + LINE
+                    + " (?:of|in) "
+                    + file
+                    + "\\b");
+  }
 
   @Override
   public String id() {
@@ -44,13 +49,13 @@ public final class CitedLinesGate implements Gate {
             .filter(node -> node.kind() == NodeKind.DOCUMENT)
             .flatMap(node -> tree.document(node.span().file()).stream())
             .flatMap(Prose::texts)
-            .flatMap(CitedLinesGate::citations)
+            .flatMap(this::citations)
             .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
             .toList());
   }
 
-  private static Stream<Finding> citations(Text text) {
-    return CITATION
+  private Stream<Finding> citations(Text text) {
+    return citation
         .matcher(text.text())
         .results()
         .map(match ->

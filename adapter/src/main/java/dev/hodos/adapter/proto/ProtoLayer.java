@@ -26,6 +26,8 @@ import java.util.stream.IntStream;
 
 public final class ProtoLayer implements LayerSource {
 
+  public static final String ID = "proto";
+
   private static final String LAYER = "rpc";
   private static final Pattern METHOD = Pattern.compile("/(?:\\w+\\.)+\\w+/\\w+");
   private static final int SERVICE = 6;

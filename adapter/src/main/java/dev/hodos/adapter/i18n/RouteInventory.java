@@ -22,6 +22,8 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 
 public final class RouteInventory implements LayerSource {
 
+  public static final String ID = "routes";
+
   private static final String LAYER = "ui";
   private static final String ROUTE = "route";
 

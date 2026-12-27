@@ -28,6 +28,8 @@ import tools.jackson.core.JacksonException;
 
 public final class OpenApiLayer implements LayerSource {
 
+  public static final String ID = "openapi";
+
   private static final String LAYER = "api";
   private static final String NAMED = "#/components/pathItems/";
   private static final Pattern OPERATION =

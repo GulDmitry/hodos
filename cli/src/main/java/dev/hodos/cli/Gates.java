@@ -132,7 +132,7 @@ final class Gates {
     LayerGates.put(
         all,
         () -> RulesAssembly.gate(root, configuration.layers().rules()),
-        configuration.layers().copy().locales());
+        configuration.layers().locales());
     all.put(
         "app-index",
         () ->
@@ -149,7 +149,7 @@ final class Gates {
                 Limits.of(configuration),
                 ScipIndex.references(
                     ScipInputs.of(
-                        new TreeFiles(root).bytes(configuration.layers().models().scip()),
+                        new TreeFiles(root).bytes(configuration.layers().globs(ScipIndex.ID)),
                         org.mounts())),
                 org.out().orElse(OrgGenerateCommand.DEFAULT_OUT)));
     all.put("correspondence", () -> new CorrespondenceGate(org.contexts()));

@@ -9,6 +9,8 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
+import dev.hodos.core.index.ConcernRule;
+import dev.hodos.core.index.ConcernVocabulary;
 import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.GeneratedSummary;
 import dev.hodos.core.index.IndexCompiler;
@@ -183,7 +185,8 @@ final class TestCorpusBuilder {
         indexPage,
         () -> dense,
         new Summaries(generated),
-        concerns);
+        concerns,
+        new ConcernRule(ConcernVocabulary.none()));
   }
 
   TestCorpusBuilder rule(String file, String id) {

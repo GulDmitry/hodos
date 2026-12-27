@@ -26,7 +26,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class CitedLinesGateTest {
 
-  private final CitedLinesGate gate = new CitedLinesGate();
+  private final CitedLinesGate gate = new CitedLinesGate(List.of("java", "md"));
 
   @ParameterizedTest
   @CsvSource(
@@ -172,5 +172,29 @@ class CitedLinesGateTest {
   @Test
   void theGateIsNamedLines() {
     assertThat(gate.id()).isEqualTo("lines");
+  }
+
+  @Test
+  void whenExtensionIsNotGivenThenItsCitationIsNoFinding() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("docs/a.md", "intro").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT),
+            Map.of(
+                "docs/a.md",
+                new DocumentTree(
+                    "docs/a.md",
+                    Optional.empty(),
+                    List.of(
+                        new Passage(
+                            List.of(
+                                new Text(
+                                    "The check lives in src/Main.java:12 today.",
+                                    new Span("docs/a.md", 6, 6))),
+                            new Span("docs/a.md", 6, 6))))),
+            Map.of());
+
+    assertThat(new CitedLinesGate(List.of("md")).run(tree).findings()).isEmpty();
   }
 }

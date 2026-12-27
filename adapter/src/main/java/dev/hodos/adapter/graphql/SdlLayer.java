@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SdlLayer implements LayerSource {
 
+  public static final String ID = "graphql";
+
   static final String LAYER = "graphql";
 
   private final SortedMap<String, String> schemas;

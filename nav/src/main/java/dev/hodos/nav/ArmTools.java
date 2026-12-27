@@ -1,7 +1,6 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.index.CapabilityLines;
-import dev.hodos.core.index.ConcernRule;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexNode;
@@ -15,7 +14,6 @@ import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.ToolCall;
 import dev.hodos.core.nav.ToolDefinition;
 import dev.hodos.core.nav.Variant;
-import dev.hodos.core.port.SpecTree;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -174,14 +172,14 @@ public final class ArmTools {
       case GENERATED -> whole.render(corpus.generated().served(index, corpus.tree()));
       case CONCERN ->
           whole.render(index.where(node -> corpus.concerns().orElseThrow().contains(node.id())));
-      case CONCERN_RULE -> whole.render(index.where(business(corpus.tree())));
+      case CONCERN_RULE -> whole.render(index.where(business(corpus)));
       default -> whole.render(index);
     };
   }
 
-  private static Predicate<IndexNode> business(SpecTree tree) {
-    Open open = new Open(tree);
-    return node -> ConcernRule.business(open.answer(node));
+  private static Predicate<IndexNode> business(Corpus corpus) {
+    Open open = new Open(corpus.tree());
+    return node -> corpus.concernRule().business(open.answer(node));
   }
 
   private static String flat(Corpus corpus) {

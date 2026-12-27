@@ -1,6 +1,8 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.config.Caps;
+import dev.hodos.core.index.ConcernRule;
+import dev.hodos.core.index.ConcernVocabulary;
 import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.Summaries;
@@ -18,7 +20,8 @@ public record Corpus(
     Optional<String> indexPage,
     Supplier<Dense> dense,
     Summaries generated,
-    Optional<Set<String>> concerns) {
+    Optional<Set<String>> concerns,
+    ConcernRule concernRule) {
 
   public Corpus(
       String name,
@@ -27,6 +30,15 @@ public record Corpus(
       Caps caps,
       Optional<String> indexPage,
       Supplier<Dense> dense) {
-    this(name, index, tree, caps, indexPage, dense, new Summaries(List.of()), Optional.empty());
+    this(
+        name,
+        index,
+        tree,
+        caps,
+        indexPage,
+        dense,
+        new Summaries(List.of()),
+        Optional.empty(),
+        new ConcernRule(ConcernVocabulary.none()));
   }
 }
