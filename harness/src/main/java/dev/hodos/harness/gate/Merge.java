@@ -18,20 +18,18 @@ import java.util.stream.Stream;
 final class Merge {
 
   private final Context context;
-  private final Git git;
   private final DecisionNumbers numbers;
   private final MergeChecks checks;
 
   Merge(Context context) {
     this.context = context;
-    this.git = new Git(context);
-    numbers = new DecisionNumbers(context, git);
+    numbers = new DecisionNumbers(context);
     checks = new MergeChecks(context);
   }
 
   int run(List<String> branches) {
     for (String branch : branches) {
-      if (git.run("rev-parse", "--verify", "--quiet", branch + "^{commit}").exit() != 0) {
+      if (run("rev-parse", "--verify", "--quiet", branch + "^{commit}").exit() != 0) {
         print("merge stopped: " + branch + " does not exist; 0 merged");
         return 1;
       }
@@ -40,14 +38,14 @@ final class Merge {
     for (String branch : branches) {
       Outcome picked = pick(branch);
       if (picked.exit() != 0) {
-        String paths = git.out("diff", "--name-only", "--diff-filter=U").replace('\n', ' ');
-        git.run("cherry-pick", "--abort");
+        String paths = out("diff", "--name-only", "--diff-filter=U").replace('\n', ' ');
+        run("cherry-pick", "--abort");
         String reason = paths.isEmpty() ? failure(picked) : "conflicts in " + paths;
         print("merge stopped: " + branch + " " + reason + "; " + merged + " merged");
         return 1;
       }
       if (!numbers.apply().isEmpty()) {
-        git.run("commit", "--amend", "--no-edit", "-q");
+        run("commit", "--amend", "--no-edit", "-q");
       }
       settle(branch);
       merged++;
@@ -55,13 +53,21 @@ final class Merge {
     int compile = checks.run();
     print(
         "merged %d branches head=%s compile_exit=%d"
-            .formatted(merged, git.out("rev-parse", "--short", "HEAD"), compile));
+            .formatted(merged, out("rev-parse", "--short", "HEAD"), compile));
     return compile;
+  }
+
+  private Outcome run(String... arguments) {
+    return context.ports().repo().git(context.repository(), List.of(arguments));
+  }
+
+  private String out(String... arguments) {
+    return run(arguments).output().strip();
   }
 
   private Outcome pick(String branch) {
     List<String> commits =
-        git.out(
+        out(
                 "rev-list",
                 "--reverse",
                 "--no-merges",
@@ -75,7 +81,7 @@ final class Merge {
     }
     String[] command =
         Stream.concat(Stream.of("cherry-pick"), commits.stream()).toArray(String[]::new);
-    return git.run(command);
+    return run(command);
   }
 
   private static String failure(Outcome picked) {

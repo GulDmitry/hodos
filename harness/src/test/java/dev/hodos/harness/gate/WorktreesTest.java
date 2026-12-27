@@ -2,14 +2,19 @@ package dev.hodos.harness.gate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.harness.fake.FakeClock;
 import dev.hodos.harness.fake.FakeRepo;
+import dev.hodos.harness.fake.FakeScriptedPrograms;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Worktree;
 import dev.hodos.harness.wiring.TestContextBuilder;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -57,5 +62,26 @@ class WorktreesTest {
         .remove(tree);
 
     assertThat(tree).doesNotExist();
+  }
+
+  @Test
+  void whenOneWorktreeIsRemovedThenTheRepoSawTheForcedRemoveAndProgramsSawNoCall() {
+    Path tree = repository.resolve(".claude/worktrees/one");
+    FakeRepo repo = new FakeRepo("abc123", "release");
+    FakeScriptedPrograms programs =
+        new FakeScriptedPrograms(
+            Map.of(), new FakeClock(Instant.parse("2026-01-05T08:00:00Z")), Duration.ZERO);
+
+    new Worktrees(
+            new TestContextBuilder(repository)
+                .ports(new TestPortsBuilder().programs(programs).repo(repo).build())
+                .build(new StringWriter()))
+        .remove(tree);
+
+    assertThat(repo.ran())
+        .containsExactly(
+            new FakeRepo.Call(
+                repository, List.of("worktree", "remove", "-f", "-f", tree.toString())));
+    assertThat(programs.ran()).isEmpty();
   }
 }

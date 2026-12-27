@@ -22,11 +22,9 @@ final class DecisionNumbers {
   private static final Pattern NUMBERED = Pattern.compile("^(\\d{4})-.+\\.md$");
 
   private final Context context;
-  private final Git git;
 
-  DecisionNumbers(Context context, Git git) {
+  DecisionNumbers(Context context) {
     this.context = context;
-    this.git = git;
   }
 
   // The staged paths, empty when no record waits for a number.
@@ -50,7 +48,7 @@ final class DecisionNumbers {
     for (String name : pending) {
       String number = "%04d".formatted(next++);
       String slug = name.substring(PENDING.length() + 1, name.length() - ".md".length());
-      git.run("mv", FOLDER + "/" + name, FOLDER + "/" + number + "-" + slug + ".md");
+      run("mv", FOLDER + "/" + name, FOLDER + "/" + number + "-" + slug + ".md");
       staged.add(FOLDER + "/" + name);
       staged.add(FOLDER + "/" + number + "-" + slug + ".md");
       staged.addAll(relink(PENDING + "-" + slug, number));
@@ -58,14 +56,22 @@ final class DecisionNumbers {
     return staged;
   }
 
+  private void run(String... arguments) {
+    context.ports().repo().git(context.repository(), List.of(arguments));
+  }
+
+  private String out(String... arguments) {
+    return context.ports().repo().git(context.repository(), List.of(arguments)).output().strip();
+  }
+
   private List<String> relink(String pending, String number) {
     List<String> changed = new ArrayList<>();
-    for (String tracked : git.out("ls-files").lines().toList()) {
+    for (String tracked : out("ls-files").lines().toList()) {
       Path file = context.repository().resolve(tracked);
       String text = read(file);
       if (text.contains(pending)) {
         write(file, rewritten(text, pending, number));
-        git.run("add", "--", tracked);
+        run("add", "--", tracked);
         changed.add(tracked);
       }
     }

@@ -58,16 +58,14 @@ class WorktreeEndGateTest {
             clock,
             Duration.ZERO);
 
+    FakeRepo repo = new FakeRepo("abc123", "release");
+
     int exit =
         new WorktreeEndGate(
                 new TestContextBuilder(repository)
                     .state("start", "0ld5tart\n")
                     .ports(
-                        new TestPortsBuilder()
-                            .programs(programs)
-                            .repo(new FakeRepo("abc123", "release"))
-                            .clock(clock)
-                            .build())
+                        new TestPortsBuilder().programs(programs).repo(repo).clock(clock).build())
                     .build(terminal),
                 new FakeBudget(new BudgetReading("", 0), new BudgetReading("", 0)))
             .run();
@@ -75,12 +73,14 @@ class WorktreeEndGateTest {
     assertThat(exit).isEqualTo(1);
     assertThat(programs.ran())
         .extracting(Program::command)
+        .containsExactly(List.of(tree + "/gradlew", "gate", "--rerun-tasks"));
+    assertThat(repo.ran())
+        .extracting(FakeRepo.Call::arguments)
         .containsExactly(
-            List.of("git", "worktree", "remove", "-f", "-f", tree),
-            List.of("git", "worktree", "prune"),
-            List.of("git", "worktree", "add", "-q", "--detach", tree, "abc123"),
-            List.of(tree + "/gradlew", "gate", "--rerun-tasks"),
-            List.of("git", "worktree", "remove", "-f", "-f", tree));
+            List.of("worktree", "remove", "-f", "-f", tree),
+            List.of("worktree", "prune"),
+            List.of("worktree", "add", "-q", "--detach", tree, "abc123"),
+            List.of("worktree", "remove", "-f", "-f", tree));
     assertThat(repository.resolve("local/loop/gated")).hasContent("abc123\n");
   }
 

@@ -4,6 +4,7 @@ import dev.hodos.harness.config.LoopConfig;
 import dev.hodos.harness.fake.FakeClock;
 import dev.hodos.harness.fake.TestCodexbarBuilder;
 import dev.hodos.harness.fake.TestPortsBuilder;
+import dev.hodos.harness.host.GitRepo;
 import dev.hodos.harness.host.HostPrograms;
 import dev.hodos.harness.port.Ports;
 import dev.hodos.harness.state.StateDir;
@@ -35,7 +36,9 @@ public final class TestContextBuilder {
   }
 
   public TestContextBuilder hostPrograms() {
-    ports = new TestPortsBuilder().programs(new HostPrograms()).build();
+    HostPrograms programs = new HostPrograms();
+    ports =
+        new TestPortsBuilder().programs(programs).repo(new GitRepo(programs, repository)).build();
     return this;
   }
 

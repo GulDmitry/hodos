@@ -1,23 +1,18 @@
 package dev.hodos.harness.gate;
 
-import dev.hodos.harness.port.Program;
 import dev.hodos.harness.port.Worktree;
 import dev.hodos.harness.verb.Context;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class Worktrees {
-
-  private static final Duration LIMIT = Duration.ofSeconds(60);
 
   private final Context context;
 
@@ -60,13 +55,8 @@ public final class Worktrees {
     }
   }
 
-  private String git(String... arguments) {
-    List<String> command = Stream.concat(Stream.of("git"), Stream.of(arguments)).toList();
-    return context
-        .ports()
-        .programs()
-        .run(new Program(command, context.repository(), Map.of(), "", LIMIT))
-        .output();
+  private void git(String... arguments) {
+    context.ports().repo().git(context.repository(), List.of(arguments));
   }
 
   private static Path real(Path folder) {

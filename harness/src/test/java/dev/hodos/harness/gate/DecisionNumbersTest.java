@@ -27,7 +27,7 @@ class DecisionNumbersTest {
 
     Context context = new TestContextBuilder(repository).hostPrograms().build(new StringWriter());
 
-    new DecisionNumbers(context, new Git(context)).apply();
+    new DecisionNumbers(context).apply();
 
     assertThat(repository.resolve("docs/decisions/0029-x.md")).exists();
     assertThat(repository.resolve("docs/decisions/NNNN-x.md")).doesNotExist();
@@ -46,7 +46,7 @@ class DecisionNumbersTest {
 
     Context context = new TestContextBuilder(repository).hostPrograms().build(new StringWriter());
 
-    new DecisionNumbers(context, new Git(context)).apply();
+    new DecisionNumbers(context).apply();
 
     assertThat(repository.resolve("docs/decisions").toFile().list())
         .contains("0029-a.md", "0030-b.md");
@@ -62,7 +62,7 @@ class DecisionNumbersTest {
 
     Context context = new TestContextBuilder(repository).hostPrograms().build(new StringWriter());
 
-    new DecisionNumbers(context, new Git(context)).apply();
+    new DecisionNumbers(context).apply();
 
     assertThat(repository.resolve("docs/other.md"))
         .hasContent("[a](decisions/0029-a.md) and [b](decisions/0030-b.md)\n");
