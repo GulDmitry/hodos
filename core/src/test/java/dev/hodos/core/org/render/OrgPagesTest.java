@@ -9,6 +9,7 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.FakeSpecFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -57,7 +58,7 @@ class OrgPagesTest {
             .container("shop-api", "Api", "Checkout")
             .container("shop-web", "Web", "Checkout")
             .operation("shop-api", "GET /orders", "")
-            .requesting("shop-web", "Orders", "GET /orders")
+            .fact(NodeKind.MESSAGE, "shop-web", "Orders", Map.of("request", "GET /orders"))
             .build();
 
     Generated generated =

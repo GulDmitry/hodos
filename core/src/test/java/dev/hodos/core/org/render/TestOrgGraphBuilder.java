@@ -11,8 +11,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.SortedMap;
 import java.util.TreeMap;
 
 public final class TestOrgGraphBuilder {
@@ -57,25 +55,12 @@ public final class TestOrgGraphBuilder {
     return this;
   }
 
-  TestOrgGraphBuilder described(String container, String description) {
-    Node held = Objects.requireNonNull(nodes.get("#container:" + container));
-    SortedMap<String, String> fields = new TreeMap<>(held.fields());
-    fields.put("description", description);
-    nodes.put(
-        held.id().value(), new Node(held.id(), held.kind(), held.layer(), held.span(), fields));
-    return this;
-  }
-
   public TestOrgGraphBuilder entity(String repository, String name, String description) {
     return fact(NodeKind.ENTITY, repository, name, Map.of("description", description));
   }
 
   public TestOrgGraphBuilder operation(String repository, String name, String entity) {
     return fact(NodeKind.OPERATION, repository, name, Map.of("entity", entity));
-  }
-
-  public TestOrgGraphBuilder requesting(String repository, String name, String request) {
-    return fact(NodeKind.MESSAGE, repository, name, Map.of("request", request));
   }
 
   TestOrgGraphBuilder linked(String from, EdgeKind kind, String to, String text) {
@@ -109,14 +94,6 @@ public final class TestOrgGraphBuilder {
   public TestOrgGraphBuilder with(Edge edge) {
     edges.add(edge);
     return this;
-  }
-
-  public TestOrgGraphBuilder publishing(String repository, String name, String queue) {
-    return fact(NodeKind.MESSAGE, repository, name, Map.of("publishes", queue));
-  }
-
-  public TestOrgGraphBuilder serving(String repository, String name, Map<String, String> fields) {
-    return fact(NodeKind.OPERATION, repository, name, fields);
   }
 
   public Graph build() {

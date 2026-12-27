@@ -84,8 +84,8 @@ class RemovedGateTest {
   void operationGoneWithItsRequirementReportsNothing() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestLayerBuilder()
-                .droppingExport()
+            new TestDroppingExportBuilder()
+                .layer()
                 .node(
                     new Node(
                         new CanonicalId("#operation:GET /orders"),

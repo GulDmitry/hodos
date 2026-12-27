@@ -83,17 +83,14 @@ final class TestOrgGraphBuilder {
     return this;
   }
 
-  TestOrgGraphBuilder placing() {
-    return container("shop-api", "Api", "Checkout").operation("shop-api", "Place");
-  }
-
   TestOrgGraphBuilder operation(String repository, String name) {
     base.operation(repository, name, "Order");
     return this;
   }
 
-  TestOrgGraphBuilder publishing(String repository, String name, String queue) {
-    base.publishing(repository, name, queue);
+  TestOrgGraphBuilder fact(
+      NodeKind kind, String repository, String name, Map<String, String> fields) {
+    base.fact(kind, repository, name, fields);
     return this;
   }
 

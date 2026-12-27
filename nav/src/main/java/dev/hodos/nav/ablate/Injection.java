@@ -26,7 +26,6 @@ public record Injection(Injector injector, Mutator mutator, long seed) {
         clean.indexPage(),
         clean.dense(),
         clean.generated(),
-        clean.concerns(),
-        clean.concernRule());
+        clean.concern());
   }
 }

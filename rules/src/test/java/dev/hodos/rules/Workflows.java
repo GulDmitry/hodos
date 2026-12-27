@@ -12,19 +12,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 final class Workflows {
-
-  // Jackson drops comments: a step's version comment is read from the text of its `uses:` line.
-  private static final Pattern USES_LINE =
-      Pattern.compile("^\\s*(?:-\\s+)?uses:\\s*(\\S+)\\s*(?:#\\s*(.*?))?\\s*$");
 
   private final Path directory =
       Path.of(System.getProperty("hodos.root")).resolve(".github/workflows");
@@ -84,54 +77,15 @@ final class Workflows {
                 TreeMap::new));
   }
 
-  private static Stream<JsonNode> stepNodes(JsonNode job) {
+  static Stream<JsonNode> stepNodes(JsonNode job) {
     return value(job, "steps").stream().flatMap(steps -> steps.values().stream());
   }
 
   List<Step> steps() {
-    return files()
-        .flatMap(file -> {
-          List<Matcher> lines = usesLines(file);
-          List<Step> steps =
-              jobNodes(file, tree(file))
-                  .flatMap(job ->
-                      Stream.concat(
-                          uses(job.where(), job.node()).stream(),
-                          stepNodes(job.node()).flatMap(step -> uses(job.where(), step).stream())))
-                  .toList();
-          return IntStream.range(0, steps.size())
-              .mapToObj(index -> withComment(steps.get(index), lines.get(index), file));
-        })
-        .toList();
+    return new WorkflowSteps(this).steps();
   }
 
-  private static Step withComment(Step step, Matcher line, Path file) {
-    if (!step.uses().equals(line.group(1))) {
-      throw new IllegalStateException(
-          "The uses lines of " + file + " and its parsed steps differ at " + step.uses());
-    }
-    return new Step(step.where(), step.uses(), Optional.ofNullable(line.group(2)).orElse(""));
-  }
-
-  private static List<Matcher> usesLines(Path file) {
-    try {
-      return Files.readAllLines(file).stream()
-          .map(USES_LINE::matcher)
-          .filter(Matcher::matches)
-          .toList();
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the workflow " + file, e);
-    }
-  }
-
-  private static Optional<Step> uses(String job, JsonNode step) {
-    return value(step, "uses")
-        .map(uses ->
-            new Step(
-                job + ": " + scalar(step, "name").orElse(uses.asString()), uses.asString(), ""));
-  }
-
-  private Stream<Path> files() {
+  Stream<Path> files() {
     try (Stream<Path> files = Files.list(directory)) {
       return files.filter(file -> file.toString().matches(".*\\.ya?ml")).sorted().toList().stream();
     } catch (IOException e) {
@@ -139,13 +93,13 @@ final class Workflows {
     }
   }
 
-  private static Stream<NamedNode> jobNodes(Path file, JsonNode workflow) {
+  static Stream<NamedNode> jobNodes(Path file, JsonNode workflow) {
     return value(workflow, "jobs").stream()
         .flatMap(jobs -> jobs.properties().stream())
         .map(job -> new NamedNode(file.getFileName().toString(), job.getKey(), job.getValue()));
   }
 
-  private JsonNode tree(Path file) {
+  JsonNode tree(Path file) {
     try {
       return mapper.readTree(Files.readString(file));
     } catch (IOException e) {
@@ -153,11 +107,11 @@ final class Workflows {
     }
   }
 
-  private static Optional<String> scalar(JsonNode mapping, String key) {
+  static Optional<String> scalar(JsonNode mapping, String key) {
     return value(mapping, key).map(JsonNode::asString);
   }
 
-  private static Optional<JsonNode> value(JsonNode mapping, String key) {
+  static Optional<JsonNode> value(JsonNode mapping, String key) {
     return Optional.of(mapping.path(key)).filter(node -> !node.isMissingNode());
   }
 
@@ -208,7 +162,7 @@ final class Workflows {
 
   record Step(String where, String uses, String comment) {}
 
-  private record NamedNode(String file, String id, JsonNode node) {
+  record NamedNode(String file, String id, JsonNode node) {
     String where() {
       return file + ": " + id;
     }

@@ -9,8 +9,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(SharedCodeBase.class)
 class CompositionsTest {
 
-  private final String ports = "dev.hodos.core.port";
-  private final String compose = "dev.hodos.cli.compose";
   private final JavaClasses classes;
 
   CompositionsTest(CodeBase codeBase) {
@@ -24,7 +22,7 @@ class CompositionsTest {
         .resideInAPackage("dev.hodos.cli..")
         .and()
         .areNotInterfaces()
-        .should(Conditions.implementsNoPortOutside(ports, compose))
+        .should(Conditions.implementsNoPortOutside("dev.hodos.core.port", "dev.hodos.cli.compose"))
         .check(classes);
   }
 
@@ -35,7 +33,7 @@ class CompositionsTest {
         .resideInAPackage("dev.hodos.cli..")
         .and()
         .areNotInterfaces()
-        .should(Conditions.implementsNoInterfaceOfHodosOutside(ports))
+        .should(Conditions.implementsNoInterfaceOfHodosOutside("dev.hodos.core.port"))
         .check(classes);
   }
 }

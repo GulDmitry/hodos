@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class TermsGateTest {
@@ -191,140 +192,145 @@ class TermsGateTest {
   }
 
   @Test
-  void wordNamingOneTermAndAliasingAnotherGivesOneFindingNamingBoth() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("glossary.md#term:order"),
-                    NodeKind.TERM,
-                    new Span("glossary.md", 3, 3))
-                .node(
-                    new CanonicalId("glossary.md#term:purchase"),
-                    NodeKind.TERM,
-                    new Span("glossary.md", 4, 4),
-                    Map.of("aliases", "buy, , order"))
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
-            Map.of(),
-            Map.of());
-
-    assertThat(gate.run(tree).findings())
-        .containsExactly(
-            new Finding(
-                "terms", "glossary.md", 3, "word `order` names 2 terms: `order`, `purchase`"));
-  }
-
-  @Test
-  void twoTermsDifferingOnlyInTheCaseOfTheirFirstLetterGiveOneFindingNamingBoth() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("glossary.md#term:Order"),
-                    NodeKind.TERM,
-                    new Span("glossary.md", 3, 3))
-                .node(
-                    new CanonicalId("glossary.md#term:order"),
-                    NodeKind.TERM,
-                    new Span("glossary.md", 4, 4))
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
-            Map.of(),
-            Map.of());
-
-    assertThat(gate.run(tree).findings())
-        .containsExactly(
-            new Finding("terms", "glossary.md", 3, "word `order` names 2 terms: `Order`, `order`"));
-  }
-
-  @Test
-  void termDefinedInTwoFilesWithOtherTextNamesBothDefinitions() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("billing/glossary.md#term:ledger"),
-                    NodeKind.TERM,
-                    new Span("billing/glossary.md", 5, 5),
-                    Map.of("definition", "The book of all postings."))
-                .node(
-                    new CanonicalId("shipping/glossary.md#term:ledger"),
-                    NodeKind.TERM,
-                    new Span("shipping/glossary.md", 8, 8),
-                    Map.of("definition", "The list of parcels."))
-                .node(
-                    new CanonicalId("zone/glossary.md#term:ledger"),
-                    NodeKind.TERM,
-                    new Span("zone/glossary.md", 1, 1),
-                    Map.of("definition", "  "))
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
-            Map.of(),
-            Map.of());
-
-    assertThat(gate.run(tree).findings())
-        .containsExactly(
-            new Finding(
-                "terms",
-                "billing/glossary.md",
-                5,
-                "term `ledger` is defined 2 times with other text: billing/glossary.md:5,"
-                    + " shipping/glossary.md:8"));
-  }
-
-  @Test
-  void termDefinedTwiceWithEqualTextGivesNothing() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("billing/glossary.md#term:ledger"),
-                    NodeKind.TERM,
-                    new Span("billing/glossary.md", 5, 5),
-                    Map.of("definition", "The book of all postings."))
-                .node(
-                    new CanonicalId("shipping/glossary.md#term:ledger"),
-                    NodeKind.TERM,
-                    new Span("shipping/glossary.md", 8, 8),
-                    Map.of("aliases", "book", "definition", "The book of all postings. "))
-                .node("shipping/glossary.md", NodeKind.DOCUMENT)
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
-            Map.of(),
-            Map.of());
-
-    assertThat(gate.run(tree).findings()).isEmpty();
-  }
-
-  @Test
   void theGateIsNamedTerms() {
     assertThat(gate.id()).isEqualTo("terms");
   }
 
-  @Test
-  void oneWordDefinedInTwoContextsIsNoFinding() {
-    assertThat(
-            gate.run(
-                    new TestLedgerBuilder()
-                        .ledgerIn("business/billing/glossary.md", "business/shipping/glossary.md")
-                        .tree(Set.of(NodeKind.DOCUMENT, NodeKind.TERM)))
-                .findings())
-        .isEmpty();
-  }
+  @Nested
+  class Ambiguity {
 
-  @Test
-  void oneWordDefinedTwiceInOneContextIsOneFinding() {
-    assertThat(
-            gate.run(
-                    new TestLedgerBuilder()
-                        .ledgerIn("business/billing/glossary.md", "business/billing/more.md")
-                        .tree(Set.of(NodeKind.DOCUMENT, NodeKind.TERM)))
-                .findings())
-        .hasSize(1);
+    @Test
+    void wordNamingOneTermAndAliasingAnotherGivesOneFindingNamingBoth() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .node(
+                      new CanonicalId("glossary.md#term:order"),
+                      NodeKind.TERM,
+                      new Span("glossary.md", 3, 3))
+                  .node(
+                      new CanonicalId("glossary.md#term:purchase"),
+                      NodeKind.TERM,
+                      new Span("glossary.md", 4, 4),
+                      Map.of("aliases", "buy, , order"))
+                  .build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+              Map.of(),
+              Map.of());
+
+      assertThat(gate.run(tree).findings())
+          .containsExactly(
+              new Finding(
+                  "terms", "glossary.md", 3, "word `order` names 2 terms: `order`, `purchase`"));
+    }
+
+    @Test
+    void twoTermsDifferingOnlyInTheCaseOfTheirFirstLetterGiveOneFindingNamingBoth() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .node(
+                      new CanonicalId("glossary.md#term:Order"),
+                      NodeKind.TERM,
+                      new Span("glossary.md", 3, 3))
+                  .node(
+                      new CanonicalId("glossary.md#term:order"),
+                      NodeKind.TERM,
+                      new Span("glossary.md", 4, 4))
+                  .build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+              Map.of(),
+              Map.of());
+
+      assertThat(gate.run(tree).findings())
+          .containsExactly(
+              new Finding(
+                  "terms", "glossary.md", 3, "word `order` names 2 terms: `Order`, `order`"));
+    }
+
+    @Test
+    void termDefinedInTwoFilesWithOtherTextNamesBothDefinitions() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .node(
+                      new CanonicalId("billing/glossary.md#term:ledger"),
+                      NodeKind.TERM,
+                      new Span("billing/glossary.md", 5, 5),
+                      Map.of("definition", "The book of all postings."))
+                  .node(
+                      new CanonicalId("shipping/glossary.md#term:ledger"),
+                      NodeKind.TERM,
+                      new Span("shipping/glossary.md", 8, 8),
+                      Map.of("definition", "The list of parcels."))
+                  .node(
+                      new CanonicalId("zone/glossary.md#term:ledger"),
+                      NodeKind.TERM,
+                      new Span("zone/glossary.md", 1, 1),
+                      Map.of("definition", "  "))
+                  .build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+              Map.of(),
+              Map.of());
+
+      assertThat(gate.run(tree).findings())
+          .containsExactly(
+              new Finding(
+                  "terms",
+                  "billing/glossary.md",
+                  5,
+                  "term `ledger` is defined 2 times with other text: billing/glossary.md:5,"
+                      + " shipping/glossary.md:8"));
+    }
+
+    @Test
+    void termDefinedTwiceWithEqualTextGivesNothing() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .node(
+                      new CanonicalId("billing/glossary.md#term:ledger"),
+                      NodeKind.TERM,
+                      new Span("billing/glossary.md", 5, 5),
+                      Map.of("definition", "The book of all postings."))
+                  .node(
+                      new CanonicalId("shipping/glossary.md#term:ledger"),
+                      NodeKind.TERM,
+                      new Span("shipping/glossary.md", 8, 8),
+                      Map.of("aliases", "book", "definition", "The book of all postings. "))
+                  .node("shipping/glossary.md", NodeKind.DOCUMENT)
+                  .build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT, NodeKind.TERM),
+              Map.of(),
+              Map.of());
+
+      assertThat(gate.run(tree).findings()).isEmpty();
+    }
+
+    @Test
+    void oneWordDefinedInTwoContextsIsNoFinding() {
+      assertThat(
+              gate.run(
+                      new TestLedgerBuilder()
+                          .ledgerIn("business/billing/glossary.md", "business/shipping/glossary.md")
+                          .tree(Set.of(NodeKind.DOCUMENT, NodeKind.TERM)))
+                  .findings())
+          .isEmpty();
+    }
+
+    @Test
+    void oneWordDefinedTwiceInOneContextIsOneFinding() {
+      assertThat(
+              gate.run(
+                      new TestLedgerBuilder()
+                          .ledgerIn("business/billing/glossary.md", "business/billing/more.md")
+                          .tree(Set.of(NodeKind.DOCUMENT, NodeKind.TERM)))
+                  .findings())
+          .hasSize(1);
+    }
   }
 }

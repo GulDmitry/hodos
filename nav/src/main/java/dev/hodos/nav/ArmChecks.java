@@ -59,7 +59,8 @@ final class ArmChecks {
     }
     Set<String> named =
         corpus
-            .concerns()
+            .concern()
+            .ids()
             .orElseThrow(() ->
                 new CaseException(
                     "the arm `"

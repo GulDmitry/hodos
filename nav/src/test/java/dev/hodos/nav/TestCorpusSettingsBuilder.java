@@ -47,7 +47,6 @@ final class TestCorpusSettingsBuilder {
         indexPage,
         () -> dense,
         new Summaries(generated),
-        concerns,
-        new ConcernRule(ConcernVocabulary.none()));
+        new Corpus.Concern(concerns, new ConcernRule(ConcernVocabulary.none())));
   }
 }

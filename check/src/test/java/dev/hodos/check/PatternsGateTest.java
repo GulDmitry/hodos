@@ -39,7 +39,7 @@ class PatternsGateTest {
   }
 
   @Test
-  void sentenceWithNoShallIsAFinding() {
+  void sentenceWithNoShallIsReported() {
     assertThat(
             new PatternsGate()
                 .run(

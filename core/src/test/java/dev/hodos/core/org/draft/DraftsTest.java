@@ -9,34 +9,12 @@ import dev.hodos.core.port.Model;
 import dev.hodos.core.port.Turn;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class DraftsTest {
-
-  @Test
-  void draftCitingOneFactTheGraphLacksIsRefusedNamingTheGate() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("List", "The system SHALL list orders.", "`op:missing`")
-            .build();
-
-    Drafts.Result result =
-        new Drafts(
-                new FakeAnswer(answer),
-                new FakeReport("evidence", "op:missing"),
-                new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
-
-    assertThat(result.kept()).isEmpty();
-    assertThat(result.refused())
-        .singleElement()
-        .satisfies(refusal -> {
-          assertThat(refusal.gate()).isEqualTo("evidence");
-          assertThat(refusal.text()).contains("`List`", "`evidence`");
-        });
-  }
 
   @Test
   void factPagePastTheTokenCapIsAskedInPartsAndEveryPartsLinesAreDrafted() {
@@ -85,91 +63,6 @@ class DraftsTest {
   }
 
   @Test
-  void bodyNamingAnOperationNoCitedFactHoldsIsRefusedByTheCitationGateBeforeTheJudge() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement(
-                "Kept",
-                "The system SHALL list orders at `GET /orders`.",
-                "`#operation:GET /orders`")
-            .requirement(
-                "Invented",
-                "The system SHALL cancel an order at `DELETE /orders`.",
-                "`#operation:GET /orders`")
-            .build();
-    List<String> judged = new ArrayList<>();
-    DraftJudge recording =
-        page -> {
-          judged.add(page);
-          return List.of();
-        };
-
-    Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), recording, new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
-
-    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Kept");
-    assertThat(result.refused())
-        .singleElement()
-        .satisfies(refusal -> {
-          assertThat(refusal.requirement()).isEqualTo("Invented");
-          assertThat(refusal.gate()).isEqualTo("citation");
-          assertThat(refusal.text()).contains("`DELETE /orders`");
-        });
-    assertThat(judged).singleElement().asString().contains("Kept").doesNotContain("Invented");
-  }
-
-  @Test
-  void draftRestatingAnExistingRequirementIsRefusedNamingItsGate() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("List Orders", "The system SHALL list orders.", "`op:get-orders`")
-            .build();
-
-    Drafts.Result result =
-        new Drafts(
-                new FakeAnswer(answer),
-                new FakeReport("duplicates", "List Orders"),
-                new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
-
-    assertThat(result.refused())
-        .singleElement()
-        .extracting(Drafts.Refusal::gate)
-        .isEqualTo("duplicates");
-  }
-
-  @Test
-  void bodyNamingOneCitedEntityByItsLastSegmentIsKeptAndAnUncitedNameIsStillRefused() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement(
-                "Place",
-                "The system SHALL store each `Order` and its `order.total`.",
-                "`#entity:jpa:com.acme.Order` `#field:jpa:com.acme.order.total`")
-            .requirement(
-                "Cancel",
-                "The system SHALL cancel each `Order` through `Refund`.",
-                "`#entity:jpa:com.acme.Order`")
-            .build();
-
-    Drafts.Result result =
-        new Drafts(
-                new FakeAnswer(answer),
-                new FakeReport("evidence", "nothing"),
-                new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
-
-    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Place");
-    assertThat(result.refused())
-        .singleElement()
-        .satisfies(refusal -> {
-          assertThat(refusal.gate()).isEqualTo("citation");
-          assertThat(refusal.reason()).contains("`Refund`");
-        });
-  }
-
-  @Test
   void whenDraftIsParsedThenItsRequirementsComeFromTheSpecFormat() {
     String answer =
         """
@@ -194,145 +87,267 @@ class DraftsTest {
         .doesNotContain("### Requirement: Listed");
   }
 
-  @Test
-  void findingRefusesOnlyTheRequirementWhoseLinesHoldIt() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
-            .requirement("Second", "The system SHALL count orders.", "`op:missing`")
-            .requirement("Third", "The system SHALL show orders.", "`op:get-orders`")
-            .build();
+  @Nested
+  class Refusals {
 
-    Drafts.Result result =
-        new Drafts(
-                new FakeAnswer(answer),
-                new FakeReport("evidence", "op:missing"),
-                new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
+    @Test
+    void draftCitingOneFactTheGraphLacksIsRefusedNamingTheGate() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("List", "The system SHALL list orders.", "`op:missing`")
+              .build();
 
-    assertThat(result.kept())
-        .extracting(Drafts.Requirement::name)
-        .containsExactly("First", "Third");
-    assertThat(result.refused()).extracting(Drafts.Refusal::requirement).containsExactly("Second");
+      Drafts.Result result =
+          new Drafts(
+                  new FakeAnswer(answer),
+                  new FakeReport("evidence", "op:missing"),
+                  new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.kept()).isEmpty();
+      assertThat(result.refused())
+          .singleElement()
+          .satisfies(refusal -> {
+            assertThat(refusal.gate()).isEqualTo("evidence");
+            assertThat(refusal.text()).contains("`List`", "`evidence`");
+          });
+    }
+
+    @Test
+    void bodyNamingAnOperationNoCitedFactHoldsIsRefusedByTheCitationGateBeforeTheJudge() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement(
+                  "Kept",
+                  "The system SHALL list orders at `GET /orders`.",
+                  "`#operation:GET /orders`")
+              .requirement(
+                  "Invented",
+                  "The system SHALL cancel an order at `DELETE /orders`.",
+                  "`#operation:GET /orders`")
+              .build();
+      List<String> judged = new ArrayList<>();
+      DraftJudge recording =
+          page -> {
+            judged.add(page);
+            return List.of();
+          };
+
+      Drafts.Result result =
+          new Drafts(new FakeAnswer(answer), recording, new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Kept");
+      assertThat(result.refused())
+          .singleElement()
+          .satisfies(refusal -> {
+            assertThat(refusal.requirement()).isEqualTo("Invented");
+            assertThat(refusal.gate()).isEqualTo("citation");
+            assertThat(refusal.text()).contains("`DELETE /orders`");
+          });
+      assertThat(judged).singleElement().asString().contains("Kept").doesNotContain("Invented");
+    }
+
+    @Test
+    void draftRestatingAnExistingRequirementIsRefusedNamingItsGate() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("List Orders", "The system SHALL list orders.", "`op:get-orders`")
+              .build();
+
+      Drafts.Result result =
+          new Drafts(
+                  new FakeAnswer(answer),
+                  new FakeReport("duplicates", "List Orders"),
+                  new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.refused())
+          .singleElement()
+          .extracting(Drafts.Refusal::gate)
+          .isEqualTo("duplicates");
+    }
+
+    @Test
+    void bodyNamingOneCitedEntityByItsLastSegmentIsKeptAndAnUncitedNameIsStillRefused() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement(
+                  "Place",
+                  "The system SHALL store each `Order` and its `order.total`.",
+                  "`#entity:jpa:com.acme.Order` `#field:jpa:com.acme.order.total`")
+              .requirement(
+                  "Cancel",
+                  "The system SHALL cancel each `Order` through `Refund`.",
+                  "`#entity:jpa:com.acme.Order`")
+              .build();
+
+      Drafts.Result result =
+          new Drafts(
+                  new FakeAnswer(answer),
+                  new FakeReport("evidence", "nothing"),
+                  new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Place");
+      assertThat(result.refused())
+          .singleElement()
+          .satisfies(refusal -> {
+            assertThat(refusal.gate()).isEqualTo("citation");
+            assertThat(refusal.reason()).contains("`Refund`");
+          });
+    }
   }
 
-  @ParameterizedTest
-  @CsvSource({"3,First", "10,First", "11,Second", "18,Second", "19,Third", "99,Third"})
-  void findingOnOneLineOfTheJudgedPageRefusesTheRequirementHoldingThatLine(
-      int line, String refused) {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
-            .requirement("Second", "The system SHALL count orders.", "`op:get-orders`")
-            .requirement("Third", "The system SHALL show orders.", "`op:get-orders`")
-            .build();
-    DraftJudge judge =
-        _ -> List.of(new Finding("evidence", "draft.md", line, "unsupported", false));
+  @Nested
+  class Findings {
 
-    Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
+    @Test
+    void findingRefusesOnlyTheRequirementWhoseLinesHoldIt() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
+              .requirement("Second", "The system SHALL count orders.", "`op:missing`")
+              .requirement("Third", "The system SHALL show orders.", "`op:get-orders`")
+              .build();
 
-    assertThat(result.refused()).extracting(Drafts.Refusal::requirement).containsExactly(refused);
+      Drafts.Result result =
+          new Drafts(
+                  new FakeAnswer(answer),
+                  new FakeReport("evidence", "op:missing"),
+                  new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.kept())
+          .extracting(Drafts.Requirement::name)
+          .containsExactly("First", "Third");
+      assertThat(result.refused())
+          .extracting(Drafts.Refusal::requirement)
+          .containsExactly("Second");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"3,First", "10,First", "11,Second", "18,Second", "19,Third", "99,Third"})
+    void findingOnOneLineOfTheJudgedPageRefusesTheRequirementHoldingThatLine(
+        int line, String refused) {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
+              .requirement("Second", "The system SHALL count orders.", "`op:get-orders`")
+              .requirement("Third", "The system SHALL show orders.", "`op:get-orders`")
+              .build();
+      DraftJudge judge =
+          _ -> List.of(new Finding("evidence", "draft.md", line, "unsupported", false));
+
+      Drafts.Result result =
+          new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.refused()).extracting(Drafts.Refusal::requirement).containsExactly(refused);
+    }
+
+    @Test
+    void findingAboveEveryRequirementRefusesNone() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
+              .build();
+      DraftJudge judge = _ -> List.of(new Finding("evidence", "draft.md", 2, "title", false));
+
+      Drafts.Result result =
+          new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
+
+      assertThat(result.refused()).isEmpty();
+    }
   }
 
-  @Test
-  void findingAboveEveryRequirementRefusesNone() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("First", "The system SHALL list orders.", "`op:get-orders`")
-            .build();
-    DraftJudge judge = _ -> List.of(new Finding("evidence", "draft.md", 2, "title", false));
+  @Nested
+  class Written {
 
-    Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
+    @Test
+    void acceptedDraftIsWrittenBesideTheFactPageUnderTheMarker() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("List", "The system SHALL list orders.", "`op:get-orders`")
+              .build();
+      List<String> judged = new ArrayList<>();
+      DraftJudge judge =
+          page -> {
+            judged.add(page);
+            return List.of();
+          };
 
-    assertThat(result.refused()).isEmpty();
-  }
+      Drafts.Result result =
+          new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
 
-  @Test
-  void acceptedDraftIsWrittenBesideTheFactPageUnderTheMarker() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("List", "The system SHALL list orders.", "`op:get-orders`")
-            .build();
-    List<String> judged = new ArrayList<>();
-    DraftJudge judge =
-        page -> {
-          judged.add(page);
-          return List.of();
-        };
+      assertThat(result.page("orders"))
+          .contains(
+              "### Requirement: List\n<!-- hodos:draft -->\n<!-- hodos:cites `op:get-orders` -->")
+          .contains("The system SHALL list orders.");
+      assertThat(judged).singleElement().asString().doesNotContain("hodos:draft");
+    }
 
-    Drafts.Result result =
-        new Drafts(new FakeAnswer(answer), judge, new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
+    @Test
+    void redraftKeepsTheAcceptedRequirementAndReplacesTheMarkedDrafts() {
+      String answer =
+          new TestDraftBuilder()
+              .requirement("Fresh", "The system SHALL list orders.", "`op:get-orders`")
+              .build();
+      String existing =
+          """
+          # orders draft requirements
 
-    assertThat(result.page("orders"))
-        .contains(
-            "### Requirement: List\n<!-- hodos:draft -->\n<!-- hodos:cites `op:get-orders` -->")
-        .contains("The system SHALL list orders.");
-    assertThat(judged).singleElement().asString().doesNotContain("hodos:draft");
-  }
+          ### Requirement: Kept
+          Specifies: `get-orders`
+          <!-- hodos:cites `op:get-orders` -->
+          The system SHALL keep orders.
 
-  @Test
-  void redraftKeepsTheAcceptedRequirementAndReplacesTheMarkedDrafts() {
-    String answer =
-        new TestDraftBuilder()
-            .requirement("Fresh", "The system SHALL list orders.", "`op:get-orders`")
-            .build();
-    String existing =
-        """
-        # orders draft requirements
+          ### Requirement: Stale
+          <!-- hodos:draft -->
+          <!-- hodos:cites `op:get-orders` -->
+          The system SHALL drop orders.
+          """;
 
-        ### Requirement: Kept
-        Specifies: `get-orders`
-        <!-- hodos:cites `op:get-orders` -->
-        The system SHALL keep orders.
+      Drafts.Result result =
+          new Drafts(
+                  new FakeAnswer(answer),
+                  new FakeReport("evidence", "nothing"),
+                  new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
 
-        ### Requirement: Stale
-        <!-- hodos:draft -->
-        <!-- hodos:cites `op:get-orders` -->
-        The system SHALL drop orders.
-        """;
+      assertThat(result.page("orders", existing))
+          .contains("Specifies: `get-orders`", "### Requirement: Fresh")
+          .doesNotContain("Stale");
+    }
 
-    Drafts.Result result =
-        new Drafts(
-                new FakeAnswer(answer),
-                new FakeReport("evidence", "nothing"),
-                new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
+    @Test
+    void textTheModelWritesBeforeItsFirstRequirementIsNotDraft() {
+      String answer =
+          "Here are the requirements:\n"
+              + new TestDraftBuilder()
+                  .requirement("List", "The system SHALL list orders.", "`op:get-orders`")
+                  .build();
 
-    assertThat(result.page("orders", existing))
-        .contains("Specifies: `get-orders`", "### Requirement: Fresh")
-        .doesNotContain("Stale");
-  }
+      Drafts.Result result =
+          new Drafts(
+                  new FakeAnswer(answer),
+                  new FakeReport("evidence", "nothing"),
+                  new FakeSpecFormat("### Requirement:"))
+              .draft(new TestDraftBuilder().request());
 
-  @Test
-  void textTheModelWritesBeforeItsFirstRequirementIsNotDraft() {
-    String answer =
-        "Here are the requirements:\n"
-            + new TestDraftBuilder()
-                .requirement("List", "The system SHALL list orders.", "`op:get-orders`")
-                .build();
+      assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("List");
+    }
 
-    Drafts.Result result =
-        new Drafts(
-                new FakeAnswer(answer),
-                new FakeReport("evidence", "nothing"),
-                new FakeSpecFormat("### Requirement:"))
-            .draft(new TestDraftBuilder().request());
+    @Test
+    void redraftKeepsNoTextBeforeTheFirstRequirementOfTheExistingPage() {
+      Drafts.Result result =
+          new Drafts.Result(List.of(), List.of(), new FakeSpecFormat("### Requirement:"));
 
-    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("List");
-  }
-
-  @Test
-  void redraftKeepsNoTextBeforeTheFirstRequirementOfTheExistingPage() {
-    Drafts.Result result =
-        new Drafts.Result(List.of(), List.of(), new FakeSpecFormat("### Requirement:"));
-
-    assertThat(result.page("orders", "Notes of the team\n\n### Requirement: Old\nbody\n"))
-        .doesNotContain("Notes of the team")
-        .contains("### Requirement: Old");
+      assertThat(result.page("orders", "Notes of the team\n\n### Requirement: Old\nbody\n"))
+          .doesNotContain("Notes of the team")
+          .contains("### Requirement: Old");
+    }
   }
 }

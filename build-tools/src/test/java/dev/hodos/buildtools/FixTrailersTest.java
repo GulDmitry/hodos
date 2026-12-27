@@ -7,14 +7,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class FixTrailersTest {
-
-  @TempDir private Path directory;
 
   @Test
   void aFixWithoutClassUncaughtOrPreventsIsRefusedNamingCommitAndTrailer() {
@@ -108,18 +107,6 @@ class FixTrailersTest {
   }
 
   @Test
-  void aClassOutsideTheVocabularyIsRefusedNamingTheVocabulary() {
-    String log =
-        "g7\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cmystery\u001d"
-            + "Uncaught\u001cscenario-unpinned no test held it\u001dPrevents\u001ctype Flag\u001e";
-
-    assertThat(new FixTrailers(log).judge(log))
-        .singleElement()
-        .asString()
-        .startsWith("commit g7: `Class` `mystery` is none of boundary, design, doc-drift,");
-  }
-
-  @Test
   void aCommitWithoutCaseOwesNoPostmortem() {
     String log =
         "c3\u001f2026-12-20T10:00:00Z\u001fCo-Authored-By\u001cA. Author <a@example.org>\u001e"
@@ -128,61 +115,83 @@ class FixTrailersTest {
     assertThat(new FixTrailers(log).judge(log)).isEmpty();
   }
 
-  @Test
-  void anUncaughtLayerOutsideTheListIsRefusedNamingTheList() {
-    String log =
-        "d4\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
-            + "Uncaught\u001cluck nobody looked\u001dPrevents\u001ctype Flag\u001e";
+  @Nested
+  class Vocabulary {
 
-    assertThat(new FixTrailers(log).judge(log))
-        .containsExactly(
-            "commit d4: `Uncaught` layer `luck` is none of no-scenario, scenario-unpinned,"
-                + " test-faked-seam, rule-blind, gate-blind, review-missed");
+    @Test
+    void aClassOutsideTheVocabularyIsRefusedNamingTheVocabulary() {
+      String log =
+          "g7\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cmystery\u001d"
+              + "Uncaught\u001cscenario-unpinned no test held it\u001dPrevents\u001ctype Flag\u001e";
+
+      assertThat(new FixTrailers(log).judge(log))
+          .singleElement()
+          .asString()
+          .startsWith("commit g7: `Class` `mystery` is none of boundary, design, doc-drift,");
+    }
+
+    @Test
+    void anUncaughtLayerOutsideTheListIsRefusedNamingTheList() {
+      String log =
+          "d4\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
+              + "Uncaught\u001cluck nobody looked\u001dPrevents\u001ctype Flag\u001e";
+
+      assertThat(new FixTrailers(log).judge(log))
+          .containsExactly(
+              "commit d4: `Uncaught` layer `luck` is none of no-scenario, scenario-unpinned,"
+                  + " test-faked-seam, rule-blind, gate-blind, review-missed");
+    }
+
+    @Test
+    void aPreventsKindOutsideTheListIsRefusedNamingTheList() {
+      String log =
+          "e5\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
+              + "Uncaught\u001ctest-faked-seam the fake agreed\u001dPrevents\u001ccare more\u001e";
+
+      assertThat(new FixTrailers(log).judge(log))
+          .containsExactly(
+              "commit e5: `Prevents` kind `care` is none of rule-test, linter, type, scenario");
+    }
   }
 
-  @Test
-  void aPreventsKindOutsideTheListIsRefusedNamingTheList() {
-    String log =
-        "e5\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
-            + "Uncaught\u001ctest-faked-seam the fake agreed\u001dPrevents\u001ccare more\u001e";
+  @Nested
+  class Run {
 
-    assertThat(new FixTrailers(log).judge(log))
-        .containsExactly(
-            "commit e5: `Prevents` kind `care` is none of rule-test, linter, type, scenario");
-  }
+    @TempDir private Path directory;
 
-  @Test
-  void aChangeHoldingFixWithoutPostmortemFailsTheRunNamingIt() throws IOException {
-    Path log =
-        Files.writeString(
-            directory.resolve("change.log"),
-            "a1\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
-                + "Uncaught\u001cscenario-unpinned no test held it\u001e");
+    @Test
+    void aChangeHoldingFixWithoutPostmortemFailsTheRunNamingIt() throws IOException {
+      Path log =
+          Files.writeString(
+              directory.resolve("change.log"),
+              "a1\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
+                  + "Uncaught\u001cscenario-unpinned no test held it\u001e");
 
-    assertThatThrownBy(() -> FixTrailers.main(new String[] {log.toString(), log.toString()}))
-        .isInstanceOf(IllegalStateException.class)
-        .hasMessage(
-            "fixes without their postmortem:\n  commit a1 carries a fix trailer but no `Prevents`");
-  }
+      assertThatThrownBy(() -> FixTrailers.main(new String[] {log.toString(), log.toString()}))
+          .isInstanceOf(IllegalStateException.class)
+          .hasMessage(
+              "fixes without their postmortem:\n  commit a1 carries a fix trailer but no `Prevents`");
+    }
 
-  @Test
-  void aChangeWhoseFixesCarryTheirPostmortemPasses() throws IOException {
-    Path log =
-        Files.writeString(
-            directory.resolve("change.log"),
-            "a1\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
-                + "Uncaught\u001cscenario-unpinned no test held it\u001d"
-                + "Prevents\u001ctype Flag\u001e");
+    @Test
+    void aChangeWhoseFixesCarryTheirPostmortemPasses() throws IOException {
+      Path log =
+          Files.writeString(
+              directory.resolve("change.log"),
+              "a1\u001f2026-12-20T10:00:00Z\u001fCase\u001cnone\u001dClass\u001cwiring\u001d"
+                  + "Uncaught\u001cscenario-unpinned no test held it\u001d"
+                  + "Prevents\u001ctype Flag\u001e");
 
-    assertThatCode(() -> FixTrailers.main(new String[] {log.toString(), log.toString()}))
-        .doesNotThrowAnyException();
-  }
+      assertThatCode(() -> FixTrailers.main(new String[] {log.toString(), log.toString()}))
+          .doesNotThrowAnyException();
+    }
 
-  @Test
-  void anUnreadableLogFailsTheRunNamingIt() {
-    String missing = directory.resolve("change.log").toString();
+    @Test
+    void anUnreadableLogFailsTheRunNamingIt() {
+      String missing = directory.resolve("change.log").toString();
 
-    assertThatThrownBy(() -> FixTrailers.main(new String[] {missing, missing}))
-        .hasMessage("Cannot read " + missing);
+      assertThatThrownBy(() -> FixTrailers.main(new String[] {missing, missing}))
+          .hasMessage("Cannot read " + missing);
+    }
   }
 }

@@ -20,8 +20,7 @@ public record Corpus(
     Optional<String> indexPage,
     Supplier<Dense> dense,
     Summaries generated,
-    Optional<Set<String>> concerns,
-    ConcernRule concernRule) {
+    Concern concern) {
 
   public Corpus(
       String name,
@@ -38,7 +37,8 @@ public record Corpus(
         indexPage,
         dense,
         new Summaries(List.of()),
-        Optional.empty(),
-        new ConcernRule(ConcernVocabulary.none()));
+        new Concern(Optional.empty(), new ConcernRule(ConcernVocabulary.none())));
   }
+
+  public record Concern(Optional<Set<String>> ids, ConcernRule rule) {}
 }

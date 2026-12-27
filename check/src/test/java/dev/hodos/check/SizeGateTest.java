@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -211,82 +212,86 @@ class SizeGateTest {
     assertThat(gate.run(tree).findings()).hasSize(findings);
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "Start › Guides › Using › Change course teaches the flow",
-        "Slice 1.4 → 3.1 → 3.2 → 3.3 → 4.1 → done",
-        "`Kind`: unit tests and the plumbing\nHolds: the one list of two readers"
-      })
-  void arrowsAndCodeKeyLinesGiveNoSentenceOverBudget(String text) {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder().document("a.md").build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT),
-            Map.of("a.md", new TestDocumentBuilder("a.md").passage(4, text).build()),
-            Map.of());
-
-    assertThat(gate.run(tree).findings()).isEmpty();
-  }
-
-  @ParameterizedTest
-  @CsvSource(
-      delimiter = '|',
-      value = {
-        "Eight words stand here. Then a sentence runs on past `the budget` of eight words."
-            + " | Then a sentence runs on past … | 10",
-        "'The reader runs on and on past\nnote: the budget.' | The reader runs on and on … | 10"
-      })
-  void sentencePastWordBudgetIsReportedOnceNamingItsLineOpeningAndCount(
-      String text, String opening, int words) {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder().document("a.md", "intro", "usage").build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT),
-            Map.of("a.md", new TestDocumentBuilder("a.md").passage(3, text).build()),
-            Map.of());
-
-    assertThat(gate.run(tree).findings())
-        .containsExactly(
-            new Finding(
-                "size",
-                "a.md",
-                3,
-                "sentence `" + opening + "` holds " + words + " words, over its budget of 8"));
-  }
-
-  @Test
-  void longSentenceInFencedBlockGivesNothing() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder().document("a.md").build(),
-            Set.of(),
-            Set.of(NodeKind.DOCUMENT),
-            Map.of(
-                "a.md",
-                new DocumentTree(
-                    "a.md",
-                    Optional.empty(),
-                    List.of(
-                        new FrontMatter(
-                            new TreeMap<>(
-                                Map.of(
-                                    "summary",
-                                    List.of("one two three four five six seven eight nine ten"))),
-                            new Span("a.md", 1, 1)),
-                        new FencedBlock(
-                            "text",
-                            "one two three four five six seven eight nine ten eleven twelve\n",
-                            new Span("a.md", 2, 4))))),
-            Map.of());
-
-    assertThat(gate.run(tree).findings()).isEmpty();
-  }
-
   @Test
   void theGateIsNamedSize() {
     assertThat(gate.id()).isEqualTo("size");
+  }
+
+  @Nested
+  class Sentences {
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+          "Start › Guides › Using › Change course teaches the flow",
+          "Slice 1.4 → 3.1 → 3.2 → 3.3 → 4.1 → done",
+          "`Kind`: unit tests and the plumbing\nHolds: the one list of two readers"
+        })
+    void arrowsAndCodeKeyLinesGiveNoSentenceOverBudget(String text) {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder().document("a.md").build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT),
+              Map.of("a.md", new TestDocumentBuilder("a.md").passage(4, text).build()),
+              Map.of());
+
+      assertThat(gate.run(tree).findings()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+          "Eight words stand here. Then a sentence runs on past `the budget` of eight words."
+              + " | Then a sentence runs on past … | 10",
+          "'The reader runs on and on past\nnote: the budget.' | The reader runs on and on … | 10"
+        })
+    void sentencePastWordBudgetIsReportedOnceNamingItsLineOpeningAndCount(
+        String text, String opening, int words) {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder().document("a.md", "intro", "usage").build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT),
+              Map.of("a.md", new TestDocumentBuilder("a.md").passage(3, text).build()),
+              Map.of());
+
+      assertThat(gate.run(tree).findings())
+          .containsExactly(
+              new Finding(
+                  "size",
+                  "a.md",
+                  3,
+                  "sentence `" + opening + "` holds " + words + " words, over its budget of 8"));
+    }
+
+    @Test
+    void longSentenceInFencedBlockGivesNothing() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder().document("a.md").build(),
+              Set.of(),
+              Set.of(NodeKind.DOCUMENT),
+              Map.of(
+                  "a.md",
+                  new DocumentTree(
+                      "a.md",
+                      Optional.empty(),
+                      List.of(
+                          new FrontMatter(
+                              new TreeMap<>(
+                                  Map.of(
+                                      "summary",
+                                      List.of("one two three four five six seven eight nine ten"))),
+                              new Span("a.md", 1, 1)),
+                          new FencedBlock(
+                              "text",
+                              "one two three four five six seven eight nine ten eleven twelve\n",
+                              new Span("a.md", 2, 4))))),
+              Map.of());
+
+      assertThat(gate.run(tree).findings()).isEmpty();
+    }
   }
 }

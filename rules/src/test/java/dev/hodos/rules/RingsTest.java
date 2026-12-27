@@ -174,7 +174,7 @@ class RingsTest {
   }
 
   @Test
-  void whenClassOfARingIsReadThenItDependsOnNoRuleTest() {
+  void whenClassOfEachRingIsReadThenItDependsOnNoRuleTest() {
     noClasses()
         .that()
         .resideOutsideOfPackage("dev.hodos.rules..")
@@ -189,7 +189,7 @@ class RingsTest {
     classes()
         .that()
         .haveFullyQualifiedName("dev.hodos.core.port.Model")
-        .should(Conditions.hasSignatureTypesInItsOwnPackage())
+        .should(Conditions.signatureTypesInItsOwnPackage())
         .check(classes);
   }
 

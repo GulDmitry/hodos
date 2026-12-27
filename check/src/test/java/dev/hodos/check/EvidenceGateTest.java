@@ -22,7 +22,8 @@ class EvidenceGateTest {
             new EvidenceGate()
                 .run(
                     new TestOrgGraphBuilder()
-                        .placing()
+                        .container("shop-api", "Api", "Checkout")
+                        .operation("shop-api", "Place")
                         .specs()
                         .page(file, text)
                         .tree(NodeKind.REQUIREMENT))
@@ -50,7 +51,8 @@ class EvidenceGateTest {
             new EvidenceGate()
                 .run(
                     new TestOrgGraphBuilder()
-                        .placing()
+                        .container("shop-api", "Api", "Checkout")
+                        .operation("shop-api", "Place")
                         .specs()
                         .page(file, text)
                         .tree(NodeKind.REQUIREMENT))
@@ -72,7 +74,8 @@ class EvidenceGateTest {
             new EvidenceGate()
                 .run(
                     new TestOrgGraphBuilder()
-                        .placing()
+                        .container("shop-api", "Api", "Checkout")
+                        .operation("shop-api", "Place")
                         .specs()
                         .page(file, text)
                         .tree(NodeKind.REQUIREMENT))
@@ -90,7 +93,8 @@ class EvidenceGateTest {
             new EvidenceGate()
                 .run(
                     new TestOrgGraphBuilder()
-                        .placing()
+                        .container("shop-api", "Api", "Checkout")
+                        .operation("shop-api", "Place")
                         .specs()
                         .page(file, text)
                         .tree(NodeKind.REQUIREMENT))

@@ -16,7 +16,7 @@ class AdvisoryGateTest {
     Gate inner = new FakeLayersGate();
 
     GateResult result =
-        new AdvisoryGate(inner, finding -> finding.message().equals("soft"))
+        new AdvisoryGate(inner, finding -> "soft".equals(finding.message()))
             .run(new FakeSpecTree(new TestGraphBuilder().build(), Set.of()));
 
     assertThat(result.findings())

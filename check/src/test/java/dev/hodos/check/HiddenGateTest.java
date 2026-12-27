@@ -185,7 +185,7 @@ class HiddenGateTest {
   class Comments {
 
     @Test
-    void aCommentAskingToIgnoreInstructionsIsAFindingAtItsLine() {
+    void aCommentAskingToIgnoreInstructionsIsReportedAtItsLine() {
       FakeSpecTree tree =
           new FakeSpecTree(
               new TestGraphBuilder().document("a.md").build(),

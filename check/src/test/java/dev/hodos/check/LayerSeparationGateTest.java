@@ -5,12 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
 import dev.hodos.core.graph.NodeKind;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class LayerSeparationGateTest {
 
   @Test
-  void businessRequirementNamingOneDeploymentNodeIsAFinding() {
+  void businessRequirementNamingOneDeploymentNodeIsReported() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
@@ -75,7 +76,7 @@ class LayerSeparationGateTest {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
-            .publishing("shop-api", "sender", "orders-out")
+            .fact(NodeKind.MESSAGE, "shop-api", "sender", Map.of("publishes", "orders-out"))
             .specs()
             .requirement("organization/business/checkout/order/spec.md", 1, 2)
             .text(

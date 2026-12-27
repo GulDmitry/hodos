@@ -53,10 +53,12 @@ class GatingTest {
             assertThat(codeBase.text(path))
                 .doesNotContainPattern(
                     "(?m)^(drift|hidden|navigability|meaning|org):[^\\n]*\\bgating:"
-                        + "|^(drift|hidden|navigability|meaning|org):[ \\t]*\\n(?:[ \\t]+[^\\n]*\\n)*?[ \\t]+gating:"));
+                        + "|^(drift|hidden|navigability|meaning|org):[ \\t]*\\n"
+                        + "(?:[ \\t]+[^\\n]*\\n)*?[ \\t]+gating:"));
     assertThat(codeBase.text("hodos.yml"))
         .doesNotContainPattern(
             "(?m)^(drift|hidden|navigability|meaning|org):[^\\n]*\\bgating:"
-                + "|^(drift|hidden|navigability|meaning|org):[ \\t]*\\n(?:[ \\t]+[^\\n]*\\n)*?[ \\t]+gating:");
+                + "|^(drift|hidden|navigability|meaning|org):[ \\t]*\\n"
+                + "(?:[ \\t]+[^\\n]*\\n)*?[ \\t]+gating:");
   }
 }

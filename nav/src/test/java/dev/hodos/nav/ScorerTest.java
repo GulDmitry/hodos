@@ -24,6 +24,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -211,17 +212,6 @@ class ScorerTest {
     return new Scorer().score(asked, run).equals(new Scorer().score(asked, run));
   }
 
-  private final Transcript cached =
-      new Transcript(
-          "abc-1",
-          Arm.FLAT,
-          Optional.empty(),
-          0,
-          List.of(),
-          0,
-          new Outcome(Ending.ANSWERED, List.of(), Optional.empty()),
-          new Usage(100, 0, 2000, 5000));
-
   @Test
   void callOfListedToolThatCannotAnswerIsCountedAsWrongToolCall() {
     Case asked =
@@ -277,34 +267,49 @@ class ScorerTest {
     assertThat(score.effort().calledVerb()).isEqualTo(called);
   }
 
-  @ParameterizedTest
-  @CsvSource({"1.25, 0.1, 3100.0", "1, 1, 7100.0"})
-  void cacheWriteAndReadWeightsBillTheCachedTokens(double write, double read, double billed) {
-    assertThat(
-            new Scorer()
-                .billed(
-                    cached,
-                    new Spending(
-                        OptionalDouble.of(1),
-                        OptionalDouble.of(1),
-                        OptionalDouble.empty(),
-                        OptionalDouble.empty(),
-                        OptionalDouble.of(write),
-                        OptionalDouble.of(read))))
-        .isEqualTo(billed);
-  }
+  @Nested
+  class Billing {
 
-  @Test
-  void withoutCachePriceKeysBilledEqualsEveryInputToken() {
-    assertThat(
-            new Scorer()
-                .billed(
-                    cached,
-                    new Spending(
-                        OptionalDouble.of(1),
-                        OptionalDouble.of(1),
-                        OptionalDouble.empty(),
-                        OptionalDouble.empty())))
-        .isEqualTo(7100.0);
+    private final Transcript cached =
+        new Transcript(
+            "abc-1",
+            Arm.FLAT,
+            Optional.empty(),
+            0,
+            List.of(),
+            0,
+            new Outcome(Ending.ANSWERED, List.of(), Optional.empty()),
+            new Usage(100, 0, 2000, 5000));
+
+    @ParameterizedTest
+    @CsvSource({"1.25, 0.1, 3100.0", "1, 1, 7100.0"})
+    void cacheWriteAndReadWeightsBillTheCachedTokens(double write, double read, double billed) {
+      assertThat(
+              new Scorer()
+                  .billed(
+                      cached,
+                      new Spending(
+                          OptionalDouble.of(1),
+                          OptionalDouble.of(1),
+                          OptionalDouble.empty(),
+                          OptionalDouble.empty(),
+                          OptionalDouble.of(write),
+                          OptionalDouble.of(read))))
+          .isEqualTo(billed);
+    }
+
+    @Test
+    void withoutCachePriceKeysBilledEqualsEveryInputToken() {
+      assertThat(
+              new Scorer()
+                  .billed(
+                      cached,
+                      new Spending(
+                          OptionalDouble.of(1),
+                          OptionalDouble.of(1),
+                          OptionalDouble.empty(),
+                          OptionalDouble.empty())))
+          .isEqualTo(7100.0);
+    }
   }
 }

@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class FingerprintTest {
 
+  private final TestLimitsBuilder limits = new TestLimitsBuilder();
+
   @Test
   void sourcesInAnyOrderGiveOneSixteenCharacterFingerprint() {
     String forward = Fingerprint.of(Stream.of("a", "b"));
@@ -56,8 +58,6 @@ class FingerprintTest {
 
     assertThat(Fingerprint.of(first)).isNotEqualTo(Fingerprint.of(second));
   }
-
-  private final TestLimitsBuilder limits = new TestLimitsBuilder();
 
   @Test
   void aChangedFactChangesTheFingerprintOfItsPagesOnly() {

@@ -98,7 +98,6 @@ public enum StoreArm {
         Optional.empty(),
         whole.dense(),
         new Summaries(List.of()),
-        Optional.empty(),
-        whole.concernRule());
+        new Corpus.Concern(Optional.empty(), whole.concern().rule()));
   }
 }

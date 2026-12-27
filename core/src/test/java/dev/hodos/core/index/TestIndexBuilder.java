@@ -1,8 +1,6 @@
 package dev.hodos.core.index;
 
-import dev.hodos.core.config.Caps;
 import dev.hodos.core.graph.EdgeKind;
-import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import java.util.ArrayList;
@@ -110,14 +108,5 @@ final class TestIndexBuilder {
         Postings.of(searched),
         List.of(),
         IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
-  }
-
-  Verbs verbs(Caps caps) {
-    return new Verbs(
-        build(),
-        new Reading(
-            new FakeSpecTree(new Graph(List.of(), List.of(), List.of()), Map.of(), Map.of()),
-            Dense::off),
-        caps);
   }
 }

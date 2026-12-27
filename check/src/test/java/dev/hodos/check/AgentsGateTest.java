@@ -8,6 +8,7 @@ import dev.hodos.core.port.AgentLint;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -75,39 +76,6 @@ class AgentsGateTest {
   }
 
   @Test
-  void aPinnedLinterPastItsLimitIsOneNoticeAndNoFinding() {
-    AgentsGate gate =
-        new AgentsGate(
-            () -> new AgentLint.Answer("agnix", Optional.empty(), List.of(), true),
-            Optional.of("0.66.2"));
-
-    assertThat(gate.run(tree))
-        .isEqualTo(
-            new GateResult(
-                List.of(), List.of("the agents gate did not finish: agnix passed its time limit")));
-  }
-
-  @Test
-  void aPinnedLinterFailingWithNoReportIsOneNoticeNamingItsLineAndNoFinding() {
-    AgentsGate gate =
-        new AgentsGate(
-            () ->
-                new AgentLint.Answer(
-                    "agnix",
-                    Optional.empty(),
-                    List.of(),
-                    false,
-                    Optional.of("cannot read the root")),
-            Optional.of("0.66.2"));
-
-    assertThat(gate.run(tree))
-        .isEqualTo(
-            new GateResult(
-                List.of(),
-                List.of("the agents gate did not run: agnix failed: cannot read the root")));
-  }
-
-  @Test
   void withoutLinterTheGateGivesOneNoticeAndNoFinding() {
     AgentsGate gate =
         new AgentsGate(
@@ -117,52 +85,6 @@ class AgentsGateTest {
         .isEqualTo(
             new GateResult(
                 List.of(), List.of("the agents gate did not run: no agnix on the PATH")));
-  }
-
-  @Test
-  void aLinterOfAnotherVersionThanThePinIsOneFinding() {
-    AgentsGate gate =
-        new AgentsGate(
-            () -> new AgentLint.Answer("agnix", Optional.of("0.67.0"), List.of()),
-            Optional.of("0.66.2"));
-
-    assertThat(gate.run(tree))
-        .isEqualTo(
-            GateResult.of(
-                List.of(
-                    new Finding(
-                        "agents",
-                        "hodos.yml",
-                        1,
-                        "`agents.version` pins agnix `0.66.2`, but agnix `0.67.0` ran"))));
-  }
-
-  @Test
-  void aLinterOfThePinnedVersionGivesNoFindingAndNoNotice() {
-    AgentsGate gate =
-        new AgentsGate(
-            () -> new AgentLint.Answer("agnix", Optional.of("0.66.2"), List.of()),
-            Optional.of("0.66.2"));
-
-    assertThat(gate.run(tree)).isEqualTo(GateResult.of(List.of()));
-  }
-
-  @Test
-  void aPinWithNoLinterIsOneFinding() {
-    AgentsGate gate =
-        new AgentsGate(
-            () -> new AgentLint.Answer("agnix", Optional.empty(), List.of()),
-            Optional.of("0.66.2"));
-
-    assertThat(gate.run(tree))
-        .isEqualTo(
-            GateResult.of(
-                List.of(
-                    new Finding(
-                        "agents",
-                        "hodos.yml",
-                        1,
-                        "`agents.version` pins agnix `0.66.2`, but no agnix is on the PATH"))));
   }
 
   @Test
@@ -200,5 +122,89 @@ class AgentsGateTest {
                     Optional.empty())
                 .id())
         .isEqualTo("agents");
+  }
+
+  @Nested
+  class Pins {
+
+    @Test
+    void aPinnedLinterPastItsLimitIsOneNoticeAndNoFinding() {
+      AgentsGate gate =
+          new AgentsGate(
+              () -> new AgentLint.Answer("agnix", Optional.empty(), List.of(), true),
+              Optional.of("0.66.2"));
+
+      assertThat(gate.run(tree))
+          .isEqualTo(
+              new GateResult(
+                  List.of(),
+                  List.of("the agents gate did not finish: agnix passed its time limit")));
+    }
+
+    @Test
+    void aPinnedLinterFailingWithNoReportIsOneNoticeNamingItsLineAndNoFinding() {
+      AgentsGate gate =
+          new AgentsGate(
+              () ->
+                  new AgentLint.Answer(
+                      "agnix",
+                      Optional.empty(),
+                      List.of(),
+                      false,
+                      Optional.of("cannot read the root")),
+              Optional.of("0.66.2"));
+
+      assertThat(gate.run(tree))
+          .isEqualTo(
+              new GateResult(
+                  List.of(),
+                  List.of("the agents gate did not run: agnix failed: cannot read the root")));
+    }
+
+    @Test
+    void aLinterOfAnotherVersionThanThePinIsOneFinding() {
+      AgentsGate gate =
+          new AgentsGate(
+              () -> new AgentLint.Answer("agnix", Optional.of("0.67.0"), List.of()),
+              Optional.of("0.66.2"));
+
+      assertThat(gate.run(tree))
+          .isEqualTo(
+              GateResult.of(
+                  List.of(
+                      new Finding(
+                          "agents",
+                          "hodos.yml",
+                          1,
+                          "`agents.version` pins agnix `0.66.2`, but agnix `0.67.0` ran"))));
+    }
+
+    @Test
+    void aLinterOfThePinnedVersionGivesNoFindingAndNoNotice() {
+      AgentsGate gate =
+          new AgentsGate(
+              () -> new AgentLint.Answer("agnix", Optional.of("0.66.2"), List.of()),
+              Optional.of("0.66.2"));
+
+      assertThat(gate.run(tree)).isEqualTo(GateResult.of(List.of()));
+    }
+
+    @Test
+    void aPinWithNoLinterIsOneFinding() {
+      AgentsGate gate =
+          new AgentsGate(
+              () -> new AgentLint.Answer("agnix", Optional.empty(), List.of()),
+              Optional.of("0.66.2"));
+
+      assertThat(gate.run(tree))
+          .isEqualTo(
+              GateResult.of(
+                  List.of(
+                      new Finding(
+                          "agents",
+                          "hodos.yml",
+                          1,
+                          "`agents.version` pins agnix `0.66.2`, but no agnix is on the PATH"))));
+    }
   }
 }

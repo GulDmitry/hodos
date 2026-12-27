@@ -20,7 +20,7 @@ public final class OrgPages {
   public OrgPages(Limits limits, SpecFormat format) {
     this.limits = limits;
     this.skeleton = new CapabilitySpec(format);
-    this.stores = new Stores(limits);
+    stores = new Stores(limits);
   }
 
   public Generated generate(Graph graph) {

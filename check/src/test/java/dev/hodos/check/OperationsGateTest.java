@@ -106,7 +106,7 @@ class OperationsGateTest {
   void operationNamedOnlyByRequirementPendingChangeRemovesIsLeftToCheckRemoved() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestLayerBuilder().droppingExport().build(),
+            new TestDroppingExportBuilder().layer().build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
             Map.of(),

@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -109,172 +110,6 @@ class ModelCheckTest {
   }
 
   @Test
-  void pairSharingFewerThanTwoResolvedNodesIsNotSentToTheModel() {
-    FakeModel model = new FakeModel("none");
-
-    new ModelCheck(
-            model,
-            Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
-        .run(tree, List.of());
-
-    assertThat(model.asked())
-        .containsExactly(
-            """
-            First requirement, `cart#requirement:hold`:
-            ### Requirement: Hold
-            The cart SHALL hold 3 `open` orders.
-
-            Second requirement, `cart#requirement:pay`:
-            ### Requirement: Pay
-            Payment SHALL move `open` orders to `paid`.\
-            """);
-  }
-
-  @ParameterizedTest
-  @CsvSource({"duplicates, 1", "outcomes, 2"})
-  void pairDuplicatesOrOutcomesGateReportedIsNotSentToTheModel(String gate, int line) {
-    FakeModel model = new FakeModel();
-
-    new ModelCheck(
-            model,
-            Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
-        .run(
-            tree,
-            List.of(
-                new Finding(
-                    gate,
-                    "cart/spec.md",
-                    line,
-                    "requirements `cart#requirement:hold`, `cart#requirement:pay` state the same"
-                        + " clauses")));
-
-    assertThat(model.asked()).isEmpty();
-  }
-
-  @ParameterizedTest
-  @CsvSource(
-      delimiter = '|',
-      value = {
-        "links | cart/spec.md | 1 | `cart#requirement:hold`, `cart#requirement:pay`",
-        "duplicates | other/spec.md | 1 | `cart#requirement:hold`, `cart#requirement:pay`",
-        "duplicates | cart/spec.md | 5 | `cart#requirement:hold`, `cart#requirement:pay`",
-        "duplicates | cart/spec.md | 1 | `cart#requirement:hold`"
-      })
-  void findingOfAnotherGateOrNotAtOneOfThePairNamingTheOtherStillSendsItToTheModel(
-      String gate, String path, int line, String named) {
-    FakeModel model = new FakeModel("none");
-
-    new ModelCheck(
-            model,
-            Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
-        .run(tree, List.of(new Finding(gate, path, line, "requirements " + named + " clash")));
-
-    assertThat(model.asked()).hasSize(1);
-  }
-
-  @Test
-  void pairSayingShallAndShallNotOnTheSameTargetsIsReportedWithoutOneCall() {
-    FakeSpecTree negated =
-        new TestCartPairBuilder("The cart SHALL NOT hold `open` orders.").build();
-    FakeModel model = new FakeModel();
-
-    List<Finding> found =
-        new ModelCheck(
-                model,
-                Duration.ofMinutes(10),
-                new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
-            .run(negated, List.of())
-            .findings();
-
-    assertThat(model.asked()).isEmpty();
-    assertThat(found)
-        .extracting(Finding::message)
-        .containsExactly(
-            "requirements `cart#requirement:drop` and `cart#requirement:hold` contradict: one says"
-                + " SHALL, the other SHALL NOT, on the same clause");
-  }
-
-  @Test
-  void pairSayingShallAndShallNotAboutOtherWordsOnTheSameTargetsGoesToTheModel() {
-    FakeSpecTree negated =
-        new TestCartPairBuilder("The cart SHALL NOT delete `open` orders.").build();
-    FakeModel model = new FakeModel("none");
-
-    List<Finding> found =
-        new ModelCheck(
-                model,
-                Duration.ofMinutes(10),
-                new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
-            .run(negated, List.of())
-            .findings();
-
-    assertThat(model.asked()).hasSize(1);
-    assertThat(found).isEmpty();
-  }
-
-  @Test
-  void pairDecidedByTheShallRuleIsAdvisoryEvenWhenTheCheckGates() {
-    FakeSpecTree negated =
-        new TestCartPairBuilder("The cart SHALL NOT hold `open` orders.").build();
-    FakeModel model = new FakeModel();
-
-    List<Finding> found =
-        new ModelCheck(
-                model,
-                Duration.ofMinutes(10),
-                new ModelCheck.Calibration(
-                    "m",
-                    new Meaning(0.9),
-                    Gating.of("meaning"),
-                    List.of(new Precision("m", "1", 0.8, 0.95))))
-            .run(negated, List.of())
-            .findings();
-
-    assertThat(model.asked()).isEmpty();
-    assertThat(found).extracting(Finding::advisory).containsExactly(true);
-  }
-
-  @Test
-  void requirementNamingTheNodesOfAnotherIsNotPairedWithItByThoseLinks() {
-    FakeSpecTree linked =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("a#requirement:hold"),
-                    NodeKind.REQUIREMENT,
-                    new Span("a/spec.md", 1, 2))
-                .node(
-                    new CanonicalId("a#requirement:pay"),
-                    NodeKind.REQUIREMENT,
-                    new Span("a/spec.md", 3, 4))
-                .node(
-                    new CanonicalId("a#scenario:paid"),
-                    NodeKind.SCENARIO,
-                    new Span("a/spec.md", 4, 4))
-                .mention("a#requirement:hold", 2, "a#requirement:pay")
-                .mention("a#requirement:hold", 2, "a#scenario:paid")
-                .mention("a#requirement:pay", 3, "a#scenario:paid")
-                .mention("a#scenario:paid", 4, "a#requirement:pay")
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of("a/spec.md", "hold\nsees pay\npay\npaid\n"));
-    FakeModel model = new FakeModel("none");
-
-    new ModelCheck(
-            model,
-            Duration.ofMinutes(10),
-            new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
-        .run(linked, List.of());
-
-    assertThat(model.asked()).isEmpty();
-  }
-
-  @Test
   void advisoryCheckNoticesThatItsFindingsLeaveTheExitCodeAlone() {
     ModelCheck check =
         new ModelCheck(
@@ -346,5 +181,175 @@ class ModelCheckTest {
             ### Requirement: Ship
             Shipping SHALL NOT take orders.\
             """);
+  }
+
+  @Nested
+  class Pairs {
+
+    @Test
+    void pairSharingFewerThanTwoResolvedNodesIsNotSentToTheModel() {
+      FakeModel model = new FakeModel("none");
+
+      new ModelCheck(
+              model,
+              Duration.ofMinutes(10),
+              new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
+          .run(tree, List.of());
+
+      assertThat(model.asked())
+          .containsExactly(
+              """
+              First requirement, `cart#requirement:hold`:
+              ### Requirement: Hold
+              The cart SHALL hold 3 `open` orders.
+
+              Second requirement, `cart#requirement:pay`:
+              ### Requirement: Pay
+              Payment SHALL move `open` orders to `paid`.\
+              """);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"duplicates, 1", "outcomes, 2"})
+    void pairDuplicatesOrOutcomesGateReportedIsNotSentToTheModel(String gate, int line) {
+      FakeModel model = new FakeModel();
+
+      new ModelCheck(
+              model,
+              Duration.ofMinutes(10),
+              new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
+          .run(
+              tree,
+              List.of(
+                  new Finding(
+                      gate,
+                      "cart/spec.md",
+                      line,
+                      "requirements `cart#requirement:hold`, `cart#requirement:pay` state the same"
+                          + " clauses")));
+
+      assertThat(model.asked()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+          "links | cart/spec.md | 1 | `cart#requirement:hold`, `cart#requirement:pay`",
+          "duplicates | other/spec.md | 1 | `cart#requirement:hold`, `cart#requirement:pay`",
+          "duplicates | cart/spec.md | 5 | `cart#requirement:hold`, `cart#requirement:pay`",
+          "duplicates | cart/spec.md | 1 | `cart#requirement:hold`"
+        })
+    void findingOfAnotherGateOrNotAtOneOfThePairNamingTheOtherStillSendsItToTheModel(
+        String gate, String path, int line, String named) {
+      FakeModel model = new FakeModel("none");
+
+      new ModelCheck(
+              model,
+              Duration.ofMinutes(10),
+              new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
+          .run(tree, List.of(new Finding(gate, path, line, "requirements " + named + " clash")));
+
+      assertThat(model.asked()).hasSize(1);
+    }
+
+    @Test
+    void pairSayingShallAndShallNotOnTheSameTargetsIsReportedWithoutOneCall() {
+      FakeSpecTree negated =
+          new TestCartPairBuilder("The cart SHALL NOT hold `open` orders.").build();
+      FakeModel model = new FakeModel();
+
+      List<Finding> found =
+          new ModelCheck(
+                  model,
+                  Duration.ofMinutes(10),
+                  new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
+              .run(negated, List.of())
+              .findings();
+
+      assertThat(model.asked()).isEmpty();
+      assertThat(found)
+          .extracting(Finding::message)
+          .containsExactly(
+              "requirements `cart#requirement:drop` and `cart#requirement:hold` contradict:"
+                  + " one says SHALL, the other SHALL NOT, on the same clause");
+    }
+
+    @Test
+    void pairSayingShallAndShallNotAboutOtherWordsOnTheSameTargetsGoesToTheModel() {
+      FakeSpecTree negated =
+          new TestCartPairBuilder("The cart SHALL NOT delete `open` orders.").build();
+      FakeModel model = new FakeModel("none");
+
+      List<Finding> found =
+          new ModelCheck(
+                  model,
+                  Duration.ofMinutes(10),
+                  new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
+              .run(negated, List.of())
+              .findings();
+
+      assertThat(model.asked()).hasSize(1);
+      assertThat(found).isEmpty();
+    }
+
+    @Test
+    void pairDecidedByTheShallRuleIsAdvisoryEvenWhenTheCheckGates() {
+      FakeSpecTree negated =
+          new TestCartPairBuilder("The cart SHALL NOT hold `open` orders.").build();
+      FakeModel model = new FakeModel();
+
+      List<Finding> found =
+          new ModelCheck(
+                  model,
+                  Duration.ofMinutes(10),
+                  new ModelCheck.Calibration(
+                      "m",
+                      new Meaning(0.9),
+                      Gating.of("meaning"),
+                      List.of(new Precision("m", "1", 0.8, 0.95))))
+              .run(negated, List.of())
+              .findings();
+
+      assertThat(model.asked()).isEmpty();
+      assertThat(found).extracting(Finding::advisory).containsExactly(true);
+    }
+
+    @Test
+    void requirementNamingTheNodesOfAnotherIsNotPairedWithItByThoseLinks() {
+      FakeSpecTree linked =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .node(
+                      new CanonicalId("a#requirement:hold"),
+                      NodeKind.REQUIREMENT,
+                      new Span("a/spec.md", 1, 2))
+                  .node(
+                      new CanonicalId("a#requirement:pay"),
+                      NodeKind.REQUIREMENT,
+                      new Span("a/spec.md", 3, 4))
+                  .node(
+                      new CanonicalId("a#scenario:paid"),
+                      NodeKind.SCENARIO,
+                      new Span("a/spec.md", 4, 4))
+                  .mention("a#requirement:hold", 2, "a#requirement:pay")
+                  .mention("a#requirement:hold", 2, "a#scenario:paid")
+                  .mention("a#requirement:pay", 3, "a#scenario:paid")
+                  .mention("a#scenario:paid", 4, "a#requirement:pay")
+                  .build(),
+              Set.of(),
+              Set.of(NodeKind.REQUIREMENT),
+              Map.of(),
+              Map.of("a/spec.md", "hold\nsees pay\npay\npaid\n"));
+      FakeModel model = new FakeModel("none");
+
+      new ModelCheck(
+              model,
+              Duration.ofMinutes(10),
+              new ModelCheck.Calibration("m", new Meaning(0.9), Gating.none(), List.of()))
+          .run(linked, List.of());
+
+      assertThat(model.asked()).isEmpty();
+    }
   }
 }

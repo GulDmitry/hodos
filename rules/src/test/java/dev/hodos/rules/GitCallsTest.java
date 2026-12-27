@@ -17,7 +17,7 @@ class GitCallsTest {
   }
 
   @Test
-  void whenTheHarnessMainSourcesAreReadThenOnlyGitRepoHoldsTheWordGitAsACommand() {
+  void whenTheHarnessMainSourcesAreReadThenOnlyGitRepoHoldsTheWordGitAsCommand() {
     List<String> sources = treeFiles.under("harness/src/main/java");
 
     assertThat(sources)

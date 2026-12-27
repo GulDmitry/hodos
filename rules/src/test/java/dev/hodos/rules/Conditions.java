@@ -9,8 +9,44 @@ import java.util.stream.Stream;
 
 final class Conditions {
 
+  private Conditions() {}
+
   static ArchCondition<JavaClass> implementsNoPortOutside(String ports, String compose) {
     return new NoPortOutside(ports, compose);
+  }
+
+  static ArchCondition<JavaClass> implementsNoInterfaceOfHodosOutside(String ports) {
+    return new ArchCondition<>("implement no interface of hodos outside " + ports) {
+      @Override
+      public void check(JavaClass type, ConditionEvents events) {
+        type.getRawInterfaces().stream()
+            .filter(each -> each.getPackageName().startsWith("dev.hodos."))
+            .filter(each -> !each.getPackageName().equals(ports))
+            .filter(each -> !each.getPackageName().startsWith("dev.hodos.core.gate"))
+            .forEach(each ->
+                events.add(
+                    SimpleConditionEvent.violated(
+                        type, type.getName() + " implements " + each.getName())));
+      }
+    };
+  }
+
+  static ArchCondition<JavaClass> signatureTypesInItsOwnPackage() {
+    return new ArchCondition<>("have signature types in its own package") {
+      @Override
+      public void check(JavaClass port, ConditionEvents events) {
+        for (JavaMethod method : port.getMethods()) {
+          Stream.concat(
+                  Stream.of(method.getRawReturnType()), method.getRawParameterTypes().stream())
+              .filter(type -> type.getPackageName().startsWith("dev.hodos.core"))
+              .filter(type -> !type.getPackageName().equals(port.getPackageName()))
+              .forEach(type ->
+                  events.add(
+                      SimpleConditionEvent.violated(
+                          method, method.getFullName() + " uses " + type.getName())));
+        }
+      }
+    };
   }
 
   private static final class NoPortOutside extends ArchCondition<JavaClass> {
@@ -34,39 +70,5 @@ final class Conditions {
                 type, type.getName() + " implements a port outside " + compose));
       }
     }
-  }
-
-  static ArchCondition<JavaClass> implementsNoInterfaceOfHodosOutside(String ports) {
-    return new ArchCondition<>("implement no interface of hodos outside " + ports) {
-      @Override
-      public void check(JavaClass type, ConditionEvents events) {
-        type.getRawInterfaces().stream()
-            .filter(each -> each.getPackageName().startsWith("dev.hodos."))
-            .filter(each -> !each.getPackageName().equals(ports))
-            .filter(each -> !each.getPackageName().startsWith("dev.hodos.core.gate"))
-            .forEach(each ->
-                events.add(
-                    SimpleConditionEvent.violated(
-                        type, type.getName() + " implements " + each.getName())));
-      }
-    };
-  }
-
-  static ArchCondition<JavaClass> hasSignatureTypesInItsOwnPackage() {
-    return new ArchCondition<>("have signature types in its own package") {
-      @Override
-      public void check(JavaClass port, ConditionEvents events) {
-        for (JavaMethod method : port.getMethods()) {
-          Stream.concat(
-                  Stream.of(method.getRawReturnType()), method.getRawParameterTypes().stream())
-              .filter(type -> type.getPackageName().startsWith("dev.hodos.core"))
-              .filter(type -> !type.getPackageName().equals(port.getPackageName()))
-              .forEach(type ->
-                  events.add(
-                      SimpleConditionEvent.violated(
-                          method, method.getFullName() + " uses " + type.getName())));
-        }
-      }
-    };
   }
 }

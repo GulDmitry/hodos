@@ -13,7 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(SharedCodeBase.class)
 class ProcessesTest {
 
-  private final ArchRule ONLY_PROGRAM_STARTS_PROCESSES =
+  private final ArchRule onlyProgramStartsProcesses =
       noClasses()
           .that()
           .doNotHaveFullyQualifiedName("dev.hodos.adapter.process.Program")
@@ -28,14 +28,14 @@ class ProcessesTest {
   }
 
   @Test
-  void whenEveryClassOfARingAndEverySourceSetIsReadThenOnlyProgramStartsAProcess() {
-    ONLY_PROGRAM_STARTS_PROCESSES.check(classes.that(not(resideInAPackage("dev.hodos.harness.."))));
+  void whenEveryClassOfEachRingAndEverySourceSetIsReadThenOnlyProgramStartsProcesses() {
+    onlyProgramStartsProcesses.check(classes.that(not(resideInAPackage("dev.hodos.harness.."))));
   }
 
   @Test
   void whenClassOtherThanProgramStartsProcessThenTheRuleFails() {
     assertThatThrownBy(() ->
-            ONLY_PROGRAM_STARTS_PROCESSES.check(
+            onlyProgramStartsProcesses.check(
                 classes.that(resideInAPackage("dev.hodos.harness.host"))))
         .isInstanceOf(AssertionError.class)
         .hasMessageContaining("java.lang.Process");

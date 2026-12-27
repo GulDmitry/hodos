@@ -9,16 +9,6 @@ import java.util.List;
  */
 public interface SpecFormat {
 
-  /** A requirement found on a page: its name, its heading line (from 0) and its whole text. */
-  record Requirement(String name, int line, String text) {
-
-    public String body() {
-      return String.join("\n", text.lines().skip(1).toList());
-    }
-  }
-
-  record Scenario(String name, String when, String then) {}
-
   String requirement(String name, String statement, List<Scenario> scenarios);
 
   String heading(String name);
@@ -28,4 +18,14 @@ public interface SpecFormat {
   String template(String citesLine);
 
   String page(String title, String purpose, String requirementsNote);
+
+  /** A requirement found on a page: its name, its heading line (from 0) and its whole text. */
+  record Requirement(String name, int line, String text) {
+
+    public String body() {
+      return String.join("\n", text.lines().skip(1).toList());
+    }
+  }
+
+  record Scenario(String name, String when, String then) {}
 }

@@ -8,24 +8,38 @@ import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Set;
 
-final class TestCallsBuilder {
+record TestCallsBuilder(
+    CanonicalId webRepository,
+    CanonicalId apiRepository,
+    CanonicalId web,
+    CanonicalId api,
+    Span at,
+    CanonicalId billingRepository,
+    CanonicalId billing) {
 
-  final CanonicalId webRepository = new CanonicalId("#repository:web");
-  final CanonicalId apiRepository = new CanonicalId("#repository:api");
-  final CanonicalId web = new CanonicalId("#container:shop/web");
-  final CanonicalId api = new CanonicalId("#container:shop/api");
-  final Span at = new Span("web/src/client.ts", 4, 4);
-  final List<Edge> owns =
-      List.of(
-          new Edge(webRepository, EdgeKind.OWNS, web, at, "", ""),
-          new Edge(apiRepository, EdgeKind.OWNS, api, at, "", ""));
-  final CanonicalId billingRepository = new CanonicalId("#repository:billing");
-  final CanonicalId billing = new CanonicalId("#container:shop/billing");
-  final List<Edge> withBilling =
-      List.of(
-          owns.getFirst(),
-          owns.getLast(),
-          new Edge(billingRepository, EdgeKind.OWNS, billing, at, "", ""));
+  TestCallsBuilder() {
+    this(
+        new CanonicalId("#repository:web"),
+        new CanonicalId("#repository:api"),
+        new CanonicalId("#container:shop/web"),
+        new CanonicalId("#container:shop/api"),
+        new Span("web/src/client.ts", 4, 4),
+        new CanonicalId("#repository:billing"),
+        new CanonicalId("#container:shop/billing"));
+  }
+
+  List<Edge> owns() {
+    return List.of(
+        new Edge(webRepository, EdgeKind.OWNS, web, at, "", ""),
+        new Edge(apiRepository, EdgeKind.OWNS, api, at, "", ""));
+  }
+
+  List<Edge> withBilling() {
+    return List.of(
+        owns().getFirst(),
+        owns().getLast(),
+        new Edge(billingRepository, EdgeKind.OWNS, billing, at, "", ""));
+  }
 
   Fragment webCallingOrders(List<Edge> owners) {
     return Calls.join(
@@ -47,7 +61,7 @@ final class TestCallsBuilder {
 
   Fragment webCalling(String call, Set<String> served) {
     return Calls.join(
-        owns,
+        owns(),
         List.of(
             new Calls.Surface(
                 webRepository, Set.of(), List.of(new Calls.Call(call, at)), List.of(), Set.of()),

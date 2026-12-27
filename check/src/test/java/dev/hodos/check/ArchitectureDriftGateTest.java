@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class ArchitectureDriftGateTest {
 
   @Test
-  void callBetweenContainersWithNoRelationshipIsAFinding() {
+  void callBetweenContainersWithNoRelationshipIsReported() {
     FakeSpecTree tree = new TestOrgShopBuilder().webCallingApi().specs().tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings())
@@ -22,7 +22,7 @@ class ArchitectureDriftGateTest {
   }
 
   @Test
-  void relationshipNoCodeSupportsIsAFinding() {
+  void relationshipNoCodeSupportsIsReported() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")

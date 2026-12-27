@@ -62,7 +62,8 @@ final class VariantIndex {
     return switch (variant) {
       case GENERATED -> whole.render(corpus.generated().served(index, corpus.tree()));
       case CONCERN ->
-          whole.render(index.where(node -> corpus.concerns().orElseThrow().contains(node.id())));
+          whole.render(
+              index.where(node -> corpus.concern().ids().orElseThrow().contains(node.id())));
       case CONCERN_RULE -> whole.render(index.where(business(corpus)));
       default -> whole.render(index);
     };
@@ -70,6 +71,6 @@ final class VariantIndex {
 
   private static Predicate<IndexNode> business(Corpus corpus) {
     Open open = new Open(corpus.tree());
-    return node -> corpus.concernRule().business(open.answer(node));
+    return node -> corpus.concern().rule().business(open.answer(node));
   }
 }

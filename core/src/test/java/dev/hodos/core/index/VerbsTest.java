@@ -29,8 +29,8 @@ class VerbsTest {
   void questionOfOneArgumentTheIndexCannotAnswerIsRefusedNamingWhy(
       Verb verb, String first, String reason) {
     Verbs verbs =
-        new TestIndexBuilder()
-            .node("adr#d7", NodeKind.DECISION, "D7", "gates")
+        new TestVerbsBuilder(
+                new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "gates").build())
             .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
 
     Answer answer = verbs.answer(verb, List.of(first), Optional.empty());
@@ -49,8 +49,8 @@ class VerbsTest {
   void questionOfTwoArgumentsTheIndexCannotAnswerIsRefusedNamingWhy(
       Verb verb, String first, String second, String reason) {
     Verbs verbs =
-        new TestIndexBuilder()
-            .node("adr#d7", NodeKind.DECISION, "D7", "gates")
+        new TestVerbsBuilder(
+                new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "gates").build())
             .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
 
     Answer answer = verbs.answer(verb, List.of(first, second), Optional.empty());
@@ -62,7 +62,8 @@ class VerbsTest {
   void continuationIdOfAnotherVerbOrNoIdAtAllIsRefused() {
     TestIndexBuilder index = new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "");
     Verbs verbs =
-        index.verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
+        new TestVerbsBuilder(index.build())
+            .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
     String open = new Continuation("open", List.of("adr#d7"), 0, index.build().meta().hash()).id();
 
     assertThat(verbs.answer(Verb.ROUTE, List.of(""), Optional.of(open)).refusal())
@@ -74,11 +75,13 @@ class VerbsTest {
   @Test
   void eachVerbIsCutAtItsOwnCap() {
     Verbs verbs =
-        new TestIndexBuilder()
-            .capability("check", "specs/check/spec.md", "gates gates")
-            .node("adr#d7", NodeKind.DECISION, "D7", "gates")
-            .node("adr#d8", NodeKind.DECISION, "D8", "gates")
-            .edge("adr#d7", EdgeKind.GOVERNS, "adr#d8")
+        new TestVerbsBuilder(
+                new TestIndexBuilder()
+                    .capability("check", "specs/check/spec.md", "gates gates")
+                    .node("adr#d7", NodeKind.DECISION, "D7", "gates")
+                    .node("adr#d8", NodeKind.DECISION, "D8", "gates")
+                    .edge("adr#d7", EdgeKind.GOVERNS, "adr#d8")
+                    .build())
             .verbs(new Caps(200, 8000, new TokenCaps(1000, 1000, 1, 1000, 1000), 5, 3, 10));
 
     assertThat(verbs.answer(Verb.ROUTE, List.of("gates"), Optional.empty()).text())
@@ -92,14 +95,17 @@ class VerbsTest {
   @Test
   void theIndexVerbReturnsTheFlatIndexCutAtItsCapWithItsContinuation() {
     Verbs verbs =
-        new TestIndexBuilder()
-            .requirement("Gates read", 1, "A gate SHALL read.")
-            .requirement(
-                "Gates report",
-                6,
-                "A gate SHALL report every finding with its file, its line, its gate and its"
-                    + " message, sorted by file then line, and exit one when a finding gates the"
-                    + " tree, zero when none does, two when the question was wrong.")
+        new TestVerbsBuilder(
+                new TestIndexBuilder()
+                    .requirement("Gates read", 1, "A gate SHALL read.")
+                    .requirement(
+                        "Gates report",
+                        6,
+                        "A gate SHALL report every finding with its file, its line, its gate and"
+                            + " its message, sorted by file then line, and exit one when a finding"
+                            + " gates the tree, zero when none does, two when the question was"
+                            + " wrong.")
+                    .build())
             .verbs(new Caps(200, 8000, new TokenCaps(50, 2000, 2000, 2000, 2000), 5, 3, 10));
 
     String answer = verbs.answer(Verb.INDEX, List.of(), Optional.empty()).text();
@@ -164,8 +170,8 @@ class VerbsTest {
   @Test
   void openWithSixIdsIsRefusedNamingTheLimitOfFive() {
     Verbs verbs =
-        new TestIndexBuilder()
-            .node("adr#d7", NodeKind.DECISION, "D7", "gates")
+        new TestVerbsBuilder(
+                new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "gates").build())
             .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
 
     Answer answer =
@@ -180,9 +186,11 @@ class VerbsTest {
   @Test
   void openWithOneUnknownIdAmongThreeIsRefusedNamingIt() {
     Verbs verbs =
-        new TestIndexBuilder()
-            .node("adr#d7", NodeKind.DECISION, "D7", "gates")
-            .node("adr#d8", NodeKind.DECISION, "D8", "gates")
+        new TestVerbsBuilder(
+                new TestIndexBuilder()
+                    .node("adr#d7", NodeKind.DECISION, "D7", "gates")
+                    .node("adr#d8", NodeKind.DECISION, "D8", "gates")
+                    .build())
             .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
 
     Answer answer =

@@ -1,5 +1,6 @@
 package dev.hodos.check;
 
+import dev.hodos.core.graph.NodeKind;
 import java.util.Map;
 
 final class TestOrgShopBuilder {
@@ -16,8 +17,9 @@ final class TestOrgShopBuilder {
     var base = new dev.hodos.core.org.render.TestOrgGraphBuilder();
     base.container("shop-api", "Api", "Checkout")
         .container("shop-web", "Web", "Checkout")
-        .serving("shop-api", "GET /orders", Map.of("verb", "GET", "path", "/orders"))
-        .requesting("shop-web", "cart", "GET /orders");
+        .fact(
+            NodeKind.OPERATION, "shop-api", "GET /orders", Map.of("verb", "GET", "path", "/orders"))
+        .fact(NodeKind.MESSAGE, "shop-web", "cart", Map.of("request", "GET /orders"));
     return new TestOrgGraphBuilder(base);
   }
 }

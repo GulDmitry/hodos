@@ -11,214 +11,12 @@ import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class CallsTest {
 
   private final TestCallsBuilder shop = new TestCallsBuilder();
-
-  @Test
-  void documentNamingOneSchemaFieldJoinsTheServingContainer() {
-    Fragment joined = shop.webCalling("Query.orders", Set.of("Query.orders"));
-
-    assertThat(joined.edges())
-        .extracting(Edge::from, Edge::kind, Edge::to)
-        .containsExactly(tuple(shop.web, EdgeKind.DEPENDS_ON, shop.api));
-  }
-
-  @Test
-  void publishedQueueJoinsItsListenersContainer() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of(),
-                    List.of(),
-                    List.of(new Calls.Call("orders.placed", shop.at)),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(),
-                    List.of(),
-                    Set.of("orders.placed", "refunds"))));
-
-    assertThat(joined.edges())
-        .extracting(Edge::from, Edge::kind, Edge::to)
-        .containsExactly(tuple(shop.web, EdgeKind.CONSUMES, shop.api));
-  }
-
-  @Test
-  void repositoryOwningTwoContainersJoinsNothingAndGivesOneDiagnostic() {
-    List<Edge> shared =
-        List.of(
-            shop.owns.getFirst(),
-            new Edge(
-                shop.webRepository,
-                EdgeKind.OWNS,
-                new CanonicalId("#container:shop/admin"),
-                shop.at,
-                "",
-                ""),
-            shop.owns.getLast());
-
-    Fragment joined = new TestCallsBuilder().webCallingOrders(shared);
-
-    assertThat(joined.edges()).isEmpty();
-    assertThat(joined.diagnostics())
-        .extracting(Diagnostic::code, Diagnostic::subject)
-        .containsExactly(tuple("ambiguous-owner", "#repository:web"));
-  }
-
-  @Test
-  void queueNobodyListensToJoinsNoContainer() {
-    Fragment joined =
-        Calls.join(
-            shop.withBilling,
-            List.of(
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of(),
-                    List.of(),
-                    List.of(new Calls.Call("orders.placed", shop.at)),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.billingRepository, Set.of(), List.of(), List.of(), Set.of("refunds")),
-                new Calls.Surface(
-                    shop.webRepository, Set.of(), List.of(), List.of(), Set.of("orders.placed"))));
-
-    assertThat(joined.edges())
-        .extracting(Edge::from, Edge::kind, Edge::to)
-        .containsExactly(tuple(shop.web, EdgeKind.CONSUMES, shop.api));
-  }
-
-  @Test
-  void ownerDiagnosticPointsAtTheOwnsEdgeOfTheAmbiguousRepository() {
-    Span apiOwns = new Span("api/hodos.yml", 1, 1);
-    Span webOwns = new Span("web/hodos.yml", 2, 2);
-    List<Edge> shared =
-        List.of(
-            new Edge(shop.apiRepository, EdgeKind.OWNS, shop.api, apiOwns, "", ""),
-            new Edge(shop.webRepository, EdgeKind.OWNS, shop.web, webOwns, "", ""),
-            new Edge(
-                shop.webRepository,
-                EdgeKind.OWNS,
-                new CanonicalId("#container:shop/admin"),
-                shop.at,
-                "",
-                ""));
-
-    Fragment joined =
-        Calls.join(
-            shared,
-            List.of(
-                new Calls.Surface(shop.webRepository, Set.of(), List.of(), List.of(), Set.of())));
-
-    assertThat(joined.diagnostics())
-        .extracting(Diagnostic::code, Diagnostic::spans)
-        .containsExactly(tuple("ambiguous-owner", List.of(webOwns)));
-  }
-
-  @Test
-  void edgeOfAnotherKindFromTheRepositoryIsNoOwner() {
-    List<Edge> mixed =
-        List.of(
-            shop.owns.getFirst(),
-            shop.owns.getLast(),
-            new Edge(shop.webRepository, EdgeKind.DEPENDS_ON, shop.api, shop.at, "", ""));
-
-    Fragment joined = new TestCallsBuilder().webCallingOrders(mixed);
-
-    assertThat(joined.diagnostics()).isEmpty();
-    assertThat(joined.edges()).hasSize(1);
-  }
-
-  @Test
-  void schemaFieldNamedAmongSeveralJoinsTheOneServingIt() {
-    Fragment joined = shop.webCalling("Query.orders", Set.of("Query.orders", "Query.refunds"));
-
-    assertThat(joined.diagnostics()).isEmpty();
-    assertThat(joined.edges()).hasSize(1);
-  }
-
-  @Test
-  void clientPathMatchingAnotherMountsOperationJoinsTheirContainers() {
-    Fragment joined =
-        shop.webCalling("GET /orders/42?full=1", Set.of("GET /orders/{id}", "POST /orders"));
-
-    assertThat(joined.edges())
-        .extracting(Edge::from, Edge::kind, Edge::to, Edge::span)
-        .containsExactly(tuple(shop.web, EdgeKind.DEPENDS_ON, shop.api, shop.at));
-    assertThat(joined.diagnostics()).isEmpty();
-  }
-
-  @Test
-  void pathMatchingTwoOperationsGivesNoEdgeAndOneDiagnostic() {
-    Fragment joined =
-        shop.webCalling("GET /orders/new", Set.of("GET /orders/{id}", "GET /orders/{kind}"));
-
-    assertThat(joined.edges()).isEmpty();
-    assertThat(joined.diagnostics())
-        .extracting(Diagnostic::code, Diagnostic::subject, Diagnostic::spans)
-        .containsExactly(tuple("ambiguous-call", "GET /orders/new", List.of(shop.at)));
-  }
-
-  @Test
-  void requestServedByItsOwnRepositoryTooJoinsTheOtherRepositoryAndGivesNoDiagnostic() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of("GET /orders"),
-                    List.of(new Calls.Call("GET /orders", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository, Set.of("GET /orders"), List.of(), List.of(), Set.of())));
-
-    assertThat(joined.edges())
-        .extracting(Edge::from, Edge::kind, Edge::to)
-        .containsExactly(tuple(shop.web, EdgeKind.DEPENDS_ON, shop.api));
-    assertThat(joined.diagnostics()).isEmpty();
-  }
-
-  @Test
-  void requestEqualInShapeToOneOperationJoinsOnlyItsContainer() {
-    Fragment joined =
-        Calls.join(
-            shop.withBilling,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("GET /orders/new", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository, Set.of("GET /orders/{id}"), List.of(), List.of(), Set.of()),
-                new Calls.Surface(
-                    shop.billingRepository,
-                    Set.of("GET /orders/new"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
-
-    assertThat(joined.diagnostics()).isEmpty();
-    assertThat(joined.edges())
-        .extracting(Edge::from, Edge::to)
-        .containsExactly(tuple(shop.web, shop.billing));
-  }
-
-  @Test
-  void pathOfAnotherDepthJoinsNothing() {
-    Fragment joined = shop.webCalling("GET /orders", Set.of("GET /orders/{id}"));
-
-    assertThat(joined.edges()).isEmpty();
-  }
 
   @Test
   void literalSegmentOfAnotherNameJoinsNothing() {
@@ -238,18 +36,18 @@ class CallsTest {
   void requestWithOneTrailingSlashMatchesTheOperationWithoutOne() {
     Fragment joined =
         Calls.join(
-            shop.owns,
+            shop.owns(),
             List.of(
                 new Calls.Surface(
-                    shop.webRepository,
+                    shop.webRepository(),
                     Set.of(),
                     List.of(
-                        new Calls.Call("GET /orders//", shop.at),
-                        new Calls.Call("GET /refunds/", shop.at)),
+                        new Calls.Call("GET /orders//", shop.at()),
+                        new Calls.Call("GET /refunds/", shop.at())),
                     List.of(),
                     Set.of()),
                 new Calls.Surface(
-                    shop.apiRepository, Set.of("GET /orders"), List.of(), List.of(), Set.of())));
+                    shop.apiRepository(), Set.of("GET /orders"), List.of(), List.of(), Set.of())));
 
     assertThat(joined.edges()).hasSize(1);
   }
@@ -266,5 +64,229 @@ class CallsTest {
     Fragment joined = shop.webCalling("get /orders", Set.of("GET /orders"));
 
     assertThat(joined.edges()).hasSize(1);
+  }
+
+  @Nested
+  class Surfaces {
+
+    @Test
+    void documentNamingOneSchemaFieldJoinsTheServingContainer() {
+      Fragment joined = shop.webCalling("Query.orders", Set.of("Query.orders"));
+
+      assertThat(joined.edges())
+          .extracting(Edge::from, Edge::kind, Edge::to)
+          .containsExactly(tuple(shop.web(), EdgeKind.DEPENDS_ON, shop.api()));
+    }
+
+    @Test
+    void publishedQueueJoinsItsListenersContainer() {
+      Fragment joined =
+          Calls.join(
+              shop.owns(),
+              List.of(
+                  new Calls.Surface(
+                      shop.apiRepository(),
+                      Set.of(),
+                      List.of(),
+                      List.of(new Calls.Call("orders.placed", shop.at())),
+                      Set.of()),
+                  new Calls.Surface(
+                      shop.webRepository(),
+                      Set.of(),
+                      List.of(),
+                      List.of(),
+                      Set.of("orders.placed", "refunds"))));
+
+      assertThat(joined.edges())
+          .extracting(Edge::from, Edge::kind, Edge::to)
+          .containsExactly(tuple(shop.web(), EdgeKind.CONSUMES, shop.api()));
+    }
+
+    @Test
+    void repositoryOwningTwoContainersJoinsNothingAndGivesOneDiagnostic() {
+      List<Edge> shared =
+          List.of(
+              shop.owns().getFirst(),
+              new Edge(
+                  shop.webRepository(),
+                  EdgeKind.OWNS,
+                  new CanonicalId("#container:shop/admin"),
+                  shop.at(),
+                  "",
+                  ""),
+              shop.owns().getLast());
+
+      Fragment joined = new TestCallsBuilder().webCallingOrders(shared);
+
+      assertThat(joined.edges()).isEmpty();
+      assertThat(joined.diagnostics())
+          .extracting(Diagnostic::code, Diagnostic::subject)
+          .containsExactly(tuple("ambiguous-owner", "#repository:web"));
+    }
+
+    @Test
+    void queueNobodyListensToJoinsNoContainer() {
+      Fragment joined =
+          Calls.join(
+              shop.withBilling(),
+              List.of(
+                  new Calls.Surface(
+                      shop.apiRepository(),
+                      Set.of(),
+                      List.of(),
+                      List.of(new Calls.Call("orders.placed", shop.at())),
+                      Set.of()),
+                  new Calls.Surface(
+                      shop.billingRepository(), Set.of(), List.of(), List.of(), Set.of("refunds")),
+                  new Calls.Surface(
+                      shop.webRepository(),
+                      Set.of(),
+                      List.of(),
+                      List.of(),
+                      Set.of("orders.placed"))));
+
+      assertThat(joined.edges())
+          .extracting(Edge::from, Edge::kind, Edge::to)
+          .containsExactly(tuple(shop.web(), EdgeKind.CONSUMES, shop.api()));
+    }
+
+    @Test
+    void ownerDiagnosticPointsAtTheOwnsEdgeOfTheAmbiguousRepository() {
+      Span apiOwns = new Span("api/hodos.yml", 1, 1);
+      Span webOwns = new Span("web/hodos.yml", 2, 2);
+      List<Edge> shared =
+          List.of(
+              new Edge(shop.apiRepository(), EdgeKind.OWNS, shop.api(), apiOwns, "", ""),
+              new Edge(shop.webRepository(), EdgeKind.OWNS, shop.web(), webOwns, "", ""),
+              new Edge(
+                  shop.webRepository(),
+                  EdgeKind.OWNS,
+                  new CanonicalId("#container:shop/admin"),
+                  shop.at(),
+                  "",
+                  ""));
+
+      Fragment joined =
+          Calls.join(
+              shared,
+              List.of(
+                  new Calls.Surface(
+                      shop.webRepository(), Set.of(), List.of(), List.of(), Set.of())));
+
+      assertThat(joined.diagnostics())
+          .extracting(Diagnostic::code, Diagnostic::spans)
+          .containsExactly(tuple("ambiguous-owner", List.of(webOwns)));
+    }
+
+    @Test
+    void edgeOfAnotherKindFromTheRepositoryIsNoOwner() {
+      List<Edge> mixed =
+          List.of(
+              shop.owns().getFirst(),
+              shop.owns().getLast(),
+              new Edge(shop.webRepository(), EdgeKind.DEPENDS_ON, shop.api(), shop.at(), "", ""));
+
+      Fragment joined = new TestCallsBuilder().webCallingOrders(mixed);
+
+      assertThat(joined.diagnostics()).isEmpty();
+      assertThat(joined.edges()).hasSize(1);
+    }
+
+    @Test
+    void schemaFieldNamedAmongSeveralJoinsTheOneServingIt() {
+      Fragment joined = shop.webCalling("Query.orders", Set.of("Query.orders", "Query.refunds"));
+
+      assertThat(joined.diagnostics()).isEmpty();
+      assertThat(joined.edges()).hasSize(1);
+    }
+  }
+
+  @Nested
+  class Paths {
+
+    @Test
+    void clientPathMatchingAnotherMountsOperationJoinsTheirContainers() {
+      Fragment joined =
+          shop.webCalling("GET /orders/42?full=1", Set.of("GET /orders/{id}", "POST /orders"));
+
+      assertThat(joined.edges())
+          .extracting(Edge::from, Edge::kind, Edge::to, Edge::span)
+          .containsExactly(tuple(shop.web(), EdgeKind.DEPENDS_ON, shop.api(), shop.at()));
+      assertThat(joined.diagnostics()).isEmpty();
+    }
+
+    @Test
+    void pathMatchingTwoOperationsGivesNoEdgeAndOneDiagnostic() {
+      Fragment joined =
+          shop.webCalling("GET /orders/new", Set.of("GET /orders/{id}", "GET /orders/{kind}"));
+
+      assertThat(joined.edges()).isEmpty();
+      assertThat(joined.diagnostics())
+          .extracting(Diagnostic::code, Diagnostic::subject, Diagnostic::spans)
+          .containsExactly(tuple("ambiguous-call", "GET /orders/new", List.of(shop.at())));
+    }
+
+    @Test
+    void requestServedByItsOwnRepositoryTooJoinsTheOtherRepositoryAndGivesNoDiagnostic() {
+      Fragment joined =
+          Calls.join(
+              shop.owns(),
+              List.of(
+                  new Calls.Surface(
+                      shop.webRepository(),
+                      Set.of("GET /orders"),
+                      List.of(new Calls.Call("GET /orders", shop.at())),
+                      List.of(),
+                      Set.of()),
+                  new Calls.Surface(
+                      shop.apiRepository(),
+                      Set.of("GET /orders"),
+                      List.of(),
+                      List.of(),
+                      Set.of())));
+
+      assertThat(joined.edges())
+          .extracting(Edge::from, Edge::kind, Edge::to)
+          .containsExactly(tuple(shop.web(), EdgeKind.DEPENDS_ON, shop.api()));
+      assertThat(joined.diagnostics()).isEmpty();
+    }
+
+    @Test
+    void requestEqualInShapeToOneOperationJoinsOnlyItsContainer() {
+      Fragment joined =
+          Calls.join(
+              shop.withBilling(),
+              List.of(
+                  new Calls.Surface(
+                      shop.webRepository(),
+                      Set.of(),
+                      List.of(new Calls.Call("GET /orders/new", shop.at())),
+                      List.of(),
+                      Set.of()),
+                  new Calls.Surface(
+                      shop.apiRepository(),
+                      Set.of("GET /orders/{id}"),
+                      List.of(),
+                      List.of(),
+                      Set.of()),
+                  new Calls.Surface(
+                      shop.billingRepository(),
+                      Set.of("GET /orders/new"),
+                      List.of(),
+                      List.of(),
+                      Set.of())));
+
+      assertThat(joined.diagnostics()).isEmpty();
+      assertThat(joined.edges())
+          .extracting(Edge::from, Edge::to)
+          .containsExactly(tuple(shop.web(), shop.billing()));
+    }
+
+    @Test
+    void pathOfAnotherDepthJoinsNothing() {
+      Fragment joined = shop.webCalling("GET /orders", Set.of("GET /orders/{id}"));
+
+      assertThat(joined.edges()).isEmpty();
+    }
   }
 }

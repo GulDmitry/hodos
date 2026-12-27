@@ -197,8 +197,9 @@ final class NavBenchCommand implements Callable<Integer> {
         tree.configuration().reach().index().stream().findFirst(),
         () -> dense,
         tree.summaries(),
-        nav.corpus().concernIds().flatMap(named -> new ConcernIdsFile(root, named).read()),
-        ConcernWords.rule());
+        new Corpus.Concern(
+            nav.corpus().concernIds().flatMap(named -> new ConcernIdsFile(root, named).read()),
+            ConcernWords.rule()));
   }
 
   static List<Benched> benched(List<Path> roots, List<Corpus> corpora, Navigation nav) {

@@ -14,10 +14,10 @@ public final class ConcernRule {
   private final Pattern sourcePath;
 
   public ConcernRule(ConcernVocabulary vocabulary) {
-    this.ui = words(vocabulary.ui());
-    this.data = words(vocabulary.data());
-    this.implementation = words(vocabulary.implementation());
-    this.sourcePath =
+    ui = words(vocabulary.ui());
+    data = words(vocabulary.data());
+    implementation = words(vocabulary.implementation());
+    sourcePath =
         vocabulary.extensions().isEmpty()
             ? NEVER
             : Pattern.compile("`[^`\\s]+\\.(?:" + String.join("|", vocabulary.extensions()) + ")`");
