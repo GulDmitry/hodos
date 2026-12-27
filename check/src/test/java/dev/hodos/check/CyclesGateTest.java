@@ -162,7 +162,7 @@ class CyclesGateTest {
   }
 
   @Test
-  void twoCyclesSharingANodeAreOneFindingNamingTheWholeComponent() {
+  void twoCyclesSharingOneNodeAreOneFindingNamingTheWholeComponent() {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
