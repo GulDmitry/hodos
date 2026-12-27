@@ -3,15 +3,13 @@ package dev.hodos.harness.session;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeAgent;
-import dev.hodos.harness.fake.FakeClock;
-import dev.hodos.harness.fake.FakeScriptedPrograms;
+import dev.hodos.harness.fake.FakeRepo;
 import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -120,12 +118,12 @@ class ContextVerbTest {
             .ports(
                 new TestPortsBuilder()
                     .agent(new FakeAgent(Map.of("s-1", transcript)))
-                    .programs(
-                        new FakeScriptedPrograms(
-                            Map.of(
-                                "git status --porcelain", new Outcome(0, " M a.txt\n", "", false)),
-                            new FakeClock(Instant.EPOCH),
-                            Duration.ZERO))
+                    .repo(
+                        new FakeRepo(
+                            "abc123",
+                            "release",
+                            List.of(),
+                            Map.of("status --porcelain", new Outcome(0, " M a.txt\n", "", false))))
                     .build());
 
     new ContextVerb(loop.build()).call();
@@ -149,10 +147,13 @@ class ContextVerbTest {
             .ports(
                 new TestPortsBuilder()
                     .agent(new FakeAgent(Map.of("s-1", transcript)))
-                    .programs(
-                        new FakeScriptedPrograms(
+                    .repo(
+                        new FakeRepo(
+                            "abc123",
+                            "release",
+                            List.of(),
                             Map.of(
-                                "git status --porcelain",
+                                "status --porcelain",
                                 new Outcome(
                                     0,
                                     """
@@ -160,9 +161,7 @@ class ContextVerbTest {
                                     ?? backlog/tasks/abc-2.md
                                     """,
                                     "",
-                                    false)),
-                            new FakeClock(Instant.EPOCH),
-                            Duration.ZERO))
+                                    false))))
                     .build());
 
     new ContextVerb(loop.build()).call();

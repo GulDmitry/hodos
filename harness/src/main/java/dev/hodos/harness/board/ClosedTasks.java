@@ -1,6 +1,7 @@
 package dev.hodos.harness.board;
 
 import dev.hodos.harness.port.Outcome;
+import dev.hodos.harness.port.Repo;
 import dev.hodos.harness.verb.Context;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -41,10 +42,11 @@ public final class ClosedTasks {
             .map(found -> found.group().toUpperCase(Locale.ROOT))
             .toList();
     new IdFloor(context).stub();
-    Commands commands = new Commands(context);
+    Repo repo = context.ports().repo();
+    Path root = context.repository();
     List<String> tracked = new ArrayList<>();
     for (String file : done) {
-      if (commands.run(List.of("git", "ls-files", "--error-unmatch", "--", file)).exit() == 0) {
+      if (repo.git(root, List.of("ls-files", "--error-unmatch", "--", file)).exit() == 0) {
         tracked.add(file);
       } else {
         delete(file);
@@ -54,14 +56,16 @@ public final class ClosedTasks {
     Optional<String> failure =
         tracked.isEmpty()
             ? Optional.empty()
-            : failure(commands.run(git(List.of("rm", "-q", "--"), tracked)));
-    failure = failure.or(() -> failure(commands.run(List.of("git", "add", "--all", "--", STUBS))));
+            : failure(repo.git(root, withPaths(List.of("rm", "-q", "--"), tracked)));
+    failure = failure.or(() -> failure(repo.git(root, List.of("add", "--all", "--", STUBS))));
     if (failure.isEmpty()
-        && commands.run(git(List.of("diff", "--cached", "--quiet", "--"), paths)).exit() != 0) {
+        && repo.git(root, withPaths(List.of("diff", "--cached", "--quiet", "--"), paths)).exit()
+            != 0) {
       failure =
           failure(
-              commands.run(
-                  git(
+              repo.git(
+                  root,
+                  withPaths(
                       List.of(
                           "commit",
                           "-q",
@@ -107,8 +111,8 @@ public final class ClosedTasks {
     }
   }
 
-  private static List<String> git(List<String> verb, List<String> paths) {
-    return Stream.of(List.of("git"), verb, paths).flatMap(List::stream).toList();
+  private static List<String> withPaths(List<String> verb, List<String> paths) {
+    return Stream.concat(verb.stream(), paths.stream()).toList();
   }
 
   private static Optional<String> failure(Outcome outcome) {

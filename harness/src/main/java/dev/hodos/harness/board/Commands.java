@@ -7,7 +7,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-// git and backlog in the repository, each call bounded.
+// The backlog CLI in the repository, each call bounded.
 final class Commands {
 
   private static final Duration LIMIT = Duration.ofSeconds(60);

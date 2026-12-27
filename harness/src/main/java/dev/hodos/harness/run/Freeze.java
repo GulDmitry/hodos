@@ -1,14 +1,11 @@
 package dev.hodos.harness.run;
 
 import dev.hodos.harness.port.Outcome;
-import dev.hodos.harness.port.Program;
 import dev.hodos.harness.port.Worktree;
 import dev.hodos.harness.verb.Context;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -16,8 +13,6 @@ import java.util.stream.Stream;
 // At a refusal each dirty task worktree is committed as WIP, so the next loop resumes it, and every
 // In Progress task notes where.
 final class Freeze {
-
-  private static final Duration LIMIT = Duration.ofSeconds(60);
 
   private final Context context;
 
@@ -64,8 +59,6 @@ final class Freeze {
   }
 
   private Outcome git(Path tree, List<String> arguments) {
-    List<String> command = new ArrayList<>(List.of("git"));
-    command.addAll(arguments);
-    return context.ports().programs().run(new Program(command, tree, Map.of(), "", LIMIT));
+    return context.ports().repo().git(tree, arguments);
   }
 }

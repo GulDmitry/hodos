@@ -29,8 +29,12 @@ public final class IdFloor {
     String prefix = context.config().taskPrefix().toLowerCase(Locale.ROOT);
     Pattern id = Pattern.compile("(?i)(?:^|/)" + Pattern.quote(prefix) + "-(\\d+)");
     String seen =
-        new Commands(context)
-                .run(List.of("git", "log", "--all", "--name-only", "--format=", "--", "backlog"))
+        context
+                .ports()
+                .repo()
+                .git(
+                    context.repository(),
+                    List.of("log", "--all", "--name-only", "--format=", "--", "backlog"))
                 .output()
             + "\n"
             + String.join(
