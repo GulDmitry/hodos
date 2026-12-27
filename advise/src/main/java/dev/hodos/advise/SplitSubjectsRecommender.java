@@ -27,7 +27,17 @@ public final class SplitSubjectsRecommender implements Recommender {
           "a requirement states one thing (INCOSE R18, ISO/IEC/IEEE 29148 singular); unmeasured, no"
               + " `nav` arm has compared the split with the whole");
   private static final int MIN_SUBJECTS = 2;
-  private static final Pattern CLAUSES = Pattern.compile("[.;,]|\\s(?:and|but)\\s");
+  private static final Pattern SENTENCES = Pattern.compile("[.;]");
+  private static final Pattern CLAUSES = Pattern.compile(",|\\s(?:and|but)\\s");
+  private static final Pattern LEAD_IN =
+      Pattern.compile(
+          "^(?:if|when|while|once|unless|otherwise|without|with|whether|for|on|over|past|before|after|as)\\b.*",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern ANAPHORA =
+      Pattern.compile(
+          "(?:.*\\s(?:it|they|them|one|one's)|one's|one"
+              + "|one\\s+(?:missing|past|it|whose|matching|naming|on|in|before|at|only|of)\\b.*)",
+          Pattern.CASE_INSENSITIVE);
   private static final Pattern CODE = Pattern.compile("`[^`]*`");
   private static final Pattern PRONOUN =
       Pattern.compile("(?:it|they|this|that|both|each)", Pattern.CASE_INSENSITIVE);
@@ -77,14 +87,32 @@ public final class SplitSubjectsRecommender implements Recommender {
 
   private static Set<String> subjects(String text) {
     Set<String> subjects = new TreeSet<>();
-    for (String clause : CLAUSES.splitAsStream(withoutCodePunctuation(text)).toList()) {
-      var shall = SHALL.matcher(clause);
-      if (shall.find()) {
-        String subject =
-            LEAD.matcher(clause.substring(0, shall.start()).strip()).replaceFirst("").strip();
-        if (!subject.isEmpty() && !PRONOUN.matcher(subject).matches()) {
-          subjects.add(subject.toLowerCase(Locale.ROOT));
+    for (String sentence : SENTENCES.splitAsStream(withoutCodePunctuation(text)).toList()) {
+      boolean seenShall = false;
+      int sentenceStart = 0;
+      int start = 0;
+      Matcher separator = CLAUSES.matcher(sentence);
+      boolean more = true;
+      while (more) {
+        more = separator.find();
+        int end = more ? separator.start() : sentence.length();
+        var shall = SHALL.matcher(sentence.substring(start, end));
+        if (shall.find()) {
+          boolean wholeList =
+              !seenShall
+                  && start > 0
+                  && !LEAD_IN.matcher(sentence.substring(0, start).strip()).matches();
+          String head =
+              sentence.substring(wholeList ? sentenceStart : start, start + shall.start());
+          String subject = LEAD.matcher(head.strip()).replaceFirst("").strip();
+          if (!subject.isEmpty()
+              && !PRONOUN.matcher(subject).matches()
+              && !ANAPHORA.matcher(subject).matches()) {
+            subjects.add(subject.toLowerCase(Locale.ROOT));
+          }
+          seenShall = true;
         }
+        start = more ? separator.end() : end;
       }
     }
     return subjects;

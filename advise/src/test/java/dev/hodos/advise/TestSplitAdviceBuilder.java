@@ -15,7 +15,9 @@ final class TestSplitAdviceBuilder {
   }
 
   List<Recommendation> build() {
-    TestGraphBuilder graph = new TestGraphBuilder().node("a.md", "R1", NodeKind.REQUIREMENT, 1, 3);
+    TestGraphBuilder graph =
+        new TestGraphBuilder()
+            .node("a.md", "R1", NodeKind.REQUIREMENT, 1, (int) text.lines().count());
     return new SplitSubjectsRecommender()
         .recommend(
             new FakeSpecTree(graph.build(), Map.of(), new TreeMap<>(), Map.of("a.md", text)),

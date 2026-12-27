@@ -42,4 +42,67 @@ class SplitSubjectsRecommenderTest {
                 .build())
         .isEmpty();
   }
+
+  @Test
+  void whenAScenarioNamesOtherSubjectsThenOnlyTheStatementCounts() {
+    assertThat(
+            new TestSplitAdviceBuilder(
+                    """
+                    ### Requirement: R1
+                    The parser SHALL read a page.
+                    #### Scenario: S
+                    - **WHEN** a file is read
+                    - **THEN** the writer SHALL save it and a log SHALL list it
+                    """)
+                .build())
+        .isEmpty();
+  }
+
+  @Test
+  void whenTheSecondShallClauseIsAnEmptyOneThenNothingIsRecommended() {
+    assertThat(
+            new TestSplitAdviceBuilder(
+                    "### Requirement: R1\nA page SHALL be read. An empty one SHALL say so.\n")
+                .build())
+        .isEmpty();
+  }
+
+  @Test
+  void whenTheSecondShallClauseIsOneMissingAKeyThenNothingIsRecommended() {
+    assertThat(
+            new TestSplitAdviceBuilder(
+                    "### Requirement: R1\nA record SHALL name a key. One missing a key SHALL fail.\n")
+                .build())
+        .isEmpty();
+  }
+
+  @Test
+  void whenTheSecondShallClauseOpensWithOtherwiseItThenNothingIsRecommended() {
+    assertThat(
+            new TestSplitAdviceBuilder(
+                    "### Requirement: R1\nThe parser SHALL read a page. Otherwise it SHALL stop.\n")
+                .build())
+        .isEmpty();
+  }
+
+  @Test
+  void whenTheSubjectIsAListThenTheWholeListIsOneSubject() {
+    List<Recommendation> advised =
+        new TestSplitAdviceBuilder(
+                "### Requirement: R1\nThe parser SHALL read a page. Exit 0 and 1 SHALL be a report.\n")
+            .build();
+
+    assertThat(advised.get(0).change()).contains("`the parser`", "`exit 0 and 1`");
+    assertThat(advised.get(0).change()).doesNotContain("`1`");
+  }
+
+  @Test
+  void whenALeadInPrecedesTheSubjectThenOnlyTheSubjectIsNamed() {
+    List<Recommendation> advised =
+        new TestSplitAdviceBuilder(
+                "### Requirement: R1\nIf a page is missing, the parser SHALL stop. The writer SHALL save.\n")
+            .build();
+
+    assertThat(advised.get(0).change()).contains("`the parser`", "`the writer`");
+  }
 }
