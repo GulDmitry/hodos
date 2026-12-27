@@ -82,4 +82,35 @@ class GraphDiffTest {
             new Change(Change.Kind.REMOVED, new CanonicalId("s#pay")),
             new Change(Change.Kind.ADDED, new CanonicalId("s#settle")));
   }
+
+  @Test
+  void aNodeOfAnotherKindIsNotListedWhateverItsRevision() {
+    SpecTree before = new TestRevisionBuilder().page("s.md", "A\n").tree();
+    SpecTree after =
+        new TestRevisionBuilder()
+            .page("s.md", "A\n")
+            .node("#code:Ledger", NodeKind.CODE_SYMBOL, "s.md")
+            .tree();
+
+    assertThat(diff.compare(before, after)).isEmpty();
+  }
+
+  @Test
+  void aRecordedRenameOntoRequirementTheEarlierRevisionHeldIsNoRename() {
+    SpecTree before =
+        new TestRevisionBuilder()
+            .page("s.md", "A\nB\n")
+            .requirement("s#pay", "s.md", 1, 1)
+            .requirement("s#settle", "s.md", 2, 2)
+            .tree();
+    SpecTree after =
+        new TestRevisionBuilder()
+            .page("s.md", "A\nB\n")
+            .requirement("s#pay", "s.md", 1, 1)
+            .requirement("s#settle", "s.md", 2, 2)
+            .renamed("s#pay", "s#settle")
+            .tree();
+
+    assertThat(diff.compare(before, after)).isEmpty();
+  }
 }

@@ -73,4 +73,21 @@ class ProfileTest {
     assertThat(profile.ignores()).hasSize(1);
     assertThat(profile.nodes()).containsExactly(node);
   }
+
+  @Test
+  void profileGivesTheMentionRulesItsCodeNamesUse() {
+    MentionRule rule = new MentionRule("[A-Z]+", "id", EdgeKind.MENTIONS, false, List.of());
+    Profile profile =
+        new Profile(
+            "acme",
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            new Mentions(List.of(), List.of(rule)),
+            List.of());
+
+    assertThat(profile.codeMentions()).containsExactly(rule);
+  }
 }

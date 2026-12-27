@@ -257,4 +257,28 @@ class DraftsTest {
 
     assertThat(result.refused()).isEmpty();
   }
+
+  @Test
+  void textTheModelWritesBeforeItsFirstRequirementIsNotDraft() {
+    String answer =
+        "Here are the requirements:\n"
+            + new TestDraftBuilder()
+                .requirement("List", "The system SHALL list orders.", "`op:get-orders`")
+                .build();
+
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "nothing"))
+            .draft(new TestDraftBuilder().request());
+
+    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("List");
+  }
+
+  @Test
+  void redraftKeepsNoTextBeforeTheFirstRequirementOfTheExistingPage() {
+    Drafts.Result result = new Drafts.Result(List.of(), List.of());
+
+    assertThat(result.page("orders", "Notes of the team\n\n### Requirement: Old\nbody\n"))
+        .doesNotContain("Notes of the team")
+        .contains("### Requirement: Old");
+  }
 }

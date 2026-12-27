@@ -56,4 +56,21 @@ class AcceptanceTest {
     assertThat(Acceptance.accept(page, "number").orElseThrow())
         .contains("Specifies: `invoice.number`\n");
   }
+
+  @Test
+  void requirementTheNameDoesNotMatchIsNotAccepted() {
+    String page =
+        """
+        ### Requirement: List
+        <!-- hodos:draft -->
+        <!-- hodos:cites `op:get-orders` -->
+        """;
+
+    assertThat(Acceptance.accept(page, "Missing")).isEmpty();
+  }
+
+  @Test
+  void requirementAtTheEndOfThePageWithoutTheMarkerIsNotAccepted() {
+    assertThat(Acceptance.accept("### Requirement: List", "List")).isEmpty();
+  }
 }

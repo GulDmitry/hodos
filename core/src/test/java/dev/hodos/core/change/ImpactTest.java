@@ -75,4 +75,16 @@ class ImpactTest {
                 List.of("src/Other.java")))
         .isEmpty();
   }
+
+  @Test
+  void aTouchedPageHoldingRequirementOtherNodesNameDoesNotImpactThem() {
+    assertThat(
+            impact.of(
+                new TestRevisionBuilder()
+                    .requirement("pay#requirement:post", "docs/pay.md", 1, 1)
+                    .edge("pay#requirement:charge", EdgeKind.MENTIONS, "pay#requirement:post", "x")
+                    .tree(),
+                List.of("docs/pay.md")))
+        .isEmpty();
+  }
 }

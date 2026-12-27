@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class ProseTest {
@@ -53,5 +54,23 @@ class ProseTest {
                         new ListItem(List.of(new Passage(List.of(item), line)), line),
                         new FencedBlock("md", "code", line)))))
         .containsExactly(passage, label, heading, item);
+  }
+
+  @Test
+  void blockIsItsWrittenInlinesWithTheLabelOfLinkInPlaceOfTheLink() {
+    Span line = new Span("a.md", 1, 1);
+    Text label = new Text("here", line);
+    Text lead = new Text("See ", line);
+
+    assertThat(Prose.of(new Passage(List.of(lead, new Link("p.md", List.of(label), line)), line)))
+        .containsExactly(List.of(lead, label));
+  }
+
+  @Test
+  void frontMatterAndFencedBlockWriteNoProse() {
+    Span line = new Span("a.md", 1, 1);
+
+    assertThat(Prose.of(new FrontMatter(new TreeMap<>(), line))).isEmpty();
+    assertThat(Prose.of(new FencedBlock("md", "text", line))).isEmpty();
   }
 }

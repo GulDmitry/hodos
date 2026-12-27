@@ -44,3 +44,8 @@ dev.hodos.core.org.Calls	untrailed	ConditionalsBoundaryMutator	a lone slash beco
 dev.hodos.core.org.render.Homes	lambda$new$0	BooleanTrueReturnValsMutator	an id starting with #container: is a container node's, so the kind filter drops nothing the lookup reads
 dev.hodos.core.org.render.Stores	lambda$infrastructure$2	BooleanTrueReturnValsMutator	the lookup of a node that is no container gives null, which Optional.ofNullable drops
 dev.hodos.core.org.render.Stores	fitted	ConditionalsBoundaryMutator	with one capability left, one part and two parts give the same single store
+dev.hodos.core.org.draft.Acceptance	accept	ConditionalsBoundaryMutator	the marker lies below its heading, so its index is never 0
+dev.hodos.core.org.draft.DraftRequest	cut	ConditionalsBoundaryMutator	a text exactly as long as the room is whole either way
+dev.hodos.core.change.Impact	lambda$of$3	EmptyObjectReturnValsMutator	a graph holds each node id once, so the merge of two nodes of one id never runs
+dev.hodos.core.code.Realizes	lambda$of$0	BooleanTrueReturnValsMutator	a document node id holds no local part, so no mention id equals it
+dev.hodos.core.graph.TermName	folded	EmptyObjectReturnValsMutator	the empty name folds to itself, which is the empty string the mutant returns

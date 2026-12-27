@@ -300,4 +300,93 @@ class CodeFactsTest {
                 false,
                 new TreeMap<>()));
   }
+
+  @Test
+  void anIdOnlyOneOfTwoRequirementsDeclaresIsRealizedAndResolved() {
+    Node wanted = requirement("ABC-42");
+    CodeFacts facts =
+        new CodeFacts(
+            new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
+            new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
+            () ->
+                List.of(new SourceMention("ABC-42", "", new Span("src/Cart.java", 3, 3), "Cart")));
+
+    Graph coded =
+        facts.coded(
+            new Graph(List.of(wanted, requirement("ABC-43")), List.of(), List.of()),
+            _ -> Optional.empty());
+
+    assertThat(coded.edges())
+        .singleElement()
+        .satisfies(edge -> {
+          assertThat(edge.to()).isEqualTo(wanted.id());
+          assertThat(edge.resolved()).isTrue();
+        });
+  }
+
+  @Test
+  void anIdWithItsNamespaceMatchesOnlyTheDeclarationOfThatNamespace() {
+    Node wanted = requirement("ABC-42");
+    CodeFacts facts =
+        new CodeFacts(
+            new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
+            new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
+            () ->
+                List.of(
+                    new SourceMention(
+                        "ABC-42", "requirement", new Span("src/Cart.java", 3, 3), "Cart")));
+
+    Graph coded =
+        facts.coded(
+            new Graph(
+                List.of(
+                    wanted,
+                    new Node(
+                        CanonicalId.namespaced("specs/other.md", "x:requirement", "ABC-42"),
+                        NodeKind.REQUIREMENT,
+                        "spec",
+                        new Span("specs/other.md", 1, 2))),
+                List.of(),
+                List.of()),
+            _ -> Optional.empty());
+
+    assertThat(coded.edges())
+        .singleElement()
+        .satisfies(edge -> {
+          assertThat(edge.to()).isEqualTo(wanted.id());
+          assertThat(edge.resolved()).isTrue();
+        });
+  }
+
+  private static Node requirement(String id) {
+    return new Node(
+        CanonicalId.namespaced("specs/shop.md", "requirement", id),
+        NodeKind.REQUIREMENT,
+        "spec",
+        new Span("specs/shop.md", 3, 9));
+  }
+
+  @Test
+  void governsKeyNamingOnlyRequirementFailsAsNamingNoCapability() {
+    CodeFacts facts =
+        new CodeFacts(
+            new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
+            new SourceCode(
+                List.of("src"), new TreeMap<>(Map.of("check", List.of("a/**"))), new TreeMap<>()),
+            List::of);
+    Graph graph =
+        new Graph(
+            List.of(
+                new Node(
+                    new CanonicalId("check#requirement:check"),
+                    NodeKind.REQUIREMENT,
+                    "spec",
+                    new Span("specs/check/spec.md", 1, 1))),
+            List.of(),
+            List.of());
+
+    assertThatThrownBy(() -> facts.coded(graph, _ -> Optional.empty()))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessageContaining("key `code.governs.check` names no capability");
+  }
 }
