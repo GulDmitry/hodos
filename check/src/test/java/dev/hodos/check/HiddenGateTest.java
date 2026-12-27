@@ -305,13 +305,7 @@ class HiddenGateTest {
 
     @Test
     void twoRunsOnOneLineAreReportedAtTheirOwnColumns() {
-      FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
-      EntryFile rules = new EntryFile("AGENTS.md", "a\u200B\u200Bb\u200Bc", List.of());
-
-      assertThat(
-              new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of(rules))
-                  .run(tree)
-                  .findings())
+      assertThat(new TestHiddenFindingsBuilder("a\u200B\u200Bb\u200Bc").build())
           .extracting(Finding::message)
           .containsExactly(
               "column `2` holds 2 invisible characters `U+200B ZERO WIDTH SPACE`",
@@ -320,13 +314,7 @@ class HiddenGateTest {
 
     @Test
     void anInvisibleCharacterEndingTheTextIsReported() {
-      FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
-      EntryFile rules = new EntryFile("AGENTS.md", "a\u200B", List.of());
-
-      assertThat(
-              new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of(rules))
-                  .run(tree)
-                  .findings())
+      assertThat(new TestHiddenFindingsBuilder("a\u200B").build())
           .extracting(Finding::message)
           .containsExactly("column `2` holds the invisible character `U+200B ZERO WIDTH SPACE`");
     }
@@ -334,14 +322,7 @@ class HiddenGateTest {
     @ParameterizedTest
     @ValueSource(strings = {"👩\u200D💻", "ب\u200Dب"})
     void aJoinerOpeningTheTextBetweenTwoEmojiOrTwoArabicLettersIsNotReported(String text) {
-      FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
-      EntryFile rules = new EntryFile("AGENTS.md", text, List.of());
-
-      assertThat(
-              new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of(rules))
-                  .run(tree)
-                  .findings())
-          .isEmpty();
+      assertThat(new TestHiddenFindingsBuilder(text).build()).isEmpty();
     }
 
     @ParameterizedTest
@@ -359,13 +340,7 @@ class HiddenGateTest {
         })
     void aJoinerNotBetweenTwoEmojiOrTwoLettersOfOneNonLatinScriptIsReported(
         String text, int column, String name) {
-      FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
-      EntryFile rules = new EntryFile("AGENTS.md", text, List.of());
-
-      assertThat(
-              new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of(rules))
-                  .run(tree)
-                  .findings())
+      assertThat(new TestHiddenFindingsBuilder(text).build())
           .extracting(Finding::message)
           .containsExactly("column `" + column + "` holds the invisible character `" + name + "`");
     }
@@ -380,28 +355,16 @@ class HiddenGateTest {
           "917999 | U+E01EF VARIATION SELECTOR-256"
         })
     void aVariationSelectorAfterTheSpaceIsReported(int point, String name) {
-      FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
-      EntryFile rules =
-          new EntryFile("AGENTS.md", "a " + Character.toString(point) + "b", List.of());
-
-      assertThat(
-              new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of(rules))
-                  .run(tree)
-                  .findings())
+      assertThat(new TestHiddenFindingsBuilder("a " + Character.toString(point) + "b").build())
           .extracting(Finding::message)
           .containsExactly("column `3` holds the invisible character `" + name + "`");
     }
 
     @Test
     void aSecondVariationSelectorAfterTheLetterIsReportedAloneAtItsColumn() {
-      FakeSpecTree tree = new FakeSpecTree(new TestGraphBuilder().build(), Set.of());
-      EntryFile rules =
-          new EntryFile("AGENTS.md", "a" + Character.toString(0xFE0E).repeat(2) + "b", List.of());
-
       assertThat(
-              new HiddenGate(new Hidden(Hidden.defaultCues(), List.of()), List.of(rules))
-                  .run(tree)
-                  .findings())
+              new TestHiddenFindingsBuilder("a" + Character.toString(0xFE0E).repeat(2) + "b")
+                  .build())
           .extracting(Finding::message)
           .containsExactly(
               "column `3` holds the invisible character `U+FE0E VARIATION SELECTOR-15`");

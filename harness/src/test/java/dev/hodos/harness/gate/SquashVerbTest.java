@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeSequencedRepo;
 import dev.hodos.harness.fake.TestPortsBuilder;
-import dev.hodos.harness.host.GitRepo;
-import dev.hodos.harness.host.HostPrograms;
 import dev.hodos.harness.host.TestGitRepoBuilder;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.wiring.TestLoopBuilder;
@@ -27,14 +25,7 @@ class SquashVerbTest {
             .onRelease("c.txt", "three", "fixup! task");
     String base = git.git("rev-parse", "HEAD~3");
     String tree = git.git("rev-parse", "--short=7", "HEAD^{tree}");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new SquashVerb(loop.build())).execute(base);
 
@@ -53,14 +44,7 @@ class SquashVerbTest {
             .onRelease("c.txt", "other", "unrelated edit")
             .onRelease("c.txt", "fix", "fixup! task");
     String head = git.git("rev-parse", "HEAD");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new SquashVerb(loop.build())).execute("HEAD~3");
 
@@ -75,14 +59,7 @@ class SquashVerbTest {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository).onRelease("a.txt", "one", "fixup! start");
     String head = git.git("rev-parse", "HEAD");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new SquashVerb(loop.build())).execute();
 

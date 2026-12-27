@@ -98,16 +98,7 @@ class DraftRequestTest {
     int room =
         300 * 4 - new FakeSpecFormat("### Requirement:").template(DraftRequest.CITES).length() - 1;
     String page = "x".repeat(room - prefix.length() - 1) + "\n";
-    DraftRequest request =
-        new DraftRequest(
-            "c",
-            page,
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of(),
-            300,
-            new FakeSpecFormat("### Requirement:"));
+    DraftRequest request = new TestPagedRequestBuilder(page).build();
 
     assertThat(request.prompts())
         .containsExactly(
@@ -123,16 +114,7 @@ class DraftRequestTest {
     int room =
         300 * 4 - new FakeSpecFormat("### Requirement:").template(DraftRequest.CITES).length() - 1;
     String page = "x".repeat(room - prefix.length() + 1);
-    DraftRequest request =
-        new DraftRequest(
-            "c",
-            page,
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of(),
-            300,
-            new FakeSpecFormat("### Requirement:"));
+    DraftRequest request = new TestPagedRequestBuilder(page).build();
 
     assertThat(request.prompts())
         .containsExactly(
@@ -153,16 +135,7 @@ class DraftRequestTest {
     String first = "a".repeat(budget / 2 - 1);
     String second = "b".repeat(budget - first.length() - 1);
     String page = first + "\n" + second + "\n" + "c".repeat(budget);
-    DraftRequest request =
-        new DraftRequest(
-            "c",
-            page,
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of(),
-            300,
-            new FakeSpecFormat("### Requirement:"));
+    DraftRequest request = new TestPagedRequestBuilder(page).build();
 
     assertThat(request.prompts())
         .containsExactly(
@@ -189,16 +162,7 @@ class DraftRequestTest {
     String first = "a".repeat(budget / 2 - 1);
     String second = "b".repeat(budget - first.length());
     String page = first + "\n" + second + "\n" + "c".repeat(budget);
-    DraftRequest request =
-        new DraftRequest(
-            "c",
-            page,
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of(),
-            300,
-            new FakeSpecFormat("### Requirement:"));
+    DraftRequest request = new TestPagedRequestBuilder(page).build();
 
     assertThat(request.prompts())
         .containsExactly(

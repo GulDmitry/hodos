@@ -3,15 +3,9 @@ package dev.hodos.harness.board;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeBoard;
-import dev.hodos.harness.fake.FakeClock;
-import dev.hodos.harness.fake.FakeScriptedPrograms;
-import dev.hodos.harness.fake.TestPortsBuilder;
-import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,29 +18,16 @@ class MeasureVerbTest {
   @Test
   void whenTaskHoldsOneRunnableLineAndOneWithoutRunThenTheCommandRanOnceAndTheOtherIsLeft()
       throws Exception {
-    Files.createDirectories(repository.resolve("backlog/tasks"));
-    Files.writeString(
-        repository.resolve("backlog/tasks/abc-7 - t.md"),
-        """
-        <!-- SECTION:NOTES:BEGIN -->
-        Measure later: gate time | run: echo hi | page: docs/measurements/runtime.md
-        Measure later: nav recall on 40 cases
-        <!-- SECTION:NOTES:END -->
-        """);
-    FakeClock clock = new FakeClock(Instant.parse("2026-12-27T10:00:00Z"));
-    FakeScriptedPrograms programs =
-        new FakeScriptedPrograms(
-            Map.of("sh -c echo hi", new Outcome(0, "hi\n", "", false)),
-            clock,
-            Duration.ofSeconds(7));
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(new TestPortsBuilder().clock(clock).programs(programs).build());
+    TestMeasureLoopBuilder measure =
+        new TestMeasureLoopBuilder(repository)
+            .task("Measure later: nav recall on 40 cases\n")
+            .echoing();
+    TestLoopBuilder loop = measure.build();
 
     int exit = new CommandLine(new MeasureVerb(loop.build())).execute("ABC-7");
 
     assertThat(exit).isZero();
-    assertThat(programs.ran()).hasSize(1);
+    assertThat(measure.programs().ran()).hasSize(1);
     assertThat(repository.resolve("local/measure/ABC-7-1.log")).hasContent("hi\n");
     assertThat(loop.terminal()).contains("left for an agent: nav recall on 40 cases");
   }
@@ -54,15 +35,7 @@ class MeasureVerbTest {
   @Test
   void whenTheCommandExitsZeroThenThePageHoldsTheNewSectionFirstTheIndexItsRowAndTheBoardTheNote()
       throws Exception {
-    Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.createDirectories(repository.resolve("docs/measurements"));
-    Files.writeString(
-        repository.resolve("backlog/tasks/abc-7 - t.md"),
-        """
-        <!-- SECTION:NOTES:BEGIN -->
-        Measure later: gate time | run: echo hi | page: docs/measurements/runtime.md
-        <!-- SECTION:NOTES:END -->
-        """);
     Files.writeString(
         repository.resolve("docs/measurements/runtime.md"),
         "# Runtime\n\nSections newest first.\n\n## 2026-12-01 old one\n\ntext\n");
@@ -75,20 +48,9 @@ class MeasureVerbTest {
         |------|-------------------|------|
         | 2026-12-01 | old | runtime |
         """);
-    FakeClock clock = new FakeClock(Instant.parse("2026-12-27T10:00:00Z"));
     FakeBoard board = new FakeBoard(Map.of());
     TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .clock(clock)
-                    .board(board)
-                    .programs(
-                        new FakeScriptedPrograms(
-                            Map.of("sh -c echo hi", new Outcome(0, "hi\n", "", false)),
-                            clock,
-                            Duration.ofSeconds(7)))
-                    .build());
+        new TestMeasureLoopBuilder(repository).task("").echoing().board(board).build();
 
     new CommandLine(new MeasureVerb(loop.build())).execute("ABC-7");
 
@@ -109,48 +71,24 @@ class MeasureVerbTest {
 
   @Test
   void whenMeasureRunsAgainThenLineWithItsMeasuredNoteDoesNotRun() throws Exception {
-    Files.createDirectories(repository.resolve("backlog/tasks"));
-    Files.writeString(
-        repository.resolve("backlog/tasks/abc-7 - t.md"),
-        """
-        <!-- SECTION:NOTES:BEGIN -->
-        Measure later: gate time | run: echo hi | page: docs/measurements/runtime.md
-        Measured: gate time exit=0 page=docs/measurements/runtime.md
-        <!-- SECTION:NOTES:END -->
-        """);
-    FakeClock clock = new FakeClock(Instant.parse("2026-12-27T10:00:00Z"));
-    FakeScriptedPrograms programs =
-        new FakeScriptedPrograms(Map.of(), clock, Duration.ofSeconds(7));
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(new TestPortsBuilder().clock(clock).programs(programs).build());
+    TestMeasureLoopBuilder measure =
+        new TestMeasureLoopBuilder(repository)
+            .task("Measured: gate time exit=0 page=docs/measurements/runtime.md\n");
 
-    int exit = new CommandLine(new MeasureVerb(loop.build())).execute("ABC-7");
+    int exit = new CommandLine(new MeasureVerb(measure.build().build())).execute("ABC-7");
 
     assertThat(exit).isZero();
-    assertThat(programs.ran()).isEmpty();
+    assertThat(measure.programs().ran()).isEmpty();
   }
 
   @Test
   void whenTheEarlierRunExitedNonZeroThenMeasureRunsTheLineAgain() throws Exception {
-    Files.createDirectories(repository.resolve("backlog/tasks"));
-    Files.writeString(
-        repository.resolve("backlog/tasks/abc-7 - t.md"),
-        """
-        <!-- SECTION:NOTES:BEGIN -->
-        Measure later: gate time | run: echo hi | page: docs/measurements/runtime.md
-        Measured: gate time exit=1 page=docs/measurements/runtime.md
-        <!-- SECTION:NOTES:END -->
-        """);
-    FakeClock clock = new FakeClock(Instant.parse("2026-12-27T10:00:00Z"));
-    FakeScriptedPrograms programs =
-        new FakeScriptedPrograms(Map.of(), clock, Duration.ofSeconds(7));
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(new TestPortsBuilder().clock(clock).programs(programs).build());
+    TestMeasureLoopBuilder measure =
+        new TestMeasureLoopBuilder(repository)
+            .task("Measured: gate time exit=1 page=docs/measurements/runtime.md\n");
 
-    new CommandLine(new MeasureVerb(loop.build())).execute("ABC-7");
+    new CommandLine(new MeasureVerb(measure.build().build())).execute("ABC-7");
 
-    assertThat(programs.ran()).hasSize(1);
+    assertThat(measure.programs().ran()).hasSize(1);
   }
 }

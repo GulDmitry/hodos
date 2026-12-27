@@ -44,4 +44,13 @@ final class TestCallsBuilder {
                 List.of(),
                 Set.of())));
   }
+
+  Fragment webCalling(String call, Set<String> served) {
+    return Calls.join(
+        owns,
+        List.of(
+            new Calls.Surface(
+                webRepository, Set.of(), List.of(new Calls.Call(call, at)), List.of(), Set.of()),
+            new Calls.Surface(apiRepository, served, List.of(), List.of(), Set.of())));
+  }
 }

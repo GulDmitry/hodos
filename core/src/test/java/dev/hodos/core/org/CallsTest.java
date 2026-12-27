@@ -19,18 +19,7 @@ class CallsTest {
 
   @Test
   void documentNamingOneSchemaFieldJoinsTheServingContainer() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("Query.orders", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository, Set.of("Query.orders"), List.of(), List.of(), Set.of())));
+    Fragment joined = shop.webCalling("Query.orders", Set.of("Query.orders"));
 
     assertThat(joined.edges())
         .extracting(Edge::from, Edge::kind, Edge::to)
@@ -148,22 +137,7 @@ class CallsTest {
 
   @Test
   void schemaFieldNamedAmongSeveralJoinsTheOneServingIt() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("Query.orders", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of("Query.orders", "Query.refunds"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
+    Fragment joined = shop.webCalling("Query.orders", Set.of("Query.orders", "Query.refunds"));
 
     assertThat(joined.diagnostics()).isEmpty();
     assertThat(joined.edges()).hasSize(1);
@@ -172,21 +146,7 @@ class CallsTest {
   @Test
   void clientPathMatchingAnotherMountsOperationJoinsTheirContainers() {
     Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("GET /orders/42?full=1", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of("GET /orders/{id}", "POST /orders"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
+        shop.webCalling("GET /orders/42?full=1", Set.of("GET /orders/{id}", "POST /orders"));
 
     assertThat(joined.edges())
         .extracting(Edge::from, Edge::kind, Edge::to, Edge::span)
@@ -197,21 +157,7 @@ class CallsTest {
   @Test
   void pathMatchingTwoOperationsGivesNoEdgeAndOneDiagnostic() {
     Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("GET /orders/new", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of("GET /orders/{id}", "GET /orders/{kind}"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
+        shop.webCalling("GET /orders/new", Set.of("GET /orders/{id}", "GET /orders/{kind}"));
 
     assertThat(joined.edges()).isEmpty();
     assertThat(joined.diagnostics())
@@ -269,66 +215,21 @@ class CallsTest {
 
   @Test
   void pathOfAnotherDepthJoinsNothing() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("GET /orders", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of("GET /orders/{id}"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
+    Fragment joined = shop.webCalling("GET /orders", Set.of("GET /orders/{id}"));
 
     assertThat(joined.edges()).isEmpty();
   }
 
   @Test
   void literalSegmentOfAnotherNameJoinsNothing() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("GET /orders/42", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of("GET /refunds/{id}"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
+    Fragment joined = shop.webCalling("GET /orders/42", Set.of("GET /refunds/{id}"));
 
     assertThat(joined.edges()).isEmpty();
   }
 
   @Test
   void parameterInTheRequestMatchesOneLiteralSegmentOfTheOperation() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("GET /orders/:id/lines", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository,
-                    Set.of("GET /orders/new/lines"),
-                    List.of(),
-                    List.of(),
-                    Set.of())));
+    Fragment joined = shop.webCalling("GET /orders/:id/lines", Set.of("GET /orders/new/lines"));
 
     assertThat(joined.edges()).hasSize(1);
   }
@@ -355,36 +256,14 @@ class CallsTest {
 
   @Test
   void methodOfAnotherNameJoinsNothing() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("get /orders", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository, Set.of("POST /orders"), List.of(), List.of(), Set.of())));
+    Fragment joined = shop.webCalling("get /orders", Set.of("POST /orders"));
 
     assertThat(joined.edges()).isEmpty();
   }
 
   @Test
   void methodIsCaseInsensitive() {
-    Fragment joined =
-        Calls.join(
-            shop.owns,
-            List.of(
-                new Calls.Surface(
-                    shop.webRepository,
-                    Set.of(),
-                    List.of(new Calls.Call("get /orders", shop.at)),
-                    List.of(),
-                    Set.of()),
-                new Calls.Surface(
-                    shop.apiRepository, Set.of("GET /orders"), List.of(), List.of(), Set.of())));
+    Fragment joined = shop.webCalling("get /orders", Set.of("GET /orders"));
 
     assertThat(joined.edges()).hasSize(1);
   }
