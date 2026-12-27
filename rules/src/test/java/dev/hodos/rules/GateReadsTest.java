@@ -3,14 +3,13 @@ package dev.hodos.rules;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
+import dev.hodos.core.gate.Gate;
+import dev.hodos.core.port.SpecTree;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(SharedCodeBase.class)
 class GateReadsTest {
-
-  private final String gate = "dev.hodos.core.gate.Gate";
-  private final String specTree = "dev.hodos.core.port.SpecTree";
 
   private final JavaClasses classes;
 
@@ -24,7 +23,7 @@ class GateReadsTest {
         .that()
         .implement("dev.hodos.core.gate.PageGate")
         .should()
-        .callMethod(specTree, "graph")
+        .callMethod(SpecTree.class, "graph")
         .check(classes);
   }
 
@@ -32,13 +31,13 @@ class GateReadsTest {
   void whenGateReadsTheWholeTreeThenItNamesItsReason() {
     noClasses()
         .that()
-        .implement(gate)
+        .implement(Gate.class)
         .and()
         .doNotImplement("dev.hodos.core.gate.TreeGate")
         .and()
         .areNotInterfaces()
         .should()
-        .callMethod(specTree, "graph")
+        .callMethod(SpecTree.class, "graph")
         .check(classes);
   }
 }

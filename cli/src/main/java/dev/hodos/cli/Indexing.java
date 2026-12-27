@@ -1,7 +1,6 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.filesystem.DirectoryTree;
-import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.index.FreshIndex;
 import dev.hodos.adapter.index.IndexFolder;
 import dev.hodos.adapter.index.PagedIndex;
@@ -9,29 +8,23 @@ import dev.hodos.adapter.index.SegmentsFolder;
 import dev.hodos.adapter.index.SourceStamps;
 import dev.hodos.adapter.index.SummariesFile;
 import dev.hodos.adapter.java.JavaSymbols;
-import dev.hodos.adapter.model.ModelDrivers;
-import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.cli.compose.ToolKey;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.digest.Sha256;
-import dev.hodos.core.index.Dense;
 import dev.hodos.core.index.Index;
 import dev.hodos.core.index.IndexCompiler;
-import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.IndexReads;
 import dev.hodos.core.index.Reading;
 import dev.hodos.core.index.Summaries;
 import dev.hodos.core.index.Summary;
 import dev.hodos.core.index.Verbs;
-import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.profile.ProfileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.SortedMap;
 import java.util.function.Supplier;
 import picocli.CommandLine.Model.CommandSpec;
@@ -75,27 +68,14 @@ final class Indexing {
       assembly
           .otherSources(root, configuration, files, symbols)
           .forEach((path, text) -> hashes.put(path, Sha256.of(text)));
-      IndexMeta now =
-          IndexMeta.hashed(
-              tool,
-              configuration.profile() + "@" + new ManifestVersion().getVersion()[0],
-              new Profiles().text(configuration.profile(), root),
-              hashes);
-      IndexReads reads = index.reads(tree, now, rebuild);
+      IndexReads reads =
+          index.reads(tree, IndexStamp.of(root, configuration, tool, hashes), rebuild);
       Supplier<Index> whole = () -> folder.read().orElseThrow();
-      Optional<Embedder> embedder =
-          new ModelDrivers(System.getenv(), new JdkHttp(), HodosCommand.clockOf(spec))
-              .embedder(configuration.nav());
       Summaries summaries =
           new Summaries(new SummariesFile(root, configuration.reach().summaries()).read());
       return new Indexed(
           configuration,
-          new Reading(
-              tree,
-              () ->
-                  embedder
-                      .map(each -> DenseVectors.of(root, configuration, whole.get(), tree, each))
-                      .orElseGet(Dense::off)),
+          IndexedReading.of(root, configuration, whole, tree, HodosCommand.clockOf(spec)),
           reads,
           whole,
           summaries);

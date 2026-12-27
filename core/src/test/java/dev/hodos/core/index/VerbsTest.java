@@ -215,7 +215,7 @@ class VerbsTest {
     Answer cut = verbs.answer(Verb.SEARCH, List.of("gates", "decision"), Optional.empty());
     Answer whole =
         verbs.answer(
-            Verb.SEARCH, List.of("gates", "decision"), Optional.empty(), Optional.of(300000));
+            Verb.SEARCH, List.of("gates", "decision"), Optional.empty(), Optional.of(300_000));
 
     assertThat(cut.text()).contains("\ncontinuation: ");
     assertThat(whole.text()).doesNotContain("continuation").hasSizeGreaterThan(cut.text().length());
@@ -231,11 +231,11 @@ class VerbsTest {
         new TestVerbsBuilder(tree.build())
             .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 400, 2000, 2000), 5, 3, 10));
     List<String> asked = List.of("gates", "decision");
-    String whole = verbs.answer(Verb.SEARCH, asked, Optional.empty(), Optional.of(300000)).text();
+    String whole = verbs.answer(Verb.SEARCH, asked, Optional.empty(), Optional.of(300_000)).text();
 
     String first = verbs.answer(Verb.SEARCH, asked, Optional.empty(), Optional.of(100)).text();
     String id = first.substring(first.lastIndexOf("continuation: ") + 14).strip();
-    String second = verbs.answer(Verb.SEARCH, asked, Optional.of(id), Optional.of(300000)).text();
+    String second = verbs.answer(Verb.SEARCH, asked, Optional.of(id), Optional.of(300_000)).text();
 
     assertThat(first.substring(0, first.indexOf("\ncontinuation: ")) + second).isEqualTo(whole);
   }

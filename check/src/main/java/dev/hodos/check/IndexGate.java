@@ -72,7 +72,8 @@ public final class IndexGate implements TreeGate {
       List<String> pages, Node capability, Map<Row, List<Node>> listed, Map<Row, String> rowPage) {
     return listed.entrySet().stream()
         .filter(entry -> entry.getValue().contains(capability))
-        .filter(entry -> covers(pages, rowPage.getOrDefault(entry.getKey(), ""), capability))
+        .filter(entry ->
+            IndexOwners.covers(pages, rowPage.getOrDefault(entry.getKey(), ""), capability))
         .map(Map.Entry::getKey)
         .toList();
   }
@@ -92,21 +93,6 @@ public final class IndexGate implements TreeGate {
     return found.stream()
         .sorted(Comparator.comparing(Finding::path).thenComparingInt(Finding::line))
         .toList();
-  }
-
-  private static boolean covers(List<String> pages, String page, Node capability) {
-    List<String> owners =
-        pages.stream().filter(each -> folderOf(each).isEmpty() || under(each, capability)).toList();
-    return pages.size() == 1 || owners.isEmpty() || owners.contains(page);
-  }
-
-  private static boolean under(String page, Node capability) {
-    return capability.span().file().startsWith(folderOf(page));
-  }
-
-  private static String folderOf(String page) {
-    int slash = page.lastIndexOf('/');
-    return slash < 0 ? "" : page.substring(0, slash + 1);
   }
 
   private static void rows(

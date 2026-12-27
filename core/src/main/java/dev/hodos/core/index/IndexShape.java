@@ -28,6 +28,10 @@ public enum IndexShape {
     return id.substring(id.indexOf(':') + 1);
   }
 
+  String heading(String capability) {
+    return "## " + capability + "#requirement:\n";
+  }
+
   String capability(IndexNode node) {
     int hash = node.id().indexOf('#');
     return hash < 0 ? "" : node.id().substring(0, hash);

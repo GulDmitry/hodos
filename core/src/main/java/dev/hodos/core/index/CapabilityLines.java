@@ -24,7 +24,7 @@ public final class CapabilityLines {
     while (!batch.isEmpty()) {
       for (IndexNode node : batch) {
         String purpose = purpose(node);
-        lines.append(name(node)).append(purpose.isEmpty() ? "" : " " + purpose).append("\n");
+        lines.append(name(node)).append(purpose.isEmpty() ? "" : " " + purpose).append('\n');
         after = node.id();
       }
       batch = reads.capabilities(after, BATCH);

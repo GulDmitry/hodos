@@ -38,7 +38,7 @@ final class Wrappers {
         .filter(type ->
             type.getMethods().stream()
                 .anyMatch(method ->
-                    method.getName().equals("graph") && method.getRawParameterTypes().isEmpty()))
+                    "graph".equals(method.getName()) && method.getRawParameterTypes().isEmpty()))
         .filter(type -> !type.isAssignableTo(RewritingSpecTree.class))
         .map(type -> type.getName() + " changes the graph and does not extend RewritingSpecTree")
         .sorted()

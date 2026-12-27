@@ -87,3 +87,9 @@ dev.hodos.buildtools.TestsFor	main	VoidMethodCallMutator	main prints the line to
 dev.hodos.buildtools.TestsFor	lambda$main$0	EmptyObjectReturnValsMutator	the notice text goes to standard error, which no test owns
 dev.hodos.buildtools.MutationScore	main	VoidMethodCallMutator	main prints the score line to standard output, which no test owns; the line itself is MutationScoreTest's
 dev.hodos.buildtools.FixVocabulary	lambda$classes$0	BooleanTrueReturnValsMutator	fix-classes.txt holds no blank line, so keeping blank lines gives the same list
+dev.hodos.core.index.Routes	bounded	NegateConditionalsMutator	a window settled early only skips reading the next window: the answer is the same with or without the shortcut
+dev.hodos.core.index.Routes	bounded	VoidMethodCallMutator	the cutoff only stops reading hits early; hits past it rank after the ones the page needs, so the page is the same
+dev.hodos.core.index.Routes$Found	passed	NegateConditionalsMutator	a cutoff never reached reads every hit, and hits below it rank after the page: the same answer
+dev.hodos.core.index.Routes$Found	reach	NegateConditionalsMutator	a cutoff never set reads every hit, and hits below it rank after the page: the same answer
+dev.hodos.core.index.Routes$Found	reach	ConditionalsBoundaryMutator	a cutoff set one capability later reads one more hit, which ranks after the page: the same answer
+dev.hodos.check.IndexOwners	folderOf	ConditionalsBoundaryMutator	a slash at index 0 names an absolute page path, which no tree holds

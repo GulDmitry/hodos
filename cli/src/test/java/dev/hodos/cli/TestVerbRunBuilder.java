@@ -28,10 +28,10 @@ import jdk.jfr.consumer.RecordingFile;
 /** Runs one verb, or one page gate, over a tree and counts the file reads and bytes it costs. */
 final class TestVerbRunBuilder {
 
+  static final int PAGE_TOKENS = 100;
+
   record Run(
       String answer, long indexReads, long lookups, Set<String> sourcesOpened, long allocated) {}
-
-  static final int PAGE_TOKENS = 100;
 
   /** The arguments each verb is asked with; {@code <first>} stands for a requirement id. */
   private static List<String> given(Verb verb) {
@@ -95,9 +95,9 @@ final class TestVerbRunBuilder {
     try (Recording recording = new Recording()) {
       recording.enable("jdk.FileRead").withThreshold(Duration.ZERO).withoutStackTrace();
       recording.start();
-      long before = threads.getThreadAllocatedBytes(Thread.currentThread().threadId());
+      long before = threads.getCurrentThreadAllocatedBytes();
       String answer = work.get();
-      long allocated = threads.getThreadAllocatedBytes(Thread.currentThread().threadId()) - before;
+      long allocated = threads.getCurrentThreadAllocatedBytes() - before;
       recording.stop();
       Path dump = tree.resolve("any-size.jfr");
       recording.dump(dump);
@@ -106,24 +106,28 @@ final class TestVerbRunBuilder {
               .filter(event -> "jdk.FileRead".equals(event.getEventType().getName()))
               .toList();
       Files.delete(dump);
-      String root = tree.toAbsolutePath().normalize().toString();
-      String index = root + "/.hodos/index/";
-      List<String> indexed =
-          events.stream()
-              .map(event -> event.getString("path"))
-              .filter(Objects::nonNull)
-              .filter(path -> path.startsWith(index))
-              .toList();
-      Set<String> sources = new TreeSet<>();
-      events.stream()
-          .map(event -> event.getString("path"))
-          .filter(Objects::nonNull)
-          .filter(path -> path.startsWith(root) && path.endsWith(".md"))
-          .forEach(sources::add);
-      long lookups = indexed.stream().filter(path -> path.endsWith(".tbl")).count();
-      return new Run(answer, indexed.size(), lookups, sources, allocated);
+      return counted(answer, allocated, tree, events);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  private static Run counted(String answer, long allocated, Path tree, List<RecordedEvent> events) {
+    String root = tree.toAbsolutePath().normalize().toString();
+    String index = root + "/.hodos/index/";
+    List<String> indexed =
+        events.stream()
+            .map(event -> event.getString("path"))
+            .filter(Objects::nonNull)
+            .filter(path -> path.startsWith(index))
+            .toList();
+    Set<String> sources = new TreeSet<>();
+    events.stream()
+        .map(event -> event.getString("path"))
+        .filter(Objects::nonNull)
+        .filter(path -> path.startsWith(root) && path.endsWith(".md"))
+        .forEach(sources::add);
+    long lookups = indexed.stream().filter(path -> path.endsWith(".tbl")).count();
+    return new Run(answer, indexed.size(), lookups, sources, allocated);
   }
 }

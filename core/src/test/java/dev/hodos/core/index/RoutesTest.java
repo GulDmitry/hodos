@@ -223,4 +223,68 @@ class RoutesTest {
           .isEqualTo("cart#capability:cart search\n");
     }
   }
+
+  @Nested
+  class WhatTheWindowKeeps {
+
+    @Test
+    void capabilityNamedByPathStaysInTheAnswerWhenNoWordOfTheTaskHitsIt() {
+      Index index =
+          new TestRoutesBuilder(
+                  new TestIndexBuilder()
+                      .capability("check", "specs/check/spec.md", "zebra")
+                      .capability("index", "specs/index/spec.md", "links links links"))
+              .route("src/**", "check")
+              .build();
+
+      String answer = new Routes(index, 5, 3).answer("fix the links in `src/LinksGate.src`.");
+
+      assertThat(answer)
+          .isEqualTo("check#capability:check governs src/**\nindex#capability:index search\n");
+    }
+
+    @Test
+    void requirementHitRanksTheCapabilityOfItsFileEvenWhenARequirementIdSortsBeforeIt() {
+      Index index =
+          new TestIndexBuilder()
+              .capability("zeta", "specs/a/spec.md", "gates")
+              .node("check#requirement:anchors", NodeKind.REQUIREMENT, "Anchors", "an anchor")
+              .build();
+
+      String answer = new Routes(index, 5, 3).answer("anchor");
+
+      assertThat(answer).isEqualTo("zeta#capability:zeta search: check#requirement:anchors\n");
+    }
+
+    @Test
+    void capabilitiesTheTaskNamesByPathDoNotCountTowardTheCapabilitiesSearchMustFind() {
+      Index index =
+          new TestRoutesBuilder(
+                  new TestIndexBuilder()
+                      .capability("check", "specs/check/spec.md", "links links links links")
+                      .capability("index", "specs/index/spec.md", "links links links")
+                      .capability("nav", "specs/nav/spec.md", "links"))
+              .route("src/**", "check")
+              .build();
+
+      String answer = new Routes(index, 2, 3).answer("links `src/A.src`");
+
+      assertThat(answer)
+          .isEqualTo("check#capability:check governs src/**\nindex#capability:index search\n");
+    }
+
+    @Test
+    void capabilitiesOfEqualScoreAreOrderedByTheirOwnIdNotByTheIdOfTheNodeThatHitFirst() {
+      Index index =
+          new TestIndexBuilder()
+              .capability("alpha", "specs/a/spec.md", "zzz")
+              .capability("beta", "specs/b/spec.md", "gates")
+              .node("check#requirement:b", NodeKind.REQUIREMENT, "B", "gates")
+              .build();
+
+      String answer = new Routes(index, 1, 3).answer("gates");
+
+      assertThat(answer).isEqualTo("alpha#capability:alpha search: check#requirement:b\n");
+    }
+  }
 }

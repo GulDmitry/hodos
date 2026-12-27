@@ -43,35 +43,40 @@ final class TestGeneratedTreeBuilder {
   }
 
   private String capability(int at) {
-    StringBuilder text =
-        new StringBuilder("# " + name(at) + " Specification\n\n## Requirements\n\n");
+    StringBuilder text = new StringBuilder();
+    text.append("# %s Specification\n\n## Requirements\n\n".formatted(name(at)));
     for (int each = 0; each < REQUIREMENTS; each++) {
       int other = random.nextInt(capabilities);
-      text.append("### Requirement: ")
-          .append(word())
-          .append(' ')
-          .append(each)
-          .append('\n')
-          .append("The ")
-          .append(word())
-          .append(" SHALL read the ")
-          .append(word())
-          .append(" of `")
-          .append(name(other))
-          .append("`")
-          .append(
-              IntStream.range(0, random.nextInt(8))
-                  .mapToObj(_ -> " and " + word())
-                  .collect(Collectors.joining()))
-          .append(".\n\n#### Scenario: ")
-          .append(word())
-          .append("\n- **WHEN** a ")
-          .append(word())
-          .append(" runs\n- **THEN** it reads [")
-          .append(name(other))
-          .append("](../")
-          .append(name(other))
-          .append("/spec.md)\n\n");
+      String title = word();
+      String actor = word();
+      String subject = word();
+      String more =
+          IntStream.range(0, random.nextInt(8))
+              .mapToObj(_ -> " and " + word())
+              .collect(Collectors.joining());
+      String scenario = word();
+      String trigger = word();
+      text.append(
+          """
+          ### Requirement: %s %d
+          The %s SHALL read the %s of `%s`%s.
+
+          #### Scenario: %s
+          - **WHEN** a %s runs
+          - **THEN** it reads [%s](../%s/spec.md)
+
+          """
+              .formatted(
+                  title,
+                  each,
+                  actor,
+                  subject,
+                  name(other),
+                  more,
+                  scenario,
+                  trigger,
+                  name(other),
+                  name(other)));
     }
     return text.toString();
   }

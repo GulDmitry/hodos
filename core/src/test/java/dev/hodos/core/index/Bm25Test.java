@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -37,8 +38,8 @@ class Bm25Test {
 
   @Test
   void whenTheBestNodesStandInTheFirstBlockThenTopEqualsExhaustiveRankingAndNoOtherBlockIsRead() {
-    TreeMap<String, Integer> holding = new TreeMap<>();
-    TreeMap<String, Integer> lengths = new TreeMap<>();
+    SortedMap<String, Integer> holding = new TreeMap<>();
+    SortedMap<String, Integer> lengths = new TreeMap<>();
     IntStream.range(0, 300)
         .forEach(at -> {
           String id = String.format("n%03d", at);

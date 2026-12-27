@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.PriorityQueue;
+import java.util.Queue;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -106,7 +107,7 @@ final class Bm25 {
   }
 
   private static double kth(SortedMap<String, Double> scores, int most) {
-    PriorityQueue<Double> lowest = new PriorityQueue<>();
+    Queue<Double> lowest = new PriorityQueue<>();
     scores
         .values()
         .forEach(score -> {

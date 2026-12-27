@@ -1,6 +1,7 @@
 package dev.hodos.core.index;
 
 import dev.hodos.core.graph.NodeKind;
+import java.util.NavigableSet;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -11,7 +12,7 @@ import java.util.TreeSet;
 public final class FlatSums {
 
   private final SortedMap<Integer, Integer> prose = new TreeMap<>();
-  private final TreeSet<String> stores = new TreeSet<>();
+  private final NavigableSet<String> stores = new TreeSet<>();
   private long fixed;
 
   public void add(IndexNode node) {

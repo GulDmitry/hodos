@@ -246,4 +246,36 @@ class IndexGateTest {
         .extracting(Finding::message)
         .containsExactly("row `none` of the index links no capability");
   }
+
+  @Test
+  void capabilityListedOnlyByAnotherStoresIndexIsNamedAsListedByNoRow() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder()
+                .document("business/a/index.md")
+                .document("business/b/index.md")
+                .node(
+                    new CanonicalId("cart#capability:cart"),
+                    NodeKind.CAPABILITY,
+                    new Span("business/a/cart/spec.md", 1, 30))
+                .link("business/b/index.md", 7, "../a/cart/spec.md", "business/a/cart/spec.md")
+                .build(),
+            Set.of(),
+            Set.of(NodeKind.CAPABILITY),
+            Map.of(
+                "business/a/index.md",
+                new TestDocumentBuilder("business/a/index.md").table(5, "Purpose", "none").build(),
+                "business/b/index.md",
+                new TestDocumentBuilder("business/b/index.md")
+                    .table(5, "Purpose", "[cart](../a/cart/spec.md)")
+                    .build()),
+            Map.of());
+
+    assertThat(new IndexGate(List.of("business/*/index.md")).run(tree).findings())
+        .extracting(Finding::message)
+        .containsExactlyInAnyOrder(
+            "row `none` of the index links no capability",
+            "capability `cart#capability:cart` is listed by no row of the index"
+                + " `business/a/index.md`, `business/b/index.md`");
+  }
 }

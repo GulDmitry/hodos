@@ -2,7 +2,8 @@ package dev.hodos.core.port;
 
 import dev.hodos.core.graph.Graph;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A tree that changes the graph it wraps. It builds the changed graph once, and its pages and each
@@ -10,7 +11,9 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class RewritingSpecTree extends ForwardingSpecTree {
 
-  private @Nullable Graph kept;
+  private static final String GRAPH = "graph";
+
+  private final Map<String, Graph> kept = new ConcurrentHashMap<>();
 
   protected RewritingSpecTree(SpecTree tree) {
     super(tree);
@@ -22,13 +25,8 @@ public abstract class RewritingSpecTree extends ForwardingSpecTree {
   }
 
   @Override
-  public final synchronized Graph graph() {
-    Graph built = kept;
-    if (built == null) {
-      built = rewritten();
-      kept = built;
-    }
-    return built;
+  public final Graph graph() {
+    return kept.computeIfAbsent(GRAPH, _ -> rewritten());
   }
 
   @Override

@@ -47,6 +47,11 @@ public final class Capped {
     if (total <= room) {
       return String.join("", texts);
     }
+    return overflow(keys, texts, room, asked);
+  }
+
+  private static String overflow(
+      List<String> keys, List<String> texts, int room, Continuation asked) {
     int held = 0;
     int used = 0;
     while (held < texts.size() && used + texts.get(held).length() <= room) {

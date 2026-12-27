@@ -85,58 +85,60 @@ public final class Routes {
       List<Map.Entry<String, Double>> got = Bm25.top(reads, words, window);
       Map<String, Double> scores = new HashMap<>();
       got.forEach(each -> scores.put(each.getKey(), each.getValue()));
-      Map<String, IndexNode> found = new LinkedHashMap<>();
-      Map<String, Double> best = new LinkedHashMap<>();
+      Found found = new Found();
       Map<String, Optional<IndexNode>> capabilityOfFile = new HashMap<>();
-      double cutoff = Double.NaN;
-      boolean settled = false;
+      boolean settled = needed == 0 && !got.isEmpty();
       for (Map.Entry<String, Double> each : got) {
-        if (!Double.isNaN(cutoff) && each.getValue() < cutoff) {
+        if (found.passed(each.getValue())) {
           settled = true;
           break;
         }
-        Optional<IndexNode> capability =
-            reads
-                .node(each.getKey())
-                .map(node -> node.span().file())
-                .flatMap(file ->
-                    capabilityOfFile.computeIfAbsent(
-                        file,
-                        name ->
-                            reads.fileNodes(name).stream()
-                                .filter(node -> node.kind() == NodeKind.CAPABILITY)
-                                .findFirst()));
-        capability.ifPresent(each2 -> {
-          found.putIfAbsent(each2.id(), each2);
-          best.putIfAbsent(each2.id(), each.getValue());
-        });
-        if (Double.isNaN(cutoff)
-            && best.keySet().stream().filter(id -> !matched.contains(id)).count() >= needed) {
-          cutoff = each.getValue();
-        }
-      }
-      if (needed == 0 && !got.isEmpty()) {
-        settled = true;
+        capabilityOf(each.getKey(), capabilityOfFile)
+            .ifPresent(capability -> found.add(capability, each.getValue()));
+        found.reach(each.getValue(), matched, needed);
       }
       if (got.size() < window || settled) {
-        matched.forEach(id ->
-            reads.node(id).ifPresent(capability -> found.putIfAbsent(capability.id(), capability)));
-        return found.values().stream()
-            .sorted(
-                Comparator.comparing((IndexNode capability) -> !matched.contains(capability.id()))
-                    .thenComparing(
-                        capability -> best.getOrDefault(capability.id(), 0.0),
-                        Comparator.reverseOrder())
-                    .thenComparing(IndexNode::id))
-            .filter(capability ->
-                matched.contains(capability.id()) || best.containsKey(capability.id()))
-            .skip(from)
-            .limit(most)
-            .map(capability -> ranked(capability, routes, paths, scores).line(false))
-            .toList();
+        return boundedLines(found, matched, from, most, routes, paths, scores);
       }
       window *= WINDOW_FACTOR;
     }
+  }
+
+  private List<String> boundedLines(
+      Found found,
+      Set<String> matched,
+      int from,
+      int most,
+      List<Route> routes,
+      List<String> paths,
+      Map<String, Double> scores) {
+    matched.forEach(
+        id -> reads.node(id).ifPresent(capability -> found.add(capability, Double.NaN)));
+    return found.nodes.values().stream()
+        .sorted(
+            Comparator.comparing((IndexNode capability) -> !matched.contains(capability.id()))
+                .thenComparing(
+                    capability -> found.best.getOrDefault(capability.id(), 0.0),
+                    Comparator.reverseOrder())
+                .thenComparing(IndexNode::id))
+        .skip(from)
+        .limit(most)
+        .map(capability -> ranked(capability, routes, paths, scores).line(false))
+        .toList();
+  }
+
+  private Optional<IndexNode> capabilityOf(
+      String nodeId, Map<String, Optional<IndexNode>> capabilityOfFile) {
+    return reads
+        .node(nodeId)
+        .map(node -> node.span().file())
+        .flatMap(file ->
+            capabilityOfFile.computeIfAbsent(
+                file,
+                name ->
+                    reads.fileNodes(name).stream()
+                        .filter(node -> node.kind() == NodeKind.CAPABILITY)
+                        .findFirst()));
   }
 
   private List<String> exhaustive(
@@ -228,6 +230,31 @@ public final class Routes {
           + (named && !store.isEmpty() ? " in " + store : "")
           + (best.isEmpty() ? "" : ": " + String.join(" ", best))
           + "\n";
+    }
+  }
+
+  private static final class Found {
+
+    private final Map<String, IndexNode> nodes = new LinkedHashMap<>();
+    private final Map<String, Double> best = new LinkedHashMap<>();
+    private double cutoff = Double.NaN;
+
+    void add(IndexNode capability, double score) {
+      nodes.putIfAbsent(capability.id(), capability);
+      if (!Double.isNaN(score)) {
+        best.putIfAbsent(capability.id(), score);
+      }
+    }
+
+    boolean passed(double score) {
+      return !Double.isNaN(cutoff) && score < cutoff;
+    }
+
+    void reach(double score, Set<String> matched, int needed) {
+      if (Double.isNaN(cutoff)
+          && best.keySet().stream().filter(id -> !matched.contains(id)).count() >= needed) {
+        cutoff = score;
+      }
     }
   }
 }

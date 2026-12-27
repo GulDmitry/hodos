@@ -79,7 +79,7 @@ final class IndexOwn {
         Files.delete(each);
       }
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new UncheckedIOException("cannot delete " + folder, e);
     }
   }
 }

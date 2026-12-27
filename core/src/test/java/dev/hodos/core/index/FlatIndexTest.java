@@ -256,7 +256,7 @@ class FlatIndexTest {
               .build();
 
       String paged =
-          new Capped(100000)
+          new Capped(100_000)
               .part(
                   new FlatIndex(8000).requirements(index, ""),
                   new Continuation("index", List.of(), 0, "ab"));

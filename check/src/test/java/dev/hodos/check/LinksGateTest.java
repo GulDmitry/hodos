@@ -9,6 +9,7 @@ import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -126,58 +127,65 @@ class LinksGateTest {
         .containsExactly(tuple("a.md", 1), tuple("b.md", 5));
   }
 
-  @Test
-  void findingsAreListedByPageThenLineWhateverTheirTarget() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .document("a.md")
-                .document("b.md")
-                .link("b.md", 2, "a.md#gone", "a.md#gone")
-                .link("a.md", 4, "a.md#gone", "a.md#gone")
-                .diagnostic("unfollowable-link", "a b.md", new Span("a.md", 3, 3))
-                .link("a.md", 1, "z.md", "z.md")
-                .build(),
-            Set.of());
+  @Nested
+  class WhatIsReported {
 
-    assertThat(gate.run(tree).findings())
-        .extracting(Finding::path, Finding::line)
-        .containsExactly(tuple("a.md", 1), tuple("a.md", 3), tuple("a.md", 4), tuple("b.md", 2));
-  }
+    @Test
+    void findingsAreListedByPageThenLineWhateverTheirTarget() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .document("a.md")
+                  .document("b.md")
+                  .link("b.md", 2, "a.md#gone", "a.md#gone")
+                  .link("a.md", 4, "a.md#gone", "a.md#gone")
+                  .diagnostic("unfollowable-link", "a b.md", new Span("a.md", 3, 3))
+                  .link("a.md", 1, "z.md", "z.md")
+                  .build(),
+              Set.of());
 
-  @Test
-  void aMentionOfMissingFileIsNoLinkAndIsNotReported() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder().document("README.md").mention("README.md", 3, "gone.md").build(),
-            Set.of());
+      assertThat(gate.run(tree).findings())
+          .extracting(Finding::path, Finding::line)
+          .containsExactly(tuple("a.md", 1), tuple("a.md", 3), tuple("a.md", 4), tuple("b.md", 2));
+    }
 
-    assertThat(gate.run(tree).findings()).isEmpty();
-  }
+    @Test
+    void aMentionOfMissingFileIsNoLinkAndIsNotReported() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder()
+                  .document("README.md")
+                  .mention("README.md", 3, "gone.md")
+                  .build(),
+              Set.of());
 
-  @Test
-  void aDiagnosticOfAnotherKindIsNoLinkFinding() {
-    FakeSpecTree tree =
-        new FakeSpecTree(
-            new TestGraphBuilder().document("README.md", "usage", "usage").build(), Set.of());
+      assertThat(gate.run(tree).findings()).isEmpty();
+    }
 
-    assertThat(gate.run(tree).findings()).isEmpty();
-  }
+    @Test
+    void aDiagnosticOfAnotherKindIsNoLinkFinding() {
+      FakeSpecTree tree =
+          new FakeSpecTree(
+              new TestGraphBuilder().document("README.md", "usage", "usage").build(), Set.of());
 
-  @Test
-  void theGateIsNamedLinks() {
-    assertThat(gate.id()).isEqualTo("links");
-  }
+      assertThat(gate.run(tree).findings()).isEmpty();
+    }
 
-  @Test
-  void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
-    FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
+    @Test
+    void theGateIsNamedLinks() {
+      assertThat(gate.id()).isEqualTo("links");
+    }
 
-    TestPageByPageBuilder run = new TestPageByPageBuilder(gate, tree);
+    @Test
+    void whenTheGateRunsPageByPageThenItsFindingsEqualItsWholeTreeFindings() {
+      FakeSpecTree tree = new TestBrokenTreeBuilder().tree();
 
-    assertThat(run.pageByPage())
-        .isEqualTo(run.whole())
-        .extracting(Finding::path, Finding::line)
-        .containsExactly(tuple("a.md", 3), tuple("b.md", 4));
+      TestPageByPageBuilder run = new TestPageByPageBuilder(gate, tree);
+
+      assertThat(run.pageByPage())
+          .isEqualTo(run.whole())
+          .extracting(Finding::path, Finding::line)
+          .containsExactly(tuple("a.md", 3), tuple("b.md", 4));
+    }
   }
 }
