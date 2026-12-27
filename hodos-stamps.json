@@ -1103,17 +1103,12 @@
     "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
     "kind" : "mentions",
     "to" : "#code:GeneratedSummary",
-    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
-  }, {
-    "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
-    "kind" : "mentions",
-    "to" : "#code:Summaries",
-    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
+    "fingerprint" : "06f624364c80d8608f1814e41c80551c9229344f4f1461a7fd56fa598d8b4bf6"
   }, {
     "from" : "index#requirement:a-generated-summary-is-served-only-while-it-is-fresh",
     "kind" : "mentions",
     "to" : "#code:SummariesFile",
-    "fingerprint" : "092bf076683f31156dea46ab0daa97377e5d703f52c9e798a8cc699e1f5bfea6"
+    "fingerprint" : "06f624364c80d8608f1814e41c80551c9229344f4f1461a7fd56fa598d8b4bf6"
   }, {
     "from" : "index#requirement:a-profile-may-name-a-node-s-summary",
     "kind" : "mentions",
@@ -1217,18 +1212,13 @@
   }, {
     "from" : "index#requirement:kept-queries-are-searched-while-fresh",
     "kind" : "mentions",
-    "to" : "#code:Indexing",
-    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
-  }, {
-    "from" : "index#requirement:kept-queries-are-searched-while-fresh",
-    "kind" : "mentions",
     "to" : "#code:Postings",
-    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
+    "fingerprint" : "b8be5680a85a1eebd383b277ab2bd5882d0f4357377f987152bee9c102d724f5"
   }, {
     "from" : "index#requirement:kept-queries-are-searched-while-fresh",
     "kind" : "mentions",
     "to" : "#code:Summaries",
-    "fingerprint" : "161f28ca3857202bc9485226ed3e3a53dd47d682de9119ab9ffde1b660ad551e"
+    "fingerprint" : "b8be5680a85a1eebd383b277ab2bd5882d0f4357377f987152bee9c102d724f5"
   }, {
     "from" : "index#requirement:neighbours-follow-typed-edges",
     "kind" : "mentions",
@@ -1884,6 +1874,16 @@
     "kind" : "mentions",
     "to" : "#code:Drafter",
     "fingerprint" : "726eba59b13ff3667f470f106ef3ace0835032d71245bfae96860818811ee2fc"
+  }, {
+    "from" : "nav#requirement:the-ceiling-ranks-requirements-alone",
+    "kind" : "mentions",
+    "to" : "#code:NavCeilingCommand",
+    "fingerprint" : "80487c32c633fa212a3101c2ca90a41d2296176c20edad87c34a258891b952d9"
+  }, {
+    "from" : "nav#requirement:the-ceiling-ranks-requirements-alone",
+    "kind" : "mentions",
+    "to" : "#code:Shortlist",
+    "fingerprint" : "80487c32c633fa212a3101c2ca90a41d2296176c20edad87c34a258891b952d9"
   }, {
     "from" : "nav#requirement:the-ceiling-reports-recall-at-each-k",
     "kind" : "mentions",

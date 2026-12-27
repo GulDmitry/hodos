@@ -76,9 +76,8 @@ final class Indexing {
                   embedder
                       .map(each -> dense(new Ranked(root, configuration, compiled, tree), each))
                       .orElseGet(Dense::off)),
-          summaries.expanded(summaries.served(compiled, tree), tree),
-          summaries,
-          compiled);
+          compiled,
+          summaries);
     } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
@@ -100,12 +99,7 @@ final class Indexing {
 
   private record Ranked(Path root, Configuration configuration, Index index, SpecTree tree) {}
 
-  record Indexed(
-      Configuration configuration,
-      Reading reading,
-      Index index,
-      Summaries summaries,
-      Index extracted) {
+  record Indexed(Configuration configuration, Reading reading, Index index, Summaries summaries) {
 
     SpecTree tree() {
       return reading.tree();

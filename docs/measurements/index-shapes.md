@@ -82,10 +82,14 @@ Led to:
 - `hodos nav bench stand/cases/hodos --tree . --parallel 4` from a copy of hodos's tree at `2664b15` whose `hodos.yml` names
   `nav.arms` as the table below, `nav.seeds: 3`, `nav.time-limit: 600`, the price and `claude-cli`
   ([0026](../decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)); Claude Haiku (`claude-haiku-5-5`).
-  480 runs: 8 arms, 20 cases, 3 seeds. Scored by `report.py` in the stand folder, which calls `hodos nav score` per arm: paired
+  480 runs: 8 arms, 20 cases, 3 seeds. Scored by `report.py` in the stand folder, which calls `hodos nav score --model <stand folder>` per run: paired
   by seed, averaged per case, standard error over cases (recall and f1 over the 18 cases with gold; tokens, billed and hops over
   all 20). Billed tokens are fresh plus 1.25 a cache-written plus 0.1 a cache-read token (an estimate: the weights are the
   commented example of [`configuration`](../configuration.md), not a read price list); the harness's own prefix is in them.
+  The weights sit in the stand's `hodos.yml` (`nav.price.cache-write`, `nav.price.cache-read`) and `hodos nav score` reads the
+  billed figure from them. The figures below were first computed by a Python weighting of `runs.tsv` with the same weights; on
+  2026-12-27 the two agreed on a spot-checked run (16381 billed). The 480 stored transcripts are not on the machine that made
+  this correction, so the tables were not rescored and stay as published.
 - **Two defects found and fixed in the run, their arms rerun** (120 runs, the first 120 discarded): `flat+two-level` refused
   every `index` call, 198 of 198. The cause: the capability line named a node by its id and the tool asked for its title, which a
   compiled capability does not carry (recall 0.00 on 60 runs). `flat+grouped`'s heading was `## check`, so the model named

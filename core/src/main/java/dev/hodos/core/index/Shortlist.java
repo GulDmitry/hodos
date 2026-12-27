@@ -18,21 +18,24 @@ public final class Shortlist {
   }
 
   public String top(String task, int k) {
-    SortedMap<String, Double> scores = Bm25.scores(index.postings(), Words.of(task));
-    List<String> ranked =
-        scores.entrySet().stream()
-            .sorted(
-                Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
-                    .thenComparing(Map.Entry.comparingByKey()))
-            .map(Map.Entry::getKey)
-            .toList();
-    List<IndexNode> kept =
-        ranked.stream()
-            .flatMap(id -> index.nodes().stream().filter(node -> node.id().equals(id)))
-            .filter(node -> node.kind() == NodeKind.REQUIREMENT)
-            .limit(k)
-            .toList();
+    List<IndexNode> kept = ranked(task).stream().limit(k).toList();
     return kept.stream().map(this::lineOf).collect(Collectors.joining());
+  }
+
+  public List<String> rankedIds(String task) {
+    return ranked(task).stream().map(node -> node.id()).toList();
+  }
+
+  private List<IndexNode> ranked(String task) {
+    SortedMap<String, Double> scores = Bm25.scores(index.postings(), Words.of(task));
+    return scores.entrySet().stream()
+        .sorted(
+            Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
+                .thenComparing(Map.Entry.comparingByKey()))
+        .map(Map.Entry::getKey)
+        .flatMap(id -> index.nodes().stream().filter(node -> node.id().equals(id)))
+        .filter(node -> node.kind() == NodeKind.REQUIREMENT)
+        .toList();
   }
 
   private String lineOf(IndexNode node) {

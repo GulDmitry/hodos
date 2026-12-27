@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class ShortlistTest {
 
   @Test
-  void taskWordOfOneTitleWithKOneGivesThatRequirementsLine() {
+  void taskWordOfOneTitleWithOneKeptGivesThatRequirementsLine() {
     Index index =
         new TestIndexBuilder()
             .linkAndGateRequirements()
@@ -53,5 +53,23 @@ class ShortlistTest {
             .build();
 
     assertThat(new Shortlist(index, new FlatIndex(8000)).top("zebra", 5)).isEmpty();
+  }
+
+  @Test
+  void rankedIdsOfTheCeilingAreTheIdsOfTheShortlistAtK() {
+    Index index =
+        new TestIndexBuilder()
+            .node("check#requirement:links-reach-files", NodeKind.REQUIREMENT, "Shared", "")
+            .node("check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Shared", "")
+            .build();
+    Shortlist shortlist = new Shortlist(index, new FlatIndex(8000));
+
+    assertThat(shortlist.rankedIds("shared"))
+        .containsExactly(
+            "check#requirement:gates-read-trees", "check#requirement:links-reach-files");
+    assertThat(shortlist.top("shared", 1).lines())
+        .singleElement()
+        .asString()
+        .startsWith(shortlist.rankedIds("shared").getFirst());
   }
 }

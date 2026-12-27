@@ -1,4 +1,5 @@
 """Scores stored transcripts per arm and prints the section's tables: paired by seed, averaged per case, standard error over cases.
+Billed tokens come from `hodos nav score --model <this folder>`, whose hodos.yml holds the cache weights.
 Usage: python3 -I report.py <hodos binary> <cases dir> <transcripts dir holding hodos/*.json> <runs.tsv> <tree> [scores.tsv to write]"""
 import math, os, re, subprocess, sys, tempfile, collections
 
@@ -6,7 +7,7 @@ hodos, cases, transcripts, runs, tree = sys.argv[1:6]
 out = sys.argv[6] if len(sys.argv) > 6 else None
 import json
 BASE = "flat"
-W_WRITE, W_READ = 1.25, 0.1
+HERE = os.path.dirname(os.path.abspath(__file__))
 info = {}
 for f in sorted(os.listdir(cases)):
     t = open(os.path.join(cases, f)).read()
@@ -28,16 +29,17 @@ for arm, items in arms.items():
     for (case, seed, _), l in zip(items, lines):
         rows[(arm, case, seed)] = dict(recall=float(l[1]), precision=float(l[2]), f1=float(l[3]), tokens=float(l[4]), hops=float(l[6]),
                                        limit=l[-2] == "hop" )
-billed = collections.defaultdict(dict)
 cost = collections.defaultdict(float)
 for l in open(runs):
     p = l.rstrip("\n").split("\t")
-    case, arm, seed = p[1], p[2], int(p[3].split()[1])
-    fresh = float(p[6].split()[0]); wr = float(p[9].split()[0]); rd = float(p[10].split()[0])
-    billed[(arm, case)][seed] = fresh + W_WRITE * wr + W_READ * rd
-    cost[arm] += float(p[8])
-for (arm, case, seed), r in rows.items():
-    r["billed"] = billed[(arm, case)][seed]
+    cost[p[2]] += float(p[8])
+for arm, items in arms.items():
+    for case, seed, f in items:
+        d = tempfile.mkdtemp()
+        os.mkdir(os.path.join(d, "hodos"))
+        os.symlink(os.path.join(transcripts, "hodos", f), os.path.join(d, "hodos", f))
+        res = subprocess.run([hodos, "nav", "score", cases, d, "--model", HERE], capture_output=True, text=True, check=True).stdout
+        rows[(arm, case, seed)]["billed"] = float(re.search(r"^" + re.escape(arm) + r": (\d+) billed$", res, re.M).group(1))
 if out:
     with open(out, "w") as w:
         w.write("arm\tcase\tseed\trecall\tprecision\tf1\ttokens\thops\tbilled\n")

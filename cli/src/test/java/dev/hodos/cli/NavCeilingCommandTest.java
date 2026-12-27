@@ -15,7 +15,7 @@ class NavCeilingCommandTest {
   @TempDir private Path root;
 
   @Test
-  void requirementRankedFirstAmongRequirementsIsFoundAtOneBehindANoisierDocument()
+  void requirementRankedFirstAmongRequirementsIsFoundAtOneBehindNoisierDocument()
       throws IOException {
     Files.createDirectories(root.resolve("tree/openspec/specs/check"));
     Files.createDirectories(root.resolve("tree/docs"));
@@ -53,5 +53,61 @@ class NavCeilingCommandTest {
 
     assertThat(exit).isZero();
     assertThat(out.toString()).isEqualTo("k 1: 1 of 1 cases found, recall 1.00\n");
+  }
+
+  @Test
+  void requirementOnlyGlossarySynonymReachesIsNotFoundAtTwoBecauseTheShortlistHasNoSynonyms()
+      throws IOException {
+    Files.createDirectories(root.resolve("tree/openspec/specs/check"));
+    Files.writeString(root.resolve("tree/hodos.yml"), "nav: {arms: [oracle]}\n");
+    Files.writeString(
+        root.resolve("tree/glossary.md"),
+        """
+        # Glossary
+
+        | Term | Aliases | Definition |
+        |---|---|---|
+        | ledger | zebra | A book. |
+        """);
+    Files.writeString(
+        root.resolve("tree/openspec/specs/check/spec.md"),
+        """
+        # check Specification
+
+        ## Requirements
+
+        ### Requirement: Ledger entries
+        A ledger SHALL hold entries.
+
+        ### Requirement: Striped crossings
+        A zebra SHALL cross.
+        """);
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: ledger
+        gold: ['check#requirement:striped-crossings']
+        class: single
+        owes: nav#cases
+        corpus: one
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "nav",
+                "ceiling",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.resolve("tree").toString(),
+                "--k",
+                "2");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).isEqualTo("k 2: 0 of 1 cases found, recall 0.00\n");
   }
 }
