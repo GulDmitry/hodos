@@ -183,7 +183,7 @@ Today's gates and what a generated organization specification does to each:
 | `symbols`, `drift`, `anchors` | | symbols are read from Java alone; code is compared as Java prints it |
 | `terms` | scopes a term by its context | one word with two meanings in two contexts is legitimate under DDD and is reported today |
 | `cycles` | | two containers calling each other form a `depends-on` cycle: real, common, and gating today |
-| `smells`, `markers`, `hidden`, `leaks`, `lines` | checks a draft before it is written | none |
+| `markers`, `hidden`, `leaks`, `lines` | checks a draft before it is written | none |
 | `hodos advise`: split, flatten, qualify, one source | applies them while rendering | no advice names the aggregate to split a capability by, or a sentence to move between the layers |
 
 Checks and advice missing for such a specification:
