@@ -343,12 +343,12 @@
     "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
     "kind" : "mentions",
     "to" : "#code:CacheAssembly",
-    "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+    "fingerprint" : "a521db9c122ee3077bb2864595bcf66e497260f3cf3c863fb79b24365d2ca0e6"
   }, {
     "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
     "kind" : "mentions",
     "to" : "#code:RunKey",
-    "fingerprint" : "e8967e12c83a443fdb759c1bf550cd9415eef0e98fe8102653e02abbc5a69ed8"
+    "fingerprint" : "a521db9c122ee3077bb2864595bcf66e497260f3cf3c863fb79b24365d2ca0e6"
   }, {
     "from" : "cache#requirement:an-entry-is-served-whole",
     "kind" : "mentions",
@@ -968,22 +968,22 @@
     "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
     "kind" : "mentions",
     "to" : "#code:CodeTree",
-    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+    "fingerprint" : "88a82edbf28ad56615fd95392f786dd81b36d072f2ee6b0d55f410357951fbc9"
   }, {
     "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
     "kind" : "mentions",
     "to" : "#code:LayerSource",
-    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+    "fingerprint" : "88a82edbf28ad56615fd95392f786dd81b36d072f2ee6b0d55f410357951fbc9"
   }, {
     "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
     "kind" : "mentions",
     "to" : "#code:LayerTree",
-    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+    "fingerprint" : "88a82edbf28ad56615fd95392f786dd81b36d072f2ee6b0d55f410357951fbc9"
   }, {
     "from" : "graph#requirement:a-layer-adapter-emits-facts-never-judgements",
     "kind" : "mentions",
     "to" : "#code:OpenApiLayer",
-    "fingerprint" : "f9f0f94901a69360d36b2d7754256bd4cb478a005bcb9c5f1275159e197ccc3d"
+    "fingerprint" : "88a82edbf28ad56615fd95392f786dd81b36d072f2ee6b0d55f410357951fbc9"
   }, {
     "from" : "graph#requirement:a-node-has-one-canonical-id-and-a-source-span",
     "kind" : "mentions",
@@ -2533,12 +2533,12 @@
     "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
     "kind" : "mentions",
     "to" : "#code:FixTrailers",
-    "fingerprint" : "73b1c782a842898238a54563509073cf5dcf96a55c298730627683e05a3e6ab0"
+    "fingerprint" : "23d25d95ff3be35b827e11b633b187fbbc6f93a302e1a9eb60b8bf7aecf74304"
   }, {
     "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
     "kind" : "mentions",
     "to" : "#code:UncaughtLayer",
-    "fingerprint" : "73b1c782a842898238a54563509073cf5dcf96a55c298730627683e05a3e6ab0"
+    "fingerprint" : "23d25d95ff3be35b827e11b633b187fbbc6f93a302e1a9eb60b8bf7aecf74304"
   }, {
     "from" : "spec-changes#requirement:a-flaky-test-is-reproduced-within-a-bound-and-registered",
     "kind" : "mentions",
