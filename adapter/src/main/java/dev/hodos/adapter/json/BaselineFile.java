@@ -39,7 +39,7 @@ public final class BaselineFile implements BaselineStore {
       return List.of();
     }
     try {
-      Stored stored = mapper.readValue(Files.readString(file), Stored.class);
+      Stored stored = mapper.readValue(StoredText.read(file), Stored.class);
       if (stored.findings() == null
           || stored.findings().stream().anyMatch(BaselineFile::isPartial)) {
         throw new ConfigurationException(file + ": an entry lacks its gate, path or message");

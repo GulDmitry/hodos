@@ -18,7 +18,7 @@ public final class AdviceJson {
 
   public Optional<List<Recommendation>> read(String json) {
     try {
-      return Optional.of(mapper.readValue(json, Report.class).recommendations());
+      return Optional.ofNullable(mapper.readValue(json, Report.class)).map(Report::recommendations);
     } catch (JacksonException _) {
       return Optional.empty();
     }

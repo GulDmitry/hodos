@@ -35,7 +35,7 @@ public final class MutantFile {
     }
     try {
       return List.copyOf(
-          mapper.readValue(Files.readString(file), new TypeReference<List<Mutant>>() {}));
+          mapper.readValue(StoredText.read(file), new TypeReference<List<Mutant>>() {}));
     } catch (JacksonException e) {
       throw new ConfigurationException(file + ": " + e.getOriginalMessage(), e);
     } catch (IOException e) {

@@ -37,7 +37,7 @@ public final class StampsFile implements StampStore {
       return Optional.empty();
     }
     try {
-      Stored stored = mapper.readValue(Files.readString(file), Stored.class);
+      Stored stored = mapper.readValue(StoredText.read(file), Stored.class);
       if (stored.stamps() == null || stored.stamps().stream().anyMatch(StampsFile::isPartial)) {
         throw new ConfigurationException(file + ": a stamp lacks its ends, kind or fingerprint");
       }

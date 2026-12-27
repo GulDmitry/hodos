@@ -31,7 +31,7 @@ public final class PrecisionFile {
     try {
       List<@Nullable Entry> checks =
           Objects.requireNonNullElse(
-              mapper.readValue(Files.readString(file), Stored.class).checks(), List.of());
+              mapper.readValue(StoredText.read(file), Stored.class).checks(), List.of());
       if (checks.isEmpty() || !checks.stream().allMatch(PrecisionFile::isWhole)) {
         throw new ConfigurationException(
             file

@@ -20,7 +20,7 @@ public final class GateResultsJson {
 
   public Optional<Kept> read(String json) {
     try {
-      return Optional.of(mapper.readValue(json, Kept.class));
+      return Optional.ofNullable(mapper.readValue(json, Kept.class));
     } catch (JacksonException _) {
       return Optional.empty();
     }
