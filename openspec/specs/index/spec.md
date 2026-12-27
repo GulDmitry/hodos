@@ -6,7 +6,7 @@ Holds the compiled flat index and the five read-only verbs over it on the comman
 ## Requirements
 
 ### Requirement: The index is compiled from the graph and is byte-identical on rebuild
-`hodos index` SHALL write `.hodos/index.json` by rename (`IndexFile`).
+`hodos index` SHALL write `.hodos/index.json` by rename (`IndexFolder`).
 It SHALL hold nodes, edges, terms, postings, routes and meta, sorted (`IndexCompiler`,
 [0009](../../../docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md)); meta the
 schema, tool key, profile, version and each source's hash, no time, host or outer path.

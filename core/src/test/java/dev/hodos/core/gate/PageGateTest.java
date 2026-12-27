@@ -17,33 +17,19 @@ import org.junit.jupiter.api.Test;
 
 class PageGateTest {
 
-  private static final class OnePageFinding implements PageGate {
-
-    @Override
-    public String id() {
-      return "one";
-    }
-
-    @Override
-    public GateResult run(SpecTree tree, String path) {
-      return new GateResult(
-          List.of(new Finding("one", path, 1, "seen")), List.of("tree-level notice"));
-    }
-  }
-
   @Test
   void whenTreeHasNoPagesTheGateRunsOnceWithTheEmptyPathAndItsNoticeIsGiven() {
     SpecTree tree =
         new FakeSpecTree(new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of());
 
-    GateResult result = new OnePageFinding().run(tree);
+    GateResult result = new FakePageGate().run(tree);
 
     assertThat(result.findings()).containsExactly(new Finding("one", "", 1, "seen"));
     assertThat(result.notices()).containsExactly("tree-level notice");
   }
 
   @Test
-  void whenTreeHasTwoPagesTheirFindingsAreJoinedAndASharedNoticeAppearsOnce() {
+  void whenTreeHasTwoPagesTheirFindingsAreJoinedAndSharedNoticeAppearsOnce() {
     SpecTree tree =
         new FakeSpecTree(
             new Graph(
@@ -61,7 +47,7 @@ class PageGateTest {
             Map.of(),
             Map.of());
 
-    GateResult result = new OnePageFinding().run(tree);
+    GateResult result = new FakePageGate().run(tree);
 
     assertThat(result.findings())
         .containsExactly(

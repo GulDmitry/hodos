@@ -179,6 +179,27 @@ class DirectoryTreeTest {
     @TempDir private Path root;
 
     @Test
+    void whenPageIsAskedAloneThenItsNodesAreResolvedAgainstEveryDeclaration() throws IOException {
+      Files.writeString(root.resolve("README.md"), "# hodos\n");
+      DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
+
+      SpecPage page = tree.page("README.md");
+
+      assertThat(page.nodes()).extracting(node -> node.id().value()).contains("README.md");
+    }
+
+    @Test
+    void whenPathIsNoPageThenItsPageHoldsNothing() throws IOException {
+      Files.writeString(root.resolve("README.md"), "# hodos\n");
+      DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
+
+      SpecPage page = tree.page("missing.md");
+
+      assertThat(page.nodes()).isEmpty();
+      assertThat(page.edges()).isEmpty();
+    }
+
+    @Test
     void aRootThatCannotBeReadFailsTheRun() {
       DirectoryTree tree =
           new DirectoryTree(root.resolve("missing"), new Profiles().reader("openspec", root));
