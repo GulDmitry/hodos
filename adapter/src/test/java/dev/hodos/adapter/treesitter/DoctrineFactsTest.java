@@ -2,6 +2,7 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.layer.FieldFact;
 import java.util.Map;
 import java.util.TreeMap;
@@ -162,5 +163,118 @@ class DoctrineFactsTest {
         .filteredOn(node -> node.id().value().startsWith("#field"))
         .extracting(node -> node.id().value())
         .containsExactly("#field:doctrine:address.street", "#field:doctrine:note.text");
+  }
+
+  @Test
+  void docblockAnnotatedEntityAndDocumentAreEntitiesOfTwoStores() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    /** @ORM\\Entity */
+                    class Order {}
+                    /** @ODM\\Document */
+                    class Note {}
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value(), node -> node.fields().get("store"))
+        .containsExactlyInAnyOrder(
+            org.assertj.core.groups.Tuple.tuple("#entity:doctrine:Note", "odm"),
+            org.assertj.core.groups.Tuple.tuple("#entity:doctrine:Order", "orm"));
+    assertThat(facts.kinds()).containsExactlyInAnyOrder(NodeKind.ENTITY, NodeKind.FIELD);
+  }
+
+  @Test
+  void classWithAttributeAndDocblockIsOneEntity() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    /** @ORM\\Entity */
+                    #[ORM\\Entity]
+                    class Order {}
+                    """)));
+
+    assertThat(facts.facts().nodes()).hasSize(1);
+  }
+
+  @Test
+  void namespacedEntityAndItsFieldsShowTheirSimpleNames() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    namespace App\\Shop;
+                    #[ORM\\Entity]
+                    class Order {
+                        private string $number;
+                    }
+                    """,
+                    "Note.php",
+                    """
+                    <?php
+                    #[ORM\\Entity]
+                    class Note {
+                        private string $text;
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value(), node -> node.fields().get(FieldFact.DISPLAY))
+        .containsExactlyInAnyOrder(
+            org.assertj.core.groups.Tuple.tuple(
+                "#entity:doctrine:App.Shop.Order", "doctrine:Order"),
+            org.assertj.core.groups.Tuple.tuple(
+                "#field:doctrine:app.shop.order.number", "doctrine:order.number"),
+            org.assertj.core.groups.Tuple.tuple("#entity:doctrine:Note", null),
+            org.assertj.core.groups.Tuple.tuple("#field:doctrine:note.text", null));
+    assertThat(facts.named("note.text")).isPresent();
+    assertThat(facts.named("other.text")).isEmpty();
+  }
+
+  @Test
+  void singleConstantOfOnePrefixIsNoValueSet() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.php",
+                    """
+                    <?php
+                    class Order {
+                        const STATUS_OPEN = 'open';
+                        const _FIRST = 'a';
+                        const _SECOND = 'b';
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes()).isEmpty();
+    assertThat(facts.kinds()).isEmpty();
+  }
+
+  @Test
+  void phpEnumIsValueSetOfItsCases() {
+    DoctrineFacts facts =
+        new DoctrineFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(Map.of("Status.php", "<?php\nenum Status { case Open; case Done; }\n")));
+
+    assertThat(facts.facts().nodes())
+        .singleElement()
+        .satisfies(node -> assertThat(FieldFact.valuesOf(node)).containsExactly("Open", "Done"));
   }
 }

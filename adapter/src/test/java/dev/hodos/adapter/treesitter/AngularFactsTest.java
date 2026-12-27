@@ -2,6 +2,8 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.layer.FieldFact;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -197,5 +199,87 @@ class AngularFactsTest {
     assertThat(facts.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#screen:angular:/home");
+  }
+
+  @Test
+  void grandchildRouteIsJoinedThroughItsNearestParentOnly() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/app.routes.ts",
+                    """
+                    export const routes: Routes = [
+                      {
+                        path: 'orders',
+                        children: [
+                          {
+                            path: ':id',
+                            children: [
+                              {
+                                path: 'edit',
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                      {
+                        path: 'offers',
+                      },
+                    ];
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder(
+            "#screen:angular:/orders",
+            "#screen:angular:/orders/:id",
+            "#screen:angular:/orders/:id/edit",
+            "#screen:angular:/offers");
+  }
+
+  @Test
+  void lonelyRouteWithEmptyPathIsTheRootScreen() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/app.routes.ts",
+                    """
+                    export const routes: Routes = [
+                      {
+                        path: '',
+                      },
+                    ];
+                    """)));
+
+    assertThat(facts.facts().nodes()).hasSize(1);
+    assertThat(facts.kinds()).containsExactlyInAnyOrder(NodeKind.SCREEN, NodeKind.FIELD);
+  }
+
+  @Test
+  void stringEnumIsValueSetOfItsConstantsAndNamedByItsName() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "app/status.ts", "export enum Status { Open = 'OPEN', Closed = 'CLOSED' }\n")));
+
+    assertThat(facts.facts().nodes())
+        .singleElement()
+        .satisfies(node -> assertThat(FieldFact.valuesOf(node)).containsExactly("OPEN", "CLOSED"));
+    assertThat(facts.named("status.value")).isPresent();
+  }
+
+  @Test
+  void sourceWithoutRoutesOrEnumsDeclaresNoKind() {
+    AngularFacts facts =
+        new AngularFacts(
+            new TreeSitterQueries(), new TreeMap<>(Map.of("app/a.ts", "export const a = 1;\n")));
+
+    assertThat(facts.kinds()).isEmpty();
   }
 }
