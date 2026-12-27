@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "The Node tools the workflows install, locked: npm ci reads package-lock.json.",
+  "dependencies": {
+    "@avifen/agnix": "0.67.0",
+    "@fission-ai/openspec": "2.4.2"
+  }
+}

@@ -2,6 +2,7 @@ package dev.hodos.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.file.Path;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,17 @@ class WorkflowsTest {
           assertThat(step.uses()).as(step.where()).matches("[\\w./-]+@[0-9a-f]{40}");
           assertThat(step.comment()).as(step.where()).matches("v\\d+(\\.\\d+)*");
         });
+  }
+
+  @Test
+  void whenOneWorkflowInstallsOneNodeToolThenItRunsNpmCiOverTheCommittedLockfile() {
+    assertThat(workflows.jobs())
+        .flatExtracting(Workflows.Job::runs)
+        .filteredOn(run -> run.contains("npm "))
+        .isNotEmpty()
+        .allSatisfy(run -> assertThat(run).contains("npm ci --prefix .github/npm"));
+    assertThat(Path.of(System.getProperty("hodos.root"), ".github/npm/package-lock.json")).exists();
+    assertThat(Path.of(System.getProperty("hodos.root"), ".github/npm/package.json")).exists();
   }
 
   @Test
