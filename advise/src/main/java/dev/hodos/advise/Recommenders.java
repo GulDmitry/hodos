@@ -22,6 +22,7 @@ public final class Recommenders {
         new AcceptanceLinkRecommender(),
         new SplitByAggregateRecommender(),
         new MoveBetweenLayersRecommender(),
-        new IntentCoverageRecommender());
+        new IntentCoverageRecommender(),
+        new SplitSubjectsRecommender());
   }
 }
