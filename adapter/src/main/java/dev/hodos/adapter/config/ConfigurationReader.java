@@ -10,6 +10,7 @@ import dev.hodos.core.config.Advisory;
 import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.CorpusSettings;
 import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.GateSettings;
 import dev.hodos.core.config.Navigation;
@@ -136,7 +137,9 @@ public final class ConfigurationReader {
         nav.limits(file),
         Optional.ofNullable(keys.model()).map(model -> model.read(file, "model")),
         Optional.ofNullable(keys.embedding()).map(embedding -> embedding.read(file, "embedding")),
-        Optional.ofNullable(keys.corpus()).map(CorpusKey::privateCorpus).orElse(false),
+        new CorpusSettings(
+            Optional.ofNullable(keys.corpus()).map(CorpusKey::privateCorpus).orElse(false),
+            Optional.ofNullable(nav.concernIds())),
         nav.arms(file),
         nav.seeds(file),
         nav.spending(file),
@@ -144,8 +147,9 @@ public final class ConfigurationReader {
             Optional.ofNullable(keys.meaning())
                 .orElseGet(() -> new MeaningKey(null, null))
                 .read(file),
-            Optional.ofNullable(keys.proof()).orElseGet(() -> new ProofKey(null, null)).read(file)),
-        Optional.ofNullable(nav.concernIds()));
+            Optional.ofNullable(keys.proof())
+                .orElseGet(() -> new ProofKey(null, null))
+                .read(file)));
   }
 
   private static void known(String source, String path, List<String> named, List<String> known) {

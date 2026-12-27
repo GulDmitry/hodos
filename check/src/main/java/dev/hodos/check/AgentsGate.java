@@ -34,7 +34,7 @@ public final class AgentsGate implements Gate {
     String linter = answer.linter();
     Stream<Finding> pinned =
         pin
-            .filter(version -> !answer.stopped() && answer.failure().isEmpty())
+            .filter(_ -> !answer.stopped() && answer.failure().isEmpty())
             .filter(version -> !answer.version().equals(Optional.of(version)))
             .map(version -> unpinned(linter, version, answer))
             .stream();

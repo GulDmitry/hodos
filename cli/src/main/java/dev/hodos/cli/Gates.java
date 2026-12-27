@@ -149,7 +149,8 @@ final class Gates {
                 Limits.of(configuration),
                 ScipIndex.references(
                     ScipInputs.of(
-                        new TreeFiles(root).bytes(configuration.layers().scip()), org.mounts())),
+                        new TreeFiles(root).bytes(configuration.layers().models().scip()),
+                        org.mounts())),
                 org.out().orElse(OrgGenerateCommand.DEFAULT_OUT)));
     all.put("correspondence", () -> new CorrespondenceGate(org.contexts()));
     all.put("architecture", () -> new ArchitectureDriftGate(org.isGating("architecture")));

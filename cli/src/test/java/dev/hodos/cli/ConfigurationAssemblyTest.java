@@ -18,7 +18,7 @@ class ConfigurationAssemblyTest {
   @TempDir private Path root;
 
   @Test
-  void sourcesOfAnOrganizationHoldTheCodeOfItsMountsSoACachedRunNeverOutlivesAnEdit()
+  void sourcesOfAnOrganizationHoldTheCodeOfItsMountsSoOneCachedRunNeverOutlivesAnEdit()
       throws IOException {
     Files.writeString(
         root.resolve("hodos.yml"), "org:\n  mounts: {api: {path: code/api, module: Shop/Api}}\n");
@@ -136,7 +136,8 @@ class ConfigurationAssemblyTest {
         .contains(
             root.resolve("hodos.yml")
                 + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
-                + " commands, corpus, drift, embedding, enums, exempt, hidden, index, index-summaries, layers,"
+                + " commands, corpus, drift, embedding, enums, exempt, hidden, index,"
+                + " index-summaries, layers,"
                 + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
                 + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"
                 + " site-urls");
