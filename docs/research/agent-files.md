@@ -16,6 +16,7 @@ that day; U = unverified.
 | the same, `knowledge-base/rules.json` | 788 rules. Load limit: `CC-MEM-014` instruction file past 200 lines, `CDX-AG-009` AGENTS.md past Codex's byte limit, `AS-012` skill past 500 lines. Import: `REF-001` file not found, `CC-MEM-001` invalid path. Front matter: `AS-001` missing, `AS-002` no `name`, `AS-003` no `description` | V |
 | the same, README's file table | the files it reads per tool, most in dot folders: `.claude/rules/*.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `.github/agents/`, `.github/prompts/`, `.cursor/rules/*.mdc`, `.cursorrules`, `.cursor/agents/`, `.agents/skills/`, `.opencode/agents/`, `.opencode/commands/`, `.kiro/steering/**/*.md`, `.clinerules/`, `.cline/rules/`, `.gemini/agents/` | V |
 | own run of v0.66.2 over a synthetic tree, 2026-12-24 | inside a git repository it leaves out what `.gitignore` matches, outside one it reads it; `diagnostics[]` is ordered by level, then file, the same over three runs; a `MEDIUM` rule prints `warning` | V |
+| own run of v0.67.0 over a scratch folder, 2026-12-27 | a failure prints its message on standard error, nothing on standard output. An unknown option exits 2 (`error: unexpected argument ...`); a missing root exits 1 (`Error: Validation root not found: ...`). An unreadable root and an invalid `.agnix.toml` exit 0 with no file checked | V |
 
 ## Hidden content
 

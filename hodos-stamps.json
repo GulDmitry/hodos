@@ -145,10 +145,25 @@
     "to" : "#code:RenameCollisionRecommender",
     "fingerprint" : "7ee0a894007f88dcafc62a6b62be43d6a066f01bb718cb882633cc788e00f204"
   }, {
+    "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:AgentsAssembly",
+    "fingerprint" : "a8afc712c10f42da88e044ea6aad28ede2cd987e65a1e86dd0760cdb76d1a6f3"
+  }, {
+    "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:AgentsGate",
+    "fingerprint" : "a8afc712c10f42da88e044ea6aad28ede2cd987e65a1e86dd0760cdb76d1a6f3"
+  }, {
+    "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:Program",
+    "fingerprint" : "a8afc712c10f42da88e044ea6aad28ede2cd987e65a1e86dd0760cdb76d1a6f3"
+  }, {
     "from" : "agent-files#requirement:a-pinned-linter-version-is-the-one-that-ran",
     "kind" : "mentions",
     "to" : "#code:AgentsGate",
-    "fingerprint" : "db2ef01e07331bc96443c6d0411d114aec270046f38233528c2db457c7417151"
+    "fingerprint" : "675d1a8f745b29c2c8cd2d3dbe719715585255430e98cab2c3d4ca371ddc45b6"
   }, {
     "from" : "agent-files#requirement:a-recorded-linter-report-stands-in-for-a-run",
     "kind" : "mentions",
@@ -209,21 +224,6 @@
     "kind" : "mentions",
     "to" : "#code:EntryFiles",
     "fingerprint" : "6ca6269000faf782a0f79a2c8edfffeffb3a23bd820e210f7bba6a485bceb5b0"
-  }, {
-    "from" : "agent-files#requirement:no-linter-installed-gives-one-notice",
-    "kind" : "mentions",
-    "to" : "#code:AgentsAssembly",
-    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
-  }, {
-    "from" : "agent-files#requirement:no-linter-installed-gives-one-notice",
-    "kind" : "mentions",
-    "to" : "#code:AgentsGate",
-    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
-  }, {
-    "from" : "agent-files#requirement:no-linter-installed-gives-one-notice",
-    "kind" : "mentions",
-    "to" : "#code:Program",
-    "fingerprint" : "7697eb24a4f543ce060ae0742a8990ca47a2315f15ca1dabcf743891df97a167"
   }, {
     "from" : "agent-files#requirement:no-page-holds-an-invisible-character",
     "kind" : "mentions",

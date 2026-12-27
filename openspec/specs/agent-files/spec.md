@@ -92,7 +92,7 @@ output that is no report, SHALL stop the run naming the linter and the first lin
 - **WHEN** agnix exits 2 printing `cannot read the root`
 - **THEN** the run stops with `agnix exited 2: cannot read the root`
 
-### Requirement: No linter installed gives one notice
+### Requirement: A linter not found or stopped gives one notice
 The linter SHALL be the first executable file of its name in a PATH folder, its input closed, stopped past 60 seconds
 (`Program`, `AgentsAssembly`). When there is none, the `agents` gate SHALL give no finding and the one notice
 `the agents gate did not run: no agnix on the PATH`; when its run was stopped, no finding and the one notice
@@ -109,13 +109,17 @@ The linter SHALL be the first executable file of its name in a PATH folder, its 
 
 ### Requirement: A pinned linter version is the one that ran
 When `agents.version` pins the linter, a version that differs from the one that ran, or no linter at all, SHALL be one
-gating finding at `hodos.yml` naming both, and no notice (`AgentsGate`).
+gating finding at `hodos.yml` naming both, and no notice. A stopped run SHALL give its one notice and no finding
+(`AgentsGate`).
 #### Scenario: Another version ran
 - **WHEN** `agents.version` is `0.66.2` and agnix `0.67.0` ran
 - **THEN** one gating finding at `hodos.yml` names both versions
 #### Scenario: A pin with no linter
 - **WHEN** `agents.version` is `0.66.2` and no agnix is on the PATH
 - **THEN** one gating finding at `hodos.yml` names the pin
+#### Scenario: A pinned linter past its limit
+- **WHEN** `agents.version` is `0.66.2` and agnix passes its time limit
+- **THEN** the `agents` gate gives the one notice naming the time limit and no finding
 
 ### Requirement: A recorded linter report stands in for a run
 When `agents.report` names a file, the `agents` gate SHALL read that file as the linter's report in place of a run,

@@ -61,7 +61,7 @@ public final class AgnixLint implements AgentLint {
               + " exited "
               + run.exit()
               + ": "
-              + run.output().lines().findFirst().orElse(""));
+              + run.error().lines().findFirst().orElse(""));
     }
     return report.read(run.output());
   }

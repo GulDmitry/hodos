@@ -24,11 +24,11 @@ class ProgramTest {
 
     assertThat(
             new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Say.java", "hi")))
-        .contains(new Program.Run(0, "hi\n", false));
+        .contains(new Program.Run(0, "hi\n", "", false));
   }
 
   @Test
-  void aNonZeroExitStillGivesItsOutputWithoutItsStandardError() throws IOException {
+  void aNonZeroExitGivesItsOutputAndItsStandardErrorApart() throws IOException {
     Files.writeString(
         folder.resolve("Fail.java"),
         """
@@ -42,7 +42,7 @@ class ProgramTest {
         """);
 
     assertThat(new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Fail.java")))
-        .contains(new Program.Run(1, "kept\n", false));
+        .contains(new Program.Run(1, "kept\n", "noise\n", false));
   }
 
   @Test
@@ -54,9 +54,14 @@ class ProgramTest {
   }
 
   @Test
-  void aRunPastItsLimitAnswersStopped() {
-    assertThat(new Program("java", path, Duration.ZERO).run(folder, List.of("--version")))
-        .contains(new Program.Run(-1, "", true));
+  void aRunPastItsLimitAnswersStopped() throws IOException {
+    Files.writeString(
+        folder.resolve("Sleep.java"),
+        "class Sleep { public static void main(String[] a) throws Exception {"
+            + " Thread.sleep(30000); } }");
+
+    assertThat(new Program("java", path, Duration.ofMillis(100)).run(folder, List.of("Sleep.java")))
+        .contains(new Program.Run(-1, "", "", true));
   }
 
   @Test
@@ -72,7 +77,7 @@ class ProgramTest {
                     List.of(folder.resolve("bin"), Path.of(System.getProperty("java.home"), "bin")),
                     Duration.ofMinutes(1))
                 .run(folder, List.of("Say.java", "hi")))
-        .contains(new Program.Run(0, "hi\n", false));
+        .contains(new Program.Run(0, "hi\n", "", false));
   }
 
   @Test
@@ -83,6 +88,6 @@ class ProgramTest {
             + " System.out.println(System.in.read()); } }");
 
     assertThat(new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Read.java")))
-        .contains(new Program.Run(0, "-1\n", false));
+        .contains(new Program.Run(0, "-1\n", "", false));
   }
 }

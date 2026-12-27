@@ -72,12 +72,15 @@ class AgnixLintTest {
 
   @Test
   void aRunPastItsLimitAnswersStopped() throws IOException {
-    Files.writeString(bin.resolve("agnix"), "#!/bin/sh\nexit 0\n");
+    Files.writeString(bin.resolve("agnix"), "#!/bin/sh\nsleep 30\n");
     Files.setPosixFilePermissions(
         bin.resolve("agnix"), PosixFilePermissions.fromString("rwx------"));
 
     assertThat(
-            new AgnixLint(root, Optional.empty(), new Program("agnix", List.of(bin), Duration.ZERO))
+            new AgnixLint(
+                    root,
+                    Optional.empty(),
+                    new Program("agnix", List.of(bin), Duration.ofMillis(100)))
                 .run())
         .isEqualTo(new AgentLint.Answer("agnix", Optional.empty(), List.of(), true));
   }
@@ -109,8 +112,10 @@ class AgnixLintTest {
   }
 
   @Test
-  void aRunExitingWithAnotherCodeIsRefusedNamingItsFirstLine() throws IOException {
-    Files.writeString(bin.resolve("agnix"), "#!/bin/sh\necho 'cannot read the root'\nexit 2\n");
+  void aRunExitingWithAnotherCodeIsRefusedNamingTheFirstLineOfItsStandardError()
+      throws IOException {
+    Files.writeString(
+        bin.resolve("agnix"), "#!/bin/sh\necho 'cannot read the root' >&2\necho 'noise'\nexit 2\n");
     Files.setPosixFilePermissions(
         bin.resolve("agnix"), PosixFilePermissions.fromString("rwx------"));
     AgnixLint lint =

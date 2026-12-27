@@ -34,6 +34,7 @@ public final class AgentsGate implements Gate {
     String linter = answer.linter();
     Stream<Finding> pinned =
         pin
+            .filter(version -> !answer.stopped())
             .filter(version -> !answer.version().equals(Optional.of(version)))
             .map(version -> unpinned(linter, version, answer))
             .stream();
@@ -76,9 +77,6 @@ public final class AgentsGate implements Gate {
             + version
             + "`, but "
             + ran.map(each -> linter + " `" + each + "` ran")
-                .orElse(
-                    answer.stopped()
-                        ? linter + " passed its time limit"
-                        : "no " + linter + " is on the PATH"));
+                .orElse("no " + linter + " is on the PATH"));
   }
 }
