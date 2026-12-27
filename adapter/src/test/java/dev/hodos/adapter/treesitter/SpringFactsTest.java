@@ -2,6 +2,7 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SourceQueries;
 import java.util.ArrayList;
 import java.util.List;
@@ -154,5 +155,63 @@ class SpringFactsTest {
                     """)));
 
     assertThat(facts.facts().nodes()).isEmpty();
+  }
+
+  @Test
+  void eachOperationKeepsThePermissionOfItsOwnMethod() {
+    SpringFacts facts =
+        new SpringFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "A.java",
+                    """
+                    class A {
+                      @GetMapping("/a")
+                      @PreAuthorize("hasRole('READ')")
+                      void one() {}
+                      @GetMapping("/b")
+                      @PreAuthorize("hasRole('WRITE')")
+                      void two() {}
+                      @GetMapping("/c")
+                      void three() {}
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value(), node -> node.fields().get("permission"))
+        .containsExactlyInAnyOrder(
+            org.assertj.core.groups.Tuple.tuple("#operation:spring:GET /a", "hasRole('READ')"),
+            org.assertj.core.groups.Tuple.tuple("#operation:spring:GET /b", "hasRole('WRITE')"),
+            org.assertj.core.groups.Tuple.tuple("#operation:spring:GET /c", null));
+  }
+
+  @Test
+  void mappingFileDeclaresOperationAndMessageKindsAndNamesItsOperations() {
+    SpringFacts facts =
+        new SpringFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "A.java",
+                    """
+                    class A {
+                      @GetMapping("/a")
+                      void one() {}
+                    }
+                    """)));
+
+    assertThat(facts.kinds()).containsExactlyInAnyOrder(NodeKind.OPERATION, NodeKind.MESSAGE);
+    assertThat(facts.named("GET /a")).isPresent();
+    assertThat(facts.named("GET /b")).isEmpty();
+  }
+
+  @Test
+  void fileWithoutMappingOrListenerDeclaresNoKind() {
+    assertThat(
+            new SpringFacts(
+                    new TreeSitterQueries(), new TreeMap<>(Map.of("A.java", "class A {}\n")))
+                .kinds())
+        .isEmpty();
   }
 }

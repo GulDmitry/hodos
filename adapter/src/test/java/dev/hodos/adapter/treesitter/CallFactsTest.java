@@ -2,6 +2,7 @@ package dev.hodos.adapter.treesitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.NodeKind;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
@@ -211,5 +212,21 @@ class CallFactsTest {
                 .nodes())
         .singleElement()
         .satisfies(node -> assertThat(node.fields()).containsEntry("publishes", "OrderPlaced"));
+  }
+
+  @Test
+  void fileWithRequestCallDeclaresTheMessageKindAndPlainFileNone() {
+    assertThat(
+            new CallFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of(
+                            "A.java", "class A { void one() { restClient.get().uri(\"/x\"); } }")))
+                .kinds())
+        .containsExactly(NodeKind.MESSAGE);
+    assertThat(
+            new CallFacts(new TreeSitterQueries(), new TreeMap<>(Map.of("A.java", "class A {}\n")))
+                .kinds())
+        .isEmpty();
   }
 }

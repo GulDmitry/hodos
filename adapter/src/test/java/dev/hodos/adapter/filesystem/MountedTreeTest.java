@@ -166,4 +166,41 @@ class MountedTreeTest {
 
     assertThat(tree.mounted()).extracting(Mount::id).containsExactly("billing", "cart");
   }
+
+  @Test
+  void textsOfMountHoldOnlyKeptFilesOfTheAskedExtensionsUnderTheirMountId()
+      throws IOException, GitAPIException {
+    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+    Files.createDirectories(web.resolve("src/test/java"));
+    Files.createDirectories(web.resolve("build"));
+    Files.createDirectories(web.resolve(".hidden"));
+    Files.createDirectories(web.resolve("tools"));
+    Files.writeString(web.resolve("src/App.java"), "class App {}\n");
+    Files.writeString(web.resolve("src/notes.txt"), "notes\n");
+    Files.writeString(web.resolve("src/test/java/Other.java"), "class Other {}\n");
+    Files.writeString(web.resolve("build/Made.java"), "class Made {}\n");
+    Files.writeString(web.resolve(".hidden/Secret.java"), "class Secret {}\n");
+    Files.writeString(web.resolve("tools/build"), "script\n");
+    Files.write(web.resolve("src/Blob.java"), new byte[] {'a', 0, 'b'});
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.texts(List.of(".java")))
+        .containsOnlyKeys("web/src/App.java")
+        .containsValue("class App {}\n");
+    assertThat(tree.texts(List.of("build"))).containsOnlyKeys("web/tools/build");
+  }
+
+  @Test
+  void mountRootAndFileOfNoMountAreNotHeldAsMountedFiles() throws IOException, GitAPIException {
+    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+    Files.writeString(web.resolve("App.java"), "class App {}\n");
+
+    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+    assertThat(tree.holds("web")).isFalse();
+    assertThat(tree.text("web")).isEmpty();
+    assertThat(tree.holds("web/Missing.java")).isFalse();
+    assertThat(tree.text("web/Missing.java")).isEmpty();
+  }
 }

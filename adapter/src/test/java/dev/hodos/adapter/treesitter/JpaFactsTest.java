@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.sql.SqlLayer;
 import dev.hodos.core.graph.Node;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.layer.MountedLayer;
 import java.util.List;
@@ -189,5 +190,20 @@ class JpaFactsTest {
 
     assertThat(ids)
         .containsExactlyInAnyOrder("#field:schema:orders.total", "#field:jpa:shop/orders.total");
+  }
+
+  @Test
+  void entityFileDeclaresEntityAndFieldKindsAndPlainClassDeclaresNone() {
+    assertThat(
+            new JpaFacts(
+                    new TreeSitterQueries(),
+                    new TreeMap<>(
+                        Map.of("Order.java", "@Entity\nclass Order { private int qty; }\n")))
+                .kinds())
+        .containsExactlyInAnyOrder(NodeKind.ENTITY, NodeKind.FIELD);
+    assertThat(
+            new JpaFacts(new TreeSitterQueries(), new TreeMap<>(Map.of("A.java", "class A {}\n")))
+                .kinds())
+        .isEmpty();
   }
 }
