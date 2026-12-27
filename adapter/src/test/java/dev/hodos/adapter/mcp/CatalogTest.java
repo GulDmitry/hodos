@@ -29,8 +29,20 @@ class CatalogTest {
 
   @Test
   void cutTasksAnswerNamesTheNarrowerCallAndAnEmptyOneSaysSoAndNamesTheNextTool() {
-    Catalog cut = catalogAnswering("shop#requirement:a · A · read\ncontinuation: tasks~1\n");
-    Catalog empty = catalogAnswering("");
+    Catalog cut =
+        new Catalog(
+            (_, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            new OptIns(
+                Optional.empty(),
+                Optional.of(
+                    new FakeTextTasking(
+                        "shop#requirement:a · A · read\ncontinuation: tasks~1\n"))));
+    Catalog empty =
+        new Catalog(
+            (_, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            new OptIns(Optional.empty(), Optional.of(new FakeTextTasking(""))));
 
     assertThat(cut.call("tasks", Map.of()))
         .get()
@@ -48,8 +60,17 @@ class CatalogTest {
 
   @Test
   void cutTaskAnswerNamesTheNarrowerCallAndAnEmptyOneNamesTasks() {
-    Catalog cut = catalogAnswering("# A\ncontinuation: task~1\n");
-    Catalog empty = catalogAnswering("");
+    Catalog cut =
+        new Catalog(
+            (_, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            new OptIns(
+                Optional.empty(), Optional.of(new FakeTextTasking("# A\ncontinuation: task~1\n"))));
+    Catalog empty =
+        new Catalog(
+            (_, _, _) -> Answer.of(""),
+            new Surface("1.0", "", List.of(), List.of()),
+            new OptIns(Optional.empty(), Optional.of(new FakeTextTasking(""))));
 
     assertThat(cut.call("task", Map.of("id", List.of("a"))))
         .get()
@@ -62,25 +83,5 @@ class CatalogTest {
         .extracting(Answer::text)
         .asString()
         .contains("`tasks`");
-  }
-
-  private static Catalog catalogAnswering(String text) {
-    return new Catalog(
-        (_, _, _) -> Answer.of(""),
-        new Surface("1.0", "", List.of(), List.of()),
-        new OptIns(
-            Optional.empty(),
-            Optional.of(
-                new Tasking() {
-                  @Override
-                  public Answer tasks(Optional<String> continued) {
-                    return Answer.of(text);
-                  }
-
-                  @Override
-                  public Answer task(List<String> ids, Optional<String> continued) {
-                    return Answer.of(text);
-                  }
-                })));
   }
 }

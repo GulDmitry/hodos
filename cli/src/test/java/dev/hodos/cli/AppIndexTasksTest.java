@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
 import dev.hodos.core.appindex.AppIndex;
-import dev.hodos.core.appindex.Card;
 import dev.hodos.core.index.Answer;
 import dev.hodos.core.page.Continuation;
 import java.io.IOException;
@@ -14,7 +13,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,7 +22,10 @@ class AppIndexTasksTest {
 
   @Test
   void taskAskedForAnIdTheAppIndexHoldsNoCardForIsRefusedNamingIt() throws IOException {
-    new AppIndexFolder(folder).write(new AppIndex(List.of(card("shop#requirement:a", 0))));
+    new AppIndexFolder(folder)
+        .write(
+            new AppIndex(
+                List.of(new TestCardBuilder("shop#requirement:a").preconditions(0).build())));
 
     Answer answer =
         new AppIndexTasks(() -> folder, 1000)
@@ -47,7 +48,10 @@ class AppIndexTasksTest {
 
   @Test
   void cardPastTheCapIsServedCutWithOneContinuationThatReadsTheRest() throws IOException {
-    new AppIndexFolder(folder).write(new AppIndex(List.of(card("shop#requirement:a", 40))));
+    new AppIndexFolder(folder)
+        .write(
+            new AppIndex(
+                List.of(new TestCardBuilder("shop#requirement:a").preconditions(40).build())));
     String card = Files.readString(folder.resolve("cards/shop-requirement-a.md"));
     AppIndexTasks tasks = new AppIndexTasks(() -> folder, 60);
     List<String> ids = List.of("shop#requirement:a");
@@ -63,7 +67,10 @@ class AppIndexTasksTest {
 
   @Test
   void taskAskedForAnIdThatOnlySanitizesToTheFileOfOneCardIsRefusedNamingIt() {
-    new AppIndexFolder(folder).write(new AppIndex(List.of(card("shop#requirement:a", 0))));
+    new AppIndexFolder(folder)
+        .write(
+            new AppIndex(
+                List.of(new TestCardBuilder("shop#requirement:a").preconditions(0).build())));
 
     Answer answer =
         new AppIndexTasks(() -> folder, 1000).task(List.of("shop requirement a"), Optional.empty());
@@ -89,14 +96,5 @@ class AppIndexTasksTest {
     assertThat(second).isNotEmpty().hasSizeLessThan(lines.length());
     assertThat(second).doesNotStartWith("shop#requirement:r0 ");
     assertThat(lines).contains(second.lines().findFirst().orElse("?"));
-  }
-
-  private static Card card(String id, int preconditions) {
-    return new Card(
-        id,
-        "A",
-        Stream.generate(() -> "the cart holds an item").limit(preconditions).toList(),
-        List.of(),
-        List.of());
   }
 }
