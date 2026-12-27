@@ -2,11 +2,10 @@
 
 [← README.md](../README.md)
 
-What is built, one row per capability. A row's state is one of five:
+What is built, one row per capability. A row's state is one of four:
 
 - `built`
 - `advisory`: built, its precision unmeasured, its findings never fail a run until set gating
-- `off until measured`: built, left out of the default set
 - `planned`: named in a spec, no code yet
 - `experimental`: built, its drafts measured invented above the 6.1 % line
 
@@ -38,7 +37,6 @@ The detail of each command is in [Usage](usage.md).
 | `hodos advise` and `hodos review`: the restructurings that clear the most findings, each by its own recommender | advisory | [advise](../openspec/specs/advise/spec.md) |
 | Fuzzed readers: the configuration, the profile, the JSON files and the MCP endpoints give a value or a refusal, never a crash | built | [check](../openspec/specs/check/spec.md) |
 | The cached gates run at once, collected in gate order; a nested worktree and a file that is not UTF-8 are skipped | built | [check](../openspec/specs/check/spec.md) |
-| The `split-subjects` advice: a requirement whose SHALL clauses sit on different subjects | off until measured | [advise](../openspec/specs/advise/spec.md) |
 | Prompt caching in the model driver, and cached tokens named apart in the bench report | built, unmeasured | [nav](../openspec/specs/nav/spec.md) |
 | `hodos proof`: a model's code mutant says whether each scenario is pinned; `hodos proof accept` stores one | advisory | [proof](../openspec/specs/proof/spec.md) |
 | `hodos app-index`: the app index of a tree, and `app-index score` of a results table | built | [app-index](../openspec/specs/app-index/spec.md) |

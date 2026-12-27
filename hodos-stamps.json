@@ -115,11 +115,6 @@
     "to" : "#code:TypedFieldRecommender",
     "fingerprint" : "2a49a77f2d364288b56b011246d8275099383c8ce2b42821bd0d431e1dc75d8e"
   }, {
-    "from" : "advise#requirement:a-requirement-of-two-subjects-is-advised-to-split",
-    "kind" : "mentions",
-    "to" : "#code:SplitSubjectsRecommender",
-    "fingerprint" : "1af739538dbd1ad813ac7fc013afa24cd9eb641f9b4a7bdbf41b4109de46e17b"
-  }, {
     "from" : "advise#requirement:advise-never-edits-a-file",
     "kind" : "mentions",
     "to" : "#code:AdviseCommand",
