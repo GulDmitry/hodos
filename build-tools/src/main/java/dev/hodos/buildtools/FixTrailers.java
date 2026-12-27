@@ -1,12 +1,15 @@
 package dev.hodos.buildtools;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -19,6 +22,7 @@ public final class FixTrailers {
   private static final String PREVENTS = "Prevents";
   private static final Duration REPEAT = Duration.ofDays(14);
 
+  private final List<String> classes = vocabulary();
   private final List<Commit> fixes;
 
   FixTrailers(String historyLog) {
@@ -36,19 +40,30 @@ public final class FixTrailers {
   List<String> judge(String changeLog) {
     return Commit.log(changeLog).stream()
         .filter(FixTrailers::isFix)
-        .flatMap(
-            fix -> Stream.of(missing(fix), layers(fix), kinds(fix), repeats(fix)).flatMap(s -> s))
+        .flatMap(fix ->
+            Stream.of(missing(fix), outsideVocabulary(fix), layers(fix), kinds(fix), repeats(fix))
+                .flatMap(s -> s))
         .toList();
   }
 
   private static boolean isFix(Commit commit) {
-    return !commit.values(CASE).isEmpty();
+    return Stream.of(CASE, CLASS, UNCAUGHT, PREVENTS)
+        .anyMatch(key -> !commit.values(key).isEmpty());
   }
 
   private static Stream<String> missing(Commit fix) {
-    return Stream.of(CLASS, UNCAUGHT, PREVENTS)
+    return Stream.of(CASE, CLASS, UNCAUGHT, PREVENTS)
         .filter(key -> fix.values(key).isEmpty())
-        .map(key -> "commit %s carries `Case` but no `%s`".formatted(fix.sha(), key));
+        .map(key -> "commit %s carries a fix trailer but no `%s`".formatted(fix.sha(), key));
+  }
+
+  private Stream<String> outsideVocabulary(Commit fix) {
+    return fix.values(CLASS).stream()
+        .map(FixTrailers::firstWord)
+        .filter(defect -> !classes.contains(defect))
+        .map(defect ->
+            "commit %s: `Class` `%s` is none of %s"
+                .formatted(fix.sha(), defect, String.join(", ", classes)));
   }
 
   private static Stream<String> layers(Commit fix) {
@@ -103,6 +118,18 @@ public final class FixTrailers {
 
   private static <E extends Enum<E>> String list(Class<E> type) {
     return EnumSet.allOf(type).stream().map(Enum::toString).collect(Collectors.joining(", "));
+  }
+
+  private static List<String> vocabulary() {
+    String name = "fix-classes.txt";
+    try (InputStream in = FixTrailers.class.getResourceAsStream(name)) {
+      return new String(Objects.requireNonNull(in).readAllBytes(), StandardCharsets.UTF_8)
+          .lines()
+          .filter(line -> !line.isBlank())
+          .toList();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + name, e);
+    }
   }
 
   private static String read(String file) {
