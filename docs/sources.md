@@ -248,6 +248,8 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | Structurizr DSL | <https://docs.structurizr.com/dsl> | 6.2.4 (`structurizr-dsl`, Apache-2.0), `libs.versions.toml`; read only where no workspace JSON export is committed, with script, plugin and HTTP features off | 2026-12-25 |
 | AsyncAPI | <https://www.asyncapi.com/docs/reference/specification/v3.0.0> | 2.x and 3.0 channels read by Jackson, no AsyncAPI parser (jasyncapi is a pre-release); the 3.0 channel `address`, a string or null for unknown, under a channel id: the page, 2026-12-25 | 2026-12-25 |
 | JGit | <https://github.com/eclipse-jgit/jgit> | 8.0.0.202612020050-r (`org.eclipse.jgit`), `libs.versions.toml`; reads a git history and a git source in process, no `git` program | 2026-12-27 |
+| Apache Commons Exec | <https://commons.apache.org/proper/commons-exec/>; a library that could replace `Program`; reads: whether `ExecuteWatchdog` kills descendants | 1.6.0 published 2025-11-25 | 2026-12-27 |
+| zt-exec | <https://github.com/zeroturnaround/zt-exec>; the other candidate; kills no descendants, `zt-process-killer` does | 1.13.0 per its install snippet | 2026-12-27 |
 | SLF4J | <https://github.com/qos-ch/slf4j> | 2.0.20 (`slf4j-nop`), `libs.versions.toml`; the `cli` runtime binding that silences JGit's logging | 2026-12-27 |
 | graphql-java | <https://github.com/graphql-java/graphql-java> | 26.2, `libs.versions.toml`; parses an SDL file into declared types and fields | 2026-12-27 |
 | tree-sitter-ng | <https://github.com/bonede/tree-sitter-ng> | tree-sitter 0.26.6 with the grammars java 0.23.5, php 0.24.2 and typescript 0.23.2 (`io.github.bonede`), `libs.versions.toml`; reads a declaration of a non-Java source file | 2026-12-27 |

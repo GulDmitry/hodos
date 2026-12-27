@@ -1,23 +1,22 @@
 package dev.hodos.adapter.claudecli;
 
 import dev.hodos.adapter.http.ModelEndpoint;
+import dev.hodos.adapter.process.Program;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.nav.Conversation;
 import dev.hodos.core.nav.ModelException;
 import dev.hodos.core.nav.Turn;
 import dev.hodos.core.port.Model;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import java.io.InterruptedIOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 public final class ClaudeCliModel implements Model {
 
@@ -36,34 +35,7 @@ public final class ClaudeCliModel implements Model {
 
   @Override
   public Turn next(Conversation conversation, Duration within) {
-    ProcessBuilder builder =
-        new ProcessBuilder(
-                settings.command().orElse("claude"),
-                "-p",
-                "--model",
-                settings.name(),
-                "--output-format",
-                "json",
-                "--json-schema",
-                json.schema(conversation),
-                "--system-prompt",
-                json.system(conversation),
-                "--tools",
-                "",
-                "--permission-mode",
-                "dontAsk",
-                "--setting-sources",
-                "",
-                "--strict-mcp-config",
-                "--mcp-config",
-                "{\"mcpServers\":{}}",
-                "--no-session-persistence",
-                "--exclude-dynamic-system-prompt-sections",
-                "--effort",
-                "low")
-            .directory(Path.of(System.getProperty("java.io.tmpdir")).toFile())
-            .redirectError(ProcessBuilder.Redirect.DISCARD);
-    Map<String, String> environment = builder.environment();
+    Map<String, String> environment = new HashMap<>();
     environment.put("CLAUDE_CODE_MAX_OUTPUT_TOKENS", String.valueOf(ModelEndpoint.OUTPUT_TOKENS));
     environment.put("CLAUDE_CODE_MAX_RETRIES", "2");
     environment.put("FORCE_PROMPT_CACHING_5M", "1");
@@ -74,7 +46,12 @@ public final class ClaudeCliModel implements Model {
     if (left.isNegative() || left.isZero()) {
       throw failed("gave no answer within " + within.toSeconds() + " s", token);
     }
-    Answer answer = run(builder, json.prompt(conversation), new Limit(left, within), token);
+    Answer answer =
+        run(
+            command(conversation),
+            new Program.Options(json.prompt(conversation), environment, true),
+            new Limit(left, within),
+            token);
     return json.turn(answer.output(), conversation)
         .orElseThrow(() ->
             failed(
@@ -86,11 +63,43 @@ public final class ClaudeCliModel implements Model {
                 token));
   }
 
+  private List<String> command(Conversation conversation) {
+    return List.of(
+        settings.command().orElse("claude"),
+        "-p",
+        "--model",
+        settings.name(),
+        "--output-format",
+        "json",
+        "--json-schema",
+        json.schema(conversation),
+        "--system-prompt",
+        json.system(conversation),
+        "--tools",
+        "",
+        "--permission-mode",
+        "dontAsk",
+        "--setting-sources",
+        "",
+        "--strict-mcp-config",
+        "--mcp-config",
+        "{\"mcpServers\":{}}",
+        "--no-session-persistence",
+        "--exclude-dynamic-system-prompt-sections",
+        "--effort",
+        "low");
+  }
+
   private Optional<String> token(Duration within) {
     if (lookup.isEmpty()) {
       return Optional.empty();
     }
-    Answer found = lookup(new Limit(within, within));
+    Answer found =
+        run(
+            lookup,
+            new Program.Options("", Map.of(), true),
+            new Limit(within, within),
+            Optional.empty());
     String value = found.output().strip();
     if (found.exit() != 0 || value.isEmpty()) {
       throw new ModelException(
@@ -99,78 +108,24 @@ public final class ClaudeCliModel implements Model {
     return Optional.of(value);
   }
 
-  private Answer lookup(Limit within) {
+  private Answer run(
+      List<String> command, Program.Options options, Limit within, Optional<String> token) {
     try {
-      Process process =
-          new ProcessBuilder(lookup).redirectError(ProcessBuilder.Redirect.DISCARD).start();
-      feed(process, "");
-      await(process, within, Optional.empty());
-      return new Answer(
-          process.exitValue(),
-          new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8));
-    } catch (IOException e) {
-      throw failed("could not run: " + e.getMessage(), Optional.empty(), e);
-    }
-  }
-
-  private Answer run(ProcessBuilder builder, String input, Limit within, Optional<String> token) {
-    Path output = answerFile(token);
-    try {
-      return runInto(builder.redirectOutput(output.toFile()), input, within, token, output);
-    } finally {
-      remove(output);
-    }
-  }
-
-  private Path answerFile(Optional<String> token) {
-    try {
-      return Files.createTempFile("hodos-claude", ".json");
-    } catch (IOException e) {
-      throw failed("has no file for its answer: " + e.getMessage(), token, e);
-    }
-  }
-
-  private Answer runInto(
-      ProcessBuilder builder, String input, Limit within, Optional<String> token, Path output) {
-    try {
-      Process process = builder.start();
-      feed(process, input);
-      await(process, within, token);
-      return new Answer(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8));
-    } catch (IOException e) {
-      throw failed("could not run: " + e.getMessage(), token, e);
-    }
-  }
-
-  // Restoring the interrupt flag is the one way to honour a thread's interruption.
-  @SuppressWarnings("PMD.DoNotUseThreads")
-  private void await(Process process, Limit within, Optional<String> token) {
-    try {
-      if (!process.waitFor(within.left().toMillis(), TimeUnit.MILLISECONDS)) {
-        process.descendants().forEach(ProcessHandle::destroyForcibly);
-        process.destroyForcibly().waitFor();
+      Program.Run run =
+          Program.command(command, within.left())
+              .run(Path.of(System.getProperty("java.io.tmpdir")), List.of(), options)
+              .orElseThrow();
+      if (run.stopped()) {
         throw failed("gave no answer within " + within.total().toSeconds() + " s", token);
       }
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw failed("was interrupted", token, e);
-    }
-  }
-
-  // The child may exit before it reads its input; its exit code tells what happened.
-  private static void feed(Process process, String input) {
-    try (OutputStream stdin = process.getOutputStream()) {
-      stdin.write(input.getBytes(StandardCharsets.UTF_8));
-    } catch (IOException _) {
-      return;
-    }
-  }
-
-  private static void remove(Path output) {
-    try {
-      Files.deleteIfExists(output);
-    } catch (IOException e) {
-      throw new ModelException("cannot remove " + output, e);
+      return new Answer(run.exit(), run.output());
+    } catch (UncheckedIOException e) {
+      throw failed(
+          e.getCause() instanceof InterruptedIOException
+              ? "was interrupted"
+              : "could not run: " + e.getMessage(),
+          token,
+          e);
     }
   }
 

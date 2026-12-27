@@ -13,7 +13,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
 import java.util.stream.Stream;
 
 public final class CommandTestRun implements TestRun {
@@ -57,29 +57,15 @@ public final class CommandTestRun implements TestRun {
   }
 
   private Report started(Path copy) {
-    Process process;
-    try {
-      process =
-          new ProcessBuilder(command)
-              .directory(copy.toFile())
-              .redirectErrorStream(true)
-              .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-              .start();
-      process.getOutputStream().close();
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot start " + String.join(" ", command), e);
-    }
-    try {
-      if (!process.waitFor(limit.toMillis(), TimeUnit.MILLISECONDS)) {
-        process.descendants().forEach(ProcessHandle::destroyForcibly);
-        process.destroyForcibly().waitFor();
-        return new Report(Ending.TIMED_OUT, List.of());
-      }
-    } catch (InterruptedException e) {
-      throw new IllegalStateException("Interrupted while " + String.join(" ", command) + " ran", e);
+    Program.Run run =
+        Program.command(command, limit)
+            .run(copy, List.of(), new Program.Options("", Map.of(), false))
+            .orElseThrow();
+    if (run.stopped()) {
+      return new Report(Ending.TIMED_OUT, List.of());
     }
     List<Path> reports = files(copy).filter(JunitReports::isReport).toList();
-    return process.exitValue() != 0 && reports.isEmpty()
+    return run.exit() != 0 && reports.isEmpty()
         ? new Report(Ending.NOT_COMPILED, List.of())
         : new Report(Ending.RAN, new JunitReports().read(reports));
   }

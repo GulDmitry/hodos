@@ -2,11 +2,12 @@ package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.adapter.process.Program;
 import java.io.IOException;
-import java.lang.ProcessBuilder.Redirect;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,54 +22,51 @@ class HodosTest {
   @ParameterizedTest
   @MethodSource("dev.hodos.cli.TestTreeBuilder#standFixtures")
   void nativeBinaryOverTheFixturesPrintsAndExitsAsTheJvmDistribution(String gate, String fixture)
-      throws IOException, URISyntaxException, InterruptedException {
+      throws IOException, URISyntaxException {
     Path tree = new TestTreeBuilder(root).stand(fixture);
-    Process jvm =
-        new ProcessBuilder(System.getProperty("hodos.jvm"), "check", gate, tree.toString())
-            .redirectError(Redirect.DISCARD)
-            .start();
-    String jvmOut = new String(jvm.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    Process binary =
-        new ProcessBuilder(System.getProperty("hodos.native"), "check", gate, tree.toString())
-            .redirectError(Redirect.DISCARD)
-            .start();
 
-    String binaryOut = new String(binary.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    Program.Run jvm =
+        Program.command(List.of(System.getProperty("hodos.jvm")), Duration.ofMinutes(5))
+            .run(Path.of("."), List.of("check", gate, tree.toString()))
+            .orElseThrow();
+    Program.Run binary =
+        Program.command(List.of(System.getProperty("hodos.native")), Duration.ofMinutes(5))
+            .run(Path.of("."), List.of("check", gate, tree.toString()))
+            .orElseThrow();
 
-    assertThat(binaryOut).isEqualTo(jvmOut);
-    assertThat(binary.waitFor()).isEqualTo(jvm.waitFor());
+    assertThat(binary.output()).isEqualTo(jvm.output());
+    assertThat(binary.exit()).isEqualTo(jvm.exit());
   }
 
   @Test
-  void nativeBinaryPrintsTheCompletionScriptTheJvmPrints()
-      throws IOException, InterruptedException {
-    Process jvm = new ProcessBuilder(System.getProperty("hodos.jvm"), "completion", "bash").start();
-    String jvmOut = new String(jvm.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    Process binary =
-        new ProcessBuilder(System.getProperty("hodos.native"), "completion", "bash").start();
+  void nativeBinaryPrintsTheCompletionScriptTheJvmPrints() {
+    Program.Run jvm =
+        Program.command(List.of(System.getProperty("hodos.jvm")), Duration.ofMinutes(5))
+            .run(Path.of("."), List.of("completion", "bash"))
+            .orElseThrow();
+    Program.Run binary =
+        Program.command(List.of(System.getProperty("hodos.native")), Duration.ofMinutes(5))
+            .run(Path.of("."), List.of("completion", "bash"))
+            .orElseThrow();
 
-    String binaryOut = new String(binary.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-
-    assertThat(binaryOut).isEqualTo(jvmOut);
-    assertThat(binary.waitFor()).isZero();
+    assertThat(binary.output()).isEqualTo(jvm.output());
+    assertThat(binary.exit()).isZero();
   }
 
   @Test
-  void nativeBinaryLoadsTheOpenspecProfileWithNoMissingReflectionOrResource()
-      throws IOException, InterruptedException {
-    Process binary =
-        new ProcessBuilder(
-                System.getProperty("hodos.native"),
-                "profile",
-                "test",
-                "openspec",
-                Path.of(System.getProperty("hodos.root")).toAbsolutePath().toString())
-            .redirectErrorStream(true)
-            .start();
+  void nativeBinaryLoadsTheOpenspecProfileWithNoMissingReflectionOrResource() {
+    Program.Run binary =
+        Program.command(List.of(System.getProperty("hodos.native")), Duration.ofMinutes(5))
+            .run(
+                Path.of("."),
+                List.of(
+                    "profile",
+                    "test",
+                    "openspec",
+                    Path.of(System.getProperty("hodos.root")).toAbsolutePath().toString()))
+            .orElseThrow();
 
-    String printed = new String(binary.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-
-    assertThat(printed).isEmpty();
-    assertThat(binary.waitFor()).isZero();
+    assertThat(binary.output() + binary.error()).isEmpty();
+    assertThat(binary.exit()).isZero();
   }
 }

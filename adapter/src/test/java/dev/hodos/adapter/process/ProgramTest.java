@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -89,5 +90,59 @@ class ProgramTest {
 
     assertThat(new Program("java", path, Duration.ofMinutes(1)).run(folder, List.of("Read.java")))
         .contains(new Program.Run(0, "-1\n", "", false));
+  }
+
+  @Test
+  void whenRunPassesItsLimitThenItsDescendantsAreKilledAndTheRunIsStopped() throws IOException {
+    Path pid = folder.resolve("pid");
+
+    assertThat(
+            new Program("sh", List.of(Path.of("/bin")), Duration.ofSeconds(1))
+                .run(folder, List.of("-c", "sleep 30 & echo $! > pid; wait")))
+        .contains(new Program.Run(-1, "", "", true));
+    assertThat(
+            ProcessHandle.of(Long.parseLong(Files.readString(pid).strip()))
+                .map(ProcessHandle::onExit))
+        .satisfiesAnyOf(
+            gone -> assertThat(gone).isEmpty(),
+            exiting -> assertThat(exiting.get()).succeedsWithin(Duration.ofSeconds(10)));
+  }
+
+  @Test
+  void whenRunIsGivenInputThenTheProgramReadsItOnStandardInput() {
+    assertThat(
+            new Program("sh", List.of(Path.of("/bin")), Duration.ofMinutes(1))
+                .run(folder, List.of("-c", "cat"), new Program.Options("typed\n", Map.of(), true)))
+        .contains(new Program.Run(0, "typed\n", "", false));
+  }
+
+  @Test
+  void whenRunIsGivenEnvironmentEntryThenTheProgramSeesIt() {
+    assertThat(
+            new Program("sh", List.of(Path.of("/bin")), Duration.ofMinutes(1))
+                .run(
+                    folder,
+                    List.of("-c", "printf %s \"$HODOS_ENTRY\""),
+                    new Program.Options("", Map.of("HODOS_ENTRY", "seen"), true)))
+        .contains(new Program.Run(0, "seen", "", false));
+  }
+
+  @Test
+  void whenRunKeepsNoOutputThenTheRunHoldsNone() {
+    assertThat(
+            new Program("sh", List.of(Path.of("/bin")), Duration.ofMinutes(1))
+                .run(
+                    folder,
+                    List.of("-c", "echo noise; exit 3"),
+                    new Program.Options("", Map.of(), false)))
+        .contains(new Program.Run(3, "", "", false));
+  }
+
+  @Test
+  void whenCommandIsGivenExactlyThenItRunsWithNoPathLookup() {
+    assertThat(
+            Program.command(List.of("sh", "-c", "echo $0", "named"), Duration.ofMinutes(1))
+                .run(folder, List.of()))
+        .contains(new Program.Run(0, "named\n", "", false));
   }
 }
