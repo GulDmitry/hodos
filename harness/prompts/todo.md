@@ -36,8 +36,8 @@ affords. You orchestrate; agents write the code.
    `local/`, removes the worktrees and compiles; a conflict exits 1 naming branch and paths, the earlier picks stay. No gate:
    the one full gate and cleanup run at END.
 8a. ORDER, the release in five phases, each finished before the next: (1) every feature of every task built, code and tests,
-   in board order. (2) Every `Measure later:` line of every task run at once on Claude Haiku in the call shape of decision
-   0026, as parallel agents, each result applied. (3) The OpenSpec specs written from the code by opus agents: one change per task, every
+   in board order. (2) Every `Measure later: <what> | run: <command> | page: <page>` line of every task run with `harness/bin/hodos-loop --measure <task>` (a line without `run:` and `page:` is left for an agent, on Claude Haiku in the call shape of decision
+   0026, as parallel agents, each result applied). (3) The OpenSpec specs written from the code by opus agents: one change per task, every
    requirement and scenario read off the code and its tests, validated --strict and archived. (4) Everything checked:
    reviews, `./gradlew gate --rerun-tasks`, every finding fixed, the branch stable. (5) Release 0.1.0 (publishing is the
    owner's).
@@ -47,7 +47,7 @@ affords. You orchestrate; agents write the code.
 9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
    continues with what does not depend on it.
 10. DONE: a task whose acceptance holds is set Done, its facts moved to their homes (AGENTS.md "Where things are written down"),
-    its fixups squashed into its one commit (AGENTS.md "Git"). `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
+    its fixups squashed into its one commit by `harness/bin/hodos-loop --squash` (AGENTS.md "Git"). `--handoff` and `--done` then remove its file in a commit of their own, and refuse while it holds edits.
 11. HAND-OFF: after each committed step the HAND-OFF RULE decides.
 12. END: only when `--tick` exits 4 (`--done` refuses otherwise), or every task is Done and no draft is ready. Nothing may still
     run: run `harness/bin/hodos-loop --gate` in the background and wait for it; red is worked first. Green: ScheduleWakeup stop, one reply

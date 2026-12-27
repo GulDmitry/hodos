@@ -9,8 +9,8 @@ in the task's notes or the commit. Then one reply naming every open piece and wh
 runs. Then the hand-off as the very last act: `harness/bin/hodos-loop --handoff`, or in case (2) `harness/bin/hodos-loop --handoff "<the
 owner's message, verbatim>"` and nothing else. Never hand off while an agent runs (it dies with the session). A long coding step
 runs instead as a spawned agent: `harness/bin/hodos-loop --spawn <task> <brief-file> [--model <m>] [--effort <e>]` starts it headless in
-the task's worktree (branch `<task>-<slug>`, cut first). It writes its sha, gate exit and open questions into the task's notes and
-exits, and outlives the session. The next session starts with `harness/bin/hodos-loop --reports`. `--may-launch` decides each launch.
+the task's worktree (branch `<task>-<slug>`, cut first). It ends with one `OPEN QUESTIONS:` line, exits and outlives the session; the harness writes its report (branch, commits, done command exit)
+into the task's notes when `--spawn` got `--done <command>`. The next session starts with `harness/bin/hodos-loop --reports`. `--may-launch` decides each launch.
 The owner may change the budget in chat: "budget N" or "N %" runs `harness/bin/hodos-loop --limits --start N`, "+N" or "N
 more" `--add N`, "up to P" `--until P`. Also "until the limit" or "until the reset" runs `--until-reset`, "until refused" or "on
 extra usage" runs `--until-refused`. Say the new budget, continue (both modes).
