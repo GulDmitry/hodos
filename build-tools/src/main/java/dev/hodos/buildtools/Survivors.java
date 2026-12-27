@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -28,7 +26,6 @@ final class Survivors {
   List<String> on(List<String> mutationReports) {
     List<Mutant> mutants = mutationReports.stream().flatMap(r -> mutants(r).stream()).toList();
     List<Mutant> alive = mutants.stream().filter(Mutant::alive).toList();
-    Set<String> mutated = mutants.stream().map(Mutant::type).collect(Collectors.toSet());
     List<String> findings = new ArrayList<>();
     alive.stream()
         .filter(m -> changed.touches(m.sourceFile(), m.line()))
@@ -36,7 +33,7 @@ final class Survivors {
         .map(Mutant::finding)
         .forEach(findings::add);
     register.stream()
-        .filter(row -> mutated.contains(row.type()))
+        .filter(row -> mutants.stream().anyMatch(row::explains))
         .filter(row -> alive.stream().noneMatch(row::explains))
         .map(row ->
             "register row %s %s %s matches no survivor"

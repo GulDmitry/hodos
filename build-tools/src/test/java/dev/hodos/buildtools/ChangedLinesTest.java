@@ -79,4 +79,21 @@ class ChangedLinesTest {
     assertThat(changed.touches("dev/hodos/check/ShapeGate.java", 300)).isTrue();
     assertThat(changed.touches("dev/hodos/check/LinksGate.java", 1)).isFalse();
   }
+
+  @Test
+  void theRowsListEachChangedLineByItsPathUnderTheSourceRootAndAnUntrackedFileWhole() {
+    ChangedLines changed =
+        ChangedLines.of(
+            """
+            +++ b/check/src/main/java/dev/hodos/check/LinksGate.java
+            @@ -8 +8,2 @@ final class LinksGate {
+            -  int height;
+            +  int width;
+            +  int depth;
+            """,
+            List.of("core/src/main/java/dev/hodos/core/Link.java"));
+
+    assertThat(changed.rows())
+        .isEqualTo("dev/hodos/check/LinksGate.java:8,9\ndev/hodos/core/Link.java:*\n");
+  }
 }

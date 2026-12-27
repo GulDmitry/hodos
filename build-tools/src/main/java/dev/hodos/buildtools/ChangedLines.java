@@ -2,6 +2,7 @@ package dev.hodos.buildtools;
 
 import static java.util.stream.Collectors.flatMapping;
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toSet;
 
 import java.util.ArrayList;
@@ -52,6 +53,26 @@ final class ChangedLines {
     return whole.stream().anyMatch(path -> path.endsWith(suffix))
         || lines.entrySet().stream()
             .anyMatch(entry -> entry.getKey().endsWith(suffix) && entry.getValue().contains(line));
+  }
+
+  String rows() {
+    return Stream.concat(
+            lines.entrySet().stream()
+                .map(entry ->
+                    sourcePath(entry.getKey())
+                        + ":"
+                        + entry.getValue().stream()
+                            .sorted()
+                            .map(String::valueOf)
+                            .collect(joining(","))),
+            whole.stream().map(path -> sourcePath(path) + ":*"))
+        .sorted()
+        .map(row -> row + "\n")
+        .collect(joining());
+  }
+
+  private static String sourcePath(String path) {
+    return path.replaceFirst("^[^/]+/src/main/java/", "");
   }
 
   private record Hunk(String file, int from, int added, int removed) {

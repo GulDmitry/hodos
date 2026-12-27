@@ -48,10 +48,31 @@ if (modules.isEmpty()) {
     }
     def untracked = layout.buildDirectory.file('pitest-diff/untracked.txt')
     def untrackedText = diff.untracked.collect { "${it}\n" }.join('')
+    // The file the CHANGEDLINES filter of `mutation-scope` reads: a mutant off the diff is never run (docs/decisions/0030).
+    // Its bytes are the same for the same diff, so every task reading it stays up to date.
+    def lines = layout.buildDirectory.file('pitest-diff/changed-lines.txt')
+    tasks.register('pitestDiffLines', JavaExec) {
+        description = 'Writes the changed lines of the diff as the rows the mutation filter reads.'
+        dependsOn changes
+        inputs.file(changed)
+        inputs.property('untracked', untrackedText)
+        outputs.file(lines)
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'dev.hodos.buildtools.PitestLines'
+        doFirst {
+            untracked.get().asFile.text = untrackedText
+            args changed.get().asFile, untracked.get().asFile, lines.get().asFile
+        }
+    }
     tasks.register('pitestDiff', JavaExec) {
         group = 'verification'
         description = 'Mutates the main classes a change touches and fails on a survivor standing on a changed line.'
         dependsOn changes, modules.collect { "${it}:pitest" }
+        // Judged once per diff: the same diff, reports and register give the same verdict, so a pass is served up to date.
+        inputs.file(changed)
+        inputs.property('untracked', untrackedText)
+        inputs.file(rootProject.file('gradle/mutants.tsv'))
+        inputs.files(modules.collect { project(it).layout.buildDirectory.file('reports/pitest/mutations.xml') }).optional()
         outputs.file(untracked)
         classpath = sourceSets.main.runtimeClasspath
         mainClass = 'dev.hodos.buildtools.PitestDiff'

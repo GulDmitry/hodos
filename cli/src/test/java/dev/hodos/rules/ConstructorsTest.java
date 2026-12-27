@@ -31,7 +31,8 @@ class ConstructorsTest {
                             || Stream.of(
                                     "picocli.CommandLine$IVersionProvider",
                                     "dev.hodos.adapter.profile.hook.Hook",
-                                    "org.gradle.api.Plugin")
+                                    "org.gradle.api.Plugin",
+                                    "org.pitest.mutationtest.build.MutationInterceptorFactory")
                                 .anyMatch(constructor.getOwner()::isAssignableTo))));
     constructors()
         .that()

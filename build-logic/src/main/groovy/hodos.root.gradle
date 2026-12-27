@@ -103,14 +103,30 @@ def changedClasses = changedMain.groupBy { ":${it.tokenize('/')[0]}".toString() 
     [(module): files.collect { it.replaceFirst('^[^/]+/src/main/java/', '') - '.java' }.collect { it.replace('/', '.') }]
 }
 ext.pitestDiff = [base: pitestBase, forkPoint: forkPoint, problem: problem, untracked: untracked, changedClasses: changedClasses]
+def quick = providers.gradleProperty('quick').isPresent()
+// Minutes at three times the longest measured run of a module's diff run (docs/decisions/0030); a module absent from it
+// has no measured run and takes the estimate.
+def pitestHangGuardMinutes = [':build-tools': 3]
+def pitestHangGuardEstimate = 30
+def filterJar = files(provider { project(':mutation-scope').tasks.named('jar').get().archiveFile }).builtBy(':mutation-scope:jar')
+def changedLinesFile = project(':build-tools').layout.buildDirectory.file('pitest-diff/changed-lines.txt')
 subprojects {
     afterEvaluate { // after hodos.conventions has set the whole module as the target
         def classes = changedClasses[path]
         if (classes) {
+            // Only the changed lines are mutated, each by the tests named after its class (docs/decisions/0030).
             pitest.targetClasses = classes.collectMany { [it, "${it}\$*".toString()] }
+            pitest.targetTests = classes.collect { "*${it.tokenize('.').last()}*".toString() }.unique()
+            pitest.features = ["+CHANGEDLINES(lines[${changedLinesFile.get().asFile.absolutePath}])".toString()]
+            dependencies.add('pitest', filterJar)
             // PIT writes no report when it finds no mutant, so an old one must not stand in for it.
             def report = layout.buildDirectory.file('reports/pitest/mutations.xml')
-            tasks.named('pitest') { doFirst { report.get().asFile.delete() } }
+            tasks.named('pitest') {
+                dependsOn ':build-tools:pitestDiffLines'
+                inputs.file(changedLinesFile).withPathSensitivity(PathSensitivity.NONE)
+                timeout = java.time.Duration.ofMinutes(pitestHangGuardMinutes.getOrDefault(path, pitestHangGuardEstimate))
+                doFirst { report.get().asFile.delete() }
+            }
         }
     }
 }
@@ -151,5 +167,18 @@ tasks.register('gate') {
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'
     dependsOn subprojects.collect { "${it.path}:build" }
     dependsOn 'check' // the root's own checks, cpdCheck among them (hodos.duplication)
-    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':cli:mcpOwn', ':cli:appIndexExample', ':cli:orgExample', ':build-tools:pitestDiff', ':build-tools:checkFixTrailers'
+    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':cli:mcpOwn', ':cli:appIndexExample', ':cli:orgExample', ':build-tools:checkFixTrailers'
+    if (!quick) {
+        dependsOn ':build-tools:pitestDiff'
+    }
+}
+
+// Every `test` ends in `pitestDiff` (docs/decisions/0030), but not a filtered run, which proves nothing about the change.
+if (!quick && !gradle.startParameter.taskNames.contains('--tests')) {
+    subprojects {
+        tasks.withType(Test).configureEach {
+            // A provider, not a path: the gate reach in cli reads this edge while projects are still configuring.
+            finalizedBy(provider { rootProject.project(':build-tools').tasks.named('pitestDiff') })
+        }
+    }
 }

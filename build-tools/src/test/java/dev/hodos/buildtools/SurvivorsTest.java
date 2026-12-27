@@ -108,6 +108,28 @@ class SurvivorsTest {
   }
 
   @Test
+  void aRegisterRowWhoseMutantWasNeverRunIsNotReportedStale() {
+    Survivors survivors =
+        new Survivors(
+            ChangedLines.of("", List.of()),
+            """
+            class\tmethod\tmutator\treason
+            dev.hodos.check.LinksGate\treport\tConditionalsBoundaryMutator\tthe count is never negative
+            """);
+
+    List<String> findings =
+        survivors.on(
+            List.of(
+                """
+                <mutations partial="true">
+                <mutation detected='true' status='KILLED' numberOfTestsRun='2'><sourceFile>LinksGate.java</sourceFile><mutatedClass>dev.hodos.check.LinksGate</mutatedClass><mutatedMethod>check</mutatedMethod><methodDescription>()Z</methodDescription><lineNumber>42</lineNumber><mutator>org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator</mutator><indexes><index>5</index></indexes><blocks><block>0</block></blocks><killingTest>dev.hodos.check.LinksGateTest</killingTest><description>changed conditional boundary</description></mutation>
+                </mutations>
+                """));
+
+    assertThat(findings).isEmpty();
+  }
+
+  @Test
   void aRegisterRowNoSurvivorMatchesIsReportedStale() {
     Survivors survivors =
         new Survivors(

@@ -28,7 +28,7 @@ public final class PitestDiff {
     }
   }
 
-  private static String read(String file) {
+  static String read(String file) {
     try {
       return Files.readString(Path.of(file));
     } catch (IOException e) {
