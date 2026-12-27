@@ -34,7 +34,7 @@ public final class AgentsGate implements Gate {
     String linter = answer.linter();
     Stream<Finding> pinned =
         pin
-            .filter(version -> !answer.stopped())
+            .filter(version -> !answer.stopped() && answer.failure().isEmpty())
             .filter(version -> !answer.version().equals(Optional.of(version)))
             .map(version -> unpinned(linter, version, answer))
             .stream();
@@ -59,6 +59,15 @@ public final class AgentsGate implements Gate {
     if (answer.stopped()) {
       return List.of(
           "the " + ID + " gate did not finish: " + answer.linter() + " passed its time limit");
+    }
+    if (answer.failure().isPresent()) {
+      return List.of(
+          "the "
+              + ID
+              + " gate did not run: "
+              + answer.linter()
+              + " failed: "
+              + answer.failure().get());
     }
     return answer.version().isEmpty() && pin.isEmpty()
         ? List.of("the " + ID + " gate did not run: no " + answer.linter() + " on the PATH")

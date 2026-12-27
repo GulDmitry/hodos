@@ -63,6 +63,14 @@ public final class AgnixLint implements AgentLint {
               + ": "
               + run.error().lines().findFirst().orElse(""));
     }
+    if (run.exit() == ERRORS_FOUND && run.output().isBlank() && !run.error().isBlank()) {
+      return new Answer(
+          AgnixReport.LINTER,
+          Optional.empty(),
+          List.of(),
+          false,
+          Optional.of(run.error().lines().findFirst().orElse("")));
+    }
     return report.read(run.output());
   }
 }

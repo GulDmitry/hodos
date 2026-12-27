@@ -112,6 +112,24 @@ class AgnixLintTest {
   }
 
   @Test
+  void aRunExitingWithOneAndNoReportAnswersTheFirstLineOfItsStandardError() throws IOException {
+    Files.writeString(
+        bin.resolve("agnix"), "#!/bin/sh\necho 'no such root' >&2\necho 'second' >&2\nexit 1\n");
+    Files.setPosixFilePermissions(
+        bin.resolve("agnix"), PosixFilePermissions.fromString("rwx------"));
+
+    assertThat(
+            new AgnixLint(
+                    root,
+                    Optional.empty(),
+                    new Program("agnix", List.of(bin), Duration.ofMinutes(1)))
+                .run())
+        .isEqualTo(
+            new AgentLint.Answer(
+                "agnix", Optional.empty(), List.of(), false, Optional.of("no such root")));
+  }
+
+  @Test
   void aRunExitingWithAnotherCodeIsRefusedNamingTheFirstLineOfItsStandardError()
       throws IOException {
     Files.writeString(

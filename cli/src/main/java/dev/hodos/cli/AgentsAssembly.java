@@ -5,11 +5,9 @@ import dev.hodos.adapter.process.Program;
 import dev.hodos.check.AgentsGate;
 import dev.hodos.core.config.AgentFiles;
 import dev.hodos.core.gate.Gate;
-import java.io.File;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Arrays;
-import java.util.Optional;
+import java.util.List;
 
 final class AgentsAssembly {
 
@@ -19,21 +17,9 @@ final class AgentsAssembly {
   private AgentsAssembly() {}
 
   // The program's name is fixed here, never read from the checked tree.
-  static Gate gate(Path root, AgentFiles agents) {
+  static Gate gate(Path root, AgentFiles agents, List<Path> programs) {
     return new AgentsGate(
-        new AgnixLint(
-            root,
-            agents.report().map(Path::of),
-            new Program(
-                LINTER,
-                Arrays.stream(
-                        Optional.ofNullable(System.getenv("PATH"))
-                            .orElse("")
-                            .split(File.pathSeparator))
-                    .filter(folder -> !folder.isEmpty())
-                    .map(Path::of)
-                    .toList(),
-                LIMIT)),
+        new AgnixLint(root, agents.report().map(Path::of), new Program(LINTER, programs, LIMIT)),
         agents.version());
   }
 }

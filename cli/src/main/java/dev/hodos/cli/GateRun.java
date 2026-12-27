@@ -74,7 +74,10 @@ record GateRun(
       progress.start();
       List<Gate> gates =
           Stream.concat(
-                  assembly.gates(root, configuration, reader).select(selected).stream(),
+                  assembly
+                      .gates(root, configuration, reader)
+                      .select(selected, HodosCommand.programsOf(spec))
+                      .stream(),
                   new ChangeGates(
                           earlier.map(folder ->
                               new RevisionAssembly().revision(folder, cache.declaredTypes())),

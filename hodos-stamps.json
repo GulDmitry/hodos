@@ -148,17 +148,22 @@
     "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:AgentsAssembly",
-    "fingerprint" : "a8afc712c10f42da88e044ea6aad28ede2cd987e65a1e86dd0760cdb76d1a6f3"
+    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
   }, {
     "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:AgentsGate",
-    "fingerprint" : "a8afc712c10f42da88e044ea6aad28ede2cd987e65a1e86dd0760cdb76d1a6f3"
+    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
+  }, {
+    "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
+    "kind" : "mentions",
+    "to" : "#code:AgnixLint",
+    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
   }, {
     "from" : "agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice",
     "kind" : "mentions",
     "to" : "#code:Program",
-    "fingerprint" : "a8afc712c10f42da88e044ea6aad28ede2cd987e65a1e86dd0760cdb76d1a6f3"
+    "fingerprint" : "2445a4c4945a635747d3a53178443e416ef3e763cde0fcf902354b288464250c"
   }, {
     "from" : "agent-files#requirement:a-pinned-linter-version-is-the-one-that-ran",
     "kind" : "mentions",
@@ -683,12 +688,12 @@
     "from" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
     "kind" : "mentions",
     "to" : "#code:CheckRun",
-    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
+    "fingerprint" : "6fa5305bae0da5be02aa7a7debfcd117b70c90213efc995eab65b5a911e0eb0b"
   }, {
     "from" : "cli#requirement:colour-follows-the-user-then-the-variables-then-the-terminal",
     "kind" : "mentions",
     "to" : "#code:ColourPolicy",
-    "fingerprint" : "370980ad0532502d046e6bc0a453af68b12e81545d1ed114dd0cd3ca13a4d639"
+    "fingerprint" : "6fa5305bae0da5be02aa7a7debfcd117b70c90213efc995eab65b5a911e0eb0b"
   }, {
     "from" : "cli#requirement:every-command-has-a-readme-row-and-a-usage-section",
     "kind" : "mentions",
@@ -2509,6 +2514,16 @@
     "kind" : "mentions",
     "to" : "#code:WorkflowsTest",
     "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
+  }, {
+    "from" : "release#requirement:the-native-binary-can-ask-for-a-terminal",
+    "kind" : "mentions",
+    "to" : "#code:NativeMetadataTest",
+    "fingerprint" : "b35e5636f6a8fce6a77f0a9573a160e45f4c3ac262429488bbdcdae3158befd0"
+  }, {
+    "from" : "release#requirement:the-native-binary-can-ask-for-a-terminal",
+    "kind" : "mentions",
+    "to" : "#code:StandardErrorProbe",
+    "fingerprint" : "b35e5636f6a8fce6a77f0a9573a160e45f4c3ac262429488bbdcdae3158befd0"
   }, {
     "from" : "spec-changes#requirement:a-behaviour-change-carries-its-change",
     "kind" : "mentions",

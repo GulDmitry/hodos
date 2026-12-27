@@ -22,6 +22,7 @@ import dev.hodos.check.TermsGate;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.gate.Gate;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -33,7 +34,8 @@ final class ContentGates {
       Map<String, Supplier<Gate>> all,
       Configuration configuration,
       ProfileReader reader,
-      Path root) {
+      Path root,
+      List<Path> programs) {
     SiteRoutes routes =
         new SiteRoutes(configuration.reach().siteRoot(), configuration.reach().siteUrls());
     all.put("links", () -> new LinksGate(routes));
@@ -53,7 +55,8 @@ final class ContentGates {
             new HiddenGate(
                 configuration.disclosure().hidden(),
                 new EntryFiles(root).read(configuration.disclosure().hidden().files())));
-    all.put("agents", () -> AgentsAssembly.gate(root, configuration.disclosure().agents()));
+    all.put(
+        "agents", () -> AgentsAssembly.gate(root, configuration.disclosure().agents(), programs));
     all.put("references", () -> new ReferencesGate(reader.allowed()));
     all.put("shape", ShapeGate::new);
     all.put("duplicates", DuplicatesGate::new);

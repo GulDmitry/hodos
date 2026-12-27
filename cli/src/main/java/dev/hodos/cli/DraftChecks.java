@@ -42,7 +42,7 @@ final class DraftChecks implements DraftJudge {
     List<Gate> gates =
         assembly
             .gates(root, configuration, reader)
-            .select(Set.of("evidence", "shape", "size", "duplicates"));
+            .select(Set.of("evidence", "shape", "size", "duplicates"), List.of());
     return gates.stream()
         .flatMap(gate -> gate.run(tree).findings().stream())
         .filter(finding -> finding.path().equals(page))

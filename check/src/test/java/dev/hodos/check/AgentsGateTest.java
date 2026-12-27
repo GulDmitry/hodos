@@ -88,6 +88,26 @@ class AgentsGateTest {
   }
 
   @Test
+  void aPinnedLinterFailingWithNoReportIsOneNoticeNamingItsLineAndNoFinding() {
+    AgentsGate gate =
+        new AgentsGate(
+            () ->
+                new AgentLint.Answer(
+                    "agnix",
+                    Optional.empty(),
+                    List.of(),
+                    false,
+                    Optional.of("cannot read the root")),
+            Optional.of("0.66.2"));
+
+    assertThat(gate.run(tree))
+        .isEqualTo(
+            new GateResult(
+                List.of(),
+                List.of("the agents gate did not run: agnix failed: cannot read the root")));
+  }
+
+  @Test
   void withoutLinterTheGateGivesOneNoticeAndNoFinding() {
     AgentsGate gate =
         new AgentsGate(

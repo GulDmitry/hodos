@@ -7,6 +7,9 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -39,6 +42,24 @@ class CheckCommandTest {
             "notes.md:1: document `notes.md` is linked from no document a root reaches"
                 + " [reachable]",
             "skills/review/SKILL.md:1: Skill front matter lacks `name` (agnix AS-002) [agents]");
+  }
+
+  @Test
+  void whenThePathIsEmptyThenTheNoLinterNoticeAndAnotherGatesFindingBothPrint() throws IOException {
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    StringWriter out = new StringWriter();
+    StringWriter err = new StringWriter();
+    CommandLine hodos =
+        Hodos.commandLine(Map.of("PATH", ""), false, InstantSource.fixed(Instant.EPOCH))
+            .setOut(new PrintWriter(out))
+            .setErr(new PrintWriter(err));
+
+    int exit = hodos.execute("check", root.toString(), "--no-cache");
+
+    assertThat(exit).isOne();
+    assertThat(out.toString())
+        .isEqualTo("README.md:1: link `missing.md` reaches no file [links]\n");
+    assertThat(err.toString()).contains("the agents gate did not run: no agnix on the PATH");
   }
 
   @Test

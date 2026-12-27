@@ -119,9 +119,9 @@ final class Gates {
     return gates;
   }
 
-  List<Gate> select(Set<String> ids) {
+  List<Gate> select(Set<String> ids, List<Path> programs) {
     SequencedMap<String, Supplier<Gate>> all = new LinkedHashMap<>();
-    ContentGates.put(all, configuration, reader, root);
+    ContentGates.put(all, configuration, reader, root, programs);
     all.put(
         "commands",
         () -> new CommandsGate(new TextTargets(root, configuration.commands().known())));
