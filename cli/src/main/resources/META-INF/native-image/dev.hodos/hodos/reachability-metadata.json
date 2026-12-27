@@ -1,4 +1,9 @@
 {
+  "foreign": {
+    "downcalls": [
+      { "returnType": "jint", "parameterTypes": ["jint"] }
+    ]
+  },
   "reflection": [
     { "type": "dev.hodos.adapter.advise.MeasurementRecords$Corpus", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.advise.MeasurementRecords$Keys", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

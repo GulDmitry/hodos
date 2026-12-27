@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.Map;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
@@ -29,7 +32,8 @@ class HelpGroupsTest {
   void aCommandInNoGroupRefusesTheCommandLineToBuild() {
     @Command(name = "stray")
     class Stray {}
-    CommandLine root = new CommandLine(new HodosCommand());
+    CommandLine root =
+        new CommandLine(new HodosCommand(InstantSource.fixed(Instant.EPOCH), Map.of()));
     root.addSubcommand(new Stray());
 
     assertThatThrownBy(() -> HelpGroups.install(root))
@@ -92,5 +96,18 @@ class HelpGroupsTest {
   @Test
   void checkSynopsisShowsTheDirectoryOptional() {
     assertThat(new TestRunBuilder().run("check", "--help").out()).contains("[<directory>]");
+  }
+
+  @Test
+  void whenColourIsAlwaysThenAnOptionNameInTheHelpCarriesAStyleEscape() {
+    String help = new TestRunBuilder().run("--color", "always", "--help").out();
+
+    assertThat(help).containsPattern("\u001b\\[(?:1|3\\d|4\\d)[;m][^\\n]*--color");
+  }
+
+  @Test
+  void whenColourIsNeverThenTheHelpHoldsNoEscape() {
+    assertThat(new TestRunBuilder().run("--color", "never", "--help").out())
+        .doesNotContain("\u001b");
   }
 }

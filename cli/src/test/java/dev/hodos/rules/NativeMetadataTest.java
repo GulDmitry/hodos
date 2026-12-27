@@ -42,4 +42,20 @@ class NativeMetadataTest {
                 .filter(type -> !type.matches("dev\\.hodos\\.(buildtools|gradle|harness)\\..*"))
                 .toList());
   }
+
+  @Test
+  void foreignMetadataHoldsTheIntegerDowncallOfTheTerminalProbe() {
+    Map<?, ?> metadata =
+        (Map<?, ?>)
+            new Load(LoadSettings.builder().build())
+                .loadFromString(
+                    codeBase.text(
+                        "cli/src/main/resources/META-INF/native-image/dev.hodos/hodos/"
+                            + "reachability-metadata.json"));
+
+    Map<?, ?> foreign = (Map<?, ?>) metadata.get("foreign");
+    assertThat(foreign == null ? null : foreign.get("downcalls"))
+        .as("a native image links a libc call only when its signature is listed")
+        .isEqualTo(List.of(Map.of("returnType", "jint", "parameterTypes", List.of("jint"))));
+  }
 }

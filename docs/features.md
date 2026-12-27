@@ -27,7 +27,7 @@ findings never fail a run until set gating) or `planned` (named in a spec, no co
 | `hodos --help` by group, an error that names its fix, colour by terminal and variables, progress on a slow run | built | [research](research/cli-usability.md) |
 | `hodos completion bash\|zsh`: a script completing the commands, the gates and the options, shipped in the distribution | built | [research](research/cli-usability.md) |
 | A web interface | deferred: [recommendation](research/cli-usability.md#a-web-interface), reopened by two requests from distinct users to read findings or the index with neither a terminal nor an editor | [research](research/cli-usability.md#a-web-interface) |
-| The distribution zip, and a native binary for Linux and macOS | built, the native binary experimental | [release](../openspec/specs/release/spec.md) |
+| The distribution zip, and a native binary for Linux and macOS | built, the native binary experimental; its progress line unverified, the downcall metadata added with no GraalVM to build it (2026-12-27) | [release](../openspec/specs/release/spec.md) |
 | The change workflow of hodos itself: a change per behaviour, a postmortem per fix | built | [spec-changes](../openspec/specs/spec-changes/spec.md) |
 | `hodos org generate` stores for an agent's task success: +0.27, error 0.22 over 30 runs; the benefit is unmeasured | experimental | [measurement](measurements/organization.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17) |
 | `hodos org draft`: a model drafts requirements over the facts of one capability, under a draft marker | experimental | [measurement](measurements/organization.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) |

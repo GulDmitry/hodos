@@ -107,6 +107,8 @@ graalvmNative {
             mainClass = application.mainClass
             // The plugin builds a shared library by default wherever `java-library` is applied, as hodos.conventions does.
             sharedLibrary = false
+            // The terminal probe calls libc through the foreign linker, which a native image allows only with this.
+            buildArgs.add(nativeAccess)
         }
     }
 }

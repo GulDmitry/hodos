@@ -39,6 +39,15 @@ removed; `json` and `sarif` SHALL carry no escape (`CheckRun`).
 - **WHEN** both `NO_COLOR` and `FORCE_COLOR` are set and `--color` is `auto`
 - **THEN** no escape is printed
 
+### Requirement: The help is styled when colour is on
+The help SHALL style its option names and commands when colour is on, and hold no escape when it is off (`ColourPolicy`).
+#### Scenario: The help under always
+- **WHEN** `hodos --color always --help` runs
+- **THEN** an option name carries a style escape
+#### Scenario: The help under never
+- **WHEN** `hodos --color never --help` runs
+- **THEN** the help holds no escape
+
 ### Requirement: A slow run on a terminal names the gate running
 When standard error itself is a terminal and a run of `hodos check` is past two seconds, each gate starting SHALL be
 named on one line of standard error, rewritten in place and cleared before the findings (`Progress`).

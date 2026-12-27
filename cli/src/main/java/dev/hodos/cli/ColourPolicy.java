@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import java.util.Map;
+import picocli.CommandLine.Help;
 import picocli.CommandLine.Help.Ansi;
 import picocli.CommandLine.Help.ColorScheme;
 
@@ -16,7 +17,7 @@ record ColourPolicy(Ansi ansi) {
   }
 
   ColorScheme scheme() {
-    return new ColorScheme.Builder(ansi).build();
+    return Help.defaultColorScheme(ansi);
   }
 
   private static Ansi fromEnvironment(Map<String, String> environment) {
