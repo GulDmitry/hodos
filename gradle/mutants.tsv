@@ -68,3 +68,5 @@ dev.hodos.adapter.treesitter.PhpRoutes	chain	VoidMethodCallMutator	the hits come
 dev.hodos.adapter.treesitter.PhpRoutes	lambda$chain$0	PrimitiveReturnsMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
 dev.hodos.adapter.treesitter.PhpRoutes	lambda$chain$1	PrimitiveReturnsMutator	the hits come in document order, so the entries enclosing one entry are already outermost first
 dev.hodos.adapter.bpmn.BpmnReader	parse	VoidMethodCallMutator	ProcessLayer refuses a document type declaration before BpmnReader runs, so each of the three XMLInputFactory hardening properties backs up the other two and none is reached alone; closing a reader over a StringReader frees nothing
+dev.hodos.adapter.graphql.Declared$Parsed	end	ConditionalsBoundaryMutator	a definition starts on a line that is not blank, a closing brace or a comment, so the line the walk stops on is never closing
+dev.hodos.adapter.scip.ScipIndex	lambda$edges$6	BooleanTrueReturnValsMutator	a definition is of a symbol its own mount defines, so its owners hold that mount and keepFirst joins nothing

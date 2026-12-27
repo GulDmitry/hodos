@@ -42,4 +42,40 @@ class SharedReadsTest {
 
     assertThat(counting.queries()).filteredOn("java/constants"::equals).hasSize(1);
   }
+
+  @Test
+  void parsedFileStaysOpenForEveryLayerUntilTheSharingEndsAndIsParsedAgainAfterIt() {
+    FakeCountingQueries counting = new FakeCountingQueries();
+    SharedReads shared = new SharedReads(counting);
+
+    shared.parse("java", "A.java", "class A {}\n").close();
+
+    assertThat(counting.closedFiles()).isEmpty();
+
+    shared.close();
+    shared.parse("java", "A.java", "class A {}\n");
+
+    assertThat(counting.closedFiles()).containsExactly("A.java");
+    assertThat(counting.parsedFiles()).containsExactly("A.java", "A.java");
+  }
+
+  @Test
+  void fileWhoseTextChangedIsParsedAgainAndItsOldParseIsClosed() {
+    FakeCountingQueries counting = new FakeCountingQueries();
+    SharedReads shared = new SharedReads(counting);
+
+    shared.parse("java", "A.java", "class A {}\n");
+    shared.parse("java", "A.java", "class A { int x; }\n");
+
+    assertThat(counting.parsedFiles()).containsExactly("A.java", "A.java");
+    assertThat(counting.closedFiles()).containsExactly("A.java");
+  }
+
+  @Test
+  void parseErrorOfSharedFileIsTheErrorOfTheFileItself() {
+    SharedReads shared = new SharedReads(new FakeCountingQueries());
+
+    assertThat(shared.parse("java", "Bad.java", "class { {\n").parseError()).isPresent();
+    assertThat(shared.parse("java", "A.java", "class A {}\n").parseError()).isEmpty();
+  }
 }

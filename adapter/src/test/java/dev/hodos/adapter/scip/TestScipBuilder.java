@@ -26,11 +26,15 @@ final class TestScipBuilder {
   }
 
   static Occurrence definition(String symbol, int line) {
-    return new Occurrence(symbol, line, DEFINITION);
+    return new Occurrence(symbol, line, DEFINITION, true);
   }
 
   static Occurrence reference(String symbol, int line) {
-    return new Occurrence(symbol, line, 0);
+    return new Occurrence(symbol, line, 0, true);
+  }
+
+  static Occurrence unpackedReference(String symbol, int line) {
+    return new Occurrence(symbol, line, 0, false);
   }
 
   ScipIndex.Input input(String mount, String indexed, String checkedOut) {
@@ -60,20 +64,26 @@ final class TestScipBuilder {
     return bytes.toByteArray();
   }
 
-  record Occurrence(String symbol, int line, int roles) {
+  record Occurrence(String symbol, int line, int roles, boolean packed) {
 
     byte[] bytes() {
       return write(this::fields);
     }
 
     private void fields(CodedOutputStream out) throws IOException {
-      byte[] range =
-          write(packed -> {
-            packed.writeInt32NoTag(line);
-            packed.writeInt32NoTag(0);
-            packed.writeInt32NoTag(5);
-          });
-      out.writeByteArray(1, range);
+      if (packed) {
+        byte[] range =
+            write(values -> {
+              values.writeInt32NoTag(line);
+              values.writeInt32NoTag(0);
+              values.writeInt32NoTag(5);
+            });
+        out.writeByteArray(1, range);
+      } else {
+        out.writeInt32(1, line);
+        out.writeInt32(1, 0);
+        out.writeInt32(1, 5);
+      }
       out.writeString(2, symbol);
       out.writeInt32(3, roles);
     }

@@ -35,6 +35,8 @@ class JpaFactsTest {
     assertThat(facts.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#entity:jpa:Order", "#field:jpa:order.order_no", "#field:jpa:order.qty");
+    assertThat(facts.facts().nodes())
+        .allSatisfy(node -> assertThat(node.fields()).doesNotContainKey("display"));
     assertThat(facts.facts().nodes().get(1).fields())
         .containsEntry("nullable", "false")
         .containsEntry("type", "text");
@@ -65,6 +67,9 @@ class JpaFactsTest {
     assertThat(facts.facts().nodes())
         .filteredOn(node -> node.id().value().startsWith("#entity"))
         .allSatisfy(node -> assertThat(node.fields()).containsEntry("display", "jpa:Order"));
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().startsWith("#field"))
+        .allSatisfy(node -> assertThat(node.fields()).containsEntry("display", "jpa:order.qty"));
   }
 
   @Test
@@ -205,5 +210,65 @@ class JpaFactsTest {
             new JpaFacts(new TreeSitterQueries(), new TreeMap<>(Map.of("A.java", "class A {}\n")))
                 .kinds())
         .isEmpty();
+  }
+
+  @Test
+  void fieldOfClassTwoLevelsDeepIsNamedByTheOuterToTheInnerClassInOrder() {
+    JpaFacts facts =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Order.java",
+                    """
+                    @Entity
+                    class Order {
+                      static class Line {
+                        static class Part {
+                          private int qty;
+                        }
+                      }
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("#entity:jpa:Order", "#field:jpa:order.line.part.qty");
+  }
+
+  @Test
+  void entityNestedInPlainClassNamesItsFieldsWithoutTheEnclosingClass() {
+    JpaFacts facts =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "Outer.java",
+                    """
+                    class Outer {
+                      @Entity
+                      static class Order {
+                        private int qty;
+                      }
+                    }
+                    """)));
+
+    assertThat(facts.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder("#entity:jpa:Order", "#field:jpa:order.qty");
+  }
+
+  @Test
+  void enumOfFileWithTwoEnumsCarriesTheSpanOfItsOwnDeclaration() {
+    JpaFacts facts =
+        new JpaFacts(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of("Status.java", "enum Kind { A }\nenum Status { OPEN, CLOSED }\n")));
+
+    assertThat(facts.facts().nodes())
+        .filteredOn(node -> node.id().value().contains("status"))
+        .singleElement()
+        .satisfies(node -> assertThat(node.span().firstLine()).isEqualTo(2));
   }
 }

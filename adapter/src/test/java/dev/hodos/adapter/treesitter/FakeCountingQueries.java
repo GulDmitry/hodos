@@ -11,6 +11,7 @@ final class FakeCountingQueries implements SourceQueries {
   private final List<String> parsedFiles = new ArrayList<>();
   private final List<String> queriedFiles = new ArrayList<>();
   private final List<String> queries = new ArrayList<>();
+  private final List<String> closedFiles = new ArrayList<>();
 
   private final SourceQueries real = new TreeSitterQueries();
 
@@ -24,6 +25,10 @@ final class FakeCountingQueries implements SourceQueries {
 
   List<String> queries() {
     return queries;
+  }
+
+  List<String> closedFiles() {
+    return closedFiles;
   }
 
   @Override
@@ -45,6 +50,7 @@ final class FakeCountingQueries implements SourceQueries {
 
       @Override
       public void close() {
+        closedFiles.add(file);
         parsed.close();
       }
     };

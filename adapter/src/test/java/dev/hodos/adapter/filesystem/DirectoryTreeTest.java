@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.hodos.adapter.profile.ProfileReader;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Diagnostic;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -209,5 +211,30 @@ class DirectoryTreeTest {
     assertThat(tree.graph().nodes())
         .extracting(Node::id)
         .doesNotContain(new CanonicalId("billing/" + manifest));
+  }
+
+  @Test
+  void overlayPageIsHeldReadAndListedInPlaceOfTheDiskAndTheCodeMentionRulesAreTheProfiles()
+      throws IOException {
+    Files.writeString(root.resolve("README.md"), "# One\n");
+    ProfileReader reader =
+        new Profiles()
+            .loaded(
+                "acme/profile.yml",
+                """
+                {profile: acme, version: 1, schema: hodos-profile/1,
+                files: [{id: page, glob: '**/*.md'}],
+                code-mentions: [{pattern: '(?P<id>R\\d+)', namespace: requirement}]}
+                """);
+    DirectoryTree tree =
+        new DirectoryTree(root, reader, Map.of("README.md", "# Two\n", "docs/new.md", "# New\n"));
+
+    assertThat(tree.holds("docs/new.md")).isTrue();
+    assertThat(tree.text("docs/new.md")).contains("# New\n");
+    assertThat(tree.text("README.md")).contains("# Two\n");
+    assertThat(tree.sources())
+        .containsEntry("README.md", "# Two\n")
+        .containsEntry("docs/new.md", "# New\n");
+    assertThat(tree.codeMentions()).isNotEmpty().isEqualTo(reader.codeMentions());
   }
 }

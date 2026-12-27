@@ -2,6 +2,7 @@ package dev.hodos.adapter.scip;
 
 import static dev.hodos.adapter.scip.TestScipBuilder.definition;
 import static dev.hodos.adapter.scip.TestScipBuilder.reference;
+import static dev.hodos.adapter.scip.TestScipBuilder.unpackedReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -92,5 +93,67 @@ class ScipIndexTest {
     assertThat(ScipIndex.references(List.of(web)).diagnostics())
         .extracting(Diagnostic::code)
         .containsExactly("parse-error");
+  }
+
+  @Test
+  void localAndEmptySymbolsDefinedInOneMountJoinNothingWhenAnotherMountNamesThem() {
+    ScipIndex.Input owner =
+        new TestScipBuilder()
+            .document("src/Orders.java", definition("local 3", 1), definition("", 2))
+            .input("api", "", "");
+    ScipIndex.Input web =
+        new TestScipBuilder()
+            .document("src/Cart.java", reference("local 3", 1), reference("", 2))
+            .input("web", "", "");
+
+    assertThat(ScipIndex.references(List.of(owner, web)).edges()).isEmpty();
+  }
+
+  @Test
+  void edgesAreOrderedByTheDependentMountThenByTheMountItDependsOn() {
+    String stored = "scip-java maven acme store 1.0 acme/Store#put().";
+    ScipIndex.Input store =
+        new TestScipBuilder()
+            .document("src/Store.java", definition(stored, 1))
+            .input("store", "", "");
+    ScipIndex.Input web =
+        new TestScipBuilder().document("src/Cart.java", reference(order, 3)).input("web", "", "");
+    ScipIndex.Input app =
+        new TestScipBuilder().document("src/Main.java", reference(stored, 3)).input("app", "", "");
+
+    assertThat(ScipIndex.references(List.of(api, store, web, app)).edges())
+        .extracting(Edge::from, Edge::to)
+        .containsExactly(
+            tuple(new CanonicalId("#repository:app"), new CanonicalId("#repository:store")),
+            tuple(new CanonicalId("#repository:web"), new CanonicalId("#repository:api")));
+  }
+
+  @Test
+  void twoReferencesOnOneLineKeepTheFirstOneRead() {
+    String other = "scip-java maven acme orders 1.0 acme/Orders#cancel().";
+    ScipIndex.Input owner =
+        new TestScipBuilder()
+            .document("src/Orders.java", definition(order, 1), definition(other, 2))
+            .input("api", "", "");
+    ScipIndex.Input web =
+        new TestScipBuilder()
+            .document("src/Cart.java", reference(order, 5), reference(other, 5))
+            .input("web", "", "");
+
+    assertThat(ScipIndex.references(List.of(owner, web)).edges())
+        .extracting(Edge::reference)
+        .containsExactly(order);
+  }
+
+  @Test
+  void rangeWrittenAsSeparateNumbersGivesTheSameLineAsPackedOne() {
+    ScipIndex.Input web =
+        new TestScipBuilder()
+            .document("src/Cart.java", unpackedReference(order, 41))
+            .input("web", "", "");
+
+    assertThat(ScipIndex.references(List.of(api, web)).edges())
+        .extracting(Edge::span)
+        .containsExactly(new Span("../web/src/Cart.java", 42, 42));
   }
 }

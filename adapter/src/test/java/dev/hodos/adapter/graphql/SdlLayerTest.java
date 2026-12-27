@@ -138,4 +138,57 @@ class SdlLayerTest {
         .isEqualTo("api/bad.graphql");
     assertThat(layer.named("Query.orders")).isEqualTo(Optional.empty());
   }
+
+  @Test
+  void typesNamedInTheSchemaDefinitionAreTheRootsAndQueryIsThenAnEntity() {
+    SdlLayer layer =
+        new SdlLayer(
+            new TreeMap<>(
+                Map.of(
+                    "api/shop.graphql",
+                    """
+                    schema { query: Root mutation: Writes }
+
+                    type Root { orders: Int }
+
+                    type Writes { cancel: Int }
+
+                    type Query { note: String }
+                    """)));
+
+    assertThat(layer.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactlyInAnyOrder(
+            "#operation:Root.orders",
+            "#operation:Writes.cancel",
+            "#entity:Query",
+            "#field:graphql:query.note");
+  }
+
+  @Test
+  void inputObjectIsEntityWithItsFieldsAndTheLastTypeOfFileEndsOnItsLastField() {
+    SdlLayer layer =
+        new SdlLayer(
+            new TreeMap<>(
+                Map.of(
+                    "api/shop.graphql",
+                    "input OrderFilter {\n  status: String!\n  tags: [String!]\n  limit: Int\n}")));
+
+    assertThat(layer.facts().nodes())
+        .filteredOn(node -> node.kind() == NodeKind.ENTITY)
+        .extracting(Node::id, Node::span)
+        .containsExactly(
+            org.assertj.core.groups.Tuple.tuple(
+                new CanonicalId("#entity:OrderFilter"), new Span("api/shop.graphql", 1, 4)));
+    assertThat(layer.facts().nodes())
+        .filteredOn(node -> node.kind() == NodeKind.FIELD)
+        .extracting(node -> node.id().value(), Node::span, node -> node.fields().get("type"))
+        .containsExactlyInAnyOrder(
+            org.assertj.core.groups.Tuple.tuple(
+                "#field:graphql:orderfilter.status", new Span("api/shop.graphql", 2, 2), "text"),
+            org.assertj.core.groups.Tuple.tuple(
+                "#field:graphql:orderfilter.tags", new Span("api/shop.graphql", 3, 3), null),
+            org.assertj.core.groups.Tuple.tuple(
+                "#field:graphql:orderfilter.limit", new Span("api/shop.graphql", 4, 4), "integer"));
+  }
 }

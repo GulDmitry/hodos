@@ -108,4 +108,29 @@ class AsyncApiLayerTest {
           assertThat(diagnostic.subject()).contains("Duplicate").contains("channels");
         });
   }
+
+  @Test
+  void channelEndsOnTheLastLineOfMultiLineTextAndNotOnTheLineItStarts() {
+    AsyncApiLayer layer =
+        new AsyncApiLayer(
+            new TreeMap<>(
+                Map.of(
+                    "events/asyncapi.yaml",
+                    """
+                    channels:
+                      first:
+                        description: |
+                          line one
+                          line two
+                      second:
+                        description: |
+                          only line
+                    """)));
+
+    assertThat(layer.facts().nodes())
+        .extracting(node -> node.id().value(), Node::span)
+        .containsExactly(
+            tuple("#message:first", new Span("events/asyncapi.yaml", 2, 5)),
+            tuple("#message:second", new Span("events/asyncapi.yaml", 6, 8)));
+  }
 }

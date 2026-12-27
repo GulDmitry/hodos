@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Node;
+import dev.hodos.core.tree.Comment;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,5 +49,18 @@ class KeptTreeTest {
     assertThat(tree.holds("README.md")).isTrue();
     assertThat(tree.holds("gone.md")).isFalse();
     assertThat(tree.kinds()).isEqualTo(read.kinds()).isNotEmpty();
+  }
+
+  @Test
+  void commentsOfMarkdownPageAreItsHtmlCommentsAndOtherPathsHoldNone() throws IOException {
+    Files.writeString(root.resolve("README.md"), "# One\n\n<!-- note for the owner -->\n");
+    Files.writeString(root.resolve("notes.txt"), "<!-- not a page -->\n");
+    KeptTree tree = new KeptTree(new DirectoryTree(root, new Profiles().reader("openspec", root)));
+
+    assertThat(tree.comments("README.md"))
+        .extracting(Comment::text)
+        .containsExactly("note for the owner");
+    assertThat(tree.comments("notes.txt")).isEmpty();
+    assertThat(tree.comments("gone.md")).isEmpty();
   }
 }
