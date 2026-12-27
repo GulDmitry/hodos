@@ -13,6 +13,7 @@ public final class TestSettingsBuilder {
                 "branch=release",
                 "gate.end.suites=gate --rerun-tasks",
                 "gate.commit.suites=gate",
+                "merge.suites=compileJava compileTestJava -q",
                 "session.flags=--permission-mode auto"))
         + "\n";
   }

@@ -4,12 +4,14 @@ import dev.hodos.harness.agent.BriefVerb;
 import dev.hodos.harness.agent.IssuesVerb;
 import dev.hodos.harness.agent.ReportsVerb;
 import dev.hodos.harness.agent.SpawnVerb;
+import dev.hodos.harness.board.MeasureVerb;
 import dev.hodos.harness.board.ReadyVerb;
 import dev.hodos.harness.budget.LimitsVerb;
 import dev.hodos.harness.budget.RefusedVerb;
 import dev.hodos.harness.gate.CommitGateVerb;
 import dev.hodos.harness.gate.GateVerb;
 import dev.hodos.harness.gate.MergeVerb;
+import dev.hodos.harness.gate.SquashVerb;
 import dev.hodos.harness.launch.FreeSlotsVerb;
 import dev.hodos.harness.launch.MayLaunchVerb;
 import dev.hodos.harness.launch.PaceVerb;
@@ -54,6 +56,7 @@ final class Verbs {
           new GateVerb(loop),
           new CommitGateVerb(loop),
           new MergeVerb(loop),
+          new SquashVerb(loop),
           new DoneVerb(loop),
           new ContextVerb(loop),
           new TickVerb(loop),
@@ -61,6 +64,7 @@ final class Verbs {
           new SpawnVerb(loop),
           new BriefVerb(loop),
           new ReadyVerb(loop),
+          new MeasureVerb(loop),
           new ReportsVerb(loop),
           new IssuesVerb(loop),
           new LimitsVerb(loop),

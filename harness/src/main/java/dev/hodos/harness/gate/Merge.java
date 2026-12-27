@@ -13,19 +13,20 @@ import java.util.stream.Stream;
 
 // Each named branch is cherry-picked onto the checked-out branch in the order given: its
 // decision records numbered, its worktree's git-ignored `local/` copied without overwriting, its
-// worktree removed; a conflict aborts that pick and stops the merge. The compile runs last.
+// worktree removed; a conflict aborts that pick and stops the merge. The configured suites run
+// last.
 final class Merge {
-
-  private static final String COMPILE = "compileJava compileTestJava -q";
 
   private final Context context;
   private final Git git;
   private final DecisionNumbers numbers;
+  private final MergeChecks checks;
 
   Merge(Context context) {
     this.context = context;
     this.git = new Git(context);
     numbers = new DecisionNumbers(context, git);
+    checks = new MergeChecks(context);
   }
 
   int run(List<String> branches) {
@@ -51,7 +52,7 @@ final class Merge {
       settle(branch);
       merged++;
     }
-    int compile = new Suites(context).run("Merge compile", context.repository(), List.of(COMPILE));
+    int compile = checks.run();
     print(
         "merged %d branches head=%s compile_exit=%d"
             .formatted(merged, git.out("rev-parse", "--short", "HEAD"), compile));

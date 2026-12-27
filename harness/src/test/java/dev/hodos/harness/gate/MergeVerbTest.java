@@ -45,6 +45,7 @@ class MergeVerbTest {
     assertThat(repository.resolve("local/note.txt")).hasContent("from the tree");
     assertThat(repository.resolve("local/keep.txt")).hasContent("main");
     assertThat(loop.terminal())
+        .contains("Merge compile runs now: compileJava compileTestJava -q")
         .contains(
             "merged 2 branches head="
                 + git.git("rev-parse", "--short", "HEAD")
@@ -163,5 +164,28 @@ class MergeVerbTest {
     assertThat(exit).isZero();
     assertThat(git.git("show", "--name-only", "--format=", "HEAD")).contains("0029-x.md");
     assertThat(git.git("status", "--porcelain")).isEmpty();
+  }
+
+  @Test
+  void whenTheConfiguredSuiteIsRedThenBothPicksStayAndTheExitIs1() throws Exception {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .branch("one", "a.txt", "a", "first")
+            .branch("two", "b.txt", "b", "second");
+    Files.writeString(repository.resolve("gradlew"), "#!/bin/sh\nexit 3\n");
+    HostPrograms programs = new HostPrograms();
+    TestLoopBuilder loop =
+        new TestLoopBuilder(repository)
+            .ports(
+                new TestPortsBuilder()
+                    .programs(programs)
+                    .repo(new GitRepo(programs, repository))
+                    .build());
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(git.git("log", "--format=%s", "-3")).isEqualTo("second\nfirst\nstart");
+    assertThat(loop.terminal()).contains("compile_exit=1");
   }
 }

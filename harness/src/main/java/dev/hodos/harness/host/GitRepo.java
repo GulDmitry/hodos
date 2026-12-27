@@ -1,5 +1,6 @@
 package dev.hodos.harness.host;
 
+import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.Program;
 import dev.hodos.harness.port.Programs;
 import dev.hodos.harness.port.Repo;
@@ -7,10 +8,8 @@ import dev.hodos.harness.port.Worktree;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 public final class GitRepo implements Repo {
 
@@ -53,8 +52,15 @@ public final class GitRepo implements Repo {
     return List.copyOf(trees);
   }
 
+  @Override
+  public Outcome git(Path folder, List<String> arguments) {
+    List<String> command = new ArrayList<>();
+    command.add("git");
+    command.addAll(arguments);
+    return programs.run(new Program(command, folder, Map.of(), "", LIMIT));
+  }
+
   private String git(String... arguments) {
-    List<String> command = Stream.concat(Stream.of("git"), Arrays.stream(arguments)).toList();
-    return programs.run(new Program(command, repository, Map.of(), "", LIMIT)).output().strip();
+    return git(repository, List.of(arguments)).output().strip();
   }
 }

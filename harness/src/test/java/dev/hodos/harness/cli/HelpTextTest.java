@@ -16,7 +16,8 @@ class HelpTextTest {
     assertThat(text)
         .contains("--pace", "--slots", "--free-slots", "--handoff", "--gate", "--commit-gate")
         .contains("--done", "--context", "--tick", "--may-launch", "--spawn", "--reports")
-        .contains("--issues", "--limits", "--refused", "--version", "--completion");
+        .contains("--issues", "--limits", "--refused", "--version", "--completion")
+        .contains("--squash", "--measure");
   }
 
   @Test
