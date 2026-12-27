@@ -18,8 +18,8 @@ change leaves the spec it touches better than it found it.
 **A smell met becomes a check in the same turn; a check red twice changes the brief, not the code**: a fix names its
 `Class`, `Uncaught` and `Prevents` ([`spec-changes`](openspec/specs/spec-changes/spec.md), `checkFixTrailers`).
 **Any size by design**: a spec, its index and their files may each be larger than any model's context and any one
-process's memory; no answer, model input or memory use grows with the tree, so one way of working serves a small tree and
-a giant one.
+process's memory, so one way of working serves a small tree and a giant one: the index is a search structure read only where
+a query lands, the spec is loaded in chunks along the graph, and the work is optimised, never refused by a token limit.
 **Evidence first**: a design choice cites a paper or primary page with its check date in [`docs/research/`](docs/research/README.md),
 or is marked unmeasured and gets a `nav` or fixture experiment that settles it; an unverified claim says so.
 
