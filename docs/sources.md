@@ -263,7 +263,6 @@ Cadence: every refresh, with the dependency bumps. The version's home is the fil
 | PIT JUnit 5 plugin | <https://github.com/pitest/pitest-junit5-plugin> | 1.2.3, `libs.versions.toml` | 2026-12-23 |
 | PMD | <https://github.com/pmd/pmd> | 7.29.0, `libs.versions.toml` | 2026-12-23 |
 | CPD Gradle plugin | <https://github.com/aaschmid/gradle-cpd-plugin> | 4.0, `libs.versions.toml` | 2026-12-23 |
-| SnakeYAML Engine | <https://bitbucket.org/snakeyaml/snakeyaml-engine> | 3.0.1, `libs.versions.toml`; 3.2 is out, 2026-10-03 | 2026-12-25 |
 | RE2/J | <https://github.com/google/re2j> | 1.9, `libs.versions.toml` | 2026-12-23 |
 | Spotless | <https://github.com/diffplug/spotless> | 8.11.0, `libs.versions.toml` | 2026-12-23 |
 | GitHub Actions | <https://docs.github.com/en/actions> | each action's commit and version: its `uses:` line in `.github/workflows/` | 2026-12-23 |

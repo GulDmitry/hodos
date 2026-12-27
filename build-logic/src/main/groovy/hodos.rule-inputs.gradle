@@ -1,0 +1,95 @@
+// What the rule tests need of the build, handed over as facts and nothing else: which checks each source set got, which
+// verification tasks exist, each task's declared edges, which tasks call a model. The walk over the edges is Java and
+// tested (rules/TaskGraph); applied by `rules` alone (docs/decisions/0031).
+def modules = rootProject.subprojects
+// Read once this module is evaluated: Spotless sets its targets only then.
+afterEvaluate {
+    modules.findAll { it != project }.each { evaluationDependsOn(it.path) }
+    def checked = modules.collectMany { module ->
+        module.sourceSets.collect { set ->
+            def compile = module.tasks.named(set.compileJavaTaskName).get()
+            def checks = []
+            if (compile.options.compilerArgs.containsAll(['-Xlint:all,-processing', '-Werror'])) checks << 'werror'
+            if (compile.options.errorprone.enabled.get()) checks << 'errorprone'
+            if (compile.options.errorprone.checks.get()['NullAway'] == net.ltgt.gradle.errorprone.CheckSeverity.ERROR) checks << 'nullaway'
+            if (module.tasks.named('spotlessJava').get().target.files.containsAll(set.allJava.files)) checks << 'spotless'
+            if (module.tasks.names.contains(set.getTaskName('checkstyle', null))) checks << 'checkstyle'
+            if (module.tasks.names.contains(set.getTaskName('pmd', null))) checks << 'pmd'
+            if (rootProject.tasks.named('cpdCheck').get().source.files.containsAll(set.allJava.files)) checks << 'cpd'
+            def classBranches = module.tasks.named('jacocoTestCoverageVerification').get().violationRules.rules.any { rule ->
+                rule.element == 'CLASS' && rule.limits.any { it.counter == 'BRANCH' && it.value == 'COVEREDRATIO' && it.minimum > 0 }
+            }
+            if (classBranches) checks << 'class-branches'
+            "${module.name}/src/${set.name}/java=${checks.join(',')}".toString()
+        }
+    }
+    def everyTask = rootProject.allprojects.collectMany { it.tasks.toList() }
+    def verification = everyTask.findAll { it.group == 'verification' || it instanceof VerificationTask }.collect { it.path }.sort()
+    // Declared edges only: inferring a task's dependencies from its inputs resolves them, refused at configuration time.
+    def declared
+    declared = { Task owner, Object item ->
+        if (item instanceof Task) return [item]
+        if (item instanceof CharSequence) return [owner.project.tasks.findByPath(item.toString())].findAll()
+        if (item instanceof Provider) return declared(owner, item.get())
+        if (item instanceof Closure) return declared(owner, item.call(owner))
+        if (item instanceof java.util.concurrent.Callable) return declared(owner, item.call())
+        if (item instanceof TaskDependency) return item.getDependencies(owner) as List
+        if (item instanceof Buildable) return item.buildDependencies.getDependencies(owner) as List
+        if (item instanceof Iterable || item instanceof Object[]) return item.collectMany { declared(owner, it) }
+        throw new GradleException("A dependency of ${owner.path} is of a kind the gate reach does not read: ${item.getClass()}")
+    }
+    def paths = { Task owner, Object items -> declared(owner, items).collect { it.path }.unique().sort().join(',') }
+    // `task=dependencies|finalizers`: a task with neither is left out.
+    def edges = everyTask.sort { it.path }.findResults { task ->
+        def dependencies = paths(task, task.dependsOn)
+        def finalizers = paths(task, task.finalizedBy)
+        dependencies || finalizers ? "${task.path}=${dependencies}|${finalizers}".toString() : null
+    }
+    // A task that starts `nav` may call a model; the gate is deterministic and reaches none of them.
+    def modelled = everyTask.findAll { it instanceof JavaExec && it.args && it.args.first() == 'nav' }.collect { it.path }.sort()
+    def linted = modules.collectMany { module ->
+        module.tasks.matching { it instanceof Checkstyle || it instanceof Pmd || it instanceof JacocoReport || it instanceof JacocoCoverageVerification }
+            .collect { it.path }
+    }.sort()
+    // What a coverage task waits for: its declared dependencies and the tasks it must run after.
+    def after = modules.collectMany { module ->
+        module.tasks.matching { it instanceof JacocoReport || it instanceof JacocoCoverageVerification }.collect { task ->
+            def before = declared(task, task.dependsOn) + (task.mustRunAfter.getDependencies(task) as List)
+            "${task.path}<${before.collect { it.path }.unique().sort().join(',')}".toString()
+        }
+    }.sort()
+    tasks.named('test') {
+        dependsOn modules.collectMany { module -> module.sourceSets.collect { "${module.path}:${it.classesTaskName}" } }
+        def classDirs = files(modules.collectMany { module -> module.sourceSets.collect { it.output.classesDirs } })
+        inputs.files(classDirs).withPropertyName('everyClass').withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property('checked', checked)
+        inputs.property('verification', verification)
+        inputs.property('edges', edges)
+        inputs.property('modelled', modelled)
+        inputs.files(fileTree(rootDir) {
+            include 'gradle/**'
+            include 'build-logic/*.txt'
+            include '.github/workflows/*.yml'
+            include '.github/workflows/*.yaml'
+            include '*/src/test/resources/**'
+            include '*/src/**/*.java'
+            include 'harness/**'
+            include 'stand/**'
+            include 'examples/**'
+            include 'openspec/specs/**'
+            include 'AGENTS.md'
+            exclude 'harness/build/**'
+        }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
+        systemProperty 'hodos.checked', checked.join(';')
+        systemProperty 'hodos.verification', verification.join(';')
+        systemProperty 'hodos.edges', edges.join(';')
+        systemProperty 'hodos.modules', modules.collect { it.path }.sort().join(';')
+        systemProperty 'hodos.modelled', modelled.join(';')
+        systemProperty 'hodos.linted', linted.join(';')
+        systemProperty 'hodos.after', after.join(';')
+        systemProperty 'hodos.root', '..'
+        systemProperty 'hodos.classes', modules.collectMany { module ->
+            module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }
+        }.join(';')
+    }
+}

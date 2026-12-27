@@ -32,7 +32,6 @@ pmd = "7.29.0"
 protobuf = "4.36.2"
 re2j = "1.9"
 slf4j = "2.0.20"
-snakeyaml-engine = "3.0.1"
 spotless = "8.11.0"
 structurizr = "6.2.4"
 swagger-parser = "2.1.49"
@@ -75,7 +74,6 @@ protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "p
 structurizr-dsl = { module = "com.structurizr:structurizr-dsl", version.ref = "structurizr" }
 re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
-snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version.ref = "snakeyaml-engine" }
 jena-shacl = { module = "org.apache.jena:jena-shacl", version.ref = "jena" }
 swagger-parser-v3 = { module = "io.swagger.parser.v3:swagger-parser-v3", version.ref = "swagger-parser" }
 spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }

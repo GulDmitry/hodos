@@ -34,3 +34,6 @@ include 'gradle-plugin'
 
 // The work loop sits beside them too: it orchestrates sessions, no gate, and the distribution must not ship it.
 include 'harness'
+
+// The rule tests sit beside them too: they judge the rings and the tree, and no ring sees them (docs/decisions/0031).
+include 'rules'

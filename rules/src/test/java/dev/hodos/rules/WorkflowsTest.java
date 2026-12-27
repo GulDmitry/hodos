@@ -21,6 +21,14 @@ class WorkflowsTest {
   }
 
   @Test
+  void whenActionLineCarriesVersionCommentThenTheVersionIsRead() {
+    assertThat(workflows.steps())
+        .isNotEmpty()
+        .extracting(Workflows.Step::comment)
+        .allMatch(comment -> comment.matches("v\\d+(\\.\\d+)*"));
+  }
+
+  @Test
   void whenOneWorkflowInstallsOneNodeToolThenItRunsNpmCiOverTheCommittedLockfile() {
     assertThat(workflows.jobs())
         .flatExtracting(Workflows.Job::runs)

@@ -18,10 +18,6 @@ dependencies {
     // JGit and json-schema-validator log through SLF4J, which prints a notice on standard error
     // when no provider is on the class path.
     runtimeOnly libs.slf4j.nop
-    testImplementation libs.archunit
-    testImplementation libs.javaparser.core
-    testImplementation libs.jgit
-    testImplementation libs.snakeyaml.engine
     testImplementation libs.jgit
 }
 
@@ -130,123 +126,24 @@ tasks.register('nativeSmokeTest', Test) {
     systemProperty 'hodos.jvm', layout.buildDirectory.file('install/hodos/bin/hodos').get().asFile.absolutePath
 }
 
-// The rule tests share one ArchUnit import of every module (`SharedCodeBase`); with the class path it resolves, the test
-// heap holds up to 540 MB after a collection, measured over a full run: past Gradle's default of 512 MB.
-tasks.named('test') { maxHeapSize = '1g' }
-
-// The rule tests read every source set of every module, and which checks the build gave each.
-// The rule tests judge the tree, not a mutant of it.
 pitest {
-    excludedTestClasses = ['dev.hodos.rules.*']
     excludedGroups = ['native']
     jvmArgs.add("-Dhodos.completions=${layout.buildDirectory.dir('completions').get().asFile.absolutePath}".toString())
     // A test reading hodos's own tree finds it as the test task gives it; PIT's minion gets no system property of its own.
     jvmArgs.add("-Dhodos.root=${rootDir.absolutePath}".toString())
 }
 
-// Read once this module is evaluated: Spotless sets its targets only then.
-afterEvaluate {
-    def modules = rootProject.subprojects
-    modules.findAll { it != project }.each { evaluationDependsOn(it.path) }
-    def checked = modules.collectMany { module ->
-        module.sourceSets.collect { set ->
-            def compile = module.tasks.named(set.compileJavaTaskName).get()
-            def checks = []
-            if (compile.options.compilerArgs.containsAll(['-Xlint:all,-processing', '-Werror'])) checks << 'werror'
-            if (compile.options.errorprone.enabled.get()) checks << 'errorprone'
-            if (compile.options.errorprone.checks.get()['NullAway'] == net.ltgt.gradle.errorprone.CheckSeverity.ERROR) checks << 'nullaway'
-            if (module.tasks.named('spotlessJava').get().target.files.containsAll(set.allJava.files)) checks << 'spotless'
-            if (module.tasks.names.contains(set.getTaskName('checkstyle', null))) checks << 'checkstyle'
-            if (module.tasks.names.contains(set.getTaskName('pmd', null))) checks << 'pmd'
-            if (rootProject.tasks.named('cpdCheck').get().source.files.containsAll(set.allJava.files)) checks << 'cpd'
-            def classBranches = module.tasks.named('jacocoTestCoverageVerification').get().violationRules.rules.any { rule ->
-                rule.element == 'CLASS' && rule.limits.any { it.counter == 'BRANCH' && it.value == 'COVEREDRATIO' && it.minimum > 0 }
-            }
-            if (classBranches) checks << 'class-branches'
-            "${module.name}/src/${set.name}/java=${checks.join(',')}".toString()
-        }
-    }
-    def verification = rootProject.allprojects.collectMany { module ->
-        module.tasks.matching { it.group == 'verification' || it instanceof VerificationTask }.collect { it.path }
-    }.sort()
-    // Declared edges only: inferring a task's dependencies from its inputs resolves them, refused at configuration time.
-    def declared
-    declared = { Task owner, Object item ->
-        if (item instanceof Task) return [item]
-        if (item instanceof CharSequence) return [owner.project.tasks.findByPath(item.toString())].findAll()
-        if (item instanceof Provider) return declared(owner, item.get())
-        if (item instanceof Closure) return declared(owner, item.call(owner))
-        if (item instanceof java.util.concurrent.Callable) return declared(owner, item.call())
-        if (item instanceof TaskDependency) return item.getDependencies(owner) as List
-        if (item instanceof Buildable) return item.buildDependencies.getDependencies(owner) as List
-        if (item instanceof Iterable || item instanceof Object[]) return item.collectMany { declared(owner, it) }
-        throw new GradleException("A dependency of ${owner.path} is of a kind the gate reach does not read: ${item.getClass()}")
-    }
-    // A task that starts `nav` may call a model; the gate is deterministic and reaches none of them.
-    def modelled = rootProject.allprojects.collectMany { module ->
-        module.tasks.withType(JavaExec).matching { it.args && it.args.first() == 'nav' }.collect { it.path }
-    }.sort()
-    def walk = { Task start ->
-        def seen = [] as Set
-        def toWalk = [start]
-        while (toWalk) {
-            def task = toWalk.pop()
-            if (seen.add(task.path)) {
-                toWalk.addAll(declared(task, task.dependsOn))
-                toWalk.addAll(declared(task, task.finalizedBy))
-            }
-        }
-        seen
-    }
-    def reached = walk(rootProject.tasks.named('gate').get())
-    def testGraph = modules.collectMany { walk(it.tasks.named('test').get()) }.unique().sort()
-    def checkGraph = modules.collectMany { walk(it.tasks.named('check').get()) }.unique().sort()
-    def linted = modules.collectMany { module ->
-        module.tasks.matching { it instanceof Checkstyle || it instanceof Pmd || it instanceof JacocoReport || it instanceof JacocoCoverageVerification }
-            .collect { it.path }
-    }.sort()
-    // What a coverage task waits for: its declared dependencies and the tasks it must run after.
-    def after = modules.collectMany { module ->
-        module.tasks.matching { it instanceof JacocoReport || it instanceof JacocoCoverageVerification }.collect { task ->
-            def before = declared(task, task.dependsOn) + (task.mustRunAfter.getDependencies(task) as List)
-            "${task.path}<${before.collect { it.path }.unique().sort().join(',')}".toString()
-        }
-    }.sort()
-    tasks.named('test') {
-        dependsOn modules.collectMany { module -> module.sourceSets.collect { "${module.path}:${it.classesTaskName}" } }
-        def classDirs = files(modules.collectMany { module -> module.sourceSets.collect { it.output.classesDirs } })
-        inputs.files(classDirs).withPropertyName('everyClass').withPathSensitivity(PathSensitivity.RELATIVE)
-        inputs.property('checked', checked)
-        inputs.property('verification', verification)
-        inputs.property('gate', reached.sort())
-        inputs.property('modelled', modelled)
-        inputs.files(fileTree(rootDir) {
-            include 'gradle/**'
-            include 'build-logic/*.txt'
-            include '.github/workflows/*.yml'
-            include '.github/workflows/*.yaml'
-            include '*/src/test/resources/**'
-            include '*/src/**/*.java'
-            include 'harness/**'
-            include 'stand/**'
-            include 'examples/**'
-            include 'openspec/specs/**'
-            include 'AGENTS.md'
-            exclude 'harness/build/**'
-        }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
-        systemProperty 'hodos.checked', checked.join(';')
-        systemProperty 'hodos.verification', verification.join(';')
-        systemProperty 'hodos.gate', reached.sort().join(';')
-        systemProperty 'hodos.modelled', modelled.join(';')
-        systemProperty 'hodos.testGraph', testGraph.join(';')
-        systemProperty 'hodos.checkGraph', checkGraph.join(';')
-        systemProperty 'hodos.linted', linted.join(';')
-        systemProperty 'hodos.after', after.join(';')
-        systemProperty 'hodos.root', '..'
-        systemProperty 'hodos.classes', modules.collectMany { module ->
-            module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }
-        }.join(';')
-    }
+// The tests read hodos's own tree, examples and stand.
+tasks.named('test') {
+    inputs.files(fileTree(rootDir) {
+        include 'gradle/**'
+        include '*/src/test/resources/**'
+        include 'stand/**'
+        include 'examples/**'
+        include 'openspec/specs/**'
+        include 'AGENTS.md'
+    }).withPropertyName('tree').withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'hodos.root', '..'
 }
 
 // hodos over its own tree, each run a cacheable task: its inputs are the tree it reads and its classpath, its output the

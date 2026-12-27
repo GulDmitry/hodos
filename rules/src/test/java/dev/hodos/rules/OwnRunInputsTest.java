@@ -6,10 +6,17 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(SharedCodeBase.class)
 class OwnRunInputsTest {
 
   private final Path root = Path.of(System.getProperty("hodos.root"));
+  private final CodeBase codeBase;
+
+  OwnRunInputsTest(CodeBase codeBase) {
+    this.codeBase = codeBase;
+  }
 
   @Test
   void aChangedGitignoreOrGitattributesOfAnyFolderRunsTheCachedOwnTasksAgain() throws IOException {
@@ -50,5 +57,22 @@ class OwnRunInputsTest {
     assertThat(build)
         .contains("providers.gradleProperty('noCache').present ? ['--no-cache'] : []")
         .contains("task.args([command] + uncached + ['.'])");
+  }
+
+  @Test
+  void whenRuleInputsPluginIsReadThenItHandsOverEdgesAndWalksNone() throws IOException {
+    String plugin =
+        Files.readString(root.resolve("build-logic/src/main/groovy/hodos.rule-inputs.gradle"));
+
+    assertThat(plugin).contains("systemProperty 'hodos.edges'").doesNotContain("def walk");
+  }
+
+  @Test
+  void whenBuildFileOtherThanRulesAppliesRuleInputsPluginThenTheRuleFails() {
+    assertThat(codeBase.sourceRoots())
+        .map(sourceRoot -> sourceRoot.substring(0, sourceRoot.indexOf('/')))
+        .filteredOn(
+            module -> codeBase.text(module + "/build.gradle").contains("'hodos.rule-inputs'"))
+        .containsOnly("rules");
   }
 }

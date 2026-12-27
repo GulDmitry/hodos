@@ -92,7 +92,7 @@ What is built and what is planned: [`docs/features.md`](docs/features.md).
 ## How hodos is tested
 
 - Its own tree runs under every gate it ships: `./gradlew gate`, with `checkOwn` over its specs and docs.
-- Rule tests pin the rules of `AGENTS.md` on the code and the tree: `cli/src/test/java/dev/hodos/rules/`.
+- Rule tests pin the rules of `AGENTS.md` on the code and the tree: `rules/src/test/java/dev/hodos/rules/`.
 - The stand runs `nav` cases over real corpora: `stand/cases/`, `stand/corpora.yml`, recorded transcripts.
 - Mutation testing covers every changed class; an equivalent mutant is a row of `gradle/mutants.tsv`.
 - Every number hodos measured about itself is in [`docs/measurements.md`](docs/measurements.md).

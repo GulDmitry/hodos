@@ -24,7 +24,7 @@ code:
   sources: [core/src/main/java, check/src/main/java, nav/src/main/java, advise/src/main/java, proof/src/main/java,
             adapter/src/main/java, cli/src/main/java, build-tools/src/main/java, gradle-plugin/src/main/java,
             core/src/test/java, check/src/test/java, nav/src/test/java, advise/src/test/java, proof/src/test/java,
-            adapter/src/test/java, cli/src/test/java, gradle-plugin/src/test/java, harness/src/main/java,
+            adapter/src/test/java, cli/src/test/java, gradle-plugin/src/test/java, rules/src/test/java, harness/src/main/java,
             harness/src/test/java]
   governs:
     check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java',

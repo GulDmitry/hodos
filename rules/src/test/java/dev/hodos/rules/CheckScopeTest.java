@@ -46,4 +46,15 @@ class CheckScopeTest {
                     directory.endsWith(
                         sourceRoot.replaceFirst("/src/(\\w+)/java", "/build/classes/java/$1"))));
   }
+
+  @Test
+  void whenRuleTestLivesOutsideTheRulesModuleThenTheRuleFails() {
+    assertThat(codeBase.classes())
+        .filteredOn(type -> type.getPackageName().startsWith("dev.hodos.rules"))
+        .isNotEmpty()
+        .allSatisfy(type ->
+            assertThat(type.getSource().orElseThrow().getUri().toString())
+                .as(type.getName())
+                .contains("/rules/build/classes/java/test/"));
+  }
 }

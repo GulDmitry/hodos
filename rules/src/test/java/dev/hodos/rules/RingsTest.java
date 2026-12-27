@@ -174,6 +174,17 @@ class RingsTest {
   }
 
   @Test
+  void whenClassOfARingIsReadThenItDependsOnNoRuleTest() {
+    noClasses()
+        .that()
+        .resideOutsideOfPackage("dev.hodos.rules..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("dev.hodos.rules..")
+        .check(classes);
+  }
+
+  @Test
   void noRingAndNoPackageDependsOnItselfThroughAnother() {
     slices().matching("dev.hodos.(*)..").should().beFreeOfCycles().check(classes);
     slices().matching("dev.hodos.(**)").should().beFreeOfCycles().check(classes);

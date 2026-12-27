@@ -7,7 +7,7 @@ How hodos tests itself. Each part links to its home; nothing here restates it.
 | part | what it holds | home |
 |------|---------------|------|
 | The gate | `./gradlew gate`: every module built and checked, licences, specs, and hodos over its own tree (`checkOwn`, `profileTestOwn`, `indexOwn`, `adviseOwn`, `mcpOwn`) | [The build](../ARCHITECTURE.md#the-build) |
-| Rule tests | tests in `cli/src/test/java/dev/hodos/rules/` that pin a rule of `AGENTS.md` or `docs/rules/` on the code and the tree: the rings, static state, collaborators per class, check scope, test names, workflows, linter rows | [`testing`](rules/testing.md), [`style`](rules/style.md) |
+| Rule tests | tests in `rules/src/test/java/dev/hodos/rules/` that pin a rule of `AGENTS.md` or `docs/rules/` on the code and the tree: the rings, static state, collaborators per class, check scope, test names, workflows, linter rows | [`testing`](rules/testing.md), [`style`](rules/style.md) |
 | The stand | `stand/cases/` (a `nav` case is a data file), `stand/corpora.yml` (the corpora each at a commit), `stand/thresholds/`, `stand/transcripts/` (recorded model runs, replayed without a model) | [test stand research](research/test-stand.md), [sources](sources.md#corpora) |
 | Stand case order | `hodos nav draft <cases> --tree <corpus>` first; a model labels only the tasks no archive gives; the second labeller stays | [test stand research](research/test-stand.md) |
 | Mutation | PIT over the lines a change touches, by the tests named after their class; an equivalent mutant is a row of `gradle/mutants.tsv` with its reason | [The build](../ARCHITECTURE.md#the-build) |

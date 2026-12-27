@@ -1,7 +1,6 @@
 package dev.hodos.rules;
 
 import java.io.IOException;
-import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,24 +12,26 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import org.snakeyaml.engine.v2.api.LoadSettings;
-import org.snakeyaml.engine.v2.api.lowlevel.Compose;
-import org.snakeyaml.engine.v2.comments.CommentLine;
-import org.snakeyaml.engine.v2.nodes.MappingNode;
-import org.snakeyaml.engine.v2.nodes.Node;
-import org.snakeyaml.engine.v2.nodes.NodeTuple;
-import org.snakeyaml.engine.v2.nodes.ScalarNode;
-import org.snakeyaml.engine.v2.nodes.SequenceNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 final class Workflows {
 
+  // Jackson drops comments: a step's version comment is read from the text of its `uses:` line.
+  private static final Pattern USES_LINE =
+      Pattern.compile("^\\s*(?:-\\s+)?uses:\\s*(\\S+)\\s*(?:#\\s*(.*?))?\\s*$");
+
   private final Path directory =
       Path.of(System.getProperty("hodos.root")).resolve(".github/workflows");
+  private final YAMLMapper mapper = YAMLMapper.builder().build();
 
   List<Job> jobs() {
-    List<NamedNode> nodes = jobNodes().toList();
+    List<NamedNode> nodes = files().flatMap(file -> jobNodes(file, tree(file))).toList();
     Map<String, List<String>> needs =
         nodes.stream()
             .collect(
@@ -39,12 +40,11 @@ final class Workflows {
                     job ->
                         value(job.node(), "needs")
                             .map(node ->
-                                node instanceof SequenceNode sequence
-                                    ? sequence.getValue().stream()
-                                        .map(item ->
-                                            job.file() + ": " + ((ScalarNode) item).getValue())
+                                node.isArray()
+                                    ? node.values().stream()
+                                        .map(item -> job.file() + ": " + item.asString())
                                         .toList()
-                                    : List.of(job.file() + ": " + ((ScalarNode) node).getValue()))
+                                    : List.of(job.file() + ": " + node.asString()))
                             .orElse(List.of())));
     return nodes.stream()
         .filter(job -> value(job.node(), "uses").isEmpty())
@@ -73,81 +73,92 @@ final class Workflows {
     return reached;
   }
 
-  private static Map<String, String> scalars(MappingNode mapping, String key) {
+  private static Map<String, String> scalars(JsonNode mapping, String key) {
     return value(mapping, key).stream()
-        .flatMap(node -> ((MappingNode) node).getValue().stream())
+        .flatMap(node -> node.properties().stream())
         .collect(
             Collectors.toMap(
-                tuple -> ((ScalarNode) tuple.getKeyNode()).getValue(),
-                tuple -> ((ScalarNode) tuple.getValueNode()).getValue(),
+                Map.Entry::getKey,
+                entry -> entry.getValue().asString(),
                 (first, _) -> first,
                 TreeMap::new));
   }
 
-  private static Stream<MappingNode> stepNodes(MappingNode job) {
-    return value(job, "steps").stream()
-        .flatMap(steps -> ((SequenceNode) steps).getValue().stream())
-        .map(MappingNode.class::cast);
+  private static Stream<JsonNode> stepNodes(JsonNode job) {
+    return value(job, "steps").stream().flatMap(steps -> steps.values().stream());
   }
 
   List<Step> steps() {
-    return jobNodes()
-        .flatMap(job ->
-            Stream.concat(
-                uses(job.where(), job.node()).stream(),
-                stepNodes(job.node()).flatMap(step -> uses(job.where(), step).stream())))
+    return files()
+        .flatMap(file -> {
+          List<Matcher> lines = usesLines(file);
+          List<Step> steps =
+              jobNodes(file, tree(file))
+                  .flatMap(job ->
+                      Stream.concat(
+                          uses(job.where(), job.node()).stream(),
+                          stepNodes(job.node()).flatMap(step -> uses(job.where(), step).stream())))
+                  .toList();
+          return IntStream.range(0, steps.size())
+              .mapToObj(index -> withComment(steps.get(index), lines.get(index), file));
+        })
         .toList();
   }
 
-  private Optional<Step> uses(String job, MappingNode step) {
-    return value(step, "uses")
-        .map(uses -> {
-          String action = ((ScalarNode) uses).getValue();
-          String comment =
-              uses.getInLineComments().stream()
-                  .map(CommentLine::getValue)
-                  .collect(Collectors.joining())
-                  .strip();
-          return new Step(job + ": " + scalar(step, "name").orElse(action), action, comment);
-        });
-  }
-
-  private Stream<NamedNode> jobNodes() {
-    try (Stream<Path> files = Files.list(directory)) {
-      return files.filter(file -> file.toString().matches(".*\\.ya?ml")).sorted().toList().stream()
-          .flatMap(file ->
-              value(compose(file), "jobs").stream()
-                  .flatMap(jobs -> ((MappingNode) jobs).getValue().stream())
-                  .map(job ->
-                      new NamedNode(
-                          file.getFileName().toString(),
-                          ((ScalarNode) job.getKeyNode()).getValue(),
-                          (MappingNode) job.getValueNode())));
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot list the workflows in " + directory, e);
+  private static Step withComment(Step step, Matcher line, Path file) {
+    if (!step.uses().equals(line.group(1))) {
+      throw new IllegalStateException(
+          "The uses lines of " + file + " and its parsed steps differ at " + step.uses());
     }
+    return new Step(step.where(), step.uses(), Optional.ofNullable(line.group(2)).orElse(""));
   }
 
-  private static MappingNode compose(Path file) {
-    try (Reader reader = Files.newBufferedReader(file)) {
-      return (MappingNode)
-          new Compose(LoadSettings.builder().setParseComments(true).build())
-              .composeReader(reader)
-              .orElseThrow();
+  private static List<Matcher> usesLines(Path file) {
+    try {
+      return Files.readAllLines(file).stream()
+          .map(USES_LINE::matcher)
+          .filter(Matcher::matches)
+          .toList();
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read the workflow " + file, e);
     }
   }
 
-  private static Optional<String> scalar(MappingNode mapping, String key) {
-    return value(mapping, key).map(node -> ((ScalarNode) node).getValue());
+  private static Optional<Step> uses(String job, JsonNode step) {
+    return value(step, "uses")
+        .map(uses ->
+            new Step(
+                job + ": " + scalar(step, "name").orElse(uses.asString()), uses.asString(), ""));
   }
 
-  private static Optional<Node> value(MappingNode mapping, String key) {
-    return mapping.getValue().stream()
-        .filter(tuple -> key.equals(((ScalarNode) tuple.getKeyNode()).getValue()))
-        .map(NodeTuple::getValueNode)
-        .findFirst();
+  private Stream<Path> files() {
+    try (Stream<Path> files = Files.list(directory)) {
+      return files.filter(file -> file.toString().matches(".*\\.ya?ml")).sorted().toList().stream();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot list the workflows in " + directory, e);
+    }
+  }
+
+  private static Stream<NamedNode> jobNodes(Path file, JsonNode workflow) {
+    return value(workflow, "jobs").stream()
+        .flatMap(jobs -> jobs.properties().stream())
+        .map(job -> new NamedNode(file.getFileName().toString(), job.getKey(), job.getValue()));
+  }
+
+  private JsonNode tree(Path file) {
+    try {
+      return mapper.readTree(Files.readString(file));
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read the workflow " + file, e);
+    }
+  }
+
+  private static Optional<String> scalar(JsonNode mapping, String key) {
+    return value(mapping, key).map(JsonNode::asString);
+  }
+
+  private static Optional<JsonNode> value(JsonNode mapping, String key) {
+    return Optional.of(mapping.path(key)).filter(node -> !node.isMissingNode());
   }
 
   record Job(
@@ -184,7 +195,7 @@ final class Workflows {
       Map<String, String> with,
       Map<String, String> env) {
 
-    static JobStep of(MappingNode step) {
+    static JobStep of(JsonNode step) {
       return new JobStep(
           scalar(step, "id").orElse(""),
           scalar(step, "uses").orElse(""),
@@ -197,7 +208,7 @@ final class Workflows {
 
   record Step(String where, String uses, String comment) {}
 
-  private record NamedNode(String file, String id, MappingNode node) {
+  private record NamedNode(String file, String id, JsonNode node) {
     String where() {
       return file + ": " + id;
     }

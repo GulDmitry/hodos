@@ -48,7 +48,7 @@
 | a format reader | in `adapter`, over text in the test |
 | the filesystem | in `adapter`, over JUnit's `@TempDir` |
 | a command | in `cli`, through `Hodos.commandLine()` over a `@TempDir`: the real rings, its output and exit code asserted |
-| a rule about the code | in `cli`, package `dev.hodos.rules`, over every source set of every module |
+| a rule about the code | in `rules`, package `dev.hodos.rules`, over every source set of every module |
 
 - A unit test is `<MainClass>Test` in its class's package (`TestNamesTest`).
 - A property test (jqwik) is for a law over many inputs: a slug, a resolved path, a score.

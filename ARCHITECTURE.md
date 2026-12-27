@@ -58,6 +58,8 @@ cli ──► check ──► core
 
 - `RingsTest` pins the same borders on the compiled classes, and that no ring or package forms a cycle.
 - `mutation-scope` is the PIT filter of changed lines, loaded by the `pitest` task alone ([0030](docs/decisions/0030-mutants-are-judged-on-changed-lines-only.md)).
+- `rules` sits beside them too: the rule tests, test sources only; it sees `core` and `adapter`, no ring sees it, and
+  `hodos.rule-inputs` hands it the build's facts ([0031](docs/decisions/0031-the-rule-tests-are-a-module-beside-the-rings.md)).
 - `build-tools` sits beside the rings: the build's checks with logic ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)).
 - `gradle-plugin` sits beside them too: the plugin `dev.hodos` runs the distribution its build's configuration `hodos`
   resolves to, in its own JVM, so it sees no ring and no ring sees it. It is built and tested, never published
@@ -82,7 +84,7 @@ cli ──► check ──► core
 | a model vendor | a driver in `adapter/<vendor>/` behind the model port ([0004](docs/decisions/0004-model-calls-go-through-a-port.md)) |
 | a configuration key | a component of `core/config/Configuration` and a key read by `ConfigurationReader`, landing with the unit that reads it, its default in that unit's requirement |
 | a command or an option | a class in `cli/`; it assembles, it decides nothing a gate could decide |
-| a rule about the code itself | a rule test in `cli/src/test/java/dev/hodos/rules/`, named in `AGENTS.md` |
+| a rule about the code itself | a rule test in `rules/src/test/java/dev/hodos/rules/`, named in `AGENTS.md` |
 | what a Gradle build runs | `gradle-plugin/`, the task's inputs and outputs declared so an unchanged tree is up to date |
 | a build check with cases to test | a class in `build-tools/`; its wiring alone in `build-logic/` ([0013](docs/decisions/0013-build-checks-with-logic-are-a-module-outside-the-rings.md)) |
 | a linter rule turned off | its row in `gradle/linters.tsv` |
@@ -118,7 +120,7 @@ cli ──► check ──► core
 | tests | JUnit, AssertJ, jqwik | a red test |
 | coverage | JaCoCo | a module under 0.80 line coverage; a class with a branch no test reaches |
 | duplication | CPD (`de.aaschmid.cpd`), from the root over every source set | a block of 74 tokens or more copied |
-| rules | rule tests in `cli`, ArchUnit and file scanners | a breach of a rule `AGENTS.md` or [`testing`](docs/rules/testing.md) names by its test |
+| rules | rule tests in `rules`, ArchUnit and file scanners | a breach of a rule `AGENTS.md` or [`testing`](docs/rules/testing.md) names by its test |
 
 - A module's `test` runs the tests alone: Checkstyle, PMD and JaCoCo hang on `check`, which `gate` reaches, so the
   inner loop skips them ([measured](docs/measurements/tests.md#2026-12-25-linters-off-the-test-path), `GateReachTest`).

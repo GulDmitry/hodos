@@ -3,16 +3,18 @@ package dev.hodos.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.snakeyaml.engine.v2.api.Load;
-import org.snakeyaml.engine.v2.api.LoadSettings;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(SharedCodeBase.class)
 class NativeMetadataTest {
 
+  private static final String METADATA =
+      "cli/src/main/resources/META-INF/native-image/dev.hodos/hodos/reachability-metadata.json";
+
+  private final JsonMapper mapper = JsonMapper.builder().build();
   private final CodeBase codeBase;
 
   NativeMetadataTest(CodeBase codeBase) {
@@ -21,20 +23,14 @@ class NativeMetadataTest {
 
   @Test
   void reflectionMetadataOpensExactlyTheRecordsAndEnumsTheBinaryHolds() {
-    Map<?, ?> metadata =
-        (Map<?, ?>)
-            new Load(LoadSettings.builder().build())
-                .loadFromString(
-                    codeBase.text(
-                        "cli/src/main/resources/META-INF/native-image/dev.hodos/hodos/"
-                            + "reachability-metadata.json"));
+    JsonNode metadata = mapper.readTree(codeBase.text(METADATA));
 
-    assertThat((List<?>) metadata.get("reflection"))
+    assertThat(metadata.path("reflection").values())
         .as(
             "Jackson binds records and enums by reflection,"
                 + " which a native image opens only when listed;"
                 + " the build tools, the Gradle plugin and the loop are outside the binary")
-        .extracting(type -> String.valueOf(((Map<?, ?>) type).get("type")))
+        .extracting(type -> type.path("type").asString())
         .containsExactlyInAnyOrderElementsOf(
             codeBase.mainClasses().stream()
                 .filter(type -> type.isRecord() || type.isEnum())
@@ -45,17 +41,10 @@ class NativeMetadataTest {
 
   @Test
   void foreignMetadataHoldsTheIntegerDowncallOfTheTerminalProbe() {
-    Map<?, ?> metadata =
-        (Map<?, ?>)
-            new Load(LoadSettings.builder().build())
-                .loadFromString(
-                    codeBase.text(
-                        "cli/src/main/resources/META-INF/native-image/dev.hodos/hodos/"
-                            + "reachability-metadata.json"));
+    JsonNode metadata = mapper.readTree(codeBase.text(METADATA));
 
-    Map<?, ?> foreign = (Map<?, ?>) metadata.get("foreign");
-    assertThat(foreign == null ? null : foreign.get("downcalls"))
+    assertThat(metadata.path("foreign").path("downcalls"))
         .as("a native image links a libc call only when its signature is listed")
-        .isEqualTo(List.of(Map.of("returnType", "jint", "parameterTypes", List.of("jint"))));
+        .isEqualTo(mapper.readTree("[{\"returnType\": \"jint\", \"parameterTypes\": [\"jint\"]}]"));
   }
 }

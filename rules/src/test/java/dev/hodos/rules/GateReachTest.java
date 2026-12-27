@@ -2,15 +2,18 @@ package dev.hodos.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class GateReachTest {
 
+  private final TaskGraph graph = new TaskGraph(System.getProperty("hodos.edges"));
+  private final Set<String> reached = graph.reached(":gate");
+  private final List<String> modules = List.of(System.getProperty("hodos.modules").split(";", -1));
+
   @Test
   void everyVerificationTaskOfEveryProjectIsReachedFromGate() {
-    Set<String> reached = Set.of(System.getProperty("hodos.gate").split(";", -1));
-
     assertThat(System.getProperty("hodos.verification").split(";", -1))
         .filteredOn(task -> !reached.contains(task))
         .as(
@@ -35,7 +38,7 @@ class GateReachTest {
             ":core:pmdMain",
             ":core:jacocoTestReport",
             ":core:jacocoTestCoverageVerification");
-    assertThat(System.getProperty("hodos.testGraph").split(";", -1))
+    assertThat(graph.reachedFromEach(modules, "test"))
         .contains(":core:test", ":cli:test")
         .noneMatch(linted::contains);
   }
@@ -44,8 +47,8 @@ class GateReachTest {
   void checkAndGateRunEveryCheckstylePmdAndJacocoTask() {
     String[] linted = System.getProperty("hodos.linted").split(";", -1);
 
-    assertThat(System.getProperty("hodos.checkGraph").split(";", -1)).contains(linted);
-    assertThat(System.getProperty("hodos.gate").split(";", -1)).contains(linted);
+    assertThat(graph.reachedFromEach(modules, "check")).contains(linted);
+    assertThat(reached).contains(linted);
   }
 
   @Test
@@ -62,8 +65,6 @@ class GateReachTest {
 
   @Test
   void gateReachesNoTaskThatCallsModel() {
-    Set<String> reached = Set.of(System.getProperty("hodos.gate").split(";", -1));
-
     assertThat(System.getProperty("hodos.modelled").split(";", -1))
         .contains(":cli:stand")
         .noneMatch(reached::contains);
