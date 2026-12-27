@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class AggregatesTest {
 
-  private final Span at = new Span("shop/A.java", 1, 1);
+  private final Span at = new Span("shop/A.src", 1, 1);
   private final Node order =
       new Node(new CanonicalId("#entity:Order"), NodeKind.ENTITY, "code", at);
   private final Node place =

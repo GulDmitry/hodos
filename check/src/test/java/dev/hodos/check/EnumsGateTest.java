@@ -31,7 +31,7 @@ class EnumsGateTest {
                     "order",
                     "status",
                     true,
-                    new Span("api/openapi.yaml", 12, 12),
+                    new Span("api/contract.yaml", 12, 12),
                     "open",
                     "paid",
                     "void")
@@ -54,7 +54,7 @@ class EnumsGateTest {
                 "enums",
                 "specs/orders/spec.md",
                 2,
-                "values of `Order.status` in `api/openapi.yaml` differ from"
+                "values of `Order.status` in `api/contract.yaml` differ from"
                     + " `specs/orders/spec.md`: `closed` missing; `void` extra"));
   }
 
@@ -68,7 +68,7 @@ class EnumsGateTest {
                     "orders",
                     "status",
                     false,
-                    new Span("db/V1__orders.sql", 3, 3),
+                    new Span("db/V1__orders.ddl", 3, 3),
                     "paid",
                     "open")
                 .textField(
@@ -76,7 +76,7 @@ class EnumsGateTest {
                     "orders",
                     "status",
                     true,
-                    new Span("src/Order.java", 8, 8),
+                    new Span("src/Order.src", 8, 8),
                     "OPEN",
                     "PAID")
                 .specifies(
@@ -112,14 +112,14 @@ class EnumsGateTest {
                             "status",
                             Optional.of(TypeFamily.TEXT),
                             false,
-                            new Span("db/V1__orders.sql", 3, 3))
+                            new Span("db/V1__orders.ddl", 3, 3))
                         .node())
                 .textField(
                     "entity",
                     "orders",
                     "status",
                     true,
-                    new Span("src/Order.java", 8, 8),
+                    new Span("src/Order.src", 8, 8),
                     "open",
                     "paid")
                 .specifies(
@@ -158,7 +158,7 @@ class EnumsGateTest {
                     "orders",
                     "status",
                     false,
-                    new Span("db/V1__orders.sql", 3, 3),
+                    new Span("db/V1__orders.ddl", 3, 3),
                     "open",
                     "paid",
                     "refunded")
@@ -167,7 +167,7 @@ class EnumsGateTest {
                     "orders",
                     "status",
                     true,
-                    new Span("src/Order.java", 8, 8),
+                    new Span("src/Order.src", 8, 8),
                     "open",
                     "paid")
                 .specifies(
@@ -192,7 +192,7 @@ class EnumsGateTest {
                 "enums",
                 "specs/orders/spec.md",
                 2,
-                "values of `orders.status` in `src/Order.java` differ from `db/V1__orders.sql`:"
+                "values of `orders.status` in `src/Order.src` differ from `db/V1__orders.ddl`:"
                     + " `refunded` missing"));
   }
 
@@ -215,7 +215,7 @@ class EnumsGateTest {
                     "order",
                     "status",
                     true,
-                    new Span("api/openapi.yaml", 12, 12),
+                    new Span("api/contract.yaml", 12, 12),
                     "open",
                     "paid")
                 .edge(
@@ -254,7 +254,7 @@ class EnumsGateTest {
                     "order",
                     "status",
                     false,
-                    new Span("api/src/Order.java", 8, 8),
+                    new Span("api/src/Order.src", 8, 8),
                     "open",
                     "paid",
                     "closed")
@@ -279,6 +279,6 @@ class EnumsGateTest {
                 "web/src/order.ts",
                 4,
                 "values of `order.status` in mount `web`, `web/src/order.ts` differ from mount"
-                    + " `api`, `api/src/Order.java`: `closed` missing"));
+                    + " `api`, `api/src/Order.src`: `closed` missing"));
   }
 }

@@ -56,7 +56,7 @@ class CodeFactsTest {
                 new Passage(
                     List.of(new Code("ExampleGate", new Span("specs/check/spec.md", 4, 4))),
                     new Span("specs/check/spec.md", 4, 4)),
-                new FencedBlock("java", "OldGate gate;", new Span("specs/check/spec.md", 5, 5)),
+                new FencedBlock("src", "OldGate gate;", new Span("specs/check/spec.md", 5, 5)),
                 new Passage(
                     List.of(
                         new Text("Run by ", new Span("specs/check/spec.md", 6, 6)),
@@ -67,7 +67,7 @@ class CodeFactsTest {
         new CodeFacts(
             new FakeSymbols(
                 Set.of("GateResult", "LinksGate", "Gate", "ExampleGate", "OldGate"),
-                Map.of("Gate", new Span("src/Gate.java", 3, 9)),
+                Map.of("Gate", new Span("src/Gate.src", 3, 9)),
                 Set.of(),
                 true),
             new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
@@ -81,7 +81,7 @@ class CodeFactsTest {
                 CanonicalId.namespaced("", "code", "Gate"),
                 NodeKind.CODE_SYMBOL,
                 "code",
-                new Span("src/Gate.java", 3, 9)))
+                new Span("src/Gate.src", 3, 9)))
         .noneMatch(node -> node.id().equals(CanonicalId.namespaced("", "code", "LinksGate")));
     assertThat(coded.edges())
         .containsExactly(
@@ -164,7 +164,7 @@ class CodeFactsTest {
         new CodeFacts(
             new FakeSymbols(Set.of("AppLayout"), Map.of(), Set.of(), false),
             new SourceCode(
-                List.of("src/main/java"),
+                List.of("src/main/src"),
                 new TreeMap<>(Map.of("check", List.of("gone/**"))),
                 new TreeMap<>()),
             List::of);
@@ -252,10 +252,9 @@ class CodeFactsTest {
     CodeFacts facts =
         new CodeFacts(
             new FakeSymbols(
-                Set.of(), Map.of("Cart", new Span("src/Cart.java", 4, 20)), Set.of(), true),
+                Set.of(), Map.of("Cart", new Span("src/Cart.src", 4, 20)), Set.of(), true),
             new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
-            () ->
-                List.of(new SourceMention("ABC-42", "", new Span("src/Cart.java", 3, 3), "Cart")));
+            () -> List.of(new SourceMention("ABC-42", "", new Span("src/Cart.src", 3, 3), "Cart")));
 
     Graph coded =
         facts.coded(new Graph(List.of(requirement), List.of(), List.of()), _ -> Optional.empty());
@@ -266,14 +265,14 @@ class CodeFactsTest {
                 CanonicalId.namespaced("", "code", "Cart"),
                 NodeKind.CODE_SYMBOL,
                 "code",
-                new Span("src/Cart.java", 4, 20)));
+                new Span("src/Cart.src", 4, 20)));
     assertThat(coded.edges())
         .containsExactly(
             new Edge(
                 CanonicalId.namespaced("", "code", "Cart"),
                 EdgeKind.REALIZES,
                 requirement.id(),
-                new Span("src/Cart.java", 3, 3),
+                new Span("src/Cart.src", 3, 3),
                 "ABC-42",
                 "ABC-42"));
   }
@@ -284,8 +283,7 @@ class CodeFactsTest {
         new CodeFacts(
             new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
             new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
-            () ->
-                List.of(new SourceMention("ABC-99", "", new Span("src/Cart.java", 7, 7), "Cart")));
+            () -> List.of(new SourceMention("ABC-99", "", new Span("src/Cart.src", 7, 7), "Cart")));
 
     Graph coded = facts.coded(new Graph(List.of(), List.of(), List.of()), _ -> Optional.empty());
 
@@ -295,7 +293,7 @@ class CodeFactsTest {
                 CanonicalId.namespaced("", "code", "Cart"),
                 EdgeKind.REALIZES,
                 CanonicalId.namespaced("", "id", "ABC-99"),
-                new Span("src/Cart.java", 7, 7),
+                new Span("src/Cart.src", 7, 7),
                 "ABC-99",
                 "ABC-99",
                 false,
@@ -309,8 +307,7 @@ class CodeFactsTest {
         new CodeFacts(
             new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
             new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>()),
-            () ->
-                List.of(new SourceMention("ABC-42", "", new Span("src/Cart.java", 3, 3), "Cart")));
+            () -> List.of(new SourceMention("ABC-42", "", new Span("src/Cart.src", 3, 3), "Cart")));
 
     Graph coded =
         facts.coded(
@@ -338,7 +335,7 @@ class CodeFactsTest {
             () ->
                 List.of(
                     new SourceMention(
-                        "ABC-42", "requirement", new Span("src/Cart.java", 3, 3), "Cart")));
+                        "ABC-42", "requirement", new Span("src/Cart.src", 3, 3), "Cart")));
 
     Graph coded =
         facts.coded(
@@ -389,7 +386,7 @@ class CodeFactsTest {
   @Test
   void sourceFileThatDoesNotParseIsReportedOnlyWhenTheTreeHasSourceRoot() {
     Diagnostic unparsed =
-        new Diagnostic(Diagnostic.UNPARSED_SOURCE, "A.java", List.of(new Span("src/A.java", 1, 1)));
+        new Diagnostic(Diagnostic.UNPARSED_SOURCE, "A.src", List.of(new Span("src/A.src", 1, 1)));
     SourceCode source = new SourceCode(List.of("src"), new TreeMap<>(), new TreeMap<>());
     Graph none = new Graph(List.of(), List.of(), List.of());
 

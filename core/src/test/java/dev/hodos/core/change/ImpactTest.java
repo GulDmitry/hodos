@@ -17,11 +17,11 @@ class ImpactTest {
     assertThat(
             impact.of(
                 new TestRevisionBuilder()
-                    .node("#code:Ledger", NodeKind.CODE_SYMBOL, "src/Ledger.java")
+                    .node("#code:Ledger", NodeKind.CODE_SYMBOL, "src/Ledger.src")
                     .edge("pay#requirement:charge", EdgeKind.MENTIONS, "#code:Ledger", "Ledger")
                     .edge("#code:Ledger", EdgeKind.REALIZES, "pay#requirement:post", "post")
                     .tree(),
-                List.of("src/Ledger.java")))
+                List.of("src/Ledger.src")))
         .containsExactly(
             new Impacted(new CanonicalId("pay#requirement:charge"), "names `Ledger`"),
             new Impacted(new CanonicalId("pay#requirement:post"), "realized by `Ledger`"));
@@ -32,7 +32,7 @@ class ImpactTest {
     assertThat(
             impact.of(
                 new TestRevisionBuilder()
-                    .node("#code:Ledger", NodeKind.CODE_SYMBOL, "src/Ledger.java")
+                    .node("#code:Ledger", NodeKind.CODE_SYMBOL, "src/Ledger.src")
                     .edge("pay#requirement:charge", EdgeKind.MENTIONS, "#code:Ledger", "Ledger")
                     .tree(),
                 List.of("Ledger")))
@@ -46,11 +46,11 @@ class ImpactTest {
                 new TestRevisionBuilder()
                     .edge("pay#capability:pay", EdgeKind.GOVERNS, "#glob:src/pay/**", "src/pay/**")
                     .tree(),
-                List.of("src/pay/Card.java", "src/other/Map.java")))
+                List.of("src/pay/Card.src", "src/other/Map.src")))
         .containsExactly(
             new Impacted(
                 new CanonicalId("pay#capability:pay"),
-                "governs `src/pay/**`, matching `src/pay/Card.java`"));
+                "governs `src/pay/**`, matching `src/pay/Card.src`"));
   }
 
   @Test
@@ -69,10 +69,10 @@ class ImpactTest {
     assertThat(
             impact.of(
                 new TestRevisionBuilder()
-                    .node("#code:Ledger", NodeKind.CODE_SYMBOL, "src/Ledger.java")
+                    .node("#code:Ledger", NodeKind.CODE_SYMBOL, "src/Ledger.src")
                     .edge("pay#requirement:charge", EdgeKind.MENTIONS, "#code:Ledger", "Ledger")
                     .tree(),
-                List.of("src/Other.java")))
+                List.of("src/Other.src")))
         .isEmpty();
   }
 

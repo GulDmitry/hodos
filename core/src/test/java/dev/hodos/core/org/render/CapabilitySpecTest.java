@@ -13,7 +13,7 @@ class CapabilitySpecTest {
     Capability capability =
         new Capability(
             "order",
-            List.of(new Fact("#entity:Order", NodeKind.ENTITY, "Order", "a/B.java", "", "Order")),
+            List.of(new Fact("#entity:Order", NodeKind.ENTITY, "Order", "a/B.src", "", "Order")),
             List.of());
 
     assertThat(CapabilitySpec.render(capability))
@@ -32,7 +32,7 @@ class CapabilitySpecTest {
                     "#entity:Order",
                     NodeKind.ENTITY,
                     "Order",
-                    "a/B.java",
+                    "a/B.src",
                     "A buyer's order.",
                     "Order")),
             List.of());

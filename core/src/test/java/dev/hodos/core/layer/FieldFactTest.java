@@ -33,7 +33,7 @@ class FieldFactTest {
   void fieldWithoutKnownTypeCarriesItsNullabilityAlone() {
     assertThat(
             new FieldFact(
-                    "schema", "Orders", "Tags", Optional.empty(), true, new Span("a.sql", 1, 1))
+                    "schema", "Orders", "Tags", Optional.empty(), true, new Span("a.ddl", 1, 1))
                 .node()
                 .fields())
         .isEqualTo(Map.of("nullable", "true"));
@@ -56,7 +56,7 @@ class FieldFactTest {
                 "state",
                 Optional.of(TypeFamily.TEXT),
                 false,
-                new Span("a.sql", 1, 1))
+                new Span("a.ddl", 1, 1))
             .holding(List.of("OPEN", "PAID"))
             .node();
 
@@ -66,7 +66,7 @@ class FieldFactTest {
     assertThat(FieldFact.valuesOf(node)).containsExactly("OPEN", "PAID");
     assertThat(
             FieldFact.valuesOf(
-                new FieldFact("schema", "o", "c", Optional.empty(), true, new Span("a.sql", 1, 1))
+                new FieldFact("schema", "o", "c", Optional.empty(), true, new Span("a.ddl", 1, 1))
                     .node()))
         .isEmpty();
   }

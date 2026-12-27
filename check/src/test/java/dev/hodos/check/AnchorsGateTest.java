@@ -24,7 +24,7 @@ class AnchorsGateTest {
                         CanonicalId.namespaced("", "code", "Checkout"),
                         EdgeKind.REALIZES,
                         CanonicalId.namespaced("", "id", "ABC-99"),
-                        new Span("src/shop/Checkout.java", 12, 12),
+                        new Span("src/shop/Checkout.src", 12, 12),
                         "ABC-99",
                         "ABC-99",
                         false,
@@ -34,7 +34,7 @@ class AnchorsGateTest {
                         CanonicalId.namespaced("", "code", "Checkout"),
                         EdgeKind.REALIZES,
                         CanonicalId.declared("specs/shop.md", "ABC-42"),
-                        new Span("src/shop/Checkout.java", 3, 3),
+                        new Span("src/shop/Checkout.src", 3, 3),
                         "ABC-42",
                         "ABC-42"))
                 .build(),
@@ -44,7 +44,7 @@ class AnchorsGateTest {
         .containsExactly(
             new Finding(
                 "anchors",
-                "src/shop/Checkout.java",
+                "src/shop/Checkout.src",
                 12,
                 "id `ABC-99` named in code is declared by no node, or by more than one"));
   }

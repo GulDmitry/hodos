@@ -154,10 +154,10 @@ class StampsGateTest {
 
   @Test
   void aLinkWhoseSourceFileIsExemptFromStampsGivesNoStamp() {
-    String archived = "openspec/changes/archive/a/specs/pay/spec.md";
+    String archived = "dialect/changes/archive/a/specs/pay/spec.md";
     Edge delta =
         new Edge(
-            new CanonicalId("openspec/changes/archive/a#change:a"),
+            new CanonicalId("dialect/changes/archive/a#change:a"),
             EdgeKind.SPECIFIES,
             charge,
             new Span(archived, 3, 3),
@@ -176,7 +176,7 @@ class StampsGateTest {
             Map.of(span.file(), "### Requirement: Charge\nThe system SHALL charge.\n"));
     Exemptions exempt =
         new Exemptions(
-            List.of(new Exemption("openspec/changes/archive/**", List.of("stamps"), "history")));
+            List.of(new Exemption("dialect/changes/archive/**", List.of("stamps"), "history")));
     assertThat(new Stamps(path -> exempt.exempt("stamps", path)).of(archivedTree)).isEmpty();
     assertThat(new Stamps(_ -> false).of(archivedTree)).hasSize(1);
   }

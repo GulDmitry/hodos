@@ -25,7 +25,7 @@ final class TestFieldsTreeBuilder {
                         "total",
                         Optional.of(TypeFamily.DECIMAL),
                         true,
-                        new Span("db/V1__orders.sql", 4, 4))
+                        new Span("db/V1__orders.ddl", 4, 4))
                     .node(),
                 new FieldFact(
                         "entity",
@@ -33,7 +33,7 @@ final class TestFieldsTreeBuilder {
                         "total",
                         entityType,
                         true,
-                        new Span("src/Order.java", 14, 14))
+                        new Span("src/Order.src", 14, 14))
                     .node()),
             List.of(
                 new Edge(

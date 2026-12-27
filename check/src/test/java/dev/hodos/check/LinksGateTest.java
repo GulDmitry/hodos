@@ -22,7 +22,7 @@ class LinksGateTest {
         "specs/README.md",
         "specs/README.md#the-index",
         "specs/check/spec.md#purpose",
-        "src/Main.java#L10",
+        "src/Main.src#L10",
         "../README.md",
         "specs/check/scenarios/"
       })
@@ -32,10 +32,10 @@ class LinksGateTest {
             new TestGraphBuilder()
                 .document("specs/README.md", "the-index")
                 .document("specs/check/spec.md", "purpose")
-                .node("src/Main.java", NodeKind.CODE_SYMBOL)
+                .node("src/Main.src", NodeKind.CODE_SYMBOL)
                 .link("specs/check/spec.md", 7, "written", to)
                 .build(),
-            Set.of("src/Main.java", "../README.md", "specs/check/scenarios/"));
+            Set.of("src/Main.src", "../README.md", "specs/check/scenarios/"));
 
     assertThat(gate.run(tree).findings()).isEmpty();
   }

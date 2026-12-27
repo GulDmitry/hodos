@@ -19,7 +19,7 @@ class FactTest {
             new CanonicalId("#entity:Order"),
             NodeKind.ENTITY,
             "code",
-            new Span("shop/Order.java", 3, 9),
+            new Span("shop/Order.src", 3, 9),
             new TreeMap<>(Map.of("description", "An order")));
 
     Fact fact = Fact.of(order, "Order");
@@ -27,6 +27,6 @@ class FactTest {
     assertThat(fact)
         .isEqualTo(
             new Fact(
-                "#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order"));
+                "#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.src", "An order", "Order"));
   }
 }

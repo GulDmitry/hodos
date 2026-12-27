@@ -17,7 +17,7 @@ class RoutesTest {
             .route("core/index/**", "index")
             .build();
 
-    String answer = new Routes(index, 5, 3).answer("fix the links in `src/LinksGate.java`.");
+    String answer = new Routes(index, 5, 3).answer("fix the links in `src/LinksGate.src`.");
 
     assertThat(answer)
         .isEqualTo("check#capability:check governs src/**\nindex#capability:index search\n");
@@ -60,7 +60,7 @@ class RoutesTest {
             .route("check/**", "check")
             .build();
 
-    assertThat(new Routes(index, 5, 3).answer("nav/src/Case.java")).isEmpty();
+    assertThat(new Routes(index, 5, 3).answer("nav/src/Case.src")).isEmpty();
   }
 
   @Test

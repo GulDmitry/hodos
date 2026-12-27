@@ -26,17 +26,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class CitedLinesGateTest {
 
-  private final CitedLinesGate gate = new CitedLinesGate(List.of("java", "md"));
+  private final CitedLinesGate gate = new CitedLinesGate(List.of("src", "md"));
 
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',
       value = {
-        "The check lives in src/Main.java:12 today. | src/Main.java:12",
-        "See Gate.java#L40 for it. | Gate.java#L40",
-        "The rule is on line 12 of Main.java today. | line 12 of Main.java",
-        "The rule sits in src/Main.java, line 12. | src/Main.java, line 12",
-        "Gate.java lines 3 to 5 hold it. | Gate.java lines 3"
+        "The check lives in src/Main.src:12 today. | src/Main.src:12",
+        "See Gate.src#L40 for it. | Gate.src#L40",
+        "The rule is on line 12 of Main.src today. | line 12 of Main.src",
+        "The rule sits in src/Main.src, line 12. | src/Main.src, line 12",
+        "Gate.src lines 3 to 5 hold it. | Gate.src lines 3"
       })
   void proseCitingSourceFileByLineNamesPageLineAndCitation(String prose, String citation) {
     FakeSpecTree tree =
@@ -92,7 +92,7 @@ class CitedLinesGateTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"src/Main.java:12", "line 7 of Main.java"})
+  @ValueSource(strings = {"src/Main.src:12", "line 7 of Main.src"})
   void citationWrittenAsCodeGivesNothing(String code) {
     FakeSpecTree tree =
         new FakeSpecTree(
@@ -133,7 +133,7 @@ class CitedLinesGateTest {
                     List.of(
                         new Heading(
                             1,
-                            List.of(new Text("On Main.java line 1", new Span("a.md", 1, 1))),
+                            List.of(new Text("On Main.src line 1", new Span("a.md", 1, 1))),
                             new Span("a.md", 1, 1)),
                         new ListItem(
                             List.of(
@@ -143,7 +143,7 @@ class CitedLinesGateTest {
                                             "b.md",
                                             List.of(
                                                 new Text(
-                                                    "see line 2 of Gate.java",
+                                                    "see line 2 of Gate.src",
                                                     new Span("a.md", 2, 2))),
                                             new Span("a.md", 2, 2))),
                                     new Span("a.md", 2, 2))),
@@ -160,7 +160,7 @@ class CitedLinesGateTest {
                                     List.of(
                                         new Cell(
                                             List.of(
-                                                new Text("at Main.java:5", new Span("a.md", 5, 5))),
+                                                new Text("at Main.src:5", new Span("a.md", 5, 5))),
                                             new Span("a.md", 5, 5))),
                                     new Span("a.md", 5, 5))),
                             new Span("a.md", 3, 5))))),
@@ -190,7 +190,7 @@ class CitedLinesGateTest {
                         new Passage(
                             List.of(
                                 new Text(
-                                    "The check lives in src/Main.java:12 today.",
+                                    "The check lives in src/Main.src:12 today.",
                                     new Span("docs/a.md", 6, 6))),
                             new Span("docs/a.md", 6, 6))))),
             Map.of());

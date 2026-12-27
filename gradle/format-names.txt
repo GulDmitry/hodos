@@ -27,7 +27,6 @@ npm
 docker
 django
 react
-# main only: a fixture of a generic gate may name a file or a profile
 openapi
 sql
 java

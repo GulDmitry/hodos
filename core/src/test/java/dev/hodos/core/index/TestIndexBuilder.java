@@ -129,7 +129,7 @@ final class TestIndexBuilder {
         terms,
         Postings.of(searched),
         routes,
-        IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+        IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
   }
 
   Verbs verbs(Caps caps) {

@@ -26,7 +26,7 @@ class MountedLayerTest {
               Set.of(NodeKind.OPERATION),
               new Graph(
                   List.of(
-                      new Node(held, NodeKind.OPERATION, "spring", new Span("shop/A.java", 1, 1))),
+                      new Node(held, NodeKind.OPERATION, "spring", new Span("shop/A.src", 1, 1))),
                   List.of(),
                   List.of()),
               Map.of("GET /health", held, "GET /other", unheld)));
@@ -79,7 +79,7 @@ class MountedLayerTest {
   @Test
   void edgeCarriesTheMountOnlyOnTheEndsTheLayerHolds() {
     CanonicalId outside = new CanonicalId("#system:shop");
-    Span span = new Span("shop/A.java", 1, 1);
+    Span span = new Span("shop/A.src", 1, 1);
     MountedLayer mounted =
         new MountedLayer(
             "shop",

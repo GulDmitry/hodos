@@ -18,21 +18,21 @@ class FactPageTest {
                     "#operation:Place",
                     NodeKind.OPERATION,
                     "Place",
-                    "shop/Place.java",
+                    "shop/Place.code",
                     "",
                     "Order"),
                 new Fact(
                     "#entity:Order",
                     NodeKind.ENTITY,
                     "Order",
-                    "shop/Order.java",
+                    "shop/Order.code",
                     "An order",
                     "Order"),
                 new Fact(
                     "#operation:Cancel",
                     NodeKind.OPERATION,
                     "Cancel",
-                    "shop/Cancel.java",
+                    "shop/Cancel.code",
                     "",
                     "Order")),
             List.of());
@@ -43,7 +43,7 @@ class FactPageTest {
         .startsWith("# order facts\n\n3 facts read from code and contracts")
         .contains("## Entity", "## Operation")
         .containsSubsequence("`#operation:Cancel`", "`#operation:Place`")
-        .contains("| `#entity:Order` | Order | `shop/Order.java` | An order |");
+        .contains("| `#entity:Order` | Order | `shop/Order.code` | An order |");
   }
 
   @Test
@@ -53,7 +53,7 @@ class FactPageTest {
             "#entity:Order",
             NodeKind.ENTITY,
             "Order",
-            "shop/Order.java",
+            "shop/Order.code",
             "word ".repeat(100),
             "Order");
 
@@ -67,11 +67,11 @@ class FactPageTest {
   @Test
   void rowWhoseIdAloneFillsTheBudgetKeepsItsIdAndLosesItsSummary() {
     Fact fact =
-        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.code", "An order", "Order");
 
     String page = new FactPage(10).render(new Capability("order", List.of(fact), List.of()));
 
-    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` |  |");
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.code` |  |");
   }
 
   @Test
@@ -90,31 +90,31 @@ class FactPageTest {
   @Test
   void rowOfExactlyTheNodeBudgetKeepsItsWholeSummary() {
     Fact fact =
-        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.code", "An order", "Order");
 
     String page = new FactPage(58).render(new Capability("order", List.of(fact), List.of()));
 
-    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` | An order |");
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.code` | An order |");
   }
 
   @Test
   void rowWithRoomForNothingButTheCutMarkLosesItsSummary() {
     Fact fact =
-        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.code", "An order", "Order");
 
     String page = new FactPage(53).render(new Capability("order", List.of(fact), List.of()));
 
-    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` |  |");
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.code` |  |");
   }
 
   @Test
   void rowWithRoomForOneCharacterMoreThanTheCutMarkKeepsItAndTheMark() {
     Fact fact =
-        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.java", "An order", "Order");
+        new Fact("#entity:Order", NodeKind.ENTITY, "Order", "shop/Order.code", "An order", "Order");
 
     String page = new FactPage(54).render(new Capability("order", List.of(fact), List.of()));
 
-    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.java` | A... |");
+    assertThat(page).contains("| `#entity:Order` | Order | `shop/Order.code` | A... |");
   }
 
   @Test

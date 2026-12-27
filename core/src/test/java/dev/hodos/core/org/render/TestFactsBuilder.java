@@ -13,7 +13,7 @@ final class TestFactsBuilder {
                 "#operation:" + aggregate + at,
                 NodeKind.OPERATION,
                 aggregate + at,
-                "a/B.java",
+                "a/B.src",
                 "",
                 aggregate))
         .toList();

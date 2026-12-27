@@ -23,7 +23,7 @@ record FakeSymbols(Map<String, String> texts) implements Symbols {
 
   @Override
   public Optional<Span> declaration(String symbol) {
-    return Optional.ofNullable(texts.get(symbol)).map(_ -> new Span(symbol + ".java", 1, 1));
+    return Optional.ofNullable(texts.get(symbol)).map(_ -> new Span(symbol + ".src", 1, 1));
   }
 
   @Override

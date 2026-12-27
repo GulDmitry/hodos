@@ -16,6 +16,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -78,7 +79,7 @@ class AskedTreeTest {
                         .forEach(n -> tree.holds(prefix + String.format("%05d", n)));
                     return null;
                   }))
-              .collect(java.util.stream.Collectors.toList());
+              .collect(Collectors.toList());
       start.countDown();
       for (Future<?> ask : asks) {
         ask.get();

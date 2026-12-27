@@ -125,7 +125,7 @@ final class TestOrgGraphBuilder {
             id(kind, name),
             kind,
             "code",
-            new Span(repository + "/src/" + name + ".java", 3, 9),
+            new Span(repository + "/src/" + name + ".src", 3, 9),
             new TreeMap<>(fields)));
     return this;
   }

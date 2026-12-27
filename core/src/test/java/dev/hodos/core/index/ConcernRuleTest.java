@@ -14,8 +14,8 @@ class ConcernRuleTest {
           new ConcernVocabulary(
               List.of("pages?", "buttons?"),
               List.of("tables?"),
-              List.of("java"),
-              List.of("java", "ts")));
+              List.of("src"),
+              List.of("src", "ts")));
 
   @Test
   void requirementNamingNoUiDataOrImplementationWordIsBusiness() {
@@ -32,9 +32,9 @@ class ConcernRuleTest {
   @ValueSource(
       strings = {
         "The page SHALL name a table.",
-        "The page SHALL run java.",
-        "java `FlatIndex` SHALL stay.",
-        "`Main.java` SHALL stay."
+        "The page SHALL run src.",
+        "src `FlatIndex` SHALL stay.",
+        "`Main.src` SHALL stay."
       })
   void requirementMixingTwoKindsOfTechnicalWordIsNotBusiness(String requirement) {
     assertThat(rule.business(requirement)).isFalse();
@@ -44,6 +44,6 @@ class ConcernRuleTest {
   void whenRuleIsGivenNoVocabularyThenNoSectionIsClassed() {
     ConcernRule empty = new ConcernRule(ConcernVocabulary.none());
 
-    assertThat(empty.business("The page SHALL name a table in `Main.java`.")).isTrue();
+    assertThat(empty.business("The page SHALL name a table in `Main.src`.")).isTrue();
   }
 }

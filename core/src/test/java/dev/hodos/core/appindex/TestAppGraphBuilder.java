@@ -15,7 +15,7 @@ import java.util.TreeMap;
 
 final class TestAppGraphBuilder {
 
-  private static final String FILE = "openspec/specs/shop/spec.md";
+  private static final String FILE = "dialect/specs/shop/spec.md";
 
   private final List<Node> nodes = new ArrayList<>();
   private final List<Edge> edges = new ArrayList<>();
@@ -52,7 +52,7 @@ final class TestAppGraphBuilder {
             CanonicalId.namespaced("", "operation", title),
             NodeKind.OPERATION,
             "api",
-            new Span("api/openapi.yaml", 1, 1)));
+            new Span("api/contract.yaml", 1, 1)));
     return this;
   }
 

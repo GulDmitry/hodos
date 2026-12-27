@@ -36,7 +36,7 @@ class HomesTest {
   void factNamingOneContainerInItsFieldIsHomedThere() {
     Homes homes = new Homes(new Graph(List.of(api, web), List.of(), List.of()));
 
-    assertThat(homes.container(facts.fact("elsewhere/A.java", Map.of("container", "shop/web"))))
+    assertThat(homes.container(facts.fact("elsewhere/A.src", Map.of("container", "shop/web"))))
         .contains("#container:shop/web");
   }
 
@@ -45,7 +45,7 @@ class HomesTest {
     Homes homes =
         new Homes(new Graph(List.of(api, web, mono), List.of(ownsApi, ownsWeb), List.of()));
 
-    assertThat(homes.container(facts.fact("mono/web/A.java", Map.of("container", "shop/gone"))))
+    assertThat(homes.container(facts.fact("mono/web/A.src", Map.of("container", "shop/gone"))))
         .contains("#container:shop/web");
   }
 
@@ -54,7 +54,7 @@ class HomesTest {
     Homes homes =
         new Homes(new Graph(List.of(api, web, mono), List.of(ownsWeb, ownsApi), List.of()));
 
-    assertThat(homes.container(facts.fact("mono/src/A.java", Map.of())))
+    assertThat(homes.container(facts.fact("mono/src/A.src", Map.of())))
         .contains("#container:shop/api");
   }
 
@@ -63,7 +63,7 @@ class HomesTest {
     Homes homes =
         new Homes(new Graph(List.of(api, web, mono), List.of(ownsApi, ownsWeb), List.of()));
 
-    assertThat(homes.container(facts.fact("mono/web/A.java", Map.of())))
+    assertThat(homes.container(facts.fact("mono/web/A.src", Map.of())))
         .contains("#container:shop/web");
   }
 
@@ -83,16 +83,16 @@ class HomesTest {
             new Span("mono", 1, 1));
     Homes homes = new Homes(new Graph(List.of(outer, nested), List.of(), List.of()));
 
-    assertThat(homes.repositoryOf("mono/web/A.java")).isEqualTo(Optional.of("web"));
+    assertThat(homes.repositoryOf("mono/web/A.src")).isEqualTo(Optional.of("web"));
   }
 
   @Test
   void factNamedLikeOneFolderIsNoRepository() {
     Node docs =
         new Node(
-            new CanonicalId("#entity:docs"), NodeKind.ENTITY, "code", new Span("x/A.java", 1, 1));
+            new CanonicalId("#entity:docs"), NodeKind.ENTITY, "code", new Span("x/A.src", 1, 1));
     Homes homes = new Homes(new Graph(List.of(docs), List.of(), List.of()));
 
-    assertThat(homes.repositoryOf("docs/A.java")).isEmpty();
+    assertThat(homes.repositoryOf("docs/A.src")).isEmpty();
   }
 }

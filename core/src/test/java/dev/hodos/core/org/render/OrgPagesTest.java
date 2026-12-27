@@ -152,19 +152,19 @@ class OrgPagesTest {
 
   @Test
   void sourceThatDoesNotParseIsOneNoticeNamingItsFirstLineWhateverTheOtherDiagnostics() {
-    Span at = new Span("shop/Order.java", 7, 9);
+    Span at = new Span("shop/Order.src", 7, 9);
     Graph read = new TestOrgGraphBuilder().shop("An order.");
     Graph graph =
         new Graph(
             read.nodes(),
             read.edges(),
             List.of(
-                new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.java", List.of(at)),
-                new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.java", List.of(at)),
-                new Diagnostic("unresolved-reference", "shop/Other.java", List.of(at))));
+                new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.src", List.of(at)),
+                new Diagnostic(Diagnostic.UNPARSED_SOURCE, "shop/Order.src", List.of(at)),
+                new Diagnostic("unresolved-reference", "shop/Other.src", List.of(at))));
 
     assertThat(new OrgPages(limits.roomy()).generate(graph).notices())
-        .containsExactly("unparsed-source: shop/Order.java:7 does not parse");
+        .containsExactly("unparsed-source: shop/Order.src:7 does not parse");
   }
 
   @Test

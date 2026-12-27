@@ -127,13 +127,13 @@ class SizeGateTest {
                 .node(
                     new CanonicalId("#code:Order"),
                     NodeKind.CODE_SYMBOL,
-                    new Span("src/Order.java", 1, 1))
+                    new Span("src/Order.src", 1, 1))
                 .build(),
             Set.of(),
             Set.of(NodeKind.DOCUMENT, NodeKind.CODE_SYMBOL),
             Map.of(),
             Map.of(
-                "src/Order.java",
+                "src/Order.src",
                 "record Order(String id, String customer, String note, int total, int paid) {}\n"));
 
     assertThat(gate.run(tree).findings()).isEmpty();

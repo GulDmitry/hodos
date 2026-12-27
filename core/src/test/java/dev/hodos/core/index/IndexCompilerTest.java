@@ -112,7 +112,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(200))
             .compile(
                 new FakeSpecTree(graph, Map.of(file, page), Map.of(file, text)),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.nodes())
         .extracting(IndexNode::id, IndexNode::anchor, IndexNode::tokens, IndexNode::summary)
@@ -211,7 +211,7 @@ class IndexCompilerTest {
                         #### Scenario: Holds
                         It MUST hold.
                         """)),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.nodes())
         .extracting(IndexNode::id, IndexNode::tokens, IndexNode::summary)
@@ -260,7 +260,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(30))
             .compile(
                 new FakeSpecTree(graph, Map.of(file, page), Map.of()),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.nodes())
         .extracting(IndexNode::summary)
@@ -297,7 +297,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(200))
             .compile(
                 new FakeSpecTree(graph, Map.of(), Map.of()),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.nodes())
         .extracting(IndexNode::summary)
@@ -332,7 +332,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(200))
             .compile(
                 new FakeSpecTree(graph, Map.of(), Map.of()),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.terms())
         .containsExactly(new IndexTerm("cart", List.of("basket", "trolley"), "shop#term:cart"));
@@ -374,7 +374,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(200))
             .compile(
                 new FakeSpecTree(graph, Map.of(), Map.of(file, text)),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.postings().lengths())
         .containsExactlyInAnyOrderEntriesOf(
@@ -427,7 +427,7 @@ class IndexCompilerTest {
         new IndexCompiler(new Summary(200))
             .compile(
                 new FakeSpecTree(graph, Map.of(), Map.of()),
-                IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>()));
+                IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
 
     assertThat(index.routes()).containsExactly(new Route("check/**", "check#capability:check"));
   }

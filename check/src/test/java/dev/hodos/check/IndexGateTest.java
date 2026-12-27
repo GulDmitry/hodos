@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class IndexGateTest {
 
-  private final IndexGate gate = new IndexGate(List.of("openspec/specs/README.md"));
+  private final IndexGate gate = new IndexGate(List.of("dialect/specs/README.md"));
 
   @Test
   void specTheIndexDoesNotLinkIsNamedByItsCapability() {
@@ -24,31 +24,31 @@ class IndexGateTest {
                 .node(
                     new CanonicalId("graph#capability:graph"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/graph/spec.md", 1, 30),
+                    new Span("dialect/specs/graph/spec.md", 1, 30),
                     Map.of("purpose", "Holds the graph."))
                 .node(
                     new CanonicalId("nav#capability:nav"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/nav/spec.md", 1, 30),
+                    new Span("dialect/specs/nav/spec.md", 1, 30),
                     Map.of("purpose", "Holds the\nwalk."))
                 .link(
-                    "openspec/specs/README.md",
+                    "dialect/specs/README.md",
                     7,
                     "graph/spec.md#purpose",
-                    "openspec/specs/graph/spec.md#purpose")
-                .link("openspec/specs/README.md", 3, "nav/spec.md", "openspec/specs/nav/spec.md")
-                .mention("openspec/specs/README.md", 7, "openspec/specs/nav/spec.md")
-                .link("openspec/specs/other.md", 7, "nav/spec.md", "openspec/specs/nav/spec.md")
+                    "dialect/specs/graph/spec.md#purpose")
+                .link("dialect/specs/README.md", 3, "nav/spec.md", "dialect/specs/nav/spec.md")
+                .mention("dialect/specs/README.md", 7, "dialect/specs/nav/spec.md")
+                .link("dialect/specs/other.md", 7, "nav/spec.md", "dialect/specs/nav/spec.md")
                 .node(
                     new CanonicalId("index#requirement:a-row"),
                     NodeKind.REQUIREMENT,
-                    new Span("openspec/specs/index/spec.md", 8, 9))
+                    new Span("dialect/specs/index/spec.md", 8, 9))
                 .build(),
             Set.of(),
             Set.of(NodeKind.CAPABILITY),
             Map.of(
-                "openspec/specs/README.md",
-                new TestDocumentBuilder("openspec/specs/README.md")
+                "dialect/specs/README.md",
+                new TestDocumentBuilder("dialect/specs/README.md")
                     .passage(3, "Read [nav](nav/spec.md) last.")
                     .table(
                         5,
@@ -62,10 +62,10 @@ class IndexGateTest {
         .containsExactly(
             new Finding(
                 "index",
-                "openspec/specs/nav/spec.md",
+                "dialect/specs/nav/spec.md",
                 1,
                 "capability `nav#capability:nav` is listed by no row of the index"
-                    + " `openspec/specs/README.md`"));
+                    + " `dialect/specs/README.md`"));
   }
 
   @Test
@@ -76,17 +76,15 @@ class IndexGateTest {
                 .node(
                     new CanonicalId("graph#capability:graph"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/graph/spec.md", 1, 30))
-                .link(
-                    "openspec/specs/README.md", 7, "graph/spec.md", "openspec/specs/graph/spec.md")
-                .link(
-                    "openspec/specs/README.md", 8, "graph/spec.md", "openspec/specs/graph/spec.md")
+                    new Span("dialect/specs/graph/spec.md", 1, 30))
+                .link("dialect/specs/README.md", 7, "graph/spec.md", "dialect/specs/graph/spec.md")
+                .link("dialect/specs/README.md", 8, "graph/spec.md", "dialect/specs/graph/spec.md")
                 .build(),
             Set.of(),
             Set.of(NodeKind.CAPABILITY),
             Map.of(
-                "openspec/specs/README.md",
-                new TestDocumentBuilder("openspec/specs/README.md")
+                "dialect/specs/README.md",
+                new TestDocumentBuilder("dialect/specs/README.md")
                     .table(
                         5,
                         "capability | Purpose",
@@ -99,7 +97,7 @@ class IndexGateTest {
         .containsExactly(
             new Finding(
                 "index",
-                "openspec/specs/README.md",
+                "dialect/specs/README.md",
                 7,
                 "capability `graph#capability:graph` is listed by 2 rows: `graph | Holds the one"
                     + " typed …`, `graph | Holds the typed graph`"));
@@ -113,29 +111,27 @@ class IndexGateTest {
                 .node(
                     new CanonicalId("graph#capability:graph"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/graph/spec.md", 1, 30),
+                    new Span("dialect/specs/graph/spec.md", 1, 30),
                     Map.of("purpose", "Holds the graph every gate reads."))
                 .node(
                     new CanonicalId("nav#capability:nav"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/nav/spec.md", 1, 30),
+                    new Span("dialect/specs/nav/spec.md", 1, 30),
                     Map.of("purpose", "Holds the\nwalk."))
                 .node(
                     new CanonicalId("index#capability:index"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/index/spec.md", 1, 30),
+                    new Span("dialect/specs/index/spec.md", 1, 30),
                     Map.of("purpose", "Holds the index."))
-                .link(
-                    "openspec/specs/README.md", 7, "graph/spec.md", "openspec/specs/graph/spec.md")
-                .link("openspec/specs/README.md", 8, "nav/spec.md", "openspec/specs/nav/spec.md")
-                .link(
-                    "openspec/specs/README.md", 9, "index/spec.md", "openspec/specs/index/spec.md")
+                .link("dialect/specs/README.md", 7, "graph/spec.md", "dialect/specs/graph/spec.md")
+                .link("dialect/specs/README.md", 8, "nav/spec.md", "dialect/specs/nav/spec.md")
+                .link("dialect/specs/README.md", 9, "index/spec.md", "dialect/specs/index/spec.md")
                 .build(),
             Set.of(),
             Set.of(NodeKind.CAPABILITY),
             Map.of(
-                "openspec/specs/README.md",
-                new TestDocumentBuilder("openspec/specs/README.md")
+                "dialect/specs/README.md",
+                new TestDocumentBuilder("dialect/specs/README.md")
                     .table(
                         5,
                         "capability | Purpose",
@@ -149,7 +145,7 @@ class IndexGateTest {
         .containsExactly(
             new Finding(
                 "index",
-                "openspec/specs/README.md",
+                "dialect/specs/README.md",
                 7,
                 "row of capability `graph#capability:graph` holds a Purpose other than its"
                     + " spec's"));
@@ -160,13 +156,13 @@ class IndexGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestGraphBuilder()
-                .link("openspec/specs/README.md", 7, "../../docs/x.md", "docs/x.md")
+                .link("dialect/specs/README.md", 7, "../../docs/x.md", "docs/x.md")
                 .build(),
             Set.of(),
             Set.of(NodeKind.CAPABILITY),
             Map.of(
-                "openspec/specs/README.md",
-                new TestDocumentBuilder("openspec/specs/README.md")
+                "dialect/specs/README.md",
+                new TestDocumentBuilder("dialect/specs/README.md")
                     .table(5, "Purpose", "[notes](../../docs/x.md)")
                     .build()),
             Map.of());
@@ -175,7 +171,7 @@ class IndexGateTest {
         .containsExactly(
             new Finding(
                 "index",
-                "openspec/specs/README.md",
+                "dialect/specs/README.md",
                 7,
                 "row `notes` of the index links no capability"));
   }
@@ -188,7 +184,7 @@ class IndexGateTest {
                 .node(
                     new CanonicalId("graph#capability:graph"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/graph/spec.md", 1, 30))
+                    new Span("dialect/specs/graph/spec.md", 1, 30))
                 .build(),
             Set.of());
 
@@ -207,14 +203,14 @@ class IndexGateTest {
                 .node(
                     new CanonicalId("graph#capability:graph"),
                     NodeKind.CAPABILITY,
-                    new Span("openspec/specs/graph/spec.md", 1, 30))
+                    new Span("dialect/specs/graph/spec.md", 1, 30))
                 .build(),
             Set.of());
 
     assertThat(gate.run(tree))
         .isEqualTo(
             new GateResult(
-                List.of(), List.of("index `openspec/specs/README.md` is no page of the tree")));
+                List.of(), List.of("index `dialect/specs/README.md` is no page of the tree")));
   }
 
   @Test

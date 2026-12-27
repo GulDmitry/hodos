@@ -43,10 +43,10 @@ class EdgeTest {
   void edgeDeclaresItsTargetOnlyWhenItsDeclaresAttributeIsTrue(String value, boolean declares) {
     Edge edge =
         new Edge(
-            new CanonicalId("openspec/changes#change:abc-42"),
+            new CanonicalId("dialect/changes#change:abc-42"),
             EdgeKind.SPECIFIES,
             new CanonicalId("routes#requirement:a-route-is-new"),
-            new Span("openspec/changes/abc-42/specs/routes/spec.md", 3, 3),
+            new Span("dialect/changes/abc-42/specs/routes/spec.md", 3, 3),
             "A route is new",
             "A route is new",
             false,

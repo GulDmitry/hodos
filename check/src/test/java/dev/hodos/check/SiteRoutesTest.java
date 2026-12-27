@@ -70,7 +70,7 @@ class SiteRoutesTest {
 
   @ParameterizedTest
   @CsvSource({
-    "/commands/sql, commands/sql, docs/docs/commands/sql.md",
+    "/commands/ddl, commands/ddl, docs/docs/commands/ddl.md",
     "/formats/, formats/, docs/docs/formats/index.md",
     "/guide#usage, guide#usage, site/guide/README.md",
     "/notes, notes, "
@@ -91,7 +91,7 @@ class SiteRoutesTest {
                 .reached(
                     link,
                     Set.of(
-                        "docs/docs/commands/sql.md",
+                        "docs/docs/commands/ddl.md",
                         "docs/docs/formats/index.md",
                         "site/guide/README.md",
                         "docs/notes.md",

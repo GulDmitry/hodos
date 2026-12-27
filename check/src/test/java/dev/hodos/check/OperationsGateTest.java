@@ -29,13 +29,13 @@ class OperationsGateTest {
                         new CanonicalId("#operation:GET /orders"),
                         NodeKind.OPERATION,
                         "api",
-                        new Span("api/openapi.yaml", 4, 7)))
+                        new Span("api/contract.yaml", 4, 7)))
                 .node(
                     new Node(
                         new CanonicalId("#operation:DELETE /orders/{id}"),
                         NodeKind.OPERATION,
                         "api",
-                        new Span("api/openapi.yaml", 9, 12)))
+                        new Span("api/contract.yaml", 9, 12)))
                 .node("orders#requirement:list", NodeKind.REQUIREMENT)
                 .specifies(
                     "orders#requirement:list",
@@ -52,9 +52,9 @@ class OperationsGateTest {
         .containsExactly(
             new Finding(
                 "operations",
-                "api/openapi.yaml",
+                "api/contract.yaml",
                 9,
-                "operation `DELETE /orders/{id}` of `api/openapi.yaml` is specified by no"
+                "operation `DELETE /orders/{id}` of `api/contract.yaml` is specified by no"
                     + " requirement"));
   }
 
@@ -103,10 +103,10 @@ class OperationsGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestLayerBuilder()
-                .node("openspec/changes#change:drop-export", NodeKind.CHANGE)
+                .node("dialect/changes#change:drop-export", NodeKind.CHANGE)
                 .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
                 .removes(
-                    "openspec/changes#change:drop-export",
+                    "dialect/changes#change:drop-export",
                     new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
                     "orders#requirement:orders-are-exported",
                     "Orders are exported")
@@ -134,7 +134,7 @@ class OperationsGateTest {
                         new CanonicalId("#operation:GET /orders"),
                         NodeKind.OPERATION,
                         "api",
-                        new Span("api/openapi.yaml", 4, 7)))
+                        new Span("api/contract.yaml", 4, 7)))
                 .build(),
             Set.of());
 

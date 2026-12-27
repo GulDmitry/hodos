@@ -9,10 +9,10 @@ class GlobTest {
 
   @ParameterizedTest
   @CsvSource({
-    "check/**, check/src/LinksGate.java, true",
-    "**/LinksGate.java, LinksGate.java, true",
-    "**/LinksGate.java, check/LinksGate.java, true",
-    "check/**, core/Gate.java, false",
+    "check/**, check/src/LinksGate.src, true",
+    "**/LinksGate.src, LinksGate.src, true",
+    "**/LinksGate.src, check/LinksGate.src, true",
+    "check/**, core/Gate.src, false",
     "'**', 'a\u0000b', false"
   })
   void pathMatchesGlobAlsoAtTheRootAndNoPathTheFileSystemCannotName(

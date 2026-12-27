@@ -9,14 +9,14 @@ class RunKeyTest {
 
   @ParameterizedTest
   @CsvSource({
-    "key-2, 'profile: openspec', meta-1, ''",
+    "key-2, 'profile: dialect', meta-1, ''",
     "key-1, 'profile: other', meta-1, ''",
-    "key-1, 'profile: openspec', meta-2, ''",
-    "key-1, 'profile: openspec', meta-1, 3f2a9c1"
+    "key-1, 'profile: dialect', meta-2, ''",
+    "key-1, 'profile: dialect', meta-1, 3f2a9c1"
   })
   void aChangeToAnyInputChangesTheRunKey(
       String tool, String configuration, String meta, String earlier) {
-    RunKey before = RunKey.of("key-1", "profile: openspec", "meta-1", "");
+    RunKey before = RunKey.of("key-1", "profile: dialect", "meta-1", "");
 
     RunKey after = RunKey.of(tool, configuration, meta, earlier);
 

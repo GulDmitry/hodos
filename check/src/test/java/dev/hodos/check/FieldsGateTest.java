@@ -37,7 +37,7 @@ class FieldsGateTest {
                             "id",
                             Optional.of(TypeFamily.INTEGER),
                             false,
-                            new Span("db/V1__orders.sql", 2, 2))
+                            new Span("db/V1__orders.ddl", 2, 2))
                         .node()),
                 List.of(
                     new Edge(
@@ -86,7 +86,7 @@ class FieldsGateTest {
                             "note",
                             Optional.of(TypeFamily.TEXT),
                             false,
-                            new Span("db/V1__orders.sql", 3, 3))
+                            new Span("db/V1__orders.ddl", 3, 3))
                         .node(),
                     new FieldFact(
                             "entity",
@@ -94,7 +94,7 @@ class FieldsGateTest {
                             "note",
                             Optional.of(TypeFamily.TEXT),
                             true,
-                            new Span("src/Order.java", 12, 12))
+                            new Span("src/Order.src", 12, 12))
                         .node()),
                 List.of(
                     new Edge(
@@ -125,7 +125,7 @@ class FieldsGateTest {
                 "specs/orders/spec.md",
                 2,
                 "field `orders.note` may be empty in `orders#requirement:notes` and is NOT NULL"
-                    + " in `db/V1__orders.sql`"));
+                    + " in `db/V1__orders.ddl`"));
   }
 
   @Test
@@ -139,8 +139,8 @@ class FieldsGateTest {
                 "fields",
                 "specs/orders/spec.md",
                 2,
-                "field `orders.total` is decimal in `db/V1__orders.sql` and text in"
-                    + " `src/Order.java`"));
+                "field `orders.total` is decimal in `db/V1__orders.ddl` and text in"
+                    + " `src/Order.src`"));
   }
 
   @Test
@@ -155,7 +155,7 @@ class FieldsGateTest {
                             "note",
                             Optional.empty(),
                             true,
-                            new Span("db/V1__orders.sql", 3, 3))
+                            new Span("db/V1__orders.ddl", 3, 3))
                         .node()),
                 List.of(
                     new Edge(
@@ -178,7 +178,7 @@ class FieldsGateTest {
                 "specs/orders/spec.md",
                 2,
                 "field `orders.note` is required in `orders#requirement:notes` and nullable in"
-                    + " `db/V1__orders.sql`"));
+                    + " `db/V1__orders.ddl`"));
   }
 
   @Test
@@ -240,7 +240,7 @@ class FieldsGateTest {
             new TestLayerBuilder()
                 .repository("api")
                 .repository("legacy")
-                .integerField("jpa", "orders", "total", new Span("api/src/Order.java", 8, 8))
+                .integerField("jpa", "orders", "total", new Span("api/src/Order.src", 8, 8))
                 .textField(
                     "doctrine", "orders", "total", false, new Span("legacy/src/Order.php", 5, 5))
                 .build(),

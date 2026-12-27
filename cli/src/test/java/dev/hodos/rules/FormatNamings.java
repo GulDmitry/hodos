@@ -18,13 +18,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-// The words of gradle/format-names.txt that identifiers and literals of core and check name; the
-// lines after the marker count in main source sets only.
+// The words of gradle/format-names.txt that identifiers and literals of core and check name.
 final class FormatNamings {
 
   private static final Set<String> RINGS = Set.of("core", "check");
-  private static final String MAIN_ONLY =
-      "# main only: a fixture of a generic gate may name a file or a profile";
 
   private final Path root = Path.of(System.getProperty("hodos.root"));
   private final JavaParser parser =
@@ -32,14 +29,11 @@ final class FormatNamings {
           new ParserConfiguration()
               .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25)
               .setAttributeComments(false));
-  private final Set<String> everywhere;
-  private final Set<String> inMain;
+  private final Set<String> names;
   private final List<String> sourceRoots;
 
   FormatNamings(String names, List<String> sourceRoots) {
-    List<String> lines = List.of(names.split("\\R"));
-    everywhere = Set.copyOf(lines.subList(0, lines.indexOf(MAIN_ONLY)));
-    inMain = Set.copyOf(lines);
+    this.names = Set.of(names.split("\\R"));
     this.sourceRoots =
         sourceRoots.stream()
             .filter(sourceRoot -> RINGS.contains(sourceRoot.substring(0, sourceRoot.indexOf('/'))))
@@ -48,14 +42,11 @@ final class FormatNamings {
 
   Set<String> found() {
     return sourceRoots.stream()
-        .flatMap(sourceRoot ->
-            javaFiles(root.resolve(sourceRoot))
-                .flatMap(file ->
-                    namings(file, sourceRoot.endsWith("/src/main/java") ? inMain : everywhere)))
+        .flatMap(sourceRoot -> javaFiles(root.resolve(sourceRoot)).flatMap(this::namings))
         .collect(Collectors.toCollection(TreeSet::new));
   }
 
-  private Stream<String> namings(Path file, Set<String> names) {
+  private Stream<String> namings(Path file) {
     CompilationUnit unit = parser.parse(read(file)).getResult().orElseThrow();
     String relative = root.relativize(file).toString().replace('\\', '/');
     return Stream.concat(

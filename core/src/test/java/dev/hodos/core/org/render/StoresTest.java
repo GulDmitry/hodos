@@ -77,7 +77,7 @@ class StoresTest {
     Graph graph =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
-            .fact("shop-api", NodeKind.FIELD, "sql:orders.total")
+            .fact("shop-api", NodeKind.FIELD, "tbl:orders.total")
             .fact("shop-api", NodeKind.FIELD, "jpa:orders.total")
             .build();
 
@@ -88,7 +88,7 @@ class StoresTest {
         .satisfies(capability ->
             assertThat(capability.facts())
                 .extracting(Fact::id)
-                .containsExactly("#field:jpa:orders.total", "#field:sql:orders.total"));
+                .containsExactly("#field:jpa:orders.total", "#field:tbl:orders.total"));
   }
 
   @Test

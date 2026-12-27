@@ -14,7 +14,7 @@ class ExemptionsTest {
           List.of(
               new Exemption("backlog/**", List.of("reachable"), "a task is read from the board"),
               new Exemption(
-                  "openspec/changes/archive/**", List.of(), "an archived change is a record")));
+                  "dialect/changes/archive/**", List.of(), "an archived change is a record")));
 
   @Test
   void exemptPathWithReasonGivesNothing() {
@@ -22,7 +22,7 @@ class ExemptionsTest {
             exemptions.keep(
                 List.of(
                     new Finding("reachable", "backlog/tasks/abc-42.md", 1, "document is orphan"),
-                    new Finding("lines", "openspec/changes/archive/x/proposal.md", 3, "cites"))))
+                    new Finding("lines", "dialect/changes/archive/x/proposal.md", 3, "cites"))))
         .isEmpty();
   }
 

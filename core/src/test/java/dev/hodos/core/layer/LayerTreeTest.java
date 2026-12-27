@@ -33,7 +33,7 @@ class LayerTreeTest {
             new CanonicalId("#operation:GET /orders"),
             NodeKind.OPERATION,
             "api",
-            new Span("api/openapi.yaml", 4, 7));
+            new Span("api/contract.yaml", 4, 7));
     LayerTree tree =
         new LayerTree(
             new FakeSpecTree(
@@ -138,12 +138,12 @@ class LayerTreeTest {
                             new Diagnostic(
                                 "parse-error",
                                 "expected a mapping",
-                                List.of(new Span("api/openapi.yaml", 3, 3))))),
+                                List.of(new Span("api/contract.yaml", 3, 3))))),
                     Map.of())));
 
     assertThatThrownBy(tree::graph)
         .isInstanceOf(ConfigurationException.class)
-        .hasMessage("api/openapi.yaml:3: does not parse: expected a mapping");
+        .hasMessage("api/contract.yaml:3: does not parse: expected a mapping");
   }
 
   @Test
@@ -155,13 +155,13 @@ class LayerTreeTest {
                 new Graph(List.of(), List.of(), List.of()),
                 Set.of(),
                 Map.of("README.md", page),
-                Map.of("api/openapi.yaml", "openapi: 3.1.0")),
+                Map.of("api/contract.yaml", "contract: 3.1.0")),
             List.of());
 
-    assertThat(tree.holds("api/openapi.yaml")).isTrue();
+    assertThat(tree.holds("api/contract.yaml")).isTrue();
     assertThat(tree.holds("README.md")).isFalse();
     assertThat(tree.document("README.md")).contains(page);
-    assertThat(tree.text("api/openapi.yaml")).contains("openapi: 3.1.0");
+    assertThat(tree.text("api/contract.yaml")).contains("contract: 3.1.0");
   }
 
   @Test
@@ -195,7 +195,7 @@ class LayerTreeTest {
             new CanonicalId("#operation:GET /orders"),
             NodeKind.OPERATION,
             "api",
-            new Span("api/openapi.yaml", 4, 7));
+            new Span("api/contract.yaml", 4, 7));
     String file = "specs/orders/spec.md";
     List<Code> codes =
         List.of(
@@ -273,7 +273,7 @@ class LayerTreeTest {
   @Test
   void layerThatReadNoFileUnparsedStaysInTheGraphAndStopsNothing() {
     Diagnostic unparsed =
-        new Diagnostic(Diagnostic.UNPARSED_SOURCE, "a.java", List.of(new Span("a.java", 1, 1)));
+        new Diagnostic(Diagnostic.UNPARSED_SOURCE, "a.src", List.of(new Span("a.src", 1, 1)));
     Diagnostic broken = new Diagnostic("parse-error", "b.yaml", List.of(new Span("b.yaml", 1, 1)));
     LayerTree tree =
         new LayerTree(

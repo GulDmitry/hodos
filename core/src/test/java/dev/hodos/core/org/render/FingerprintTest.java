@@ -28,8 +28,8 @@ class FingerprintTest {
 
   @Test
   void capabilitiesDifferingInOneFactIdGiveAnotherFingerprint() {
-    Fact first = new Fact("#entity:Order", NodeKind.ENTITY, "Order", "a/Order.java", "", "Order");
-    Fact second = new Fact("#entity:Cart", NodeKind.ENTITY, "Order", "a/Order.java", "", "Order");
+    Fact first = new Fact("#entity:Order", NodeKind.ENTITY, "Order", "a/Order.src", "", "Order");
+    Fact second = new Fact("#entity:Cart", NodeKind.ENTITY, "Order", "a/Order.src", "", "Order");
 
     assertThat(Fingerprint.of(new Capability("order", List.of(first), List.of())))
         .isNotEqualTo(Fingerprint.of(new Capability("order", List.of(second), List.of())));

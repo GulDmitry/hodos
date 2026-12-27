@@ -34,7 +34,7 @@ class ReachableGateTest {
                 .document("blog/notes.md")
                 .document("docs/notes.md")
                 .document("docs/old.md")
-                .node("src/Main.java", NodeKind.CODE_SYMBOL)
+                .node("src/Main.src", NodeKind.CODE_SYMBOL)
                 .link("docs/old.md", 3, "notes.md", "docs/notes.md")
                 .link("AGENTS.md", 4, "/notes", "notes")
                 .link("AGENTS.md", 6, "gone.md", "gone.md")
