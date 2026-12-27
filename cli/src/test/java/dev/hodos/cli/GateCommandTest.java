@@ -272,7 +272,12 @@ class GateCommandTest {
     "correspondence, clean, 0",
     "correspondence, unmounted, 1",
     "evidence, clean, 0",
-    "evidence, unaccepted-draft, 1"
+    "evidence, unaccepted-draft, 1",
+    "app-index, clean, 0",
+    "app-index, none, 0",
+    "app-index, stale, 1",
+    "app-index, dangling, 1",
+    "app-index, unreadable, 1"
   })
   void plantedDefectGivesExactlyItsFindingAndTheCleanTreeNone(String gate, String plant, int code)
       throws IOException, URISyntaxException {
