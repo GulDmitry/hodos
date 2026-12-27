@@ -1,18 +1,12 @@
 package dev.hodos.harness.gate;
 
+import static dev.hodos.harness.gate.TestRedEndGateBuilder.HEAD_ONLY;
+import static dev.hodos.harness.gate.TestRedEndGateBuilder.RANGE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeBoard;
-import dev.hodos.harness.fake.FakeClock;
-import dev.hodos.harness.fake.FakeRepo;
-import dev.hodos.harness.fake.FakeScriptedPrograms;
-import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.port.Outcome;
-import dev.hodos.harness.wiring.TestContextBuilder;
-import java.io.StringWriter;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -20,33 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RedTaskTest {
 
-  private static final String RANGE = "log --format=%h%x09%s @{upstream}..HEAD";
-  private static final String HEAD_ONLY = "log --format=%h%x09%s -1";
-
   @TempDir private Path repository;
-  private final StringWriter terminal = new StringWriter();
-  private final FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
-
-  private List<String> redEndGate(FakeBoard board, Map<String, Outcome> git) {
-    new Suites(
-            new TestContextBuilder(repository)
-                .ports(
-                    new TestPortsBuilder()
-                        .programs(
-                            new FakeScriptedPrograms(
-                                Map.of(
-                                    repository.resolve("gradlew") + " gate",
-                                    new Outcome(1, "", "", false)),
-                                clock,
-                                Duration.ZERO))
-                        .repo(FakeRepo.scripted("0000000", "release", List.of(), git))
-                        .board(board)
-                        .clock(clock)
-                        .build())
-                .build(terminal))
-        .run("End gate", repository, List.of("gate"));
-    return board.notes();
-  }
 
   @Test
   void whenTheHeadIsAFixupWhoseTargetATaskNamesThenThatTaskGetsTheNoteAndTheFirstListedGetsNone() {
@@ -63,7 +31,7 @@ class RedTaskTest {
                 "",
                 false));
 
-    List<String> notes = redEndGate(board, git);
+    List<String> notes = new TestRedEndGateBuilder(repository).redEndGate(board, git);
 
     assertThat(notes).hasSize(1);
     assertThat(notes.get(0)).startsWith("ABC-7: Red end gate");
@@ -78,7 +46,7 @@ class RedTaskTest {
     Map<String, Outcome> git =
         Map.of(RANGE, new Outcome(0, "abc1234\tA plain commit\n", "", false));
 
-    List<String> notes = redEndGate(board, git);
+    List<String> notes = new TestRedEndGateBuilder(repository).redEndGate(board, git);
 
     assertThat(notes).hasSize(1);
     assertThat(notes.get(0)).startsWith("ABC-7: Red end gate");
@@ -89,11 +57,13 @@ class RedTaskTest {
     Map<String, Outcome> git =
         Map.of(RANGE, new Outcome(0, "abc1234\tfixup! A target\n", "", false));
 
+    TestRedEndGateBuilder gate = new TestRedEndGateBuilder(repository);
     List<String> inProgress =
-        redEndGate(
+        gate.redEndGate(
             new FakeBoard(Map.of("In Progress", "ABC-3 - a ABC-7 - b", "To Do", "ABC-9 - c")), git);
     List<String> toDo =
-        redEndGate(new FakeBoard(Map.of("In Progress", "", "To Do", "ABC-9 - c ABC-11 - d")), git);
+        gate.redEndGate(
+            new FakeBoard(Map.of("In Progress", "", "To Do", "ABC-9 - c ABC-11 - d")), git);
 
     assertThat(inProgress).singleElement().asString().startsWith("ABC-3: Red end gate");
     assertThat(toDo).singleElement().asString().startsWith("ABC-9: Red end gate");
@@ -111,6 +81,9 @@ class RedTaskTest {
             HEAD_ONLY,
             new Outcome(0, "abc1234\tA plain commit\n", "", false));
 
-    assertThat(redEndGate(board, git)).singleElement().asString().startsWith("ABC-7: Red");
+    assertThat(new TestRedEndGateBuilder(repository).redEndGate(board, git))
+        .singleElement()
+        .asString()
+        .startsWith("ABC-7: Red");
   }
 }

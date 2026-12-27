@@ -3,18 +3,11 @@ package dev.hodos.harness.gate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeBoard;
-import dev.hodos.harness.fake.FakeClock;
-import dev.hodos.harness.fake.FakeRepo;
-import dev.hodos.harness.fake.FakeScriptedPrograms;
-import dev.hodos.harness.fake.TestPortsBuilder;
 import dev.hodos.harness.host.TestGitRepoBuilder;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -137,35 +130,11 @@ class MergeVerbTest {
     assertThat(loop.terminal()).contains("compile_exit=1");
   }
 
-  private List<String> redMerge(FakeBoard board, Map<String, Outcome> git, String... branches) {
-    FakeClock clock = new FakeClock(Instant.parse("2026-01-05T08:00:00Z"));
-    FakeScriptedPrograms programs =
-        new FakeScriptedPrograms(
-            Map.of(
-                repository.resolve("gradlew") + " compileJava compileTestJava -q",
-                new Outcome(1, "", "", false)),
-            clock,
-            Duration.ZERO);
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(FakeRepo.scripted("0000000", "release", List.of(), git))
-                    .board(board)
-                    .clock(clock)
-                    .build());
-
-    new CommandLine(new MergeVerb(loop.build())).execute(branches);
-
-    return board.notes();
-  }
-
   @Test
   void whenTheMergedBranchNamesATaskAndItsSuiteIsRedThenThatTaskGetsTheNoteNotTheFirstListed() {
     FakeBoard board = new FakeBoard(Map.of("In Progress", "ABC-3 - a ABC-7 - b"));
 
-    assertThat(redMerge(board, Map.of(), "abc-7-s1"))
+    assertThat(new TestRedMergeBuilder(repository).redMerge(board, Map.of(), "abc-7-s1"))
         .singleElement()
         .asString()
         .startsWith("ABC-7: Red merge checks");
@@ -181,7 +150,7 @@ class MergeVerbTest {
             "log --format=%h%x09%s @{upstream}..HEAD",
             new Outcome(0, "bbb2222\tfixup! The target\naaa1111\tThe target\n", "", false));
 
-    assertThat(redMerge(board, git, "agent-one"))
+    assertThat(new TestRedMergeBuilder(repository).redMerge(board, git, "agent-one"))
         .singleElement()
         .asString()
         .startsWith("ABC-7: Red merge checks");
@@ -191,7 +160,7 @@ class MergeVerbTest {
   void whenTheBranchNamesATaskThatIsNotOpenThenTheFallbackTakesTheNoteAndNoTaskIsCreated() {
     FakeBoard board = new FakeBoard(Map.of("In Progress", "ABC-3 - a", "To Do", "ABC-9 - c"));
 
-    assertThat(redMerge(board, Map.of(), "abc-7-s1"))
+    assertThat(new TestRedMergeBuilder(repository).redMerge(board, Map.of(), "abc-7-s1"))
         .singleElement()
         .asString()
         .startsWith("ABC-3: Red merge checks");
@@ -201,7 +170,8 @@ class MergeVerbTest {
   void whenTwoBranchesNameTwoTasksThenTheTaskOfTheLastBranchGetsTheNote() {
     FakeBoard board = new FakeBoard(Map.of("In Progress", "ABC-7 - b ABC-3 - a"));
 
-    assertThat(redMerge(board, Map.of(), "abc-7-s1", "abc-3-s2"))
+    assertThat(
+            new TestRedMergeBuilder(repository).redMerge(board, Map.of(), "abc-7-s1", "abc-3-s2"))
         .singleElement()
         .asString()
         .startsWith("ABC-3: Red merge checks");
