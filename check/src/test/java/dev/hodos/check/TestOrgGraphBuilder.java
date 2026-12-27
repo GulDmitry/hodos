@@ -111,6 +111,10 @@ final class TestOrgGraphBuilder {
     return fact(NodeKind.MESSAGE, repository, name, Map.of("request", request));
   }
 
+  TestOrgGraphBuilder publishing(String repository, String name, String queue) {
+    return fact(NodeKind.MESSAGE, repository, name, Map.of("publishes", queue));
+  }
+
   TestOrgGraphBuilder fact(String repository, NodeKind kind, String name) {
     return fact(kind, repository, name, Map.of());
   }
