@@ -13,6 +13,7 @@ import dev.hodos.core.model.Finding;
 import dev.hodos.core.nav.ModelException;
 import dev.hodos.core.port.Model;
 import java.time.Duration;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -47,7 +48,7 @@ final class CheckMeaningCommand implements Callable<Integer> {
     Navigation nav = run.configuration().nav();
     try {
       Model model =
-          new ModelDrivers(System.getenv(), new JdkHttp())
+          new ModelDrivers(System.getenv(), new JdkHttp(), InstantSource.system())
               .model(nav)
               .orElseThrow(() ->
                   new ConfigurationException(

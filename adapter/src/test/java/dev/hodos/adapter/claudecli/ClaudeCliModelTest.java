@@ -13,8 +13,12 @@ import dev.hodos.core.nav.Turn;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -48,7 +52,8 @@ class ClaudeCliModelTest {
                             + "\"cache_read_input_tokens\":500,\"output_tokens\":40}}",
                         0,
                         0)),
-                List.of())
+                List.of(),
+                InstantSource.system())
             .next(opening, Duration.ofSeconds(20));
 
     assertThat(turn)
@@ -69,7 +74,8 @@ class ClaudeCliModelTest {
 
     new ClaudeCliModel(
             fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
-            List.of())
+            List.of(),
+            InstantSource.system())
         .next(opening, Duration.ofSeconds(20));
 
     assertThat(fake.arguments())
@@ -92,7 +98,8 @@ class ClaudeCliModelTest {
 
     new ClaudeCliModel(
             fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
-            List.of())
+            List.of(),
+            InstantSource.system())
         .next(opening, Duration.ofSeconds(20));
 
     assertThat(fake.read("stdin"))
@@ -113,7 +120,8 @@ class ClaudeCliModelTest {
     Turn turn =
         new ClaudeCliModel(
                 fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
-                List.of())
+                List.of(),
+                InstantSource.system())
             .next(
                 new Conversation("Judge.", List.of(new Prompt("A and B.")), List.of()),
                 Duration.ofSeconds(20));
@@ -131,7 +139,8 @@ class ClaudeCliModelTest {
                     "{\"is_error\":true,\"subtype\":\"error\",\"result\":\"refused tok-abc-42\"}",
                     1,
                     0)),
-            List.of(fake.printing("tok-abc-42").toString()));
+            List.of(fake.printing("tok-abc-42").toString()),
+            InstantSource.system());
 
     assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
@@ -144,7 +153,8 @@ class ClaudeCliModelTest {
   void proseWithoutTheObjectItsSchemaAsksForFailsNamingTheCli() throws IOException {
     FakeClaude fake = new FakeClaude(folder);
     Path claude = fake.answering("{\"is_error\":false,\"result\":\"I would open a.md.\"}", 0, 0);
-    ClaudeCliModel model = new ClaudeCliModel(fake.settings(claude), List.of());
+    ClaudeCliModel model =
+        new ClaudeCliModel(fake.settings(claude), List.of(), InstantSource.system());
 
     assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
@@ -155,7 +165,9 @@ class ClaudeCliModelTest {
   @Test
   void callPastTheTimeLeftFailsNamingTheLimit() throws IOException {
     FakeClaude fake = new FakeClaude(folder);
-    ClaudeCliModel model = new ClaudeCliModel(fake.settings(fake.answering("{}", 0, 5)), List.of());
+    ClaudeCliModel model =
+        new ClaudeCliModel(
+            fake.settings(fake.answering("{}", 0, 5)), List.of(), InstantSource.system());
 
     assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(1)))
         .isInstanceOf(ModelException.class)
@@ -168,7 +180,8 @@ class ClaudeCliModelTest {
 
     new ClaudeCliModel(
             fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
-            List.of())
+            List.of(),
+            InstantSource.system())
         .next(
             new Conversation(
                 "Judge.",
@@ -191,10 +204,46 @@ class ClaudeCliModelTest {
             fake.settings(
                 fake.answering(
                     "{\"is_error\":true,\"subtype\":\"error\",\"result\":\"overloaded\"}", 1, 0)),
-            List.of());
+            List.of(),
+            InstantSource.system());
 
     assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
         .hasMessageEndingWith("exited 1: error overloaded");
+  }
+
+  @Test
+  void lookupLeavesNoFileWithTheSecretInTheTemporaryFolder() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    Path temporary = Path.of(System.getProperty("java.io.tmpdir"));
+    String secret = "tok-" + UUID.randomUUID();
+    ClaudeCliModel model =
+        new ClaudeCliModel(
+            fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
+            List.of(fake.watching(secret, temporary).toString()),
+            InstantSource.system());
+
+    model.next(
+        new Conversation("Judge.", List.of(new Prompt("A and B.")), List.of()),
+        Duration.ofSeconds(20));
+
+    assertThat(fake.read("seen")).isEmpty();
+  }
+
+  @Test
+  void callGetsTheTimeTheLookupLeftAndNoTimeLeftMeansNoCall() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    Instant start = Instant.parse("2026-01-01T00:00:00Z");
+    List<Instant> ticks = new ArrayList<>(List.of(start, start.plusSeconds(20)));
+    ClaudeCliModel model =
+        new ClaudeCliModel(
+            fake.settings(fake.answering("{}", 0, 0)),
+            List.of(fake.printing("tok-abc-42").toString()),
+            () -> ticks.removeFirst());
+
+    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
+        .isInstanceOf(ModelException.class)
+        .hasMessageEndingWith("gave no answer within 20 s");
+    assertThat(folder.resolve("args")).doesNotExist();
   }
 }

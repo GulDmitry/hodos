@@ -10,6 +10,7 @@ import dev.hodos.core.index.SummaryWriter;
 import dev.hodos.core.port.Model;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.InstantSource;
 import java.util.Optional;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParameterException;
@@ -49,7 +50,9 @@ final class IndexWrite {
   private Model model(Configuration configuration) {
     Optional<Model> configured;
     try {
-      configured = new ModelDrivers(System.getenv(), new JdkHttp()).model(configuration.nav());
+      configured =
+          new ModelDrivers(System.getenv(), new JdkHttp(), InstantSource.system())
+              .model(configuration.nav());
     } catch (ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }

@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.InstantSource;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -61,7 +62,7 @@ final class OrgDraftCommand implements Callable<Integer> {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
       Configuration configuration = assembly.configuration(root);
       Model model =
-          new ModelDrivers(System.getenv(), new JdkHttp())
+          new ModelDrivers(System.getenv(), new JdkHttp(), InstantSource.system())
               .model(configuration.nav())
               .orElseThrow(() ->
                   new ParameterException(

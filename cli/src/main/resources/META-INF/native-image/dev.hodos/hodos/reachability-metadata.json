@@ -11,6 +11,7 @@
     { "type": "dev.hodos.adapter.bpmn.BpmnReader$Open", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.cache.Runs", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.claudecli.ClaudeCliModel$Answer", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.adapter.claudecli.ClaudeCliModel$Limit", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.AgentsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.AppIndexKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.adapter.config.CapsKey", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

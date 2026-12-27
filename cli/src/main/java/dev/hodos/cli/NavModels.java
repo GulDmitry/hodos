@@ -9,6 +9,7 @@ import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Case;
 import dev.hodos.core.port.Model;
 import dev.hodos.nav.Oracle;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
 import picocli.CommandLine.Model.CommandSpec;
@@ -39,7 +40,8 @@ final class NavModels {
     }
     Optional<Model> configured;
     try {
-      configured = new ModelDrivers(System.getenv(), new JdkHttp()).model(nav);
+      configured =
+          new ModelDrivers(System.getenv(), new JdkHttp(), InstantSource.system()).model(nav);
     } catch (ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }

@@ -12,6 +12,7 @@ import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.Model;
 import java.net.URI;
 import java.time.Duration;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,11 +27,13 @@ public final class ModelDrivers {
 
   private final Map<String, String> environment;
   private final Http http;
+  private final InstantSource clock;
   private final List<String> drivers = List.of(CLAUDE_CLI, MESSAGES, CHAT);
 
-  public ModelDrivers(Map<String, String> environment, Http http) {
+  public ModelDrivers(Map<String, String> environment, Http http, InstantSource clock) {
     this.environment = Map.copyOf(environment);
     this.http = http;
+    this.clock = clock;
   }
 
   public Optional<Model> model(Navigation navigation) {
@@ -40,7 +43,7 @@ public final class ModelDrivers {
   private Model model(ModelSettings settings, boolean privateCorpus) {
     refuse(settings, MODEL, drivers);
     if (CLAUDE_CLI.equals(settings.driver())) {
-      return new ClaudeCliModel(settings, lookup(settings));
+      return new ClaudeCliModel(settings, lookup(settings), clock);
     }
     refuseSending(settings, MODEL, privateCorpus);
     Optional<String> key = key(settings, MODEL);

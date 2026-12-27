@@ -12,6 +12,7 @@ import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Conversation;
 import java.net.URI;
 import java.time.Duration;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +43,7 @@ class ModelDriversTest {
           return new HttpAnswer(200, answer);
         };
 
-    new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), http)
+    new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), http, InstantSource.system())
         .model(
             new TestNavigationBuilder()
                 .model(
@@ -100,7 +101,9 @@ class ModelDriversTest {
           sent.add(uri);
           return new HttpAnswer(200, "{}");
         };
-    ModelDrivers drivers = new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42", "ABC_BLANK", " "), http);
+    ModelDrivers drivers =
+        new ModelDrivers(
+            Map.of("ABC_KEY", "sk-abc-42", "ABC_BLANK", " "), http, InstantSource.system());
     Navigation navigation =
         new TestNavigationBuilder()
             .model(
@@ -132,7 +135,7 @@ class ModelDriversTest {
           return new HttpAnswer(200, "{\"choices\":[{\"message\":{}}]}");
         };
 
-    new ModelDrivers(Map.of(), http)
+    new ModelDrivers(Map.of(), http, InstantSource.system())
         .model(
             new TestNavigationBuilder()
                 .model(
@@ -154,7 +157,8 @@ class ModelDriversTest {
 
   @Test
   void privateCorpusWithTheClaudeCliDriverIsGivenItsModel() {
-    ModelDrivers drivers = new ModelDrivers(Map.of(), new FakeHttp(new HttpAnswer(200, "{}")));
+    ModelDrivers drivers =
+        new ModelDrivers(Map.of(), new FakeHttp(new HttpAnswer(200, "{}")), InstantSource.system());
     Navigation navigation =
         new TestNavigationBuilder()
             .model(
@@ -175,7 +179,10 @@ class ModelDriversTest {
   @Test
   void commandKeyUnderAnHttpDriverIsRefusedNamingBothKeysAndTheDriver() {
     ModelDrivers drivers =
-        new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
+        new ModelDrivers(
+            Map.of("ABC_KEY", "sk-abc-42"),
+            new FakeHttp(new HttpAnswer(200, "{}")),
+            InstantSource.system());
     Navigation navigation =
         new TestNavigationBuilder()
             .model(
@@ -199,7 +206,10 @@ class ModelDriversTest {
   @Test
   void embeddingNamingDriverWithNoEmbeddingsIsRefusedNamingItsKey() {
     ModelDrivers drivers =
-        new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
+        new ModelDrivers(
+            Map.of("ABC_KEY", "sk-abc-42"),
+            new FakeHttp(new HttpAnswer(200, "{}")),
+            InstantSource.system());
     Navigation navigation =
         new TestNavigationBuilder()
             .embedding(
@@ -223,7 +233,10 @@ class ModelDriversTest {
   @Test
   void embeddingOfPrivateCorpusOnHostedModelIsRefusedNamingItsKey() {
     ModelDrivers drivers =
-        new ModelDrivers(Map.of("ABC_KEY", "sk-abc-42"), new FakeHttp(new HttpAnswer(200, "{}")));
+        new ModelDrivers(
+            Map.of("ABC_KEY", "sk-abc-42"),
+            new FakeHttp(new HttpAnswer(200, "{}")),
+            InstantSource.system());
     Navigation navigation =
         new TestNavigationBuilder()
             .embedding(

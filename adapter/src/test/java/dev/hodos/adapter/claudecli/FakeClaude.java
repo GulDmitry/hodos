@@ -36,6 +36,20 @@ final class FakeClaude {
     return script("lookup", "printf '%s\\n' '" + secret + "'");
   }
 
+  Path watching(String secret, Path temporary) throws IOException {
+    return script(
+        "lookup",
+        "printf '%s\\n' '"
+            + secret
+            + "'\n"
+            + "grep -l '"
+            + secret
+            + "' '"
+            + temporary
+            + "'/hodos-claude* > \"$d/seen\" 2>/dev/null\n"
+            + "exit 0");
+  }
+
   ModelSettings settings(Path command) {
     return new ModelSettings(
         "claude-cli",
