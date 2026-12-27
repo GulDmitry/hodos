@@ -27,6 +27,14 @@ class ThresholdFileTest {
     assertThat(threshold).isEqualTo(new Threshold("orphan", Metric.RECALL, 0.2, -0.1));
   }
 
+  @Test
+  void aRateOfExactlyOneIsRead() throws IOException {
+    Files.writeString(root.resolve("full.yml"), "metric: recall\nrate: 1\nchange: -0.1\n");
+
+    assertThat(new ThresholdFile(root).read("full"))
+        .isEqualTo(new Threshold("full", Metric.RECALL, 1.0, -0.1));
+  }
+
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',

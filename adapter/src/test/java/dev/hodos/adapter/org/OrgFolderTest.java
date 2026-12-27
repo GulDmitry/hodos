@@ -77,6 +77,17 @@ class OrgFolderTest {
   }
 
   @Test
+  void outputFolderStaysWhenItsLastGeneratedPageIsRemoved(@TempDir Path out) {
+    OrgFolder folder = new OrgFolder(out);
+    folder.write(List.of(new Page("a/old/facts.md", "# old\n", "f1")));
+
+    folder.write(List.of());
+
+    assertThat(out).exists();
+    assertThat(out.resolve("a")).doesNotExist();
+  }
+
+  @Test
   void pageLeavingTheOutputFolderIsRefused(@TempDir Path out) {
     assertThatThrownBy(() -> new OrgFolder(out).write(List.of(new Page("../x.md", "x", "f"))))
         .isInstanceOf(IllegalArgumentException.class)

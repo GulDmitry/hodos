@@ -122,6 +122,17 @@ class NavKeysTest {
   }
 
   @Test
+  void anArmWrittenWithOnlyOneVariantFailsNamingTheEmptyArm() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: ['+prefixed']}\n");
+
+    assertThatThrownBy(() ->
+            new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+                .read(root))
+        .isInstanceOf(ConfigurationException.class)
+        .hasMessageContaining("key `nav.arms` names ``, not one of: ");
+  }
+
+  @Test
   void anUnknownVariantFailsNamingTheKeyNavArms() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [tools+shiny]}\n");
 

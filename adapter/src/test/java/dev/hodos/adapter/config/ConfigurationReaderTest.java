@@ -48,6 +48,26 @@ class ConfigurationReaderTest {
     assertThat(read.wording().markers()).containsExactly("FIXME");
   }
 
+  @Test
+  void aMeaningFloorOfExactlyOneIsRead() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "meaning: {floor: 1}\n");
+
+    Configuration read =
+        new ConfigurationReader(new Profiles(), List.of("reachable", "size")).read(root);
+
+    assertThat(read.nav().advisory().meaning().floor()).isEqualTo(1.0);
+  }
+
+  @Test
+  void rootsAndExemptionsWrittenLeaveTheProfilesMarkersInForce() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "roots: [AGENTS.md]\nexempt: []\n");
+
+    Configuration read =
+        new ConfigurationReader(new Profiles(), List.of("reachable", "size")).read(root);
+
+    assertThat(read.wording().markers()).contains("TBD");
+  }
+
   @ParameterizedTest
   @CsvSource({"''", "'# nothing set yet\n'", "'---\n'"})
   void anEmptyConfigurationFileGivesEveryDefault(String text) throws IOException {
@@ -238,6 +258,9 @@ class ConfigurationReaderTest {
           "'org: {mounts: {web: {module: x}}}' | key `org.mounts.web.path` holds no folder",
           "'org: {ignore: [''a[b'']}' | key `org.ignore` holds `a[b`, no glob: Missing ']",
           "'org: {model: '' ''}' | key `org.model` holds no text",
+          "'org: {out: '' ''}' | key `org.out` holds no text",
+          "'org: {mounts: {web: {path: x, module: '' ''}}}' | key `org.mounts.web.module` holds no"
+              + " text",
           "'org: {mounts: {web: {path: x, reason: '' ''}}}'"
               + " | key `org.mounts.web.reason` holds no text",
           "'org: {gating: [generated]}' | key `org.gating` names `generated`, none of"

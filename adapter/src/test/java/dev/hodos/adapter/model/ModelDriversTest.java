@@ -10,6 +10,7 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.Conversation;
+import dev.hodos.core.nav.ModelException;
 import java.net.URI;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -256,5 +257,31 @@ class ModelDriversTest {
         .hasMessage(
             "the key `corpus.private` marks the corpus private, and the key `embedding.local` does"
                 + " not mark the model local, nor is it `claude-cli`");
+  }
+
+  @Test
+  void keychainItemOfTheClaudeCliDriverIsLookedUpBeforeTheCliIsRun() {
+    ModelDrivers drivers =
+        new ModelDrivers(Map.of(), new FakeHttp(new HttpAnswer(200, "{}")), InstantSource.system());
+    Navigation navigation =
+        new TestNavigationBuilder()
+            .model(
+                new ModelSettings(
+                    "claude-cli",
+                    Optional.empty(),
+                    "claude-abc",
+                    false,
+                    Optional.empty(),
+                    Optional.of("/nonexistent/claude-abc"),
+                    Optional.of("hodos-abc-no-such-item")))
+            .build();
+
+    assertThatThrownBy(() ->
+            drivers
+                .model(navigation)
+                .orElseThrow()
+                .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(20)))
+        .isInstanceOf(ModelException.class)
+        .hasMessageNotContaining("/nonexistent/claude-abc");
   }
 }

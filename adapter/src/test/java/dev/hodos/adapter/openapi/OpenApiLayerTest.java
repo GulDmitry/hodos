@@ -132,6 +132,32 @@ class OpenApiLayerTest {
   }
 
   @Test
+  void propertyTypedAsNullFirstAndStringIsTextAndNullable() {
+    OpenApiLayer layer =
+        new OpenApiLayer(
+            new TreeMap<>(
+                Map.of(
+                    "api/openapi.yaml",
+                    """
+                    openapi: 3.1.0
+                    components:
+                      schemas:
+                        Order:
+                          required: [note]
+                          properties:
+                            note:
+                              type: ["null", string]
+                    """)));
+
+    assertThat(layer.facts().nodes())
+        .singleElement()
+        .satisfies(node ->
+            assertThat(node.fields())
+                .containsEntry("type", "text")
+                .containsEntry("nullable", "true"));
+  }
+
+  @Test
   void descriptionThatDoesNotParseGivesParseDiagnosticNamingTheFile() {
     OpenApiLayer layer =
         new OpenApiLayer(new TreeMap<>(Map.of("api/openapi.yaml", "openapi: [\n")));

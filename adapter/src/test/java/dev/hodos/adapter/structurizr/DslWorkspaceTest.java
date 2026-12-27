@@ -83,4 +83,24 @@ class DslWorkspaceTest {
             file
                 + ": the DSL includes the URL `https://example.invalid/shop.dsl`; hodos fetches nothing");
   }
+
+  @Test
+  void dslRunningOneScriptIsRefusedAndNoScriptRuns() throws IOException {
+    Path file =
+        Files.writeString(
+            root.resolve("workspace.dsl"),
+            """
+            workspace {
+              model {
+                !script groovy {
+                  new java.io.File("ran.txt").text = "x"
+                }
+              }
+            }
+            """);
+
+    assertThatThrownBy(() -> new DslWorkspace(file).json())
+        .isInstanceOf(ConfigurationException.class);
+    assertThat(Path.of("ran.txt")).doesNotExist();
+  }
 }

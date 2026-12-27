@@ -173,4 +173,13 @@ class ProfileLintTest {
         .singleElement(STRING)
         .contains(file, place);
   }
+
+  @Test
+  void codeMentionPatternWithoutIdGroupFailsLoadingNamingThePattern() {
+    assertThat(
+            new ProfileLint()
+                .problems(new StrictYaml().read("{code-mentions: [{pattern: '\\bR\\d+\\b'}]}")))
+        .singleElement(STRING)
+        .contains("`\\bR\\d+\\b`", "`id`", "/code-mentions/0/pattern");
+  }
 }

@@ -134,4 +134,12 @@ class CacheFolderTest {
                 ".hodos/cache/ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"))
         .exists();
   }
+
+  @Test
+  void anEntryWrittenUnderTheEmptyKeyIsServedUnderIt() {
+    CacheFolder folder = new CacheFolder(root);
+    folder.write("", "payload");
+
+    assertThat(new CacheFolder(root).read("")).contains("payload");
+  }
 }

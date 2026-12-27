@@ -136,6 +136,7 @@ class SdlLayerTest {
         .containsExactly("parse-error");
     assertThat(layer.facts().diagnostics().getFirst().spans().getFirst().file())
         .isEqualTo("api/bad.graphql");
+    assertThat(layer.facts().diagnostics().getFirst().spans().getFirst().firstLine()).isEqualTo(3);
     assertThat(layer.named("Query.orders")).isEqualTo(Optional.empty());
   }
 

@@ -35,6 +35,19 @@ class MeasurementRecordsTest {
   }
 
   @Test
+  void recordWhoseStandardErrorIsZeroIsRead(@TempDir Path root) throws IOException {
+    Path folder = Files.createDirectories(root.resolve("docs/measurements/advise"));
+    Files.writeString(
+        folder.resolve("flatten-index.yml"),
+        "{kind: flatten-index, change: 0.1, error: 0, corpora: [{name: jagt, commit: a1}],"
+            + " hodos: b2, models: [small], seeds: [1], date: 2026-12-01}\n");
+
+    try (URLClassLoader loader = new URLClassLoader(new URL[] {root.toUri().toURL()}, null)) {
+      assertThat(new MeasurementRecords(loader).of("flatten-index")).isPresent();
+    }
+  }
+
+  @Test
   void kindWithNoRecordIsNotMeasured(@TempDir Path root) throws IOException {
     try (URLClassLoader loader = new URLClassLoader(new URL[] {root.toUri().toURL()}, null)) {
       assertThat(new MeasurementRecords(loader).of("flatten-index")).isEmpty();

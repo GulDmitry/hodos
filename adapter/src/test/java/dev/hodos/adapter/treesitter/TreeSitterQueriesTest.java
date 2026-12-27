@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.graph.Diagnostic;
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.SourceQueries.Result;
 import java.util.List;
@@ -49,6 +50,45 @@ class TreeSitterQueriesTest {
     assertThat(layer.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactlyInAnyOrder("#component:spring:a.b.Pay", "#component:spring:c.d.Pay");
+  }
+
+  @Test
+  void componentOutsideAnyPackageShowsNoDisplayAndOneInsideOneShowsItsStackAndName() {
+    QueryLayer alone =
+        new QueryLayer(
+            new TreeSitterQueries(),
+            new TreeMap<>(Map.of("a/Pay.java", "@Service\nclass Pay {}\n")),
+            List.of("spring/components"));
+    QueryLayer shared =
+        new QueryLayer(
+            new TreeSitterQueries(),
+            new TreeMap<>(
+                Map.of(
+                    "a/Pay.java",
+                    "package a.b;\n@Service\nclass Pay {}\n",
+                    "c/Pay.java",
+                    "package c.d;\n@Service\nclass Pay {}\n")),
+            List.of("spring/components"));
+
+    assertThat(alone.facts().nodes())
+        .singleElement()
+        .satisfies(node -> assertThat(node.fields()).doesNotContainKey("display"));
+    assertThat(shared.facts().nodes())
+        .allSatisfy(node -> assertThat(node.fields()).containsEntry("display", "spring:Pay"));
+  }
+
+  @Test
+  void layerOverNoSourceClaimsNoKindAndOverOneSourceClaimsTheKindOfItsQueries() {
+    QueryLayer none =
+        new QueryLayer(new TreeSitterQueries(), new TreeMap<>(), List.of("spring/components"));
+    QueryLayer some =
+        new QueryLayer(
+            new TreeSitterQueries(),
+            new TreeMap<>(Map.of("A.java", "class A {}\n")),
+            List.of("spring/components"));
+
+    assertThat(none.kinds()).isEmpty();
+    assertThat(some.kinds()).containsExactly(NodeKind.COMPONENT);
   }
 
   @Test

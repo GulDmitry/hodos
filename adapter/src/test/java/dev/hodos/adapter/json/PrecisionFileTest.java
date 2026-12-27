@@ -32,6 +32,17 @@ class PrecisionFileTest {
   }
 
   @Test
+  void recallOfZeroAndPrecisionOfOneAreRead() throws IOException {
+    Files.writeString(
+        root.resolve("hodos-model-check.json"),
+        """
+        {"checks": [{"model": "m", "prompt": "1", "recall": 0, "precision": 1}]}
+        """);
+
+    assertThat(new PrecisionFile(root).read()).containsExactly(new Precision("m", "1", 0.0, 1.0));
+  }
+
+  @Test
   void treeWithoutStoredPrecisionReadsAsEmpty() {
     assertThat(new PrecisionFile(root).read()).isEmpty();
   }

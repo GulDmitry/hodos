@@ -39,4 +39,10 @@ class CommentsTest {
     assertThat(comments.of("a.md", "Intro.\n\n<!--\nhidden\n-->\n"))
         .containsExactly(new Comment("hidden", new Span("a.md", 3, 5)));
   }
+
+  @Test
+  void aCommentInsideAnHtmlBlockIsReadAtItsOwnLine() {
+    assertThat(comments.of("a.md", "<div>\n<!-- note -->\n</div>\n"))
+        .containsExactly(new Comment("note", new Span("a.md", 2, 2)));
+  }
 }
