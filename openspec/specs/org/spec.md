@@ -273,10 +273,13 @@ container SHALL need no mount. A tree with no model SHALL give one notice and no
 ### Requirement: The model's relationships match the code's calls
 `hodos check architecture` SHALL report a call between two containers no relationship joins and a relationship no call,
 queue or shared store supports, whichever way it points, as advisory (`ArchitectureDriftGate`). A relationship to an
-external system or from a container no mount holds SHALL not be judged. Named in `org.gating`, its findings gate.
+external system, or between containers a mount does not hold on either end, SHALL not be judged. Named in `org.gating`, its findings gate.
 #### Scenario: A call the model lacks
 - **WHEN** `Shop/Web` requests `GET /orders` of `Shop/Api` and no relationship joins them
 - **THEN** one advisory finding names both containers and `GET /orders`
+#### Scenario: A container no mount holds
+- **WHEN** a relationship's target container has no `owns` edge
+- **THEN** it is not judged
 #### Scenario: Set gating
 - **WHEN** `org.gating` names `architecture`
 - **THEN** that finding is not advisory
@@ -321,6 +324,13 @@ take no hosted driver; a fact page listing a fact the tree lacks SHALL be refuse
 #### Scenario: A stale fact page
 - **WHEN** the fact page lists `#field:doctrine:order.total` and the tree no longer holds it
 - **THEN** the command fails naming that fact and `hodos org generate`
+
+### Requirement: A redraft keeps the accepted requirements
+A second `hodos org draft` SHALL keep every block of `draft.md` without the marker and replace only the marked drafts
+(`Drafts.Result`).
+#### Scenario: A redraft after an accept
+- **WHEN** a capability is drafted, one requirement accepted, and the capability drafted again
+- **THEN** the accepted requirement's `Specifies:` line stays and only the marked drafts are replaced
 
 ### Requirement: Accepting a draft stamps its links
 `hodos org accept <requirement>` SHALL remove the draft marker and write its cited facts as a `Specifies:` line, each as
@@ -368,10 +378,13 @@ A table column read by two layers of one mount SHALL give one fact id a layer, n
 
 ### Requirement: A drafted requirement names only what it cites
 `hodos org draft` SHALL refuse, naming the gate `citation`, a requirement whose body names in backticks an identifier that no
-fact it cites equals or ends with after a colon; the refused text SHALL not reach the gates (`Citations`, `Drafts`).
+fact it cites equals or ends with after a colon, a dot or a slash; the refused text SHALL not reach the gates (`Citations`, `Drafts`).
 #### Scenario: An invented operation
 - **WHEN** a body names `DELETE /orders` and cites only `#operation:GET /orders`
 - **THEN** it is refused by `citation` naming `DELETE /orders`, and the page the gates judge lacks it
+#### Scenario: An entity named by its last segment
+- **WHEN** a body names `Order` and cites `#entity:jpa:com.acme.Order`
+- **THEN** it is not refused, and a body naming `Refund` with that cite alone is
 
 ### Requirement: A code fact id carries its mount
 A fact read from a mount's code SHALL carry the mount id after its layer, so two mounts never give one id (`MountedLayer`).

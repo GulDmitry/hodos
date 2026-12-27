@@ -138,5 +138,15 @@ public final class Drafts {
     public String page(String capability) {
       return render(capability, kept, true);
     }
+
+    public String page(String capability, String existing) {
+      StringBuilder page = new StringBuilder(page(capability));
+      BLOCKS
+          .splitAsStream(existing)
+          .filter(Drafts::isBlock)
+          .filter(block -> block.lines().noneMatch(line -> line.strip().equals(DraftMarkers.DRAFT)))
+          .forEach(block -> page.append('\n').append(block.strip()).append('\n'));
+      return page.toString();
+    }
   }
 }

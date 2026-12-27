@@ -108,7 +108,8 @@ final class OrgDraftCommand implements Callable<Integer> {
           .forEach(refusal -> spec.commandLine().getErr().printf("%s\n", refusal.text()));
       if (!result.kept().isEmpty()) {
         Path target = root.resolve(draftPage(page));
-        Files.writeString(target, result.page(capability));
+        Files.writeString(
+            target, result.page(capability, Files.exists(target) ? Files.readString(target) : ""));
       }
       spec.commandLine()
           .getOut()

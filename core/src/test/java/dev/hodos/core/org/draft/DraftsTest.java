@@ -164,4 +164,61 @@ class DraftsTest {
         .extracting(Drafts.Refusal::gate)
         .isEqualTo("duplicates");
   }
+
+  @Test
+  void bodyNamingOneCitedEntityByItsLastSegmentIsKeptAndAnUncitedNameIsStillRefused() {
+    String answer =
+        new TestDraftBuilder()
+            .requirement(
+                "Place",
+                "The system SHALL store each `Order` and its `order.total`.",
+                "`#entity:jpa:com.acme.Order` `#field:jpa:com.acme.order.total`")
+            .requirement(
+                "Cancel",
+                "The system SHALL cancel each `Order` through `Refund`.",
+                "`#entity:jpa:com.acme.Order`")
+            .build();
+
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "nothing"))
+            .draft(new TestDraftBuilder().request());
+
+    assertThat(result.kept()).extracting(Drafts.Requirement::name).containsExactly("Place");
+    assertThat(result.refused())
+        .singleElement()
+        .satisfies(refusal -> {
+          assertThat(refusal.gate()).isEqualTo("citation");
+          assertThat(refusal.reason()).contains("`Refund`");
+        });
+  }
+
+  @Test
+  void redraftKeepsTheAcceptedRequirementAndReplacesTheMarkedDrafts() {
+    String answer =
+        new TestDraftBuilder()
+            .requirement("Fresh", "The system SHALL list orders.", "`op:get-orders`")
+            .build();
+    String existing =
+        """
+        # orders draft requirements
+
+        ### Requirement: Kept
+        Specifies: `get-orders`
+        <!-- hodos:cites `op:get-orders` -->
+        The system SHALL keep orders.
+
+        ### Requirement: Stale
+        <!-- hodos:draft -->
+        <!-- hodos:cites `op:get-orders` -->
+        The system SHALL drop orders.
+        """;
+
+    Drafts.Result result =
+        new Drafts(new FakeAnswer(answer), new FakeReport("evidence", "nothing"))
+            .draft(new TestDraftBuilder().request());
+
+    assertThat(result.page("orders", existing))
+        .contains("Specifies: `get-orders`", "### Requirement: Fresh")
+        .doesNotContain("Stale");
+  }
 }

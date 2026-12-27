@@ -5,12 +5,13 @@ import java.util.regex.Pattern;
 
 /**
  * The citation gate: a drafted body names, in backticks, only identifiers a fact it cites holds,
- * whole or as the part after a colon.
+ * whole or as a trailing segment after a colon, a dot or a slash.
  */
 final class Citations {
 
   static final String GATE = "citation";
 
+  private static final String SEPARATORS = ":./";
   private static final Pattern NAMED = Pattern.compile("`([^`]+)`");
 
   private Citations() {}
@@ -25,6 +26,7 @@ final class Citations {
   }
 
   private static boolean holds(String cite, String named) {
-    return cite.equals(named) || cite.endsWith(":" + named);
+    return cite.equals(named)
+        || SEPARATORS.chars().anyMatch(separator -> cite.endsWith((char) separator + named));
   }
 }
