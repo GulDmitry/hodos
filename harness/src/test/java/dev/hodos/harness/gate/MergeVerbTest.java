@@ -18,10 +18,9 @@ class MergeVerbTest {
   @TempDir private Path repository;
 
   @Test
-  void
-      whenTwoBranchesPickCleanlyThenBothLandInOrderTheWorktreesAreGoneLocalIsCopiedAndOneLinePrints()
-          throws Exception {
-    TestGitRepoBuilder git =
+  void whenTwoBranchesPickCleanlyThenBothLandInOrderWorktreesGoneLocalCopiedAndOneLinePrints()
+      throws Exception {
+    final TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository)
             .branch("one", "a.txt", "a", "first")
             .branch("two", "b.txt", "b", "second")
@@ -53,8 +52,7 @@ class MergeVerbTest {
   }
 
   @Test
-  void
-      whenTheSecondBranchConflictsThenReleaseHoldsTheFirstCommitOnlyAndTheExitNamesBranchAndPaths() {
+  void whenSecondBranchConflictsThenReleaseHoldsFirstCommitOnlyAndExitNamesBranchAndPaths() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository)
             .onRelease("c.txt", "base", "base c")
@@ -79,7 +77,7 @@ class MergeVerbTest {
   }
 
   @Test
-  void whenABranchDoesNotExistThenTheExitNamesItAndNothingIsPicked() {
+  void whenOneBranchDoesNotExistThenTheExitNamesItAndNothingIsPicked() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first");
     HostPrograms programs = new HostPrograms();
@@ -99,7 +97,8 @@ class MergeVerbTest {
   }
 
   @Test
-  void whenAStoppedMergeRunsAgainThenTheBranchAlreadyPickedIsSkippedAndTheConflictNamesItsPaths() {
+  void
+      whenOneStoppedMergeRunsAgainThenTheBranchAlreadyPickedIsSkippedAndTheConflictNamesItsPaths() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository)
             .onRelease("c.txt", "base", "base c")
@@ -125,7 +124,7 @@ class MergeVerbTest {
   }
 
   @Test
-  void whenAPickFailsWithoutAConflictThenTheLineHoldsGitsOwnMessage() {
+  void whenOnePickFailsWithoutOneConflictThenTheLineHoldsGitsOwnMessage() {
     new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first").stage("a.txt", "dirty");
     HostPrograms programs = new HostPrograms();
     TestLoopBuilder loop =
@@ -145,7 +144,7 @@ class MergeVerbTest {
   }
 
   @Test
-  void whenABranchAddsAPendingDecisionThenHeadHoldsTheNumberedFileAndTheTreeIsClean() {
+  void whenOneBranchAddsOnePendingDecisionThenHeadHoldsTheNumberedFileAndTheTreeIsClean() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository)
             .onRelease("docs/decisions/0028-old.md", "d\n", "old")

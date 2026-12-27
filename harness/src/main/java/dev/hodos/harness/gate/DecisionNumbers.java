@@ -98,7 +98,7 @@ final class DecisionNumbers {
   private static String read(Path file) {
     try {
       return Files.isRegularFile(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
-    } catch (CharacterCodingException e) {
+    } catch (CharacterCodingException _) {
       return "";
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + file, e);

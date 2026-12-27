@@ -14,7 +14,7 @@ class ReadyVerbTest {
   @TempDir private Path repository;
 
   @Test
-  void whenAStepNamesNoWhenThenOrNoCommandThenExitIsOneNamingTheStep() throws Exception {
+  void whenOneStepNamesNoWhenThenOrNoCommandThenExitIsOneNamingTheStep() throws Exception {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
         repository.resolve("backlog/tasks/abc-7 - t.md"),
@@ -40,7 +40,7 @@ class ReadyVerbTest {
   }
 
   @Test
-  void whenAStepNamesAHarnessScriptThenItIsACommandAndAHomeBinOneIsNot() throws Exception {
+  void whenOneStepNamesOneHarnessScriptThenItIsOneCommandAndOneHomeBinOneIsNot() throws Exception {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
         repository.resolve("backlog/tasks/abc-7 - t.md"),
@@ -86,7 +86,7 @@ class ReadyVerbTest {
   }
 
   @Test
-  void whenANoteLineSaysBlockedThenExitIsOne() throws Exception {
+  void whenOneNoteLineSaysBlockedThenExitIsOne() throws Exception {
     Files.createDirectories(repository.resolve("backlog/tasks"));
     Files.writeString(
         repository.resolve("backlog/tasks/abc-7 - t.md"),

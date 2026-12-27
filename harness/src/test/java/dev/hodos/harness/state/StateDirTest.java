@@ -123,7 +123,7 @@ class StateDirTest {
   }
 
   @Test
-  void whenAStagedDiffHoldsAListedTermAndTheAgentRunsGitCommitThenTheHookExits2NamingFileAndTerm()
+  void whenOneStagedDiffHoldsOneListedTermAndAgentRunsGitCommitThenHookExits2NamingFileAndTerm()
       throws Exception {
     new TestGitRepoBuilder(repository).stage("notes/plan.md", "one line\nvisit Acme today\n");
     Files.writeString(repository.resolve("leak-terms.local.txt"), "# terms\nacme\nzeta\n");
@@ -147,7 +147,8 @@ class StateDirTest {
   }
 
   @Test
-  void whenTheCommandIsNotAGitCommitThenTheHookExits0EvenWithAListedTermStaged() throws Exception {
+  void whenTheCommandIsNotOneGitCommitThenTheHookExits0EvenWithOneListedTermStaged()
+      throws Exception {
     new TestGitRepoBuilder(repository).stage("notes/plan.md", "visit Acme\n");
     Files.writeString(repository.resolve("leak-terms.local.txt"), "acme\n");
     TestLauncherBuilder launcher = new TestLauncherBuilder(repository);

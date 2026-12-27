@@ -43,7 +43,8 @@ class WorktreesTest {
   }
 
   @Test
-  void whenARedGateLeftAReadOnlyFolderInItsTreeThenRemoveDeletesTheWholeTree() throws Exception {
+  void whenOneRedGateLeftOneReadOnlyFolderInItsTreeThenRemoveDeletesTheWholeTree()
+      throws Exception {
     Path tree = repository.resolve(".claude/worktrees/end-gate");
     Path cache = Files.createDirectories(tree.resolve("build/cache"));
     Files.writeString(cache.resolve("entry"), "x");

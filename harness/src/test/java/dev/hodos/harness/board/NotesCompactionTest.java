@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class NotesCompactionTest {
 
   @Test
-  void whenNotesHoldTwoNextActionsAndADoneThenEveryKeeperStaysAndOnlyTheLastNextActionDoes() {
+  void whenNotesHoldTwoNextActionsAndOneDoneThenEveryKeeperStaysAndOnlyTheLastNextActionDoes() {
     List<String> notes =
         List.of(
             "Decided:",
@@ -45,7 +45,7 @@ class NotesCompactionTest {
   }
 
   @Test
-  void whenAProseParagraphFollowsASupersededNextActionThenItStays() {
+  void whenOneProseParagraphFollowsOneSupersededNextActionThenItStays() {
     List<String> notes =
         List.of(
             "Next action: launch Stream 1.",
@@ -63,7 +63,7 @@ class NotesCompactionTest {
   }
 
   @Test
-  void whenALabelLineWithBracketsFollowsDecidedBulletsThenItIsNotDecided() {
+  void whenOneLabelLineWithBracketsFollowsDecidedBulletsThenItIsNotDecided() {
     List<String> notes = List.of("Decided:", "- one", "Evidence (read today): a file");
 
     assertThat(NotesCompaction.decided(notes)).containsExactly("Decided:", "- one");

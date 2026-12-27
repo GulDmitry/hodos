@@ -41,7 +41,7 @@ final class UsageCache {
       return age.isNegative() || age.compareTo(MAXIMUM_AGE) > 0
           ? Optional.empty()
           : Optional.of(raw);
-    } catch (DateTimeParseException e) {
+    } catch (DateTimeParseException _) {
       return Optional.empty();
     }
   }

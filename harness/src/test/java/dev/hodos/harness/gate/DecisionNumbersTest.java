@@ -15,9 +15,8 @@ class DecisionNumbersTest {
   @TempDir private Path repository;
 
   @Test
-  void
-      whenTheFolderHolds0001To0028AndOneRecordWaitsThenItBecomes0029AndEveryLinkAndTheIndexRowFollow()
-          throws Exception {
+  void whenFolderHolds0001To0028AndOneRecordWaitsThenItBecomes0029AndEveryLinkAndIndexRowFollow()
+      throws Exception {
     TestGitRepoBuilder git = new TestGitRepoBuilder(repository);
     for (int number = 1; number <= 28; number++) {
       git.track("docs/decisions/%04d-d%d.md".formatted(number, number), "d\n", "d" + number);
@@ -54,7 +53,7 @@ class DecisionNumbersTest {
   }
 
   @Test
-  void whenALineLinksTwoPendingRecordsThenEachLinkGetsItsOwnNumber() throws Exception {
+  void whenOneLineLinksTwoPendingRecordsThenEachLinkGetsItsOwnNumber() throws Exception {
     TestGitRepoBuilder git = new TestGitRepoBuilder(repository);
     git.track("docs/decisions/0028-old.md", "d\n", "old")
         .track("docs/decisions/NNNN-a.md", "a\n", "a")

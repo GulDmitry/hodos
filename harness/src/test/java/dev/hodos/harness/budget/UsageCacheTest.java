@@ -47,7 +47,7 @@ class UsageCacheTest {
   }
 
   @Test
-  void whenABudgetIsOpenedThenCodexbarIsReadAnewWhateverTheAgeOfTheReading() {
+  void whenOneBudgetIsOpenedThenCodexbarIsReadAnewWhateverTheAgeOfTheReading() {
     Context context =
         new TestContextBuilder(repository).countedUsage(clock, reads).build(new StringWriter());
 

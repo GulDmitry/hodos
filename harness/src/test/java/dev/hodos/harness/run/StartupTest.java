@@ -92,7 +92,7 @@ class StartupTest {
   }
 
   @Test
-  void whenTheStagedDiffHoldsATermThenTheCommitIsRefusedNamingFileAndTerm() {
+  void whenTheStagedDiffHoldsOneTermThenTheCommitIsRefusedNamingFileAndTerm() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .stage("notes/plan.md", "visit Zebra today\n")
@@ -103,7 +103,7 @@ class StartupTest {
   }
 
   @Test
-  void whenACleanCommitHasStagedPathsThenItPasses() {
+  void whenOneCleanCommitHasStagedPathsThenItPasses() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .stage("notes/plan.md", "visit the lake\n")
@@ -113,7 +113,7 @@ class StartupTest {
   }
 
   @Test
-  void whenTheCommandIsNotACommitThenAStagedTermPasses() {
+  void whenTheCommandIsNotOneCommitThenOneStagedTermPasses() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .stage("notes/plan.md", "visit zebra\n")
@@ -123,7 +123,7 @@ class StartupTest {
   }
 
   @Test
-  void whenACommitUsesAllAndATrackedFileHoldsATermUnstagedThenItIsRefused() {
+  void whenOneCommitUsesAllAndOneTrackedFileHoldsOneTermUnstagedThenItIsRefused() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .track("notes/plan.md", "lake\n")
@@ -135,7 +135,7 @@ class StartupTest {
   }
 
   @Test
-  void whenACommitUsesLongAllThenAnUnstagedTermIsRefused() {
+  void whenOneCommitUsesLongAllThenAnUnstagedTermIsRefused() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .track("notes/plan.md", "lake\n")
@@ -146,7 +146,7 @@ class StartupTest {
   }
 
   @Test
-  void whenACommitNamesAPathspecThenItsUnstagedTermIsRefused() {
+  void whenOneCommitNamesOnePathspecThenItsUnstagedTermIsRefused() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .track("notes/plan.md", "lake\n")
@@ -158,7 +158,7 @@ class StartupTest {
   }
 
   @Test
-  void whenTheMessageOfDashMHoldsATermThenTheCommitIsRefused() {
+  void whenTheMessageOfDashEmHoldsOneTermThenTheCommitIsRefused() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .stage("notes/plan.md", "lake\n")
@@ -169,7 +169,7 @@ class StartupTest {
   }
 
   @Test
-  void whenAHeredocMessageHoldsATermThenTheCommitIsRefused() {
+  void whenOneHeredocMessageHoldsOneTermThenTheCommitIsRefused() {
     Outcome outcome =
         new TestCommitGuardBuilder(repository)
             .stage("notes/plan.md", "lake\n")
@@ -179,7 +179,7 @@ class StartupTest {
   }
 
   @Test
-  void whenTheMessageFileOfDashFHoldsATermThenTheCommitIsRefused() throws Exception {
+  void whenTheMessageFileOfDashEfHoldsOneTermThenTheCommitIsRefused() throws Exception {
     Files.writeString(repository.resolve("message.txt"), "plan\nzebra\n");
 
     Outcome outcome =

@@ -13,7 +13,7 @@ class BriefVerbTest {
   @TempDir private Path repository;
 
   @Test
-  void whenAPlanNamesStreamTwoWithCheckFilesThenTheBriefHoldsOnlyThatBlockAndTheGateRow()
+  void whenOnePlanNamesStreamTwoWithCheckFilesThenTheBriefHoldsOnlyThatBlockAndTheGateRow()
       throws Exception {
     new TestBriefBuilder(repository).task().agents();
     TestLoopBuilder loop = new TestLoopBuilder(repository);
@@ -38,7 +38,7 @@ class BriefVerbTest {
   }
 
   @Test
-  void whenAgentsTableGainsARowThenTheBriefFollowsItWithNoCodeChange() throws Exception {
+  void whenAgentsTableGainsOneRowThenTheBriefFollowsItWithNoCodeChange() throws Exception {
     new TestBriefBuilder(repository)
         .task()
         .agentsWithRow("| a harness | [`harness`](openspec/specs/harness/spec.md) |");

@@ -30,11 +30,11 @@ final class Brief {
       return Optional.empty();
     }
     List<String> notes = task.notes();
-    List<String> tail = notes.subList(Math.max(0, notes.size() - NOTE_LINES), notes.size());
     StringBuilder out = new StringBuilder("# Brief " + key + ", stream " + stream + "\n\n");
     section(out, "Description", task.section("DESCRIPTION"));
     section(out, "Decided", NotesCompaction.decided(notes));
     section(out, "Stream " + stream, List.of(block.get()));
+    List<String> tail = notes.subList(Math.max(0, notes.size() - NOTE_LINES), notes.size());
     section(out, "Last " + NOTE_LINES + " note lines", tail);
     section(out, "Read first (AGENTS.md rows)", new ReadFirst(agents).rowsFor(block.get()));
     return Optional.of(out.toString());

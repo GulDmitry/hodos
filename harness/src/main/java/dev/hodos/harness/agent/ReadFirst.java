@@ -23,12 +23,10 @@ final class ReadFirst {
   private static final Pattern PATH = Pattern.compile("[A-Za-z0-9_.~-]+(?:/[A-Za-z0-9_.~-]+)+/?");
   private static final int GENERIC = 3;
 
-  private record Row(String text, Set<String> segments) {}
-
   private final List<Row> rows;
 
   ReadFirst(Path agents) {
-    this.rows = read(agents);
+    rows = read(agents);
   }
 
   List<String> rowsFor(String streamBlock) {
@@ -94,4 +92,6 @@ final class ReadFirst {
     int dot = part.lastIndexOf('.');
     return (dot > 0 ? part.substring(0, dot) : part).toLowerCase(Locale.ROOT);
   }
+
+  private record Row(String text, Set<String> segments) {}
 }

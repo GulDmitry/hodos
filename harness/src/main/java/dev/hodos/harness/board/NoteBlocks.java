@@ -10,8 +10,6 @@ import java.util.regex.Pattern;
 // line, a bullet, a label line or the next keyword.
 final class NoteBlocks {
 
-  record Block(String keyword, List<String> lines) {}
-
   private static final Pattern KEYWORD =
       Pattern.compile("^(?:- )?(Decided|Next action|Measure later|Done|BLOCKED)\\b.*");
   private static final Pattern LABEL = Pattern.compile("^[A-Z][A-Za-z ]*:( .*)?$");
@@ -55,4 +53,6 @@ final class NoteBlocks {
     }
     return !line.startsWith("- ") && !LABEL.matcher(line).matches();
   }
+
+  record Block(String keyword, List<String> lines) {}
 }

@@ -25,7 +25,7 @@ final class Merge {
   Merge(Context context) {
     this.context = context;
     this.git = new Git(context);
-    this.numbers = new DecisionNumbers(context, git);
+    numbers = new DecisionNumbers(context, git);
   }
 
   int run(List<String> branches) {
