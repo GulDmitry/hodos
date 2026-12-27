@@ -13,14 +13,14 @@ public record LoopConfig(
     String branch,
     List<String> endGateSuites,
     List<String> commitGateSuites,
-    List<String> turboCommitGateSuites,
+    List<String> turboGateSuites,
     List<String> mergeSuites,
     List<String> sessionFlags) {
 
   public LoopConfig {
     endGateSuites = List.copyOf(endGateSuites);
     commitGateSuites = List.copyOf(commitGateSuites);
-    turboCommitGateSuites = List.copyOf(turboCommitGateSuites);
+    turboGateSuites = List.copyOf(turboGateSuites);
     mergeSuites = List.copyOf(mergeSuites);
     sessionFlags = List.copyOf(sessionFlags);
   }

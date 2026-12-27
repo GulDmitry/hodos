@@ -13,11 +13,7 @@ class CatalogTest {
 
   @Test
   void taskWithSixIdsIsRefusedNamingTheLimitOfFive() {
-    Catalog catalog =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.empty(), Optional.of(new FakeTasking())));
+    Catalog catalog = new TestCatalogBuilder().tasking(new FakeTasking()).build();
 
     Optional<Answer> answer = catalog.call("task", Map.of("id", Collections.nCopies(6, "a")));
 
@@ -30,19 +26,10 @@ class CatalogTest {
   @Test
   void cutTasksAnswerNamesTheNarrowerCallAndAnEmptyOneSaysSoAndNamesTheNextTool() {
     Catalog cut =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(
-                Optional.empty(),
-                Optional.of(
-                    new FakeTextTasking(
-                        "shop#requirement:a · A · read\ncontinuation: tasks~1\n"))));
-    Catalog empty =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.empty(), Optional.of(new FakeTextTasking(""))));
+        new TestCatalogBuilder()
+            .tasking(new FakeTextTasking("shop#requirement:a · A · read\ncontinuation: tasks~1\n"))
+            .build();
+    Catalog empty = new TestCatalogBuilder().tasking(new FakeTextTasking("")).build();
 
     assertThat(cut.call("tasks", Map.of()))
         .get()
@@ -61,16 +48,10 @@ class CatalogTest {
   @Test
   void cutTaskAnswerNamesTheNarrowerCallAndAnEmptyOneNamesTasks() {
     Catalog cut =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(
-                Optional.empty(), Optional.of(new FakeTextTasking("# A\ncontinuation: task~1\n"))));
-    Catalog empty =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.empty(), Optional.of(new FakeTextTasking(""))));
+        new TestCatalogBuilder()
+            .tasking(new FakeTextTasking("# A\ncontinuation: task~1\n"))
+            .build();
+    Catalog empty = new TestCatalogBuilder().tasking(new FakeTextTasking("")).build();
 
     assertThat(cut.call("task", Map.of("id", List.of("a"))))
         .get()
@@ -87,11 +68,7 @@ class CatalogTest {
 
   @Test
   void tasksAndTaskPassNoContinuationWhenNoneIsGivenAndTheGivenOneWhenItIs() {
-    Catalog catalog =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.empty(), Optional.of(new FakeContinuedTasking())));
+    Catalog catalog = new TestCatalogBuilder().tasking(new FakeContinuedTasking()).build();
 
     assertThat(catalog.call("tasks", Map.of()).get().text()).contains("tasks Optional.empty");
     assertThat(catalog.call("tasks", Map.of("continue", "tasks~1")).get().text())
@@ -104,11 +81,7 @@ class CatalogTest {
 
   @Test
   void taskWithFiveIdsIsAnsweredNotRefused() {
-    Catalog catalog =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.empty(), Optional.of(new FakeTasking())));
+    Catalog catalog = new TestCatalogBuilder().tasking(new FakeTasking()).build();
 
     Optional<Answer> answer = catalog.call("task", Map.of("id", Collections.nCopies(5, "a")));
 
@@ -119,16 +92,8 @@ class CatalogTest {
   @Test
   void checkOfScopeInsideTheTreeIsJudgedAndEmptyJudgmentSaysNoFinding() {
     Catalog found =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(
-                Optional.of(scope -> Answer.of("finding in " + scope + "\n")), Optional.empty()));
-    Catalog none =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.of(_ -> Answer.of("")), Optional.empty()));
+        new TestCatalogBuilder().judging(scope -> Answer.of("finding in " + scope + "\n")).build();
+    Catalog none = new TestCatalogBuilder().judging(_ -> Answer.of("")).build();
 
     assertThat(found.call("check", Map.of("scope", "docs/a.md")).get().text())
         .contains("finding in docs/a.md");
@@ -140,11 +105,7 @@ class CatalogTest {
 
   @Test
   void checkOfScopeAboveTheTreeOrAbsoluteIsRefusedAndNotJudged() {
-    Catalog catalog =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.of(_ -> Answer.of("judged")), Optional.empty()));
+    Catalog catalog = new TestCatalogBuilder().judging(_ -> Answer.of("judged")).build();
 
     assertThat(catalog.call("check", Map.of("scope", "../x")).get().refusal())
         .contains("`../x` leaves the tree");
@@ -154,11 +115,7 @@ class CatalogTest {
 
   @Test
   void checkKeepsRefusalOfTheJudgeAsIs() {
-    Catalog catalog =
-        new Catalog(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "", List.of(), List.of()),
-            new OptIns(Optional.of(_ -> Answer.refused("no gates")), Optional.empty()));
+    Catalog catalog = new TestCatalogBuilder().judging(_ -> Answer.refused("no gates")).build();
 
     assertThat(catalog.call("check", Map.of("scope", ".")).get().refusal()).contains("no gates");
   }

@@ -11,3 +11,7 @@ MPL-2.0
 CC0-1.0
 # A licence name, not an SPDX id: RE2/J 1.9 names its licence so; its text is BSD-3-Clause.
 Go License
+# File-level copyleft like MPL-2.0 above, used unmodified: javax.xml.bind:jaxb-api and javax.activation:javax.activation-api (the latter via it)
+# come in through com.structurizr:structurizr-client, which structurizr-dsl, the Structurizr reader of `adapter`, needs; no other dependency brings them.
+CDDL-1.0
+CDDL-1.1

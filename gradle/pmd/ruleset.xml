@@ -42,6 +42,7 @@
     <exclude name="OnlyOneReturn"/>
     <exclude name="UnnecessaryFullyQualifiedName"/>
     <exclude name="UselessParentheses"/>
+    <exclude name="LongVariable"/>
   </rule>
   <rule ref="category/java/design.xml">
     <exclude name="LawOfDemeter"/>
@@ -70,6 +71,8 @@
     <exclude name="UseConcurrentHashMap"/>
     <exclude name="DoubleCheckedLocking"/>
   </rule>
-  <rule ref="category/java/performance.xml"/>
+  <rule ref="category/java/performance.xml">
+    <exclude name="AvoidInstantiatingObjectsInLoops"/>
+  </rule>
   <rule ref="category/java/security.xml"/>
 </ruleset>

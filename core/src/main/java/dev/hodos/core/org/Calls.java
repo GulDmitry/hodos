@@ -59,19 +59,23 @@ public final class Calls {
             .filter(edge -> edge.from().equals(surface.repository()))
             .map(Edge::to)
             .toList();
-    if (held.size() > 1) {
-      diagnostics.add(
-          new Diagnostic(
-              AMBIGUOUS_OWNER,
-              surface.repository().value(),
-              List.of(
-                  owns.stream()
-                      .filter(edge -> edge.from().equals(surface.repository()))
-                      .findFirst()
-                      .orElseThrow()
-                      .span())));
-    }
-    return held.size() == 1 ? Optional.of(held.getFirst()) : Optional.empty();
+    return switch (held.size()) {
+      case 0 -> Optional.empty();
+      case 1 -> Optional.of(held.getFirst());
+      default -> {
+        diagnostics.add(
+            new Diagnostic(
+                AMBIGUOUS_OWNER,
+                surface.repository().value(),
+                List.of(
+                    owns.stream()
+                        .filter(edge -> edge.from().equals(surface.repository()))
+                        .findFirst()
+                        .orElseThrow()
+                        .span())));
+        yield Optional.empty();
+      }
+    };
   }
 
   private void requests(
@@ -84,14 +88,17 @@ public final class Calls {
               .filter(served -> matches(request.text(), served.getValue()))
               .toList();
       List<Map.Entry<Surface, String>> chosen = exact(request.text(), matching);
-      if (chosen.size() > 1) {
-        diagnostics.add(new Diagnostic(AMBIGUOUS_CALL, request.text(), List.of(request.span())));
-      } else if (chosen.size() == 1) {
-        edge(
-            containers.get(caller.repository()),
-            EdgeKind.DEPENDS_ON,
-            containers.get(chosen.getFirst().getKey().repository()),
-            request);
+      switch (chosen.size()) {
+        case 0 -> {}
+        case 1 ->
+            edge(
+                containers.get(caller.repository()),
+                EdgeKind.DEPENDS_ON,
+                containers.get(chosen.getFirst().getKey().repository()),
+                request);
+        default ->
+            diagnostics.add(
+                new Diagnostic(AMBIGUOUS_CALL, request.text(), List.of(request.span())));
       }
     }
   }

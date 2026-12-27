@@ -8,7 +8,6 @@ import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
-import dev.hodos.core.tree.Cell;
 import dev.hodos.core.tree.DocumentTree;
 import dev.hodos.core.tree.Plain;
 import dev.hodos.core.tree.Row;
@@ -21,14 +20,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public final class IndexGate implements Gate {
 
   private static final String ID = "index";
-  private static final String PURPOSE = "Purpose";
-  private static final int SHOWN_WORDS = 6;
 
   private final List<String> index;
 
@@ -121,12 +117,16 @@ public final class IndexGate implements Gate {
             .filter(edge -> edge.kind() == EdgeKind.LINKS)
             .filter(edge -> edge.span().file().equals(page))
             .toList();
-    for (Table table : tables(document)) {
-      int purpose = column(table.head()).orElseThrow();
+    for (Table table : IndexTables.tables(document)) {
+      int purpose = IndexTables.column(table.head()).orElseThrow();
       for (Row row : table.rows()) {
-        List<Node> linked = linked(row, links, capabilities);
+        List<Node> linked = IndexTables.linked(row, links, capabilities);
         if (linked.isEmpty()) {
-          found.add(atRow(page, row, "row `" + shown(row) + "` of the index links no capability"));
+          found.add(
+              atRow(
+                  page,
+                  row,
+                  "row `" + IndexTables.shown(row) + "` of the index links no capability"));
         }
         listed.put(row, linked);
         rowPage.put(row, page);
@@ -135,7 +135,7 @@ public final class IndexGate implements Gate {
             .map(column -> Plain.text(row.cells().get(column).inlines()))
             .ifPresent(written ->
                 linked.stream()
-                    .filter(capability -> drifted(capability, written))
+                    .filter(capability -> IndexTables.drifted(capability, written))
                     .forEach(capability ->
                         found.add(
                             atRow(
@@ -146,40 +146,6 @@ public final class IndexGate implements Gate {
                                     + "` holds a Purpose other than its spec's"))));
       }
     }
-  }
-
-  private static List<Table> tables(DocumentTree document) {
-    return document.blocks().stream()
-        .filter(Table.class::isInstance)
-        .map(Table.class::cast)
-        .filter(table -> column(table.head()).isPresent())
-        .toList();
-  }
-
-  private static Optional<Integer> column(Row head) {
-    List<Cell> cells = head.cells();
-    return IntStream.range(0, cells.size())
-        .filter(column -> PURPOSE.equals(Plain.text(cells.get(column).inlines())))
-        .boxed()
-        .findFirst();
-  }
-
-  private static List<Node> linked(Row row, List<Edge> links, List<Node> capabilities) {
-    List<String> files =
-        links.stream()
-            .filter(edge -> edge.span().firstLine() >= row.span().firstLine())
-            .filter(edge -> edge.span().firstLine() <= row.span().lastLine())
-            .map(edge -> edge.to().scope())
-            .toList();
-    return capabilities.stream()
-        .filter(capability -> files.contains(capability.span().file()))
-        .toList();
-  }
-
-  private static boolean drifted(Node capability, String written) {
-    return Optional.ofNullable(capability.fields().get("purpose"))
-        .filter(purpose -> !purpose.replace('\n', ' ').equals(written))
-        .isPresent();
   }
 
   private static List<Finding> listing(
@@ -195,19 +161,15 @@ public final class IndexGate implements Gate {
               capability.span().firstLine(),
               named + "no row of the index " + indexes));
     }
-    String all = rows.stream().map(row -> "`" + shown(row) + "`").collect(Collectors.joining(", "));
+    String all =
+        rows.stream()
+            .map(row -> "`" + IndexTables.shown(row) + "`")
+            .collect(Collectors.joining(", "));
     return Stream.of(rows.getFirst())
         .filter(_ -> rows.size() > 1)
         .map(first ->
             atRow(rowPage.getOrDefault(first, ""), first, named + rows.size() + " rows: " + all))
         .toList();
-  }
-
-  private static String shown(Row row) {
-    List<String> words = List.of(Plain.text(row).split("\\s+"));
-    return words.size() <= SHOWN_WORDS
-        ? String.join(" ", words)
-        : String.join(" ", words.subList(0, SHOWN_WORDS)) + " …";
   }
 
   private static Finding atRow(String page, Row row, String message) {

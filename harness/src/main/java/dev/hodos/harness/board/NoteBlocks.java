@@ -10,6 +10,8 @@ import java.util.regex.Pattern;
 // line, a bullet, a label line or the next keyword.
 final class NoteBlocks {
 
+  private static final String NEXT_ACTION = "Next action";
+  private static final String DECIDED = "Decided";
   private static final Pattern KEYWORD =
       Pattern.compile("^(?:- )?(Decided|Next action|Measure later|Done|BLOCKED)\\b.*");
   private static final Pattern LABEL = Pattern.compile("^[A-Z][A-Za-z ]*:( .*)?$");
@@ -45,10 +47,10 @@ final class NoteBlocks {
       return false;
     }
     boolean indented = line.startsWith(" ");
-    if ("Next action".equals(keyword)) {
+    if (NEXT_ACTION.equals(keyword)) {
       return indented || (first.startsWith("- ") && line.startsWith("- "));
     }
-    if ("Decided".equals(keyword)) {
+    if (DECIDED.equals(keyword)) {
       return indented || line.startsWith("- ") || !DECIDED_END.matcher(line).matches();
     }
     return !line.startsWith("- ") && !LABEL.matcher(line).matches();

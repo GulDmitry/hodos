@@ -21,7 +21,9 @@ class ChangedLinesFilterTest {
   private final Mutater mutater =
       (Mutater)
           Proxy.newProxyInstance(
-              Mutater.class.getClassLoader(), new Class<?>[] {Mutater.class}, (_, _, _) -> null);
+              Thread.currentThread().getContextClassLoader(),
+              new Class<?>[] {Mutater.class},
+              (_, _, _) -> null);
 
   private final ChangedLinesFilter filter =
       new ChangedLinesFilter(

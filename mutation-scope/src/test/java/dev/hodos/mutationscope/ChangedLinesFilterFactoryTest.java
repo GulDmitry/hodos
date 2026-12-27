@@ -28,7 +28,9 @@ class ChangedLinesFilterFactoryTest {
   private final Mutater mutater =
       (Mutater)
           Proxy.newProxyInstance(
-              Mutater.class.getClassLoader(), new Class<?>[] {Mutater.class}, (_, _, _) -> null);
+              Thread.currentThread().getContextClassLoader(),
+              new Class<?>[] {Mutater.class},
+              (_, _, _) -> null);
 
   @TempDir private Path dir;
 

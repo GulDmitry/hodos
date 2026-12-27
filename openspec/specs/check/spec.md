@@ -7,10 +7,14 @@ Holds how a gate runs, how findings are told and frozen, and the gates over a tr
 
 ### Requirement: A gate is deterministic
 A gate SHALL read only the tree it is given and SHALL give the same findings for the same tree (`Gate`).
-A gate SHALL NOT call a model, the network or the clock.
+A gate SHALL NOT call a model, the network or the clock. Cached gates SHALL run at once and their results SHALL be
+collected in gate order (`CachedGates`), so the findings do not depend on which gate ends first.
 #### Scenario: The same tree twice
 - **WHEN** a gate runs twice over an unchanged tree
 - **THEN** both runs give the same findings in the same order
+#### Scenario: Gates at once
+- **WHEN** the cached gates run at once over one tree
+- **THEN** the findings equal those of a serial run, in gate order
 
 ### Requirement: The tree is every Markdown and YAML file under one directory
 `hodos check` SHALL read every `.md`, `.yml` and `.yaml` file under the directory it is given, the working directory when none is
@@ -394,3 +398,16 @@ reason given.
 #### Scenario: A PHP file that does not parse
 - **WHEN** `hodos check` reads a source root holding a PHP file that does not parse
 - **THEN** one notice `unparsed-source` names the file and the line, and the exit code is that of the findings alone
+
+### Requirement: A gate reads the graph and each page once
+`patterns` SHALL read the graph once and each page once for all requirements of a run (`Requirements`).
+#### Scenario: Two requirements on one page
+- **WHEN** a page holds two requirements
+- **THEN** the graph is built once and the page is read once
+
+### Requirement: A file that is not text is skipped
+An entry file that is not valid UTF-8 SHALL be skipped with a notice, never a crash (`EntryFiles`). A nested worktree
+SHALL NOT be walked (`GitPaths`).
+#### Scenario: A binary entry file
+- **WHEN** an entry file holds bytes that are not UTF-8
+- **THEN** the notice names the file and the other entry files are read

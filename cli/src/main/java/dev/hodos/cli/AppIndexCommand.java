@@ -1,8 +1,6 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.appindex.AppIndexFolder;
-import dev.hodos.adapter.filesystem.DirectoryTree;
-import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.appindex.AppIndex;
 import dev.hodos.core.appindex.AppIndexCompiler;
@@ -14,7 +12,6 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.profile.ProfileException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
 import org.jspecify.annotations.Nullable;
@@ -51,19 +48,11 @@ final class AppIndexCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    if (!Files.isDirectory(root)) {
-      throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
-    }
+    CodedTree.requireDirectory(spec, root);
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
       Configuration configuration = assembly.configuration(root);
-      DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
-      SpecTree tree =
-          assembly.coded(
-              root,
-              configuration,
-              files,
-              assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
+      SpecTree tree = CodedTree.read(assembly, root, configuration);
       if (!tree.kinds().contains(NodeKind.OPERATION) && !tree.kinds().contains(NodeKind.UI_STATE)) {
         spec.commandLine()
             .getErr()

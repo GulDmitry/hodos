@@ -6,6 +6,7 @@ import dev.hodos.core.cache.Sha256;
 import dev.hodos.core.finding.Stamp;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -95,7 +96,7 @@ class StampsTest {
   @Test
   void linkWrittenInAnExemptFileGivesNoStamp() {
     assertThat(
-            new Stamps(file -> file.equals("s.md"))
+            new Stamps("s.md"::equals)
                 .of(
                     TestRevisionBuilder.pay()
                         .edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t")
@@ -106,14 +107,14 @@ class StampsTest {
   @Test
   void linkWrittenInFileThatIsNotExemptKeepsItsSpan() {
     assertThat(
-            new Stamps(file -> file.equals("other.md"))
+            new Stamps("other.md"::equals)
                     .of(
                         TestRevisionBuilder.pay()
                             .edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t")
                             .tree())
                     .values()
                     .stream()
-                    .map(span -> span.file())
+                    .map(Span::file)
                     .toList())
         .isEqualTo(List.of("s.md"));
   }

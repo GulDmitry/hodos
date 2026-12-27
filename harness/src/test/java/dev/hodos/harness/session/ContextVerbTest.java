@@ -62,18 +62,8 @@ class ContextVerbTest {
   @Test
   void whenGrownExceedsTheHandoffNoAgentRunsAndTheTreeIsCleanThenTheLineSaysHandoffNowGrown()
       throws Exception {
-    Path transcript =
-        Files.writeString(
-            repository.resolve("s-1.jsonl"),
-            """
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":10000}}}
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":120000}}}
-            """);
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(new TestPortsBuilder().agent(new FakeAgent(Map.of("s-1", transcript))).build());
+    TestGrownSessionBuilder grown = new TestGrownSessionBuilder(repository);
+    TestLoopBuilder loop = new TestLoopBuilder(repository).ports(grown.ports().build());
 
     new ContextVerb(loop.build()).call();
 
@@ -82,19 +72,9 @@ class ContextVerbTest {
 
   @Test
   void whenGrownExceedsTheHandoffButAnAgentRunsThenTheLineSaysHandoffStayAgent() throws Exception {
-    Path transcript =
-        Files.writeString(
-            repository.resolve("s-1.jsonl"),
-            """
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":10000}}}
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":120000}}}
-            """);
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
+    TestGrownSessionBuilder grown = new TestGrownSessionBuilder(repository);
     TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .agents("ABC-1")
-            .ports(new TestPortsBuilder().agent(new FakeAgent(Map.of("s-1", transcript))).build());
+        new TestLoopBuilder(repository).agents("ABC-1").ports(grown.ports().build());
 
     new ContextVerb(loop.build()).call();
 
@@ -104,20 +84,12 @@ class ContextVerbTest {
   @Test
   void whenGrownExceedsTheHandoffButTheTreeHoldsEditsThenTheLineSaysHandoffStayDirty()
       throws Exception {
-    Path transcript =
-        Files.writeString(
-            repository.resolve("s-1.jsonl"),
-            """
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":10000}}}
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":120000}}}
-            """);
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
+    TestGrownSessionBuilder grown = new TestGrownSessionBuilder(repository);
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
             .ports(
-                new TestPortsBuilder()
-                    .agent(new FakeAgent(Map.of("s-1", transcript)))
+                grown
+                    .ports()
                     .repo(
                         FakeRepo.scripted(
                             "abc123",
@@ -133,20 +105,12 @@ class ContextVerbTest {
 
   @Test
   void whenOnlyBacklogFilesAreModifiedThenTheVerdictIsNotDirty() throws Exception {
-    Path transcript =
-        Files.writeString(
-            repository.resolve("s-1.jsonl"),
-            """
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":10000}}}
-            {"type":"assistant","message":{"content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":120000}}}
-            """);
-    Files.createDirectories(repository.resolve("local/loop"));
-    Files.writeString(repository.resolve("local/loop/session"), "s-1\n");
+    TestGrownSessionBuilder grown = new TestGrownSessionBuilder(repository);
     TestLoopBuilder loop =
         new TestLoopBuilder(repository)
             .ports(
-                new TestPortsBuilder()
-                    .agent(new FakeAgent(Map.of("s-1", transcript)))
+                grown
+                    .ports()
                     .repo(
                         FakeRepo.scripted(
                             "abc123",

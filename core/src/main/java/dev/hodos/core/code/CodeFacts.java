@@ -42,13 +42,14 @@ public final class CodeFacts {
 
   public Graph coded(Graph graph, Function<String, Optional<DocumentTree>> documents) {
     List<Node> nodes = graph.nodes();
+    Map<String, List<Node>> byFile = OwnCode.byFile(nodes);
     boolean coded = symbols.hasSourceRoot();
     List<Edge> mentions =
         nodes.stream()
             .filter(_ -> coded)
             .filter(node -> node.kind() == NodeKind.REQUIREMENT)
             .flatMap(requirement ->
-                named(requirement, nodes, documents).map(each -> mention(requirement, each)))
+                named(requirement, byFile, documents).map(each -> mention(requirement, each)))
             .distinct()
             .toList();
     Stream<Node> declared =
@@ -87,8 +88,10 @@ public final class CodeFacts {
   }
 
   private Stream<Code> named(
-      Node requirement, List<Node> nodes, Function<String, Optional<DocumentTree>> documents) {
-    return OwnCode.of(requirement, nodes, documents)
+      Node requirement,
+      Map<String, List<Node>> byFile,
+      Function<String, Optional<DocumentTree>> documents) {
+    return OwnCode.of(requirement, byFile, documents)
         .filter(each -> symbols.isSymbol(each.text()))
         .filter(each -> !code.exempt().containsKey(each.text()));
   }

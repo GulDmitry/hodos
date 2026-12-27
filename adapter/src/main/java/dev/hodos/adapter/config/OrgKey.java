@@ -5,12 +5,10 @@ import dev.hodos.core.config.OrgSettings;
 import dev.hodos.core.org.Context;
 import dev.hodos.core.org.Mount;
 import dev.hodos.core.org.Store;
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.PatternSyntaxException;
 import org.jspecify.annotations.Nullable;
 
 record OrgKey(
@@ -23,7 +21,7 @@ record OrgKey(
   OrgSettings read(Path file) {
     blank(model, "org.model", file);
     blank(out, "org.out", file);
-    List<String> ignored = globs(ignore, "org.ignore", file);
+    List<String> ignored = KeyGlobs.read(ignore, "org.ignore", file);
     List<Mount> mounted =
         Optional.ofNullable(mounts).orElse(Map.of()).entrySet().stream()
             .sorted(Map.Entry.comparingByKey())
@@ -42,19 +40,6 @@ record OrgKey(
     if (value != null && value.isBlank()) {
       throw new ConfigurationException(file + ": key `" + key + "` holds no text");
     }
-  }
-
-  private static List<String> globs(@Nullable List<String> written, String key, Path file) {
-    List<String> globs = Optional.ofNullable(written).orElse(List.of());
-    globs.forEach(glob -> {
-      try {
-        FileSystems.getDefault().getPathMatcher("glob:" + glob);
-      } catch (PatternSyntaxException e) {
-        throw new ConfigurationException(
-            file + ": key `" + key + "` holds `" + glob + "`, no glob: " + e.getDescription(), e);
-      }
-    });
-    return globs;
   }
 
   record MountKey(@Nullable String path, @Nullable String module, @Nullable String reason) {

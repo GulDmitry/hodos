@@ -82,3 +82,8 @@ dev.hodos.adapter.treesitter.DoctrineFacts	merge	ConditionalsBoundaryMutator	a f
 dev.hodos.adapter.treesitter.CallFacts	literal	ConditionalsBoundaryMutator	an empty template literal is no address either way: the request of an empty path is unresolved
 dev.hodos.adapter.treesitter.TreeSitterQueries$Read	close	VoidMethodCallMutator	closing the native tree frees memory no test can observe
 dev.hodos.adapter.structurizr.DslWorkspace	json	VoidMethodCallMutator	the parser leaves each of these features disabled by default, so the explicit disabling pins that default against a change upstream
+dev.hodos.adapter.filesystem.EntryFiles	entry	VoidMethodCallMutator	the notice goes to standard error, which no test owns; the skip itself is EntryFilesTest's
+dev.hodos.buildtools.TestsFor	main	VoidMethodCallMutator	main prints the line to standard output and the notices to standard error, which no test owns; the line itself is TestsForTest's
+dev.hodos.buildtools.TestsFor	lambda$main$0	EmptyObjectReturnValsMutator	the notice text goes to standard error, which no test owns
+dev.hodos.buildtools.MutationScore	main	VoidMethodCallMutator	main prints the score line to standard output, which no test owns; the line itself is MutationScoreTest's
+dev.hodos.buildtools.FixVocabulary	lambda$classes$0	BooleanTrueReturnValsMutator	fix-classes.txt holds no blank line, so keeping blank lines gives the same list

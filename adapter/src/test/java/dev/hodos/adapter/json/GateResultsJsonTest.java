@@ -2,6 +2,7 @@ package dev.hodos.adapter.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.adapter.fuzz.TestMutatedTextBuilder;
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.gate.GateResult;
 import java.util.LinkedHashMap;
@@ -9,6 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import net.jqwik.api.Arbitrary;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.Provide;
 import org.junit.jupiter.api.Test;
 
 class GateResultsJsonTest {
@@ -31,5 +36,16 @@ class GateResultsJsonTest {
 
     assertThat(read.results()).containsExactlyEntriesOf(results);
     assertThat(read.asked()).containsExactlyEntriesOf(asked);
+  }
+
+  @Provide
+  Arbitrary<String> texts() {
+    return new TestMutatedTextBuilder(TestMutatedTextBuilder.STORED).build();
+  }
+
+  @Property(seed = "97")
+  boolean whenStoredTextIsAnyTextThenTheReaderGivesValueOrMiss(@ForAll("texts") String text) {
+    new GateResultsJson().read(text);
+    return true;
   }
 }

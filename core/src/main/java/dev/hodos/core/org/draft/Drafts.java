@@ -94,14 +94,16 @@ public final class Drafts {
   // unaccepted.
   private static String render(
       SpecFormat format, String capability, List<Requirement> requirements, boolean marked) {
-    StringBuilder page = new StringBuilder("# " + capability + " draft requirements\n");
+    StringBuilder page = new StringBuilder("# %s draft requirements\n".formatted(capability));
     requirements.forEach(requirement -> {
       page.append('\n').append(format.heading(requirement.name())).append('\n');
       if (marked) {
         page.append(DraftMarkers.DRAFT).append('\n');
       }
-      page.append(DraftMarkers.cites(requirement.cites())).append('\n');
-      page.append(requirement.body().strip()).append('\n');
+      page.append(DraftMarkers.cites(requirement.cites()))
+          .append('\n')
+          .append(requirement.body().strip())
+          .append('\n');
     });
     return page.toString();
   }
@@ -140,7 +142,7 @@ public final class Drafts {
       StringBuilder page = new StringBuilder(page(capability));
       format.requirements(existing).stream()
           .filter(found ->
-              found.text().lines().noneMatch(line -> line.strip().equals(DraftMarkers.DRAFT)))
+              found.text().lines().noneMatch(line -> DraftMarkers.DRAFT.equals(line.strip())))
           .forEach(found -> page.append('\n').append(found.text().strip()).append('\n'));
       return page.toString();
     }

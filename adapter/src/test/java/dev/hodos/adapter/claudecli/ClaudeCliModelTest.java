@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -163,18 +164,6 @@ class ClaudeCliModelTest {
   }
 
   @Test
-  void callPastTheTimeLeftFailsNamingTheLimit() throws IOException {
-    FakeClaude fake = new FakeClaude(folder);
-    ClaudeCliModel model =
-        new ClaudeCliModel(
-            fake.settings(fake.answering("{}", 0, 5)), List.of(), InstantSource.system());
-
-    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(1)))
-        .isInstanceOf(ModelException.class)
-        .hasMessageEndingWith("gave no answer within 1 s");
-  }
-
-  @Test
   void turnsWithoutCallsAreSentAsYouLinesAndBlankOnesAreLeftOut() throws IOException {
     FakeClaude fake = new FakeClaude(folder);
 
@@ -230,20 +219,38 @@ class ClaudeCliModelTest {
     assertThat(fake.read("seen")).isEmpty();
   }
 
-  @Test
-  void callGetsTheTimeTheLookupLeftAndNoTimeLeftMeansNoCall() throws IOException {
-    FakeClaude fake = new FakeClaude(folder);
-    Instant start = Instant.parse("2026-01-01T00:00:00Z");
-    List<Instant> ticks = new ArrayList<>(List.of(start, start.plusSeconds(20)));
-    ClaudeCliModel model =
-        new ClaudeCliModel(
-            fake.settings(fake.answering("{}", 0, 0)),
-            List.of(fake.printing("tok-abc-42").toString()),
-            () -> ticks.removeFirst());
+  @Nested
+  class Limits {
 
-    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
-        .isInstanceOf(ModelException.class)
-        .hasMessageEndingWith("gave no answer within 20 s");
-    assertThat(folder.resolve("args")).doesNotExist();
+    @TempDir private Path folder;
+
+    @Test
+    void callPastTheTimeLeftFailsNamingTheLimit() throws IOException {
+      FakeClaude fake = new FakeClaude(folder);
+      ClaudeCliModel model =
+          new ClaudeCliModel(
+              fake.settings(fake.answering("{}", 0, 5)), List.of(), InstantSource.system());
+
+      assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(1)))
+          .isInstanceOf(ModelException.class)
+          .hasMessageEndingWith("gave no answer within 1 s");
+    }
+
+    @Test
+    void callGetsTheTimeTheLookupLeftAndNoTimeLeftMeansNoCall() throws IOException {
+      FakeClaude fake = new FakeClaude(folder);
+      Instant start = Instant.parse("2026-01-01T00:00:00Z");
+      List<Instant> ticks = new ArrayList<>(List.of(start, start.plusSeconds(20)));
+      ClaudeCliModel model =
+          new ClaudeCliModel(
+              fake.settings(fake.answering("{}", 0, 0)),
+              List.of(fake.printing("tok-abc-42").toString()),
+              ticks::removeFirst);
+
+      assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
+          .isInstanceOf(ModelException.class)
+          .hasMessageEndingWith("gave no answer within 20 s");
+      assertThat(folder.resolve("args")).doesNotExist();
+    }
   }
 }

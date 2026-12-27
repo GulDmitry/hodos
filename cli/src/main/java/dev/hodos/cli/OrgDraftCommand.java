@@ -1,10 +1,8 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.http.JdkHttp;
 import dev.hodos.adapter.model.ModelDrivers;
 import dev.hodos.adapter.openspec.OpenSpecFormat;
-import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.cli.compose.DraftChecks;
 import dev.hodos.core.config.Configuration;
@@ -43,6 +41,7 @@ final class OrgDraftCommand implements Callable<Integer> {
 
   private static final String FACTS = "facts.md";
   private static final int TOKEN_CAP = 6000;
+  private static final int SINGLE_PAGE = 1;
   private static final Pattern ROW = Pattern.compile("^\\| `(#[^`]+)` \\|", Pattern.MULTILINE);
 
   @Parameters(index = "0", paramLabel = "<capability>", description = "The capability's name.")
@@ -58,51 +57,14 @@ final class OrgDraftCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    if (!Files.isDirectory(root)) {
-      throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
-    }
+    CodedTree.requireDirectory(spec, root);
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
       Configuration configuration = assembly.configuration(root);
-      final Model model =
-          new ModelDrivers(System.getenv(), new JdkHttp(), HodosCommand.clockOf(spec))
-              .model(configuration.nav())
-              .orElseThrow(() ->
-                  new ParameterException(
-                      spec.commandLine(), "hodos.yml names no model under the key `model`"));
-      DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
-      SpecTree tree =
-          assembly.coded(
-              root,
-              configuration,
-              files,
-              assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
-      List<String> pages =
-          tree.graph().nodes().stream()
-              .filter(node -> node.kind() == NodeKind.DOCUMENT)
-              .map(node -> node.span().file())
-              .filter(file -> file.endsWith("/" + capability + "/" + FACTS))
-              .toList();
-      if (pages.size() != 1) {
-        throw new ParameterException(
-            spec.commandLine(),
-            pages.isEmpty()
-                ? "no fact page for the capability `" + capability + "`"
-                : "the capability `" + capability + "` has fact pages " + pages + "; name one");
-      }
-      String page = pages.getFirst();
-      Set<String> held = new HashSet<>();
-      tree.graph().nodes().forEach(node -> held.add(node.id().value()));
-      Matcher row = ROW.matcher(tree.text(page).orElse(""));
-      while (row.find()) {
-        if (!held.contains(row.group(1))) {
-          throw new ParameterException(
-              spec.commandLine(),
-              "the fact page lists `"
-                  + row.group(1)
-                  + "`, which this tree no longer holds; run `hodos org generate`");
-        }
-      }
+      final Model model = model(configuration);
+      SpecTree tree = CodedTree.read(assembly, root, configuration);
+      String page = factPage(tree);
+      requireHeld(tree, page);
       String store = page.substring(0, page.lastIndexOf('/', page.length() - FACTS.length() - 2));
       Drafts.Result result =
           new Drafts(
@@ -110,23 +72,63 @@ final class OrgDraftCommand implements Callable<Integer> {
                   new DraftChecks(root, configuration, draftPage(page)),
                   new OpenSpecFormat())
               .draft(request(tree, page, store));
-      result
-          .refused()
-          .forEach(refusal -> spec.commandLine().getErr().printf("%s\n", refusal.text()));
-      if (!result.kept().isEmpty()) {
-        Path target = root.resolve(draftPage(page));
-        Files.writeString(
-            target, result.page(capability, Files.exists(target) ? Files.readString(target) : ""));
-      }
-      spec.commandLine()
-          .getOut()
-          .printf("%d drafted, %d refused\n", result.kept().size(), result.refused().size());
+      report(result, page);
       return 0;
     } catch (ConfigurationException | ProfileException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot draft under " + root, e);
     }
+  }
+
+  private Model model(Configuration configuration) {
+    return new ModelDrivers(System.getenv(), new JdkHttp(), HodosCommand.clockOf(spec))
+        .model(configuration.nav())
+        .orElseThrow(() ->
+            new ParameterException(
+                spec.commandLine(), "hodos.yml names no model under the key `model`"));
+  }
+
+  private String factPage(SpecTree tree) {
+    List<String> pages =
+        CodedTree.documents(tree, file -> file.endsWith("/" + capability + "/" + FACTS));
+    if (pages.isEmpty()) {
+      throw new ParameterException(
+          spec.commandLine(), "no fact page for the capability `" + capability + "`");
+    }
+    if (pages.size() > SINGLE_PAGE) {
+      throw new ParameterException(
+          spec.commandLine(),
+          "the capability `" + capability + "` has fact pages " + pages + "; name one");
+    }
+    return pages.getFirst();
+  }
+
+  private void requireHeld(SpecTree tree, String page) {
+    Set<String> held = new HashSet<>();
+    tree.graph().nodes().forEach(node -> held.add(node.id().value()));
+    Matcher row = ROW.matcher(tree.text(page).orElse(""));
+    while (row.find()) {
+      if (!held.contains(row.group(1))) {
+        throw new ParameterException(
+            spec.commandLine(),
+            "the fact page lists `"
+                + row.group(1)
+                + "`, which this tree no longer holds; run `hodos org generate`");
+      }
+    }
+  }
+
+  private void report(Drafts.Result result, String page) throws IOException {
+    result.refused().forEach(refusal -> spec.commandLine().getErr().printf("%s\n", refusal.text()));
+    if (!result.kept().isEmpty()) {
+      Path target = root.resolve(draftPage(page));
+      Files.writeString(
+          target, result.page(capability, Files.exists(target) ? Files.readString(target) : ""));
+    }
+    spec.commandLine()
+        .getOut()
+        .printf("%d drafted, %d refused\n", result.kept().size(), result.refused().size());
   }
 
   private static String draftPage(String factPage) {

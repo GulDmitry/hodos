@@ -128,7 +128,7 @@ cli ──► check ──► core
   inner loop skips them ([measured](docs/measurements/tests.md#2026-12-25-linters-off-the-test-path), `GateReachTest`).
 
 - `gate` runs `pitestDiff`: PIT mutates the changed lines only, by the tests named after their class, and fails on a
-  survivor there; an equivalent mutant is a row of `gradle/mutants.tsv` with its reason, and a row whose mutant ran and
+  survivor there; an equivalent mutant is a row of `gradle/mutants.tsv` with its reason. A row whose mutant ran and
   was killed fails. Every `test` ends in it, except a `--tests` run ([0030](docs/decisions/0030-mutants-are-judged-on-changed-lines-only.md)).
 - The base of a change is `-PpitestBase`, in CI `origin/main`, else `HEAD` with the working tree; the diff starts at the
   merge base. A plain `./gradlew pitest` then mutates the changed lines alone; `-PpitestBase=HEAD` on a clean
@@ -136,6 +136,10 @@ cli ──► check ──► core
 - `-Pquick` turns off property tests, JaCoCo and `pitestDiff`: the turbo commit gate's; the end gate never takes it.
 - `checkFixTrailers` judges the commits since the same merge base: a fix without its postmortem trailers fails
   ([`spec-changes`](openspec/specs/spec-changes/spec.md)).
+- `:build-tools:testsFor` prints the `./gradlew` line of the tests a change reaches. `:build-tools:hotSpots` fails a class with
+  more fix commits in the last 300 commits than `hotSpots.max`, or fewer (a ratchet). `:build-tools:mutationScore` prints the
+  score of a whole `pitest` run. `:build-tools:measurementsIndex` renders `docs/measurements.md` from the topic pages and
+  fails a differing index, and `build-tools`'s `check` depends on it, so `gate` runs it.
 - `./gradlew :<module>:reproduce -PtestClass=<class>` (group `help`) repeats one test class within a bound
   ([`flaky-tests`](docs/rules/flaky-tests.md)).
 - Versions live in `gradle/libs.versions.toml`; every configuration is locked (`gradle.lockfile`, `buildscript-gradle.lockfile`)
@@ -155,10 +159,10 @@ cli ──► check ──► core
 
 | workflow | runs on | does |
 |----------|---------|------|
-| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs; `native` builds the binary on Linux and runs `nativeSmokeTest`; `dependency review` refuses a request adding a vulnerable dependency, and runs only when the request's diff touches a lockfile, `gradle/libs.versions.toml` or `gradle/verification-metadata.xml`: a per-push check reads no live data a request did not change |
+| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs. `native` builds the binary on Linux and runs `nativeSmokeTest`. `dependency review` refuses a request adding a vulnerable dependency, and runs only when the request's diff touches a lockfile, `gradle/libs.versions.toml` or `gradle/verification-metadata.xml`: a per-push check reads no live data a request did not change |
 | `codeql.yml` | a pull request, a push to `main` or `release`, weekly | CodeQL over the Java sources, compiled by Gradle, and over the workflows |
 | `scorecard.yml` | a push to `main`, a branch-protection change, weekly | OpenSSF Scorecard, published, its SARIF in the Security tab |
-| `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD`, its reports kept and no verdict taken; `gate --rerun-tasks` with no cache, both on the head of `release`; `properties` runs every jqwik property at 1000 tries (`-PjqwikTries`, 50 by default); `scan` runs osv-scanner over the Gradle locks, so a vulnerability published overnight reds the nightly, never an unrelated request |
+| `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD`, its reports kept and no verdict taken. `gate --rerun-tasks` with no cache, both on the head of `release`. `properties` runs every jqwik property at 1000 tries (`-PjqwikTries`, 50 by default). `scan` runs osv-scanner over the Gradle locks, so a vulnerability published overnight reds the nightly, never an unrelated request |
 | `secret-scan.yml` | a pull request, a push to `main` or `release` | gitleaks over every commit |
 | `release.yml` | a `v*` tag, on demand | the gate; then the distribution with its SBOM scanned by osv-scanner, and a binary per platform run against the JVM distribution; on a tag, `SHA256SUMS`, provenance and the SBOM attested, and a draft release ([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)) |
 

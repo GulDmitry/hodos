@@ -42,6 +42,10 @@ public final class FakeRepo implements Repo {
     return List.copyOf(ran);
   }
 
+  public List<List<String>> commands() {
+    return ran.stream().map(Call::arguments).toList();
+  }
+
   @Override
   public String head() {
     return head;

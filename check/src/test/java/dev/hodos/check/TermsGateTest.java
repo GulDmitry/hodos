@@ -310,7 +310,7 @@ class TermsGateTest {
   void oneWordDefinedInTwoContextsIsNoFinding() {
     assertThat(
             gate.run(
-                    new TestGraphBuilder()
+                    new TestLedgerBuilder()
                         .ledgerIn("business/billing/glossary.md", "business/shipping/glossary.md")
                         .tree(Set.of(NodeKind.DOCUMENT, NodeKind.TERM)))
                 .findings())
@@ -321,7 +321,7 @@ class TermsGateTest {
   void oneWordDefinedTwiceInOneContextIsOneFinding() {
     assertThat(
             gate.run(
-                    new TestGraphBuilder()
+                    new TestLedgerBuilder()
                         .ledgerIn("business/billing/glossary.md", "business/billing/more.md")
                         .tree(Set.of(NodeKind.DOCUMENT, NodeKind.TERM)))
                 .findings())

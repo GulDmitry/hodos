@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
 import dev.hodos.adapter.yaml.StrictYaml;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -141,45 +142,49 @@ class ProfileLintTest {
         .contains("`section`", "/namespaces/section");
   }
 
-  @ParameterizedTest
-  @CsvSource(
-      delimiter = '|',
-      quoteCharacter = '"',
-      textBlock =
-          """
-          {scopes: {corpus: {}, folder: {parent: corpus, from: directory}}, namespaces: {requirement: {declared-in: folder, reach: corpus}}, mentions: [{pattern: '\\bR\\d+\\b', namespace: requirement, edge: mentions}]} | `\\bR\\d+\\b` | `id`
-          {mentions: [{pattern: '(?P<prefix>R)\\d+', namespace: by-prefix, edge: mentions}]} | `(?P<prefix>R)\\d+` | `n`
-          """)
-  void mentionPatternWithoutIdGroupFailsLoadingNamingThePattern(
-      String profile, String pattern, String group) {
-    assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
-        .singleElement(STRING)
-        .contains(pattern, group, "/mentions/0/pattern");
-  }
+  @Nested
+  class Loading {
 
-  @ParameterizedTest
-  @CsvSource(
-      delimiter = '|',
-      quoteCharacter = '"',
-      textBlock =
-          """
-          {files: [{id: part, glob: '*.md'}], nodes: [{kind: section, in: parts, select: heading}]} | `parts` | /nodes/0/in
-          {files: [{id: delta, glob: '*.md'}], scopes: {delta: {from: file(deltas)}}} | `deltas` | /scopes/delta/from
-          {files: [{id: part, glob: '*.md'}], ignore: [{table: '^Owner$', in: parts}]} | `parts` | /ignore/0/in
-          """)
-  void nodeRuleNamingUndeclaredFileIdFailsLoadingNamingIt(
-      String profile, String file, String place) {
-    assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
-        .singleElement(STRING)
-        .contains(file, place);
-  }
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        quoteCharacter = '"',
+        textBlock =
+            """
+            {scopes: {corpus: {}, folder: {parent: corpus, from: directory}}, namespaces: {requirement: {declared-in: folder, reach: corpus}}, mentions: [{pattern: '\\bR\\d+\\b', namespace: requirement, edge: mentions}]} | `\\bR\\d+\\b` | `id`
+            {mentions: [{pattern: '(?P<prefix>R)\\d+', namespace: by-prefix, edge: mentions}]} | `(?P<prefix>R)\\d+` | `n`
+            """)
+    void mentionPatternWithoutIdGroupFailsLoadingNamingThePattern(
+        String profile, String pattern, String group) {
+      assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
+          .singleElement(STRING)
+          .contains(pattern, group, "/mentions/0/pattern");
+    }
 
-  @Test
-  void codeMentionPatternWithoutIdGroupFailsLoadingNamingThePattern() {
-    assertThat(
-            new ProfileLint()
-                .problems(new StrictYaml().read("{code-mentions: [{pattern: '\\bR\\d+\\b'}]}")))
-        .singleElement(STRING)
-        .contains("`\\bR\\d+\\b`", "`id`", "/code-mentions/0/pattern");
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        quoteCharacter = '"',
+        textBlock =
+            """
+            {files: [{id: part, glob: '*.md'}], nodes: [{kind: section, in: parts, select: heading}]} | `parts` | /nodes/0/in
+            {files: [{id: delta, glob: '*.md'}], scopes: {delta: {from: file(deltas)}}} | `deltas` | /scopes/delta/from
+            {files: [{id: part, glob: '*.md'}], ignore: [{table: '^Owner$', in: parts}]} | `parts` | /ignore/0/in
+            """)
+    void nodeRuleNamingUndeclaredFileIdFailsLoadingNamingIt(
+        String profile, String file, String place) {
+      assertThat(new ProfileLint().problems(new StrictYaml().read(profile)))
+          .singleElement(STRING)
+          .contains(file, place);
+    }
+
+    @Test
+    void codeMentionPatternWithoutIdGroupFailsLoadingNamingThePattern() {
+      assertThat(
+              new ProfileLint()
+                  .problems(new StrictYaml().read("{code-mentions: [{pattern: '\\bR\\d+\\b'}]}")))
+          .singleElement(STRING)
+          .contains("`\\bR\\d+\\b`", "`id`", "/code-mentions/0/pattern");
+    }
   }
 }

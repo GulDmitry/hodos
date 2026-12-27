@@ -178,32 +178,7 @@ class ModelCheckTest {
   @Test
   void pairSayingShallAndShallNotOnTheSameTargetsIsReportedWithoutOneCall() {
     FakeSpecTree negated =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("cart#requirement:hold"),
-                    NodeKind.REQUIREMENT,
-                    new Span("cart/spec.md", 1, 2))
-                .node(
-                    new CanonicalId("cart#requirement:drop"),
-                    NodeKind.REQUIREMENT,
-                    new Span("cart/spec.md", 3, 4))
-                .mention("cart#requirement:hold", 2, "#term:order")
-                .mention("cart#requirement:hold", 2, "#term:open")
-                .mention("cart#requirement:drop", 4, "#term:order")
-                .mention("cart#requirement:drop", 4, "#term:open")
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(
-                "cart/spec.md",
-                """
-                ### Requirement: Hold
-                The cart SHALL hold `open` orders.
-                ### Requirement: Drop
-                The cart SHALL NOT hold `open` orders.
-                """));
+        new TestCartPairBuilder("The cart SHALL NOT hold `open` orders.").build();
     FakeModel model = new FakeModel();
 
     List<Finding> found =
@@ -225,32 +200,7 @@ class ModelCheckTest {
   @Test
   void pairSayingShallAndShallNotAboutOtherWordsOnTheSameTargetsGoesToTheModel() {
     FakeSpecTree negated =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("cart#requirement:hold"),
-                    NodeKind.REQUIREMENT,
-                    new Span("cart/spec.md", 1, 2))
-                .node(
-                    new CanonicalId("cart#requirement:drop"),
-                    NodeKind.REQUIREMENT,
-                    new Span("cart/spec.md", 3, 4))
-                .mention("cart#requirement:hold", 2, "#term:order")
-                .mention("cart#requirement:hold", 2, "#term:open")
-                .mention("cart#requirement:drop", 4, "#term:order")
-                .mention("cart#requirement:drop", 4, "#term:open")
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(
-                "cart/spec.md",
-                """
-                ### Requirement: Hold
-                The cart SHALL hold `open` orders.
-                ### Requirement: Drop
-                The cart SHALL NOT delete `open` orders.
-                """));
+        new TestCartPairBuilder("The cart SHALL NOT delete `open` orders.").build();
     FakeModel model = new FakeModel("none");
 
     List<Finding> found =
@@ -268,32 +218,7 @@ class ModelCheckTest {
   @Test
   void pairDecidedByTheShallRuleIsAdvisoryEvenWhenTheCheckGates() {
     FakeSpecTree negated =
-        new FakeSpecTree(
-            new TestGraphBuilder()
-                .node(
-                    new CanonicalId("cart#requirement:hold"),
-                    NodeKind.REQUIREMENT,
-                    new Span("cart/spec.md", 1, 2))
-                .node(
-                    new CanonicalId("cart#requirement:drop"),
-                    NodeKind.REQUIREMENT,
-                    new Span("cart/spec.md", 3, 4))
-                .mention("cart#requirement:hold", 2, "#term:order")
-                .mention("cart#requirement:hold", 2, "#term:open")
-                .mention("cart#requirement:drop", 4, "#term:order")
-                .mention("cart#requirement:drop", 4, "#term:open")
-                .build(),
-            Set.of(),
-            Set.of(NodeKind.REQUIREMENT),
-            Map.of(),
-            Map.of(
-                "cart/spec.md",
-                """
-                ### Requirement: Hold
-                The cart SHALL hold `open` orders.
-                ### Requirement: Drop
-                The cart SHALL NOT hold `open` orders.
-                """));
+        new TestCartPairBuilder("The cart SHALL NOT hold `open` orders.").build();
     FakeModel model = new FakeModel();
 
     List<Finding> found =

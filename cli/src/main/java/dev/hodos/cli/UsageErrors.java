@@ -20,12 +20,15 @@ final class UsageErrors implements IParameterExceptionHandler {
   @Override
   public int handleParseException(ParameterException error, String[] args) {
     CommandLine line = error.getCommandLine();
-    PrintWriter err = line.getErr();
+    report(line.getErr(), error, line);
+    return line.getCommandSpec().exitCodeOnInvalidInput();
+  }
+
+  private static void report(PrintWriter err, ParameterException error, CommandLine line) {
     err.println(lowerCandidates(String.valueOf(error.getMessage())));
     suggestion(error).ifPresent(err::println);
     err.println("Try `" + line.getCommandSpec().qualifiedName(" ") + " --help`.");
     err.flush();
-    return line.getCommandSpec().exitCodeOnInvalidInput();
   }
 
   private static String lowerCandidates(String message) {

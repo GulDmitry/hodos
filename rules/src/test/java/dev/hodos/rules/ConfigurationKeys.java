@@ -40,12 +40,12 @@ final class ConfigurationKeys {
 
   private static boolean annotated(RecordComponent component, String simpleName) {
     return java.util.Arrays.stream(component.getAccessor().getAnnotations())
-        .anyMatch(annotation -> annotation.annotationType().getSimpleName().equals(simpleName));
+        .anyMatch(annotation -> simpleName.equals(annotation.annotationType().getSimpleName()));
   }
 
   private static String name(RecordComponent component) throws ReflectiveOperationException {
     for (java.lang.annotation.Annotation annotation : component.getAccessor().getAnnotations()) {
-      if (annotation.annotationType().getSimpleName().equals("JsonProperty")) {
+      if ("JsonProperty".equals(annotation.annotationType().getSimpleName())) {
         return (String) annotation.annotationType().getMethod("value").invoke(annotation);
       }
     }

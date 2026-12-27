@@ -30,6 +30,18 @@ class EntryFilesTest {
   }
 
   @Test
+  void anEntryFileThatIsNotUtf8TextIsSkippedAndTheOthersAreStillRead() throws IOException {
+    Files.createDirectories(root.resolve(".cursor/rules"));
+    Files.write(
+        root.resolve(".cursor/rules/image.mdc"), new byte[] {(byte) 0x89, 'P', (byte) 0xFF});
+    Files.writeString(root.resolve(".cursor/rules/style.mdc"), "Rules.\n");
+
+    assertThat(new EntryFiles(root).read(List.of(".cursor/rules/**")))
+        .extracting(EntryFile::path)
+        .containsExactly(".cursor/rules/style.mdc");
+  }
+
+  @Test
   void anIgnoredEntryFileIsNotRead() throws IOException {
     Files.createDirectories(root.resolve(".git"));
     Files.createDirectories(root.resolve(".claude"));

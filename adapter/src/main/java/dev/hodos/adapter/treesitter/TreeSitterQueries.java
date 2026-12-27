@@ -35,13 +35,12 @@ public final class TreeSitterQueries implements SourceQueries {
   @Override
   public Parsed parse(String language, String file, String source) {
     String text = "php".equals(language) ? visibilityFirst(source) : source;
-    TSLanguage grammar = grammar(language);
     TSTree tree;
     try (TSParser parser = new TSParser()) {
-      parser.setLanguage(grammar);
+      parser.setLanguage(grammar(language));
       tree = parser.parseString(null, text);
     }
-    return new Read(new Source(file, text), tree, name -> compiled(language, grammar, name));
+    return new Read(new Source(file, text), tree, name -> compiled(language, name));
   }
 
   // tree-sitter-php 0.24.2, the newest release, reads only `private readonly`; PHP 8.1 accepts both
@@ -51,8 +50,9 @@ public final class TreeSitterQueries implements SourceQueries {
     return READONLY_FIRST.matcher(source).replaceAll("$2$1readonly");
   }
 
-  private TSQuery compiled(String language, TSLanguage grammar, String name) {
-    return compiled.computeIfAbsent(language + ":" + name, _ -> new TSQuery(grammar, source(name)));
+  private TSQuery compiled(String language, String name) {
+    return compiled.computeIfAbsent(
+        language + ":" + name, _ -> new TSQuery(grammar(language), source(name)));
   }
 
   private static List<Match> matches(TSQuery query, TSNode root, String text, String file) {

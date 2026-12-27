@@ -266,47 +266,6 @@ class ToolServerTest {
             open -> assertThat(open).contains("\"text\":\"open [x] none\""));
   }
 
-  @Test
-  void initializeCarryingTheProtocolVersionInItsMetaIsAnsweredAsModernRequest() {
-    StringWriter out = new StringWriter();
-
-    new ToolServer(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
-            OptIns.none())
-        .serve(
-            new StringReader(
-                """
-                {"jsonrpc":"2.0","id":1,"method":"initialize","params":{\
-                "_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
-                """),
-            out);
-
-    assertThat(out.toString())
-        .contains("_meta['io.modelcontextprotocol/clientCapabilities'] is required")
-        .doesNotContain("\"instructions\"");
-  }
-
-  @Test
-  void initializeWhoseMetaHoldsNoProtocolVersionIsStillLegacyHandshake() {
-    StringWriter out = new StringWriter();
-
-    new ToolServer(
-            (_, _, _) -> Answer.of(""),
-            new Surface("1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
-            OptIns.none())
-        .serve(
-            new StringReader(
-                """
-                {"jsonrpc":"2.0","id":1,"method":"initialize","params":{\
-                "protocolVersion":"2025-06-18","capabilities":{},\
-                "clientInfo":{"name":"c","version":"1"},"_meta":{"progressToken":7}}}
-                """),
-            out);
-
-    assertThat(out.toString()).contains("\"instructions\"");
-  }
-
   @Nested
   class Refusal {
 
@@ -354,6 +313,53 @@ class ToolServerTest {
           .satisfiesExactly(
               parse -> assertThat(parse).contains("\"code\":-32700"),
               invalid -> assertThat(invalid).contains("\"code\":-32600"));
+    }
+  }
+
+  @Nested
+  class Initialize {
+
+    @Test
+    void initializeCarryingTheProtocolVersionInItsMetaIsAnsweredAsModernRequest() {
+      StringWriter out = new StringWriter();
+
+      new ToolServer(
+              (_, _, _) -> Answer.of(""),
+              new Surface(
+                  "1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
+              OptIns.none())
+          .serve(
+              new StringReader(
+                  """
+                  {"jsonrpc":"2.0","id":1,"method":"initialize","params":{\
+                  "_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+                  """),
+              out);
+
+      assertThat(out.toString())
+          .contains("_meta['io.modelcontextprotocol/clientCapabilities'] is required")
+          .doesNotContain("\"instructions\"");
+    }
+
+    @Test
+    void initializeWhoseMetaHoldsNoProtocolVersionIsStillLegacyHandshake() {
+      StringWriter out = new StringWriter();
+
+      new ToolServer(
+              (_, _, _) -> Answer.of(""),
+              new Surface(
+                  "1.0", "`abc` is a specification served read-only.", List.of(), List.of()),
+              OptIns.none())
+          .serve(
+              new StringReader(
+                  """
+                  {"jsonrpc":"2.0","id":1,"method":"initialize","params":{\
+                  "protocolVersion":"2025-06-18","capabilities":{},\
+                  "clientInfo":{"name":"c","version":"1"},"_meta":{"progressToken":7}}}
+                  """),
+              out);
+
+      assertThat(out.toString()).contains("\"instructions\"");
     }
   }
 }

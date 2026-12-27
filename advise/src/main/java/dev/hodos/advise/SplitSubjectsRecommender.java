@@ -26,6 +26,7 @@ public final class SplitSubjectsRecommender implements Recommender {
           false,
           "a requirement states one thing (INCOSE R18, ISO/IEC/IEEE 29148 singular); unmeasured, no"
               + " `nav` arm has compared the split with the whole");
+  private static final int MIN_SUBJECTS = 2;
   private static final Pattern CLAUSES = Pattern.compile("[.;,]|\\s(?:and|but)\\s");
   private static final Pattern CODE = Pattern.compile("`[^`]*`");
   private static final Pattern PRONOUN =
@@ -44,7 +45,7 @@ public final class SplitSubjectsRecommender implements Recommender {
   private static Optional<Recommendation> advise(SpecTree tree, Node node) {
     Span span = node.span();
     Set<String> subjects = subjects(own(tree, node));
-    if (subjects.size() < 2) {
+    if (subjects.size() < MIN_SUBJECTS) {
       return Optional.empty();
     }
     List<String> targets = new ArrayList<>(List.of(span.file(), node.id().value()));

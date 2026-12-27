@@ -63,11 +63,13 @@ class OperationsGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestLayerBuilder()
-                .unresolved(
-                    "orders#requirement:refund",
-                    new Span("specs/orders/spec.md", 14, 14),
-                    "#operation:POST /refunds",
-                    "POST /refunds")
+                .edge(
+                    new TestLayerEdges()
+                        .unresolved(
+                            "orders#requirement:refund",
+                            new Span("specs/orders/spec.md", 14, 14),
+                            "#operation:POST /refunds",
+                            "POST /refunds"))
                 .edge(
                     new Edge(
                         new CanonicalId("orders#requirement:refund"),
@@ -78,11 +80,13 @@ class OperationsGateTest {
                         "GET /refunds",
                         false,
                         new TreeMap<>()))
-                .unresolved(
-                    "orders#requirement:refund",
-                    new Span("specs/orders/spec.md", 16, 16),
-                    "#field:refund.note",
-                    "note")
+                .edge(
+                    new TestLayerEdges()
+                        .unresolved(
+                            "orders#requirement:refund",
+                            new Span("specs/orders/spec.md", 16, 16),
+                            "#field:refund.note",
+                            "note"))
                 .build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
@@ -102,20 +106,7 @@ class OperationsGateTest {
   void operationNamedOnlyByRequirementPendingChangeRemovesIsLeftToCheckRemoved() {
     FakeSpecTree tree =
         new FakeSpecTree(
-            new TestLayerBuilder()
-                .node("dialect/changes#change:drop-export", NodeKind.CHANGE)
-                .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
-                .removes(
-                    "dialect/changes#change:drop-export",
-                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
-                    "orders#requirement:orders-are-exported",
-                    "Orders are exported")
-                .unresolved(
-                    "orders#requirement:orders-are-exported",
-                    new Span("specs/orders/spec.md", 12, 12),
-                    "#operation:GET /exports",
-                    "GET /exports")
-                .build(),
+            new TestLayerBuilder().droppingExport().build(),
             Set.of(),
             Set.of(NodeKind.OPERATION),
             Map.of(),

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -134,112 +135,117 @@ class MountedTreeTest {
     Files.setPosixFilePermissions(logo, PosixFilePermissions.fromString("rw-------"));
   }
 
-  @Test
-  void mountNamingNoDirectoryFailsNamingItsKey() {
-    assertThatThrownBy(() -> builder.tree(List.of(builder.mount("web", "../missing")), List.of()))
-        .isInstanceOf(ConfigurationException.class)
-        .hasMessage("key `org.mounts.web.path` names no directory: ../missing");
-  }
+  @Nested
+  class Texts {
 
-  @Test
-  void twoModulesOfOneMonorepoAreTwoMounts() throws IOException, GitAPIException {
-    builder.repository("mono", "https://git.example.org/acme/mono.git");
-    Files.createDirectories(root.resolve("mono/billing"));
-    Files.createDirectories(root.resolve("mono/cart"));
+    @Test
+    void mountNamingNoDirectoryFailsNamingItsKey() {
+      assertThatThrownBy(() -> builder.tree(List.of(builder.mount("web", "../missing")), List.of()))
+          .isInstanceOf(ConfigurationException.class)
+          .hasMessage("key `org.mounts.web.path` names no directory: ../missing");
+    }
 
-    MountedTree tree =
-        builder.tree(
-            List.of(
-                new Mount(
-                    "billing",
-                    "../mono/billing",
-                    Optional.of("billing"),
-                    Optional.empty(),
-                    Optional.empty()),
-                new Mount(
-                    "cart",
-                    "../mono/cart",
-                    Optional.of("cart"),
-                    Optional.empty(),
-                    Optional.empty())),
-            List.of());
+    @Test
+    void twoModulesOfOneMonorepoAreTwoMounts() throws IOException, GitAPIException {
+      builder.repository("mono", "https://git.example.org/acme/mono.git");
+      Files.createDirectories(root.resolve("mono/billing"));
+      Files.createDirectories(root.resolve("mono/cart"));
 
-    assertThat(tree.mounted()).extracting(Mount::id).containsExactly("billing", "cart");
-  }
+      MountedTree tree =
+          builder.tree(
+              List.of(
+                  new Mount(
+                      "billing",
+                      "../mono/billing",
+                      Optional.of("billing"),
+                      Optional.empty(),
+                      Optional.empty()),
+                  new Mount(
+                      "cart",
+                      "../mono/cart",
+                      Optional.of("cart"),
+                      Optional.empty(),
+                      Optional.empty())),
+              List.of());
 
-  @Test
-  void textsOfMountHoldOnlyKeptFilesOfTheAskedExtensionsUnderTheirMountId()
-      throws IOException, GitAPIException {
-    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
-    Files.createDirectories(web.resolve("src/test/java"));
-    Files.createDirectories(web.resolve("build"));
-    Files.createDirectories(web.resolve(".hidden"));
-    Files.createDirectories(web.resolve("tools"));
-    Files.writeString(web.resolve("src/App.java"), "class App {}\n");
-    Files.writeString(web.resolve("src/notes.txt"), "notes\n");
-    Files.writeString(web.resolve("src/test/java/Other.java"), "class Other {}\n");
-    Files.writeString(web.resolve("build/Made.java"), "class Made {}\n");
-    Files.writeString(web.resolve(".hidden/Secret.java"), "class Secret {}\n");
-    Files.writeString(web.resolve("tools/build"), "script\n");
-    Files.write(web.resolve("src/Blob.java"), new byte[] {'a', 0, 'b'});
+      assertThat(tree.mounted()).extracting(Mount::id).containsExactly("billing", "cart");
+    }
 
-    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+    @Test
+    void textsOfMountHoldOnlyKeptFilesOfTheAskedExtensionsUnderTheirMountId()
+        throws IOException, GitAPIException {
+      Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+      Files.createDirectories(web.resolve("src/test/java"));
+      Files.createDirectories(web.resolve("build"));
+      Files.createDirectories(web.resolve(".hidden"));
+      Files.createDirectories(web.resolve("tools"));
+      Files.writeString(web.resolve("src/App.java"), "class App {}\n");
+      Files.writeString(web.resolve("src/notes.txt"), "notes\n");
+      Files.writeString(web.resolve("src/test/java/Other.java"), "class Other {}\n");
+      Files.writeString(web.resolve("build/Made.java"), "class Made {}\n");
+      Files.writeString(web.resolve(".hidden/Secret.java"), "class Secret {}\n");
+      Files.writeString(web.resolve("tools/build"), "script\n");
+      Files.write(web.resolve("src/Blob.java"), new byte[] {'a', 0, 'b'});
 
-    assertThat(tree.texts(List.of(".java")))
-        .containsOnlyKeys("web/src/App.java")
-        .containsValue("class App {}\n");
-    assertThat(tree.texts(List.of("build"))).containsOnlyKeys("web/tools/build");
-  }
+      MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
 
-  @Test
-  void mountRootAndFileOfNoMountAreNotHeldAsMountedFiles() throws IOException, GitAPIException {
-    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
-    Files.writeString(web.resolve("App.java"), "class App {}\n");
+      assertThat(tree.texts(List.of(".java")))
+          .containsOnlyKeys("web/src/App.java")
+          .containsValue("class App {}\n");
+      assertThat(tree.texts(List.of("build"))).containsOnlyKeys("web/tools/build");
+    }
 
-    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+    @Test
+    void mountRootAndFileOfNoMountAreNotHeldAsMountedFiles() throws IOException, GitAPIException {
+      Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+      Files.writeString(web.resolve("App.java"), "class App {}\n");
 
-    assertThat(tree.holds("web")).isFalse();
-    assertThat(tree.text("web")).isEmpty();
-    assertThat(tree.holds("web/Missing.java")).isFalse();
-    assertThat(tree.text("web/Missing.java")).isEmpty();
-  }
+      MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
 
-  @Test
-  void orgIgnoreGlobLeavesOutOnlyTheFilesItMatches() throws IOException, GitAPIException {
-    Path web = builder.repository("web", "git@git.example.org:acme/web.git");
-    Files.createDirectories(web.resolve("legacy"));
-    Files.createDirectories(web.resolve("app"));
-    Files.writeString(web.resolve("legacy/b.txt"), "listed\n");
-    Files.writeString(web.resolve("app/d.txt"), "kept\n");
+      assertThat(tree.holds("web")).isFalse();
+      assertThat(tree.text("web")).isEmpty();
+      assertThat(tree.holds("web/Missing.java")).isFalse();
+      assertThat(tree.text("web/Missing.java")).isEmpty();
+    }
 
-    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of("legacy/**"));
+    @Test
+    void orgIgnoreGlobLeavesOutOnlyTheFilesItMatches() throws IOException, GitAPIException {
+      Path web = builder.repository("web", "git@git.example.org:acme/web.git");
+      Files.createDirectories(web.resolve("legacy"));
+      Files.createDirectories(web.resolve("app"));
+      Files.writeString(web.resolve("legacy/b.txt"), "listed\n");
+      Files.writeString(web.resolve("app/d.txt"), "kept\n");
 
-    assertThat(tree.text("web/legacy/b.txt")).isEmpty();
-    assertThat(tree.text("web/app/d.txt")).contains("kept\n");
-    assertThat(tree.texts(List.of(".txt"))).containsOnlyKeys("web/app/d.txt");
-  }
+      MountedTree tree =
+          builder.tree(List.of(builder.mount("web", "../web")), List.of("legacy/**"));
 
-  @Test
-  void pathOfNoMountIsAnsweredByTheStoreItself() throws IOException, GitAPIException {
-    builder.repository("web", "git@git.example.org:acme/web.git");
-    Files.createDirectories(root.resolve("store"));
-    Files.writeString(root.resolve("store/notes.md"), "store note\n");
+      assertThat(tree.text("web/legacy/b.txt")).isEmpty();
+      assertThat(tree.text("web/app/d.txt")).contains("kept\n");
+      assertThat(tree.texts(List.of(".txt"))).containsOnlyKeys("web/app/d.txt");
+    }
 
-    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+    @Test
+    void pathOfNoMountIsAnsweredByTheStoreItself() throws IOException, GitAPIException {
+      builder.repository("web", "git@git.example.org:acme/web.git");
+      Files.createDirectories(root.resolve("store"));
+      Files.writeString(root.resolve("store/notes.md"), "store note\n");
 
-    assertThat(tree.holds("notes.md")).isTrue();
-    assertThat(tree.text("notes.md")).contains("store note\n");
-    assertThat(tree.holds("other.md")).isFalse();
-    assertThat(tree.text("other.md")).isEmpty();
-  }
+      MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
 
-  @Test
-  void mountPathThatIsNoValidPathIsNotHeldAndHasNoText() throws IOException, GitAPIException {
-    builder.repository("web", "git@git.example.org:acme/web.git");
+      assertThat(tree.holds("notes.md")).isTrue();
+      assertThat(tree.text("notes.md")).contains("store note\n");
+      assertThat(tree.holds("other.md")).isFalse();
+      assertThat(tree.text("other.md")).isEmpty();
+    }
 
-    MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+    @Test
+    void mountPathThatIsNoValidPathIsNotHeldAndHasNoText() throws IOException, GitAPIException {
+      builder.repository("web", "git@git.example.org:acme/web.git");
 
-    assertThat(tree.holds("web/bad\0name")).isFalse();
-    assertThat(tree.text("web/bad\0name")).isEmpty();
+      MountedTree tree = builder.tree(List.of(builder.mount("web", "../web")), List.of());
+
+      assertThat(tree.holds("web/bad\0name")).isFalse();
+      assertThat(tree.text("web/bad\0name")).isEmpty();
+    }
   }
 }

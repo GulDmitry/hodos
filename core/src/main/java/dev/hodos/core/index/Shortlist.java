@@ -23,7 +23,7 @@ public final class Shortlist {
   }
 
   public List<String> rankedIds(String task) {
-    return ranked(task).stream().map(node -> node.id()).toList();
+    return ranked(task).stream().map(IndexNode::id).toList();
   }
 
   private List<IndexNode> ranked(String task) {

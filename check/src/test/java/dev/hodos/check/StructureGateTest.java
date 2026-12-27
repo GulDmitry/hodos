@@ -57,7 +57,7 @@ class StructureGateTest {
         new FakeSpecTree(
             new TestGraphBuilder()
                 .document("README.md")
-                .unfollowable("README.md", 2, "a b.md")
+                .diagnostic("unfollowable-link", "a b.md", new Span("README.md", 2, 2))
                 .build(),
             Set.of());
 

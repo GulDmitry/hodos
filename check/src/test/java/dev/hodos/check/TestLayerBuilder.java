@@ -20,6 +20,25 @@ final class TestLayerBuilder {
 
   private final GraphBuilder graph = new GraphBuilder();
 
+  TestLayerBuilder droppingExport() {
+    return node("dialect/changes#change:drop-export", NodeKind.CHANGE)
+        .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
+        .edge(
+            new TestLayerEdges()
+                .removes(
+                    "dialect/changes#change:drop-export",
+                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
+                    "orders#requirement:orders-are-exported",
+                    "Orders are exported"))
+        .edge(
+            new TestLayerEdges()
+                .unresolved(
+                    "orders#requirement:orders-are-exported",
+                    new Span("specs/orders/spec.md", 12, 12),
+                    "#operation:GET /exports",
+                    "GET /exports"));
+  }
+
   TestLayerBuilder node(String id, NodeKind kind) {
     return node(new Node(new CanonicalId(id), kind, "spec", new Span(id, 1, 1)));
   }
@@ -80,31 +99,6 @@ final class TestLayerBuilder {
             span,
             reference,
             reference));
-  }
-
-  TestLayerBuilder unresolved(String from, Span span, String to, String reference) {
-    return edge(
-        new Edge(
-            new CanonicalId(from),
-            EdgeKind.SPECIFIES,
-            new CanonicalId(to),
-            span,
-            reference,
-            reference,
-            false,
-            new TreeMap<>()));
-  }
-
-  TestLayerBuilder removes(String change, Span span, String requirement, String heading) {
-    return edge(
-        new Edge(
-                new CanonicalId(change),
-                EdgeKind.SPECIFIES,
-                new CanonicalId(requirement),
-                span,
-                "Requirement: " + heading,
-                heading)
-            .attributed(Edge.REMOVES, "true"));
   }
 
   TestLayerBuilder edge(Edge edge) {

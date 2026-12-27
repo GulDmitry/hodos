@@ -45,7 +45,6 @@ public final class MeasurementsIndex {
       for (Path file : files.filter(f -> f.toString().endsWith(".md")).sorted().toList()) {
         String page = file.getFileName().toString().replaceFirst("\\.md$", "");
         boolean fenced = false;
-        int position = 0;
         for (String line : Files.readAllLines(file)) {
           fenced ^= line.startsWith("```");
           Matcher section = SECTION.matcher(line);
@@ -56,7 +55,7 @@ public final class MeasurementsIndex {
                 new Row(
                     section.group(1),
                     page,
-                    position++,
+                    rows.size(),
                     "| %s | [%s](%s#%s) | [%s](%s) |"
                         .formatted(
                             section.group(1), title, link, anchor(line.substring(3)), page, link)));
@@ -111,7 +110,7 @@ public final class MeasurementsIndex {
   private static List<String> tableRows(String committed) {
     return committed
         .lines()
-        .dropWhile(line -> !line.equals(HEADER))
+        .dropWhile(line -> !HEADER.equals(line))
         .skip(2)
         .takeWhile(line -> line.startsWith("|"))
         .toList();

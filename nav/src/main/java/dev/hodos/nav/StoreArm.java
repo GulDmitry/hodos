@@ -26,6 +26,8 @@ public enum StoreArm {
 
   private static final String SEPARATOR = "/";
 
+  private static final int MIN_STORES = 2;
+
   private final int depth;
 
   StoreArm(int depth) {
@@ -42,7 +44,7 @@ public enum StoreArm {
 
   public List<Corpus> indexes(Corpus whole) {
     Set<String> stores = stores(whole);
-    if (stores.size() < 2) {
+    if (stores.size() < MIN_STORES) {
       throw new CaseException(
           "the arm `"
               + label()
@@ -50,7 +52,7 @@ public enum StoreArm {
               + (stores.isEmpty() ? "none" : "one: `" + stores.iterator().next() + "`"));
     }
     List<String> keys = depth == 0 ? List.of("") : keys(stores);
-    if (keys.size() < 2 && depth > 0) {
+    if (keys.size() < MIN_STORES && depth > 0) {
       throw new CaseException(
           "the arm `"
               + label()

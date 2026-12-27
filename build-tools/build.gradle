@@ -146,13 +146,13 @@ tasks.register('testsFor', JavaExec) {
     args rootDir, changedFiles.get().asFile, untrackedFiles.get().asFile
 }
 
-// A class fixed again and again is a design to change: the fix commits of the last thirty days, counted per main class.
+// A class fixed again and again is a design to change: the fix commits of the last 300 commits, counted per main class.
 def fixHistory = layout.buildDirectory.file('hot-spots/fixes.log')
 def shallow = layout.buildDirectory.file('hot-spots/shallow.txt')
 def fixHistoryTask = tasks.register('hotSpotsHistory', Exec) {
-    description = 'Writes the commits of the last forty days with their trailers and files.'
+    description = 'Writes the last 300 commits with their trailers and files.'
     workingDir rootDir
-    commandLine 'git', '-c', 'core.quotePath=false', '-c', 'log.showSignature=false', 'log', '--no-color', '--since=40.days.ago',
+    commandLine 'git', '-c', 'core.quotePath=false', '-c', 'log.showSignature=false', 'log', '--no-color', '-n', '300',
         '--name-only', '--format=%x1e%H%x1f%aI%x1f%(trailers:only,unfold,separator=%x1d,key_value_separator=%x1c)%x1f'
     outputs.file(fixHistory)
     outputs.upToDateWhen { false } // the history is its input
@@ -170,7 +170,7 @@ def shallowTask = tasks.register('hotSpotsShallow', Exec) {
 }
 tasks.register('hotSpots', JavaExec) {
     group = 'verification'
-    description = 'Fails when a class has more fix commits in thirty days than hotSpots.max, or fewer: the maximum is a ratchet.'
+    description = 'Fails when a class has more fix commits in the last 300 commits than hotSpots.max, or fewer: the maximum is a ratchet.'
     dependsOn fixHistoryTask, shallowTask
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'dev.hodos.buildtools.HotSpots'
@@ -183,8 +183,9 @@ tasks.register('measurementsIndex', JavaExec) {
     description = 'Renders docs/measurements.md from the topic pages under docs/measurements/ and fails on a differing committed index.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'dev.hodos.buildtools.MeasurementsIndex'
-    args rootDir
+    args rootProject.file('docs/measurements'), rootProject.file('docs/measurements.md')
 }
+tasks.named('check') { dependsOn 'measurementsIndex', 'hotSpots' }
 tasks.register('mutationScore', JavaExec) {
     group = 'verification'
     description = 'Prints the mutation score of a whole pitest run: killed over all, less the equivalent rows of gradle/mutants.tsv.'

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,6 +23,7 @@ final class ReadFirst {
   private static final Pattern LINK = Pattern.compile("\\]\\(([^)]+)\\)");
   private static final Pattern PATH = Pattern.compile("[A-Za-z0-9_.~-]+(?:/[A-Za-z0-9_.~-]+)+/?");
   private static final int GENERIC = 3;
+  private static final int MIN_CELLS = 3;
 
   private final List<Row> rows;
 
@@ -63,15 +65,22 @@ final class ReadFirst {
     boolean inside = false;
     for (String line : lines) {
       if (line.startsWith("#")) {
-        inside = line.equals(HEADING);
-      } else if (inside && line.startsWith("|") && !line.matches("^\\|[-| ]+\\|$")) {
-        String[] cells = line.split("\\|", -1);
-        if (cells.length >= 3 && cells[2].contains("](")) {
-          rows.add(new Row(line, segments(cells[2])));
-        }
+        inside = HEADING.equals(line);
+      } else if (inside) {
+        rowOf(line).ifPresent(rows::add);
       }
     }
     return rows;
+  }
+
+  private static Optional<Row> rowOf(String line) {
+    if (!line.startsWith("|") || line.matches("^\\|[-| ]+\\|$")) {
+      return Optional.empty();
+    }
+    String[] cells = line.split("\\|", -1);
+    return cells.length >= MIN_CELLS && cells[2].contains("](")
+        ? Optional.of(new Row(line, segments(cells[2])))
+        : Optional.empty();
   }
 
   private static Set<String> segments(String cell) {
@@ -80,7 +89,7 @@ final class ReadFirst {
     while (links.find()) {
       String target = links.group(1).replaceFirst("#.*", "");
       for (String part : target.split("/", -1)) {
-        if (!part.isEmpty() && !part.equals("..")) {
+        if (!part.isEmpty() && !"..".equals(part)) {
           parts.add(segment(part));
         }
       }

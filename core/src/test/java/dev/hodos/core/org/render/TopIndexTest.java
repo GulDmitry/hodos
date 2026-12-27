@@ -11,8 +11,7 @@ class TopIndexTest {
   @Test
   void topIndexLinksEveryStoreOnceAndStaysUnderItsFanOut() {
     Planned planned =
-        new Stores(limits.roomy())
-            .plan(new TestOrgGraphBuilder().contexts("Checkout", "Billing", "Shipping"));
+        new Stores(limits.roomy()).plan(TestOrgGraphs.contexts("Checkout", "Billing", "Shipping"));
 
     String index = TopIndex.render(planned.stores());
 
@@ -28,7 +27,7 @@ class TopIndexTest {
     assertThat(
             TopIndex.over(
                 new Stores(limits.roomy())
-                    .plan(new TestOrgGraphBuilder().contexts("Checkout", "Billing", "Shipping"))
+                    .plan(TestOrgGraphs.contexts("Checkout", "Billing", "Shipping"))
                     .stores(),
                 2))
         .hasValueSatisfying(
@@ -38,10 +37,7 @@ class TopIndexTest {
   @Test
   void storeIndexLinksEveryCapabilityWithItsFactCounts() {
     StorePlan store =
-        new Stores(limits.roomy())
-            .plan(new TestOrgGraphBuilder().contexts("Checkout"))
-            .stores()
-            .getFirst();
+        new Stores(limits.roomy()).plan(TestOrgGraphs.contexts("Checkout")).stores().getFirst();
 
     assertThat(StoreIndex.render(store))
         .startsWith("# checkout store\n\n1 capabilities and 1 facts")

@@ -47,9 +47,10 @@ class CapabilityLinesTest {
   @Test
   void aCapabilityAsTheCompilerWritesItIsNamedByItsFolderAndAskedForByThatName() {
     Index index =
-        new TestIndexBuilder()
+        new TestCompiledCapabilityBuilder(
+                new TestIndexBuilder()
+                    .requirement("Links reach files", 3, "check: A link SHALL reach a file."))
             .compiledCapability("check", "Holds the gates.")
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
             .build();
     CapabilityLines lines = new CapabilityLines(index, new FlatIndex(8000));
 

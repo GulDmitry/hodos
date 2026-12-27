@@ -2,9 +2,14 @@ package dev.hodos.adapter.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.adapter.fuzz.TestMutatedTextBuilder;
 import dev.hodos.core.advise.Evidence;
 import dev.hodos.core.advise.Recommendation;
 import java.util.List;
+import net.jqwik.api.Arbitrary;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.Provide;
 import org.junit.jupiter.api.Test;
 
 class AdviceJsonTest {
@@ -54,5 +59,16 @@ class AdviceJsonTest {
     List<Recommendation> read = json.read(json.write(recommendations)).orElseThrow();
 
     assertThat(read).isEqualTo(recommendations);
+  }
+
+  @Provide
+  Arbitrary<String> texts() {
+    return new TestMutatedTextBuilder(TestMutatedTextBuilder.STORED).build();
+  }
+
+  @Property(seed = "97")
+  boolean whenStoredTextIsAnyTextThenTheReaderGivesValueOrMiss(@ForAll("texts") String text) {
+    new AdviceJson().read(text);
+    return true;
   }
 }

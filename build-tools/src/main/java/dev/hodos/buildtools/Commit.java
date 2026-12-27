@@ -11,8 +11,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 record Commit(String sha, Instant date, Map<String, List<String>> trailers, List<String> files) {
+
+  static final String CASE = "Case";
 
   Commit {
     trailers =
@@ -26,6 +29,10 @@ record Commit(String sha, Instant date, Map<String, List<String>> trailers, List
         .filter(entry -> !entry.isEmpty())
         .map(Commit::of)
         .toList();
+  }
+
+  boolean isFix() {
+    return Stream.of(CASE, "Class", "Uncaught", "Prevents").anyMatch(key -> !values(key).isEmpty());
   }
 
   List<String> values(String key) {

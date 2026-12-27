@@ -30,7 +30,8 @@ final class Brief {
       return Optional.empty();
     }
     List<String> notes = task.notes();
-    StringBuilder out = new StringBuilder("# Brief " + key + ", stream " + stream + "\n\n");
+    StringBuilder out =
+        new StringBuilder("# Brief ").append(key).append(", stream ").append(stream).append("\n\n");
     section(out, "Description", task.section("DESCRIPTION"));
     section(out, "Decided", NotesCompaction.decided(notes));
     section(out, "Stream " + stream, List.of(block.get()));
@@ -41,24 +42,23 @@ final class Brief {
   }
 
   private Optional<String> block(String stream) {
-    List<String> found = new ArrayList<>();
-    List<String> current = null;
+    List<List<String>> found = new ArrayList<>();
+    boolean wanted = false;
     for (String line : task.section("PLAN")) {
       Matcher heading = HEADING.matcher(line);
       if (heading.matches()) {
-        if (current != null) {
-          found.add(String.join("\n", current));
+        wanted = heading.group(1).equals(stream);
+        if (wanted) {
+          found.add(new ArrayList<>());
         }
-        current = heading.group(1).equals(stream) ? new ArrayList<>() : null;
       }
-      if (current != null) {
-        current.add(line);
+      if (wanted) {
+        found.getLast().add(line);
       }
     }
-    if (current != null) {
-      found.add(String.join("\n", current));
-    }
-    return found.isEmpty() ? Optional.empty() : Optional.of(found.getLast().strip());
+    return found.isEmpty()
+        ? Optional.empty()
+        : Optional.of(String.join("\n", found.getLast()).strip());
   }
 
   private static void section(StringBuilder out, String title, List<String> lines) {

@@ -22,6 +22,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
@@ -45,7 +46,7 @@ public final class OrganizationLayer implements LayerSource {
   }
 
   public static OrganizationLayer of(Path root, OrgSettings org, List<Mount> mounted) {
-    TreeMap<String, String> exports = new TreeMap<>();
+    SortedMap<String, String> exports = new TreeMap<>();
     org.model().ifPresent(model -> exports.put(model, model(root, model)));
     return new OrganizationLayer(new WorkspaceLayer(exports), mounted, org.contexts());
   }

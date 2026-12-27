@@ -1,27 +1,30 @@
 package dev.hodos.core.org.draft;
 
 import dev.hodos.core.port.FakeSpecFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 final class TestDraftBuilder {
 
-  private final StringBuilder answer = new StringBuilder();
+  private final List<String> blocks = new ArrayList<>();
 
   TestDraftBuilder requirement(String name, String sentence, String cites) {
-    answer
-        .append("### Requirement: ")
-        .append(name)
-        .append("\n")
-        .append(sentence)
-        .append("\nCites: ")
-        .append(cites)
-        .append(
-            "\n\n#### Scenario: listed\n- **WHEN** a client asks\n- **THEN** the orders return\n");
+    blocks.add(
+        """
+        ### Requirement: %s
+        %s
+        Cites: %s
+
+        #### Scenario: listed
+        - **WHEN** a client asks
+        - **THEN** the orders return
+        """
+            .formatted(name, sentence, cites));
     return this;
   }
 
   String build() {
-    return answer.toString();
+    return String.join("", blocks);
   }
 
   DraftRequest request() {

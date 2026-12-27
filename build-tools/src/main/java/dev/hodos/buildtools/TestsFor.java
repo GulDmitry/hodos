@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -33,12 +34,14 @@ public final class TestsFor {
       changed.addAll(Files.readAllLines(Path.of(args[i])));
     }
     Selection selection = new TestsFor(Path.of(args[0])).select(changed);
-    System.out.println(selection.command());
-    selection.unreached().forEach(name -> System.err.println("testsFor: no test reaches " + name));
+    Stream.of(selection.command()).forEach(System.out::println);
+    selection.unreached().stream()
+        .map(name -> "testsFor: no test reaches " + name)
+        .forEach(System.err::println);
   }
 
   Selection select(List<String> changed) {
-    Map<String, TreeSet<String>> tests = new LinkedHashMap<>();
+    Map<String, SortedSet<String>> tests = new LinkedHashMap<>();
     List<String> unreached = new ArrayList<>();
     for (String file : changed.stream().filter(line -> !line.isBlank()).distinct().toList()) {
       List<Test> reached = reach(file);
@@ -102,8 +105,7 @@ public final class TestsFor {
   }
 
   private static boolean namesPath(Test test, String file) {
-    String name = file.substring(file.lastIndexOf('/') + 1);
-    return test.text.contains('"' + file + '"') || test.text.contains('"' + name + '"');
+    return test.text.contains('"' + file + '"');
   }
 
   private List<Test> tests(List<String> inModules) {

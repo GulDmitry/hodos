@@ -101,30 +101,6 @@ final class TestGraphBuilder {
     return this;
   }
 
-  TestGraphBuilder unfollowable(String from, int line, String reference) {
-    graph.add(
-        new Fragment(
-            List.of(),
-            List.of(),
-            List.of(
-                new Diagnostic(
-                    "unfollowable-link", reference, List.of(new Span(from, line, line))))));
-    return this;
-  }
-
-  TestGraphBuilder ledgerIn(String first, String second) {
-    return node(
-            new CanonicalId(first + "#term:ledger"),
-            NodeKind.TERM,
-            new Span(first, 5, 5),
-            Map.of("definition", "The book of all postings."))
-        .node(
-            new CanonicalId(second + "#term:ledger"),
-            NodeKind.TERM,
-            new Span(second, 8, 8),
-            Map.of("definition", "The list of parcels."));
-  }
-
   FakeSpecTree tree(Set<NodeKind> kinds) {
     return new FakeSpecTree(build(), Set.of(), kinds, Map.of(), Map.of());
   }

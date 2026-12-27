@@ -2,14 +2,13 @@ package dev.hodos.adapter.treesitter;
 
 import dev.hodos.adapter.treesitter.QueryRun.Hit;
 import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.layer.TypeFamily;
-import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SourceQueries;
+import dev.hodos.core.port.SourceQueries.Capture;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -21,18 +20,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
-public final class DoctrineFacts implements LayerSource {
+public final class DoctrineFacts extends TableFacts {
 
   public static final String LAYER = "doctrine";
   public static final String STORE = "store";
 
-  private final Set<NodeKind> kinds;
-  private final Graph facts;
-  private final Set<String> tables = new TreeSet<>();
+  private static final int MIN_SET = 2;
 
   public DoctrineFacts(SourceQueries queries, SortedMap<String, String> sources) {
+    super(LAYER);
     try (QueryRun run = new QueryRun(queries, sources)) {
       List<Node> nodes = new ArrayList<>();
       List<Entity> entities = new ArrayList<>();
@@ -51,7 +48,7 @@ public final class DoctrineFacts implements LayerSource {
                 simple,
                 hit.match().first("decl").orElseThrow().span());
         entities.add(entity);
-        tables.add(entity.name().toLowerCase(Locale.ROOT));
+        table(entity.name().toLowerCase(Locale.ROOT));
         SortedMap<String, String> fields = new TreeMap<>();
         fields.put(STORE, store(hit));
         if (!entity.name().equals(simple)) {
@@ -73,7 +70,7 @@ public final class DoctrineFacts implements LayerSource {
           String field = hit.match().first("field").orElseThrow().text();
           Map<String, String> column =
               columns.getOrDefault(span.file() + ":" + span.firstLine(), Map.of());
-          String type = hit.match().first("type").map(each -> each.text()).orElse("");
+          String type = hit.match().first("type").map(Capture::text).orElse("");
           String name = column.getOrDefault("name", field);
           nodes.add(
               new FieldFact(
@@ -87,30 +84,14 @@ public final class DoctrineFacts implements LayerSource {
         }
       }
       merge(nodes, valueSets(run));
-      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
-      facts = new Graph(nodes, List.of(), run.diagnostics());
+      found(nodes, run, Set.of(NodeKind.ENTITY, NodeKind.FIELD));
     }
-  }
-
-  @Override
-  public Set<NodeKind> kinds() {
-    return kinds;
-  }
-
-  @Override
-  public Graph facts() {
-    return facts;
-  }
-
-  @Override
-  public Optional<CanonicalId> named(String word) {
-    return FieldFact.named(LAYER, tables, word);
   }
 
   private static String store(Hit hit) {
     return hit.match()
         .first("store")
-        .map(each -> each.text())
+        .map(Capture::text)
         .orElseGet(() ->
             hit.match().first("doc").orElseThrow().text().contains("Document") ? "odm" : "orm")
         .toLowerCase(Locale.ROOT);
@@ -183,9 +164,9 @@ public final class DoctrineFacts implements LayerSource {
     List<Node> nodes = new ArrayList<>();
     for (Map.Entry<String, List<String>> each : sets.entrySet()) {
       String name = each.getKey();
-      if (each.getValue().size() > 1) {
+      if (each.getValue().size() >= MIN_SET) {
         int dot = name.lastIndexOf('.');
-        tables.add(name.substring(0, dot).toLowerCase(Locale.ROOT));
+        table(name.substring(0, dot).toLowerCase(Locale.ROOT));
         nodes.add(
             new FieldFact(
                     LAYER,

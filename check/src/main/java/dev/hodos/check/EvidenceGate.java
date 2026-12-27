@@ -12,7 +12,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -35,45 +34,45 @@ public final class EvidenceGate implements Gate {
     Set<String> held = new HashSet<>();
     graph.nodes().forEach(node -> held.add(node.id().value()));
     List<Finding> found = new ArrayList<>();
-    for (Node requirement : Requirements.in(graph)) {
-      List<String> cited = new ArrayList<>();
-      boolean drafted = false;
-      int at = requirement.span().firstLine();
-      for (Requirements.Line line : Requirements.lines(tree, requirement)) {
-        String text = line.text().strip();
-        if (text.contains(DraftMarkers.DRAFT)) {
-          drafted = true;
-          at = line.number();
-          found.add(
-              finding(
-                  requirement,
-                  line.number(),
-                  "the requirement is an unaccepted draft; accept it with `hodos org accept` or"
-                      + " delete it"));
-        }
-        if (text.startsWith("<!-- " + DraftMarkers.CITES)) {
-          drafted = true;
-          Matcher fact = CITED.matcher(text);
-          while (fact.find()) {
-            cited.add(fact.group(1));
-          }
-        }
-      }
-      if (drafted && cited.isEmpty()) {
-        found.add(finding(requirement, at, "the drafted requirement cites no fact"));
-      }
-      for (String fact : cited) {
-        if (!held.contains(fact)) {
-          found.add(
-              finding(
-                  requirement,
-                  requirement.span().firstLine(),
-                  "the requirement cites `" + fact + "`, which no layer of this tree holds"));
-        }
-      }
-    }
+    Requirements.in(graph).forEach(requirement -> found.addAll(findings(tree, requirement, held)));
     found.sort(Comparator.comparing(Finding::path).thenComparingInt(Finding::line));
     return GateResult.of(found);
+  }
+
+  private static List<Finding> findings(SpecTree tree, Node requirement, Set<String> held) {
+    List<Finding> found = new ArrayList<>();
+    List<String> cited = new ArrayList<>();
+    boolean drafted = false;
+    int at = requirement.span().firstLine();
+    for (Requirements.Line line : Requirements.lines(tree, requirement)) {
+      String text = line.text().strip();
+      if (text.contains(DraftMarkers.DRAFT)) {
+        drafted = true;
+        at = line.number();
+        found.add(
+            finding(
+                requirement,
+                line.number(),
+                "the requirement is an unaccepted draft; accept it with `hodos org accept` or"
+                    + " delete it"));
+      }
+      if (text.startsWith("<!-- " + DraftMarkers.CITES)) {
+        drafted = true;
+        CITED.matcher(text).results().forEach(fact -> cited.add(fact.group(1)));
+      }
+    }
+    if (drafted && cited.isEmpty()) {
+      found.add(finding(requirement, at, "the drafted requirement cites no fact"));
+    }
+    cited.stream()
+        .filter(fact -> !held.contains(fact))
+        .forEach(fact ->
+            found.add(
+                finding(
+                    requirement,
+                    requirement.span().firstLine(),
+                    "the requirement cites `" + fact + "`, which no layer of this tree holds")));
+    return found;
   }
 
   private static Finding finding(Node requirement, int line, String message) {

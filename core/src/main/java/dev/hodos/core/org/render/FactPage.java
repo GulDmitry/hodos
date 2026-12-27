@@ -21,24 +21,25 @@ final class FactPage {
   }
 
   String render(Capability capability) {
-    StringBuilder page = new StringBuilder();
-    page.append("# ").append(capability.name()).append(" facts\n\n");
-    page.append(capability.facts().size())
-        .append(" facts read from code and contracts; none is written intent.\n");
+    StringBuilder page =
+        new StringBuilder(
+            "# %s facts\n\n%d facts read from code and contracts; none is written intent.\n"
+                .formatted(capability.name(), capability.facts().size()));
     Map<NodeKind, List<Fact>> kinds = new EnumMap<>(NodeKind.class);
     capability.facts().stream()
         .sorted(Comparator.comparing(Fact::id))
         .forEach(fact -> kinds.computeIfAbsent(fact.kind(), _ -> new ArrayList<>()).add(fact));
     kinds.forEach((kind, facts) -> {
-      page.append("\n## ").append(heading(kind)).append("\n\n");
-      page.append("| Id | Name | Source | Summary |\n|----|------|--------|---------|\n");
+      page.append(
+          "\n## %s\n\n| Id | Name | Source | Summary |\n|----|------|--------|---------|\n"
+              .formatted(heading(kind)));
       facts.forEach(fact -> page.append(row(fact)).append('\n'));
     });
     if (!capability.dependencies().isEmpty()) {
       page.append("\n## Depends on\n\n");
       capability.dependencies().stream()
           .sorted()
-          .forEach(dependency -> page.append("- ").append(dependency).append('\n'));
+          .forEach(dependency -> page.append("- %s\n".formatted(dependency)));
     }
     if (!capability.links().isEmpty()) {
       page.append("\n## Named in other contexts\n\n");
@@ -47,13 +48,10 @@ final class FactPage {
           .links()
           .forEach(link -> homes.merge(link.store() + "/" + link.capability(), 1, Integer::sum));
       homes.forEach((home, count) ->
-          page.append("- ")
-              .append(count)
-              .append(count == 1 ? " fact is homed in [" : " facts are homed in [")
-              .append(home)
-              .append("](../../../")
-              .append(home)
-              .append("/facts.md)\n"));
+          page.append(
+              "- %d %s [%s](../../../%s/facts.md)\n"
+                  .formatted(
+                      count, count == 1 ? "fact is homed in" : "facts are homed in", home, home)));
     }
     return page.toString();
   }

@@ -158,3 +158,5 @@ pmd	TestClassWithoutTestCases	on	testClassPattern drops the Test prefix: a Test<
 pmd	UnitTestShouldIncludeAssert	on	extraAssertMethodNames adds ArchUnit check, the assertion of a rule test
 pmd	UseConcurrentHashMap	contradicts	a map one thread owns needs no concurrent map
 pmd	LoosePackageCoupling	needs-config	no package list by default; package borders are ArchUnit rule tests (RingsTest)
+pmd	AvoidInstantiatingObjectsInLoops	contradicts	a reader builds one value record per element it reads; hoisting the allocation out of the loop is not possible
+pmd	LongVariable	contradicts	descriptive names; a name is a persisted label (an enum constant is a config value) and Checkstyle holds no length rule

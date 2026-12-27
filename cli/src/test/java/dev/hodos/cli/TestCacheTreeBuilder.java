@@ -9,9 +9,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.provider.Arguments;
@@ -108,6 +110,21 @@ final class TestCacheTreeBuilder {
     for (Path entry : entries) {
       Files.write(entry, damage.damaged(Files.readAllBytes(entry)));
     }
+  }
+
+  Path shuffled(Path planted, long order) throws IOException {
+    List<Path> files;
+    try (Stream<Path> walk = Files.walk(planted)) {
+      files = new ArrayList<>(walk.filter(Files::isRegularFile).sorted().toList());
+    }
+    Collections.shuffle(files, new Random(order));
+    for (Path file : files) {
+      Path target = root.resolve(planted.relativize(file).toString());
+      Files.createDirectories(target.getParent());
+      Files.copy(file, target);
+    }
+    Files.createDirectories(root.resolve(".git"));
+    return root;
   }
 
   static String printed(Path tree, String... flags) throws IOException {

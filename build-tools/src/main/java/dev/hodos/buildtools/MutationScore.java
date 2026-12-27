@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Element;
@@ -15,9 +16,6 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 public final class MutationScore {
-
-  private static final Set<String> KILLED = Set.of("KILLED", "TIMED_OUT");
-  private static final Set<String> ALIVE = Set.of("SURVIVED", "NO_COVERAGE");
 
   private final Set<String> equivalent;
 
@@ -36,7 +34,7 @@ public final class MutationScore {
     Score score =
         new MutationScore(PitestDiff.read(args[0]))
             .of(Arrays.stream(args).skip(1).map(Path::of).toList());
-    System.out.println(score.line());
+    Stream.of(score.line()).forEach(System.out::println);
   }
 
   Score of(List<Path> reports) {
@@ -48,9 +46,9 @@ public final class MutationScore {
       for (int index = 0; index < nodes.getLength(); index++) {
         Element mutation = (Element) nodes.item(index);
         String status = mutation.getAttribute("status");
-        if (KILLED.contains(status)) {
+        if ("KILLED".equals(status) || "TIMED_OUT".equals(status)) {
           killed++;
-        } else if (ALIVE.contains(status)) {
+        } else if ("SURVIVED".equals(status) || "NO_COVERAGE".equals(status)) {
           alive++;
           if (equivalent.contains(key(mutation))) {
             explained++;

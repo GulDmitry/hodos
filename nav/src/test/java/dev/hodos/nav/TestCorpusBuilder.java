@@ -1,7 +1,5 @@
 package dev.hodos.nav;
 
-import dev.hodos.core.config.Caps;
-import dev.hodos.core.config.TokenCaps;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
@@ -9,34 +7,23 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.index.ConcernRule;
-import dev.hodos.core.index.ConcernVocabulary;
-import dev.hodos.core.index.Dense;
-import dev.hodos.core.index.GeneratedSummary;
-import dev.hodos.core.index.IndexCompiler;
-import dev.hodos.core.index.IndexMeta;
 import dev.hodos.core.index.IndexNode;
-import dev.hodos.core.index.Summaries;
-import dev.hodos.core.index.Summary;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Variant;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.tree.DocumentTree;
-import dev.hodos.core.tree.Heading;
-import dev.hodos.core.tree.Passage;
-import dev.hodos.core.tree.Text;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 final class TestCorpusBuilder {
 
-  private static final String SPEC = "specs/check/spec.md";
+  static final String SPEC = "specs/check/spec.md";
   private static final String TEXT =
       """
       # check Specification
@@ -50,33 +37,31 @@ final class TestCorpusBuilder {
       An anchor SHALL name a heading of its file.
       """;
 
+  private final TestCorpusSettings settings;
+  private final TestChangesBuilder changes;
   private final List<Node> nodes = new ArrayList<>();
   private final List<Edge> edges = new ArrayList<>();
   private final Map<String, String> texts = new HashMap<>();
-  private Dense dense = Dense.off();
-  private Optional<Set<String>> concerns = Optional.empty();
-  private List<GeneratedSummary> generated = List.of();
-  private final Map<String, DocumentTree> documents = new HashMap<>();
 
   TestCorpusBuilder() {
+    this(new TestCorpusSettings(), new TestChangesBuilder());
+  }
+
+  TestCorpusBuilder(TestCorpusSettings settings) {
+    this(settings, new TestChangesBuilder());
+  }
+
+  TestCorpusBuilder(TestChangesBuilder changes) {
+    this(new TestCorpusSettings(), changes);
+  }
+
+  private TestCorpusBuilder(TestCorpusSettings settings, TestChangesBuilder changes) {
+    this.settings = settings;
+    this.changes = changes;
     page(SPEC, TEXT);
-    requirement("check#requirement:links-resolve", "check#requirement:links-resolve", 5, 6);
-    requirement("check#requirement:anchors-resolve", "check#requirement:anchors-resolve", 8, 9);
-  }
-
-  TestCorpusBuilder dense(Dense ranked) {
-    dense = ranked;
-    return this;
-  }
-
-  TestCorpusBuilder concerns(Set<String> ids) {
-    concerns = Optional.of(ids);
-    return this;
-  }
-
-  TestCorpusBuilder generated(List<GeneratedSummary> kept) {
-    generated = kept;
-    return this;
+    requirement(SPEC, "check#requirement:links-resolve", "check#requirement:links-resolve", 5, 6);
+    requirement(
+        SPEC, "check#requirement:anchors-resolve", "check#requirement:anchors-resolve", 8, 9);
   }
 
   TestCorpusBuilder capability(String name) {
@@ -118,48 +103,15 @@ final class TestCorpusBuilder {
     return this;
   }
 
-  TestCorpusBuilder change(String name, String sentence) {
-    return proposal(name, sentence, Map.of(Node.ARCHIVED, "true"));
-  }
-
-  TestCorpusBuilder proposal(String name, String sentence, Map<String, String> fields) {
-    String file = "changes/archive/" + name + "/proposal.md";
-    nodes.add(
-        new Node(
-            new CanonicalId("changes/archive#change:" + name),
-            NodeKind.CHANGE,
-            "spec",
-            new Span(file, 1, 3),
-            new TreeMap<>(fields)));
-    documents.put(
-        file,
-        new DocumentTree(
-            file,
-            Optional.empty(),
-            List.of(
-                new Heading(1, List.of(new Text(name, new Span(file, 1, 1))), new Span(file, 1, 1)),
-                new Passage(
-                    List.of(new Text(sentence, new Span(file, 3, 3))), new Span(file, 3, 3)))));
-    return this;
-  }
-
-  TestCorpusBuilder delta(
-      String name, String requirement, String title, Map<String, String> attributes) {
-    edges.add(
-        new Edge(
-            new CanonicalId("changes/archive#change:" + name),
-            EdgeKind.SPECIFIES,
-            new CanonicalId(requirement),
-            new Span("changes/archive/" + name + "/specs/check/spec.md", 1, 1),
-            "Requirement: " + title,
-            title,
-            true,
-            new TreeMap<>(attributes)));
-    return this;
-  }
-
   SpecTree tree() {
-    return new FakeSpecTree(new Graph(nodes, edges, List.of()), texts, documents);
+    Map<String, DocumentTree> documents = new HashMap<>(changes.documents());
+    return new FakeSpecTree(
+        new Graph(
+            Stream.concat(nodes.stream(), changes.nodes().stream()).toList(),
+            Stream.concat(edges.stream(), changes.edges().stream()).toList(),
+            List.of()),
+        texts,
+        documents);
   }
 
   ArmTools flatArm(Variant variant) {
@@ -175,18 +127,7 @@ final class TestCorpusBuilder {
   }
 
   Corpus corpus(Optional<String> indexPage, int flatIndexTokens) {
-    SpecTree tree = tree();
-    return new Corpus(
-        "abc",
-        new IndexCompiler(new Summary(200))
-            .compile(tree, IndexMeta.of("abc-25", "openspec@1", "", new TreeMap<>())),
-        tree,
-        new Caps(200, flatIndexTokens, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10),
-        indexPage,
-        () -> dense,
-        new Summaries(generated),
-        concerns,
-        new ConcernRule(ConcernVocabulary.none()));
+    return settings.corpus(tree(), indexPage, flatIndexTokens);
   }
 
   TestCorpusBuilder rule(String file, String id) {
@@ -201,10 +142,6 @@ final class TestCorpusBuilder {
             A rule SHALL hold.
             """)
         .requirement(file, id, "Rule", 5, 6);
-  }
-
-  TestCorpusBuilder requirement(String id, String title, int first, int last) {
-    return requirement(SPEC, id, title, first, last);
   }
 
   TestCorpusBuilder requirement(String file, String id, String title, int first, int last) {

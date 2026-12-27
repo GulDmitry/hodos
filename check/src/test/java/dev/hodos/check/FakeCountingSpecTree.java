@@ -8,13 +8,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 final class FakeCountingSpecTree extends ForwardingSpecTree {
 
-  private final AtomicInteger reads;
-  private final AtomicInteger graphs;
+  private final AtomicInteger reads = new AtomicInteger();
+  private final AtomicInteger graphs = new AtomicInteger();
 
-  FakeCountingSpecTree(SpecTree held, AtomicInteger reads, AtomicInteger graphs) {
-    super(held);
-    this.reads = reads;
-    this.graphs = graphs;
+  FakeCountingSpecTree(SpecTree tree) {
+    super(tree);
+  }
+
+  int reads() {
+    return reads.get();
+  }
+
+  int graphs() {
+    return graphs.get();
   }
 
   @Override

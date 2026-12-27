@@ -30,7 +30,7 @@ public final class CommitGate {
   }
 
   private List<String> defaultSuites() {
-    List<String> turbo = context.config().turboCommitGateSuites();
+    List<String> turbo = context.config().turboGateSuites();
     boolean quick = new PaceFile(context.state()).read() == Pace.TURBO && !turbo.isEmpty();
     return quick ? turbo : context.config().commitGateSuites();
   }

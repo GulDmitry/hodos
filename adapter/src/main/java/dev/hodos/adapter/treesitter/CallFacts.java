@@ -48,20 +48,31 @@ public final class CallFacts implements LayerSource {
       this.bare = bare;
     }
 
-    String language() {
-      return language;
-    }
-
-    String query() {
-      return query;
+    List<Hit> hits(QueryRun run) {
+      return run.hits(language, query);
     }
 
     String field() {
       return field;
     }
 
-    boolean bare() {
-      return bare;
+    boolean http() {
+      return REQUEST.equals(field);
+    }
+
+    Optional<String> address(String written, Hit hit, Constants constants) {
+      if (bare) {
+        return Optional.of(written);
+      }
+      return literal(written, "java".equals(language) ? constants.of(hit.file()) : Map.of());
+    }
+
+    private static Optional<String> literal(String written, Map<String, String> constants) {
+      String trimmed = written.strip();
+      if (trimmed.length() >= 2 && trimmed.startsWith("`") && trimmed.endsWith("`")) {
+        return Optional.of(trimmed.substring(1, trimmed.length() - 1));
+      }
+      return Literals.text(trimmed, constants);
     }
   }
 
@@ -73,7 +84,7 @@ public final class CallFacts implements LayerSource {
       Constants constants = new Constants(run, "java");
       List<Node> nodes = new ArrayList<>();
       for (Source source : Source.values()) {
-        for (Hit hit : run.hits(source.language(), source.query())) {
+        for (Hit hit : source.hits(run)) {
           nodes.add(node(source, hit, constants));
         }
       }
@@ -99,13 +110,8 @@ public final class CallFacts implements LayerSource {
 
   private static Node node(Source source, Hit hit, Constants constants) {
     String written = hit.match().first("address").orElseThrow().text();
-    Optional<String> address =
-        source.bare()
-            ? Optional.of(written)
-            : literal(
-                written, "java".equals(source.language()) ? constants.of(hit.file()) : Map.of());
-    boolean http = REQUEST.equals(source.field());
-    Optional<String> text = http ? address.flatMap(path -> request(hit, path)) : address;
+    Optional<String> address = source.address(written, hit, constants);
+    Optional<String> text = source.http() ? address.flatMap(path -> request(hit, path)) : address;
     SortedMap<String, String> fields = new TreeMap<>();
     fields.put("direction", source.field());
     fields.put("address", text.orElse(written));
@@ -129,14 +135,6 @@ public final class CallFacts implements LayerSource {
         LAYER,
         span,
         fields);
-  }
-
-  private static Optional<String> literal(String written, Map<String, String> constants) {
-    String trimmed = written.strip();
-    if (trimmed.length() >= 2 && trimmed.startsWith("`") && trimmed.endsWith("`")) {
-      return Optional.of(trimmed.substring(1, trimmed.length() - 1));
-    }
-    return Literals.text(trimmed, constants);
   }
 
   private static Optional<String> request(Hit hit, String address) {

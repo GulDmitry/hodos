@@ -10,6 +10,8 @@ import java.util.List;
 
 final class TestScipBuilder {
 
+  static final String ORDER = "scip-java maven acme orders 1.0 acme/Orders#place().";
+
   private static final int DEFINITION = 1;
 
   private final List<byte[]> documents = new ArrayList<>();

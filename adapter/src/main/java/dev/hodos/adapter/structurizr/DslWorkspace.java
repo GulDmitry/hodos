@@ -2,9 +2,12 @@ package dev.hodos.adapter.structurizr;
 
 import com.structurizr.dsl.Features;
 import com.structurizr.dsl.StructurizrDslParser;
-import com.structurizr.util.WorkspaceUtils;
+import com.structurizr.dsl.StructurizrDslParserException;
+import com.structurizr.io.WorkspaceWriterException;
+import com.structurizr.io.json.JsonWriter;
 import dev.hodos.core.config.ConfigurationException;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -42,8 +45,10 @@ public final class DslWorkspace {
               Features.HTTPS)
           .forEach(parser.getFeatures()::disable);
       parser.parse(file.toFile());
-      return WorkspaceUtils.toJson(parser.getWorkspace(), true);
-    } catch (Exception e) {
+      StringWriter json = new StringWriter();
+      new JsonWriter(true).write(parser.getWorkspace(), json);
+      return json.toString();
+    } catch (StructurizrDslParserException | WorkspaceWriterException e) {
       throw new ConfigurationException(file + ": " + e.getMessage(), e);
     }
   }

@@ -3,6 +3,7 @@ package dev.hodos.adapter.treesitter;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +12,7 @@ class QueryRunTest {
   @Test
   void aRunOfOneLanguageParsesOnlyTheFilesOfThatLanguage() {
     FakeCountingQueries counting = new FakeCountingQueries();
-    TreeMap<String, String> sources =
+    SortedMap<String, String> sources =
         new TreeMap<>(
             Map.of(
                 "web/order.ts", "export class OrderView {}\n",
@@ -32,12 +33,13 @@ class QueryRunTest {
   @Test
   void closedRunClosesEveryParseItHeldAndParsesAgainWhenAskedAfterwards() {
     FakeCountingQueries counting = new FakeCountingQueries();
-    TreeMap<String, String> sources = new TreeMap<>(Map.of("src/A.java", "class A {}\n"));
+    SortedMap<String, String> sources = new TreeMap<>(Map.of("src/A.java", "class A {}\n"));
     QueryRun run = new QueryRun(counting, sources);
     run.hits("java", "java/constants");
 
     run.close();
     run.hits("java", "jpa/classes");
+    run.close();
 
     assertThat(counting.closedFiles()).containsExactly("src/A.java");
     assertThat(counting.parsedFiles()).containsExactly("src/A.java", "src/A.java");

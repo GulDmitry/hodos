@@ -17,6 +17,8 @@ import java.util.function.Predicate;
  */
 final class Realisations {
 
+  private static final int MIN_MOUNTS = 2;
+
   private Realisations() {}
 
   static Map<String, List<Realisation>> of(Graph graph, Predicate<Node> wanted) {
@@ -38,7 +40,7 @@ final class Realisations {
                         .putIfAbsent(mount, new Realisation(mount, node))));
     Map<String, List<Realisation>> shared = new TreeMap<>();
     concepts.forEach((concept, byMount) -> {
-      if (byMount.size() > 1) {
+      if (byMount.size() >= MIN_MOUNTS) {
         shared.put(concept, List.copyOf(byMount.values()));
       }
     });

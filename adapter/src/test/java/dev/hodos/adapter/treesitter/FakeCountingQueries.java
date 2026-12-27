@@ -34,26 +34,36 @@ final class FakeCountingQueries implements SourceQueries {
   @Override
   public Parsed parse(String language, String file, String text) {
     parsedFiles.add(file);
-    Parsed parsed = real.parse(language, file, text);
-    return new Parsed() {
-      @Override
-      public Result run(String query) {
-        queriedFiles.add(file);
-        queries.add(query);
-        return parsed.run(query);
-      }
+    return new Counted(file, real.parse(language, file, text));
+  }
 
-      @Override
-      public Optional<Span> parseError() {
-        return parsed.parseError();
-      }
+  private final class Counted implements Parsed {
 
-      @Override
-      public void close() {
-        closedFiles.add(file);
-        parsed.close();
-      }
-    };
+    private final String file;
+    private final Parsed parsed;
+
+    Counted(String file, Parsed parsed) {
+      this.file = file;
+      this.parsed = parsed;
+    }
+
+    @Override
+    public Result run(String query) {
+      queriedFiles.add(file);
+      queries.add(query);
+      return parsed.run(query);
+    }
+
+    @Override
+    public Optional<Span> parseError() {
+      return parsed.parseError();
+    }
+
+    @Override
+    public void close() {
+      closedFiles.add(file);
+      parsed.close();
+    }
   }
 
   @Override

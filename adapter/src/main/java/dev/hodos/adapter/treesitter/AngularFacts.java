@@ -2,13 +2,11 @@ package dev.hodos.adapter.treesitter;
 
 import dev.hodos.adapter.treesitter.QueryRun.Hit;
 import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.layer.TypeFamily;
-import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SourceQueries;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,15 +22,12 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-public final class AngularFacts implements LayerSource {
+public final class AngularFacts extends TableFacts {
 
   public static final String LAYER = "angular";
 
-  private final Set<NodeKind> kinds;
-  private final Graph facts;
-  private final Set<String> tables = new TreeSet<>();
-
   public AngularFacts(SourceQueries queries, SortedMap<String, String> sources) {
+    super(LAYER);
     try (QueryRun run = new QueryRun(queries, sources)) {
       ImportedConstants imported = new ImportedConstants(run, sources);
       List<Route> routes = routes(run, imported);
@@ -41,24 +36,8 @@ public final class AngularFacts implements LayerSource {
         screen(route, routes).ifPresent(nodes::add);
       }
       nodes.addAll(valueSets(run));
-      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.SCREEN, NodeKind.FIELD);
-      facts = new Graph(nodes, List.of(), run.diagnostics());
+      found(nodes, run, Set.of(NodeKind.SCREEN, NodeKind.FIELD));
     }
-  }
-
-  @Override
-  public Set<NodeKind> kinds() {
-    return kinds;
-  }
-
-  @Override
-  public Graph facts() {
-    return facts;
-  }
-
-  @Override
-  public Optional<CanonicalId> named(String word) {
-    return FieldFact.named(LAYER, tables, word);
   }
 
   private static List<Route> routes(QueryRun run, ImportedConstants imported) {
@@ -177,7 +156,7 @@ public final class AngularFacts implements LayerSource {
     List<Node> nodes = new ArrayList<>();
     for (Map.Entry<String, List<String>> each : sets.entrySet()) {
       String name = each.getKey();
-      tables.add(name.toLowerCase(Locale.ROOT));
+      table(name.toLowerCase(Locale.ROOT));
       nodes.add(
           new FieldFact(
                   LAYER,

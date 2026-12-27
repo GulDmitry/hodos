@@ -36,20 +36,7 @@ class NavKeysTest {
             new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
                 .read(root)
                 .nav())
-        .isEqualTo(
-            new Navigation(
-                new NavLimits(12, 40_000, 600),
-                Optional.empty(),
-                Optional.empty(),
-                new CorpusSettings(false, Optional.empty()),
-                List.of(ArmSpec.of(Arm.ORACLE)),
-                3,
-                new Spending(
-                    OptionalDouble.empty(),
-                    OptionalDouble.empty(),
-                    OptionalDouble.empty(),
-                    OptionalDouble.empty()),
-                new Advisory(new Meaning(0.9), new Proving(List.of(), 600))));
+        .isEqualTo(new TestNavigationBuilder().build());
   }
 
   @Test

@@ -3,6 +3,7 @@ package dev.hodos.adapter.treesitter;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.sql.SqlLayer;
+import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.layer.FieldFact;
@@ -10,6 +11,9 @@ import dev.hodos.core.layer.MountedLayer;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class JpaFactsTest {
@@ -89,10 +93,10 @@ class JpaFactsTest {
                     "c/Order.java",
                     "package c.d;\n@Entity\nclass Order {\n  int qty;\n}\n")));
 
-    assertThat(one.named("Order.qty")).map(id -> id.value()).contains("#field:jpa:a.b.order.qty");
+    assertThat(one.named("Order.qty")).map(CanonicalId::value).contains("#field:jpa:a.b.order.qty");
     assertThat(two.named("Order.qty")).isEmpty();
     assertThat(two.named("a.b.Order.qty"))
-        .map(id -> id.value())
+        .map(CanonicalId::value)
         .contains("#field:jpa:a.b.order.qty");
   }
 
@@ -118,32 +122,6 @@ class JpaFactsTest {
         .extracting(node -> node.id().value())
         .containsExactlyInAnyOrder(
             "#entity:jpa:Order", "#field:jpa:order.qty", "#field:jpa:order.line.qty");
-  }
-
-  @Test
-  void enumIsValueSetOfItsConstants() {
-    JpaFacts facts =
-        new JpaFacts(
-            new TreeSitterQueries(),
-            new TreeMap<>(Map.of("Status.java", "enum Status { OPEN, CLOSED }\n")));
-
-    assertThat(facts.facts().nodes())
-        .singleElement()
-        .satisfies(node -> assertThat(FieldFact.valuesOf(node)).containsExactly("OPEN", "CLOSED"));
-  }
-
-  @Test
-  void fileHoldingThirtyEnumsIsQueriedConstantNumberOfTimes() {
-    FakeCountingQueries counting = new FakeCountingQueries();
-    StringBuilder source = new StringBuilder();
-    for (int index = 0; index < 30; index++) {
-      source.append("enum Kind").append(index).append(" { A, B }\n");
-    }
-
-    JpaFacts facts = new JpaFacts(counting, new TreeMap<>(Map.of("Kinds.java", source.toString())));
-
-    assertThat(facts.facts().nodes()).hasSize(30);
-    assertThat(counting.queries()).hasSizeLessThanOrEqualTo(8);
   }
 
   @Test
@@ -190,7 +168,7 @@ class JpaFactsTest {
             .flatMap(List::stream)
             .filter(node -> node.id().value().startsWith("#field:"))
             .map(Node::id)
-            .map(id -> id.value())
+            .map(CanonicalId::value)
             .toList();
 
     assertThat(ids)
@@ -258,17 +236,48 @@ class JpaFactsTest {
         .containsExactlyInAnyOrder("#entity:jpa:Order", "#field:jpa:order.qty");
   }
 
-  @Test
-  void enumOfFileWithTwoEnumsCarriesTheSpanOfItsOwnDeclaration() {
-    JpaFacts facts =
-        new JpaFacts(
-            new TreeSitterQueries(),
-            new TreeMap<>(
-                Map.of("Status.java", "enum Kind { A }\nenum Status { OPEN, CLOSED }\n")));
+  @Nested
+  class Enums {
 
-    assertThat(facts.facts().nodes())
-        .filteredOn(node -> node.id().value().contains("status"))
-        .singleElement()
-        .satisfies(node -> assertThat(node.span().firstLine()).isEqualTo(2));
+    @Test
+    void enumIsValueSetOfItsConstants() {
+      JpaFacts facts =
+          new JpaFacts(
+              new TreeSitterQueries(),
+              new TreeMap<>(Map.of("Status.java", "enum Status { OPEN, CLOSED }\n")));
+
+      assertThat(facts.facts().nodes())
+          .singleElement()
+          .satisfies(
+              node -> assertThat(FieldFact.valuesOf(node)).containsExactly("OPEN", "CLOSED"));
+    }
+
+    @Test
+    void fileHoldingThirtyEnumsIsQueriedConstantNumberOfTimes() {
+      FakeCountingQueries counting = new FakeCountingQueries();
+      String source =
+          IntStream.range(0, 30)
+              .mapToObj(index -> "enum Kind" + index + " { A, B }\n")
+              .collect(Collectors.joining());
+
+      JpaFacts facts = new JpaFacts(counting, new TreeMap<>(Map.of("Kinds.java", source)));
+
+      assertThat(facts.facts().nodes()).hasSize(30);
+      assertThat(counting.queries()).hasSizeLessThanOrEqualTo(8);
+    }
+
+    @Test
+    void enumOfFileWithTwoEnumsCarriesTheSpanOfItsOwnDeclaration() {
+      JpaFacts facts =
+          new JpaFacts(
+              new TreeSitterQueries(),
+              new TreeMap<>(
+                  Map.of("Status.java", "enum Kind { A }\nenum Status { OPEN, CLOSED }\n")));
+
+      assertThat(facts.facts().nodes())
+          .filteredOn(node -> node.id().value().contains("status"))
+          .singleElement()
+          .satisfies(node -> assertThat(node.span().firstLine()).isEqualTo(2));
+    }
   }
 }

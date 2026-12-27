@@ -106,12 +106,15 @@ public final class GitRevisions {
       throws IOException {
     Files.createDirectories(folder.getParent());
     Path temporary = Files.createTempDirectory(folder.getParent(), "writing-");
+    boolean moved = false;
     try {
       copy(repository, commit, prefix, temporary);
       Files.move(temporary, folder, StandardCopyOption.ATOMIC_MOVE);
-    } catch (IOException | RuntimeException e) {
-      remove(temporary);
-      throw e;
+      moved = true;
+    } finally {
+      if (!moved) {
+        remove(temporary);
+      }
     }
   }
 

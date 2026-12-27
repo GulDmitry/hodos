@@ -18,11 +18,11 @@ final class Modules {
   private static final Pattern DEPENDENCY = Pattern.compile("project\\(':([\\w-]+)'\\)");
 
   private final Path root;
-  private final List<String> modules;
+  private final List<String> included;
 
   Modules(Path root) {
     this.root = root;
-    this.modules = matches(INCLUDE, read(root.resolve("settings.gradle")));
+    this.included = matches(INCLUDE, read(root.resolve("settings.gradle")));
   }
 
   static String moduleOf(String file) {
@@ -31,7 +31,7 @@ final class Modules {
   }
 
   List<String> all() {
-    return modules;
+    return included;
   }
 
   List<String> dependentsOf(String module) {
@@ -39,7 +39,7 @@ final class Modules {
     boolean grew = true;
     while (grew) {
       grew = false;
-      for (String candidate : modules) {
+      for (String candidate : included) {
         if (!reached.contains(candidate)
             && matches(DEPENDENCY, read(root.resolve(candidate).resolve("build.gradle"))).stream()
                 .anyMatch(reached::contains)) {
@@ -48,7 +48,7 @@ final class Modules {
         }
       }
     }
-    return modules.stream().filter(reached::contains).toList();
+    return included.stream().filter(reached::contains).toList();
   }
 
   private static List<String> matches(Pattern pattern, String text) {

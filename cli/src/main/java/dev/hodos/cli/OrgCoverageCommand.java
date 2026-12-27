@@ -1,8 +1,6 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.nav.OrgGold;
-import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
@@ -12,7 +10,6 @@ import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.port.SpecTree;
 import dev.hodos.core.profile.ProfileException;
 import dev.hodos.nav.OrgCoverage;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -52,19 +49,11 @@ final class OrgCoverageCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    if (!Files.isDirectory(root)) {
-      throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
-    }
+    CodedTree.requireDirectory(spec, root);
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
       Configuration configuration = assembly.configuration(root);
-      DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
-      SpecTree tree =
-          assembly.coded(
-              root,
-              configuration,
-              files,
-              assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
+      SpecTree tree = CodedTree.read(assembly, root, configuration);
       Set<String> facts =
           tree.graph().nodes().stream()
               .filter(OrgCoverageCommand::generated)

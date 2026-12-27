@@ -4,6 +4,10 @@ import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandleProxies;
+import java.lang.reflect.UndeclaredThrowableException;
+import java.util.NoSuchElementException;
+import java.util.function.IntUnaryOperator;
 
 final class StandardErrorProbe {
 
@@ -21,12 +25,17 @@ final class StandardErrorProbe {
   static boolean isTerminal(int descriptor) {
     try {
       Linker linker = Linker.nativeLinker();
-      MethodHandle isatty =
+      MethodHandle handle =
           linker.downcallHandle(
               linker.defaultLookup().find("isatty").orElseThrow(),
               FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-      return (int) isatty.invokeExact(descriptor) == 1;
-    } catch (Throwable _) {
+      IntUnaryOperator isatty =
+          MethodHandleProxies.asInterfaceInstance(IntUnaryOperator.class, handle);
+      return isatty.applyAsInt(descriptor) == 1;
+    } catch (UndeclaredThrowableException
+        | NoSuchElementException
+        | IllegalArgumentException
+        | LinkageError _) {
       return false;
     }
   }

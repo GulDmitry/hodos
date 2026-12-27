@@ -1,13 +1,9 @@
 package dev.hodos.cli;
 
-import dev.hodos.adapter.filesystem.DirectoryTree;
 import dev.hodos.adapter.openspec.OpenSpecFormat;
-import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.ConfigurationAssembly;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
-import dev.hodos.core.graph.Node;
-import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.org.draft.Acceptance;
 import dev.hodos.core.org.draft.Drafts;
 import dev.hodos.core.port.SpecTree;
@@ -47,26 +43,14 @@ final class OrgAcceptCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    if (!Files.isDirectory(root)) {
-      throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
-    }
+    CodedTree.requireDirectory(spec, root);
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
       Configuration configuration = assembly.configuration(root);
-      DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
-      SpecTree tree =
-          assembly.coded(
-              root,
-              configuration,
-              files,
-              assembly.symbols(root, configuration, CacheAssembly.off().declaredTypes()));
+      SpecTree tree = CodedTree.read(assembly, root, configuration);
       List<String> pages =
-          tree.graph().nodes().stream()
-              .filter(node -> node.kind() == NodeKind.DOCUMENT)
-              .map(Node::span)
-              .map(span -> span.file())
-              .filter(file -> file.endsWith("/" + Drafts.PAGE) || file.equals(Drafts.PAGE))
-              .toList();
+          CodedTree.documents(
+              tree, file -> file.endsWith("/" + Drafts.PAGE) || Drafts.PAGE.equals(file));
       for (String page : pages) {
         Optional<String> accepted =
             tree.text(page)

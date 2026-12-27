@@ -15,9 +15,10 @@ final class Qualifier {
 
   static Qualifier of(QueryRun run, String language) {
     Qualifier qualifier = new Qualifier();
-    String query = language.equals("java") ? "java/package" : "php/namespace";
-    String capture = language.equals("java") ? "package" : "namespace";
-    if (language.equals("java") || language.equals("php")) {
+    boolean java = "java".equals(language);
+    String query = java ? "java/package" : "php/namespace";
+    String capture = java ? "package" : "namespace";
+    if (java || "php".equals(language)) {
       for (Hit hit : run.hits(language, query)) {
         qualifier.scopes.putIfAbsent(
             hit.file(), hit.match().first(capture).orElseThrow().text().replace('\\', '.'));

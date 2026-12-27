@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -49,49 +50,15 @@ public final class CorrespondenceGate implements Gate {
     Set<CanonicalId> owned = targets(graph, EdgeKind.OWNS);
     Set<CanonicalId> held = new HashSet<>();
     graph.nodes().forEach(node -> held.add(node.id()));
-    Set<CanonicalId> hasOwner = new HashSet<>();
+    Set<CanonicalId> owners = new HashSet<>();
     graph.edges().stream()
         .filter(edge -> edge.kind() == EdgeKind.OWNS)
-        .forEach(edge -> hasOwner.add(edge.from()));
+        .forEach(edge -> owners.add(edge.from()));
     Set<CanonicalId> contexts = targets(graph, EdgeKind.PART_OF);
     List<Finding> found = new ArrayList<>();
     for (Node node : graph.nodes()) {
-      switch (node.kind()) {
-        case CONTAINER -> {
-          if (!owned.contains(node.id())
-              && !Containers.dataStore(node)
-              && !Containers.external(node)) {
-            found.add(
-                finding(
-                    node.span(),
-                    "container `" + name(node) + "` holds code, and no mount owns it"));
-          }
-        }
-        case REPOSITORY -> {
-          if (!hasOwner.contains(node.id()) && !node.fields().containsKey(Ownership.REASON)) {
-            found.add(
-                finding(
-                    node.span(),
-                    "mount `" + name(node) + "` is owned by no container of the model"));
-          }
-        }
-        case INSTANCE -> {
-          boolean runs =
-              graph.edges().stream()
-                  .anyMatch(edge ->
-                      edge.kind() == EdgeKind.RUNS
-                          && edge.from().equals(node.id())
-                          && edge.resolved()
-                          && held.contains(edge.to()));
-          if (!runs) {
-            found.add(
-                finding(
-                    node.span(),
-                    "instance `" + name(node) + "` runs no container the model holds"));
-          }
-        }
-        default -> {}
-      }
+      mismatch(node, graph, owned, owners, held)
+          .ifPresent(message -> found.add(finding(node.span(), message)));
     }
     declared.stream()
         .filter(context ->
@@ -104,6 +71,48 @@ public final class CorrespondenceGate implements Gate {
                     "context `" + context.name() + "` owns no container")));
     found.sort(Comparator.comparing(Finding::path).thenComparingInt(Finding::line));
     return GateResult.of(found);
+  }
+
+  private static Optional<String> mismatch(
+      Node node,
+      Graph graph,
+      Set<CanonicalId> owned,
+      Set<CanonicalId> owners,
+      Set<CanonicalId> held) {
+    return switch (node.kind()) {
+      case CONTAINER ->
+          unowned(node, owned)
+              ? Optional.of("container `" + name(node) + "` holds code, and no mount owns it")
+              : Optional.empty();
+      case REPOSITORY ->
+          ownerless(node, owners)
+              ? Optional.of("mount `" + name(node) + "` is owned by no container of the model")
+              : Optional.empty();
+      case INSTANCE ->
+          runsNothing(node, graph, held)
+              ? Optional.of("instance `" + name(node) + "` runs no container the model holds")
+              : Optional.empty();
+      default -> Optional.empty();
+    };
+  }
+
+  private static boolean ownerless(Node repository, Set<CanonicalId> owners) {
+    return !owners.contains(repository.id()) && !repository.fields().containsKey(Ownership.REASON);
+  }
+
+  private static boolean unowned(Node container, Set<CanonicalId> owned) {
+    return !owned.contains(container.id())
+        && !Containers.dataStore(container)
+        && !Containers.external(container);
+  }
+
+  private static boolean runsNothing(Node instance, Graph graph, Set<CanonicalId> held) {
+    return graph.edges().stream()
+        .noneMatch(edge ->
+            edge.kind() == EdgeKind.RUNS
+                && edge.from().equals(instance.id())
+                && edge.resolved()
+                && held.contains(edge.to()));
   }
 
   private static Set<CanonicalId> targets(Graph graph, EdgeKind kind) {

@@ -19,6 +19,7 @@ class CorrespondenceGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .unowned("Web", "")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings())
@@ -36,6 +37,7 @@ class CorrespondenceGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .repository("legacy")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings())
@@ -53,6 +55,7 @@ class CorrespondenceGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .repository("legacy", "kept for reference only")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings()).isEmpty();
@@ -64,6 +67,7 @@ class CorrespondenceGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .unowned("Db", "Element,Container,Database")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings()).isEmpty();
@@ -76,6 +80,7 @@ class CorrespondenceGateTest {
             .container("shop-api", "Api", "Checkout")
             .instance("Live/node/Api", "Shop/Api")
             .instance("Live/node/Gone", "Shop/Gone")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).findings())
@@ -86,7 +91,10 @@ class CorrespondenceGateTest {
   @Test
   void contextOwningNothingIsReported() {
     FakeSpecTree tree =
-        new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout").tree(NodeKind.CONTAINER);
+        new TestOrgGraphBuilder()
+            .container("shop-api", "Api", "Checkout")
+            .specs()
+            .tree(NodeKind.CONTAINER);
 
     assertThat(
             new CorrespondenceGate(List.of(new Context("billing", Store.BUSINESS, List.of("x*"))))
@@ -98,7 +106,7 @@ class CorrespondenceGateTest {
 
   @Test
   void treeWithNoModelGivesOneNoticeAndNoFinding() {
-    FakeSpecTree tree = new TestOrgGraphBuilder().tree(NodeKind.CONTAINER);
+    FakeSpecTree tree = new TestOrgGraphBuilder().specs().tree(NodeKind.CONTAINER);
 
     assertThat(gate.run(tree).notices()).hasSize(1);
     assertThat(gate.run(tree).findings()).isEmpty();

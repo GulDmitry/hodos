@@ -2,6 +2,8 @@ package dev.hodos.harness.board;
 
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.verb.Loop;
+import java.io.PrintWriter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -43,24 +45,22 @@ public final class ReadyVerb implements Callable<Integer> {
       file.get().replaceNotes(compacted);
     }
     List<String> findings = new Readiness().findings(file.get().section("PLAN"), compacted);
-    StringBuilder out = new StringBuilder();
-    out.append(key)
-        .append(" notes ")
-        .append(notes.size())
-        .append(" -> ")
-        .append(compacted.size())
-        .append(" lines\n");
-    findings.forEach(finding -> out.append("not ready: ").append(finding).append('\n'));
+    List<String> report = new ArrayList<>();
+    report.add("%s notes %d -> %d lines".formatted(key, notes.size(), compacted.size()));
+    findings.forEach(finding -> report.add("not ready: " + finding));
     if (findings.isEmpty()) {
-      out.append("ready\n");
+      report.add("ready");
     }
-    return say(findings.isEmpty() ? 0 : 1, out.toString().stripTrailing());
+    return say(findings.isEmpty() ? 0 : 1, String.join("\n", report));
   }
 
   private int say(int exit, String text) {
-    var out = exit == 2 ? loop.context().terminal().err() : loop.context().terminal().out();
+    emit(exit == 2 ? loop.context().terminal().err() : loop.context().terminal().out(), text);
+    return exit;
+  }
+
+  private static void emit(PrintWriter out, String text) {
     out.println(text);
     out.flush();
-    return exit;
   }
 }

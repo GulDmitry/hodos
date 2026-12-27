@@ -8,7 +8,6 @@ import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.tree.Glob;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +27,7 @@ public final class Ownership {
 
   public static final String URL = "url";
   public static final String GROUP = "group";
-  public static final String REPOSITORY_PROPERTY = "property.repository";
+  public static final String REPO_PROPERTY = "property.repository";
   public static final String STORE = "store";
   public static final String REASON = "reason";
   public static final String UNOWNED = "unowned-container";
@@ -37,10 +36,11 @@ public final class Ownership {
   private final List<Node> nodes = new ArrayList<>();
   private final List<Edge> edges = new ArrayList<>();
   private final List<Diagnostic> diagnostics = new ArrayList<>();
-  private final SortedMap<String, Node> contexts = new TreeMap<>();
+  private final ContextMemberships memberships;
 
   public Ownership(Organization organization) {
     this.organization = organization;
+    this.memberships = new ContextMemberships(organization, edges);
   }
 
   public Fragment join() {
@@ -50,8 +50,8 @@ public final class Ownership {
             .toList();
     organization.mounts().forEach(mount -> nodes.add(repository(mount)));
     containers.forEach(this::own);
-    containers.forEach(this::contextOf);
-    nodes.addAll(contexts.values());
+    containers.forEach(memberships::of);
+    nodes.addAll(memberships.contexts());
     return new Fragment(nodes, edges, diagnostics);
   }
 
@@ -59,7 +59,7 @@ public final class Ownership {
     Optional<Mount> owner =
         organization.mounts().stream().filter(mount -> names(container, mount)).findFirst();
     if (owner.isPresent()) {
-      edges.add(edge(repositoryId(owner.get()), EdgeKind.OWNS, container));
+      edges.add(ContainerPaths.edge(repositoryId(owner.get()), EdgeKind.OWNS, container));
     } else {
       diagnostics.add(new Diagnostic(UNOWNED, container.id().value(), List.of(container.span())));
     }
@@ -73,7 +73,7 @@ public final class Ownership {
   private static boolean namesRemote(Node container, Mount mount) {
     Map<String, String> fields = container.fields();
     return mount.remote().isPresent()
-        && Stream.of(URL, REPOSITORY_PROPERTY)
+        && Stream.of(URL, REPO_PROPERTY)
             .map(fields::get)
             .filter(Objects::nonNull)
             .map(Remote::normalised)
@@ -81,49 +81,12 @@ public final class Ownership {
   }
 
   private static boolean isNamedBy(Node container, String module) {
-    String path = path(container);
+    String path = ContainerPaths.path(container);
     return path.equals(module) || path.endsWith("/" + module);
   }
 
-  private void contextOf(Node container) {
-    List<String> named = new ArrayList<>();
-    Optional.ofNullable(container.fields().get(GROUP)).ifPresent(named::add);
-    organization.architecture().edges().stream()
-        .filter(edge -> edge.kind() == EdgeKind.PART_OF && edge.to().equals(container.id()))
-        .map(edge -> path(edge.from()))
-        .map(Ownership::last)
-        .forEach(named::add);
-    if (named.isEmpty()) {
-      organization.contexts().stream()
-          .filter(context -> context.globs().stream().anyMatch(glob -> matches(glob, container)))
-          .map(Context::name)
-          .forEach(named::add);
-    }
-    named.forEach(name -> {
-      Node context = context(name, container.span());
-      edges.add(edge(container.id(), EdgeKind.PART_OF, context));
-    });
-  }
-
-  private static boolean matches(String glob, Node container) {
-    Glob matcher = new Glob(glob);
-    return matcher.matches(path(container)) || matcher.matches(last(path(container)));
-  }
-
-  private Node context(String name, Span span) {
-    return contexts.computeIfAbsent(
-        name,
-        key ->
-            new Node(
-                CanonicalId.namespaced("", NodeKind.CONTEXT.label(), key),
-                NodeKind.CONTEXT,
-                "architecture",
-                span,
-                new TreeMap<>(Map.of(STORE, Store.BUSINESS.label()))));
-  }
-
   private static Node repository(Mount mount) {
-    TreeMap<String, String> fields = new TreeMap<>(Map.of(URL, mount.remote().orElse("")));
+    SortedMap<String, String> fields = new TreeMap<>(Map.of(URL, mount.remote().orElse("")));
     mount.reason().ifPresent(reason -> fields.put(REASON, reason));
     return new Node(
         repositoryId(mount),
@@ -139,22 +102,5 @@ public final class Ownership {
 
   public static CanonicalId repositoryId(String mount) {
     return CanonicalId.namespaced("", NodeKind.REPOSITORY.label(), mount);
-  }
-
-  private static Edge edge(CanonicalId from, EdgeKind kind, Node to) {
-    return new Edge(from, kind, to.id(), to.span(), to.id().value(), "");
-  }
-
-  private static String path(Node node) {
-    return path(node.id());
-  }
-
-  private static String path(CanonicalId id) {
-    String local = id.local().orElse("");
-    return local.substring(local.indexOf(':') + 1);
-  }
-
-  private static String last(String path) {
-    return path.substring(path.lastIndexOf('/') + 1);
   }
 }

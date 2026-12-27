@@ -2,13 +2,11 @@ package dev.hodos.adapter.treesitter;
 
 import dev.hodos.adapter.treesitter.QueryRun.Hit;
 import dev.hodos.core.graph.CanonicalId;
-import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.layer.FieldFact;
 import dev.hodos.core.layer.TypeFamily;
-import dev.hodos.core.port.LayerSource;
 import dev.hodos.core.port.SourceQueries;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,17 +18,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
-public final class JpaFacts implements LayerSource {
+public final class JpaFacts extends TableFacts {
 
   public static final String LAYER = "jpa";
 
-  private final Set<NodeKind> kinds;
-  private final Graph facts;
-  private final Set<String> tables = new TreeSet<>();
-
   public JpaFacts(SourceQueries queries, SortedMap<String, String> sources) {
+    super(LAYER);
     try (QueryRun run = new QueryRun(queries, sources)) {
       Constants constants = new Constants(run, "java");
       Map<String, List<String>> enums = enums(run);
@@ -43,35 +37,19 @@ public final class JpaFacts implements LayerSource {
         nodes.add(entityNode(entity));
       }
       nodes.addAll(fields(run, constants, entities, enums));
-      kinds = nodes.isEmpty() ? Set.of() : Set.of(NodeKind.ENTITY, NodeKind.FIELD);
-      facts = new Graph(nodes, List.of(), run.diagnostics());
+      found(nodes, run, Set.of(NodeKind.ENTITY, NodeKind.FIELD));
     }
   }
 
-  @Override
-  public Set<NodeKind> kinds() {
-    return kinds;
-  }
-
-  @Override
-  public Graph facts() {
-    return facts;
-  }
-
-  @Override
-  public Optional<CanonicalId> named(String word) {
-    return FieldFact.named(LAYER, tables, word);
-  }
-
   private Node enumNode(QueryRun run, String name, List<String> values) {
-    tables.add(name);
+    table(name);
     return new FieldFact(
             LAYER, name, "value", Optional.of(TypeFamily.TEXT), false, enumSpan(run, name), values)
         .node();
   }
 
   private Node entityNode(Entity entity) {
-    tables.add(entity.name().toLowerCase(java.util.Locale.ROOT));
+    table(entity.name().toLowerCase(java.util.Locale.ROOT));
     SortedMap<String, String> fields = new TreeMap<>();
     if (!entity.name().equals(entity.simple())) {
       fields.put(FieldFact.DISPLAY, LAYER + ":" + entity.simple());
@@ -142,7 +120,7 @@ public final class JpaFacts implements LayerSource {
                     LAYER,
                     owner.get().name() + nested,
                     name,
-                    values.isEmpty() ? family(type) : Optional.of(TypeFamily.TEXT),
+                    values.isEmpty() ? JavaType.family(type) : Optional.of(TypeFamily.TEXT),
                     !"false".equals(column.get("nullable")),
                     span,
                     values)
@@ -181,21 +159,6 @@ public final class JpaFacts implements LayerSource {
               Literals.text(value, constants.of(hit.file())).orElse(value));
     }
     return columns;
-  }
-
-  private static Optional<TypeFamily> family(String type) {
-    return switch (type) {
-      case "String", "char", "Character" -> Optional.of(TypeFamily.TEXT);
-      case "int", "Integer", "long", "Long", "short", "Short", "BigInteger" ->
-          Optional.of(TypeFamily.INTEGER);
-      case "double", "Double", "float", "Float", "BigDecimal" -> Optional.of(TypeFamily.DECIMAL);
-      case "boolean", "Boolean" -> Optional.of(TypeFamily.BOOLEAN);
-      case "LocalDate", "LocalDateTime", "Instant", "Date", "ZonedDateTime", "OffsetDateTime" ->
-          Optional.of(TypeFamily.TEMPORAL);
-      case "byte[]" -> Optional.of(TypeFamily.BINARY);
-      case "UUID" -> Optional.of(TypeFamily.UUID);
-      case null, default -> Optional.empty();
-    };
   }
 
   private record Entity(String name, String simple, Span span) {}

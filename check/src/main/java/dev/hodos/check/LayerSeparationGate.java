@@ -71,20 +71,28 @@ public final class LayerSeparationGate implements Gate {
     Map<String, String> terms = new TreeMap<>();
     for (Node node : graph.nodes()) {
       if (node.kind() == NodeKind.INSTANCE) {
-        String local = node.id().local().orElse("");
-        String[] path = local.substring(local.indexOf(':') + 1).split("/");
-        terms.put(String.join("/", path), "instance");
-        for (int at = path.length - 2; at >= 0; at--) {
-          terms.put(path[at], at == 0 ? "environment" : "host");
-        }
+        instance(node, terms);
       }
-      for (String field : Arrays.asList("publishes", "listens")) {
-        String queue = node.fields().get(field);
-        if (queue != null && !queue.isBlank()) {
-          terms.put(queue, "queue");
-        }
-      }
+      queues(node, terms);
     }
     return terms;
+  }
+
+  private static void instance(Node node, Map<String, String> terms) {
+    String local = node.id().local().orElse("");
+    String[] path = local.substring(local.indexOf(':') + 1).split("/");
+    terms.put(String.join("/", path), "instance");
+    for (int at = path.length - 2; at >= 0; at--) {
+      terms.put(path[at], at == 0 ? "environment" : "host");
+    }
+  }
+
+  private static void queues(Node node, Map<String, String> terms) {
+    for (String field : Arrays.asList("publishes", "listens")) {
+      String queue = node.fields().get(field);
+      if (queue != null && !queue.isBlank()) {
+        terms.put(queue, "queue");
+      }
+    }
   }
 }

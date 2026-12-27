@@ -24,12 +24,25 @@ class NavBenchCommandTest {
         "'nav: {arms: [oracle], seeds: 2}' | a bench runs 3 seeds or more, and the key `nav.seeds`"
             + " names 2",
         "'nav: {arms: [oracle, flat]}' | the arm `flat` needs a model, and hodos.yml names none"
-            + " under the key `model`"
+            + " under the key `model`",
+        "'nav: {arms: [per-context]}' | `per-context` compares stores, and the tree holds one:"
+            + " `business/billing`"
       })
   void configurationTheBenchCannotRunExitsTwoNamingWhy(String configuration, String reason)
       throws IOException {
     Files.writeString(root.resolve("hodos.yml"), configuration + "\n");
     Files.createDirectories(root.resolve("cases"));
+    Files.createDirectories(root.resolve("business/billing/invoice"));
+    Files.writeString(
+        root.resolve("business/billing/invoice/spec.md"),
+        """
+        # invoice Specification
+
+        ## Requirements
+
+        ### Requirement: Rule
+        A rule SHALL hold.
+        """);
     StringWriter err = new StringWriter();
 
     int exit =
@@ -225,38 +238,5 @@ class NavBenchCommandTest {
         .allSatisfy(model ->
             assertThat(Files.readAllLines(root.resolve("stand/" + model + "/runs.log")))
                 .hasSize(3));
-  }
-
-  @Test
-  void perContextArmOverTreeOfOneStoreExitsTwoNamingTheStore() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [per-context]}\n");
-    Files.createDirectories(root.resolve("cases"));
-    Files.createDirectories(root.resolve("business/billing/invoice"));
-    Files.writeString(
-        root.resolve("business/billing/invoice/spec.md"),
-        """
-        # invoice Specification
-
-        ## Requirements
-
-        ### Requirement: Rule
-        A rule SHALL hold.
-        """);
-    StringWriter err = new StringWriter();
-
-    int exit =
-        Hodos.commandLine()
-            .setErr(new PrintWriter(err))
-            .execute(
-                "nav",
-                "bench",
-                root.resolve("cases").toString(),
-                "--tree",
-                root.toString(),
-                "--minutes",
-                "1");
-
-    assertThat(exit).isEqualTo(2);
-    assertThat(err.toString()).contains("`per-context`").contains("`business/billing`");
   }
 }

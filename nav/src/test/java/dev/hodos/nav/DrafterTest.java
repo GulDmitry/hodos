@@ -17,14 +17,15 @@ class DrafterTest {
   @Test
   void archivedChangeModifyingOneRequirementAndAddingAnotherDraftsBothAsGoldMarkedDraft() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-42", "A reader stops at a bare folder.")
-            .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of())
-            .delta(
-                "abc-42",
-                "check#requirement:folders-resolve",
-                "Folders resolve",
-                Map.of(Edge.DECLARES, "true"));
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change("abc-42", "A reader stops at a bare folder.")
+                .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of())
+                .delta(
+                    "abc-42",
+                    "check#requirement:folders-resolve",
+                    "Folders resolve",
+                    Map.of(Edge.DECLARES, "true")));
 
     List<Case> drafted =
         new Drafter(_ -> Optional.of(new Introduced("c0ffee", Optional.of("bead"))))
@@ -45,9 +46,10 @@ class DrafterTest {
   @Test
   void changeOnlyModifyingItsGoldPinsTheCommitBeforeIt() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-42", "A reader stops at a bare folder.")
-            .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of());
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change("abc-42", "A reader stops at a bare folder.")
+                .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of()));
 
     List<Case> drafted =
         new Drafter(_ -> Optional.of(new Introduced("c0ffee", Optional.of("bead"))))
@@ -61,13 +63,14 @@ class DrafterTest {
   @Test
   void changeOnlyRenamingItsGoldPinsItsOwnCommitWhereTheNewIdExists() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-42", "A reader stops at a bare folder.")
-            .delta(
-                "abc-42",
-                "check#requirement:links-resolve",
-                "Links resolve",
-                Map.of(Edge.RENAMED_FROM, "check#requirement:paths-resolve"));
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change("abc-42", "A reader stops at a bare folder.")
+                .delta(
+                    "abc-42",
+                    "check#requirement:links-resolve",
+                    "Links resolve",
+                    Map.of(Edge.RENAMED_FROM, "check#requirement:paths-resolve")));
 
     List<Case> drafted =
         new Drafter(_ -> Optional.of(new Introduced("c0ffee", Optional.of("bead"))))
@@ -81,14 +84,16 @@ class DrafterTest {
   @Test
   void proposalQuotingTheOldTitleOfRenamedRequirementDraftsTaskWithoutIt() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .requirement("check#requirement:paths-resolve", "Paths resolve", 1, 1)
-            .change("abc-42", "Paths resolve becomes clearer for a reader.")
-            .delta(
-                "abc-42",
-                "check#requirement:links-resolve",
-                "Links resolve",
-                Map.of(Edge.RENAMED_FROM, "check#requirement:paths-resolve"));
+        new TestCorpusBuilder(
+                new TestChangesBuilder()
+                    .change("abc-42", "Paths resolve becomes clearer for a reader.")
+                    .delta(
+                        "abc-42",
+                        "check#requirement:links-resolve",
+                        "Links resolve",
+                        Map.of(Edge.RENAMED_FROM, "check#requirement:paths-resolve")))
+            .requirement(
+                TestCorpusBuilder.SPEC, "check#requirement:paths-resolve", "Paths resolve", 1, 1);
 
     assertThat(new Drafter(_ -> Optional.empty()).draft(corpus.tree()))
         .extracting(Case::task)
@@ -98,13 +103,14 @@ class DrafterTest {
   @Test
   void proposalQuotingTheOldIdOfRenamedRequirementMissingFromTheTreeDraftsTaskWithoutIt() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-42", "check#requirement:paths-resolve becomes clearer for a reader.")
-            .delta(
-                "abc-42",
-                "check#requirement:links-resolve",
-                "Links resolve",
-                Map.of(Edge.RENAMED_FROM, "check#requirement:paths-resolve"));
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change("abc-42", "check#requirement:paths-resolve becomes clearer for a reader.")
+                .delta(
+                    "abc-42",
+                    "check#requirement:links-resolve",
+                    "Links resolve",
+                    Map.of(Edge.RENAMED_FROM, "check#requirement:paths-resolve")));
 
     assertThat(new Drafter(_ -> Optional.empty()).draft(corpus.tree()))
         .extracting(Case::task)
@@ -114,9 +120,11 @@ class DrafterTest {
   @Test
   void proposalQuotingTheTitleOfTouchedRequirementDraftsTaskWithoutIt() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-42", "Links resolve fails on a bare folder, so a reader stops. Then more.")
-            .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of());
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change(
+                    "abc-42", "Links resolve fails on a bare folder, so a reader stops. Then more.")
+                .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of()));
 
     List<Case> drafted = new Drafter(_ -> Optional.empty()).draft(corpus.tree());
 
@@ -127,7 +135,8 @@ class DrafterTest {
 
   @Test
   void changeTouchingNoRequirementDraftsNoCase() {
-    TestCorpusBuilder corpus = new TestCorpusBuilder().change("abc-42", "A reader stops.");
+    TestCorpusBuilder corpus =
+        new TestCorpusBuilder(new TestChangesBuilder().change("abc-42", "A reader stops."));
 
     assertThat(new Drafter(_ -> Optional.empty()).draft(corpus.tree())).isEmpty();
   }
@@ -135,9 +144,10 @@ class DrafterTest {
   @Test
   void changeNotYetArchivedDraftsNoCase() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .proposal("abc-42", "A reader stops at a bare folder.", Map.of())
-            .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of());
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .proposal("abc-42", "A reader stops at a bare folder.", Map.of())
+                .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of()));
 
     assertThat(new Drafter(_ -> Optional.empty()).draft(corpus.tree())).isEmpty();
   }
@@ -145,14 +155,15 @@ class DrafterTest {
   @Test
   void requirementTheChangeRemovedIsNoGold() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-42", "A reader stops at a bare folder.")
-            .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of())
-            .delta(
-                "abc-42",
-                "check#requirement:folders-resolve",
-                "Folders resolve",
-                Map.of(Edge.REMOVES, "true"));
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change("abc-42", "A reader stops at a bare folder.")
+                .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of())
+                .delta(
+                    "abc-42",
+                    "check#requirement:folders-resolve",
+                    "Folders resolve",
+                    Map.of(Edge.REMOVES, "true")));
 
     assertThat(new Drafter(_ -> Optional.empty()).draft(corpus.tree()))
         .extracting(Case::gold)
@@ -162,11 +173,12 @@ class DrafterTest {
   @Test
   void twoArchivedChangesEachDraftOnlyTheRequirementsTheyTouched() {
     TestCorpusBuilder corpus =
-        new TestCorpusBuilder()
-            .change("abc-41", "A reader stops at a broken anchor.")
-            .delta("abc-41", "check#requirement:anchors-resolve", "Anchors resolve", Map.of())
-            .change("abc-42", "A reader stops at a bare folder.")
-            .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of());
+        new TestCorpusBuilder(
+            new TestChangesBuilder()
+                .change("abc-41", "A reader stops at a broken anchor.")
+                .delta("abc-41", "check#requirement:anchors-resolve", "Anchors resolve", Map.of())
+                .change("abc-42", "A reader stops at a bare folder.")
+                .delta("abc-42", "check#requirement:links-resolve", "Links resolve", Map.of()));
 
     assertThat(new Drafter(_ -> Optional.empty()).draft(corpus.tree()))
         .extracting(Case::gold)

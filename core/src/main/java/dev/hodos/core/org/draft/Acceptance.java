@@ -37,7 +37,7 @@ public final class Acceptance {
     int marker = -1;
     List<String> cited = new ArrayList<>();
     for (int at = heading + 1; at < end; at++) {
-      if (lines.get(at).strip().equals(DraftMarkers.DRAFT)) {
+      if (DraftMarkers.DRAFT.equals(lines.get(at).strip())) {
         marker = at;
       }
       if (lines.get(at).startsWith("<!-- " + DraftMarkers.CITES)) {

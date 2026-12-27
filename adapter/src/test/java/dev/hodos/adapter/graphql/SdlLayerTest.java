@@ -74,7 +74,7 @@ class SdlLayerTest {
 
     Node status =
         layer.facts().nodes().stream()
-            .filter(node -> node.id().value().equals("#field:graphql:order.status"))
+            .filter(node -> "#field:graphql:order.status".equals(node.id().value()))
             .findFirst()
             .orElseThrow();
 
@@ -120,7 +120,7 @@ class SdlLayerTest {
         .containsExactly("#operation:Query.orders", "#operation:Query.refunds");
     assertThat(
             layer.facts().nodes().stream()
-                .filter(node -> node.id().value().equals("#field:graphql:order.status"))
+                .filter(node -> "#field:graphql:order.status".equals(node.id().value()))
                 .map(FieldFact::valuesOf))
         .containsExactly(java.util.List.of("OPEN", "PAID"));
     assertThat(layer.facts().diagnostics()).isEmpty();

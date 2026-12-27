@@ -6,6 +6,7 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.layer.FieldFact;
 import java.util.Map;
 import java.util.TreeMap;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class AngularFactsTest {
@@ -102,24 +103,6 @@ class AngularFactsTest {
   }
 
   @Test
-  void routesWithUnresolvedPathsAreNoScreens() {
-    AngularFacts facts =
-        new AngularFacts(
-            new TreeSitterQueries(),
-            new TreeMap<>(
-                Map.of(
-                    "app/app.routes.ts",
-                    """
-                    export const routes: Routes = [
-                      { path: UNKNOWN_ONE },
-                      { path: UNKNOWN_TWO },
-                    ];
-                    """)));
-
-    assertThat(facts.facts().nodes()).isEmpty();
-  }
-
-  @Test
   void lazyModuleChildRouteWithEmptyPathHasTheScreenIdOfItsParentPath() {
     AngularFacts facts =
         new AngularFacts(
@@ -147,58 +130,6 @@ class AngularFactsTest {
     assertThat(facts.facts().nodes())
         .extracting(node -> node.id().value())
         .containsExactly("#screen:angular:/lazy");
-  }
-
-  @Test
-  void routesOfTwoFilesWithPathsNoConstantResolvesAreNoScreens() {
-    AngularFacts facts =
-        new AngularFacts(
-            new TreeSitterQueries(),
-            new TreeMap<>(
-                Map.of(
-                    "a/a.routes.ts",
-                    "export const routes: Routes = [\n  { path: A_PATH },\n];\n",
-                    "b/b.routes.ts",
-                    "export const routes: Routes = [\n  { path: B_PATH },\n];\n")));
-
-    assertThat(facts.facts().nodes()).isEmpty();
-  }
-
-  @Test
-  void routeShapedObjectInSpecFileIsNoScreen() {
-    AngularFacts facts =
-        new AngularFacts(
-            new TreeSitterQueries(),
-            new TreeMap<>(
-                Map.of(
-                    "app/orders.component.spec.ts",
-                    "const route = { path: 'orders' };\n",
-                    "app/app.routes.ts",
-                    "export const routes: Routes = [\n  { path: 'home' },\n];\n")));
-
-    assertThat(facts.facts().nodes())
-        .extracting(node -> node.id().value())
-        .containsExactly("#screen:angular:/home");
-  }
-
-  @Test
-  void redirectOnlyRouteIsNoScreen() {
-    AngularFacts facts =
-        new AngularFacts(
-            new TreeSitterQueries(),
-            new TreeMap<>(
-                Map.of(
-                    "app/app.routes.ts",
-                    """
-                    export const routes: Routes = [
-                      { path: '', redirectTo: 'home', pathMatch: 'full' },
-                      { path: 'home', component: HomeComponent },
-                    ];
-                    """)));
-
-    assertThat(facts.facts().nodes())
-        .extracting(node -> node.id().value())
-        .containsExactly("#screen:angular:/home");
   }
 
   @Test
@@ -282,5 +213,79 @@ class AngularFactsTest {
             new TreeSitterQueries(), new TreeMap<>(Map.of("app/a.ts", "export const a = 1;\n")));
 
     assertThat(facts.kinds()).isEmpty();
+  }
+
+  @Nested
+  class Unrouted {
+
+    @Test
+    void routesWithUnresolvedPathsAreNoScreens() {
+      AngularFacts facts =
+          new AngularFacts(
+              new TreeSitterQueries(),
+              new TreeMap<>(
+                  Map.of(
+                      "app/app.routes.ts",
+                      """
+                      export const routes: Routes = [
+                        { path: UNKNOWN_ONE },
+                        { path: UNKNOWN_TWO },
+                      ];
+                      """)));
+
+      assertThat(facts.facts().nodes()).isEmpty();
+    }
+
+    @Test
+    void routesOfTwoFilesWithPathsNoConstantResolvesAreNoScreens() {
+      AngularFacts facts =
+          new AngularFacts(
+              new TreeSitterQueries(),
+              new TreeMap<>(
+                  Map.of(
+                      "a/a.routes.ts",
+                      "export const routes: Routes = [\n  { path: A_PATH },\n];\n",
+                      "b/b.routes.ts",
+                      "export const routes: Routes = [\n  { path: B_PATH },\n];\n")));
+
+      assertThat(facts.facts().nodes()).isEmpty();
+    }
+
+    @Test
+    void routeShapedObjectInSpecFileIsNoScreen() {
+      AngularFacts facts =
+          new AngularFacts(
+              new TreeSitterQueries(),
+              new TreeMap<>(
+                  Map.of(
+                      "app/orders.component.spec.ts",
+                      "const route = { path: 'orders' };\n",
+                      "app/app.routes.ts",
+                      "export const routes: Routes = [\n  { path: 'home' },\n];\n")));
+
+      assertThat(facts.facts().nodes())
+          .extracting(node -> node.id().value())
+          .containsExactly("#screen:angular:/home");
+    }
+
+    @Test
+    void redirectOnlyRouteIsNoScreen() {
+      AngularFacts facts =
+          new AngularFacts(
+              new TreeSitterQueries(),
+              new TreeMap<>(
+                  Map.of(
+                      "app/app.routes.ts",
+                      """
+                      export const routes: Routes = [
+                        { path: '', redirectTo: 'home', pathMatch: 'full' },
+                        { path: 'home', component: HomeComponent },
+                      ];
+                      """)));
+
+      assertThat(facts.facts().nodes())
+          .extracting(node -> node.id().value())
+          .containsExactly("#screen:angular:/home");
+    }
   }
 }

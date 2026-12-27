@@ -11,7 +11,6 @@ import dev.hodos.core.config.Budgets;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.CorpusSettings;
-import dev.hodos.core.config.Exemption;
 import dev.hodos.core.config.GateSettings;
 import dev.hodos.core.config.Gating;
 import dev.hodos.core.config.Navigation;
@@ -20,14 +19,13 @@ import dev.hodos.core.config.Wording;
 import dev.hodos.core.profile.ProfileDefaults;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.FileSystems;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -79,7 +77,8 @@ public final class ConfigurationReader {
     defaults
         .exempt()
         .forEach(exemption ->
-            known("profile `" + profile + "`", exemption.path(), exemption.gates(), gates));
+            ExemptKey.known(
+                "profile `" + profile + "`", exemption.path(), exemption.gates(), gates));
     EnumsKey enums = keys.layers().enums();
     return new Configuration(
         profile,
@@ -166,22 +165,6 @@ public final class ConfigurationReader {
                 .read(file)));
   }
 
-  private static void known(String source, String path, List<String> named, List<String> known) {
-    named.stream()
-        .filter(gate -> !known.contains(gate))
-        .findFirst()
-        .ifPresent(gate -> {
-          throw new ConfigurationException(
-              source
-                  + ": exemption `"
-                  + path
-                  + "` names the gate `"
-                  + gate
-                  + "`, not one hodos has; it has: "
-                  + String.join(", ", known));
-        });
-  }
-
   static int budget(@Nullable Integer written, int fallback, String key, Path file) {
     int budget = Optional.ofNullable(written).orElse(fallback);
     if (budget <= 0) {
@@ -199,6 +182,8 @@ public final class ConfigurationReader {
       throw wrongShape(e, file);
     } catch (JacksonException e) {
       throw new ConfigurationException(file + ": " + e.getOriginalMessage(), e);
+    } catch (CharacterCodingException e) {
+      throw new ConfigurationException(file + ": is not UTF-8 text", e);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + file, e);
     }
@@ -302,26 +287,4 @@ public final class ConfigurationReader {
 
   private record BudgetKeys(
       @Nullable Integer pageLines, @Nullable Integer nodeChars, @Nullable Integer sentenceWords) {}
-
-  private record ExemptKey(
-      @Nullable String path, @Nullable List<String> gates, @Nullable String reason) {
-
-    Exemption read(Path file, List<String> known) {
-      if (path == null || path.isBlank()) {
-        throw new ConfigurationException(file + ": an exemption names no path");
-      }
-      if (reason == null || reason.isBlank()) {
-        throw new ConfigurationException(file + ": exemption `" + path + "` names no reason");
-      }
-      try {
-        FileSystems.getDefault().getPathMatcher("glob:" + path);
-      } catch (PatternSyntaxException e) {
-        throw new ConfigurationException(
-            file + ": exemption `" + path + "` is no glob: " + e.getDescription(), e);
-      }
-      List<String> named = Optional.ofNullable(gates).orElse(List.of());
-      known(file.toString(), path, named, known);
-      return new Exemption(path, named, reason);
-    }
-  }
 }

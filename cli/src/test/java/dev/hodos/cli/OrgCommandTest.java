@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.Diagnostic;
 import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
@@ -144,7 +145,7 @@ class OrgCommandTest {
         .containsExactlyInAnyOrder("shop#capability:orders", "billing#capability:orders");
     assertThat(new TestOrgTreeBuilder(root).check("duplicates")).doesNotContain("duplicate-id");
     assertThat(new TestOrgTreeBuilder(root).tree().graph().diagnostics())
-        .extracting(diagnostic -> diagnostic.code())
+        .extracting(Diagnostic::code)
         .doesNotContain("duplicate-id");
   }
 

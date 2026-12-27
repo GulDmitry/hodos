@@ -60,6 +60,9 @@
   none of them reaches.
 - A block CPD finds copied in a test is fixed as in main: by the shared builder, fake or parameterized test.
 - A mutant surviving on a line you changed is killed by a test, one named after the changed class ([the build](../../ARCHITECTURE.md#the-build)).
+- The edit loop runs the tests a change reaches, not the module: `./gradlew :build-tools:testsFor` prints the line. It takes a test
+  that imports a changed class, names it from its own package, names a changed file by its path in a string, or is itself changed
+  (`TestsFor`). A bare file name in a string selects nothing. A changed main class no test reaches is named on stderr.
 - A new test's result is predicted before its first run; a run that differs is understood before anything changes.
 - A test never calls a model or the network; a model is a fake of its port. The stand calls one: it runs before a
   release, as gate 9 of [the refresh](../refresh.md), never in `gate` or CI (`GateReachTest`).

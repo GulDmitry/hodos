@@ -16,15 +16,12 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public final class ModelCheck {
 
   public static final String ID = "meaning";
   public static final String PROMPT = "1";
-  private static final String SHALL_NOT = "SHALL NOT";
-  private static final Pattern SENTENCE = Pattern.compile("[.\\n]");
   private static final String SYSTEM =
       "You compare two requirements of one specification. Answer in one line: `contradiction:`"
           + " and why, when both cannot hold at once; `duplicate:` and why, when both state the"
@@ -100,29 +97,10 @@ public final class ModelCheck {
   }
 
   private static Optional<Verdict> decided(String first, String second) {
-    return negated(first) != negated(second)
-            && affirmed(first)
-            && affirmed(second)
-            && clause(first).equals(clause(second))
+    return ShallRule.conflict(first, second)
         ? Optional.of(
             new Verdict(true, "one says SHALL, the other SHALL NOT, on the same clause", true))
         : Optional.empty();
-  }
-
-  private static boolean negated(String body) {
-    return body.contains(SHALL_NOT);
-  }
-
-  private static boolean affirmed(String body) {
-    return body.contains("SHALL");
-  }
-
-  private static String clause(String body) {
-    String after =
-        negated(body)
-            ? body.substring(body.indexOf(SHALL_NOT) + SHALL_NOT.length())
-            : body.substring(body.indexOf("SHALL") + "SHALL".length());
-    return SENTENCE.split(after, 2)[0].replaceAll("\\s+", " ").strip();
   }
 
   private Optional<Verdict> ask(String first, String second) {

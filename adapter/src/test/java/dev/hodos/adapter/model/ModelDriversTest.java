@@ -3,6 +3,7 @@ package dev.hodos.adapter.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.adapter.config.TestNavigationBuilder;
 import dev.hodos.adapter.http.FakeHttp;
 import dev.hodos.adapter.http.Http;
 import dev.hodos.adapter.http.HttpAnswer;

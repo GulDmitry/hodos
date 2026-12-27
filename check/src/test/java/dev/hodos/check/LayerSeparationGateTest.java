@@ -15,6 +15,7 @@ class LayerSeparationGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .instance("Live/node-1/Api", "Shop/Api")
+            .specs()
             .requirement("organization/business/checkout/order/spec.md", 1, 2)
             .text(
                 "organization/business/checkout/order/spec.md",
@@ -38,6 +39,7 @@ class LayerSeparationGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .instance("Live/node-1/Api", "Shop/Api")
+            .specs()
             .requirement("organization/infrastructure/shop/containers/spec.md", 1, 2)
             .text(
                 "organization/infrastructure/shop/containers/spec.md",
@@ -53,6 +55,7 @@ class LayerSeparationGateTest {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
+            .specs()
             .requirement("organization/business/checkout/order/spec.md", 1, 2)
             .text(
                 "organization/business/checkout/order/spec.md",
@@ -73,6 +76,7 @@ class LayerSeparationGateTest {
         new TestOrgGraphBuilder()
             .container("shop-api", "Api", "Checkout")
             .publishing("shop-api", "sender", "orders-out")
+            .specs()
             .requirement("organization/business/checkout/order/spec.md", 1, 2)
             .text(
                 "organization/business/checkout/order/spec.md",

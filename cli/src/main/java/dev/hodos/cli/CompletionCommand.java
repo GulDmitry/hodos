@@ -1,6 +1,5 @@
 package dev.hodos.cli;
 
-import java.io.PrintWriter;
 import java.util.concurrent.Callable;
 import picocli.AutoComplete;
 import picocli.CommandLine.Command;
@@ -27,9 +26,8 @@ final class CompletionCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     String script = AutoComplete.bash("hodos", spec.root().commandLine());
-    PrintWriter out = spec.commandLine().getOut();
-    out.print(shell == CompletionShell.ZSH ? ZSH_PRELUDE + script : script);
-    out.flush();
+    spec.commandLine().getOut().print(shell == CompletionShell.ZSH ? ZSH_PRELUDE + script : script);
+    spec.commandLine().getOut().flush();
     return 0;
   }
 }

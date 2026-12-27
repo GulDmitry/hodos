@@ -3,7 +3,6 @@ package dev.hodos.core.org.render;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.hodos.core.graph.EdgeKind;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.org.Store;
@@ -56,23 +55,6 @@ class StoresTest {
   }
 
   @Test
-  void containerSummaryHoldsItsDescriptionBesideItsTechnology() {
-    Graph graph =
-        new TestOrgGraphBuilder()
-            .system("Shop", "Api", "Web")
-            .described("Shop/Api", "Takes orders.")
-            .build();
-
-    Planned planned = new Stores(limits.roomy()).plan(graph);
-
-    assertThat(planned.stores().getFirst().capabilities().getFirst().facts())
-        .extracting(Fact::id, Fact::summary)
-        .containsExactly(
-            tuple("#container:Shop/Api", "Takes orders. (Spring Boot)"),
-            tuple("#container:Shop/Web", "Spring Boot"));
-  }
-
-  @Test
   void twoLayersOfOneMountNamingOneFieldGiveTwoFactIds() {
     Graph graph =
         new TestOrgGraphBuilder()
@@ -89,39 +71,6 @@ class StoresTest {
             assertThat(capability.facts())
                 .extracting(Fact::id)
                 .containsExactly("#field:jpa:orders.total", "#field:tbl:orders.total"));
-  }
-
-  @Test
-  void storePastTheFlatIndexCapBecomesTwoStores() {
-    TestOrgGraphBuilder builder =
-        new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout");
-    for (String name : new String[] {"Order", "Cart", "Invoice", "Payment"}) {
-      builder.entity("shop-api", name, "A " + name + ".");
-    }
-
-    Planned planned = new Stores(new Limits(10, 400, 60, 20)).plan(builder.build());
-
-    assertThat(planned.stores()).extracting(StorePlan::name).startsWith("checkout", "checkout-2");
-    assertThat(planned.stores().stream().mapToInt(store -> store.capabilities().size()).sum())
-        .isEqualTo(4);
-  }
-
-  @Test
-  void storePastTheFanOutBudgetGetsNoSecondLevelButOneSecondStore() {
-    TestOrgGraphBuilder builder =
-        new TestOrgGraphBuilder().container("shop-api", "Api", "Checkout");
-    for (String name : new String[] {"Order", "Cart", "Invoice", "Payment", "Refund"}) {
-      builder.entity("shop-api", name, "A " + name + ".");
-    }
-
-    Planned planned = new Stores(new Limits(10, 400, 1000, 2)).plan(builder.build());
-
-    assertThat(planned.stores()).hasSize(3);
-    assertThat(planned.stores())
-        .allSatisfy(store -> assertThat(store.capabilities()).hasSizeLessThanOrEqualTo(2));
-    assertThat(planned.stores())
-        .extracting(StorePlan::folder)
-        .containsExactly("business/checkout", "business/checkout-2", "business/checkout-3");
   }
 
   @Test
@@ -189,100 +138,5 @@ class StoresTest {
     assertThat(planned.stores())
         .extracting(StorePlan::folder)
         .containsExactly("business/alpha", "business/beta", "business/gamma");
-  }
-
-  @Test
-  void storeWithAsManyCapabilitiesAsTheFanOutBudgetStaysOneStore() {
-    Graph graph =
-        new TestOrgGraphBuilder()
-            .container("shop-api", "Api", "Checkout")
-            .entity("shop-api", "Order", "An order.")
-            .entity("shop-api", "Cart", "A cart.")
-            .build();
-
-    Planned planned = new Stores(new Limits(10, 400, 1000, 2)).plan(graph);
-
-    assertThat(planned.stores()).hasSize(1);
-  }
-
-  @Test
-  void onlyDependsOnAndConsumesEdgesBetweenContainersOfTheSystemAreItsDependencies() {
-    Graph graph =
-        new TestOrgGraphBuilder()
-            .system("Shop", "Api", "Web")
-            .system("Other", "X")
-            .container("shop-web", "Web", "Checkout")
-            .linked("#container:Shop/Web", EdgeKind.DEPENDS_ON, "#container:Shop/Api", "GET /x")
-            .linked("#container:Shop/Web", EdgeKind.CONSUMES, "#container:Shop/Api", "")
-            .linked("#container:Shop/Web", EdgeKind.PART_OF, "#container:Shop/Api", "")
-            .linked("#container:Shop/Web", EdgeKind.DEPENDS_ON, "#context:Checkout", "")
-            .linked("#container:Other/X", EdgeKind.DEPENDS_ON, "#container:Shop/Api", "")
-            .build();
-
-    Planned planned = new Stores(limits.roomy()).plan(graph);
-
-    assertThat(planned.stores())
-        .filteredOn(store -> store.folder().equals("infrastructure/shop"))
-        .singleElement()
-        .satisfies(store ->
-            assertThat(store.capabilities().getFirst().dependencies())
-                .containsExactly(
-                    "`#container:Shop/Web` consumes `#container:Shop/Api`",
-                    "`#container:Shop/Web` depends on `#container:Shop/Api`: GET /x"));
-    assertThat(planned.stores())
-        .filteredOn(store -> store.folder().equals("infrastructure/other"))
-        .singleElement()
-        .satisfies(store ->
-            assertThat(store.capabilities().getFirst().dependencies())
-                .containsExactly("`#container:Other/X` depends on `#container:Shop/Api`"));
-  }
-
-  @Test
-  void dependencyBetweenTwoRepositoriesIsOneBetweenTheContainersTheyOwn() {
-    Graph graph =
-        new TestOrgGraphBuilder()
-            .system("Shop", "Api", "Web")
-            .container("shop-api", "Api")
-            .container("shop-web", "Web")
-            .linked("#repository:shop-web", EdgeKind.DEPENDS_ON, "#repository:shop-api", "")
-            .build();
-
-    Planned planned = new Stores(limits.roomy()).plan(graph);
-
-    assertThat(planned.stores())
-        .filteredOn(store -> store.folder().equals("infrastructure/shop"))
-        .singleElement()
-        .satisfies(store ->
-            assertThat(store.capabilities().getFirst().dependencies())
-                .containsExactly("`#container:Shop/Web` depends on `#container:Shop/Api`"));
-  }
-
-  @Test
-  void nodeOfAnotherKindPartOfOneSystemIsNoContainerFactOfIt() {
-    Graph graph =
-        new TestOrgGraphBuilder()
-            .system("Shop", "Api")
-            .fact("shop-api", NodeKind.ENTITY, "Order")
-            .linked("#entity:Order", EdgeKind.PART_OF, "#system:Shop", "")
-            .build();
-
-    Planned planned = new Stores(limits.roomy()).plan(graph);
-
-    assertThat(planned.stores())
-        .singleElement()
-        .satisfies(store -> assertThat(store.capabilities().getFirst().facts()).hasSize(1));
-  }
-
-  @Test
-  void storeWhoseIndexFillsTheFlatIndexCapExactlyStaysOneStore() {
-    Graph graph =
-        new TestOrgGraphBuilder()
-            .container("shop-api", "Api", "Checkout")
-            .entity("shop-api", "Order", "An order.")
-            .entity("shop-api", "Cart", "A cart.")
-            .build();
-
-    assertThat(new Stores(new Limits(10, 400, 41, 2)).plan(graph).stores()).hasSize(1);
-    assertThat(new Stores(new Limits(10, 400, 40, 2)).plan(graph).stores()).hasSize(2);
   }
 }

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,6 +25,7 @@ class PatternsGateTest {
             new PatternsGate()
                 .run(
                     new TestOrgGraphBuilder()
+                        .specs()
                         .requirement("spec.md", 1, 6)
                         .scenario("spec.md", 4, 6)
                         .text(
@@ -44,6 +44,7 @@ class PatternsGateTest {
             new PatternsGate()
                 .run(
                     new TestOrgGraphBuilder()
+                        .specs()
                         .requirement("spec.md", 1, 6)
                         .scenario("spec.md", 4, 6)
                         .text(
@@ -68,6 +69,7 @@ class PatternsGateTest {
             new PatternsGate()
                 .run(
                     new TestOrgGraphBuilder()
+                        .specs()
                         .requirement("spec.md", 1, 6)
                         .scenario("spec.md", 4, 6)
                         .text(
@@ -96,18 +98,17 @@ class PatternsGateTest {
         """;
     SpecTree held =
         new TestOrgGraphBuilder()
+            .specs()
             .requirement("spec.md", 1, 3)
             .requirement("spec.md", 4, 6)
             .requirement("spec.md", 7, 9)
             .text("spec.md", page)
             .tree(NodeKind.REQUIREMENT);
-    AtomicInteger reads = new AtomicInteger();
-    AtomicInteger graphs = new AtomicInteger();
-    SpecTree counting = new FakeCountingSpecTree(held, reads, graphs);
+    FakeCountingSpecTree counting = new FakeCountingSpecTree(held);
 
     new PatternsGate().run(counting);
 
-    assertThat(reads).hasValue(1);
-    assertThat(graphs).hasValue(1);
+    assertThat(counting.reads()).isEqualTo(1);
+    assertThat(counting.graphs()).isEqualTo(1);
   }
 }

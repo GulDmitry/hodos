@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Stream;
 
 /**
  * Cuts the facts of one context into capabilities: one a aggregate, a capability past its page
@@ -16,14 +15,15 @@ final class CapabilityPlan {
 
   static final String GENERAL = "general";
   static final String NAMED = "named-elsewhere";
-  private static final int FLOOR_SHARE = 4;
 
   private final int pageLines;
   private final FactPage page;
+  private final CapabilityJoin join;
 
   CapabilityPlan(Limits limits) {
     pageLines = limits.pageLines();
     page = new FactPage(limits.nodeChars());
+    join = new CapabilityJoin(page, pageLines);
   }
 
   List<Capability> plan(List<Fact> facts) {
@@ -32,7 +32,7 @@ final class CapabilityPlan {
         aggregates.computeIfAbsent(Slug.of(fact.aggregate()), _ -> new ArrayList<>()).add(fact));
     List<Capability> parts = new ArrayList<>();
     aggregates.forEach((name, held) -> parts.addAll(chunks(name, held)));
-    return joined(parts);
+    return join.joined(parts);
   }
 
   private List<Capability> chunks(String name, List<Fact> facts) {
@@ -80,31 +80,6 @@ final class CapabilityPlan {
 
   private static Capability linked(String name, List<Capability.Link> links) {
     return new Capability(name, List.of(), links);
-  }
-
-  private List<Capability> joined(List<Capability> parts) {
-    List<Capability> joined = new ArrayList<>();
-    for (Capability part : parts) {
-      Capability last = joined.isEmpty() ? null : joined.getLast();
-      if (last != null && (small(last) || small(part)) && fits(last, part)) {
-        joined.set(joined.size() - 1, merge(last, part));
-      } else {
-        joined.add(part);
-      }
-    }
-    return joined;
-  }
-
-  private boolean small(Capability capability) {
-    return page.lines(capability) < pageLines / FLOOR_SHARE;
-  }
-
-  private boolean fits(Capability left, Capability right) {
-    return page.lines(merge(left, right)) <= pageLines;
-  }
-
-  private static Capability merge(Capability left, Capability right) {
-    return of(left.name(), Stream.concat(left.facts().stream(), right.facts().stream()).toList());
   }
 
   private static Capability of(String name, List<Fact> facts) {

@@ -10,7 +10,7 @@ class ArchitectureDriftGateTest {
 
   @Test
   void callBetweenContainersWithNoRelationshipIsAFinding() {
-    FakeSpecTree tree = new TestOrgGraphBuilder().webCallingApi().tree(NodeKind.CONTAINER);
+    FakeSpecTree tree = new TestOrgShopBuilder().webCallingApi().specs().tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings())
         .extracting(Finding::advisory, Finding::message)
@@ -28,6 +28,7 @@ class ArchitectureDriftGateTest {
             .container("shop-api", "Api", "Checkout")
             .container("shop-web", "Web", "Checkout")
             .relationship("Shop/Web", "Shop/Api")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings())
@@ -42,6 +43,7 @@ class ArchitectureDriftGateTest {
             .container("shop-web", "Web", "Checkout")
             .unowned("Pay", "Element,Container,External")
             .relationship("Shop/Web", "Shop/Pay")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings()).isEmpty();
@@ -54,6 +56,7 @@ class ArchitectureDriftGateTest {
             .container("shop-web", "Web", "Checkout")
             .unowned("Legacy", "Element,Container")
             .relationship("Shop/Legacy", "Shop/Web")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings()).isEmpty();
@@ -66,6 +69,7 @@ class ArchitectureDriftGateTest {
             .container("shop-web", "Web", "Checkout")
             .unowned("Legacy", "Element,Container")
             .relationship("Shop/Web", "Shop/Legacy")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings()).isEmpty();
@@ -74,9 +78,10 @@ class ArchitectureDriftGateTest {
   @Test
   void relationshipTheCallsSupportIsNotReportedWhicheverWayItPoints() {
     FakeSpecTree tree =
-        new TestOrgGraphBuilder()
+        new TestOrgShopBuilder()
             .webCallingApi()
             .relationship("Shop/Api", "Shop/Web")
+            .specs()
             .tree(NodeKind.CONTAINER);
 
     assertThat(new ArchitectureDriftGate().run(tree).findings()).isEmpty();

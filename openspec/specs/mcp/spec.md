@@ -188,7 +188,7 @@ the next tool (`Catalog`, `Steering`).
 
 ### Requirement: The app index tools refuse what they cannot answer
 Switched on over a tree with no stored app index, the server SHALL refuse to start naming it (`Serving`). `task` SHALL
-refuse an id the stored app index holds no card for, by its exact id and not by the file name it sanitizes to, naming it;
+refuse an id the stored app index holds no card for, by its exact id and not by the file name it sanitizes to, naming it.
 `tasks` SHALL refuse a continuation id of another verb or of task lines since changed (`AppIndexTasks`). `task` SHALL
 refuse more than five ids, naming the limit (`Catalog`).
 #### Scenario: An unknown card

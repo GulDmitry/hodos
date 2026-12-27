@@ -46,7 +46,8 @@ final class DecisionNumbers {
             + 1;
     List<String> staged = new ArrayList<>();
     for (String name : pending) {
-      String number = "%04d".formatted(next++);
+      String number = "%04d".formatted(next);
+      next++;
       String slug = name.substring(PENDING.length() + 1, name.length() - ".md".length());
       run("mv", FOLDER + "/" + name, FOLDER + "/" + number + "-" + slug + ".md");
       staged.add(FOLDER + "/" + name);

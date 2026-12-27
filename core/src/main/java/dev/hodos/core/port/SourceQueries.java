@@ -12,6 +12,7 @@ import java.util.Optional;
  * #parse} reads a file once; every query run on the returned {@link Parsed} shares that read, and
  * closing it frees it.
  */
+@FunctionalInterface
 public interface SourceQueries {
 
   Parsed parse(String language, String file, String text);

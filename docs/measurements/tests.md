@@ -4,10 +4,25 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-27 hot spots: fix commits a class holds in the last 300 commits
+
+- Command: `./gradlew :build-tools:hotSpots` on `hodos-97-int`; its window is a count of commits, not days, so the gate
+  reads no clock (a gate is deterministic, [`check`](../../openspec/specs/check/spec.md)).
+- Result: the top count is 2 (`AskedTree`), the ratchet `hotSpots.max` is 2, the task exits 0. A class past the ratchet fails
+  the gate; one below it asks to lower the ratchet.
+- Led to: `hotSpots.max=2` in `gradle.properties`; a class fixed again and again is a design to change, read in gate 15 of the
+  [refresh](../refresh.md).
+
+## 2026-12-27 mutation score of the whole run
+
+- Not measured here: a whole-module `pitest` takes hours and is a side check ([0030](../decisions/0030-mutants-are-judged-on-changed-lines-only.md)).
+  `./gradlew :build-tools:mutationScore` prints the score of the reports a nightly run leaves: killed over all, less the
+  equivalent rows of `gradle/mutants.tsv`. Its first figure is read in the next refresh, gate 10: unknown today.
+
 ## 2026-12-27 mutants on changed lines only
 
 - Wall time of `./gradlew pitestDiff -PpitestBase=HEAD -q`, one run each, a one-file diff of `check` (six lines of
-  `ArchitectureDriftGate`) on a fresh worktree of `4027d957`: before, PIT mutated the whole class against every test of
+  `ArchitectureDriftGate`) on a fresh worktree of `4027d957`. Before, PIT mutated the whole class against every test of
   the module; after, only the changed lines, by `ArchitectureDriftGateTest`.
 
 | before | after |

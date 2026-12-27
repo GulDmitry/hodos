@@ -84,7 +84,7 @@ public final class DeclaredSymbols implements Symbols {
             for (Path file :
                 files
                     .filter(Files::isRegularFile)
-                    .filter(DeclaredSymbols::known)
+                    .filter(SourceLanguage::known)
                     .sorted()
                     .toList()) {
               read.put(root.relativize(file).toString().replace('\\', '/'), Files.readString(file));
@@ -111,7 +111,7 @@ public final class DeclaredSymbols implements Symbols {
   private Map<String, Span> read() {
     Map<String, Span> found = new TreeMap<>();
     for (Map.Entry<String, String> file : texts().entrySet()) {
-      language(file.getKey())
+      SourceLanguage.of(file.getKey())
           .ifPresent(language -> collect(language, file.getKey(), file.getValue(), found));
     }
     return found;
@@ -127,19 +127,5 @@ public final class DeclaredSymbols implements Symbols {
       found.putIfAbsent(
           match.first("type").orElseThrow().text(), match.first("decl").orElseThrow().span());
     }
-  }
-
-  private static boolean known(Path file) {
-    String name = file.toString();
-    return language(name).isPresent();
-  }
-
-  private static Optional<String> language(String name) {
-    if (name.endsWith(".php")) {
-      return Optional.of("php");
-    }
-    return name.endsWith(".ts") && !name.endsWith(".d.ts")
-        ? Optional.of("typescript")
-        : Optional.empty();
   }
 }

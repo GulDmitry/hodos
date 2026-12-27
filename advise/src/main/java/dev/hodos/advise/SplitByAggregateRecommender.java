@@ -24,6 +24,7 @@ public final class SplitByAggregateRecommender implements Recommender {
           false,
           "docs/research/organization-spec.md: a capability is an aggregate; unmeasured, no `nav`"
               + " arm has compared it with another split");
+  private static final int MIN_PARTS = 2;
   private static final Pattern PAGE = Pattern.compile("page `([^`]+)` ");
 
   @Override
@@ -49,7 +50,7 @@ public final class SplitByAggregateRecommender implements Recommender {
             .map(aggregates::of)
             .filter(name -> !name.isEmpty())
             .collect(Collectors.groupingBy(name -> name, TreeMap::new, Collectors.counting()));
-    if (counts.size() < 2) {
+    if (counts.size() < MIN_PARTS) {
       return Optional.empty();
     }
     List<String> names =

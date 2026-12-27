@@ -9,17 +9,7 @@ class ShortlistTest {
 
   @Test
   void taskWordOfOneTitleWithOneKeptGivesThatRequirementsLine() {
-    Index index =
-        new TestIndexBuilder()
-            .linkAndGateRequirements()
-            .node(
-                "check#requirement:links-reach-files",
-                NodeKind.REQUIREMENT,
-                "Links reach files",
-                "")
-            .node(
-                "check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Gates read trees", "")
-            .build();
+    Index index = new TestIndexBuilder().linksAndGates().build();
 
     assertThat(new Shortlist(index, new FlatIndex(8000)).top("which links exist", 1))
         .isEqualTo("check#requirement:links-reach-files A link SHALL reach a file.\n");
@@ -40,17 +30,7 @@ class ShortlistTest {
 
   @Test
   void taskWithNoWordOfAnyLineGivesAnEmptyShortlist() {
-    Index index =
-        new TestIndexBuilder()
-            .linkAndGateRequirements()
-            .node(
-                "check#requirement:links-reach-files",
-                NodeKind.REQUIREMENT,
-                "Links reach files",
-                "")
-            .node(
-                "check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Gates read trees", "")
-            .build();
+    Index index = new TestIndexBuilder().linksAndGates().build();
 
     assertThat(new Shortlist(index, new FlatIndex(8000)).top("zebra", 5)).isEmpty();
   }

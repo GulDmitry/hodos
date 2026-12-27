@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.InstantSource;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +13,6 @@ import java.util.TreeMap;
 public final class HotSpots {
 
   private static final String MAIN = "/src/main/java/";
-  private static final Duration WINDOW = Duration.ofDays(30);
   private static final int SHOWN = 10;
   private static final Comparator<Map.Entry<String, Integer>> MOST_FIRST =
       Map.Entry.<String, Integer>comparingByValue()
@@ -24,18 +21,15 @@ public final class HotSpots {
 
   private final List<Commit> fixes;
   private final Path root;
-  private final InstantSource clock;
 
-  HotSpots(String log, Path root, InstantSource clock) {
+  HotSpots(String log, Path root) {
     this.fixes =
         Commit.log(log).stream().filter(commit -> !commit.values("Class").isEmpty()).toList();
     this.root = root;
-    this.clock = clock;
   }
 
   public static void main(String[] args) throws IOException {
-    HotSpots spots =
-        new HotSpots(Files.readString(Path.of(args[1])), Path.of(args[0]), InstantSource.system());
+    HotSpots spots = new HotSpots(Files.readString(Path.of(args[1])), Path.of(args[0]));
     spots.ranking().forEach(System.out::println);
     boolean shallow = Boolean.parseBoolean(Files.readString(Path.of(args[3])).strip());
     List<String> findings = spots.judge(Integer.parseInt(args[2]), shallow);
@@ -49,7 +43,7 @@ public final class HotSpots {
         .sorted(MOST_FIRST)
         .limit(SHOWN)
         .map(entry ->
-            "%s: %d fix commits in 30 days, %d lines"
+            "%s: %d fix commits in the window, %d lines"
                 .formatted(entry.getKey(), entry.getValue(), lines(entry.getKey())))
         .toList();
   }
@@ -57,7 +51,7 @@ public final class HotSpots {
   List<String> judge(int maximum, boolean shallow) {
     if (shallow) {
       return List.of(
-          "the checkout is shallow: the history of the last 30 days is missing;"
+          "the checkout is shallow: the history of the window is missing;"
               + " fetch it with `git fetch --unshallow`");
     }
     Optional<Map.Entry<String, Integer>> top = counts().entrySet().stream().min(MOST_FIRST);
@@ -65,7 +59,7 @@ public final class HotSpots {
     String name = top.map(Map.Entry::getKey).orElse("no class");
     if (count > maximum) {
       return List.of(
-          "%s has %d fix commits in 30 days, above `hotSpots.max` %d: fix its design"
+          "%s has %d fix commits in the window, above `hotSpots.max` %d: fix its design"
               .formatted(name, count, maximum));
     }
     return count < maximum
@@ -78,7 +72,6 @@ public final class HotSpots {
   private Map<String, Integer> counts() {
     Map<String, Integer> counts = new TreeMap<>();
     fixes.stream()
-        .filter(fix -> fix.date().isAfter(clock.instant().minus(WINDOW)))
         .forEach(fix ->
             fix.files().stream()
                 .filter(file -> file.contains(MAIN) && file.endsWith(".java"))

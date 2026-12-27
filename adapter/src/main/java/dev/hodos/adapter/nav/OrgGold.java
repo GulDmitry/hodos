@@ -31,6 +31,10 @@ public final class OrgGold {
     if (lines.isEmpty() || !HEADER.equals(lines.getFirst())) {
       throw new CaseException(file + ": the first line is not the header `" + HEADER + "`");
     }
+    return rows(file, lines);
+  }
+
+  private static List<OrgRow> rows(Path file, List<String> lines) {
     List<OrgRow> rows = new ArrayList<>();
     Set<String> held = new HashSet<>();
     for (int line = 1; line < lines.size(); line++) {

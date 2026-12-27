@@ -21,10 +21,12 @@ class GateReachTest {
                 + " spotlessApply rewrites the layout and checks nothing, spotlessCheck checks it;"
                 + " spotlessDiagnose prints what spotlessCheck refuses;"
                 + " mentionBudget measures a wall time, and a gate is deterministic;"
+                + " testsFor prints the tests of the working tree's change and checks nothing;"
+                + " mutationScore prints the score of whole-module pitest runs, which are nightly;"
                 + " the native tasks need GraalVM's native-image, which the gate does not")
         .allMatch(task ->
             task.matches(
-                ".*:(pitest|mentionBudget|native(SmokeTest|Test|TestBuild)"
+                ".*:(pitest|mentionBudget|testsFor|mutationScore|native(SmokeTest|Test|TestBuild)"
                     + "|spotless(Java)?(Apply|Diagnose))"));
   }
 

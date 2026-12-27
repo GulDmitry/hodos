@@ -22,7 +22,14 @@ public final class Limits {
               + " characters, not 1 to "
               + INSTRUCTIONS);
     }
-    for (JsonNode tool : result(answers, 2).path("tools")) {
+    failures.addAll(longDescriptions(result(answers, 2)));
+    failures.addAll(refusals(result(answers, 3), result(answers, 4)));
+    return failures;
+  }
+
+  private static List<String> longDescriptions(JsonNode tools) {
+    List<String> failures = new ArrayList<>();
+    for (JsonNode tool : tools.path("tools")) {
       int length = tool.path("description").asString("").length();
       if (length > DESCRIPTION) {
         failures.add(
@@ -34,11 +41,14 @@ public final class Limits {
                 + DESCRIPTION);
       }
     }
-    JsonNode index = result(answers, 3);
+    return failures;
+  }
+
+  private static List<String> refusals(JsonNode index, JsonNode check) {
+    List<String> failures = new ArrayList<>();
     if (index.isMissingNode() || index.path("isError").asBoolean(true)) {
       failures.add("the tool `index` refused: " + index.path("content"));
     }
-    JsonNode check = result(answers, 4);
     String found = check.path("content").path(0).path("text").asString("");
     if (check.isMissingNode()
         || check.path("isError").asBoolean(true)

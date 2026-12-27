@@ -13,25 +13,21 @@ class TestsForTest {
 
   @TempDir private Path directory;
 
-  private void write(String file, String text) throws IOException {
-    Files.createDirectories(directory.resolve(file).getParent());
-    Files.writeString(directory.resolve(file), text);
-  }
-
   @Test
   void whenMainClassChangesThenTheTestsImportingItOrNamingItFromItsPackageAreSelected()
       throws IOException {
+    TestSourceFilesBuilder files = new TestSourceFilesBuilder(directory);
     Files.writeString(directory.resolve("settings.gradle"), "include 'core'\ninclude 'check'\n");
-    write("core/build.gradle", "plugins {}\n");
-    write("check/build.gradle", "dependencies { api project(':core') }\n");
-    write("core/src/main/java/dev/hodos/Alpha.java", "class Alpha {}");
-    write(
+    files.file("core/build.gradle", "plugins {}\n");
+    files.file("check/build.gradle", "dependencies { api project(':core') }\n");
+    files.file("core/src/main/java/dev/hodos/Alpha.java", "class Alpha {}");
+    files.file(
         "core/src/test/java/dev/hodos/SamePackageTest.java",
         "package dev.hodos;\nclass SamePackageTest { Alpha a; }");
-    write(
+    files.file(
         "check/src/test/java/dev/hodos/check/ImportingTest.java",
         "package dev.hodos.check;\nimport dev.hodos.Alpha;\nclass ImportingTest {}");
-    write(
+    files.file(
         "check/src/test/java/dev/hodos/check/OtherTest.java",
         "package dev.hodos.check;\nclass OtherTest {}");
 
@@ -57,21 +53,35 @@ class TestsForTest {
 
   @Test
   void whenFileIsNamedByTestsPathLiteralThenThatTestIsSelected() throws IOException {
+    TestSourceFilesBuilder files = new TestSourceFilesBuilder(directory);
     Files.writeString(directory.resolve("settings.gradle"), "include 'core'\n");
-    write(
+    files.file(
         "core/src/test/java/dev/hodos/DocsTest.java",
         "class DocsTest { String f = \"docs/rules/style.md\"; }");
-    write("core/src/test/java/dev/hodos/OtherTest.java", "class OtherTest {}");
+    files.file("core/src/test/java/dev/hodos/OtherTest.java", "class OtherTest {}");
 
     assertThat(new TestsFor(directory).select(List.of("docs/rules/style.md")).command())
         .isEqualTo("./gradlew :core:test --tests 'dev.hodos.DocsTest'");
   }
 
   @Test
-  void whenMainClassIsReachedByNoTestThenItIsNamed() throws IOException {
+  void whenTestStringHoldsOnlyTheBareFileNameThenThatTestIsNotSelected() throws IOException {
+    TestSourceFilesBuilder files = new TestSourceFilesBuilder(directory);
     Files.writeString(directory.resolve("settings.gradle"), "include 'core'\n");
-    write("core/src/main/java/dev/hodos/Lonely.java", "class Lonely {}");
-    write("core/src/test/java/dev/hodos/OtherTest.java", "class OtherTest {}");
+    files.file(
+        "core/src/test/java/dev/hodos/BareTest.java",
+        "class BareTest { String f = \"style.md\"; }");
+
+    assertThat(new TestsFor(directory).select(List.of("docs/rules/style.md")).command())
+        .isEqualTo("./gradlew");
+  }
+
+  @Test
+  void whenMainClassIsReachedByNoTestThenItIsNamed() throws IOException {
+    TestSourceFilesBuilder files = new TestSourceFilesBuilder(directory);
+    Files.writeString(directory.resolve("settings.gradle"), "include 'core'\n");
+    files.file("core/src/main/java/dev/hodos/Lonely.java", "class Lonely {}");
+    files.file("core/src/test/java/dev/hodos/OtherTest.java", "class OtherTest {}");
 
     assertThat(
             new TestsFor(directory)

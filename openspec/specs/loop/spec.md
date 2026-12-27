@@ -68,7 +68,7 @@ keeping the agents, at most 3 times in 60 min; past that the launcher SHALL run 
 
 ### Requirement: A commit adding a leak term is refused
 `harness/bin/commit-guard` SHALL exit 2 naming `<file>: <term>` when a `git commit` runs and a line the commit adds
-holds a term of `leak-terms.local.txt`, the case ignored; the commit adds the staged diff, and under `-a`, `--all` or a
+holds a term of `leak-terms.local.txt`, the case ignored. The commit adds the staged diff, and under `-a`, `--all` or a
 pathspec every tracked change as well. It SHALL exit 2 naming `commit message: <term>` when a term is in a `-m` message
 or a `-F` file. Any other command, or no term found, SHALL exit 0.
 #### Scenario: A staged term
@@ -375,7 +375,7 @@ that block's paths point at (`BriefVerb`, `Brief`). A stream not in the plan SHA
 
 ### Requirement: --ready compacts the notes and lints the plan
 `--ready <task>` SHALL keep every `Decided:`, `Done:`, `Measure later:` and `BLOCKED` note line, free prose after a `Next
-action:` line and only the last `Next action:` block (`NotesCompaction`), then exit 1 with one line per step lacking a
+action:` line and only the last `Next action:` block (`NotesCompaction`). It SHALL then exit 1 with one line per step lacking a
 WHEN/THEN or a command, or per `BLOCKED` line, and 0 otherwise (`ReadyVerb`, `Readiness`).
 #### Scenario: Incomplete steps
 - **WHEN** step 2 names no WHEN/THEN and step 3 no command

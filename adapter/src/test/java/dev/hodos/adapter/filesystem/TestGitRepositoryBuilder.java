@@ -2,6 +2,7 @@ package dev.hodos.adapter.filesystem;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -40,7 +41,7 @@ final class TestGitRepositoryBuilder {
   }
 
   String commitFileAndGitlink(String file, String content, String gitlink, String linked)
-      throws Exception {
+      throws IOException, GitAPIException {
     try (Git git = Git.init().setDirectory(root.toFile()).call();
         ObjectInserter inserter = git.getRepository().newObjectInserter()) {
       TreeFormatter tree = new TreeFormatter();

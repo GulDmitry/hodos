@@ -2,9 +2,6 @@ package dev.hodos.harness.gate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.fake.TestPortsBuilder;
-import dev.hodos.harness.host.GitRepo;
-import dev.hodos.harness.host.HostPrograms;
 import dev.hodos.harness.host.TestGitRepoBuilder;
 import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
@@ -28,14 +25,7 @@ class MergeVerbTest {
             .ignored("one", "local/keep.txt", "from the tree");
     Files.createDirectories(repository.resolve("local"));
     Files.writeString(repository.resolve("local/keep.txt"), "main");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
 
@@ -54,20 +44,8 @@ class MergeVerbTest {
 
   @Test
   void whenSecondBranchConflictsThenReleaseHoldsFirstCommitOnlyAndExitNamesBranchAndPaths() {
-    TestGitRepoBuilder git =
-        new TestGitRepoBuilder(repository)
-            .onRelease("c.txt", "base", "base c")
-            .branch("one", "a.txt", "a", "first")
-            .branch("two", "c.txt", "mine", "second")
-            .onRelease("c.txt", "theirs", "release c");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestGitRepoBuilder git = new TestConflictingBranchesBuilder(repository).build();
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
 
@@ -81,14 +59,7 @@ class MergeVerbTest {
   void whenOneBranchDoesNotExistThenTheExitNamesItAndNothingIsPicked() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "nope");
 
@@ -100,20 +71,8 @@ class MergeVerbTest {
   @Test
   void
       whenOneStoppedMergeRunsAgainThenTheBranchAlreadyPickedIsSkippedAndTheConflictNamesItsPaths() {
-    TestGitRepoBuilder git =
-        new TestGitRepoBuilder(repository)
-            .onRelease("c.txt", "base", "base c")
-            .branch("one", "a.txt", "a", "first")
-            .branch("two", "c.txt", "mine", "second")
-            .onRelease("c.txt", "theirs", "release c");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestGitRepoBuilder git = new TestConflictingBranchesBuilder(repository).build();
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
     new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
@@ -127,14 +86,7 @@ class MergeVerbTest {
   @Test
   void whenOnePickFailsWithoutOneConflictThenTheLineHoldsGitsOwnMessage() {
     new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first").stage("a.txt", "dirty");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
 
@@ -150,14 +102,7 @@ class MergeVerbTest {
         new TestGitRepoBuilder(repository)
             .onRelease("docs/decisions/0028-old.md", "d\n", "old")
             .branch("one", "docs/decisions/NNNN-x.md", "x\n", "record");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
 
@@ -173,14 +118,7 @@ class MergeVerbTest {
             .branch("one", "a.txt", "a", "first")
             .branch("two", "b.txt", "b", "second");
     Files.writeString(repository.resolve("gradlew"), "#!/bin/sh\nexit 3\n");
-    HostPrograms programs = new HostPrograms();
-    TestLoopBuilder loop =
-        new TestLoopBuilder(repository)
-            .ports(
-                new TestPortsBuilder()
-                    .programs(programs)
-                    .repo(new GitRepo(programs, repository))
-                    .build());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
 
     int exit = new CommandLine(new MergeVerb(loop.build())).execute("one", "two");
 

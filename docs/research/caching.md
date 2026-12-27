@@ -190,6 +190,20 @@ hash, each source file's path and text hash, and the sorted list of files each `
 | 5 | each page's fragment on disk; early cutoff for resolved edges | unmeasured | high for its gain today; measure on a larger tree first |
 | - | the class loading of the JVM itself: an ahead-of-time cache the distribution ships | unmeasured here | JEP 483, U: the page refused an automated read |
 
+## Prompt caching of the model driver
+
+Read 2026-12-27 on platform.claude.com/docs/en/build-with-claude/prompt-caching through a summariser, the first 100000 of
+168082 characters; the quotes were not checked against the live page: U until re-read.
+
+- U: the minimum cacheable prefix is 512 tokens on Sonnet 5.5, Opus 5.x, Haiku 5.5 and Fable, 1,024 on Sonnet 5 and Opus 4.8,
+  2,048 on Opus 4.7, 4,096 on Haiku 4.5 and Opus 4.5 and 4.6. Below it nothing is cached and no error comes back, so the
+  driver marks the block always and checks no length.
+- U: a 5-minute write costs 1.25 times input, a 1-hour write 2 times, a read 0.1 times (0.05 on Sonnet and Opus 5.5 and later).
+- U: usage names `cache_creation_input_tokens` and `cache_read_input_tokens`; `input_tokens` counts the tokens after the
+  last breakpoint. The prefix order is tools, system, messages; one breakpoint on the system block covers tools and system.
+- Unmeasured: one small `nav` run twice on the cheapest model with the prefix marked, the billed tokens of run 2 against
+  run 1; it decides whether caching stays on.
+
 ## Unread
 
 - Ruff's settings hash (`settings.cache_key`) and whether it holds the version too; lychee's entry key; Salsa's

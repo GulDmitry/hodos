@@ -3,6 +3,8 @@ package dev.hodos.adapter.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.adapter.fuzz.TestFuzzFolderBuilder;
+import dev.hodos.adapter.fuzz.TestMutatedTextBuilder;
 import dev.hodos.adapter.profile.Profiles;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
@@ -11,6 +13,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import net.jqwik.api.Arbitrary;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.Provide;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -100,6 +106,26 @@ class ConfigurationReaderTest {
             configuration -> configuration.reach().roots(),
             configuration -> configuration.exempt().size())
         .containsExactly(List.of(roots), exemptions);
+  }
+
+  @Provide
+  Arbitrary<byte[]> files() {
+    return new TestMutatedTextBuilder(TestMutatedTextBuilder.CONFIGURATION).bytes();
+  }
+
+  @Property(seed = "97")
+  boolean whenHodosYmlIsAnyBytesThenTheReaderGivesConfigurationOrRefusal(
+      @ForAll("files") byte[] bytes) throws IOException {
+    try (TestFuzzFolderBuilder folder = new TestFuzzFolderBuilder()) {
+      folder.file("hodos.yml", bytes);
+      try {
+        new ConfigurationReader(new Profiles(), List.of("links", "reachable", "size"))
+            .read(folder.root());
+        return true;
+      } catch (ConfigurationException _) {
+        return true;
+      }
+    }
   }
 
   @Nested

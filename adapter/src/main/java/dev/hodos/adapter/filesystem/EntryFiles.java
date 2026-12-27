@@ -5,6 +5,7 @@ import dev.hodos.core.tree.EntryFile;
 import dev.hodos.core.tree.Glob;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -20,6 +21,8 @@ import java.util.stream.StreamSupport;
  * The files an agent loads that are no page of the tree: dot folders walked, ignored ones left out.
  */
 public final class EntryFiles {
+
+  private static final System.Logger LOG = System.getLogger(EntryFiles.class.getName());
 
   private final List<String> pages = List.of(".md", ".yml", ".yaml");
   private final List<String> marked = List.of(".md", ".mdc");
@@ -50,6 +53,9 @@ public final class EntryFiles {
     try {
       text = Files.readString(root.resolve(path));
     } catch (NoSuchFileException _) {
+      return Optional.empty();
+    } catch (CharacterCodingException _) {
+      LOG.log(System.Logger.Level.WARNING, "hodos: {0} is not UTF-8 text, skipped", path);
       return Optional.empty();
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + path, e);

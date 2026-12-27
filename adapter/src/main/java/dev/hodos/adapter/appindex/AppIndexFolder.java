@@ -80,16 +80,21 @@ public final class AppIndexFolder implements AppIndexStore {
       return Optional.empty();
     }
     try {
-      Stored stored = mapper.readValue(Files.readString(json), Stored.class);
-      if (stored == null) {
-        throw new IllegalArgumentException("the stored file holds null");
-      }
+      Stored stored = stored(json);
       return Optional.of(new AppIndex(stored.cards().stream().map(StoredCard::card).toList()));
     } catch (JacksonException | IllegalArgumentException e) {
       throw new UnreadableAppIndex("Cannot parse " + json, e);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + json, e);
     }
+  }
+
+  private Stored stored(Path json) throws IOException {
+    Stored stored = mapper.readValue(Files.readString(json), Stored.class);
+    if (stored == null) {
+      throw new IllegalArgumentException("the stored file holds null");
+    }
+    return stored;
   }
 
   @Override

@@ -1,5 +1,6 @@
 package dev.hodos.adapter.bpmn;
 
+import static dev.hodos.adapter.bpmn.TestProcessBuilder.ORDER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.core.graph.CanonicalId;
@@ -15,24 +16,10 @@ import org.junit.jupiter.api.Test;
 
 class ProcessLayerTest {
 
-  private final String order =
-      """
-      <?xml version="1.0" encoding="UTF-8"?>
-      <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn">
-        <process id="order" name="Order">
-          <startEvent id="start" name="Placed"/>
-          <serviceTask id="pay" name="Pay" flowable:delegateExpression="${paymentBean}"/>
-          <endEvent id="done" name="Closed"/>
-          <sequenceFlow id="f1" sourceRef="start" targetRef="pay"/>
-          <sequenceFlow id="f2" sourceRef="pay" targetRef="done"/>
-        </process>
-      </definitions>
-      """;
-
   @Test
   void sequenceFlowIsTransitionBetweenItsTwoStates() {
     Node first =
-        new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order)))
+        new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER)))
             .facts().nodes().stream()
                 .filter(node -> node.id().equals(new CanonicalId("#transition:order/f1")))
                 .findFirst()
@@ -48,7 +35,7 @@ class ProcessLayerTest {
 
   @Test
   void startAndEndEventsAreInitialAndTerminal() {
-    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order))).facts();
+    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER))).facts();
 
     assertThat(facts.nodes())
         .filteredOn(node -> node.kind() == NodeKind.STATE)
@@ -63,7 +50,7 @@ class ProcessLayerTest {
 
   @Test
   void serviceTaskNamingBeanRealizesIt() {
-    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order))).facts();
+    Graph facts = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER))).facts();
 
     assertThat(facts.edges())
         .extracting(Edge::kind, edge -> edge.from().value(), edge -> edge.to().value())
@@ -75,7 +62,7 @@ class ProcessLayerTest {
   @Test
   void serviceTaskNamingClassRealizesItsSimpleName() {
     String text =
-        order.replace(
+        ORDER.replace(
             "flowable:delegateExpression=\"${paymentBean}\"",
             "flowable:class=\"com.acme.PayHandler\"");
 
@@ -177,7 +164,7 @@ class ProcessLayerTest {
 
   @Test
   void aWordNamesTheNodeWhoseLocalNameItIsAndNothingElse() {
-    ProcessLayer layer = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", order)));
+    ProcessLayer layer = new ProcessLayer(new TreeMap<>(Map.of("flows/order.bpmn", ORDER)));
 
     assertThat(layer.named("order/pay")).contains(new CanonicalId("#state:order/pay"));
     assertThat(layer.named("process:order")).contains(new CanonicalId("#entity:process:order"));

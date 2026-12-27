@@ -74,8 +74,7 @@ class WorktreeEndGateTest {
     assertThat(programs.ran())
         .extracting(Program::command)
         .containsExactly(List.of(tree + "/gradlew", "gate", "--rerun-tasks"));
-    assertThat(repo.ran())
-        .extracting(FakeRepo.Call::arguments)
+    assertThat(repo.commands())
         .containsExactly(
             List.of("worktree", "remove", "-f", "-f", tree),
             List.of("worktree", "prune"),

@@ -47,7 +47,7 @@ final class VerbTools {
   }
 
   List<ToolDefinition> definitions() {
-    return verbs().stream()
+    return ArmVerbs.of(spec).stream()
         .map(verb ->
             new ToolDefinition(
                 name(verb),
@@ -62,7 +62,7 @@ final class VerbTools {
   }
 
   Optional<ToolAnswer> answer(ToolCall call) {
-    return verbs().stream()
+    return ArmVerbs.of(spec).stream()
         .filter(each -> name(each).equals(call.tool()))
         .findFirst()
         .map(verb -> {
@@ -84,23 +84,7 @@ final class VerbTools {
   }
 
   private boolean varied(Variant variant) {
-    return spec.variant().filter(variant::equals).isPresent();
-  }
-
-  private List<Verb> verbs() {
-    return switch (spec.arm()) {
-      case SEARCH, HYBRID -> List.of(Verb.OPEN, Verb.SEARCH);
-      case NEIGHBOURS -> List.of(Verb.OPEN, Verb.SEARCH, Verb.NEIGHBOURS);
-      case FLAT ->
-          varied(Variant.SHORTLIST) || varied(Variant.SHORTLIST_EXPANDED)
-              ? List.of(Verb.OPEN, Verb.SEARCH)
-              : varied(Variant.TWO_LEVEL) ? List.of(Verb.OPEN, Verb.INDEX) : List.of(Verb.OPEN);
-      case TOOLS, MIXED ->
-          Arrays.stream(Verb.values())
-              .filter(verb -> verb != Verb.INDEX || spec.serves(Variant::index))
-              .toList();
-      default -> List.of(Verb.OPEN);
-    };
+    return ArmVerbs.varied(spec, variant);
   }
 
   private String name(Verb verb) {

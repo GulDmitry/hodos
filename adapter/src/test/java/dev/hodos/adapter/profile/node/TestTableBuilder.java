@@ -11,4 +11,6 @@ final class TestTableBuilder {
     Span span = new Span(file, first, last);
     return new Table(new Row(List.of(), span), List.of(), span);
   }
+
+  private TestTableBuilder() {}
 }

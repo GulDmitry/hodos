@@ -15,15 +15,15 @@ class GeneratedGateTest {
 
   private final GeneratedGate gate =
       new GeneratedGate(
-          new OrgPages(TestOrgGraphBuilder.LIMITS, new FakeSpecFormat()),
+          new OrgPages(TestOrgSpecBuilder.LIMITS, new FakeSpecFormat()),
           new Fragment(List.of(), List.of(), List.of()),
           "organization");
 
   @Test
   void pageWhoseFactChangedIsReportedStaleNamingTheFact() {
     Map<String, String> committed =
-        new TestOrgGraphBuilder().shop().operation("shop-api", "Cancel").committed();
-    FakeSpecTree tree = new TestOrgGraphBuilder().shop().tree(NodeKind.CONTAINER, committed);
+        new TestOrgShopBuilder().shop().operation("shop-api", "Cancel").specs().committed();
+    FakeSpecTree tree = new TestOrgShopBuilder().shop().specs().tree(NodeKind.CONTAINER, committed);
 
     assertThat(gate.run(tree).findings())
         .extracting(Finding::path, Finding::message)
@@ -36,7 +36,7 @@ class GeneratedGateTest {
 
   @Test
   void handEditedGeneratedPageIsReported() {
-    TestOrgGraphBuilder shop = new TestOrgGraphBuilder().shop();
+    TestOrgSpecBuilder shop = new TestOrgShopBuilder().shop().specs();
     Map<String, String> texts = shop.committed();
     String path = "organization/business/checkout/order/facts.md";
     texts.put(path, texts.get(path) + "\nA hand-written line.\n");
@@ -48,14 +48,14 @@ class GeneratedGateTest {
 
   @Test
   void committedPagesEqualToTheRenderAreNotReported() {
-    TestOrgGraphBuilder shop = new TestOrgGraphBuilder().shop();
+    TestOrgSpecBuilder shop = new TestOrgShopBuilder().shop().specs();
 
     assertThat(gate.run(shop.tree(NodeKind.CONTAINER, shop.committed())).findings()).isEmpty();
   }
 
   @Test
   void pageWithoutTheHeaderIsOnePersonsAndNeverCompared() {
-    TestOrgGraphBuilder shop = new TestOrgGraphBuilder().shop();
+    TestOrgSpecBuilder shop = new TestOrgShopBuilder().shop().specs();
     Map<String, String> texts = shop.committed();
     texts.put("organization/business/checkout/order/spec.md", "# Written by a person\n");
 
@@ -64,8 +64,8 @@ class GeneratedGateTest {
 
   @Test
   void generatedPageNoFactHoldsAnyMoreIsReportedStale() {
-    TestOrgGraphBuilder shop =
-        new TestOrgGraphBuilder().shop().document("organization/business/gone/old/facts.md");
+    TestOrgSpecBuilder shop =
+        new TestOrgShopBuilder().shop().specs().document("organization/business/gone/old/facts.md");
     Map<String, String> texts = shop.committed();
     texts.put(
         "organization/business/gone/old/facts.md", Page.MARK + "0123456789abcdef -->\n# old\n");
@@ -77,7 +77,7 @@ class GeneratedGateTest {
 
   @Test
   void treeWithNoOrganizationGivesOneNotice() {
-    var result = gate.run(new TestOrgGraphBuilder().tree(NodeKind.CONTAINER, Map.of()));
+    var result = gate.run(new TestOrgGraphBuilder().specs().tree(NodeKind.CONTAINER, Map.of()));
 
     assertThat(result.findings()).isEmpty();
     assertThat(result.notices()).hasSize(1);

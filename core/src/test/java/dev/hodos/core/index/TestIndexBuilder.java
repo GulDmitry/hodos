@@ -19,11 +19,12 @@ final class TestIndexBuilder {
   private final List<Postings.Searched> searched = new ArrayList<>();
   private final List<IndexTerm> terms = new ArrayList<>();
   private final List<IndexEdge> edges = new ArrayList<>();
-  private final List<Route> routes = new ArrayList<>();
 
-  TestIndexBuilder linkAndGateRequirements() {
+  TestIndexBuilder linksAndGates() {
     return requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.");
+        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+        .node("check#requirement:links-reach-files", NodeKind.REQUIREMENT, "Links reach files", "")
+        .node("check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Gates read trees", "");
   }
 
   TestIndexBuilder requirement(String title, int line, String summary) {
@@ -86,22 +87,6 @@ final class TestIndexBuilder {
     return this;
   }
 
-  TestIndexBuilder compiledCapability(String name, String purpose) {
-    SortedMap<String, String> fields = new TreeMap<>();
-    fields.put("path", name + " Specification");
-    fields.put("purpose", purpose);
-    nodes.add(
-        new IndexNode(
-            name + "#capability:" + name,
-            NodeKind.CAPABILITY,
-            new Span("specs/" + name + "/spec.md", 1, 9),
-            name + "-specification",
-            1,
-            "",
-            fields));
-    return this;
-  }
-
   TestIndexBuilder capabilities(int count, String summary) {
     IntStream.rangeClosed(1, count)
         .forEach(each ->
@@ -117,18 +102,13 @@ final class TestIndexBuilder {
     return this;
   }
 
-  TestIndexBuilder route(String glob, String capability) {
-    routes.add(new Route(glob, capability + "#capability:" + capability));
-    return this;
-  }
-
   Index build() {
     return new Index(
         nodes,
         edges,
         terms,
         Postings.of(searched),
-        routes,
+        List.of(),
         IndexMeta.of("abc-25", "dialect@1", "", new TreeMap<>()));
   }
 

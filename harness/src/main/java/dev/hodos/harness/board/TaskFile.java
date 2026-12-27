@@ -64,10 +64,10 @@ public final class TaskFile {
     List<String> notes = new ArrayList<>();
     boolean open = false;
     for (String line : lines()) {
-      if (open && !line.equals(NOTES_END)) {
+      if (open && !NOTES_END.equals(line)) {
         notes.add(line);
       }
-      if (line.equals(NOTES_BEGIN)) {
+      if (NOTES_BEGIN.equals(line)) {
         open = true;
       }
     }
@@ -78,7 +78,7 @@ public final class TaskFile {
     List<String> out = new ArrayList<>();
     for (String line : lines()) {
       out.add(line);
-      if (line.equals(NOTES_BEGIN)) {
+      if (NOTES_BEGIN.equals(line)) {
         break;
       }
     }

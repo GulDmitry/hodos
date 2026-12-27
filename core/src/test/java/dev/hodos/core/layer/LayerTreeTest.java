@@ -125,10 +125,8 @@ class LayerTreeTest {
   @Test
   void parseErrorOfLayerStopsTheRunNamingTheFile() {
     LayerTree tree =
-        new LayerTree(
-            new FakeSpecTree(
-                new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of()),
-            List.of(
+        new TestLayerTreeBuilder()
+            .over(
                 new FakeLayerSource(
                     Set.of(NodeKind.OPERATION),
                     new Graph(
@@ -139,7 +137,7 @@ class LayerTreeTest {
                                 "parse-error",
                                 "expected a mapping",
                                 List.of(new Span("api/contract.yaml", 3, 3))))),
-                    Map.of())));
+                    Map.of()));
 
     assertThatThrownBy(tree::graph)
         .isInstanceOf(ConfigurationException.class)
@@ -176,14 +174,12 @@ class LayerTreeTest {
             "#system:shop",
             "");
     LayerTree tree =
-        new LayerTree(
-            new FakeSpecTree(
-                new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of()),
-            List.of(
+        new TestLayerTreeBuilder()
+            .over(
                 new FakeLayerSource(
                     Set.of(NodeKind.CONTAINER),
                     new Graph(List.of(), List.of(partOf), List.of()),
-                    Map.of())));
+                    Map.of()));
 
     assertThat(tree.graph().edges()).containsExactly(partOf);
   }
@@ -276,16 +272,14 @@ class LayerTreeTest {
         new Diagnostic(Diagnostic.UNPARSED_SOURCE, "a.src", List.of(new Span("a.src", 1, 1)));
     Diagnostic broken = new Diagnostic("parse-error", "b.yaml", List.of(new Span("b.yaml", 1, 1)));
     LayerTree tree =
-        new LayerTree(
-            new FakeSpecTree(
-                new Graph(List.of(), List.of(), List.of()), Set.of(), Map.of(), Map.of()),
-            List.of(
+        new TestLayerTreeBuilder()
+            .over(
                 new FakeLayerSource(
                     Set.of(NodeKind.OPERATION),
                     new Graph(List.of(), List.of(), List.of(unparsed)),
                     Map.of()),
                 new FakeLayerSource(
-                    Set.of(), new Graph(List.of(), List.of(), List.of(broken)), Map.of())));
+                    Set.of(), new Graph(List.of(), List.of(), List.of(broken)), Map.of()));
 
     assertThat(tree.graph().diagnostics()).containsExactly(unparsed);
   }

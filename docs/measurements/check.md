@@ -4,6 +4,17 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-27 the split-subjects advice over the `loop` spec
+
+- Command: `hodos advise` with the `split-subjects` recommender over the `loop` spec (37 requirements). One judge, on the
+  subject list alone, not on the whole requirement.
+- Result: 30 of 37 requirements flagged; about 26 of the 30 name two or more real subjects (estimate); the misses are
+  fragments such as `130`, `zsh's` and `otherwise it`. An earlier, noisier build gave 265 hits over the whole hodos tree,
+  scenario lines included; the final build was not run over the whole tree (load average about 70).
+- The second corpus (jagt's OpenSpec tree) was started and gave no result: unmeasured.
+- Led to: the advice stays advisory and unmeasured; its density (30 of 37) is the finding. INCOSE R18 is its source
+  ([peer-features](../research/peer-features.md), row of the singular requirement: unverified).
+
 ## 2026-12-26 EARS pattern lint over five corpora
 
 - Its stand: [`stand/measurements/2026-12-26-ears-pattern-lint/`](../../stand/measurements/2026-12-26-ears-pattern-lint/).

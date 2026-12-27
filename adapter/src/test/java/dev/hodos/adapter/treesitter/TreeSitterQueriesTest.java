@@ -9,6 +9,7 @@ import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.SourceQueries.Result;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
@@ -94,7 +95,7 @@ class TreeSitterQueriesTest {
   @Test
   void fileWithoutTheAnchorOfQueryIsNotQueriedYetStillReportedWhenItDoesNotParse() {
     FakeCountingQueries counting = new FakeCountingQueries();
-    TreeMap<String, String> sources =
+    SortedMap<String, String> sources =
         new TreeMap<>(
             Map.of(
                 "A.php", "<?php\nnamespace App;\nclass A {}\n",

@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 public final class FlatIndex {
 
   private static final int LINE_MARKS = 2;
+  private static final int MIN_STORES = 2;
 
   private final int cap;
   private final IndexShape shape;
@@ -72,7 +73,7 @@ public final class FlatIndex {
                 .ifPresent(
                     store -> grouped.computeIfAbsent(store, _ -> new ArrayList<>()).add(node)));
     SortedMap<String, String> flats = new TreeMap<>();
-    if (grouped.size() >= 2) {
+    if (grouped.size() >= MIN_STORES) {
       grouped.forEach((store, nodes) ->
           flats.put(
               store,

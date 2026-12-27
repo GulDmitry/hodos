@@ -119,11 +119,13 @@ public final class CyclesGate implements Gate {
       stack.push(node);
       onStack.add(node);
       for (CanonicalId target : next.getOrDefault(node, new TreeSet<>())) {
-        if (!index.containsKey(target)) {
+        if (index.containsKey(target)) {
+          if (onStack.contains(target)) {
+            low.merge(node, index.get(target), Math::min);
+          }
+        } else {
           visit(target);
           low.merge(node, low.get(target), Math::min);
-        } else if (onStack.contains(target)) {
-          low.merge(node, index.get(target), Math::min);
         }
       }
       if (low.get(node).equals(index.get(node))) {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import dev.hodos.core.finding.Finding;
 import dev.hodos.core.graph.NodeKind;
+import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -98,7 +99,7 @@ class LinksGateTest {
         new FakeSpecTree(
             new TestGraphBuilder()
                 .document("README.md")
-                .unfollowable("README.md", 7, "read me.md")
+                .diagnostic("unfollowable-link", "read me.md", new Span("README.md", 7, 7))
                 .build(),
             Set.of("read me.md"));
 
@@ -134,7 +135,7 @@ class LinksGateTest {
                 .document("b.md")
                 .link("b.md", 2, "a.md#gone", "a.md#gone")
                 .link("a.md", 4, "a.md#gone", "a.md#gone")
-                .unfollowable("a.md", 3, "a b.md")
+                .diagnostic("unfollowable-link", "a b.md", new Span("a.md", 3, 3))
                 .link("a.md", 1, "z.md", "z.md")
                 .build(),
             Set.of());

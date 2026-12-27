@@ -7,45 +7,30 @@ import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
-import dev.hodos.core.org.render.Limits;
-import dev.hodos.core.org.render.OrgPages;
-import dev.hodos.core.org.render.Page;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 
 final class TestOrgGraphBuilder {
 
-  static final Limits LIMITS = new Limits(200, 400, 1000, 20);
+  private final dev.hodos.core.org.render.TestOrgGraphBuilder base;
 
-  private final Map<String, Node> nodes = new LinkedHashMap<>();
-  private final Map<String, String> texts = new HashMap<>();
-  private final List<Edge> edges = new ArrayList<>();
+  TestOrgGraphBuilder() {
+    this(new dev.hodos.core.org.render.TestOrgGraphBuilder());
+  }
+
+  TestOrgGraphBuilder(dev.hodos.core.org.render.TestOrgGraphBuilder base) {
+    this.base = base;
+  }
 
   TestOrgGraphBuilder container(String repository, String name, String context) {
-    Span model = new Span("model/workspace.json", 1, 1);
-    CanonicalId container = id(NodeKind.CONTAINER, "Shop/" + name);
-    put(new Node(container, NodeKind.CONTAINER, "architecture", model));
-    put(
-        new Node(
-            id(NodeKind.REPOSITORY, repository),
-            NodeKind.REPOSITORY,
-            "architecture",
-            new Span(repository, 1, 1)));
-    edges.add(edge(id(NodeKind.REPOSITORY, repository), EdgeKind.OWNS, container, model));
-    put(new Node(id(NodeKind.CONTEXT, context), NodeKind.CONTEXT, "architecture", model));
-    edges.add(edge(container, EdgeKind.PART_OF, id(NodeKind.CONTEXT, context), model));
+    base.container(repository, name, context);
     return this;
   }
 
   TestOrgGraphBuilder unowned(String name, String tags) {
-    put(
+    base.with(
         new Node(
-            id(NodeKind.CONTAINER, "Shop/" + name),
+            CanonicalId.namespaced("", NodeKind.CONTAINER.label(), "Shop/" + name),
             NodeKind.CONTAINER,
             "architecture",
             new Span("model/workspace.json", 5, 7),
@@ -54,9 +39,9 @@ final class TestOrgGraphBuilder {
   }
 
   TestOrgGraphBuilder repository(String name) {
-    put(
+    base.with(
         new Node(
-            id(NodeKind.REPOSITORY, name),
+            CanonicalId.namespaced("", NodeKind.REPOSITORY.label(), name),
             NodeKind.REPOSITORY,
             "architecture",
             new Span(name, 1, 1)));
@@ -64,9 +49,9 @@ final class TestOrgGraphBuilder {
   }
 
   TestOrgGraphBuilder repository(String name, String reason) {
-    put(
+    base.with(
         new Node(
-            id(NodeKind.REPOSITORY, name),
+            CanonicalId.namespaced("", NodeKind.REPOSITORY.label(), name),
             NodeKind.REPOSITORY,
             "architecture",
             new Span(name, 1, 1),
@@ -76,133 +61,47 @@ final class TestOrgGraphBuilder {
 
   TestOrgGraphBuilder instance(String path, String container) {
     Span model = new Span("model/workspace.json", 20, 22);
-    CanonicalId instance = id(NodeKind.INSTANCE, path);
-    put(new Node(instance, NodeKind.INSTANCE, "architecture", model));
+    CanonicalId instance = CanonicalId.namespaced("", NodeKind.INSTANCE.label(), path);
+    base.with(new Node(instance, NodeKind.INSTANCE, "architecture", model));
     if (container != null) {
-      edges.add(edge(instance, EdgeKind.RUNS, id(NodeKind.CONTAINER, container), model));
+      CanonicalId target = CanonicalId.namespaced("", NodeKind.CONTAINER.label(), container);
+      base.with(new Edge(instance, EdgeKind.RUNS, target, model, target.value(), ""));
     }
     return this;
   }
 
   TestOrgGraphBuilder relationship(String from, String to) {
-    edges.add(
-        edge(
-            id(NodeKind.CONTAINER, from),
+    CanonicalId target = CanonicalId.namespaced("", NodeKind.CONTAINER.label(), to);
+    base.with(
+        new Edge(
+            CanonicalId.namespaced("", NodeKind.CONTAINER.label(), from),
             EdgeKind.DEPENDS_ON,
-            id(NodeKind.CONTAINER, to),
-            new Span("model/workspace.json", 30, 32)));
+            target,
+            new Span("model/workspace.json", 30, 32),
+            target.value(),
+            ""));
     return this;
   }
 
-  TestOrgGraphBuilder entity(String repository, String name) {
-    return fact(NodeKind.ENTITY, repository, name, Map.of("description", "An order."));
+  TestOrgGraphBuilder placing() {
+    return container("shop-api", "Api", "Checkout").operation("shop-api", "Place");
   }
 
   TestOrgGraphBuilder operation(String repository, String name) {
-    return fact(NodeKind.OPERATION, repository, name, Map.of("entity", "Order"));
-  }
-
-  TestOrgGraphBuilder serving(String repository, String operation) {
-    return fact(
-        NodeKind.OPERATION, repository, operation, Map.of("verb", "GET", "path", "/orders"));
-  }
-
-  TestOrgGraphBuilder requesting(String repository, String name, String request) {
-    return fact(NodeKind.MESSAGE, repository, name, Map.of("request", request));
+    base.operation(repository, name, "Order");
+    return this;
   }
 
   TestOrgGraphBuilder publishing(String repository, String name, String queue) {
-    return fact(NodeKind.MESSAGE, repository, name, Map.of("publishes", queue));
-  }
-
-  TestOrgGraphBuilder fact(String repository, NodeKind kind, String name) {
-    return fact(kind, repository, name, Map.of());
-  }
-
-  private TestOrgGraphBuilder fact(
-      NodeKind kind, String repository, String name, Map<String, String> fields) {
-    put(
-        new Node(
-            id(kind, name),
-            kind,
-            "code",
-            new Span(repository + "/src/" + name + ".src", 3, 9),
-            new TreeMap<>(fields)));
+    base.publishing(repository, name, queue);
     return this;
   }
 
-  TestOrgGraphBuilder requirement(String file, int first, int last) {
-    put(
-        new Node(
-            id(NodeKind.REQUIREMENT, file + ":" + first),
-            NodeKind.REQUIREMENT,
-            "spec",
-            new Span(file, first, last)));
-    return this;
-  }
-
-  TestOrgGraphBuilder scenario(String file, int first, int last) {
-    put(
-        new Node(
-            id(NodeKind.SCENARIO, file + ":" + first),
-            NodeKind.SCENARIO,
-            "spec",
-            new Span(file, first, last)));
-    return this;
-  }
-
-  TestOrgGraphBuilder document(String path) {
-    put(new Node(new CanonicalId(path), NodeKind.DOCUMENT, "spec", new Span(path, 1, 1)));
-    return this;
-  }
-
-  TestOrgGraphBuilder shop() {
-    return container("shop-api", "Api", "Checkout")
-        .entity("shop-api", "Order")
-        .operation("shop-api", "Place");
-  }
-
-  TestOrgGraphBuilder webCallingApi() {
-    return container("shop-api", "Api", "Checkout")
-        .container("shop-web", "Web", "Checkout")
-        .serving("shop-api", "GET /orders")
-        .requesting("shop-web", "cart", "GET /orders");
-  }
-
-  TestOrgGraphBuilder text(String file, String text) {
-    texts.put(file, text);
-    return this;
-  }
-
-  FakeSpecTree tree(NodeKind kind) {
-    return tree(kind, texts);
-  }
-
-  FakeSpecTree tree(NodeKind kind, Map<String, String> held) {
-    return new FakeSpecTree(build(), Set.of(), Set.of(kind), Map.of(), Map.copyOf(held));
-  }
-
-  Map<String, String> committed() {
-    Map<String, String> pages = new HashMap<>();
-    for (Page page : new OrgPages(LIMITS, new FakeSpecFormat()).generate(build()).pages()) {
-      pages.put("organization/" + page.path(), page.text());
-    }
-    return pages;
+  TestOrgSpecBuilder specs() {
+    return new TestOrgSpecBuilder(base);
   }
 
   Graph build() {
-    return new Graph(new ArrayList<>(nodes.values()), edges, List.of());
-  }
-
-  private void put(Node node) {
-    nodes.put(node.id().value(), node);
-  }
-
-  private static CanonicalId id(NodeKind kind, String name) {
-    return CanonicalId.namespaced("", kind.label(), name);
-  }
-
-  private static Edge edge(CanonicalId from, EdgeKind kind, CanonicalId to, Span span) {
-    return new Edge(from, kind, to, span, to.value(), "");
+    return base.build();
   }
 }

@@ -38,11 +38,13 @@ class RemovedGateTest {
                         NodeKind.OPERATION,
                         "api",
                         new Span("api/contract.yaml", 8, 10)))
-                .removes(
-                    "dialect/changes#change:drop-export",
-                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
-                    "orders#requirement:orders-are-exported",
-                    "Orders are exported")
+                .edge(
+                    new TestLayerEdges()
+                        .removes(
+                            "dialect/changes#change:drop-export",
+                            new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
+                            "orders#requirement:orders-are-exported",
+                            "Orders are exported"))
                 .specifies(
                     "orders#requirement:orders-are-exported",
                     new Span("specs/orders/spec.md", 12, 12),
@@ -83,18 +85,7 @@ class RemovedGateTest {
     FakeSpecTree tree =
         new FakeSpecTree(
             new TestLayerBuilder()
-                .node("dialect/changes#change:drop-export", NodeKind.CHANGE)
-                .node("orders#requirement:orders-are-exported", NodeKind.REQUIREMENT)
-                .removes(
-                    "dialect/changes#change:drop-export",
-                    new Span("changes/drop-export/specs/orders/spec.md", 3, 3),
-                    "orders#requirement:orders-are-exported",
-                    "Orders are exported")
-                .unresolved(
-                    "orders#requirement:orders-are-exported",
-                    new Span("specs/orders/spec.md", 12, 12),
-                    "#operation:GET /exports",
-                    "GET /exports")
+                .droppingExport()
                 .node(
                     new Node(
                         new CanonicalId("#operation:GET /orders"),
@@ -129,11 +120,13 @@ class RemovedGateTest {
                         NodeKind.OPERATION,
                         "api",
                         new Span("api/contract.yaml", 4, 6)))
-                .removes(
-                    "dialect/changes#change:drop-export",
-                    new Span("changes/archive/drop-export/specs/orders/spec.md", 3, 3),
-                    "orders#requirement:orders-are-exported",
-                    "Orders are exported")
+                .edge(
+                    new TestLayerEdges()
+                        .removes(
+                            "dialect/changes#change:drop-export",
+                            new Span("changes/archive/drop-export/specs/orders/spec.md", 3, 3),
+                            "orders#requirement:orders-are-exported",
+                            "Orders are exported"))
                 .specifies(
                     "orders#requirement:orders-are-exported",
                     new Span("specs/orders/spec.md", 12, 12),

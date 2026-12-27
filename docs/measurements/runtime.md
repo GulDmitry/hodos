@@ -4,6 +4,26 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-27 `hodos check patterns` over hodos's own tree: one graph read, not one a requirement
+
+- Command: `hodos check patterns .` over hodos's own tree, one JFR run for the profile, three timed runs after the fix.
+  Machine load average 70 to 94 (other builds running): the times are not comparable with a quiet machine.
+- Profile (one run, 319 s): the hot frames were `Node.equals` and `OwnCode.nested`, reached through `DirectoryTree.graph()`,
+  which rebuilt the whole graph on each call; `Requirements.statement` called it once per requirement, and re-read and
+  re-split the page each time.
+- After the fix (`Requirements.statements` reads the graph and each page once): 19.9 s (cold JVM), 10.4 s and 12.8 s.
+- Then `OwnCode.nested`, quadratic in the nodes, took each requirement's nodes of its own file only (`OwnCode.byFile`);
+  not re-timed whole, so its gain is unmeasured.
+- Led to: the fix of `patterns`; `Class: gate-performance` in the commit.
+
+## 2026-12-27 the cached gates run at once
+
+- Command: `hodos check` over hodos's own tree, the common pool's parallelism 0 (serial) against the default (at once);
+  the JSON findings compared with `cmp`. Load average 70 to 94.
+- Serial 369 s, at once 554 s, one run each: the findings were byte-equal. Runs 2 and 3 were stopped as noise. The time
+  is unmeasured until a quiet machine re-runs it; only the equality is a result, pinned by `CachedGatesTest`.
+- Led to: the gates stay at once, collected in gate order; the speed claim is open.
+
 ## 2026-12-27 the files a fresh session loads at start
 
 - Command: `wc -c` over the four always-loaded files; tokens estimated as bytes / 4 (unmeasured against a billed first turn).
@@ -17,9 +37,9 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
 | loop prompt (`local/loop/prompt.md`) | 8846 | 8954 |
 | total | 23018 (about 5.8 K tokens) | 23106 (about 5.8 K tokens) |
 
-- The trim removed a rule `AGENTS.md` already holds (one task, one commit, the gate) and two repeats in the loop prompt; the
+- The trim removed a rule `AGENTS.md` already holds (one task, one commit, the gate) and two repeats in the loop prompt. The
   speed rules added to the prompt cost the same bytes back, and the memory index grew by one line. Net: unchanged.
-- The four files are a small part of a start; the larger parts are tools and skills, so the next cut is per-project plugin
+- The four files are a small part of a start. The larger parts are tools and skills, so the next cut is per-project plugin
   and built-in tool settings (jagt's agent-work page measured 64.5 K to 43 K that way), not these files. Not measured here.
 - Led to: the speed and sub-agent rules in the loop prompt and build brief; no further trim of these files.
 

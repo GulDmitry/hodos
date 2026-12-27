@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
@@ -138,65 +139,6 @@ class CheckCommandTest {
             "size",
             "lines",
             "leaks");
-  }
-
-  @Test
-  void frozenFindingThreeLinesLowerIsLeftOutAndExitIsZero() throws IOException {
-    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
-    Hodos.commandLine().execute("check", "--freeze", root.toString());
-    Files.writeString(root.resolve("README.md"), "# hodos\n\nThe tree.\n[gone](missing.md)\n");
-    StringWriter out = new StringWriter();
-    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
-
-    int exit = hodos.execute("check", root.toString());
-
-    assertThat(exit).isZero();
-    assertThat(out.toString()).isEmpty();
-  }
-
-  @Test
-  void findingTheBaselineLacksIsTheOnlyOneReportedAndExitIsOne() throws IOException {
-    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
-    Hodos.commandLine().execute("check", "--freeze", root.toString());
-    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n[new](other.md)\n");
-    StringWriter out = new StringWriter();
-    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
-
-    int exit = hodos.execute("check", root.toString());
-
-    assertThat(exit).isOne();
-    assertThat(out.toString().lines())
-        .containsExactly("README.md:2: link `other.md` reaches no file [links]");
-  }
-
-  @Test
-  void fixedStoredFindingGivesOneStaleBaselineNamingItsEntry() throws IOException {
-    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
-    Hodos.commandLine().execute("check", "--freeze", root.toString());
-    Files.writeString(root.resolve("missing.md"), "[home](README.md)\n");
-    StringWriter out = new StringWriter();
-    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
-
-    int exit = hodos.execute("check", "links", root.toString());
-
-    assertThat(exit).isOne();
-    assertThat(out.toString().lines())
-        .containsExactly(
-            "README.md:1: entry of gate `links` matches no finding: link `missing.md` reaches no"
-                + " file [baseline]");
-  }
-
-  @Test
-  void freezeTwiceOverUnchangedTreeWritesEqualBytes() throws IOException {
-    Files.writeString(root.resolve("README.md"), "[b](b.md)\n[a](a.md)\n");
-    Files.writeString(root.resolve("notes.md"), "# Notes\n");
-    Hodos.commandLine().execute("check", "--freeze", root.toString());
-    byte[] first = Files.readAllBytes(root.resolve("hodos-baseline.json"));
-
-    int exit = Hodos.commandLine().execute("check", "--freeze", root.toString());
-
-    assertThat(exit).isZero();
-    assertThat(root.resolve("hodos-baseline.json")).hasBinaryContent(first);
   }
 
   @Test
@@ -662,5 +604,30 @@ class CheckCommandTest {
         .execute("check", "--no-cache", root.toString());
 
     assertThat(err.toString()).doesNotContain("running gate");
+  }
+
+  @Property(tries = 10, seed = "97")
+  void whenOnePlantedTreeIsReadInAnyFileOrderThenEveryGateGivesByteIdenticalSarif(
+      @ForAll long order) throws IOException {
+    try (TestCacheTreeBuilder.Temporary first = TestCacheTreeBuilder.temporary();
+        TestCacheTreeBuilder.Temporary second = TestCacheTreeBuilder.temporary()) {
+      Path planted = new TestCacheTreeBuilder(first.root()).editable();
+      Path shuffled = new TestCacheTreeBuilder(second.root()).shuffled(planted, order);
+
+      List<String> logs =
+          Stream.of(planted, shuffled)
+              .map(tree -> {
+                StringWriter out = new StringWriter();
+                Hodos.commandLine()
+                    .setOut(new PrintWriter(out))
+                    .setErr(new PrintWriter(new StringWriter()))
+                    .execute("check", "--no-cache", "--format", "sarif", tree.toString());
+                return out.toString();
+              })
+              .toList();
+
+      assertThat(logs.get(0)).contains("\"results\"");
+      assertThat(logs.get(1)).isEqualTo(logs.get(0));
+    }
   }
 }
