@@ -41,6 +41,25 @@ jobs:
           path: '**/build/reports/pitest'
           if-no-files-found: warn
 
+  scan:
+    name: known vulnerabilities in the locks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: release
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            scan
+            source
+            --lockfile=gradle.lockfile
+            --lockfile=buildscript-gradle.lockfile
+
   gate-uncached:
     name: gate, nothing cached
     runs-on: ubuntu-24.04

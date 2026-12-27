@@ -148,10 +148,10 @@ cli ──► check ──► core
 
 | workflow | runs on | does |
 |----------|---------|------|
-| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs; `native` builds the binary on Linux and runs `nativeSmokeTest`; `dependency review` refuses a request adding a vulnerable dependency |
+| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs; `native` builds the binary on Linux and runs `nativeSmokeTest`; `dependency review` refuses a request adding a vulnerable dependency, and runs only when the request's diff touches a lockfile, `gradle/libs.versions.toml` or `gradle/verification-metadata.xml`: a per-push check reads no live data a request did not change |
 | `codeql.yml` | a pull request, a push to `main` or `release`, weekly | CodeQL over the Java sources, compiled by Gradle, and over the workflows |
 | `scorecard.yml` | a push to `main`, a branch-protection change, weekly | OpenSSF Scorecard, published, its SARIF in the Security tab |
-| `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD` with its reports kept; `gate --rerun-tasks` with no cache, both on the head of `release` |
+| `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD` with its reports kept; `gate --rerun-tasks` with no cache, both on the head of `release`; `scan` runs osv-scanner over the Gradle locks, so a vulnerability published overnight reds the nightly, never an unrelated request |
 | `secret-scan.yml` | a pull request, a push to `main` or `release` | gitleaks over every commit |
 | `release.yml` | a `v*` tag, on demand | the gate; then the distribution with its SBOM scanned by osv-scanner, and a binary per platform run against the JVM distribution; on a tag, `SHA256SUMS`, provenance and the SBOM attested, and a draft release ([0020](docs/decisions/0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md)) |
 
