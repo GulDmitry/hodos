@@ -65,6 +65,10 @@ final class CodeBase {
         .collect(Collectors.toMap(row -> row[0], row -> Set.of(row[1].split(",", -1))));
   }
 
+  boolean isDirectory(String file) {
+    return Files.isDirectory(root.resolve(file));
+  }
+
   String text(String file) {
     try {
       return Files.readString(root.resolve(file));
