@@ -4,6 +4,51 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-28 the index folder at any size: header, block skipping, write, per-page scan, one edited page
+
+- Its stand: [`stand/measurements/2026-12-28-any-size/`](../../stand/measurements/2026-12-28-any-size/) holds every number.
+- Command: a throwaway Java harness (not kept) over `TestGeneratedTreeBuilder(7, n)`, n = 10, 100, 1000 capabilities
+  (101, 1001, 10001 nodes), at `628ab160` (index code equal to `55aaaf0b`, the green gate of HODOS-98). Counters wrap
+  `IndexReads`; file opens come from JFR. One laptop-class machine with other builds running: times are single runs, row
+  and block counts are exact.
+- Line 1, header entries read by a search for `capability`, a word in every node: 1, 8 and 79 entries (one a 128-posting
+  block, so 0.8 % of the nodes); the first 10 lines read 1, 8 and 71 blocks. With `--kind requirement` the ask doubles
+  until enough requirements pass, and each round re-reads the header and the blocks: 632 entries and 568 blocks at
+  n = 1000, eight times one round.
+- Line 2, `Bm25.top` over 20 queries of 2 to 4 words: 0 of 1475 blocks skipped at n = 1000 (0 of 64 and 0 of 187 at 10 and
+  100), results equal to the exhaustive ranking in 20 of 20; the same on a public OpenSpec tree (6290 nodes, 20 queries
+  from its 300 commonest words): 0 of 257. In that tree 1090 of 1429 blocks have a max weight below their word's max, so
+  the weights do differ; the blocks are already visited by bound, and the bound sums of the other words keep every block
+  alive. Only a one-word search skipped any (8 of 79 blocks, ties).
+- Line 3, `IndexFolder.write` of the whole index: 13 to 21, 28 to 45 and 186 to 261 ms; a cold build is 2 to 4.5 s, so the
+  write is under a tenth of it. Only `postings-raw` passes 50000 entries (121483, 3 runs, at n = 1000); the biggest
+  other table is `nodes` with 10001 rows, held in one run. The 64-run fan-in of the re-merge is reached at about 3.2
+  million raw entries, 26000 capabilities by extrapolation of 121 entries a capability (an estimate). A build at 10000
+  capabilities through `hodos index` did not finish in 9.5 minutes and was killed, so no run above n = 1000 measured
+  `write` itself.
+- Line 4: `IndexStats` already holds the flat index's sums (`proseLengths`, `fixedChars`, `stores`), and a page of the
+  whole-tree flat index reads one batch (32 requirement rows) at any n: nothing to move there. What is left is a scan
+  where `flatStats` is empty: a capability prefix, a store, a shape other than the full one. That scan reads every
+  requirement id of its scope on each page: 72, 432 and 4032 rows, 7 to 18, 53 to 70 and 516 to 601 ms. For two stores
+  (file names rewritten over the real tables; the generated tree has no organization layout) `FlatIndex.stores` also
+  renders every store whole on each page: 161, 3802 and 128829 rows, 8 to 17 s a page at n = 1000.
+- Line 5, one edited page, the paged path (`FreshIndex` over a `DirectoryTree`): 1 segment compiled, 1 source opened,
+  all n + 1 segment files read, every table rewritten; 154, 279 and 1024 ms against 432, 509 and 2605 ms for a rebuild
+  with the segments kept (4.2 s against 7.6 s at n = 3000). The cost of an edit is still linear in n.
+  Through `hodos index` (`Indexing`) no segment is ever kept: the tree it builds is a `LayerTree`, not a `PagedTree`, so
+  `FreshIndex` compiles the whole tree, and an edit opens every source and costs a full build: 4.8 s at n = 1000, 44 s at
+  n = 3000 (cold 4.5 and 32 s, so more than linear).
+- Led to: line 1 keeps the header as it is, no layered header before 1.0; the doubling rounds of a kind-filtered search
+  are the cost to cut (keep the postings across rounds), not built. Line 2 keeps the block layout, no weight order; block
+  skipping is unproven on every query set tried. Line 3 keeps 50000 and no buckets for now; re-measure at 20000
+  capabilities or more. Line 4 builds no new sums in `IndexStats` for the whole tree; it asks for per-store sums there and
+  a `Lines` over the stores instead of a whole render a page (not built); one defect fixed here: `StoreReads` read 512
+  rows to return 32, now `min(512, most)`: rows a page for two stores 128829 to 26867 and 8 to 17 s to 2.7 to 2.9 s at
+  n = 1000, pinned by `StoreReadsTest`. Line 5 moves neither `texts` nor the in-memory declarations behind the table
+  yet: the N segment reads and the full rewrite dominate, so first `Indexing` must take the paged path (a `LayerTree`
+  that is a `PagedTree`, not built), then re-measure. A 10000-capability build through `hodos index` is the open
+  scale case.
+
 ## 2026-12-27 `hodos check patterns` over hodos's own tree: one graph read, not one a requirement
 
 - Command: `hodos check patterns .` over hodos's own tree, one JFR run for the profile, three timed runs after the fix.

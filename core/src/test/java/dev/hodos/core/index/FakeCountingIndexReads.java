@@ -7,6 +7,7 @@ final class FakeCountingIndexReads extends ForwardingIndexReads {
 
   private final IndexReads reads;
   private final List<Integer> blocksRead = new ArrayList<>();
+  private int requirementRowsRead;
 
   FakeCountingIndexReads(IndexReads reads) {
     super(reads);
@@ -15,6 +16,17 @@ final class FakeCountingIndexReads extends ForwardingIndexReads {
 
   List<Integer> blocksRead() {
     return blocksRead;
+  }
+
+  int requirementRowsRead() {
+    return requirementRowsRead;
+  }
+
+  @Override
+  public List<IndexNode> requirements(String afterId, int most) {
+    List<IndexNode> rows = reads.requirements(afterId, most);
+    requirementRowsRead += rows.size();
+    return rows;
   }
 
   @Override

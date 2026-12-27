@@ -22,7 +22,8 @@ final class StoreReads extends ForwardingIndexReads {
   public List<IndexNode> requirements(String afterId, int most) {
     List<IndexNode> kept = new ArrayList<>();
     String after = afterId;
-    List<IndexNode> batch = reads.requirements(after, BATCH);
+    int size = Math.min(BATCH, most);
+    List<IndexNode> batch = reads.requirements(after, size);
     while (!batch.isEmpty() && kept.size() < most) {
       for (IndexNode node : batch) {
         if (kept.size() < most
@@ -31,7 +32,7 @@ final class StoreReads extends ForwardingIndexReads {
         }
       }
       after = batch.getLast().id();
-      batch = reads.requirements(after, BATCH);
+      batch = reads.requirements(after, size);
     }
     return kept;
   }
