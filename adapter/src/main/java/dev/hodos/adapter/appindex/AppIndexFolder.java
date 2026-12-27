@@ -38,6 +38,7 @@ public final class AppIndexFolder implements AppIndexStore {
           .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
           .disable(MapperFeature.SORT_CREATOR_PROPERTIES_FIRST)
           .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+          .enable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES)
           .defaultPrettyPrinter(
               new DefaultPrettyPrinter().withObjectIndenter(new DefaultIndenter("  ", "\n")))
           .build();
@@ -76,11 +77,11 @@ public final class AppIndexFolder implements AppIndexStore {
       return Optional.empty();
     }
     try {
-      return Optional.of(
-          new AppIndex(
-              mapper.readValue(Files.readString(json), Stored.class).cards().stream()
-                  .map(StoredCard::card)
-                  .toList()));
+      Stored stored = mapper.readValue(Files.readString(json), Stored.class);
+      if (stored == null) {
+        throw new IllegalArgumentException("the stored file holds null");
+      }
+      return Optional.of(new AppIndex(stored.cards().stream().map(StoredCard::card).toList()));
     } catch (JacksonException | IllegalArgumentException e) {
       throw new UnreadableAppIndex("Cannot parse " + json, e);
     } catch (IOException e) {

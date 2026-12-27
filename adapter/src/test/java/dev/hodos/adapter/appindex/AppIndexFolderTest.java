@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AppIndexFolderTest {
 
@@ -73,9 +75,17 @@ class AppIndexFolderTest {
     assertThat(new AppIndexFolder(first).read()).contains(index);
   }
 
-  @Test
-  void storedFileThatIsNoAppIndexIsRefusedAndNotReadAsNone() throws IOException {
-    Files.writeString(first.resolve("app-index.json"), "{\"cards\": 7}");
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"cards\": 7}",
+        "{\"cards\": null}",
+        "null",
+        "{\"cards\": [{\"id\": \"a\", \"title\": \"A\", \"fingerprint\": \"f\","
+            + " \"preconditions\": null, \"steps\": [], \"states\": []}]}"
+      })
+  void storedFileThatIsNoAppIndexIsRefusedAndNotReadAsNone(String stored) throws IOException {
+    Files.writeString(first.resolve("app-index.json"), stored);
 
     assertThatThrownBy(() -> new AppIndexFolder(first).read())
         .isInstanceOf(UnreadableAppIndex.class);
