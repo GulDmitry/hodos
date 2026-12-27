@@ -188,7 +188,9 @@ class OrgGenerateCommandTest {
             .execute("org", "generate", root.toString());
 
     assertThat(exit).isZero();
-    assertThat(err.toString()).doesNotContain("duplicate-id");
+    assertThat(err.toString())
+        .doesNotContain("duplicate-id")
+        .contains("ambiguous-call: GET /health");
     assertThat(Files.readString(root.resolve("organization/business/checkout/general/facts.md")))
         .contains("`#operation:spring:shop/GET /health`")
         .doesNotContain("depends on");

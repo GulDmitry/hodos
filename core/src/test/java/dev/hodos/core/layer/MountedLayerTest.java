@@ -46,4 +46,26 @@ class MountedLayerTest {
   void wordNoFactOfTheMountHoldsNamesTheIdWithoutAMount() {
     assertThat(layer.named("GET /other")).contains(unheld);
   }
+
+  @Test
+  void pathStartingWithASlashJoinsTheMountWithExactlyOne() {
+    CanonicalId screen = CanonicalId.namespaced("", "screen", "angular:/cart");
+    MountedLayer web =
+        new MountedLayer(
+            "shop-web",
+            new FakeLayerSource(
+                Set.of(NodeKind.SCREEN),
+                new Graph(
+                    List.of(
+                        new Node(
+                            screen, NodeKind.SCREEN, "angular", new Span("shop-web/r.ts", 1, 1))),
+                    List.of(),
+                    List.of()),
+                Map.of("/cart", screen)));
+
+    assertThat(web.facts().nodes())
+        .extracting(node -> node.id().value())
+        .containsExactly("#screen:angular:shop-web/cart");
+    assertThat(web.named("shop-web/cart")).contains(web.facts().nodes().getFirst().id());
+  }
 }

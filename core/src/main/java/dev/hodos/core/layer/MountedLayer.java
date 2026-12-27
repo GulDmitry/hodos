@@ -13,18 +13,19 @@ import java.util.stream.Collectors;
 
 /**
  * A layer that read one mount, its fact ids carrying the mount after the layer: {@code
- * operation:spring:shop/GET /health}. A word names its fact whole or with the mount as a prefix; a
- * word no fact of the mount holds names the id without a mount, one for every mount.
+ * operation:spring:shop/GET /health}. A word names its fact whole or with the mount as a prefix,
+ * one slash between; a word no fact of the mount holds names the id without a mount, one for every
+ * mount.
  */
 public final class MountedLayer implements LayerSource {
 
-  private final String prefix;
+  private final String mount;
   private final LayerSource layer;
   private final Set<CanonicalId> held;
   private final Graph facts;
 
   public MountedLayer(String mount, LayerSource layer) {
-    this.prefix = mount + "/";
+    this.mount = mount;
     this.layer = layer;
     held = layer.facts().nodes().stream().map(Node::id).collect(Collectors.toSet());
     List<Node> nodes =
@@ -60,15 +61,20 @@ public final class MountedLayer implements LayerSource {
 
   @Override
   public Optional<CanonicalId> named(String word) {
-    return layer
-        .named(word.startsWith(prefix) ? word.substring(prefix.length()) : word)
-        .map(id -> held.contains(id) ? carry(id) : id);
+    Optional<CanonicalId> whole = layer.named(word);
+    if (whole.isEmpty() && word.startsWith(mount + "/")) {
+      String rest = word.substring(mount.length() + 1);
+      whole = layer.named(rest).or(() -> layer.named("/" + rest));
+    }
+    return whole.map(id -> held.contains(id) ? carry(id) : id);
   }
 
   private CanonicalId carry(CanonicalId id) {
     String local = id.local().orElseThrow();
     int layerEnd = local.indexOf(':', local.indexOf(':') + 1);
+    String word = local.substring(layerEnd + 1);
     return CanonicalId.declared(
-        id.scope(), local.substring(0, layerEnd + 1) + prefix + local.substring(layerEnd + 1));
+        id.scope(),
+        local.substring(0, layerEnd + 1) + mount + (word.startsWith("/") ? "" : "/") + word);
   }
 }
