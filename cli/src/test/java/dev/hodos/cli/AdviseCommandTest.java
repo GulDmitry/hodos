@@ -129,4 +129,38 @@ class AdviseCommandTest {
 
     assertThat(exit).isEqualTo(2);
   }
+
+  @Test
+  void aSecondAdviseOverAnUnchangedTreePrintsTheSameAdvice()
+      throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("advise");
+    StringWriter first = new StringWriter();
+    StringWriter second = new StringWriter();
+    Hodos.commandLine().setOut(new PrintWriter(first)).execute("advise", tree.toString());
+
+    Hodos.commandLine().setOut(new PrintWriter(second)).execute("advise", tree.toString());
+
+    assertThat(second.toString()).contains("flatten-index").isEqualTo(first.toString());
+    try (Stream<Path> entries = Files.list(tree.resolve(".hodos/cache"))) {
+      assertThat(entries.map(entry -> entry.getFileName().toString()))
+          .filteredOn(name -> name.matches("[0-9a-f]{64}"))
+          .hasSize(2);
+    }
+  }
+
+  @Test
+  void adviceIsComputedAgainWhileLeakIsReported() throws IOException, URISyntaxException {
+    Path tree = new TestTreeBuilder(root).stand("advise");
+    Files.writeString(tree.resolve("leak-terms.local.txt"), "orders\n");
+    StringWriter uncached = new StringWriter();
+    StringWriter cached = new StringWriter();
+    Hodos.commandLine()
+        .setOut(new PrintWriter(uncached))
+        .execute("advise", "--no-cache", tree.toString());
+
+    Hodos.commandLine().setOut(new PrintWriter(cached)).execute("advise", tree.toString());
+
+    assertThat(cached.toString()).contains("flatten-index").isEqualTo(uncached.toString());
+    assertThat(tree.resolve(".hodos/cache")).doesNotExist();
+  }
 }

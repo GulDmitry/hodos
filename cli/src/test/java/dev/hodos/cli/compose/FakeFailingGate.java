@@ -1,4 +1,4 @@
-package dev.hodos.cli;
+package dev.hodos.cli.compose;
 
 import dev.hodos.core.gate.Gate;
 import dev.hodos.core.gate.GateResult;

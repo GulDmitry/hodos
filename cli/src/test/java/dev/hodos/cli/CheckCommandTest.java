@@ -5,13 +5,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.constraints.IntRange;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
 class CheckCommandTest {
@@ -213,5 +225,442 @@ class CheckCommandTest {
 
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains("No directory to read: " + root.resolve("missing"));
+  }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @MethodSource("dev.hodos.cli.TestCacheTreeBuilder#cacheTrees")
+  void uncachedColdAndWarmRunsPrintTheSame(String source, String fixture)
+      throws IOException, URISyntaxException {
+    Path tree = new TestCacheTreeBuilder(root).tree(source, fixture);
+    String uncached = TestCacheTreeBuilder.printed(tree, "--no-cache");
+
+    String cold = TestCacheTreeBuilder.printed(tree);
+    String warm = TestCacheTreeBuilder.printed(tree);
+
+    assertThat(cold).isEqualTo(uncached);
+    assertThat(warm).isEqualTo(uncached);
+  }
+
+  @Test
+  void hodosOwnSpecsDocsAndBacklogReadTheSameWithAndWithoutTheCache() throws IOException {
+    Path tree = new TestCacheTreeBuilder(root).ownPages();
+    String uncached = TestCacheTreeBuilder.printed(tree, "--no-cache");
+
+    String cold = TestCacheTreeBuilder.printed(tree);
+    String warm = TestCacheTreeBuilder.printed(tree);
+
+    assertThat(cold).isEqualTo(uncached);
+    assertThat(warm).isEqualTo(uncached);
+  }
+
+  @Property
+  void afterRandomEditToRandomFileTheCachedRunEqualsTheUncachedRun(
+      @ForAll TestCacheTreeBuilder.Edit edit, @ForAll @IntRange(max = 30) int file)
+      throws IOException {
+    try (TestCacheTreeBuilder.Temporary folder = TestCacheTreeBuilder.temporary()) {
+      TestCacheTreeBuilder builder = new TestCacheTreeBuilder(folder.root());
+      Path tree = builder.editable();
+      TestCacheTreeBuilder.printed(tree);
+      builder.edited(edit, file);
+
+      String cached = TestCacheTreeBuilder.printed(tree);
+
+      assertThat(cached).isEqualTo(TestCacheTreeBuilder.printed(tree, "--no-cache"));
+    }
+  }
+
+  @ParameterizedTest
+  @EnumSource(TestCacheTreeBuilder.Damage.class)
+  void warmCacheWithEveryEntryDamagedStillPrintsTheUncachedOutput(
+      TestCacheTreeBuilder.Damage damage) throws IOException {
+    TestCacheTreeBuilder builder = new TestCacheTreeBuilder(root);
+    Path tree = builder.editable();
+    String uncached = TestCacheTreeBuilder.printed(tree, "--no-cache");
+    TestCacheTreeBuilder.printed(tree);
+    builder.damagedCache(damage);
+
+    String damaged = TestCacheTreeBuilder.printed(tree);
+
+    assertThat(damaged).isEqualTo(uncached);
+  }
+
+  @Test
+  void aCheckKeepsItsEntriesUnderTheTreesCacheFolder() throws IOException {
+    Files.createDirectories(root.resolve("src/main/java"));
+    Files.writeString(root.resolve("src/main/java/Order.java"), "class Order {}\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {sources: [src/main/java]}\n");
+    Files.writeString(root.resolve("README.md"), "# hodos\n");
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", root.toString());
+
+    assertThat(root.resolve(".hodos/cache/CACHEDIR.TAG")).exists();
+    try (Stream<Path> entries = Files.list(root.resolve(".hodos/cache"))) {
+      assertThat(entries.map(entry -> entry.getFileName().toString()))
+          .filteredOn(name -> name.matches("[0-9a-f]{64}"))
+          .isNotEmpty();
+    }
+  }
+
+  @Test
+  void noCacheReadsAndWritesNothingUnderTheCacheFolder() throws IOException {
+    Files.writeString(root.resolve("README.md"), "# hodos\n");
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", "--no-cache", root.toString());
+
+    assertThat(root.resolve(".hodos/cache")).doesNotExist();
+  }
+
+  @Test
+  void aSecondCheckOverAnUnchangedTreePrintsTheSameFindingsAndNotices() throws IOException {
+    Files.writeString(root.resolve("README.md"), "# hodos\n\n[gone](missing.md)\n");
+    Files.writeString(root.resolve("notes.md"), "# Notes\n");
+    StringWriter firstOut = new StringWriter();
+    StringWriter firstErr = new StringWriter();
+    StringWriter secondOut = new StringWriter();
+    StringWriter secondErr = new StringWriter();
+    Hodos.commandLine()
+        .setOut(new PrintWriter(firstOut))
+        .setErr(new PrintWriter(firstErr))
+        .execute("check", root.toString());
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(secondOut))
+            .setErr(new PrintWriter(secondErr))
+            .execute("check", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(secondOut.toString()).contains("[links]").isEqualTo(firstOut.toString());
+    assertThat(secondErr.toString()).contains("matches no document").isEqualTo(firstErr.toString());
+  }
+
+  @Test
+  void aFileCreatedOutsideTheTreeWhereBrokenLinkPointedClearsItsFinding() throws IOException {
+    Path tree = Files.createDirectories(root.resolve("tree"));
+    Files.writeString(tree.resolve("README.md"), "# hodos\n\n[out](../outside.md)\n");
+    StringWriter first = new StringWriter();
+    StringWriter second = new StringWriter();
+    Hodos.commandLine().setOut(new PrintWriter(first)).execute("check", tree.toString());
+    Files.writeString(root.resolve("outside.md"), "# Outside\n");
+
+    Hodos.commandLine().setOut(new PrintWriter(second)).execute("check", tree.toString());
+
+    assertThat(first.toString()).contains("[links]");
+    assertThat(second.toString()).doesNotContain("[links]");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "leak-terms.local.txt, ACME, leaks",
+    ".cursor/rules/style.mdc, Use tabs.\u200B, hidden",
+    "agnix.json, '{\"version\": \"0.66.2\", \"diagnostics\": [{\"level\": \"error\","
+        + " \"rule\": \"AS-001\", \"file\": \"AGENTS.md\", \"line\": 1, \"column\": 1,"
+        + " \"message\": \"No front matter\"}]}', agents"
+  })
+  void fileOutsideTheSourcesWrittenAfterWarmRunIsReportedByItsGate(
+      String file, String text, String gate) throws IOException {
+    Files.createDirectories(root.resolve(".git"));
+    Files.writeString(root.resolve(".gitignore"), "*.local.txt\n");
+    Files.writeString(root.resolve("README.md"), "# ACME notes\n");
+    Files.writeString(root.resolve("hodos.yml"), "agents: {report: agnix.json}\n");
+    Files.writeString(root.resolve("agnix.json"), "{\"version\": \"0.66.2\", \"diagnostics\": []}");
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", root.toString());
+    Files.createDirectories(Objects.requireNonNull(root.resolve(file).getParent()));
+    Files.writeString(root.resolve(file), text);
+    StringWriter out = new StringWriter();
+
+    int exit = Hodos.commandLine().setOut(new PrintWriter(out)).execute("check", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString()).contains("[" + gate + "]");
+  }
+
+  @Test
+  void noCacheEntryHoldsLeakTerm() throws IOException {
+    Files.createDirectories(root.resolve(".git"));
+    Files.writeString(root.resolve(".gitignore"), "*.local.txt\n");
+    Files.writeString(root.resolve("leak-terms.local.txt"), "ACME\n");
+    Files.writeString(root.resolve("README.md"), "# hodos\n\n[gone](ACME.md)\n");
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", root.toString());
+
+    Files.createDirectories(root.resolve(".hodos/cache"));
+    try (Stream<Path> entries = Files.walk(root.resolve(".hodos/cache"))) {
+      assertThat(entries.filter(Files::isRegularFile))
+          .allSatisfy(entry -> assertThat(Files.readString(entry)).doesNotContain("ACME"));
+    }
+  }
+
+  @Test
+  void aSingleGateRunWritesNoRunEntry() throws IOException {
+    Files.writeString(root.resolve("README.md"), "# hodos\n\n[gone](missing.md)\n");
+
+    Hodos.commandLine()
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", "links", root.toString());
+
+    assertThat(root.resolve(".hodos/cache")).doesNotExist();
+  }
+
+  @Test
+  void checkDriftSinceRevisionReportsTheRewordedRequirement() throws Exception {
+    Path spec = new TestTreeBuilder(root).specNamingLedger(TestTreeBuilder.LEDGER_PAGE);
+    new TestGitRepositoryBuilder(root).commitAll("a");
+    Files.writeString(spec, TestTreeBuilder.LEDGER_PAGE.replace("pay through", "pay once through"));
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .setErr(new PrintWriter(new StringWriter()))
+            .execute("check", "drift", root.toString(), "--since", "HEAD", "--no-cache");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .isEqualTo(
+            "openspec/specs/pay/spec.md:8: requirement `pay#requirement:a-user-pays` was reworded"
+                + " while the code it names stood still: `Ledger` [drift, advisory]\n");
+  }
+
+  @Test
+  void aSuspectLinkIsReportedUntilItIsStampedAgain() throws Exception {
+    Path spec = new TestTreeBuilder(root).specNamingLedger(TestTreeBuilder.LEDGER_PAGE);
+    CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(new StringWriter()));
+    hodos.execute("check", root.toString(), "--stamp", "--no-cache");
+    Files.writeString(spec, TestTreeBuilder.LEDGER_PAGE.replace("pay through", "pay once through"));
+    StringWriter suspect = new StringWriter();
+    StringWriter restamped = new StringWriter();
+
+    int before =
+        hodos
+            .setOut(new PrintWriter(suspect))
+            .execute("check", "stamps", root.toString(), "--no-cache");
+    hodos
+        .setOut(new PrintWriter(new StringWriter()))
+        .execute("check", root.toString(), "--stamp", "--no-cache");
+    int after =
+        hodos
+            .setOut(new PrintWriter(restamped))
+            .execute("check", "stamps", root.toString(), "--no-cache");
+
+    assertThat(before).isOne();
+    assertThat(suspect.toString())
+        .isEqualTo(
+            "openspec/specs/pay/spec.md:9: link `pay#requirement:a-user-pays` mentions"
+                + " `#code:Ledger` is suspect: its specification end changed since it was"
+                + " stamped; review it and run `hodos check --stamp` [stamps]\n");
+    assertThat(after).isZero();
+    assertThat(restamped.toString()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"notes.yml", "hodos.yml"})
+  void aTreeWithoutConfigurationFileOrNamingTheProfileOpenspecRunsTheGateOnItsDefaults(String file)
+      throws IOException {
+    Files.writeString(root.resolve(file), "profile: openspec\n");
+    Files.writeString(root.resolve("README.md"), "[check](check.md)\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isOne();
+    assertThat(out.toString().lines())
+        .containsExactly("README.md:1: link `check.md` reaches no file [links]");
+  }
+
+  @Test
+  void treeWithoutConfigurationRootsEverySpecAndActiveChangeAndExemptsArchivedOnes()
+      throws IOException {
+    Files.writeString(root.resolve("README.md"), "# routes\n");
+    Files.createDirectories(root.resolve("openspec/specs/routes"));
+    Files.writeString(
+        root.resolve("openspec/specs/routes/spec.md"),
+        """
+        # Routes Specification
+
+        ## Purpose
+        Every route names its page.
+
+        ## Requirements
+
+        ### Requirement: A route names a page
+        Every route SHALL name a page.
+        #### Scenario: A route without a page
+        - **WHEN** a route names no page **THEN** the route is reported
+        """);
+    Files.createDirectories(root.resolve("openspec/changes/abc-42/specs/routes"));
+    Files.writeString(root.resolve("openspec/changes/abc-42/proposal.md"), "## Why\n\nRoutes.\n");
+    Files.writeString(
+        root.resolve("openspec/changes/abc-42/specs/routes/spec.md"),
+        """
+        ## ADDED Requirements
+
+        ### Requirement: A route is new
+        Every route SHALL be new.
+        #### Scenario: A new route
+        - **WHEN** a route is added
+        - **THEN** it is new
+        """);
+    Files.createDirectories(
+        root.resolve("openspec/changes/archive/2026-01-01-abc-41/specs/routes"));
+    Files.writeString(
+        root.resolve("openspec/changes/archive/2026-01-01-abc-41/proposal.md"), "## Why\n");
+    Files.writeString(
+        root.resolve("openspec/changes/archive/2026-01-01-abc-41/specs/routes/spec.md"),
+        "## MODIFIED Requirements\n\n### Requirement: A route is gone\nNo route SHALL go.\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", root.toString());
+
+    assertThat(out.toString()).isEmpty();
+    assertThat(exit).isZero();
+  }
+
+  @Test
+  void aChangelogPastEveryBudgetWithoutConfigurationGivesNoSizeFinding() throws IOException {
+    Files.writeString(
+        root.resolve("CHANGELOG.md"),
+        "# Changelog\n\n## 2.0.0\n\n- "
+            + "word ".repeat(45)
+            + "ends here.\n"
+            + "- a line\n".repeat(600));
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "size", root.toString());
+
+    assertThat(out.toString()).isEmpty();
+    assertThat(exit).isZero();
+  }
+
+  @Test
+  void aKeyHodosDoesNotKnowExitsTwoNamingTheKeyAndTheFile() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "rots: [AGENTS.md]\n");
+    StringWriter out = new StringWriter();
+    StringWriter err = new StringWriter();
+    CommandLine hodos =
+        Hodos.commandLine().setOut(new PrintWriter(out)).setErr(new PrintWriter(err));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString())
+        .contains(
+            root.resolve("hodos.yml")
+                + ": key `rots` is not one hodos knows; it knows: agents, app-index, caps, code,"
+                + " commands, corpus, embedding, enums, exempt, gating, hidden, index,"
+                + " index-summaries, layers,"
+                + " leak-terms, locales, markers, meaning, model, nav, navigability, node-chars,"
+                + " org, page-lines, profile, proof, roots, rules, sentence-words, site-root,"
+                + " site-urls");
+    assertThat(out.toString()).isEmpty();
+  }
+
+  @Test
+  void aProfileHodosDoesNotHaveExitsTwoNamingItAndTheProfilesItHas() throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "profile: acme\n");
+    StringWriter err = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
+
+    int exit = hodos.execute("check", "links", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("profile `acme` is not one hodos has; it has: openspec");
+  }
+
+  @Test
+  void aGovernsKeyNamingNoCapabilityExitsTwoNamingTheKeyAndTheCapabilities() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/demo"));
+    Files.writeString(
+        root.resolve("openspec/specs/demo/spec.md"),
+        "# demo Specification\n\n## Purpose\nHolds the demo.\n");
+    Files.writeString(root.resolve("hodos.yml"), "code: {governs: {nav: ['openspec/**']}}\n");
+    StringWriter err = new StringWriter();
+
+    int exit = Hodos.commandLine().setErr(new PrintWriter(err)).execute("check", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString())
+        .contains(
+            "hodos.yml: key `code.governs.nav` names no capability; the capabilities are: demo");
+  }
+
+  @Test
+  void openChangeBreaksTheShapeHodosHoldsItsOwnTreeTo() throws IOException {
+    Path tree = new TestTreeBuilder(root).own("openspec/rules");
+    Files.writeString(tree.resolve("hodos.yml"), "rules: [openspec/rules/*.ttl]\n");
+    Path change = Files.createDirectories(tree.resolve("openspec/changes/add-note"));
+    Files.writeString(change.resolve("proposal.md"), "# add-note: an order holds a note\n");
+    StringWriter out = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setOut(new PrintWriter(out));
+
+    int exit = hodos.execute("check", "rules", tree.toString());
+
+    assertThat(exit).isEqualTo(1);
+    assertThat(out.toString())
+        .contains("change `openspec/changes#change:add-note` breaks shape `own:ChangeIsArchived`");
+  }
+
+  @Test
+  void whenStandardErrorIsNoTerminalThenItHoldsNoProgressLine() throws IOException {
+    StringWriter err = new StringWriter();
+    StringWriter out = new StringWriter();
+    AtomicLong now = new AtomicLong();
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    InstantSource ticking = () -> Instant.ofEpochMilli(now.addAndGet(3_000));
+
+    Hodos.commandLine(Map.of(), false, ticking)
+        .setOut(new PrintWriter(out))
+        .setErr(new PrintWriter(err))
+        .execute("check", "--no-cache", root.toString());
+
+    assertThat(err.toString()).doesNotContain("running gate");
+    assertThat(out.toString()).contains("README.md:1");
+  }
+
+  @Test
+  void whenOneRunIsPastTwoSecondsOnOneTerminalThenTheLastProgressLineIsClearedBeforeTheFindings()
+      throws IOException {
+    StringWriter err = new StringWriter();
+    StringWriter out = new StringWriter();
+    AtomicLong now = new AtomicLong();
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    InstantSource ticking = () -> Instant.ofEpochMilli(now.addAndGet(3_000));
+
+    Hodos.commandLine(Map.of(), true, ticking)
+        .setOut(new PrintWriter(out))
+        .setErr(new PrintWriter(err))
+        .execute("check", "--no-cache", root.toString());
+
+    assertThat(err.toString())
+        .contains("hodos: running gate links...")
+        .containsPattern("(?s)running gate [a-z-]+\\.\\.\\.\\r\\u001b\\[2K[^\\r]*$");
+    assertThat(out.toString()).contains("README.md:1");
+  }
+
+  @Test
+  void whenTheRunIsUnderTwoSecondsThenNoProgressLineIsPrinted() throws IOException {
+    StringWriter err = new StringWriter();
+    StringWriter out = new StringWriter();
+    AtomicLong now = new AtomicLong();
+    Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+    InstantSource ticking = () -> Instant.ofEpochMilli(now.incrementAndGet());
+
+    Hodos.commandLine(Map.of(), true, ticking)
+        .setOut(new PrintWriter(out))
+        .setErr(new PrintWriter(err))
+        .execute("check", "--no-cache", root.toString());
+
+    assertThat(err.toString()).doesNotContain("running gate");
   }
 }
