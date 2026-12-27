@@ -23,8 +23,8 @@ import java.util.Set;
 /**
  * The model's relationships between containers and the calls and queues the code holds between them
  * agree, whichever way each points. A relationship to a data store or an external system is not
- * judged: the code gives no call for it, and nor is one from a container no mount holds. Advisory
- * until its precision is measured, unless set gating.
+ * judged: the code gives no call for it, and nor is one between containers a mount does not hold.
+ * Advisory until its precision is measured, unless set gating.
  */
 public final class ArchitectureDriftGate implements Gate {
 
@@ -63,7 +63,7 @@ public final class ArchitectureDriftGate implements Gate {
             .filter(edge -> edge.kind() == EdgeKind.DEPENDS_ON)
             .filter(
                 edge -> containers.containsKey(edge.from()) && containers.containsKey(edge.to()))
-            .filter(edge -> held.contains(edge.from()))
+            .filter(edge -> held.contains(edge.from()) && held.contains(edge.to()))
             .toList();
     Set<Pair> called = pairs(calls);
     Set<Pair> related = pairs(relationships);

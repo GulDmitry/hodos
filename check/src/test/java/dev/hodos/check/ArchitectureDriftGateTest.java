@@ -60,6 +60,18 @@ class ArchitectureDriftGateTest {
   }
 
   @Test
+  void relationshipToOneContainerNoMountHoldsIsNotJudged() {
+    FakeSpecTree tree =
+        new TestOrgGraphBuilder()
+            .container("shop-web", "Web", "Checkout")
+            .unowned("Legacy", "Element,Container")
+            .relationship("Shop/Web", "Shop/Legacy")
+            .tree(NodeKind.CONTAINER);
+
+    assertThat(new ArchitectureDriftGate(false).run(tree).findings()).isEmpty();
+  }
+
+  @Test
   void relationshipTheCallsSupportIsNotReportedWhicheverWayItPoints() {
     FakeSpecTree tree =
         new TestOrgGraphBuilder()
