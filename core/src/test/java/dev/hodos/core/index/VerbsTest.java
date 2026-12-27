@@ -24,36 +24,18 @@ class VerbsTest {
       delimiter = '|',
       value = {
         "ROUTE | '' | `route` needs its `task` or a continuation id",
-        "OPEN | adr#d9 | no node has the id `adr#d9`"
+        "OPEN | adr#d9 | no node has the id `adr#d9`",
+        "NEIGHBOURS | 'adr#d9,' | no node has the id `adr#d9`",
+        "SEARCH | gates,thing | kind `thing` is not one of the closed kinds, in `kind`",
+        "NEIGHBOURS | adr#d7,thing | kind `thing` is not one of the closed kinds, in `edge`"
       })
-  void questionOfOneArgumentTheIndexCannotAnswerIsRefusedNamingWhy(
-      Verb verb, String first, String reason) {
+  void questionTheIndexCannotAnswerIsRefusedNamingWhy(Verb verb, String arguments, String reason) {
     Verbs verbs =
         new TestVerbsBuilder(
                 new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "gates").build())
             .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
 
-    Answer answer = verbs.answer(verb, List.of(first), Optional.empty());
-
-    assertThat(answer).isEqualTo(new Answer("", Optional.of(reason)));
-  }
-
-  @ParameterizedTest
-  @CsvSource(
-      delimiter = '|',
-      value = {
-        "NEIGHBOURS | adr#d9 | '' | no node has the id `adr#d9`",
-        "SEARCH | gates | thing | kind `thing` is not one of the closed kinds, in `kind`",
-        "NEIGHBOURS | adr#d7 | thing | kind `thing` is not one of the closed kinds, in `edge`"
-      })
-  void questionOfTwoArgumentsTheIndexCannotAnswerIsRefusedNamingWhy(
-      Verb verb, String first, String second, String reason) {
-    Verbs verbs =
-        new TestVerbsBuilder(
-                new TestIndexBuilder().node("adr#d7", NodeKind.DECISION, "D7", "gates").build())
-            .verbs(new Caps(200, 8000, new TokenCaps(2000, 2000, 2000, 2000, 2000), 5, 3, 10));
-
-    Answer answer = verbs.answer(verb, List.of(first, second), Optional.empty());
+    Answer answer = verbs.answer(verb, List.of(arguments.split(",", -1)), Optional.empty());
 
     assertThat(answer).isEqualTo(new Answer("", Optional.of(reason)));
   }
