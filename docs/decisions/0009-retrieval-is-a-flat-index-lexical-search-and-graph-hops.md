@@ -5,13 +5,14 @@
 ## Status
 
 Accepted 2026-12-23. The "same four" verbs of the MCP server are superseded by
-[0023](0023-the-mcp-server-speaks-http-and-both-eras.md).
+[0023](0023-the-mcp-server-speaks-http-and-both-eras.md). The Chroma bullet below is reopened by
+[0027](0027-the-flat-index-holds-without-the-close-distractor-claim.md).
 
 ## Context
 
 - A flat one-level index beat a hierarchical router and hybrid RAG on long documents, at half the tokens (arXiv 2607.17598).
 - Anthropic's skill guidance keeps references one level deep: nested files get partial reads.
-- Precision is agents' weak axis (ContextBench, arXiv 2602.05892); one distractor already hurts, unevenly (Chroma, 2025-07-14, page re-read 2026-12-26; it does not say close distractors hurt most).
+- Precision is agents' weak axis (ContextBench, arXiv 2602.05892); close distractors hurt most (Chroma, 2025-07-14).
 - A vector index goes stale and needs a model at build time.
 
 ## Decision
