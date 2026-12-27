@@ -304,7 +304,7 @@ class CodeFactsTest {
 
   @Test
   void anIdOnlyOneOfTwoRequirementsDeclaresIsRealizedAndResolved() {
-    Node wanted = requirement("ABC-42");
+    Node wanted = TestRequirementBuilder.requirement("ABC-42");
     CodeFacts facts =
         new CodeFacts(
             new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
@@ -314,7 +314,10 @@ class CodeFactsTest {
 
     Graph coded =
         facts.coded(
-            new Graph(List.of(wanted, requirement("ABC-43")), List.of(), List.of()),
+            new Graph(
+                List.of(wanted, TestRequirementBuilder.requirement("ABC-43")),
+                List.of(),
+                List.of()),
             _ -> Optional.empty());
 
     assertThat(coded.edges())
@@ -327,7 +330,7 @@ class CodeFactsTest {
 
   @Test
   void anIdWithItsNamespaceMatchesOnlyTheDeclarationOfThatNamespace() {
-    Node wanted = requirement("ABC-42");
+    Node wanted = TestRequirementBuilder.requirement("ABC-42");
     CodeFacts facts =
         new CodeFacts(
             new FakeSymbols(Set.of(), Map.of(), Set.of(), true),
@@ -357,14 +360,6 @@ class CodeFactsTest {
           assertThat(edge.to()).isEqualTo(wanted.id());
           assertThat(edge.resolved()).isTrue();
         });
-  }
-
-  private static Node requirement(String id) {
-    return new Node(
-        CanonicalId.namespaced("specs/shop.md", "requirement", id),
-        NodeKind.REQUIREMENT,
-        "spec",
-        new Span("specs/shop.md", 3, 9));
   }
 
   @Test

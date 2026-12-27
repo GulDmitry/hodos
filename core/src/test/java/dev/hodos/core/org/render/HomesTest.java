@@ -12,7 +12,6 @@ import dev.hodos.core.graph.Span;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class HomesTest {
@@ -31,20 +30,13 @@ class HomesTest {
   private final Edge ownsApi = new Edge(mono.id(), EdgeKind.OWNS, api.id(), model, "", "");
   private final Edge ownsWeb = new Edge(mono.id(), EdgeKind.OWNS, web.id(), model, "", "");
 
-  private Node fact(String file, Map<String, String> fields) {
-    return new Node(
-        new CanonicalId("#entity:Order"),
-        NodeKind.ENTITY,
-        "code",
-        new Span(file, 1, 1),
-        new TreeMap<>(fields));
-  }
+  private final TestEntityFactBuilder facts = new TestEntityFactBuilder();
 
   @Test
   void factNamingOneContainerInItsFieldIsHomedThere() {
     Homes homes = new Homes(new Graph(List.of(api, web), List.of(), List.of()));
 
-    assertThat(homes.container(fact("elsewhere/A.java", Map.of("container", "shop/web"))))
+    assertThat(homes.container(facts.fact("elsewhere/A.java", Map.of("container", "shop/web"))))
         .contains("#container:shop/web");
   }
 
@@ -53,7 +45,7 @@ class HomesTest {
     Homes homes =
         new Homes(new Graph(List.of(api, web, mono), List.of(ownsApi, ownsWeb), List.of()));
 
-    assertThat(homes.container(fact("mono/web/A.java", Map.of("container", "shop/gone"))))
+    assertThat(homes.container(facts.fact("mono/web/A.java", Map.of("container", "shop/gone"))))
         .contains("#container:shop/web");
   }
 
@@ -62,7 +54,8 @@ class HomesTest {
     Homes homes =
         new Homes(new Graph(List.of(api, web, mono), List.of(ownsWeb, ownsApi), List.of()));
 
-    assertThat(homes.container(fact("mono/src/A.java", Map.of()))).contains("#container:shop/api");
+    assertThat(homes.container(facts.fact("mono/src/A.java", Map.of())))
+        .contains("#container:shop/api");
   }
 
   @Test
@@ -70,7 +63,8 @@ class HomesTest {
     Homes homes =
         new Homes(new Graph(List.of(api, web, mono), List.of(ownsApi, ownsWeb), List.of()));
 
-    assertThat(homes.container(fact("mono/web/A.java", Map.of()))).contains("#container:shop/web");
+    assertThat(homes.container(facts.fact("mono/web/A.java", Map.of())))
+        .contains("#container:shop/web");
   }
 
   @Test

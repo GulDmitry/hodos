@@ -23,6 +23,13 @@ final class TestRevisionBuilder {
   private final GraphBuilder graph = new GraphBuilder();
   private final Map<String, String> texts = new HashMap<>();
 
+  static TestRevisionBuilder pay() {
+    return new TestRevisionBuilder()
+        .page("pay.md", "The system SHALL post.\nThe system SHALL charge.")
+        .requirement("pay#requirement:post", "pay.md", 1, 1)
+        .requirement("pay#requirement:charge", "pay.md", 2, 2);
+  }
+
   TestRevisionBuilder page(String file, String text) {
     texts.put(file, text);
     return this;

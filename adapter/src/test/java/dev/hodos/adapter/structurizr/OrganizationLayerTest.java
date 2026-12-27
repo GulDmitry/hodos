@@ -18,29 +18,30 @@ import org.junit.jupiter.api.io.TempDir;
 
 class OrganizationLayerTest {
 
-  private static final String MODEL =
-      """
-      {"model": {"softwareSystems": [{"id": "1", "name": "Shop", "containers": [
-        {"id": "2", "name": "Api"}
-      ]}]}}
-      """;
-
-  private static OrgSettings settings(String model) {
-    return new OrgSettings(
-        Optional.of(model), List.of(), List.of(), Optional.empty(), List.of(), List.of());
-  }
-
-  private static Mount mount() {
-    return new Mount("api", "api", Optional.of("Shop/Api"), Optional.empty(), Optional.empty());
-  }
-
   @Test
   void modelWithMountedContainerJoinsItsRepositoryAndKeepsItsKinds(@TempDir Path root)
       throws IOException {
-    Files.writeString(root.resolve("workspace.json"), MODEL);
+    Files.writeString(
+        root.resolve("workspace.json"),
+        """
+        {"model": {"softwareSystems": [{"id": "1", "name": "Shop", "containers": [
+          {"id": "2", "name": "Api"}
+        ]}]}}
+        """);
 
     OrganizationLayer layer =
-        OrganizationLayer.of(root, settings("workspace.json"), List.of(mount()));
+        OrganizationLayer.of(
+            root,
+            new OrgSettings(
+                Optional.of("workspace.json"),
+                List.of(),
+                List.of(),
+                Optional.empty(),
+                List.of(),
+                List.of()),
+            List.of(
+                new Mount(
+                    "api", "api", Optional.of("Shop/Api"), Optional.empty(), Optional.empty())));
 
     assertThat(layer.kinds())
         .contains(NodeKind.REPOSITORY, NodeKind.CONTEXT, NodeKind.SYSTEM, NodeKind.CONTAINER);
@@ -67,7 +68,17 @@ class OrganizationLayerTest {
 
   @Test
   void modelNamingNoFileIsRefusedWithItsName(@TempDir Path root) {
-    assertThatThrownBy(() -> OrganizationLayer.of(root, settings("missing.json"), List.of()))
+    assertThatThrownBy(() ->
+            OrganizationLayer.of(
+                root,
+                new OrgSettings(
+                    Optional.of("missing.json"),
+                    List.of(),
+                    List.of(),
+                    Optional.empty(),
+                    List.of(),
+                    List.of()),
+                List.of()))
         .isInstanceOf(ConfigurationException.class)
         .hasMessageContaining("missing.json");
   }
@@ -77,7 +88,20 @@ class OrganizationLayerTest {
       throws IOException {
     Files.writeString(root.resolve("workspace.json"), "{ not json");
 
-    Graph facts = OrganizationLayer.of(root, settings("workspace.json"), List.of(mount())).facts();
+    Graph facts =
+        OrganizationLayer.of(
+                root,
+                new OrgSettings(
+                    Optional.of("workspace.json"),
+                    List.of(),
+                    List.of(),
+                    Optional.empty(),
+                    List.of(),
+                    List.of()),
+                List.of(
+                    new Mount(
+                        "api", "api", Optional.of("Shop/Api"), Optional.empty(), Optional.empty())))
+            .facts();
 
     assertThat(facts.diagnostics()).isNotEmpty();
     assertThat(facts.nodes()).extracting(node -> node.kind()).doesNotContain(NodeKind.REPOSITORY);

@@ -150,12 +150,11 @@ class CallsTest {
   private final CanonicalId billingRepository = new CanonicalId("#repository:billing");
   private final CanonicalId billing = new CanonicalId("#container:shop/billing");
 
-  private List<Edge> withBilling() {
-    return List.of(
-        owns.getFirst(),
-        owns.getLast(),
-        new Edge(billingRepository, EdgeKind.OWNS, billing, at, "", ""));
-  }
+  private final List<Edge> withBilling =
+      List.of(
+          owns.getFirst(),
+          owns.getLast(),
+          new Edge(billingRepository, EdgeKind.OWNS, billing, at, "", ""));
 
   @Test
   void requestServedByItsOwnRepositoryToo_joinsTheOtherRepositoryAndGivesNoDiagnostic() {
@@ -182,7 +181,7 @@ class CallsTest {
   void queueNobodyListensToJoinsNoContainer() {
     Fragment joined =
         Calls.join(
-            withBilling(),
+            withBilling,
             List.of(
                 new Calls.Surface(
                     apiRepository,
@@ -255,7 +254,7 @@ class CallsTest {
   void requestEqualInShapeToOneOperationJoinsOnlyItsContainer() {
     Fragment joined =
         Calls.join(
-            withBilling(),
+            withBilling,
             List.of(
                 new Calls.Surface(
                     webRepository,

@@ -11,23 +11,18 @@ import org.junit.jupiter.api.Test;
 
 class StampsTest {
 
-  private static final String POSTED = Sha256.of("The system SHALL post.");
-  private static final String CHARGED = Sha256.of("The system SHALL charge.");
-
-  private static TestRevisionBuilder pay() {
-    return new TestRevisionBuilder()
-        .page("pay.md", "The system SHALL post.\nThe system SHALL charge.")
-        .requirement("pay#requirement:post", "pay.md", 1, 1)
-        .requirement("pay#requirement:charge", "pay.md", 2, 2);
-  }
-
   @Test
   void testOfRequirementIsStampedWithTheFingerprintOfThatRequirement() {
     assertThat(
             new Stamps(_ -> false)
-                .of(pay().edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t").tree())
+                .of(
+                    TestRevisionBuilder.pay()
+                        .edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t")
+                        .tree())
                 .keySet())
-        .containsExactly(new Stamp("#test:t1", "tests", "pay#requirement:post", POSTED));
+        .containsExactly(
+            new Stamp(
+                "#test:t1", "tests", "pay#requirement:post", Sha256.of("The system SHALL post.")));
   }
 
   @Test
@@ -35,12 +30,17 @@ class StampsTest {
     assertThat(
             new Stamps(_ -> false)
                 .of(
-                    pay()
+                    TestRevisionBuilder.pay()
                         .node("#field:price", NodeKind.CODE_SYMBOL, "pay.md")
                         .edge("pay#requirement:charge", EdgeKind.SPECIFIES, "#field:price", "price")
                         .tree())
                 .keySet())
-        .containsExactly(new Stamp("pay#requirement:charge", "specifies", "#field:price", CHARGED));
+        .containsExactly(
+            new Stamp(
+                "pay#requirement:charge",
+                "specifies",
+                "#field:price",
+                Sha256.of("The system SHALL charge.")));
   }
 
   @Test
@@ -48,13 +48,18 @@ class StampsTest {
     assertThat(
             new Stamps(_ -> false)
                 .of(
-                    pay()
+                    TestRevisionBuilder.pay()
                         .page("price.md", "price: integer")
                         .node("#field:price", NodeKind.CODE_SYMBOL, "price.md")
                         .edge("#field:price", EdgeKind.SPECIFIES, "pay#requirement:post", "post")
                         .tree())
                 .keySet())
-        .containsExactly(new Stamp("#field:price", "specifies", "pay#requirement:post", POSTED));
+        .containsExactly(
+            new Stamp(
+                "#field:price",
+                "specifies",
+                "pay#requirement:post",
+                Sha256.of("The system SHALL post.")));
   }
 
   @Test
@@ -62,20 +67,28 @@ class StampsTest {
     assertThat(
             new Stamps(_ -> false)
                 .of(
-                    pay()
+                    TestRevisionBuilder.pay()
                         .node("#code:Ledger", NodeKind.CODE_SYMBOL, "pay.md")
                         .edge("pay#requirement:post", EdgeKind.MENTIONS, "#code:Ledger", "Ledger")
                         .edge("pay#requirement:charge", EdgeKind.MENTIONS, "#glob:src/**", "src")
                         .tree())
                 .keySet())
-        .containsExactly(new Stamp("pay#requirement:post", "mentions", "#code:Ledger", POSTED));
+        .containsExactly(
+            new Stamp(
+                "pay#requirement:post",
+                "mentions",
+                "#code:Ledger",
+                Sha256.of("The system SHALL post.")));
   }
 
   @Test
   void linkWhoseSpecificationEndIsNotInTheGraphGivesNoStamp() {
     assertThat(
             new Stamps(_ -> false)
-                .of(pay().edge("#test:t1", EdgeKind.TESTS, "pay#requirement:gone", "t").tree()))
+                .of(
+                    TestRevisionBuilder.pay()
+                        .edge("#test:t1", EdgeKind.TESTS, "pay#requirement:gone", "t")
+                        .tree()))
         .isEmpty();
   }
 
@@ -83,7 +96,10 @@ class StampsTest {
   void linkWrittenInAnExemptFileGivesNoStamp() {
     assertThat(
             new Stamps(file -> file.equals("s.md"))
-                .of(pay().edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t").tree()))
+                .of(
+                    TestRevisionBuilder.pay()
+                        .edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t")
+                        .tree()))
         .isEmpty();
   }
 
@@ -91,7 +107,10 @@ class StampsTest {
   void linkWrittenInFileThatIsNotExemptKeepsItsSpan() {
     assertThat(
             new Stamps(file -> file.equals("other.md"))
-                    .of(pay().edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t").tree())
+                    .of(
+                        TestRevisionBuilder.pay()
+                            .edge("#test:t1", EdgeKind.TESTS, "pay#requirement:post", "t")
+                            .tree())
                     .values()
                     .stream()
                     .map(span -> span.file())

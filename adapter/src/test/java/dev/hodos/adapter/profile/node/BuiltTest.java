@@ -10,7 +10,6 @@ import dev.hodos.core.profile.IdRule;
 import dev.hodos.core.profile.NodeRule;
 import dev.hodos.core.profile.Selection;
 import dev.hodos.core.tree.Block;
-import dev.hodos.core.tree.Row;
 import dev.hodos.core.tree.Table;
 import java.util.List;
 import java.util.Optional;
@@ -34,29 +33,24 @@ class BuiltTest {
               "part",
               new Span("a.md", 10, 20)));
 
-  private static Table table(String file, int first, int last) {
-    Span span = new Span(file, first, last);
-    return new Table(new Row(List.of(), span), List.of(), span);
-  }
-
   @Test
   void tableOfTheNodesOwnFileIsClaimedAfterAnEarlierTableOfAnotherFile() {
-    Table own = table("a.md", 15, 17);
-    List<Block> blocks = List.of(table("b.md", 12, 14), own);
+    Table own = TestTableBuilder.table("a.md", 15, 17);
+    List<Block> blocks = List.of(TestTableBuilder.table("b.md", 12, 14), own);
 
     assertThat(built.claims(own, blocks)).isTrue();
   }
 
   @Test
   void tableStartingOnTheLineTheNodeStartsIsNotClaimed() {
-    Table above = table("a.md", 10, 12);
+    Table above = TestTableBuilder.table("a.md", 10, 12);
 
     assertThat(built.claims(above, List.of(above))).isFalse();
   }
 
   @Test
   void tableEndingPastTheNodesLastLineIsNotClaimed() {
-    Table past = table("a.md", 15, 21);
+    Table past = TestTableBuilder.table("a.md", 15, 21);
 
     assertThat(built.claims(past, List.of(past))).isFalse();
   }
