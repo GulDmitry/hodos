@@ -1,0 +1,1 @@
+- [x] `commit-guard` skips a redirect token and the file a bare redirect names

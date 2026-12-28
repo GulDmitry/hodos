@@ -168,6 +168,18 @@ class StartupTest {
     }
 
     @Test
+    void whenOneCommitRedirectsItsOutputThenAnUnstagedTermPasses() {
+      Outcome outcome =
+          new TestCommitGuardBuilder(repository)
+              .track("notes/plan.md", "lake\n")
+              .edit("notes/plan.md", "zebra\n")
+              .stage("notes/other.md", "lake\n")
+              .run("git commit -q -m plan 2>/dev/null > out.log");
+
+      assertThat(outcome.exit()).isZero();
+    }
+
+    @Test
     void whenTheMessageOfDashEmHoldsOneTermThenTheCommitIsRefused() {
       Outcome outcome =
           new TestCommitGuardBuilder(repository)

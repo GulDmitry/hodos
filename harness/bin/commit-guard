@@ -46,6 +46,7 @@ parsed=$(printf '%s' "$command" | awk -v RS='\001' '
       for (j++; j <= n && tok[j] != SEP; j++) {
         t = tok[j]
         if (expect != "") { value(expect, t); expect = ""; continue }
+        if (t ~ /^[0-9]*[<>]/) { if (t ~ /^[0-9]*[<>]+$/ && tok[j + 1] != SEP) j++; continue }
         if (bare) { wide = 1; continue }
         if (t == "--") { bare = 1; continue }
         if (t == "--all") wide = 1
