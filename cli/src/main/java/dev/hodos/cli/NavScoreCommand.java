@@ -9,9 +9,13 @@ import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
 import dev.hodos.nav.Bench;
+import dev.hodos.nav.Comparison;
+import dev.hodos.nav.Comparison.Measured;
+import dev.hodos.nav.ComparisonException;
 import dev.hodos.nav.Report;
 import dev.hodos.nav.Scorer;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -50,10 +54,29 @@ final class NavScoreCommand implements Callable<Integer> {
               + " every input token once.")
   private @Nullable Path model;
 
+  @Option(
+      names = "--against",
+      paramLabel = "<runs>",
+      description =
+          "The transcripts of the plain baseline (arm `raw`) over the same cases: prints the three"
+              + " metrics of the arm in <transcripts> against it.")
+  private @Nullable Path against;
+
+  @Option(
+      names = "--stronger",
+      paramLabel = "<runs>",
+      description =
+          "The transcripts of the baseline on a stronger model, for the weaker-model metric; needs"
+              + " --against. Without it that metric reads unmeasured.")
+  private @Nullable Path stronger;
+
   @Spec private CommandSpec spec;
 
   @Override
   public Integer call() {
+    if (against == null && stronger != null) {
+      throw new ParameterException(spec.commandLine(), "--stronger needs --against");
+    }
     try {
       Map<String, Case> byId =
           new CaseReader()
@@ -78,10 +101,36 @@ final class NavScoreCommand implements Callable<Integer> {
                   transcript.spec().label(), scorer.billed(transcript, spending), Double::sum));
       billed.forEach(
           (arm, tokens) -> spec.commandLine().getOut().printf("%s: %.0f billed\n", arm, tokens));
-    } catch (CaseException | ConfigurationException e) {
+      if (against != null) {
+        spec.commandLine()
+            .getOut()
+            .printf(
+                "%s",
+                Comparison.of(
+                        measured(transcripts, byId, spending),
+                        measured(against, byId, spending),
+                        Optional.ofNullable(stronger).map(runs -> measured(runs, byId, spending)))
+                    .text());
+      }
+    } catch (CaseException | ConfigurationException | ComparisonException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;
+  }
+
+  private static List<Measured> measured(Path folder, Map<String, Case> byId, Spending spending) {
+    Scorer scorer = new Scorer();
+    return new TranscriptFile()
+        .read(folder).entrySet().stream()
+            .map(stored -> {
+              Transcript transcript = stored.getValue();
+              return new Measured(
+                  transcript.spec().label(),
+                  scorer.score(
+                      Bench.asRun(asked(byId, transcript), corpus(stored.getKey())), transcript),
+                  scorer.billed(transcript, spending));
+            })
+            .toList();
   }
 
   private static Spending none() {

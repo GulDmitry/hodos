@@ -1,0 +1,130 @@
+package dev.hodos.nav;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import dev.hodos.core.nav.Accuracy;
+import dev.hodos.core.nav.Arm;
+import dev.hodos.nav.Comparison.Measured;
+import dev.hodos.nav.Comparison.Verdict;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+class ComparisonTest {
+
+  private static Measured run(Arm arm, String id, double f1, double precision, double billed) {
+    return new Measured(
+        arm.label(),
+        new TestRanBuilder()
+            .arm(arm)
+            .gold(id, new Accuracy(f1, precision, f1, false))
+            .tokensRead(100)
+            .build()
+            .score(),
+        billed);
+  }
+
+  @Test
+  void armWithEqualF1AndLowerBilledTokensHoldsPrecisionAndTokens() {
+    Comparison comparison =
+        Comparison.of(
+            List.of(run(Arm.FLAT, "a", 0.5, 0.5, 800), run(Arm.FLAT, "b", 1, 1, 900)),
+            List.of(run(Arm.RAW, "a", 0.5, 0.5, 2000), run(Arm.RAW, "b", 1, 1, 2400)),
+            Optional.empty());
+
+    assertThat(comparison.rows().get(0).verdict()).isEqualTo(Verdict.HOLDS);
+    assertThat(comparison.rows().get(1).verdict()).isEqualTo(Verdict.HOLDS);
+    assertThat(comparison.wins()).isTrue();
+    assertThat(comparison.text())
+        .contains("comparison: flat against raw, 2 cases, 2 with gold, few cases\n")
+        .contains("precision: holds; f1 +0.00 (error 0.00)")
+        .contains("tokens: holds; billed -1350.00 (error 150.00)");
+  }
+
+  @Test
+  void noStrongerRunLeavesTheWeakerModelRowUnmeasured() {
+    Comparison comparison =
+        Comparison.of(
+            List.of(run(Arm.FLAT, "a", 1, 1, 800)),
+            List.of(run(Arm.RAW, "a", 1, 1, 2000)),
+            Optional.empty());
+
+    assertThat(comparison.rows().get(2).verdict()).isEqualTo(Verdict.UNMEASURED);
+    assertThat(comparison.text()).contains("weaker model: unmeasured\n");
+  }
+
+  @Test
+  void strongerRunGivenReadsHoldsOrFailsWithBothF1Values() {
+    Comparison holds =
+        Comparison.of(
+            List.of(run(Arm.FLAT, "a", 0.8, 0.8, 800)),
+            List.of(run(Arm.RAW, "a", 0.6, 0.6, 2000)),
+            Optional.of(List.of(run(Arm.RAW, "a", 0.7, 0.7, 5000))));
+    Comparison fails =
+        Comparison.of(
+            List.of(run(Arm.FLAT, "a", 0.5, 0.8, 800)),
+            List.of(run(Arm.RAW, "a", 0.6, 0.6, 2000)),
+            Optional.of(List.of(run(Arm.RAW, "a", 0.7, 0.7, 5000))));
+
+    assertThat(holds.text()).contains("weaker model: holds; f1 0.80 against 0.70");
+    assertThat(fails.text()).contains("weaker model: fails; f1 0.50 against 0.70");
+  }
+
+  @Test
+  void armWithLowerPrecisionFailsTheFirstMetricAndDoesNotWin() {
+    Comparison comparison =
+        Comparison.of(
+            List.of(run(Arm.FLAT, "a", 0.9, 0.4, 800)),
+            List.of(run(Arm.RAW, "a", 0.5, 0.6, 2000)),
+            Optional.empty());
+
+    assertThat(comparison.rows().get(0).verdict()).isEqualTo(Verdict.FAILS);
+    assertThat(comparison.wins()).isFalse();
+  }
+
+  @Test
+  void armWithMoreBilledTokensFailsTheSecondMetric() {
+    Comparison comparison =
+        Comparison.of(
+            List.of(run(Arm.FLAT, "a", 1, 1, 3000)),
+            List.of(run(Arm.RAW, "a", 1, 1, 2000)),
+            Optional.empty());
+
+    assertThat(comparison.rows().get(1).verdict()).isEqualTo(Verdict.FAILS);
+  }
+
+  @Test
+  void baselineAndArmHoldingDifferentCasesNameTheCasesAndStop() {
+    assertThatThrownBy(() ->
+            Comparison.of(
+                List.of(run(Arm.FLAT, "a", 1, 1, 1), run(Arm.FLAT, "c", 1, 1, 1)),
+                List.of(run(Arm.RAW, "a", 1, 1, 1), run(Arm.RAW, "b", 1, 1, 1)),
+                Optional.empty()))
+        .isInstanceOf(ComparisonException.class)
+        .hasMessageContaining("only in `flat`: [c]")
+        .hasMessageContaining("only in `raw`: [b]");
+  }
+
+  @Test
+  void runsFolderHoldingTwoArmsStops() {
+    assertThatThrownBy(() ->
+            Comparison.of(
+                List.of(run(Arm.FLAT, "a", 1, 1, 1), run(Arm.SEARCH, "b", 1, 1, 1)),
+                List.of(run(Arm.RAW, "a", 1, 1, 1)),
+                Optional.empty()))
+        .isInstanceOf(ComparisonException.class)
+        .hasMessageContaining("[flat, search]");
+  }
+
+  @Test
+  void twentyCasesAreNotFew() {
+    List<Measured> mine =
+        IntStream.range(0, 20).mapToObj(each -> run(Arm.FLAT, "c" + each, 1, 1, 1)).toList();
+    List<Measured> base =
+        IntStream.range(0, 20).mapToObj(each -> run(Arm.RAW, "c" + each, 1, 1, 2)).toList();
+
+    assertThat(Comparison.of(mine, base, Optional.empty()).text()).doesNotContain("few cases");
+  }
+}

@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import dev.hodos.adapter.nav.CaseReader;
 import dev.hodos.adapter.nav.NavReportJson;
+import dev.hodos.adapter.nav.TranscriptFile;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.nav.Arm;
@@ -19,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
@@ -64,6 +66,14 @@ final class NavRunCommand implements Callable<Integer> {
       description = "human: one line per case; json: one JSON document. Default: ${DEFAULT-VALUE}.")
   private ReportFormat format = ReportFormat.HUMAN;
 
+  @Option(
+      names = "--out",
+      paramLabel = "<directory>",
+      description =
+          "Stores each run's transcript under this folder, in a folder named for the tree, for"
+              + " `nav score --against`.")
+  private @Nullable Path out;
+
   @Spec private CommandSpec spec;
 
   @Override
@@ -92,6 +102,14 @@ final class NavRunCommand implements Callable<Integer> {
                   configuration.nav().limits(),
                   HodosCommand.clockOf(spec))
               .run(tools, cases);
+      if (out != null) {
+        String corpus = BenchCorpora.names(List.of(root)).getFirst();
+        TranscriptFile files = new TranscriptFile();
+        runs.forEach(run ->
+            files.write(
+                out.resolve(corpus).resolve(run.caseId() + "." + run.spec().label() + ".json"),
+                run));
+      }
       Scorer scorer = new Scorer();
       Report report =
           new Report(

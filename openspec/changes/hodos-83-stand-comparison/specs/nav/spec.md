@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: A comparison reports three metrics
+A comparison SHALL pair one hodos arm's runs with the baseline `raw` by case (`Comparison`) and report: precision holds
+when f1 and precision are not lower; tokens hold when billed tokens are lower; the weaker model holds when the arm's f1
+and precision are not lower than a stronger baseline's. hodos wins when the first two hold. Under 20 cases a row says
+`few cases`.
+#### Scenario: Equal f1 and lower tokens
+- **WHEN** the hodos arm's f1 equals the baseline's and its billed tokens are lower
+- **THEN** the report reads precision `holds`, tokens `holds`
+#### Scenario: No stronger model
+- **WHEN** no stronger-model run is given
+- **THEN** the weaker-model row reads `unmeasured`
+#### Scenario: Different case sets
+- **WHEN** the baseline and the arm hold different case sets, one case twice, or more than one arm in a folder
+- **THEN** `hodos nav score` exits 2 naming them
