@@ -263,33 +263,20 @@ class NavRunTest {
     assertThat(model.asked()).isEmpty();
   }
 
-  @Test
-  void answerListingTwoIdsOnTwoLinesNamesBothAndSplitsNoWordOfThem() {
-    List<String> named =
-        answered("check#requirement:links-resolve\ncheck#requirement:anchors-resolve");
-
-    assertThat(named)
-        .containsExactly("check#requirement:links-resolve", "check#requirement:anchors-resolve");
-  }
-
-  @Test
-  void answerNamingARequirementByItsTitleNamesThatRequirement() {
-    assertThat(answered("the press LOG rolls at-one megabyte; The log rolls"))
-        .containsExactly("check#requirement:press-log", "The log rolls");
-  }
-
-  @Test
-  void answerNamingATitlePrefixedByItsCapabilityNamesThatRequirement() {
-    assertThat(answered("check#requirement:The press log rolls at one megabyte"))
-        .containsExactly("check#requirement:press-log");
-  }
-
-  @Test
-  void answerNamingATitleOfNoRequirementNamesNoRequirementOfTheTree() {
-    assertThat(answered("The press log rolls")).containsExactly("The press log rolls");
-  }
-
-  private static List<String> answered(String ids) {
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "two ids on two lines name both | 'check#requirement:links-resolve\ncheck#requirement:anchors-resolve'"
+            + " | 'check#requirement:links-resolve;check#requirement:anchors-resolve'",
+        "a title names its requirement | the press LOG rolls at-one megabyte; The log rolls"
+            + " | 'check#requirement:press-log;The log rolls'",
+        "a title prefixed by its capability names its requirement"
+            + " | check#requirement:The press log rolls at one megabyte | check#requirement:press-log",
+        "a title of no requirement names no requirement of the tree | The press log rolls | The press log rolls"
+      })
+  void whenAnAnswerNamesIdsOrTitlesThenEachResolvesToItsRequirementOrStaysAsWritten(
+      String scenario, String ids, String named) {
     FakeModel model =
         new FakeModel(
             List.of(new Turn("", List.of(new ToolCall("c1", "answer", Map.of("ids", ids))), 0, 0)));
@@ -302,11 +289,14 @@ class NavRunTest {
                 11,
                 12)
             .corpus(Optional.empty(), 8000);
-    return new TestRunBuilder()
-        .arm(Arm.FLAT, titled)
-        .run(model, new TestCaseBuilder().build())
-        .getFirst()
-        .outcome()
-        .named();
+
+    assertThat(
+            new TestRunBuilder()
+                .arm(Arm.FLAT, titled)
+                .run(model, new TestCaseBuilder().build())
+                .getFirst()
+                .outcome()
+                .named())
+        .containsExactly(named.split(";"));
   }
 }

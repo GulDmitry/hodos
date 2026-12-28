@@ -3,7 +3,7 @@
 ### Requirement: A model answers through the Claude Code CLI at least cost
 The driver `claude-cli` SHALL make each turn one tool-less `claude -p` call whose answer is the object its JSON schema
 asks for, the conversation sent as labelled lines and nav's loop kept in hodos (`ClaudeCliModel`,
-[0026](../../../docs/decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)). The value of the
+[0026](../../../../../../docs/decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)). The value of the
 keychain item the key `model.keychain` names SHALL reach only the CLI's environment, never a file, a log or a message.
 #### Scenario: The CLI names a tool
 - **WHEN** the CLI's answer object names `answer` with `ids`
