@@ -72,4 +72,53 @@ class ThresholdFileTest {
         .isInstanceOf(CaseException.class)
         .hasMessageContaining(reason);
   }
+
+  @Test
+  void adviceKindsAreThresholdFilesUnderAdviseExpectingRise() throws IOException {
+    Files.createDirectories(root.resolve("advise"));
+    Files.writeString(
+        root.resolve("advise/split-node.yml"), "metric: mrr\nrate: 0.1\nchange: 0.03\n");
+
+    ThresholdFile files = new ThresholdFile(root);
+
+    assertThat(files.advice()).containsExactly("split-node");
+    assertThat(files.readAdvice("split-node"))
+        .isEqualTo(new Threshold("split-node", Metric.MRR, 0.1, 0.03));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"-0.03", "0"})
+  void adviceThresholdNamingNoRiseFailsNamingRise(String change) throws IOException {
+    Files.createDirectories(root.resolve("advise"));
+    Files.writeString(
+        root.resolve("advise/split-node.yml"), "metric: mrr\nrate: 0.1\nchange: " + change + "\n");
+
+    assertThatThrownBy(() -> new ThresholdFile(root).readAdvice("split-node"))
+        .isInstanceOf(CaseException.class)
+        .hasMessageContaining("the key `change` needs a rise above 0");
+  }
+
+  @Test
+  void rootWithNoAdviseFolderHasNoAdviceKindsAndNamesTheKindWhoseFileIsMissing() {
+    assertThat(new ThresholdFile(root).advice()).isEmpty();
+    assertThatThrownBy(() -> new ThresholdFile(root).readAdvice("split-node"))
+        .isInstanceOf(CaseException.class)
+        .hasMessageContaining("for the advice kind `split-node`; write it first");
+  }
+
+  @Test
+  void modelRunReadsTheModelFolderBeforeTheClassFile() throws IOException {
+    Files.createDirectories(root.resolve("model"));
+    Files.writeString(root.resolve("vague-word.yml"), "metric: mrr\nrate: 0.2\nchange: -0.05\n");
+    Files.writeString(
+        root.resolve("model/vague-word.yml"), "metric: recall\nrate: 0.2\nchange: -0.05\n");
+    Files.writeString(root.resolve("orphan.yml"), "metric: recall\nrate: 0.2\nchange: -0.1\n");
+
+    ThresholdFile files = new ThresholdFile(root);
+
+    assertThat(files.readModel("vague-word").metric()).isEqualTo(Metric.RECALL);
+    assertThat(files.read("vague-word").metric()).isEqualTo(Metric.MRR);
+    assertThat(files.readModel("orphan").metric()).isEqualTo(Metric.RECALL);
+    assertThat(files.defects()).containsExactly("orphan", "vague-word");
+  }
 }

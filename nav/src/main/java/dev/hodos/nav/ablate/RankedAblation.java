@@ -37,12 +37,29 @@ public record RankedAblation(Threshold threshold, List<Arm> arms) {
     }
   }
 
+  public String report(boolean tsv, List<Case> cases, List<Corpus> clean, List<Corpus> injected) {
+    return tsv ? tsv(cases, clean, injected) : text(cases, clean, injected);
+  }
+
   public String text(List<Case> cases, List<Corpus> clean, List<Corpus> injected) {
     StringBuilder text = new StringBuilder(256);
     for (Row row : rows(cases, clean, injected)) {
       text.append(Ablation.line(row.arm(), threshold, row.before(), row.after(), row.error()));
     }
     return text.append("ranked: no model called\n").toString();
+  }
+
+  public static String notMeasured(Threshold threshold, String reason, boolean tsv) {
+    return tsv
+        ? String.format(
+            Locale.ROOT,
+            "-\t%s\t-\t%s\tunknown\tunknown\tunknown\tunknown\tunknown\tunknown\t%.2f"
+                + "\tnot measured: %s\n",
+            threshold.defect(),
+            threshold.metric().key(),
+            threshold.change(),
+            reason)
+        : threshold.defect() + ": not measured, " + reason + "\n";
   }
 
   public static String header() {
@@ -72,7 +89,7 @@ public record RankedAblation(Threshold threshold, List<Arm> arms) {
               error.low(),
               error.high(),
               threshold.change(),
-              Ablation.gates(threshold, error) ? "gates" : "advises"));
+              Ablation.verdict(threshold, error)));
     }
     return table.toString();
   }

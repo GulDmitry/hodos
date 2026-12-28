@@ -5,6 +5,7 @@ import dev.hodos.core.index.Summaries;
 import dev.hodos.core.index.Summary;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.port.Mutator;
+import dev.hodos.core.port.SpecTree;
 import dev.hodos.nav.Corpus;
 
 public record Injection(Injector injector, Mutator mutator, long seed) {
@@ -15,6 +16,11 @@ public record Injection(Injector injector, Mutator mutator, long seed) {
       throw new CaseException(
           "no `" + injector.defect() + "` to inject into the corpus `" + clean.name() + "`");
     }
+    return of(clean, summaries, tree);
+  }
+
+  /** The corpus whose tree is {@code tree}, indexed as the clean one was. */
+  public static Corpus of(Corpus clean, Summaries summaries, SpecTree tree) {
     return new Corpus(
         clean.name(),
         summaries.served(

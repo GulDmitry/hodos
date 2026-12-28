@@ -112,7 +112,7 @@ Led to:
 - `hodos nav ablate <the 20 hodos cases> --defect vague-word --tree hodos --minutes 40` from a copy of hodos's tree at
   `8871e9c` whose `hodos.yml` names `nav.arms: [flat]`, `nav.seeds: 3` and `claude-cli` with `claude-haiku-5-5`. The
   injection seed is 1, a vague word added to a fifth of the requirements; the threshold of
-  [`stand/thresholds/vague-word.yml`](../../stand/thresholds/vague-word.yml), recall, change −0.05, written before.
+  [`stand/thresholds/model/vague-word.yml`](../../stand/thresholds/model/vague-word.yml), recall, change −0.05, written before.
 - Error as in the [MCP surface's section](#2026-12-25-the-mcp-surfaces-experiments-1-4-and-6-on-claude-haiku): paired by
   seed, averaged per case, standard error over cases.
 

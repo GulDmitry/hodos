@@ -7,10 +7,13 @@ import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.nav.Metric;
 import dev.hodos.core.nav.Threshold;
+import dev.hodos.nav.ClusteredError;
 import dev.hodos.nav.TestRanBuilder;
 import java.util.List;
 import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class AblationTest {
 
@@ -113,5 +116,21 @@ class AblationTest {
             OptionalDouble.empty());
 
     assertThat(ablation.text()).isEqualTo("cost: 0 input and 0 output tokens, unknown\n");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0.50, 0.50, 0.50, holds",
+    "0.50, 0.49, 0.50, fails",
+    "-0.05, -0.15, -0.05, gates",
+    "-0.05, -0.15, -0.04, advises",
+    "0.00, -0.20, -0.10, gates"
+  })
+  void verdictReadsTheDirectionOfTheThresholdAndItsBoundary(
+      double change, double low, double high, String verdict) {
+    ClusteredError error = new ClusteredError(low, OptionalDouble.of(0.01), low, high, 5);
+
+    assertThat(Ablation.verdict(new Threshold("x", Metric.MRR, 0.1, change), error))
+        .isEqualTo(verdict);
   }
 }

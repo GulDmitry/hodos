@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -184,6 +185,92 @@ class NavAblateCommandTest {
                 + root.getFileName()
                 + "\torphan\tsearch\trecall-at-10\t0.00\t0.00\t0.00\tunknown\t0.00\t0.00\t-0.05"
                 + "\tadvises\n");
+  }
+
+  @Test
+  void rankedRunWithEveryThresholdFileReportsNineDefectRowsAndTwelveAdviceRowsAndBuildsNoModel()
+      throws IOException {
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(root.resolve("guide.md"), "# Guide\n\n## Start\n\nBegin here.\n");
+    Files.writeString(root.resolve("README.md"), "# Home\n\nOpen [start](guide.md#start).\n");
+    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [oracle]}\n");
+    StringWriter out = new StringWriter();
+    String every = Path.of("..", "stand", "thresholds").toAbsolutePath().normalize().toString();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "nav",
+                "ablate",
+                "--thresholds=" + every,
+                "--ranked",
+                "--arms=flat",
+                "--tree=" + root,
+                root.resolve("cases").toString());
+
+    assertThat(exit).isZero();
+    List<String> rows = out.toString().lines().filter(row -> !row.startsWith("ranked:")).toList();
+    assertThat(rows).hasSize(21);
+    assertThat(rows.subList(0, 9))
+        .allSatisfy(row -> assertThat(row).containsAnyOf("injected at rate", ": not measured, "));
+    assertThat(rows.subList(9, 21))
+        .allSatisfy(row -> assertThat(row).containsAnyOf("injected at rate", ": not measured, "));
+    assertThat(rows.subList(9, 21))
+        .anySatisfy(row -> assertThat(row).startsWith("acceptance-link:"));
+    assertThat(rows.getLast()).startsWith("typed-field: not measured, ");
+  }
+
+  @Test
+  void flattenIndexAdviceOnDeepRequirementIsAppliedInMemoryAndItsRankingChangeIsReported()
+      throws IOException {
+    Files.writeString(root.resolve("hodos.yml"), "index: index.md\nnav: {arms: [oracle]}\n");
+    Files.createDirectories(root.resolve("cases"));
+    Files.createDirectories(root.resolve("openspec/specs/deep"));
+    Files.createDirectories(root.resolve("stand/thresholds/advise"));
+    Files.writeString(
+        root.resolve("stand/thresholds/advise/flatten-index.yml"),
+        "metric: recall-at-10\nrate: 0.1\nchange: 0.03\n");
+    Files.writeString(root.resolve("index.md"), "# Index\n\n[Middle](middle.md)\n");
+    Files.writeString(
+        root.resolve("middle.md"), "# Middle\n\n[Deep](openspec/specs/deep/spec.md)\n");
+    Files.writeString(
+        root.resolve("openspec/specs/deep/spec.md"),
+        """
+        # deep Specification
+
+        ## Requirements
+
+        ### Requirement: Zebras
+        A zebra SHALL cross.
+        """);
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: zebra
+        gold: ['deep#requirement:zebras']
+        class: single
+        owes: nav#cases
+        corpus: one
+        """);
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute(
+                "nav",
+                "ablate",
+                root.resolve("cases").toString(),
+                "--tree",
+                root.toString(),
+                "--ranked",
+                "--arms",
+                "search");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString()).startsWith("search, flatten-index injected at rate 0.10");
   }
 
   @ParameterizedTest

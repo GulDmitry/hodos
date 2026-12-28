@@ -51,8 +51,17 @@ final class RankedAblate {
       if (tsv) {
         spec.commandLine().getOut().print(RankedAblation.header());
       }
+      AdviceAblate.Ground ground = new AdviceAblate.Ground(cases, clean, trees);
       for (String each : defects) {
-        measure(each, files.read(each), ranking, tsv, new Ground(cases, clean, trees));
+        measure(each, files.read(each), ranking, tsv, ground);
+      }
+      if (options.defect().isEmpty()) {
+        AdviceAblate advice = new AdviceAblate(spec, options.roots());
+        for (String kind : files.advice()) {
+          spec.commandLine()
+              .getOut()
+              .print(advice.report(kind, files.readAdvice(kind), ranking, tsv, ground));
+        }
       }
       spec.commandLine().getOut().flush();
     } catch (CaseException e) {
@@ -70,7 +79,11 @@ final class RankedAblate {
   }
 
   private void measure(
-      String each, Threshold threshold, List<Arm> ranking, boolean tsv, Ground ground) {
+      String each,
+      Threshold threshold,
+      List<Arm> ranking,
+      boolean tsv,
+      AdviceAblate.Ground ground) {
     try {
       RankedAblation ablation = new RankedAblation(threshold, ranking);
       List<Corpus> injected =
@@ -85,7 +98,9 @@ final class RankedAblate {
       if (!options.defect().isEmpty()) {
         throw new ParameterException(spec.commandLine(), e.getMessage(), e);
       }
-      spec.commandLine().getErr().printf("%s: not measured, %s%n", each, e.getMessage());
+      spec.commandLine()
+          .getOut()
+          .print(RankedAblation.notMeasured(threshold, String.valueOf(e.getMessage()), tsv));
     }
   }
 
@@ -96,6 +111,4 @@ final class RankedAblate {
       long seed,
       String format,
       List<String> arms) {}
-
-  private record Ground(List<Case> cases, List<Corpus> clean, List<Indexing.Indexed> trees) {}
 }

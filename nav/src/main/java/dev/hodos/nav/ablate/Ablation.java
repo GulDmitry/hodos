@@ -72,11 +72,17 @@ public record Ablation(
         error.mean(),
         error.text(),
         threshold.change(),
-        gates(threshold, error) ? "gates" : "advises");
+        verdict(threshold, error));
   }
 
-  static boolean gates(Threshold threshold, ClusteredError error) {
-    return error.error().isPresent() && error.high() < 0 && error.high() <= threshold.change();
+  /** A defect class gates or advises; an advice kind, whose change must rise, holds or fails. */
+  static String verdict(Threshold threshold, ClusteredError error) {
+    if (threshold.change() > 0) {
+      return error.low() >= threshold.change() ? "holds" : "fails";
+    }
+    boolean gates =
+        error.error().isPresent() && error.high() < 0 && error.high() <= threshold.change();
+    return gates ? "gates" : "advises";
   }
 
   private Map<String, Double> perCase(List<Ran> runs, ArmSpec arm) {

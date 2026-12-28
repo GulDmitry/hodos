@@ -1,3 +1,4 @@
-metric: recall
+# every value is an estimate, written before any score was read
+metric: mrr
 rate: 0.2
 change: -0.05

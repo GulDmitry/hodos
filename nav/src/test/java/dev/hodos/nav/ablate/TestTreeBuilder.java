@@ -83,6 +83,11 @@ final class TestTreeBuilder {
     return this;
   }
 
+  TestTreeBuilder without(String id) {
+    nodes.removeIf(node -> node.id().value().equals(id));
+    return this;
+  }
+
   SpecTree tree() {
     return new FakeSpecTree(new Graph(nodes, edges, List.of()), texts, documents);
   }

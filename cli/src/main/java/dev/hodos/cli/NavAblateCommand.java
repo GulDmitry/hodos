@@ -131,7 +131,7 @@ final class NavAblateCommand implements Callable<Integer> {
 
   private void ablate() {
     InjectedCorpora injection = new InjectedCorpora(defect, seed);
-    Threshold threshold = thresholdFiles().read(defect);
+    Threshold threshold = thresholdFiles().readModel(defect);
     if (threshold.metric().ranked()) {
       throw new ParameterException(
           spec.commandLine(),

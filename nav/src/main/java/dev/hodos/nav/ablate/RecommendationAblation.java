@@ -20,13 +20,17 @@ public final class RecommendationAblation {
 
   private RecommendationAblation() {}
 
+  public static boolean applies(String kind) {
+    return FLATTEN_INDEX.equals(kind);
+  }
+
+  public static String refusal(String kind) {
+    return "no ablation for recommendation kind `" + kind + "`; one of: " + FLATTEN_INDEX;
+  }
+
   public static MutatedTree apply(SpecTree clean, Recommendation recommendation, Mutator mutator) {
-    if (!FLATTEN_INDEX.equals(recommendation.kind())) {
-      throw new CaseException(
-          "no ablation for recommendation kind `"
-              + recommendation.kind()
-              + "`; one of: "
-              + FLATTEN_INDEX);
+    if (!applies(recommendation.kind())) {
+      throw new CaseException(refusal(recommendation.kind()));
     }
     Rewrite rewrite = new Rewrite(clean, mutator);
     List<String> targets = recommendation.targets();
