@@ -46,3 +46,6 @@ newcomer would undo as wrong. Never a feature's rule or parameter: that lives in
 - [0031 — The rule tests are a module beside the rings](0031-the-rule-tests-are-a-module-beside-the-rings.md)
 - [0032 — The index is a folder of sorted tables read by lookup](0032-the-index-is-a-folder-of-sorted-tables-read-by-lookup.md)
 - [0033 — The stand is scored and compared by tasks outside the gate](0033-the-stand-is-scored-and-compared-by-tasks-outside-the-gate.md)
+- [0034 — The organization spec is one tree in two layers](0034-the-organization-spec-is-one-tree-in-two-layers.md)
+- [0035 — Code facts come from tree-sitter-ng; SCIP is read, never run](0035-code-facts-come-from-tree-sitter-ng-and-scip-is-read-only.md)
+- [0036 — Generated organization pages are committed](0036-generated-organization-pages-are-committed.md)

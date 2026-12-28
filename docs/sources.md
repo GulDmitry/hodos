@@ -77,6 +77,8 @@ Cadence: every refresh. Releases: `gh api repos/<repo>/releases/latest --jq .tag
 | EvoMaster | search-based API test generation | [`WebFuzzing/EvoMaster`](https://github.com/WebFuzzing/EvoMaster) | a second tester baseline | v6.3.0 | 2026-12-25 |
 | AppWorld | apps, APIs and tasks with state-based checks | [`StonyBrookNLP/appworld`](https://github.com/StonyBrookNLP/appworld) | the first experiment's environment: licence, local run, task format | v0.1.3.post1 | 2026-12-25 |
 | Respector | OpenAPI from static analysis of Java services | [`nntzuekai/Respector`](https://github.com/nntzuekai/Respector) | its precision and recall tables; frameworks covered | 22 commits, no release | 2026-12-25 |
+| GitNexus | a local code graph of many repositories, served over a CLI and MCP | [`abhigyanpatwari/GitNexus`](https://github.com/abhigyanpatwari/GitNexus) | a permissive licence or a file export: reopens [0035](decisions/0035-code-facts-come-from-tree-sitter-ng-and-scip-is-read-only.md); PolyForm Noncommercial 1.0.0 in its `LICENSE` | v1.6.12 | 2026-12-28 |
+| Codebase-Memory MCP | a persistent code graph for agents, served over MCP | [`DeusData/codebase-memory-mcp`](https://github.com/DeusData/codebase-memory-mcp) | a documented schema and a determinism claim: reopens [0035](decisions/0035-code-facts-come-from-tree-sitter-ng-and-scip-is-read-only.md); MIT; both still missing, unverified since 2026-12-25 | v0.13.0 | 2026-12-28 |
 
 ## Research
 
