@@ -388,7 +388,7 @@ tasks.register('standScore', JavaExec) {
     mainClass = 'dev.hodos.cli.StandScore'
     workingDir = rootDir
     def trees = (findProperty('trees') ?: 'hodos=.').toString().split(',').findAll()
-    args([rootDir.absolutePath, (findProperty('stand') ?: 'stand').toString(), 'cli/build/stand'] + trees)
+    args([rootDir.absolutePath, (gradle.startParameter.projectProperties['stand'] ?: 'stand'), 'cli/build/stand'] + trees)
     systemProperty 'hodos.root', rootDir.absolutePath
     inputs.dir(rootDir.toPath().resolve('cli/src/test/resources/.stand')).withPropertyName('plants')
     outputs.dir(layout.buildDirectory.dir('stand'))

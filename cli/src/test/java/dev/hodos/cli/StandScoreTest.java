@@ -58,4 +58,9 @@ class StandScoreTest {
             "markers\tclean\t0\t0\t0",
             "markers\tmarker\t1\t1\t0");
   }
+
+  @Test
+  void treePlantedWithAnUnreadableInputScoresZeroFoundAndZeroExtra() throws IOException {
+    assertThat(StandScore.gates(stands, Set.of("copy"))).contains("copy\tunparsable\t0\t0\t0");
+  }
 }

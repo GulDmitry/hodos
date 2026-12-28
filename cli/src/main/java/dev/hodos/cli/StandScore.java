@@ -113,7 +113,7 @@ final class StandScore {
       Files.createDirectories(copy.resolve(".git"));
       Files.writeString(copy.resolve(".gitignore"), "*.local.txt\n");
       Set<String> printed =
-          run(List.of("check", gate, copy.toString()))
+          run(List.of("check", gate, copy.toString()), expected.isEmpty() ? 2 : 1)
               .lines()
               .filter(l -> !l.isBlank())
               .collect(Collectors.toSet());
@@ -159,10 +159,15 @@ final class StandScore {
   }
 
   private static String run(List<String> args) {
+    return run(args, 1);
+  }
+
+  // A tree planted with an unreadable input expects no finding: the gate refuses it with exit 2.
+  private static String run(List<String> args, int refusing) {
     StringWriter out = new StringWriter();
     int exit =
         Hodos.commandLine().setOut(new PrintWriter(out)).execute(args.toArray(String[]::new));
-    if (exit > 1 || (exit == 1 && !args.contains("check"))) {
+    if (exit > refusing || (exit == 1 && !args.contains("check"))) {
       throw new IllegalStateException("`hodos " + String.join(" ", args) + "` exited " + exit);
     }
     return out.toString();
