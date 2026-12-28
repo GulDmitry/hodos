@@ -22,7 +22,7 @@ hodos-skip-generated-files 1.00 1.00 1.00 760 760 3 0.50 0 answered
 totals: 18 with gold, recall 0.46, precision 0.45, f1 0.44; 2 controls, abstained 0.50; 28398 tokens read, 43 hops, 4 wrong-tool calls; a verb called in 0.80 of runs
 tools: 411159 billed
 comparison: tools against raw, 20 cases, 18 with gold, few cases
-precision: holds; f1 +0.34 (error 0.12), precision +0.35 (error 0.13), recall +0.36 (error 0.12); few cases
-tokens: holds; billed -165267.60 (error 38132.76), read -16268.05 (error 3760.01); few cases
+precision: fails; f1 -0.02 (error 0.13), precision +0.00 (error 0.13), recall -0.05 (error 0.15); few cases
+tokens: holds; billed -102912.10 (error 17273.81), read -12599.15 (error 1913.68); few cases
 weaker model: unmeasured
-wins: yes
+wins: no
