@@ -53,7 +53,7 @@ final class RedTask {
               ? Stream.of(prefix.toUpperCase(Locale.ROOT) + "-" + matcher.group(1))
               : Stream.<String>empty();
         })
-        .reduce((first, last) -> last);
+        .reduce((_, last) -> last);
   }
 
   private List<String> open(String status) {

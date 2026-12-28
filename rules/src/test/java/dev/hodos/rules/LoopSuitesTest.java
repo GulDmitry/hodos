@@ -19,7 +19,7 @@ class LoopSuitesTest {
   }
 
   @Test
-  void whenASuiteNamesAProjectPathThenSettingsIncludesThatProject() throws IOException {
+  void whenSuiteNamesOneProjectPathThenSettingsIncludesThatProject() throws IOException {
     String settings = codeBase.text("settings.gradle");
     List<String> missing = new ArrayList<>();
 
@@ -34,7 +34,7 @@ class LoopSuitesTest {
   }
 
   @Test
-  void whenASuiteFiltersTestsByPackageThenThePackageExistsUnderThatProjectsTestSources()
+  void whenSuiteFiltersTestsByPackageThenThePackageExistsUnderThatProjectsTestSources()
       throws IOException {
     List<String> missing = new ArrayList<>();
 

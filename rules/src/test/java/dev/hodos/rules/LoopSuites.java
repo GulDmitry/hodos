@@ -19,7 +19,7 @@ final class LoopSuites {
   }
 
   List<String> suites() throws IOException {
-    Properties properties = new Properties();
+    var properties = new Properties();
     properties.load(new StringReader(codeBase.text("harness/loop.properties")));
     List<String> suites = new ArrayList<>();
     for (String key : properties.stringPropertyNames()) {

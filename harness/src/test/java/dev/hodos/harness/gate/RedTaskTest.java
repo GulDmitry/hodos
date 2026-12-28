@@ -17,7 +17,7 @@ class RedTaskTest {
   @TempDir private Path repository;
 
   @Test
-  void whenTheHeadIsAFixupWhoseTargetATaskNamesThenThatTaskGetsTheNoteAndTheFirstListedGetsNone() {
+  void whenTheHeadIsFixupWhoseTargetOneTaskNamesThenThatTaskGetsTheNoteAndTheFirstListedGetsNone() {
     FakeBoard board =
         new FakeBoard(
             Map.of("In Progress", "ABC-3 - other ABC-7 - owner"),
@@ -38,7 +38,7 @@ class RedTaskTest {
   }
 
   @Test
-  void whenTheHeadIsNoFixupAndATaskNamesItsShortHashThenThatTaskGetsTheNote() {
+  void whenTheHeadIsNoFixupAndOneTaskNamesItsShortHashThenThatTaskGetsTheNote() {
     FakeBoard board =
         new FakeBoard(
             Map.of("In Progress", "ABC-3 - other ABC-7 - owner"),
@@ -53,7 +53,7 @@ class RedTaskTest {
   }
 
   @Test
-  void whenNoNotesNameACommitOfTheGroupThenTheNewestInProgressTaskElseTheFirstOpenOneGetsTheNote() {
+  void whenNoNoteNamesTheGroupCommitsThenTheNewestInProgressTaskElseTheFirstOpenOneGetsTheNote() {
     Map<String, Outcome> git =
         Map.of(RANGE, new Outcome(0, "abc1234\tfixup! A target\n", "", false));
 
@@ -85,5 +85,53 @@ class RedTaskTest {
         .singleElement()
         .asString()
         .startsWith("ABC-7: Red");
+  }
+
+  @Test
+  void whenTheMergedBranchNamesOneTaskAndItsSuiteIsRedThenThatTaskGetsTheNoteNotTheFirstListed() {
+    FakeBoard board = new FakeBoard(Map.of("In Progress", "ABC-3 - a ABC-7 - b"));
+
+    assertThat(new TestRedMergeBuilder(repository).redMerge(board, Map.of(), "abc-7-s1"))
+        .singleElement()
+        .asString()
+        .startsWith("ABC-7: Red merge checks");
+  }
+
+  @Test
+  void
+      whenTheBranchNamesNoTaskAndItsPicksAreFixupsOfTheCommitOneTaskNamesThenThatTaskGetsTheNote() {
+    FakeBoard board =
+        new FakeBoard(
+            Map.of("In Progress", "ABC-3 - a ABC-7 - b"), Map.of("ABC-7", "fixup of aaa1111"));
+    Map<String, Outcome> git =
+        Map.of(
+            "log --format=%h%x09%s @{upstream}..HEAD",
+            new Outcome(0, "bbb2222\tfixup! The target\naaa1111\tThe target\n", "", false));
+
+    assertThat(new TestRedMergeBuilder(repository).redMerge(board, git, "agent-one"))
+        .singleElement()
+        .asString()
+        .startsWith("ABC-7: Red merge checks");
+  }
+
+  @Test
+  void whenTheBranchNamesOneTaskThatIsNotOpenThenTheFallbackTakesTheNoteAndNoTaskIsCreated() {
+    FakeBoard board = new FakeBoard(Map.of("In Progress", "ABC-3 - a", "To Do", "ABC-9 - c"));
+
+    assertThat(new TestRedMergeBuilder(repository).redMerge(board, Map.of(), "abc-7-s1"))
+        .singleElement()
+        .asString()
+        .startsWith("ABC-3: Red merge checks");
+  }
+
+  @Test
+  void whenTwoBranchesNameTwoTasksThenTheTaskOfTheLastBranchGetsTheNote() {
+    FakeBoard board = new FakeBoard(Map.of("In Progress", "ABC-7 - b ABC-3 - a"));
+
+    assertThat(
+            new TestRedMergeBuilder(repository).redMerge(board, Map.of(), "abc-7-s1", "abc-3-s2"))
+        .singleElement()
+        .asString()
+        .startsWith("ABC-3: Red merge checks");
   }
 }

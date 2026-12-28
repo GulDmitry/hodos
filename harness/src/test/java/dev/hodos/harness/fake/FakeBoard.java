@@ -25,13 +25,13 @@ public final class FakeBoard implements Board {
   }
 
   @Override
-  public String tasks(String status) {
-    return listings.getOrDefault(status, "");
+  public String notes(String task) {
+    return taskNotes.getOrDefault(task, "");
   }
 
   @Override
-  public String notes(String task) {
-    return taskNotes.getOrDefault(task, "");
+  public String tasks(String status) {
+    return listings.getOrDefault(status, "");
   }
 
   @Override
