@@ -10,6 +10,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 
 // A repository holding the real scripts of harness/bin, a fake gradlew building the distribution
@@ -18,6 +19,11 @@ import java.util.stream.Stream;
 // each fake writes its arguments to <name>.calls beside itself, java also the files of its class
 // path's folder, then exits with the next line of java.exits.
 public final class TestLauncherBuilder {
+
+  // Linux refuses to execute a file (ETXTBSY) while a process forking in another test thread still
+  // holds
+  // its write descriptor, so no script is written while any process is being started.
+  private static final ReentrantLock FORKS = new ReentrantLock();
 
   private final Path root;
 
@@ -106,8 +112,16 @@ public final class TestLauncherBuilder {
             .directory(root.toFile())
             .redirectInput(Redirect.PIPE);
     builder.environment().put("PATH", root.resolve("fake") + ":" + System.getenv("PATH"));
+    Process process;
+    FORKS.lock();
     try {
-      Process process = builder.start();
+      process = builder.start();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot run " + script, e);
+    } finally {
+      FORKS.unlock();
+    }
+    try {
       process.getOutputStream().write(input.getBytes(StandardCharsets.UTF_8));
       process.getOutputStream().close();
       String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -131,20 +145,26 @@ public final class TestLauncherBuilder {
   }
 
   private static void copy(Path from, Path to) {
+    FORKS.lock();
     try {
       Files.createDirectories(to.getParent());
       Files.copy(from, to, StandardCopyOption.COPY_ATTRIBUTES);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot copy " + from, e);
+    } finally {
+      FORKS.unlock();
     }
   }
 
   private static void write(Path file, String text) {
+    FORKS.lock();
     try {
       Files.createDirectories(file.getParent());
       Files.writeString(file, text, StandardCharsets.UTF_8);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot write " + file, e);
+    } finally {
+      FORKS.unlock();
     }
   }
 
