@@ -86,7 +86,8 @@ public final class Bench {
     return new BenchReport(
         trees.isEmpty() ? List.of() : trees.getFirst().arms().stream().map(ArmTools::arm).toList(),
         done,
-        spend.spending());
+        spend.spending(),
+        spend.calls());
   }
 
   private Walker walker(String corpus, ArmTools tools, List<Case> own) {

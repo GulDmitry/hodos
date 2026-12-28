@@ -1,6 +1,7 @@
 package dev.hodos.nav;
 
 import dev.hodos.core.config.Spending;
+import dev.hodos.core.nav.KeptModel;
 import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Model;
 import dev.hodos.core.port.Turn;
@@ -8,6 +9,7 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class Spend implements Model {
@@ -16,6 +18,7 @@ public final class Spend implements Model {
   private final Spending spending;
   private final AtomicReference<OptionalDouble> spent =
       new AtomicReference<>(OptionalDouble.empty());
+  private final AtomicInteger made = new AtomicInteger();
   private final AtomicReference<Optional<String>> past = new AtomicReference<>(Optional.empty());
 
   public Spend(Model model, Spending spending) {
@@ -30,6 +33,10 @@ public final class Spend implements Model {
       throw new SpendException(ended.get());
     }
     Turn turn = model.next(conversation, within);
+    made.incrementAndGet();
+    if (model instanceof KeptModel held && held.wasKept(turn)) {
+      return turn;
+    }
     OptionalDouble call =
         spending.cost(
             turn.usage().inputTokens(),
@@ -43,6 +50,12 @@ public final class Spend implements Model {
     passed("the call has cost", call.getAsDouble(), spending.callCeiling(), "call");
     passed("the run has cost", run, spending.runCeiling(), "run");
     return turn;
+  }
+
+  public Calls calls() {
+    return model instanceof KeptModel held
+        ? new Calls(held.made(), held.kept())
+        : new Calls(made.get(), 0);
   }
 
   public Spending spending() {

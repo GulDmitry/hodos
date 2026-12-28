@@ -11,8 +11,11 @@ import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.Navigation;
 import dev.hodos.core.port.Conversation;
+import dev.hodos.core.port.Model;
 import dev.hodos.core.port.ModelException;
+import dev.hodos.core.port.Turn;
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -20,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -284,5 +288,39 @@ class ModelDriversTest {
                 .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
         .hasMessageNotContaining("/nonexistent/claude-abc");
+  }
+
+  @Test
+  void modelWithAnAnswersFolderIsAskedOnlyOnceForOneConversation(@TempDir Path root) {
+    List<URI> sent = new ArrayList<>();
+    Http http =
+        (uri, _, _, _) -> {
+          sent.add(uri);
+          return new HttpAnswer(200, "{\"choices\":[{\"message\":{\"content\":\"abc-1\"}}]}");
+        };
+    Navigation navigation =
+        new TestNavigationBuilder()
+            .model(
+                new ModelSettings(
+                    "openai-compatible",
+                    Optional.of(URI.create("http://abc.invalid/v1")),
+                    "abc-small",
+                    true,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.of(root.resolve("answers"))))
+            .build();
+    Conversation question = new Conversation("Find.", List.of(), List.of());
+
+    Model first =
+        new ModelDrivers(Map.of(), http, InstantSource.system()).model(navigation).orElseThrow();
+    Turn made = first.next(question, Duration.ofSeconds(5));
+    Model second =
+        new ModelDrivers(Map.of(), http, InstantSource.system()).model(navigation).orElseThrow();
+    Turn kept = second.next(question, Duration.ofSeconds(5));
+
+    assertThat(sent).hasSize(1);
+    assertThat(kept).isEqualTo(made);
   }
 }

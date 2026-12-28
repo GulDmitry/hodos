@@ -2,10 +2,12 @@ package dev.hodos.nav;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.config.Spending;
 import dev.hodos.core.nav.Accuracy;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.core.nav.ArmSpec;
 import java.util.List;
+import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;
 
 class BenchReportTest {
@@ -43,5 +45,25 @@ class BenchReportTest {
             oracle - flat: f1 0.50, clustered error unknown, 95% from 0.50 to 0.50 over 1 clusters, \
             few clusters
             """);
+  }
+
+  @Test
+  void reportWhenEveryAnswerOfTheRunWasKeptReadsCallsZeroMade() {
+    BenchReport report =
+        new BenchReport(
+            List.of(ArmSpec.of(Arm.FLAT)),
+            List.of(
+                new TestRanBuilder()
+                    .gold("abc-1", new Accuracy(1, 0.5, 0.5, false))
+                    .tokensRead(100)
+                    .build()),
+            new Spending(
+                OptionalDouble.empty(),
+                OptionalDouble.empty(),
+                OptionalDouble.empty(),
+                OptionalDouble.empty()),
+            new Calls(0, 4));
+
+    assertThat(report.text()).endsWith("calls: 0 made, 4 kept\n");
   }
 }

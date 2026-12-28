@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.hodos.core.config.Spending;
+import dev.hodos.core.nav.KeptModel;
+import dev.hodos.core.port.Answers;
 import dev.hodos.core.port.Conversation;
 import dev.hodos.core.port.Turn;
 import java.time.Duration;
@@ -80,5 +82,26 @@ class SpendTest {
     spend.next(new Conversation("", List.of(), List.of()), Duration.ofMinutes(1));
 
     assertThat(spend.past()).isEmpty();
+  }
+
+  @Test
+  void keptAnswersAreNotChargedAgainstTheRunCeilingAndCountAsKeptCalls() {
+    Turn million = new Turn("abc-1", List.of(), 1_000_000, 0);
+    Spending spending =
+        new Spending(
+            OptionalDouble.of(3),
+            OptionalDouble.of(15),
+            OptionalDouble.empty(),
+            OptionalDouble.of(5));
+    Answers held = new MapAnswers();
+    Conversation asked = new Conversation("", List.of(), List.of());
+    new KeptModel(new FakeModel(List.of(million)), held, "m").next(asked, Duration.ofMinutes(1));
+
+    Spend again = new Spend(new KeptModel(new FakeModel(List.of()), held, "m"), spending);
+    again.next(asked, Duration.ofMinutes(1));
+    again.next(asked, Duration.ofMinutes(1));
+
+    assertThat(again.spent()).isEmpty();
+    assertThat(again.calls()).isEqualTo(new Calls(0, 2));
   }
 }

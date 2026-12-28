@@ -16,7 +16,8 @@ record ModelKey(
     @Nullable Boolean local,
     @Nullable String keyVariable,
     @Nullable String command,
-    @Nullable String keychain) {
+    @Nullable String keychain,
+    @Nullable String answers) {
 
   ModelSettings read(Path file, String under) {
     return new ModelSettings(
@@ -26,7 +27,15 @@ record ModelKey(
         Boolean.TRUE.equals(local),
         Optional.ofNullable(keyVariable),
         Optional.ofNullable(command),
-        Optional.ofNullable(keychain));
+        Optional.ofNullable(keychain),
+        Optional.ofNullable(answers).map(folder -> folder(folder, under, file)));
+  }
+
+  private static Path folder(String folder, String under, Path file) {
+    if (folder.isBlank()) {
+      throw new ConfigurationException(file + ": key `" + under + ".answers` holds no value");
+    }
+    return file.toAbsolutePath().resolveSibling(folder).normalize();
   }
 
   private static URI address(String address, String under, Path file) {

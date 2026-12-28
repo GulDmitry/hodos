@@ -49,7 +49,7 @@ class NavKeysTest {
            price: {input: 0.25, output: 2}, ceiling: {call: 0.01, run: 3}}
         model:
           {driver: openai-compatible, endpoint: 'http://localhost:11434/v1', name: qwen3:8b,
-           local: true, key-variable: ABC_KEY}
+           local: true, key-variable: ABC_KEY, answers: ../answers}
         embedding:
           {driver: openai-compatible, endpoint: 'http://localhost:11434/v1',
            name: nomic-embed-text, local: true}
@@ -73,7 +73,8 @@ class NavKeysTest {
                         true,
                         Optional.of("ABC_KEY"),
                         Optional.empty(),
-                        Optional.empty())),
+                        Optional.empty(),
+                        Optional.of(root.toAbsolutePath().resolve("../answers").normalize()))),
                 Optional.of(
                     new ModelSettings(
                         "openai-compatible",

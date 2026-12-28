@@ -8,6 +8,7 @@ import dev.hodos.adapter.openaicompatible.OpenAiCompatibleModel;
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.ModelSettings;
 import dev.hodos.core.config.Navigation;
+import dev.hodos.core.nav.KeptModel;
 import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.Model;
 import java.net.URI;
@@ -37,7 +38,9 @@ public final class ModelDrivers {
   }
 
   public Optional<Model> model(Navigation navigation) {
-    return navigation.model().map(settings -> model(settings, navigation.corpus().privateCorpus()));
+    return navigation
+        .model()
+        .map(settings -> kept(model(settings, navigation.corpus().privateCorpus()), settings));
   }
 
   private Model model(ModelSettings settings, boolean privateCorpus) {
@@ -52,11 +55,19 @@ public final class ModelDrivers {
         : new OpenAiCompatibleModel(http, settings, key);
   }
 
+  private static Model kept(Model model, ModelSettings settings) {
+    return settings
+        .answers()
+        .<Model>map(folder -> new KeptModel(model, new AnswerFolder(folder), settings.name()))
+        .orElse(model);
+  }
+
   public Optional<Embedder> embedder(Navigation navigation) {
     return navigation
         .embedding()
         .map(settings -> {
           refuse(settings, EMBEDDING, List.of(CHAT));
+          refuseAnswers(settings);
           refuseSending(settings, EMBEDDING, navigation.corpus().privateCorpus());
           return new EmbeddingModel(
               http,
@@ -64,6 +75,13 @@ public final class ModelDrivers {
               new EmbeddingModel.Access(
                   key(settings, EMBEDDING), Duration.ofSeconds(navigation.limits().seconds())));
         });
+  }
+
+  private static void refuseAnswers(ModelSettings settings) {
+    if (settings.answers().isPresent()) {
+      throw new ConfigurationException(
+          "the key `embedding.answers` is not one hodos has; only `model` keeps answers");
+    }
   }
 
   private static void refuse(ModelSettings settings, String under, List<String> known) {

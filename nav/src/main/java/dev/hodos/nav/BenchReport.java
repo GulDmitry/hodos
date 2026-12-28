@@ -12,7 +12,7 @@ import java.util.TreeMap;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
-public record BenchReport(List<ArmSpec> arms, List<Ran> runs, Spending spending) {
+public record BenchReport(List<ArmSpec> arms, List<Ran> runs, Spending spending, Calls calls) {
 
   public BenchReport(List<ArmSpec> arms, List<Ran> runs) {
     this(
@@ -22,7 +22,8 @@ public record BenchReport(List<ArmSpec> arms, List<Ran> runs, Spending spending)
             OptionalDouble.empty(),
             OptionalDouble.empty(),
             OptionalDouble.empty(),
-            OptionalDouble.empty()));
+            OptionalDouble.empty()),
+        new Calls(0, 0));
   }
 
   public BenchReport {
@@ -58,6 +59,7 @@ public record BenchReport(List<ArmSpec> arms, List<Ran> runs, Spending spending)
                   .sum()));
     }
     arms.stream().skip(1).forEach(arm -> text.append(difference(arm)));
+    text.append(calls.text());
     return text.toString();
   }
 
