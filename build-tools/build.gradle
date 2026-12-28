@@ -150,9 +150,11 @@ tasks.register('testsFor', JavaExec) {
 def fixHistory = layout.buildDirectory.file('hot-spots/fixes.log')
 def shallow = layout.buildDirectory.file('hot-spots/shallow.txt')
 def fixHistoryTask = tasks.register('hotSpotsHistory', Exec) {
-    description = 'Writes the last 300 commits with their trailers and files.'
+    description = 'Writes the last 300 commits with their trailers and files, fixups left out.'
     workingDir rootDir
+    // A fixup carries no trailer until it is squashed into its task's commit; counted, it pushes fixes out of the window.
     commandLine 'git', '-c', 'core.quotePath=false', '-c', 'log.showSignature=false', 'log', '--no-color', '-n', '300',
+        '--invert-grep', '--grep=^fixup! ',
         '--name-only', '--format=%x1e%H%x1f%aI%x1f%(trailers:only,unfold,separator=%x1d,key_value_separator=%x1c)%x1f'
     outputs.file(fixHistory)
     outputs.upToDateWhen { false } // the history is its input
