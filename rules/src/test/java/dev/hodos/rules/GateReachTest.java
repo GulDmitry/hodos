@@ -71,4 +71,9 @@ class GateReachTest {
         .contains(":cli:stand")
         .noneMatch(reached::contains);
   }
+
+  @Test
+  void gateReachesNeitherTheStandScoreNorTheStandComparison() {
+    assertThat(reached).doesNotContain(":cli:standScore", ":cli:standCompare");
+  }
 }

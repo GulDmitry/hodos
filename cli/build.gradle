@@ -377,3 +377,37 @@ tasks.register('stand', JavaExec) {
             + listed('models').collectMany { ['--model', "stand/models/${it}".toString()] })
     outputs.upToDateWhen { false }
 }
+
+// The stand's score with no model: four tables under build/stand/. -Pstand the stand folder (default stand), -Ptrees a
+// comma list of name=tree corpora, name the folder of stand/cases; none given: hodos=. alone. Outside `gate`.
+tasks.register('standScore', JavaExec) {
+    group = 'measurement'
+    description = 'Scores the stand with no model: gates, retrieval, ablations and precision as tsv under build/stand/.'
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hodos.cli.StandScore'
+    workingDir = rootDir
+    def trees = (findProperty('trees') ?: 'hodos=.').toString().split(',').findAll()
+    args([rootDir.absolutePath, (findProperty('stand') ?: 'stand').toString(), 'cli/build/stand'] + trees)
+    systemProperty 'hodos.root', rootDir.absolutePath
+    inputs.dir(rootDir.toPath().resolve('cli/src/test/resources/.stand')).withPropertyName('plants')
+    outputs.dir(layout.buildDirectory.dir('stand'))
+}
+
+// -Pstand the measurement folder holding run.sh, -Pmodel a name its script reads. Runs the folder's script: its model
+// calls are the script's, so the task sits outside `gate` and starts no `nav` itself.
+tasks.register('standCompare', Exec) {
+    group = 'measurement'
+    description = 'Installs hodos and runs run.sh of the measurement folder given by -Pstand.'
+    dependsOn 'installDist'
+    def folder = findProperty('stand')
+    doFirst {
+        if (folder == null) throw new GradleException('standCompare needs -Pstand=<measurement folder>')
+        commandLine 'sh', "${folder}/run.sh".toString()
+    }
+    workingDir = rootDir
+    environment 'HODOS', layout.buildDirectory.file('install/hodos/bin/hodos').get().asFile.absolutePath
+    environment 'MODEL', (findProperty('model') ?: '').toString()
+    commandLine 'sh', '-c', 'false'
+    outputs.upToDateWhen { false }
+}
