@@ -260,9 +260,9 @@ hodos nav ceiling <cases> [--tree <directory>] [--k <sizes>]
 `run` scores each case under one arm (`raw`, `own`, `flat`, `search`, `neighbours` or `oracle`; default `flat`) and
 prints the totals. `draft` writes a draft case for each archived change. `bench` runs every case under every configured
 arm and seed with each arm's paired difference to the first. `score` scores stored transcripts with no model call.
-`ablate` injects one defect class and prints the paired change against a threshold written before; with `--ranked` it
-scores rankings with no model, every defect class and every advice kind that has a threshold file, an advice kind by
-applying its recommendation in memory, and prints "not measured" with its reason where a row cannot be scored. `ceiling` prints, for
+`ablate` injects one defect class and prints the paired change against a threshold written before. With `--ranked` it
+scores rankings with no model: every defect class and every advice kind that has a threshold file. An advice kind is
+scored by applying its recommendation in memory; a row that cannot be scored prints "not measured" with its reason. `ceiling` prints, for
 each list size of `--k` (default `5,10,20,40`), how many cases hold all their gold in the top requirements of the
 shortlist's ranking; it calls no model. Each subcommand's
 arguments: `hodos nav <subcommand> --help`.

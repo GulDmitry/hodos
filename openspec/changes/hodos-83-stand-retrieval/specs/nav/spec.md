@@ -22,16 +22,18 @@ exit 2 naming it (`Rankings`, `NavCeilingCommand`).
 - **THEN** the command exits 2 naming the arm
 
 ### Requirement: The ceiling writes one row a case and arm
-`hodos nav ceiling --format tsv` SHALL write a header, then one row for each case with gold and each arm: the case's corpus (the tree's folder when the case names none), the arm, the case,
-its reciprocal rank and, for each k, 1 when all its gold is in the top k, else 0 (`Ceiling`).
+`hodos nav ceiling --format tsv` SHALL write a header, then one row for each case with gold and each arm (`Ceiling`). A
+row holds the case's corpus (the tree's folder when the case names none), the arm, the case and its reciprocal rank. For
+each k it then holds 1 when all the case's gold is in the top k, else 0.
 #### Scenario: Gold ranked third under search
 - **WHEN** a case's one gold ranks third under `search` with k 5 and 2
 - **THEN** its row reads reciprocal rank 0.33, found 1 at k 5 and 0 at k 2
 
 ### Requirement: Cases are drafted from edges
 `hodos nav draft --edges <kinds>` SHALL write, besides one case per archived change, one draft case for each node that is
-not a requirement and has edges of those kinds to requirements: its title as the task without the title or id of any
-target, its targets as gold; a removed target, a node with no title and an unknown edge kind (exit 2, naming it) SHALL draft nothing (`EdgeCases`).
+not a requirement and has edges of those kinds to requirements. The case's task SHALL be the node's title, holding no
+title or id of a target, and its gold SHALL be the targets. A removed target and a node with no title SHALL draft nothing;
+an unknown edge kind SHALL exit 2 naming it (`EdgeCases`).
 #### Scenario: A decision governing two requirements
 - **WHEN** a decision has `governs` edges to two requirements and `--edges governs` is given
 - **THEN** one draft case holds both as gold

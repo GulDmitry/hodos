@@ -22,8 +22,8 @@ The hybrid arm SHALL be refused: its vectors come from the clean tree alone.
 
 ### Requirement: A lint is judged on the ranking first
 `hodos nav ablate --ranked` SHALL score each arm's ranking of requirements on each clean corpus and on the same corpus with
-one defect class injected, and report the paired change of the threshold's metric, `mrr` or `recall-at-10`, with its
-clustered error and the threshold, and call no model. With no `--defect` it SHALL score every class that has a threshold
+one defect class injected, and call no model. It SHALL report the paired change of the threshold's metric, `mrr` or
+`recall-at-10`, with its clustered error and the threshold. With no `--defect` it SHALL score every class that has a threshold
 file. A class that cannot be measured SHALL be printed as "not measured" with its reason, never skipped.
 #### Scenario: Injected duplicate titles
 - **WHEN** duplicate titles are injected into a tenth of the requirements and `--ranked` is given

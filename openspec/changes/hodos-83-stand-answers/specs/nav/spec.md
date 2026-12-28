@@ -2,7 +2,7 @@
 
 ### Requirement: A model answer is kept by its input
 When the key `model.answers` names a folder, hodos SHALL keep each model turn there under the hash of the model's name
-and the whole conversation, and SHALL return a kept turn, with its original tokens, instead of calling the model
+and the whole conversation. It SHALL return a kept turn, with its original tokens, instead of calling the model
 (`KeptModel`, `AnswerFolder`). A relative path reads from the folder of `hodos.yml`; the key belongs to `model` alone.
 #### Scenario: One run repeats
 - **WHEN** one run repeats over one answers folder
