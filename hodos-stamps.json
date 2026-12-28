@@ -2303,12 +2303,12 @@
     "from" : "nav#requirement:a-two-level-arm-opens-a-capability-s-lines-on-demand",
     "kind" : "mentions",
     "to" : "#code:CapabilityLines",
-    "fingerprint" : "d7ff5c32db6e8af1122c00525fc168471ab2dca872e8f5f4d921e023326fc6b7"
+    "fingerprint" : "b5ecb9466c48ea912e72c50e5eff4a770ab2c6c8a390db76e67ba85dd53d3d8c"
   }, {
     "from" : "nav#requirement:a-two-level-arm-opens-a-capability-s-lines-on-demand",
     "kind" : "mentions",
     "to" : "#code:VerbTools",
-    "fingerprint" : "d7ff5c32db6e8af1122c00525fc168471ab2dca872e8f5f4d921e023326fc6b7"
+    "fingerprint" : "b5ecb9466c48ea912e72c50e5eff4a770ab2c6c8a390db76e67ba85dd53d3d8c"
   }, {
     "from" : "nav#requirement:a-variant-shapes-the-flat-arm-s-index",
     "kind" : "mentions",
