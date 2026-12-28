@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.stream.Stream;
@@ -45,8 +46,21 @@ public final class TestLauncherBuilder {
     }
   }
 
-  public TestLauncherBuilder distribution() {
+  // The built distribution; each changed source, under the harness's sources, a minute newer.
+  public TestLauncherBuilder distribution(String... changedSources) {
     write(root.resolve("harness/build/install/hodos-loop/lib/hodos-loop.jar"), "");
+    Path built = root.resolve("harness/build/hodos-loop.built");
+    write(built, "");
+    for (String path : changedSources) {
+      Path file = root.resolve("harness/src/main").resolve(path);
+      write(file, "");
+      try {
+        Files.setLastModifiedTime(
+            file, FileTime.fromMillis(Files.getLastModifiedTime(built).toMillis() + 60_000));
+      } catch (IOException e) {
+        throw new UncheckedIOException("Cannot date " + file, e);
+      }
+    }
     return this;
   }
 

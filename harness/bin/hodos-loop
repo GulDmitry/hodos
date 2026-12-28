@@ -8,7 +8,12 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 DIST="$REPO/harness/build/install/hodos-loop/lib"
 STATE="$REPO/local/loop"
-[[ -d "$DIST" ]] || "$REPO/gradlew" -p "$REPO" -q :harness:installDist >&2
+BUILT="$REPO/harness/build/hodos-loop.built"
+if [[ ! -d "$DIST" || ! -e "$BUILT" ]] || [[ -n "$(find "$REPO/harness/src/main" "$REPO/harness/build.gradle" \
+  "$REPO/gradle/libs.versions.toml" -newer "$BUILT" -print -quit 2>/dev/null)" ]]; then
+  "$REPO/gradlew" -p "$REPO" -q :harness:installDist >&2
+  touch "$BUILT"
+fi
 mkdir -p "$STATE"
 run() { java -Dhodos.loop.repository="$REPO" -cp "$1/*" dev.hodos.harness.Main "${@:2}"; }
 # The supervisor's lines go to loop.log too, UTC-stamped like the JVM's.

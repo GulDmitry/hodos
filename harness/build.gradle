@@ -18,3 +18,8 @@ jar {
         attributes 'Implementation-Version': project.version
     }
 }
+
+// The launcher tests run the scripts of bin/ from disk: undeclared, a cached green outlives a script change.
+tasks.named('test') {
+    inputs.dir('bin').withPropertyName('scripts').withPathSensitivity(PathSensitivity.RELATIVE)
+}

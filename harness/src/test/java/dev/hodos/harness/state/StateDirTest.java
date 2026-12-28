@@ -39,6 +39,25 @@ class StateDirTest {
     }
 
     @Test
+    void whenOneHarnessSourceIsNewerThanTheLastBuildThenTheLauncherRebuildsTheDistribution() {
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository).distribution("Fixed.java");
+
+      launcher.run("hodos-loop", "", "--tick");
+
+      assertThat(launcher.calls("gradlew"))
+          .isEqualTo("-p " + repository + " -q :harness:installDist\n");
+    }
+
+    @Test
+    void whenTheLastBuildIsNewerThanEverySourceThenTheLauncherRunsWithoutBuilding() {
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository).distribution();
+
+      launcher.run("hodos-loop", "", "--tick");
+
+      assertThat(launcher.calls("gradlew")).isEmpty();
+    }
+
+    @Test
     void whenOneModeStartsThenItRunsFromOneCopyOfTheJarsInLocalLoopAndOneDeadLoopsCopyGoes()
         throws Exception {
       TestLauncherBuilder launcher =
