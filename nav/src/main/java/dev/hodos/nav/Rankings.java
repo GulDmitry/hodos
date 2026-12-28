@@ -17,8 +17,8 @@ import java.util.function.Function;
 
 /**
  * `flat` and `search` share one lexical ranking, `flat` differing in what the model reads;
- * `neighbours` follows each hit at once with its links, then by two hops through a shared code
- * symbol or change.
+ * `neighbours` keeps search's list and appends the requirements its hits link to, then those two
+ * hops away through a shared code symbol or change.
  */
 public final class Rankings {
 
@@ -49,17 +49,21 @@ public final class Rankings {
   }
 
   private List<String> reached(String task) {
-    Set<String> reached = new LinkedHashSet<>();
-    for (String hit : searched(task)) {
-      reached.add(hit);
-      List<String> direct = linked(hit);
-      direct.stream().filter(other -> is(other, NodeKind.REQUIREMENT)).forEach(reached::add);
-      direct.stream()
+    List<String> hits = searched(task);
+    Set<String> reached = new LinkedHashSet<>(hits);
+    Set<String> direct = new LinkedHashSet<>();
+    Set<String> twoHops = new LinkedHashSet<>();
+    for (String hit : hits) {
+      List<String> links = linked(hit);
+      links.stream().filter(other -> is(other, NodeKind.REQUIREMENT)).forEach(direct::add);
+      links.stream()
           .filter(other -> is(other, NodeKind.CODE_SYMBOL) || is(other, NodeKind.CHANGE))
           .flatMap(shared -> linked(shared).stream())
           .filter(other -> is(other, NodeKind.REQUIREMENT))
-          .forEach(reached::add);
+          .forEach(twoHops::add);
     }
+    reached.addAll(direct);
+    reached.addAll(twoHops);
     return List.copyOf(reached);
   }
 

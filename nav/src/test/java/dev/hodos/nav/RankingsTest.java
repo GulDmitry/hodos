@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class RankingsTest {
 
   @Test
-  void requirementOnlyLinkReachesIsRankedAfterTheHitByTheNeighboursArmAndNotBySearch() {
+  void requirementOnlyLinkReachesIsRankedAfterTheSearchListByTheNeighboursArmAndNotBySearch() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
@@ -31,7 +31,7 @@ class RankingsTest {
   }
 
   @Test
-  void neighboursRanksARequirementRightAfterTheHitThatLinksToItWhenSearchRanksItBelowTheNextHit() {
+  void neighboursRanksSearchsListFirstAndAppendsALinkedRequirementAfterIt() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
@@ -50,12 +50,12 @@ class RankingsTest {
     assertThat(rankings.of(Arm.NEIGHBOURS).apply("tree holds"))
         .containsExactly(
             "check#requirement:links-resolve",
-            "check#requirement:anchors-resolve",
-            "other#requirement:tree-root");
+            "other#requirement:tree-root",
+            "check#requirement:anchors-resolve");
   }
 
   @Test
-  void neighboursRanksARequirementRightAfterTheHitWhenBothNameOneCodeSymbol() {
+  void neighboursAppendsARequirementTwoHopsThroughOneCodeSymbolAfterSearchsList() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
@@ -73,12 +73,12 @@ class RankingsTest {
     assertThat(rankings.of(Arm.NEIGHBOURS).apply("tree holds"))
         .containsExactly(
             "check#requirement:links-resolve",
-            "check#requirement:anchors-resolve",
-            "other#requirement:tree-root");
+            "other#requirement:tree-root",
+            "check#requirement:anchors-resolve");
   }
 
   @Test
-  void neighboursRanksARequirementRightAfterTheHitWhenOneChangeTouchesBoth() {
+  void neighboursAppendsARequirementTwoHopsThroughOneChangeAfterSearchsList() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
@@ -94,8 +94,8 @@ class RankingsTest {
     assertThat(rankings.of(Arm.NEIGHBOURS).apply("tree holds"))
         .containsExactly(
             "check#requirement:links-resolve",
-            "check#requirement:anchors-resolve",
-            "other#requirement:tree-root");
+            "other#requirement:tree-root",
+            "check#requirement:anchors-resolve");
   }
 
   @Test
