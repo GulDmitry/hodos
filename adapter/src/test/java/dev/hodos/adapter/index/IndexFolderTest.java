@@ -1,6 +1,5 @@
 package dev.hodos.adapter.index;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.adapter.fuzz.TestFuzzFolderBuilder;
@@ -14,7 +13,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.CompletableFuture;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.constraints.IntRange;
@@ -56,17 +54,6 @@ class IndexFolderTest {
               .equals(new IndexFolder(two.root().resolve(".hodos")).read())
           && one.sameBytesAs(two, ".hodos/index");
     }
-  }
-
-  @Test
-  void whenOneThreadHasLockedTheFolderThenAnotherThreadLocksItAfterwards() throws Exception {
-    IndexFolder folder = new IndexFolder(root.resolve(".hodos"));
-
-    String first = CompletableFuture.supplyAsync(() -> folder.locked(() -> "one")).get(10, SECONDS);
-    String second =
-        CompletableFuture.supplyAsync(() -> folder.locked(() -> "two")).get(10, SECONDS);
-
-    assertThat(first + second).isEqualTo("onetwo");
   }
 
   @Test

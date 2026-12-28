@@ -15,7 +15,6 @@ import java.nio.file.StandardOpenOption;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
@@ -24,7 +23,7 @@ import java.util.function.Supplier;
  */
 public final class IndexFolder implements IndexStore {
 
-  private static final ReentrantLock IN_PROCESS = new ReentrantLock();
+  private static final Object IN_PROCESS = new Object();
 
   private final Path folder;
   private final Optional<Path> legacy;
@@ -52,16 +51,14 @@ public final class IndexFolder implements IndexStore {
    * Runs {@code work} while no other process writes this index: the lock is a file beside the
    * folder, which a write deletes and makes again.
    */
-  // The in-process lock is the other half of the file lock: a lock on the same file from two
-  // threads of one process throws. One lock for every folder, as a lock per path would need a
-  // static map, which StaticStateTest forbids.
+  // The monitor is the in-process half of the file lock: a lock on the same file from two threads
+  // of one process throws. One monitor for every folder, as one per path would need a static map,
+  // which StaticStateTest forbids.
+  @SuppressWarnings("PMD.AvoidSynchronizedStatement")
   public <T> T locked(Supplier<T> work) {
     Path lock = folder.resolveSibling(folder.getFileName() + ".lock");
-    IN_PROCESS.lock();
-    try {
+    synchronized (IN_PROCESS) {
       return underFileLock(lock, work);
-    } finally {
-      IN_PROCESS.unlock();
     }
   }
 
