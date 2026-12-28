@@ -8,10 +8,9 @@ import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.nav.Arm;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class RankingsTest {
 
@@ -58,25 +57,19 @@ class RankingsTest {
             "check#requirement:anchors-resolve");
   }
 
-  static Stream<TestCorpusBuilder> twoHopCorpora() {
-    return Stream.of(
-        new TestCorpusBuilder()
-            .leaf(NodeKind.CODE_SYMBOL, "code#symbol:Anchors", "Anchors.java")
-            .link("check#requirement:links-resolve", "shared", "code#symbol:Anchors")
-            .link("check#requirement:anchors-resolve", "shared", "code#symbol:Anchors"),
-        new TestCorpusBuilder()
-            .leaf(NodeKind.CHANGE, "changes#change:fix-anchors", "changes.md")
-            .link("check#requirement:links-resolve", "shared", "changes#change:fix-anchors")
-            .link("check#requirement:anchors-resolve", "shared", "changes#change:fix-anchors"));
-  }
-
   @ParameterizedTest
-  @MethodSource("twoHopCorpora")
+  @CsvSource({
+    "CODE_SYMBOL, code#symbol:Anchors, Anchors.java",
+    "CHANGE, changes#change:fix, changes.md"
+  })
   void neighboursAppendsOneRequirementTwoHopsThroughOneCodeSymbolOrChangeAfterSearchsList(
-      TestCorpusBuilder twoHops) {
+      NodeKind kind, String shared, String file) {
     Rankings rankings =
         new Rankings(
-            twoHops
+            new TestCorpusBuilder()
+                .leaf(kind, shared, file)
+                .link("check#requirement:links-resolve", "shared", shared)
+                .link("check#requirement:anchors-resolve", "shared", shared)
                 .page("other.md", "# other\n\n### Requirement: Tree\nA tree SHALL hold one root.\n")
                 .requirement("other.md", "other#requirement:tree-root", "tree-root", 3, 4)
                 .corpus(Optional.empty(), 8000)

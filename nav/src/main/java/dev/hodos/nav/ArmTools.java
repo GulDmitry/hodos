@@ -1,6 +1,5 @@
 package dev.hodos.nav;
 
-import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.index.IndexNode;
 import dev.hodos.core.index.Instructions;
@@ -9,7 +8,6 @@ import dev.hodos.core.nav.ArmSpec;
 import dev.hodos.core.port.ToolCall;
 import dev.hodos.core.port.ToolDefinition;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -56,7 +54,7 @@ public final class ArmTools {
 
   public String context(String task) {
     return switch (spec.arm()) {
-      case RAW -> String.join("\n", pages.documents()) + "\n" + idShape();
+      case RAW -> String.join("\n", pages.documents()) + "\n" + answerIds().shape();
       case OWN -> pages.page(home().indexPage().orElseThrow());
       case ORACLE -> "";
       case TOOLS, MIXED ->
@@ -76,36 +74,8 @@ public final class ArmTools {
     };
   }
 
-  String resolve(String entry) {
-    Set<String> ids = ids();
-    if (ids.contains(entry)) {
-      return entry;
-    }
-    String wanted = titleForm(entry.replaceFirst("^\\S*#(?:\\w+:)?", ""));
-    return home().index().nodes().stream()
-        .filter(node -> node.kind() == NodeKind.REQUIREMENT)
-        .filter(node -> titleForm(node.title()).equals(wanted))
-        .map(IndexNode::id)
-        .findFirst()
-        .orElse(entry);
-  }
-
-  private static String titleForm(String text) {
-    return text.toLowerCase(Locale.ROOT).replaceAll("[\\s-]+", " ").strip();
-  }
-
-  private String idShape() {
-    return home().index().nodes().stream()
-        .findFirst()
-        .map(node ->
-            "\nAnswer with ids, never titles. A requirement's id looks like `"
-                + node.id()
-                + "`, the id of the requirement titled `"
-                + node.title()
-                + "` of `"
-                + node.span().file()
-                + "`: copy that form exactly.\n")
-        .orElse("");
+  AnswerIds answerIds() {
+    return new AnswerIds(home());
   }
 
   private static String flat(Corpus corpus) {

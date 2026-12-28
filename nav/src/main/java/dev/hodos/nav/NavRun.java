@@ -42,8 +42,8 @@ public final class NavRun {
   private static final ToolDefinition ANSWERING =
       new ToolDefinition(
           ANSWER,
-          "Ends the run naming the ids of the requirements the task needs: a list, one id per entry,"
-              + " for example `check#requirement:links-resolve`.",
+          "Ends the run naming the ids of the requirements the task needs: a list, one id per"
+              + " entry, for example `check#requirement:links-resolve`.",
           List.of("ids"),
           List.of("ids"));
   private static final String NO_CALL = "call a tool, or end the run with `answer`";
@@ -201,7 +201,7 @@ public final class NavRun {
       return Arrays.stream(Pages.argument(answer, "ids").split("[\\n;]+"))
           .map(String::strip)
           .filter(id -> !id.isEmpty())
-          .map(tools::resolve)
+          .map(tools.answerIds()::resolve)
           .distinct()
           .toList();
     }
