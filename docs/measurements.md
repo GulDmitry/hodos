@@ -17,8 +17,8 @@ Every number hodos measured about itself: a `nav` run, a mutation score, a gate'
 
 | date | what was measured | page |
 |------|-------------------|------|
-| 2026-12-28 | [the three metrics: Claude Haiku with hodos against Claude Haiku on `raw`, jagt and hodos](measurements/nav.md#2026-12-28-the-three-metrics-claude-haiku-with-hodos-against-claude-haiku-on-raw-jagt-and-hodos) | [nav](measurements/nav.md) |
 | 2026-12-28 | [the split-subjects advice over hodos's and jagt's specs, and its precision](measurements/check.md#2026-12-28-the-split-subjects-advice-over-hodoss-and-jagts-specs-and-its-precision) | [check](measurements/check.md) |
+| 2026-12-28 | [the three metrics: Claude Haiku with hodos against Claude Haiku on `raw`, jagt and hodos](measurements/nav.md#2026-12-28-the-three-metrics-claude-haiku-with-hodos-against-claude-haiku-on-raw-jagt-and-hodos) | [nav](measurements/nav.md) |
 | 2026-12-28 | [the prompt cache of the `claude-cli` driver, one case twice](measurements/nav.md#2026-12-28-the-prompt-cache-of-the-claude-cli-driver-one-case-twice) | [nav](measurements/nav.md) |
 | 2026-12-28 | [the index folder at any size: header, block skipping, write, per-page scan, one edited page](measurements/runtime.md#2026-12-28-the-index-folder-at-any-size-header-block-skipping-write-per-page-scan-one-edited-page) | [runtime](measurements/runtime.md) |
 | 2026-12-28 | [the first whole-run mutation score](measurements/tests.md#2026-12-28-the-first-whole-run-mutation-score) | [tests](measurements/tests.md) |
