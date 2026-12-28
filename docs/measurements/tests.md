@@ -16,7 +16,8 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
 - Defect found, not fixed: `:build-tools:mutationScore` throws `UncheckedIOException` when one module has no
   `mutations.xml`, so it prints no score unless every module ran pitest; the run above called the class by hand with the one
   report. A missing report should be skipped with a notice, or named as the reason for no score.
-- Led to: nothing yet; the figure is one module's, the first, and the number for the refresh (gate 10) waits for the nightly.
+- Led to: the defect fixed, a module with no report is named and left out (`MutationScore`); the figure is one module's,
+  the first, and the number for the refresh (gate 10) waits for the nightly.
 
 ## 2026-12-27 hot spots: fix commits a class holds in the last 300 commits
 

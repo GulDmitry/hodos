@@ -503,12 +503,17 @@
     "from" : "check#requirement:a-file-that-is-not-text-is-skipped",
     "kind" : "mentions",
     "to" : "#code:EntryFiles",
-    "fingerprint" : "42a014c0a6aa4d657d9fca67be5d08a393ad7068365d2d228db52aea7908fe80"
+    "fingerprint" : "b0c6ed38c20dbe4f65cbe6fc3cf7a90f27dafce0c10ee27e7d55be0bda512690"
   }, {
     "from" : "check#requirement:a-file-that-is-not-text-is-skipped",
     "kind" : "mentions",
     "to" : "#code:GitPaths",
-    "fingerprint" : "42a014c0a6aa4d657d9fca67be5d08a393ad7068365d2d228db52aea7908fe80"
+    "fingerprint" : "b0c6ed38c20dbe4f65cbe6fc3cf7a90f27dafce0c10ee27e7d55be0bda512690"
+  }, {
+    "from" : "check#requirement:a-file-that-is-not-text-is-skipped",
+    "kind" : "mentions",
+    "to" : "#code:PageWalker",
+    "fingerprint" : "b0c6ed38c20dbe4f65cbe6fc3cf7a90f27dafce0c10ee27e7d55be0bda512690"
   }, {
     "from" : "check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome",
     "kind" : "mentions",
@@ -533,12 +538,22 @@
     "from" : "check#requirement:a-gate-is-deterministic",
     "kind" : "mentions",
     "to" : "#code:CachedGates",
-    "fingerprint" : "49df6079aeddbc3e3ed43cfd55fc57c92dc3e795712ef658275dc8813737a7d2"
+    "fingerprint" : "0d6f8533d8799b29f58a2de6b4e7e9fb3783d55e91ff03f26dc8390de4bc2483"
+  }, {
+    "from" : "check#requirement:a-gate-is-deterministic",
+    "kind" : "mentions",
+    "to" : "#code:CheckCommandTest",
+    "fingerprint" : "0d6f8533d8799b29f58a2de6b4e7e9fb3783d55e91ff03f26dc8390de4bc2483"
   }, {
     "from" : "check#requirement:a-gate-is-deterministic",
     "kind" : "mentions",
     "to" : "#code:Gate",
-    "fingerprint" : "49df6079aeddbc3e3ed43cfd55fc57c92dc3e795712ef658275dc8813737a7d2"
+    "fingerprint" : "0d6f8533d8799b29f58a2de6b4e7e9fb3783d55e91ff03f26dc8390de4bc2483"
+  }, {
+    "from" : "check#requirement:a-gate-reads-each-page-once",
+    "kind" : "mentions",
+    "to" : "#code:PatternsGate",
+    "fingerprint" : "4fa29b0972a40cd0965cce59d274941c42e4112ded9668ae9826903c96a09b42"
   }, {
     "from" : "check#requirement:a-gate-reads-the-graph",
     "kind" : "mentions",
@@ -584,6 +599,36 @@
     "kind" : "mentions",
     "to" : "#code:DeclaredSymbols",
     "fingerprint" : "1e90a771dffff72f43761ffa24ce50ea45e5dd734321ee0d011bed12f257f1bb"
+  }, {
+    "from" : "check#requirement:a-reader-of-untrusted-input-refuses-never-crashes",
+    "kind" : "mentions",
+    "to" : "#code:AdviceJson",
+    "fingerprint" : "54f96fca0369968d0eca713572198485f5ab8823152c6886897325c939121592"
+  }, {
+    "from" : "check#requirement:a-reader-of-untrusted-input-refuses-never-crashes",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationException",
+    "fingerprint" : "54f96fca0369968d0eca713572198485f5ab8823152c6886897325c939121592"
+  }, {
+    "from" : "check#requirement:a-reader-of-untrusted-input-refuses-never-crashes",
+    "kind" : "mentions",
+    "to" : "#code:ConfigurationReader",
+    "fingerprint" : "54f96fca0369968d0eca713572198485f5ab8823152c6886897325c939121592"
+  }, {
+    "from" : "check#requirement:a-reader-of-untrusted-input-refuses-never-crashes",
+    "kind" : "mentions",
+    "to" : "#code:GateResultsJson",
+    "fingerprint" : "54f96fca0369968d0eca713572198485f5ab8823152c6886897325c939121592"
+  }, {
+    "from" : "check#requirement:a-reader-of-untrusted-input-refuses-never-crashes",
+    "kind" : "mentions",
+    "to" : "#code:ProfileReader",
+    "fingerprint" : "54f96fca0369968d0eca713572198485f5ab8823152c6886897325c939121592"
+  }, {
+    "from" : "check#requirement:a-reader-of-untrusted-input-refuses-never-crashes",
+    "kind" : "mentions",
+    "to" : "#code:StoredText",
+    "fingerprint" : "54f96fca0369968d0eca713572198485f5ab8823152c6886897325c939121592"
   }, {
     "from" : "check#requirement:a-word-holds-a-letter-or-a-digit",
     "kind" : "mentions",
@@ -709,6 +754,16 @@
     "kind" : "mentions",
     "to" : "#code:IndexGate",
     "fingerprint" : "28f75fad55a79c53dd571ad467b201baad62a2a70aa7ce186117a90d02d4d42f"
+  }, {
+    "from" : "check#requirement:the-mcp-endpoint-s-guard-holds-for-any-body",
+    "kind" : "mentions",
+    "to" : "#code:HttpEndpoints",
+    "fingerprint" : "c249e247e6f986b029eb07c13a142967f61ec5c645eb502aa78a46af88bb649c"
+  }, {
+    "from" : "check#requirement:the-mcp-endpoint-s-guard-holds-for-any-body",
+    "kind" : "mentions",
+    "to" : "#code:HttpEndpointsTest",
+    "fingerprint" : "c249e247e6f986b029eb07c13a142967f61ec5c645eb502aa78a46af88bb649c"
   }, {
     "from" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
     "kind" : "mentions",
@@ -3075,6 +3130,11 @@
     "to" : "#code:WorkflowsTest",
     "fingerprint" : "68b69c7a1cfde4019bda23dee90bf41fd4a3ba3f1c079d6d5892ef69553a7223"
   }, {
+    "from" : "release#requirement:the-ci-installs-its-node-tools-from-a-committed-lockfile",
+    "kind" : "mentions",
+    "to" : "#code:WorkflowsTest",
+    "fingerprint" : "84c479c38aad0ce92cee307e57be32bba70de4ab7c56859bcd23172a817bb704"
+  }, {
     "from" : "release#requirement:the-main-branch-publishes-the-public-page-after-the-gate",
     "kind" : "mentions",
     "to" : "#code:WorkflowsTest",
@@ -3105,6 +3165,11 @@
     "to" : "#code:RulesGate",
     "fingerprint" : "c76cd8555eac99edb5386d31ef9cdf757392ddda1747480c894d614a3a52d9fa"
   }, {
+    "from" : "spec-changes#requirement:a-class-fixed-again-and-again-holds-a-falling-maximum",
+    "kind" : "mentions",
+    "to" : "#code:HotSpots",
+    "fingerprint" : "48fed5092749aefde69c6d329d955c1b2cb40b971781b07ef9e1af95ac8df1db"
+  }, {
     "from" : "spec-changes#requirement:a-fix-carries-its-postmortem",
     "kind" : "mentions",
     "to" : "#code:FixTrailers",
@@ -3124,5 +3189,20 @@
     "kind" : "mentions",
     "to" : "#code:Reproduction",
     "fingerprint" : "c3a184dd01bc733ab500c4cf4c073d8cac4475f8267582051192f62e0c089c9e"
+  }, {
+    "from" : "spec-changes#requirement:a-whole-mutation-run-gives-one-score",
+    "kind" : "mentions",
+    "to" : "#code:MutationScore",
+    "fingerprint" : "a0e222b729f605be5a5492c524f7cf05439231173336d6702dd9b8211cef5ffe"
+  }, {
+    "from" : "spec-changes#requirement:the-edit-loop-names-the-tests-a-change-reaches",
+    "kind" : "mentions",
+    "to" : "#code:TestsFor",
+    "fingerprint" : "ced43ad13e3455923cdafe469bf2e97d1fbeec39ad2add130b2e8df041abb0d1"
+  }, {
+    "from" : "spec-changes#requirement:the-measurements-index-is-rendered-from-its-pages",
+    "kind" : "mentions",
+    "to" : "#code:MeasurementsIndex",
+    "fingerprint" : "d17facde0413252c6499ebdf906dc38ef1d22ceeeadd7ae67bf59b4040de8a6f"
   } ]
 }
