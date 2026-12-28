@@ -41,9 +41,23 @@ final class StandScore {
     Path stand = root.resolve(args[1]);
     Files.writeString(
         out.resolve("retrieval.tsv"),
-        commands(trees, stand, "ceiling", List.of("--arms", "all", "--format", "tsv")));
+        commands(
+            trees,
+            stand,
+            "ceiling",
+            List.of("--arms", "flat,search,neighbours", "--format", "tsv")));
     Files.writeString(
-        out.resolve("ablations.tsv"), commands(trees, stand, "ablate", List.of("--ranked")));
+        out.resolve("ablations.tsv"),
+        commands(
+            trees,
+            stand,
+            "ablate",
+            List.of(
+                "--ranked",
+                "--format",
+                "tsv",
+                "--thresholds",
+                stand.resolve("thresholds").toString())));
     Files.writeString(out.resolve("precision.tsv"), precision(trees, stand));
   }
 
@@ -136,7 +150,7 @@ final class StandScore {
     StringBuilder table = new StringBuilder("corpus\tprecision\n");
     if (Files.isRegularFile(labels)) {
       trees.forEach((name, tree) ->
-          run(List.of("check", "hidden", tree.toString(), "--labels", labels.toString()))
+          run(List.of("check", "--labels", labels.toString(), tree.toString()))
               .lines()
               .filter(line -> line.startsWith("precision:"))
               .forEach(line -> table.append(name).append('\t').append(line).append('\n')));

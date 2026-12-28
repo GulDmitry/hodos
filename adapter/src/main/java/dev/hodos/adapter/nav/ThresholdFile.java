@@ -9,9 +9,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Locale;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 
@@ -22,6 +23,21 @@ public final class ThresholdFile {
 
   public ThresholdFile(Path directory) {
     this.directory = directory;
+  }
+
+  /** The defect classes that have a threshold file, in name order. */
+  public List<String> defects() {
+    try (Stream<Path> files = Files.list(directory)) {
+      return files
+          .filter(Files::isRegularFile)
+          .map(file -> file.getFileName().toString())
+          .filter(name -> name.endsWith(".yml"))
+          .map(name -> name.substring(0, name.length() - ".yml".length()))
+          .sorted()
+          .toList();
+    } catch (IOException e) {
+      throw new CaseException("Cannot list the threshold files in " + directory, e);
+    }
   }
 
   public Threshold read(String defect) {
@@ -40,14 +56,14 @@ public final class ThresholdFile {
     }
     Metric metric =
         Arrays.stream(Metric.values())
-            .filter(each -> each.name().equalsIgnoreCase(String.valueOf(keys.metric())))
+            .filter(each -> each.key().equalsIgnoreCase(String.valueOf(keys.metric())))
             .findFirst()
             .orElseThrow(() ->
                 new CaseException(
                     file
                         + ": the key `metric` names none of: "
                         + Arrays.stream(Metric.values())
-                            .map(each -> each.name().toLowerCase(Locale.ROOT))
+                            .map(Metric::key)
                             .collect(Collectors.joining(", "))));
     double rate =
         Optional.ofNullable(keys.rate())

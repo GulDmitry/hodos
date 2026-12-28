@@ -31,11 +31,12 @@ class CeilingTest {
         new Ceiling(_ -> List.of("check#a", "check#b", "check#links", "check#c", "check#d"))
             .rows(
                 "search",
+                "tree",
                 List.of(new TestCaseBuilder().gold(CaseClass.SINGLE, "check#links").build()),
                 List.of(5, 2));
 
     assertThat(Ceiling.header(List.of(5, 2)) + rows)
-        .isEqualTo("arm\tcase\tmrr\tfound@5\tfound@2\nsearch\tabc-1\t0.33\t1\t0\n");
+        .isEqualTo("corpus\tarm\tcase\tmrr\tfound@5\tfound@2\ntree\tsearch\tabc-1\t0.33\t1\t0\n");
   }
 
   @Test
@@ -44,10 +45,11 @@ class CeilingTest {
         new Ceiling(_ -> List.of("check#a"))
             .rows(
                 "flat",
+                "tree",
                 List.of(new TestCaseBuilder().gold(CaseClass.SINGLE, "check#links").build()),
                 List.of(1));
 
-    assertThat(rows).isEqualTo("flat\tabc-1\t0.00\t0\n");
+    assertThat(rows).isEqualTo("tree\tflat\tabc-1\t0.00\t0\n");
   }
 
   @Test
@@ -56,13 +58,14 @@ class CeilingTest {
         new Ceiling(_ -> List.of("check#a", "check#links", "check#b"))
             .rows(
                 "flat",
+                "tree",
                 List.of(
                     new TestCaseBuilder()
                         .gold(CaseClass.SEVERAL, "check#b", "check#links")
                         .build()),
                 List.of(2));
 
-    assertThat(rows).isEqualTo("flat\tabc-1\t0.50\t0\n");
+    assertThat(rows).isEqualTo("tree\tflat\tabc-1\t0.50\t0\n");
   }
 
   @Test

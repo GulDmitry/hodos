@@ -2,6 +2,7 @@ package dev.hodos.nav.ablate;
 
 import dev.hodos.core.nav.Accuracy;
 import dev.hodos.core.nav.ArmSpec;
+import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Threshold;
 import dev.hodos.nav.ClusteredError;
@@ -53,22 +54,29 @@ public record Ablation(
                         entry.getKey().substring(0, entry.getKey().indexOf('\n')),
                         entry.getValue() - before.getOrDefault(entry.getKey(), 0.0)))
                 .toList());
+    return line(arm.label(), threshold, mean(before), mean(after), error);
+  }
+
+  static String line(
+      String arm, Threshold threshold, double before, double after, ClusteredError error) {
     return String.format(
         Locale.ROOT,
         "%s, %s injected at rate %.2f: %s %.2f clean, %.2f injected; paired change %.2f, %s;"
             + " threshold %.2f: %s\n",
-        arm.label(),
+        arm,
         threshold.defect(),
         threshold.rate(),
-        threshold.metric().name().toLowerCase(Locale.ROOT),
-        mean(before),
-        mean(after),
+        threshold.metric().key(),
+        before,
+        after,
         error.mean(),
         error.text(),
         threshold.change(),
-        error.error().isPresent() && error.high() < 0 && error.high() <= threshold.change()
-            ? "gates"
-            : "advises");
+        gates(threshold, error) ? "gates" : "advises");
+  }
+
+  static boolean gates(Threshold threshold, ClusteredError error) {
+    return error.error().isPresent() && error.high() < 0 && error.high() <= threshold.change();
   }
 
   private Map<String, Double> perCase(List<Ran> runs, ArmSpec arm) {
@@ -86,6 +94,9 @@ public record Ablation(
       case RECALL -> accuracy.recall();
       case PRECISION -> accuracy.precision();
       case F1 -> accuracy.f1();
+      case MRR, RECALL_AT_10 ->
+          throw new CaseException(
+              "the metric `" + threshold.metric().key() + "` is read from a ranking: use --ranked");
     };
   }
 

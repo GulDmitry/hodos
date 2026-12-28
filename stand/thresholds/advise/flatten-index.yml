@@ -1,0 +1,4 @@
+# every value is an estimate, written before any score was read
+metric: recall-at-10
+rate: 0.1
+change: -0.03

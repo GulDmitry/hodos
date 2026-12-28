@@ -22,7 +22,7 @@ exit 2 naming it (`Rankings`, `NavCeilingCommand`).
 - **THEN** the command exits 2 naming the arm
 
 ### Requirement: The ceiling writes one row a case and arm
-`hodos nav ceiling --format tsv` SHALL write a header, then one row for each case with gold and each arm: the arm, the case,
+`hodos nav ceiling --format tsv` SHALL write a header, then one row for each case with gold and each arm: the case's corpus (the tree's folder when the case names none), the arm, the case,
 its reciprocal rank and, for each k, 1 when all its gold is in the top k, else 0 (`Ceiling`).
 #### Scenario: Gold ranked third under search
 - **WHEN** a case's one gold ranks third under `search` with k 5 and 2

@@ -1,0 +1,33 @@
+## MODIFIED Requirements
+
+### Requirement: A lint is judged by an ablation
+`hodos nav ablate` SHALL bench each clean corpus against itself with one defect class injected (`Ablation`). It SHALL
+report each arm's paired change of `recall`, `precision` or `f1` with its clustered error, tokens and cost. The threshold,
+naming its metric, SHALL be written before the run in `stand/thresholds/<class>.yml` (`ThresholdFile`), its change below 0.
+The hybrid arm SHALL be refused: its vectors come from the clean tree alone.
+#### Scenario: Injected duplicate titles
+- **WHEN** duplicate titles are injected into a tenth of the requirements
+- **THEN** the report holds the paired change of precision against the clean corpus and the threshold named beforehand
+#### Scenario: No threshold file
+- **WHEN** no threshold file exists for the defect class
+- **THEN** `hodos nav ablate` exits 2 naming the class, and no model is called
+#### Scenario: A ranked metric with a model
+- **WHEN** the class's threshold names `mrr` and `--ranked` is not given
+- **THEN** the command exits 2 naming the metric
+#### Scenario: The cost
+- **WHEN** an ablation ran
+- **THEN** the report holds the tokens and the cost beside the paired change
+
+## ADDED Requirements
+
+### Requirement: A lint is judged on the ranking first
+`hodos nav ablate --ranked` SHALL score each arm's ranking of requirements on each clean corpus and on the same corpus with
+one defect class injected, and report the paired change of the threshold's metric, `mrr` or `recall-at-10`, with its
+clustered error and the threshold, and call no model. With no `--defect` it SHALL score every class that has a threshold
+file (`RankedAblation`).
+#### Scenario: Injected duplicate titles
+- **WHEN** duplicate titles are injected into a tenth of the requirements and `--ranked` is given
+- **THEN** the report holds the paired change of MRR with its clustered error and the threshold, and no model is built
+#### Scenario: A metric read from an answer
+- **WHEN** `--ranked` is given and the class's threshold names `recall`
+- **THEN** the command exits 2 naming the metric

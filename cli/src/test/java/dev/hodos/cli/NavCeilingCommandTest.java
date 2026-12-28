@@ -137,7 +137,8 @@ class NavCeilingCommandTest {
                 "1");
 
     assertThat(exit).isZero();
-    assertThat(out.toString()).isEqualTo("arm\tcase\tmrr\tfound@1\nsearch\ta\t1.00\t1\n");
+    assertThat(out.toString())
+        .isEqualTo("corpus\tarm\tcase\tmrr\tfound@1\none\tsearch\ta\t1.00\t1\n");
   }
 
   @Test

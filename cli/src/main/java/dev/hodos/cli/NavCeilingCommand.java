@@ -10,7 +10,6 @@ import dev.hodos.nav.Rankings;
 import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -60,7 +59,7 @@ final class NavCeilingCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    List<Arm> named = arms.isEmpty() ? List.of(Arm.FLAT) : arms.stream().map(this::arm).toList();
+    List<Arm> named = arms.isEmpty() ? List.of(Arm.FLAT) : new RankedArms(spec).of(arms);
     boolean tsv = "tsv".equals(format);
     if (!tsv && !"text".equals(format)) {
       throw new ParameterException(spec.commandLine(), "Unknown format: " + format);
@@ -78,7 +77,12 @@ final class NavCeilingCommand implements Callable<Integer> {
       for (Arm each : named) {
         Ceiling ceiling = new Ceiling(rankings.of(each));
         if (tsv) {
-          out.print(ceiling.rows(each.label(), read, sizes));
+          out.print(
+              ceiling.rows(
+                  each.label(),
+                  String.valueOf(root.toAbsolutePath().normalize().getFileName()),
+                  read,
+                  sizes));
         } else {
           if (!arms.isEmpty()) {
             out.printf("arm %s%n", each.label());
@@ -91,18 +95,5 @@ final class NavCeilingCommand implements Callable<Integer> {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;
-  }
-
-  private Arm arm(String name) {
-    return Rankings.ARMS.stream()
-        .filter(each -> each.label().equals(name.toLowerCase(Locale.ROOT)))
-        .findFirst()
-        .orElseThrow(() ->
-            new ParameterException(
-                spec.commandLine(),
-                "No ranking for the arm "
-                    + name
-                    + "; the arms rank: "
-                    + Rankings.ARMS.stream().map(Arm::label).toList()));
   }
 }

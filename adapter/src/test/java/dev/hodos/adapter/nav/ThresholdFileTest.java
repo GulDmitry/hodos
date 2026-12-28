@@ -27,6 +27,24 @@ class ThresholdFileTest {
     assertThat(threshold).isEqualTo(new Threshold("orphan", Metric.RECALL, 0.2, -0.1));
   }
 
+  @ParameterizedTest
+  @CsvSource({"mrr,MRR", "recall-at-10,RECALL_AT_10"})
+  void thresholdFileNamingARankedMetricIsRead(String key, Metric metric) throws IOException {
+    Files.writeString(root.resolve("orphan.yml"), "metric: " + key + "\nrate: 0.1\nchange: -0.1\n");
+
+    assertThat(new ThresholdFile(root).read("orphan").metric()).isEqualTo(metric);
+  }
+
+  @Test
+  void defectClassesAreTheThresholdFilesOfTheFolderInNameOrderAndNoSubfolder() throws IOException {
+    Files.writeString(root.resolve("orphan.yml"), "");
+    Files.writeString(root.resolve("depth.yml"), "");
+    Files.writeString(root.resolve("notes.txt"), "");
+    Files.createDirectories(root.resolve("advise"));
+
+    assertThat(new ThresholdFile(root).defects()).containsExactly("depth", "orphan");
+  }
+
   @Test
   void aRateOfExactlyOneIsRead() throws IOException {
     Files.writeString(root.resolve("full.yml"), "metric: recall\nrate: 1\nchange: -0.1\n");
@@ -40,7 +58,7 @@ class ThresholdFileTest {
       delimiter = '|',
       value = {
         "'metric: speed\nrate: 0.1\nchange: -0.1\n' | the key `metric` names none of: recall,"
-            + " precision, f1",
+            + " precision, f1, mrr, recall-at-10",
         "'metric: f1\nrate: 0\nchange: -0.1\n' | the key `rate` needs a share above 0, at most 1",
         "'metric: f1\nrate: 1.5\nchange: -0.1\n' | the key `rate` needs a share above 0, at most 1",
         "'metric: f1\nrate: 0.1\n' | names no `change`",
