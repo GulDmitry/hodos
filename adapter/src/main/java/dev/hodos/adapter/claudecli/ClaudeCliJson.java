@@ -11,21 +11,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
 
 final class ClaudeCliJson {
 
   private static final String TOOL = "tool";
   private static final String TEXT = "text";
-  private static final String TYPE = "type";
-  private static final String STRING = "string";
   private static final String USAGE = "usage";
-  private static final String DESCRIPTION = "description";
   private static final String RULE =
       "Reply with the JSON object alone, no prose; a tool call names one tool.";
 
@@ -35,44 +30,6 @@ final class ClaudeCliJson {
           + " the next message holds its result.";
 
   private final JsonMapper mapper = JsonMapper.builder().build();
-
-  String schema(Conversation conversation) {
-    ObjectNode root = mapper.createObjectNode().put(TYPE, "object");
-    ObjectNode properties = root.putObject("properties");
-    if (conversation.tools().isEmpty()) {
-      properties.putObject(TEXT).put(TYPE, STRING);
-      root.putArray("required").add(TEXT);
-    } else {
-      properties
-          .putObject(TOOL)
-          .put(TYPE, STRING)
-          .put(DESCRIPTION, names(conversation.tools(), _ -> true));
-      conversation.tools().stream()
-          .flatMap(tool -> tool.parameters().stream())
-          .distinct()
-          .forEach(parameter -> {
-            ObjectNode property = properties.putObject(parameter);
-            if (conversation.tools().stream().anyMatch(tool -> tool.lists().contains(parameter))) {
-              property.put(TYPE, "array").putObject("items").put(TYPE, STRING);
-            } else {
-              property.put(TYPE, STRING);
-            }
-            property.put(
-                DESCRIPTION,
-                names(conversation.tools(), tool -> tool.parameters().contains(parameter)));
-          });
-      root.putArray("required").add(TOOL);
-    }
-    root.put("additionalProperties", false);
-    return mapper.writeValueAsString(root);
-  }
-
-  private static String names(List<ToolDefinition> tools, Predicate<ToolDefinition> taking) {
-    return tools.stream()
-        .filter(taking)
-        .map(ToolDefinition::name)
-        .collect(Collectors.joining(", ", "of ", ""));
-  }
 
   String system(Conversation conversation) {
     String notice = conversation.tools().isEmpty() ? "" : NOT_SESSION_TOOLS + "\n";

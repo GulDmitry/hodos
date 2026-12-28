@@ -4,7 +4,6 @@ import dev.hodos.cli.compose.Gates;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -109,7 +108,7 @@ final class StandScore {
             .toList();
     Path copy = Files.createTempDirectory("stand-score");
     try {
-      copy(planted, copy);
+      StandFiles.copy(planted, copy);
       Files.createDirectories(copy.resolve(".git"));
       Files.writeString(copy.resolve(".gitignore"), "*.local.txt\n");
       Set<String> printed =
@@ -121,7 +120,7 @@ final class StandScore {
       long extra = printed.stream().filter(line -> !expected.contains(line)).count();
       return gate + "\t" + plant + "\t" + expected.size() + "\t" + found + "\t" + extra + "\n";
     } finally {
-      delete(copy);
+      StandFiles.delete(copy);
     }
   }
 
@@ -171,28 +170,5 @@ final class StandScore {
       throw new IllegalStateException("`hodos " + String.join(" ", args) + "` exited " + exit);
     }
     return out.toString();
-  }
-
-  private static void copy(Path from, Path to) throws IOException {
-    try (Stream<Path> walk = Files.walk(from)) {
-      for (Path file : walk.toList()) {
-        Path target = to.resolve(from.relativize(file).toString());
-        if (Files.isDirectory(file)) {
-          Files.createDirectories(target);
-        } else if (!"expected.txt".equals(file.getFileName().toString())) {
-          Files.copy(file, target);
-        }
-      }
-    }
-  }
-
-  private static void delete(Path folder) {
-    try (Stream<Path> walk = Files.walk(folder)) {
-      for (Path file : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
-        Files.delete(file);
-      }
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot delete " + folder, e);
-    }
   }
 }

@@ -105,11 +105,10 @@ final class NavRunCommand implements Callable<Integer> {
       List<Transcript> runs =
           new NavRun(spend, configuration.nav().limits(), HodosCommand.clockOf(spec))
               .run(tools, cases);
-      spend
-          .past()
-          .ifPresent(ceiling -> {
-            throw new SpendException(ceiling);
-          });
+      if (spend.past().isPresent()) {
+        spec.commandLine().getErr().printf("%s%n", spend.past().orElseThrow());
+        return 1;
+      }
       if (out != null) {
         String corpus = BenchCorpora.names(List.of(root)).getFirst();
         TranscriptFile files = new TranscriptFile();

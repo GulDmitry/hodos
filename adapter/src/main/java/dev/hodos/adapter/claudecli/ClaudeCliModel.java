@@ -23,6 +23,7 @@ public final class ClaudeCliModel implements Model {
   private static final int SHOWN = 300;
 
   private final ClaudeCliJson json = new ClaudeCliJson();
+  private final ClaudeCliSchema schema = new ClaudeCliSchema();
   private final ModelSettings settings;
   private final List<String> lookup;
   private final InstantSource clock;
@@ -72,7 +73,7 @@ public final class ClaudeCliModel implements Model {
         "--output-format",
         "json",
         "--json-schema",
-        json.schema(conversation),
+        schema.of(conversation),
         "--system-prompt",
         json.system(conversation),
         "--tools",

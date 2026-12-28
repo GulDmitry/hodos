@@ -17,8 +17,8 @@ class MeasurementStandTest {
   }
 
   @Test
-  void aSectionNamingAPublicCorpusNamesItsCommit() {
-    assertThat(pages.sectionsNamingAPublicCorpusWithoutItsCommit())
+  void sectionNamingPublicCorpusNamesItsCommit() {
+    assertThat(pages.sectionsNamingPublicCorpusWithoutItsCommit())
         .as("sections naming a public corpus without its commit")
         .isEmpty();
   }

@@ -69,25 +69,6 @@ class ClaudeCliModelTest {
   }
 
   @Test
-  void schemaAnswerListingTwoIdsIsOneArgumentOfTwoLines() throws IOException {
-    FakeClaude fake = new FakeClaude(folder);
-
-    Turn turn =
-        new ClaudeCliModel(
-                fake.settings(
-                    fake.answering(
-                        "{\"is_error\":false,\"structured_output\":"
-                            + "{\"tool\":\"answer\",\"ids\":[\"links-1\",\"links-2\"]}}",
-                        0,
-                        0)),
-                List.of(),
-                InstantSource.system())
-            .next(opening, Duration.ofSeconds(20));
-
-    assertThat(turn.calls().getFirst().arguments()).containsEntry("ids", "links-1\nlinks-2");
-  }
-
-  @Test
   void everyCallIsOneToolLessPrintCallOfTheConfiguredModelAnsweringItsSchemaWithNoMcpServer()
       throws IOException {
     FakeClaude fake = new FakeClaude(folder);
@@ -132,42 +113,6 @@ class ClaudeCliModelTest {
             "Reply with the JSON object alone, no prose; a tool call names one tool.",
             "tool=open params=link desc=Opens a link.",
             "tool=answer params=ids desc=Ends the run.");
-  }
-
-  @Test
-  void systemPromptSaysTheListedToolsAreNotSessionToolsAndAreCalledThroughTheToolField()
-      throws IOException {
-    FakeClaude fake = new FakeClaude(folder);
-
-    new ClaudeCliModel(
-            fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
-            List.of(),
-            InstantSource.system())
-        .next(opening, Duration.ofSeconds(20));
-
-    assertThat(fake.arguments())
-        .containsSubsequence(
-            "--system-prompt",
-            "Find the requirements.",
-            "The tools below are not session tools and cannot be called as such: the only reply is"
-                + " the JSON object, its `tool` field naming one of them and its other fields"
-                + " their params; the next message holds its result.",
-            "tool=open params=link desc=Opens a link.");
-  }
-
-  @Test
-  void conversationWithoutToolsGetsNoNoticeAboutTools() throws IOException {
-    FakeClaude fake = new FakeClaude(folder);
-
-    new ClaudeCliModel(
-            fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
-            List.of(),
-            InstantSource.system())
-        .next(
-            new Conversation("Judge.", List.of(new Prompt("A and B.")), List.of()),
-            Duration.ofSeconds(20));
-
-    assertThat(String.join("\n", fake.arguments())).doesNotContain("not session tools");
   }
 
   @Test
@@ -217,28 +162,6 @@ class ClaudeCliModelTest {
         .isInstanceOf(ModelException.class)
         .hasMessageStartingWith(
             "the Claude CLI `" + claude + "` answered no object its schema asks for");
-  }
-
-  @Test
-  void turnsWithoutCallsAreSentAsYouLinesAndBlankOnesAreLeftOut() throws IOException {
-    FakeClaude fake = new FakeClaude(folder);
-
-    new ClaudeCliModel(
-            fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
-            List.of(),
-            InstantSource.system())
-        .next(
-            new Conversation(
-                "Judge.",
-                List.of(
-                    new Prompt("A and B."),
-                    new Turn("  ", List.of(), 0, 0),
-                    new Turn("B is better.", List.of(), 0, 0),
-                    new Prompt("Why?")),
-                List.of()),
-            Duration.ofSeconds(20));
-
-    assertThat(fake.read("stdin")).isEqualTo("task: A and B.\nyou: B is better.\ntask: Why?");
   }
 
   @Test

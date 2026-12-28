@@ -43,7 +43,7 @@ final class MeasurementPages {
         .toList();
   }
 
-  List<String> sectionsNamingAPublicCorpusWithoutItsCommit() {
+  List<String> sectionsNamingPublicCorpusWithoutItsCommit() {
     List<Pattern> corpora =
         pinnedCorpora().stream()
             .map(name -> Pattern.compile("\\b" + Pattern.quote(name) + "\\b"))

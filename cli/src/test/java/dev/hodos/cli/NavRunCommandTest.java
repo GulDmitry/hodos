@@ -155,7 +155,7 @@ class NavRunCommandTest {
   }
 
   @Test
-  void privateCorpusWithAHostedDriverExitsTwoNamingBothKeysAndCallsNoModel() throws IOException {
+  void privateCorpusWithHostedDriverExitsTwoNamingBothKeysAndCallsNoModel() throws IOException {
     Files.writeString(
         root.resolve("hodos.yml"),
         """
