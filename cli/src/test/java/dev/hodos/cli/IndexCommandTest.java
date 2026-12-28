@@ -394,14 +394,14 @@ class IndexCommandTest {
           A gate SHALL read.
           """);
       Set<PosixFilePermission> locked = PosixFilePermissions.fromString("r-xr-xr-x");
-      Set<PosixFilePermission> open = PosixFilePermissions.fromString("rwxr-xr-x");
-      StringWriter indexed = new StringWriter();
-      StringWriter searched = new StringWriter();
-      StringWriter opened = new StringWriter();
-      StringWriter err = new StringWriter();
-      int indexExit;
-      int searchExit;
-      int openExit;
+      final Set<PosixFilePermission> open = PosixFilePermissions.fromString("rwxr-xr-x");
+      final StringWriter indexed = new StringWriter();
+      final StringWriter searched = new StringWriter();
+      final StringWriter opened = new StringWriter();
+      final StringWriter err = new StringWriter();
+      final int indexExit;
+      final int searchExit;
+      final int openExit;
       Files.setPosixFilePermissions(check, locked);
       Files.setPosixFilePermissions(specs, locked);
       Files.setPosixFilePermissions(openspec, locked);
@@ -445,7 +445,7 @@ class IndexCommandTest {
     }
 
     @Test
-    void configNamingAFileOutsideTheTreeAppliesItsSettings() throws IOException {
+    void configNamingFileOutsideTheTreeAppliesItsSettings() throws IOException {
       Files.createDirectories(root.resolve("openspec/specs/check"));
       Files.writeString(
           root.resolve("openspec/specs/check/spec.md"),
