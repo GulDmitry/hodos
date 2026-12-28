@@ -7,11 +7,9 @@ import dev.hodos.adapter.index.PagedIndex;
 import dev.hodos.adapter.index.SegmentsFolder;
 import dev.hodos.adapter.index.SourceStamps;
 import dev.hodos.adapter.index.SummariesFile;
-import dev.hodos.adapter.index.VectorsFile;
 import dev.hodos.adapter.java.JavaSymbols;
 import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.ConfigurationAssembly;
-import dev.hodos.cli.compose.Locations;
 import dev.hodos.cli.compose.ToolKey;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.config.ConfigurationException;
@@ -40,16 +38,13 @@ final class Indexing {
     this.spec = spec;
   }
 
-  private Locations locations() {
-    return HodosCommand.locationsOf(spec);
-  }
-
   Indexed index(Path root, boolean rebuild) {
     return index(root, rebuild, CacheAssembly.off());
   }
 
   Indexed index(Path root, boolean rebuild, CacheAssembly cache) {
-    return index(root, rebuild, cache, new IndexFolder(locations().stateFolder(root)));
+    return index(
+        root, rebuild, cache, new IndexFolder(HodosCommand.locationsOf(spec).stateFolder(root)));
   }
 
   Indexed index(Path root, boolean rebuild, CacheAssembly cache, IndexFolder folder) {
@@ -58,21 +53,24 @@ final class Indexing {
     }
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
-      Configuration configuration = assembly.configuration(root, locations().configFile(root));
+      Configuration configuration =
+          assembly.configuration(root, HodosCommand.locationsOf(spec).configFile(root));
       IndexCompiler compiler = new IndexCompiler(new Summary(configuration.caps().summaryChars()));
       String tool = new ToolKey().value();
       FreshIndex index =
           cache.keeps()
               ? new FreshIndex(
                   folder,
-                  new PagedIndex(compiler, new SegmentsFolder(locations().stateFolder(root))),
+                  new PagedIndex(
+                      compiler,
+                      new SegmentsFolder(HodosCommand.locationsOf(spec).stateFolder(root))),
                   tool)
               : new FreshIndex(folder, compiler, tool);
       DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
       JavaSymbols symbols = assembly.symbols(root, configuration, cache.declaredTypes());
       SpecTree tree = assembly.coded(root, configuration, files, symbols);
       SortedMap<String, String> hashes =
-          new SourceStamps(root, locations().stateFolder(root), cache.keeps())
+          new SourceStamps(root, HodosCommand.locationsOf(spec).stateFolder(root), cache.keeps())
               .hashes(files.paths(), path -> files.text(path).orElseThrow());
       assembly
           .otherSources(root, configuration, files, symbols)
@@ -85,7 +83,7 @@ final class Indexing {
       return new Indexed(
           configuration,
           IndexedReading.of(
-              new VectorsFile(locations().stateFolder(root)),
+              HodosCommand.locationsOf(spec).stateFolder(root),
               configuration,
               whole,
               tree,
