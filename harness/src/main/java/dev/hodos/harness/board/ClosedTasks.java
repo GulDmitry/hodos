@@ -1,5 +1,6 @@
 package dev.hodos.harness.board;
 
+import dev.hodos.harness.gate.Landed;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.port.Repo;
 import dev.hodos.harness.verb.Context;
@@ -17,7 +18,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 // No session ends with a Done task on the board: its file goes in one commit with the id stub; a
-// tracked file goes through git, which refuses it while it holds uncommitted edits.
+// tracked file goes through git, which refuses it while it holds uncommitted edits. A task's
+// worktrees and branches go with it once landed; an unlanded one refuses the close.
 public final class ClosedTasks {
 
   private static final String TASKS = "backlog/tasks";
@@ -41,6 +43,12 @@ public final class ClosedTasks {
             .filter(Matcher::find)
             .map(found -> found.group().toUpperCase(Locale.ROOT))
             .toList();
+    Landed landed = new Landed(context);
+    List<String> prefixes = ids.stream().map(task -> task.toLowerCase(Locale.ROOT) + "-").toList();
+    List<String> blockers = landed.blockers(prefixes);
+    if (!blockers.isEmpty()) {
+      return new Closure(ids, Optional.of(String.join("\n", blockers)));
+    }
     new IdFloor(context).stub(done);
     Repo repo = context.ports().repo();
     Path root = context.repository();
@@ -74,6 +82,9 @@ public final class ClosedTasks {
                               + " closed: the task file goes, its facts live in their homes",
                           "--"),
                       paths)));
+    }
+    if (failure.isEmpty()) {
+      landed.sweep(prefixes);
     }
     return new Closure(ids, failure);
   }

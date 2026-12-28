@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.hodos.harness.fake.FakeRepo;
 import dev.hodos.harness.fake.TestPortsBuilder;
+import dev.hodos.harness.gate.TestGitLoopBuilder;
+import dev.hodos.harness.host.TestGitRepoBuilder;
 import dev.hodos.harness.port.Outcome;
 import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Files;
@@ -119,5 +121,61 @@ class ClosedTasksTest {
     assertThat(repo.ran())
         .extracting(call -> String.join(" ", call.arguments()))
         .noneMatch(command -> command.startsWith("commit"));
+  }
+
+  @Test
+  void whenOneTaskClosesThenItsLandedWorktreeAndBranchGoAndAnotherTasksStay() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .track("backlog/tasks/abc-3 - three.md", "---\nstatus: Done\n---\n", "task")
+            .branch("abc-3-slug", "a.txt", "a", "first")
+            .branch("abc-30-other", "b.txt", "b", "second");
+    git.git("cherry-pick", "abc-3-slug");
+    git.git("cherry-pick", "abc-30-other");
+
+    Closure closure =
+        new ClosedTasks(new TestGitLoopBuilder(repository).build().build().context()).close();
+
+    assertThat(closure.failure()).isEmpty();
+    assertThat(git.git("branch", "--list", "abc-3-*")).isEmpty();
+    assertThat(git.git("worktree", "list")).doesNotContain("abc-3-slug").contains("abc-30-other");
+    assertThat(git.git("branch", "--list", "abc-30-*")).contains("abc-30-other");
+  }
+
+  @Test
+  void whenOneTaskClosesWithOneCommitNotInTheCheckedOutBranchThenTheCloseIsRefusedAndNothingGoes() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .track("backlog/tasks/abc-3 - three.md", "---\nstatus: Done\n---\n", "task")
+            .branch("abc-3-slug", "a.txt", "a", "first");
+
+    Closure closure =
+        new ClosedTasks(new TestGitLoopBuilder(repository).build().build().context()).close();
+
+    assertThat(closure.failure())
+        .hasValueSatisfying(text ->
+            assertThat(text)
+                .contains("abc-3-slug")
+                .contains(repository.resolve(".claude/worktrees/abc-3-slug").toString()));
+    assertThat(git.git("branch", "--list", "abc-3-*")).contains("abc-3-slug");
+    assertThat(repository.resolve("backlog/tasks/abc-3 - three.md")).exists();
+  }
+
+  @Test
+  void whenOneTaskClosesWithOneUncommittedTrackedChangeInItsWorktreeThenTheCloseIsRefused()
+      throws Exception {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .track("backlog/tasks/abc-3 - three.md", "---\nstatus: Done\n---\n", "task")
+            .branch("abc-3-slug", "a.txt", "a", "first");
+    git.git("cherry-pick", "abc-3-slug");
+    Files.writeString(repository.resolve(".claude/worktrees/abc-3-slug/a.txt"), "edited");
+
+    Closure closure =
+        new ClosedTasks(new TestGitLoopBuilder(repository).build().build().context()).close();
+
+    assertThat(closure.failure())
+        .hasValueSatisfying(text -> assertThat(text).contains("uncommitted tracked changes"));
+    assertThat(git.git("branch", "--list", "abc-3-*")).contains("abc-3-slug");
   }
 }

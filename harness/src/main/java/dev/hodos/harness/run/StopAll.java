@@ -1,5 +1,6 @@
 package dev.hodos.harness.run;
 
+import dev.hodos.harness.gate.Landed;
 import dev.hodos.harness.gate.Worktrees;
 import dev.hodos.harness.port.Program;
 import dev.hodos.harness.verb.Loop;
@@ -10,7 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 // A stopped loop leaves nothing running: its agents, what its sessions left detached, the builds
-// of the repository and its worktrees, the Gradle daemons; the worktrees are pruned.
+// of the repository and its worktrees, the Gradle daemons; the worktrees are pruned and
+// every landed task or agent worktree and branch goes; the rest is named as a blocker.
 final class StopAll {
 
   private static final Duration DAEMONS = Duration.ofSeconds(60);
@@ -36,9 +38,12 @@ final class StopAll {
                 Map.of(),
                 "",
                 DAEMONS));
+    new Worktrees(loop.context()).prune();
+    for (String blocker : new Landed(loop.context()).sweepAll()) {
+      terminal.err().println("hodos-loop: blocker, not removed: " + blocker);
+    }
     terminal.err().println("hodos-loop: stopped caffeinate, builds and Gradle daemons.");
     terminal.err().flush();
-    new Worktrees(loop.context()).prune();
   }
 
   private static void tell(PrintWriter err, String what, List<Long> pids) {

@@ -6,15 +6,15 @@ import dev.hodos.harness.host.HostPrograms;
 import dev.hodos.harness.wiring.TestLoopBuilder;
 import java.nio.file.Path;
 
-final class TestGitLoopBuilder {
+public final class TestGitLoopBuilder {
 
   private final Path repository;
 
-  TestGitLoopBuilder(Path repository) {
+  public TestGitLoopBuilder(Path repository) {
     this.repository = repository;
   }
 
-  TestLoopBuilder build() {
+  public TestLoopBuilder build() {
     HostPrograms programs = new HostPrograms();
     return new TestLoopBuilder(repository)
         .ports(

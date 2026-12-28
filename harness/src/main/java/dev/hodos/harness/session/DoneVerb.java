@@ -42,6 +42,10 @@ public final class DoneVerb implements Callable<Integer> {
         return session.refuse(VERB, Refusals.budgetLeft(exit), 1);
       }
     }
+    List<String> leftovers = new Leftovers(loop).remaining();
+    if (!leftovers.isEmpty()) {
+      return session.refuse(VERB, Refusals.leftovers(leftovers), 1);
+    }
     OptionalInt refused = session.closeFinished(VERB);
     if (refused.isPresent()) {
       return refused.getAsInt();

@@ -22,6 +22,12 @@ final class Refusals {
         + "\nClose it, then retry.";
   }
 
+  static String leftovers(List<String> items) {
+    return "refused, the loop would leave garbage:\n"
+        + String.join("\n", items)
+        + "\nLand or discard each, remove it, then retry.";
+  }
+
   static String budgetLeft(int exit) {
     return "refused, the budget is not spent (budget exit "
         + exit

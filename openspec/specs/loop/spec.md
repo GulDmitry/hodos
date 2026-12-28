@@ -147,6 +147,23 @@ the worktrees (`StopAll`). A loop ending at a crash with HEAD not gated by a ses
 - **WHEN** the loop ends at a crash and `gated` is not HEAD
 - **THEN** the end gate runs once
 
+### Requirement: The end leaves no worktree and no branch
+`StopAll` SHALL remove each landed task and `worktree-agent-*` worktree and branch, a locked one included, and print a
+blocker line to stderr and the log for each left (`Landed`). `--done` SHALL do the same first, then refuse naming each
+one left and each `lib.<pid>` copy of a loop that no longer runs (`Leftovers`).
+#### Scenario: A stop sweeps what landed
+- **WHEN** the loop stops, `abc-1-slug` and `worktree-agent-1` are landed and `abc-2-slug` holds an unlanded commit
+- **THEN** the first two worktrees and branches are gone and one blocker line names `abc-2-slug`
+#### Scenario: A locked worktree goes
+- **WHEN** a landed worktree is locked and a sweep runs
+- **THEN** it is removed with its branch
+#### Scenario: The end refuses garbage
+- **WHEN** `--done` runs with `abc-1-slug` unlanded and `lib.9999` of a dead pid
+- **THEN** the exit is 1 and the lines name both
+#### Scenario: The end removes what landed
+- **WHEN** `--done` runs with `worktree-agent-1` landed
+- **THEN** its branch is gone and the end goes on
+
 ### Requirement: The loop's log
 Every standard-error line of a mode SHALL also go to `local/loop/loop.log`, after its UTC time (`LoopLog`).
 #### Scenario: Two lines
@@ -274,6 +291,20 @@ SHALL refuse the end, naming it.
 - **WHEN** `ABC-3` is Done and the history's highest id is `ABC-9`
 - **THEN** `ABC-3`'s file goes in one commit and `backlog/archive/tasks/` keeps a Done stub of `ABC-9`
 
+### Requirement: A closed task leaves no worktree and no branch
+Closing a task SHALL remove every worktree and branch named `<task>-*` whose commits are all in the checked-out branch
+by patch content, the worktree first (`Landed`). A worktree with uncommitted tracked changes, or a branch with a commit
+not in it, SHALL refuse the close, naming each path and branch; nothing of the task goes.
+#### Scenario: A closed task leaves no tree
+- **WHEN** `ABC-3` is Done and `abc-3-slug` is landed
+- **THEN** its worktree and branch are gone and those of `abc-30-other` stay
+#### Scenario: An unlanded task branch
+- **WHEN** `ABC-3` is Done and `abc-3-slug` holds a commit not in the checked-out branch
+- **THEN** the close is refused naming the branch and its worktree, and the task file and the branch stay
+#### Scenario: A dirty task worktree
+- **WHEN** `ABC-3` is Done and its worktree holds an uncommitted tracked change
+- **THEN** the close is refused naming the worktree
+
 ### Requirement: The session's prompt
 A mode SHALL write `prompt.md` from its prompt and the hand-off prompt under `harness/prompts/` (`LoopPrompt`). A
 session's first prompt SHALL carry a pending message once, and the pending file SHALL go.
@@ -338,8 +369,8 @@ keep them (`AgentRegistry`). `--issues` SHALL print one line per open GitHub iss
 
 ### Requirement: --merge lands build branches in order
 `--merge` SHALL cherry-pick each branch onto the checked-out branch in the order given, copy its worktree's `local/`
-without overwriting and remove the worktree (`Merge`). It SHALL number its `NNNN` decision records in name
-order (`DecisionNumbers`), then run the suites of `merge.suites` in order, stopping at the first red and printing
+without overwriting, then remove its worktree and branch (`Merge`). It SHALL number its `NNNN` decision records in name
+order (`DecisionNumbers`), then run `merge.suites` in order, stopping at the first red and printing
 `merge red: <Class> > <method>` per red test (`MergeChecks`). A conflict or a missing branch SHALL exit 1 naming
 it, the earlier picks kept (`MergeVerb`).
 #### Scenario: A conflict on the second branch
@@ -348,6 +379,9 @@ it, the earlier picks kept (`MergeVerb`).
 #### Scenario: A record waits for its number
 - **WHEN** the decisions hold 0001 to 0028 and `NNNN-x.md` waits
 - **THEN** it becomes `0029-x.md` and every link and the index row follow
+#### Scenario: A merged branch is gone
+- **WHEN** branch `one` merges cleanly
+- **THEN** its worktree and its branch are gone
 #### Scenario: A branch that does not exist
 - **WHEN** `--merge one nope` runs and `nope` is no branch
 - **THEN** the exit is 1, the line says `merge stopped: nope does not exist; 0 merged` and nothing is picked

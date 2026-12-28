@@ -43,6 +43,19 @@ class MergeVerbTest {
   }
 
   @Test
+  void whenOneBranchIsMergedThenItsWorktreeAndItsBranchAreGone() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first");
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
+
+    assertThat(exit).isZero();
+    assertThat(git.git("branch", "--list", "one")).isEmpty();
+    assertThat(git.git("worktree", "list")).doesNotContain("one");
+  }
+
+  @Test
   void whenSecondBranchConflictsThenReleaseHoldsFirstCommitOnlyAndExitNamesBranchAndPaths() {
     TestGitRepoBuilder git = new TestConflictingBranchesBuilder(repository).build();
     TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
