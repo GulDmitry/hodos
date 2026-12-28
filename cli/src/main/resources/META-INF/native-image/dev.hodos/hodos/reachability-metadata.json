@@ -168,6 +168,7 @@
     { "type": "dev.hodos.cli.CompletionShell", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.Indexing$Indexed", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.AdviceAblate$Ground", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.cli.FirstOfKind", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.RankedAblate$Options", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.RankedArms", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.ReportFormat", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
