@@ -13,8 +13,14 @@ public final class Ceiling {
     this.ranking = ranking;
   }
 
+  public static String header(List<Integer> sizes) {
+    return "arm\tcase\tmrr"
+        + sizes.stream().map(k -> "\tfound@" + k).reduce("", String::concat)
+        + "\n";
+  }
+
   public String text(List<Case> cases, List<Integer> sizes) {
-    List<Case> gold = cases.stream().filter(each -> !each.gold().isEmpty()).toList();
+    List<Case> gold = withGold(cases);
     List<List<String>> ranked = gold.stream().map(each -> ranking.apply(each.task())).toList();
     StringBuilder text = new StringBuilder();
     for (int k : sizes) {
@@ -35,6 +41,39 @@ public final class Ceiling {
               gold.size(),
               gold.isEmpty() ? 0 : recall / gold.size()));
     }
-    return text.toString();
+    double reciprocal = 0;
+    for (int at = 0; at < gold.size(); at++) {
+      reciprocal += reciprocal(ranked.get(at), gold.get(at));
+    }
+    return text.append(
+            String.format(Locale.ROOT, "mrr %.2f\n", gold.isEmpty() ? 0 : reciprocal / gold.size()))
+        .toString();
+  }
+
+  public String rows(String arm, List<Case> cases, List<Integer> sizes) {
+    StringBuilder rows = new StringBuilder();
+    for (Case each : withGold(cases)) {
+      List<String> ranked = ranking.apply(each.task());
+      rows.append(
+          String.format(Locale.ROOT, "%s\t%s\t%.2f", arm, each.id(), reciprocal(ranked, each)));
+      for (int k : sizes) {
+        rows.append(ranked.stream().limit(k).toList().containsAll(each.gold()) ? "\t1" : "\t0");
+      }
+      rows.append('\n');
+    }
+    return rows.toString();
+  }
+
+  private static List<Case> withGold(List<Case> cases) {
+    return cases.stream().filter(each -> !each.gold().isEmpty()).toList();
+  }
+
+  private static double reciprocal(List<String> ranked, Case each) {
+    for (int at = 0; at < ranked.size(); at++) {
+      if (each.gold().contains(ranked.get(at))) {
+        return 1.0 / (at + 1);
+      }
+    }
+    return 0;
   }
 }

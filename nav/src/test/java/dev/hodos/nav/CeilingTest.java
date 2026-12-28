@@ -20,7 +20,49 @@ class CeilingTest {
 
     assertThat(text)
         .containsExactly(
-            "k 5: 1 of 1 cases found, recall 1.00", "k 2: 0 of 1 cases found, recall 0.00");
+            "k 5: 1 of 1 cases found, recall 1.00",
+            "k 2: 0 of 1 cases found, recall 0.00",
+            "mrr 0.33");
+  }
+
+  @Test
+  void goldRankedThirdGivesRowOfMrrOneThirdFoundAtFiveMissedAtTwo() {
+    String rows =
+        new Ceiling(_ -> List.of("check#a", "check#b", "check#links", "check#c", "check#d"))
+            .rows(
+                "search",
+                List.of(new TestCaseBuilder().gold(CaseClass.SINGLE, "check#links").build()),
+                List.of(5, 2));
+
+    assertThat(Ceiling.header(List.of(5, 2)) + rows)
+        .isEqualTo("arm\tcase\tmrr\tfound@5\tfound@2\nsearch\tabc-1\t0.33\t1\t0\n");
+  }
+
+  @Test
+  void goldAbsentFromTheRankingGivesMrrZero() {
+    String rows =
+        new Ceiling(_ -> List.of("check#a"))
+            .rows(
+                "flat",
+                List.of(new TestCaseBuilder().gold(CaseClass.SINGLE, "check#links").build()),
+                List.of(1));
+
+    assertThat(rows).isEqualTo("flat\tabc-1\t0.00\t0\n");
+  }
+
+  @Test
+  void caseWithSeveralGoldTakesTheRankOfItsFirstGoldForMrr() {
+    String rows =
+        new Ceiling(_ -> List.of("check#a", "check#links", "check#b"))
+            .rows(
+                "flat",
+                List.of(
+                    new TestCaseBuilder()
+                        .gold(CaseClass.SEVERAL, "check#b", "check#links")
+                        .build()),
+                List.of(2));
+
+    assertThat(rows).isEqualTo("flat\tabc-1\t0.50\t0\n");
   }
 
   @Test
@@ -33,7 +75,7 @@ class CeilingTest {
                     new TestCaseBuilder().id("abc-2").gold(CaseClass.SINGLE, "check#a").build()),
                 List.of(1));
 
-    assertThat(text).isEqualTo("k 1: 1 of 1 cases found, recall 1.00\n");
+    assertThat(text).isEqualTo("k 1: 1 of 1 cases found, recall 1.00\nmrr 1.00\n");
   }
 
   @Test
