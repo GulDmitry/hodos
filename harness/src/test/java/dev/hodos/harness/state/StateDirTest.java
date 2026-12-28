@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 // The launcher and the two guards read the folder StateDir keeps, so their cases are pinned here.
@@ -149,6 +150,52 @@ class StateDirTest {
           new TestLauncherBuilder(repository).state("session", "abc-1\n");
 
       Ran ran = launcher.run("question-guard", "{\"session_id\":\"abc-2\"}");
+
+      assertThat(ran).isEqualTo(new Ran(0, "", ""));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "opus, general-purpose",
+      "fable, general-purpose",
+      "opus, ''",
+      "fable, fork",
+      "'', general-purpose",
+      "'', ''",
+      "'', fork",
+      "sonnet, fork"
+    })
+    void whenAnAgentCallAsksTheStrongModelForWorkThatIsNotPlanningThenTheHookRefusesNamingTheRung(
+        String model, String type) {
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
+
+      Ran ran =
+          launcher.run(
+              "model-route-guard",
+              "{\"tool_input\":{\"model\":\"%s\",\"subagent_type\":\"%s\"}}"
+                  .formatted(model, type));
+
+      assertThat(ran.exit()).isEqualTo(2);
+      assertThat(ran.err()).startsWith("Refused:").contains("sonnet", "haiku", "Plan");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "opus, Plan",
+      "fable, Plan",
+      "sonnet, general-purpose",
+      "haiku, general-purpose",
+      "'', Explore"
+    })
+    void whenAnAgentCallAsksTheStrongModelToPlanOrSonnetOrHaikuForWorkThenTheHookPasses(
+        String model, String type) {
+      TestLauncherBuilder launcher = new TestLauncherBuilder(repository);
+
+      Ran ran =
+          launcher.run(
+              "model-route-guard",
+              "{\"tool_input\":{\"model\":\"%s\",\"subagent_type\":\"%s\"}}"
+                  .formatted(model, type));
 
       assertThat(ran).isEqualTo(new Ran(0, "", ""));
     }

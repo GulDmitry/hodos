@@ -79,6 +79,7 @@ final class Startup {
     ArrayNode hooks = root.putObject("hooks").putArray("PreToolUse");
     hooks.add(hook(mapper, "AskUserQuestion", "question-guard"));
     hooks.add(hook(mapper, "Bash", "commit-guard"));
+    hooks.add(hook(mapper, "Agent", "model-route-guard"));
     return mapper.writeValueAsString(root);
   }
 

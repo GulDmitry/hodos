@@ -28,7 +28,7 @@ affords. You orchestrate; agents write the code.
    the turn: ScheduleWakeup 600 s, work on meanwhile. Unanswered after 10 min: take the recommendation, append it to the task's
    notes as "chosen unasked". A recommendation that pushes, deletes, publishes, sends or spends is never taken unasked: the notes
    say BLOCKED and the question, and the walk goes on.
-7. PLAN: a step not yet planned gets one Agent, model fable, prompt the repository's loop-plan.local.md with {TASK} replaced; research
+7. PLAN: a step not yet planned gets one Agent, subagent_type Plan, model fable, prompt the repository's loop-plan.local.md with {TASK} replaced; research
    before design (CLAUDE.local.md). Wait for its report.
 8. BUILD: one Agent, model sonnet (haiku for a mechanical stream: a rename, a move, test data), per independent stream the plan names. Each runs with isolation worktree and the prompt
    the repository's loop-build.local.md with {TASK} replaced and its stream named with its `harness/bin/hodos-loop --brief <task> <stream>` file. All are launched in one message (independent streams in parallel, up to `--tick`'s slots), `--may-launch` allowing; or `--spawn` for a step longer than the session. Wait for all; `harness/bin/hodos-loop --merge <branch>...` in the plan's
@@ -37,13 +37,15 @@ affords. You orchestrate; agents write the code.
    the one full gate and cleanup run at END.
 8a. ORDER, the release in five phases, each finished before the next: (1) every feature of every task built, code and tests,
    in board order. (2) Every `Measure later: <what> | run: <command> | page: <page>` line of every task run with `harness/bin/hodos-loop --measure <task>` (a line without `run:` and `page:` is left for an agent, on Claude Haiku in the call shape of decision
-   0026, as parallel agents, each result applied). (3) The OpenSpec specs written from the code by opus agents: one change per task, every
+   0026, as parallel agents, each result applied). (3) The OpenSpec specs written from the code by sonnet agents: one change per task, every
    requirement and scenario read off the code and its tests, validated --strict and archived. (4) Everything checked:
    reviews, `./gradlew gate --rerun-tasks`, every finding fixed, the branch stable. (5) Release 0.1.0 (publishing is the
    owner's).
 8b. CASCADE: a coding agent that reports its done command red, a compile it cannot fix, or an unfinished stream is
-   resumed once with SendMessage. Still red, the stream is relaunched on the next model up (haiku, sonnet, opus), its
-   worktree kept. Planning stays fable; specs, reviews and decisions stay opus.
+   resumed once with SendMessage. Still red, the stream is relaunched on the next model up (haiku, sonnet), its
+   worktree kept; still red past sonnet, a Plan agent finds the cause. MODELS (harness/bin/model-route-guard refuses the rest):
+   planning, research, reviews and decisions run as subagent_type Plan on fable or opus; code, merges, specs, log reads and
+   every mechanical step name sonnet or haiku; never a fork, which runs on the session's model.
 9. CHECK: `git status --porcelain` empty and `git log -1` the step's commit; else the step's state goes into its notes and the walk
    continues with what does not depend on it.
 10. DONE: a task whose acceptance holds is set Done. Its facts move to their homes (AGENTS.md "Where things are written down").

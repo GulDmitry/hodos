@@ -69,7 +69,9 @@ class StartupTest {
           .contains(
               "\"command\":\"" + repository.resolve("harness/bin/question-guard") + "\"",
               "\"matcher\":\"Bash\"",
-              "\"command\":\"" + repository.resolve("harness/bin/commit-guard") + "\"");
+              "\"command\":\"" + repository.resolve("harness/bin/commit-guard") + "\"",
+              "\"matcher\":\"Agent\"",
+              "\"command\":\"" + repository.resolve("harness/bin/model-route-guard") + "\"");
       assertThat(repository.resolve("local/loop/prompt.md")).content().contains("TODO", "HANDOFF");
     }
 
