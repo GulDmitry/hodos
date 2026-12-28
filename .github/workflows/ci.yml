@@ -16,7 +16,7 @@ jobs:
   gate:
     name: gate
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60 # pitestDiff mutates the whole release-vs-main diff, over 20 minutes on a release request
     permissions:
       contents: read
     env:
