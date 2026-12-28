@@ -2353,7 +2353,7 @@
     "from" : "nav#requirement:a-model-answers-through-the-claude-code-cli-at-least-cost",
     "kind" : "mentions",
     "to" : "#code:ClaudeCliModel",
-    "fingerprint" : "47004ad1f79fb72ea157372fd0ae98232014a0459ff6369b9769ac05a35f29a6"
+    "fingerprint" : "8cde9b612b0ef9504de0b55a38e5509d04fc42ab7f929a807138a86b897dbe87"
   }, {
     "from" : "nav#requirement:a-model-call-asks-for-a-bounded-answer",
     "kind" : "mentions",
@@ -2474,6 +2474,11 @@
     "kind" : "mentions",
     "to" : "#code:Variant",
     "fingerprint" : "2570c202b68a475e9c78137b6216bd0f176186b3a69488b2c0ae8044ec646506"
+  }, {
+    "from" : "nav#requirement:an-answer-may-name-a-requirement-by-its-title",
+    "kind" : "mentions",
+    "to" : "#code:AnswerIds",
+    "fingerprint" : "59d1300567d903218b94bac9f412e8596979c7c2becd492f6b15266c27bb27da"
   }, {
     "from" : "nav#requirement:arms-are-compared-by-paired-differences",
     "kind" : "mentions",
@@ -3293,7 +3298,7 @@
     "from" : "stand#requirement:a-comparison-reports-three-metrics",
     "kind" : "mentions",
     "to" : "#code:Comparison",
-    "fingerprint" : "7a23904cac92887fd650f471adde16253b4a7267f761038c47ab0a08a580bd90"
+    "fingerprint" : "b01d5b1117dd23d62b2401c7e09257bff5289da310b06cde7bb26a3ac9a84d43"
   }, {
     "from" : "stand#requirement:a-defect-is-injected-in-memory-from-a-seed",
     "kind" : "mentions",
@@ -3328,12 +3333,12 @@
     "from" : "stand#requirement:the-ceiling-ranks-by-each-arm-that-ranks",
     "kind" : "mentions",
     "to" : "#code:NavCeilingCommand",
-    "fingerprint" : "72a6b52ddb871162f8ba4507ec9652c2e7d70c1da1039e03d14dc680cde5c4c7"
+    "fingerprint" : "522f6cb96457fab02b00b09dc5fcf6c5bad2368b7790ebdffd596cb53d33454c"
   }, {
     "from" : "stand#requirement:the-ceiling-ranks-by-each-arm-that-ranks",
     "kind" : "mentions",
     "to" : "#code:Rankings",
-    "fingerprint" : "72a6b52ddb871162f8ba4507ec9652c2e7d70c1da1039e03d14dc680cde5c4c7"
+    "fingerprint" : "522f6cb96457fab02b00b09dc5fcf6c5bad2368b7790ebdffd596cb53d33454c"
   }, {
     "from" : "stand#requirement:the-ceiling-ranks-requirements-alone",
     "kind" : "mentions",

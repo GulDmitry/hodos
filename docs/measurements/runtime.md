@@ -266,8 +266,8 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 ## 2026-12-24 the cache: uncached, cold and warm runs
 
 - `hodos check`, `advise` and `index` from `:cli:installDist` of this section's commit, over a copy of hodos's tree and
-  of jagt's `openspec/` (jagt's commit that day unrecorded; pins in [`stand/corpora.yml`](../../stand/corpora.yml)); processor time (user and system) in seconds, three runs each, the median first and the
-  three after it. Cold: `.hodos/cache/` deleted before each run; warm: after a run over the same tree.
+  of jagt's `openspec/` (jagt's commit that day unrecorded; pins in [`stand/corpora.yml`](../../stand/corpora.yml)).
+  Processor time (user and system) in seconds, three runs each, the median first and the three after it. Cold: `.hodos/cache/` deleted before each run; warm: after a run over the same tree.
 
 | tree | command | uncached | cold | warm |
 |------|---------|----------|------|------|
@@ -303,8 +303,8 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 
 ## 2026-12-24 one graph per run, and hodos's own runs taken from the build cache
 
-- `cli/build/install/hodos/bin/hodos <command> .` over hodos only (no public corpus; hodos at the commit built), built from `release` before and from this section's commit
-  after, run alternately twice; the machine under a load average of 140 to 185 from parallel builds, so only the ratio
+- `cli/build/install/hodos/bin/hodos <command> .` over hodos only (no public corpus; hodos at the commit built).
+  Built from `release` before and from this section's commit after, run alternately twice; the machine under a load average of 140 to 185 from parallel builds, so only the ratio
   holds. Seconds of wall time.
 
 | command | before, run 1 | after, run 1 | before, run 2 | after, run 2 |

@@ -70,16 +70,19 @@ the rank of a case's first gold requirement, zero when none is ranked (`Ceiling`
 - **THEN** its reciprocal rank is 0
 
 ### Requirement: The ceiling ranks by each arm that ranks
-`hodos nav ceiling --arms` SHALL rank requirements as the named arm does, from `flat`, `search` and `neighbours`, and call no
-model. The arms `flat` and `search` SHALL share one lexical ranking, `flat` differing in what the model reads; the arm
-`neighbours` SHALL follow each hit at once with the requirements linked to it, so a link can enter the top k. An arm that
-ranks nothing SHALL exit 2 naming it (`Rankings`, `NavCeilingCommand`).
+`hodos nav ceiling --arms` SHALL rank as the named arm, `flat`, `search` or `neighbours`, and call no model; `flat` and
+`search` share one lexical ranking. `neighbours` SHALL keep search's list and append the requirements its hits link to,
+then those two hops away through a shared code symbol or change, each once. An arm that ranks nothing SHALL exit 2 naming
+it (`Rankings`, `NavCeilingCommand`).
 #### Scenario: A requirement only a link reaches
 - **WHEN** a requirement matches no query word but a hit links to it
-- **THEN** `neighbours` ranks it after the hit and `search` does not rank it
+- **THEN** `neighbours` ranks it after search's list and `search` does not rank it
 #### Scenario: A link of a high hit
 - **WHEN** a hit's linked requirement is one `search` ranks below the next hit
-- **THEN** `neighbours` ranks it right after that hit
+- **THEN** `neighbours` keeps it where `search` ranks it
+#### Scenario: Two hops through a shared symbol
+- **WHEN** a hit and a requirement both link to one code symbol or one change
+- **THEN** `neighbours` appends that requirement after search's list, once
 #### Scenario: An arm that ranks nothing
 - **WHEN** `--arms raw` is given
 - **THEN** the command exits 2 naming the arm
