@@ -15,6 +15,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
@@ -22,6 +23,8 @@ import java.util.function.Supplier;
  * are written by a streamed merge, so the same segments in any order give the same bytes.
  */
 public final class IndexFolder implements IndexStore {
+
+  private static final ReentrantLock IN_PROCESS = new ReentrantLock();
 
   private final Path folder;
   private final Optional<Path> legacy;
@@ -49,23 +52,29 @@ public final class IndexFolder implements IndexStore {
    * Runs {@code work} while no other process writes this index: the lock is a file beside the
    * folder, which a write deletes and makes again.
    */
-  // The monitor is the in-process half of the file lock: a lock on the same file from two threads
-  // of one process throws. A ReentrantLock per path would need a static map, which StaticStateTest
-  // forbids.
-  @SuppressWarnings("PMD.AvoidSynchronizedStatement")
+  // The in-process lock is the other half of the file lock: a lock on the same file from two
+  // threads of one process throws. One lock for every folder, as a lock per path would need a
+  // static map, which StaticStateTest forbids.
   public <T> T locked(Supplier<T> work) {
     Path lock = folder.resolveSibling(folder.getFileName() + ".lock");
-    synchronized (lock.toString().intern()) {
-      try {
-        Files.createDirectories(lock.getParent());
-        try (FileChannel channel =
-            FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
-          channel.lock();
-          return work.get();
-        }
-      } catch (IOException e) {
-        throw new UncheckedIOException("Cannot lock " + lock, e);
+    IN_PROCESS.lock();
+    try {
+      return underFileLock(lock, work);
+    } finally {
+      IN_PROCESS.unlock();
+    }
+  }
+
+  private static <T> T underFileLock(Path lock, Supplier<T> work) {
+    try {
+      Files.createDirectories(lock.getParent());
+      try (FileChannel channel =
+          FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+        channel.lock();
+        return work.get();
       }
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot lock " + lock, e);
     }
   }
 

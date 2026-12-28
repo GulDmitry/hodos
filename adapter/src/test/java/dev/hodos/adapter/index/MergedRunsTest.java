@@ -22,8 +22,9 @@ class MergedRunsTest {
   boolean whenSegmentsArriveInAnyOrderThenTheTablesAreEqualByteForByte(
       @ForAll long seed, @ForAll @IntRange(min = 1, max = 40) int runEntries) throws IOException {
     List<TableLines.Row> rows = new ArrayList<>();
+    Random keys = new Random(7);
     IntStream.range(0, 150)
-        .forEach(i -> rows.add(new TableLines.Row("k" + new Random(i).nextInt(60), "v" + i)));
+        .forEach(i -> rows.add(new TableLines.Row("k" + keys.nextInt(60), "v" + i)));
     List<TableLines.Row> shuffled = new ArrayList<>(rows);
     Collections.shuffle(shuffled, new Random(seed));
     try (TestFuzzFolderBuilder one = new TestFuzzFolderBuilder();
@@ -45,9 +46,9 @@ class MergedRunsTest {
   boolean whenRunHoldsTwoEntriesAndHundredSegmentsArriveThenTheTablesEqualThoseOfOneRun(
       @ForAll long seed) throws IOException {
     List<TableLines.Row> rows = new ArrayList<>();
+    Random keys = new Random(seed);
     IntStream.range(0, 150)
-        .forEach(
-            i -> rows.add(new TableLines.Row("k" + new Random(seed + i).nextInt(30), "v" + i)));
+        .forEach(i -> rows.add(new TableLines.Row("k" + keys.nextInt(30), "v" + i)));
     try (TestFuzzFolderBuilder small = new TestFuzzFolderBuilder();
         TestFuzzFolderBuilder whole = new TestFuzzFolderBuilder()) {
       List<TableLines.Row> inTwos = TestMergedRunsBuilder.merged(small, rows, 2);

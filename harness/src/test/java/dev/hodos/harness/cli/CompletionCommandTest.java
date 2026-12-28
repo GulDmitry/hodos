@@ -24,7 +24,7 @@ class CompletionCommandTest {
 
     Process bash =
         new ProcessBuilder(
-                "bash",
+                "/bin/bash",
                 "-c",
                 "source '"
                     + script

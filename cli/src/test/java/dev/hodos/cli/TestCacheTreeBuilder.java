@@ -14,7 +14,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.provider.Arguments;
 
@@ -150,9 +149,7 @@ final class TestCacheTreeBuilder {
   }
 
   static Temporary temporary() throws IOException {
-    return new Temporary(
-        Files.createDirectories(
-            Path.of(System.getProperty("java.io.tmpdir")).resolve("hodos-" + UUID.randomUUID())));
+    return new Temporary(Files.createTempDirectory("hodos-"));
   }
 
   enum Edit {

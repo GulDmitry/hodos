@@ -135,6 +135,9 @@ class ConcurrentTestsTest {
                 .allowEmptyShould(true))
         .and(
             noClasses()
+                .that(
+                    DescribedPredicate.describe(
+                        "are no builder, fake or scanner", type -> !codeBase.isSharedByTests(type)))
                 .should()
                 .callMethodWhere(
                     target(nameMatching("createTemp(File|Directory)"))

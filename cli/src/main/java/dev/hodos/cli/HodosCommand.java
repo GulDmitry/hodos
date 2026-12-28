@@ -105,7 +105,11 @@ final class HodosCommand implements Callable<Integer> {
                 .filter(folder -> !folder.isEmpty())
                 .map(Path::of)
                 .toList(),
-            new Progress(new PrintWriter(Writer.nullWriter()), clock, false));
+            new Progress(discarded(), clock, false));
+  }
+
+  private static PrintWriter discarded() {
+    return new PrintWriter(Writer.nullWriter());
   }
 
   static HodosCommand root(CommandSpec spec) {

@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 public final class TestFuzzFolderBuilder implements AutoCloseable {
@@ -14,9 +13,7 @@ public final class TestFuzzFolderBuilder implements AutoCloseable {
   private final Path root;
 
   public TestFuzzFolderBuilder() throws IOException {
-    root =
-        Files.createDirectories(
-            Path.of(System.getProperty("java.io.tmpdir")).resolve("hodos-" + UUID.randomUUID()));
+    root = Files.createTempDirectory("hodos-");
   }
 
   public Path root() {

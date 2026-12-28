@@ -39,7 +39,7 @@
   A file a test writes is under its `@TempDir` (`ConcurrentTestsTest`: a test class that writes declares one, a static
   approximation).
 - A jqwik property gets no `@TempDir`: one that writes takes a folder of its own from `TestCacheTreeBuilder.temporary()`,
-  deleted when the try closes it.
+  deleted when the try closes it. Only a shared builder calls `Files.createTempDirectory`; it is owner-only.
 
 ## Where a test lives
 
