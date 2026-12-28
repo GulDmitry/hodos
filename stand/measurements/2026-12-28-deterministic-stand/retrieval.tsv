@@ -18,7 +18,7 @@ hodos	flat	hodos-crawler-export	0.02	0	0	0	0
 hodos	flat	hodos-draft-cases-from-history	0.07	0	0	1	1
 hodos	flat	hodos-glossary-shared-alias	1.00	1	1	1	1
 hodos	flat	hodos-list-unresolved-ids	0.13	0	1	1	1
-hodos	flat	hodos-rf-behaviour-change	0.20	0	0	0	0
+hodos	flat	hodos-rf-behaviour-change	0.17	0	0	0	0
 hodos	flat	hodos-rf-build-gate	0.03	0	0	0	0
 hodos	flat	hodos-rf-fifth-tool	1.00	0	0	0	0
 hodos	flat	hodos-rf-module-placement	0.33	0	0	0	0
@@ -36,7 +36,7 @@ hodos	search	hodos-crawler-export	0.02	0	0	0	0
 hodos	search	hodos-draft-cases-from-history	0.07	0	0	1	1
 hodos	search	hodos-glossary-shared-alias	1.00	1	1	1	1
 hodos	search	hodos-list-unresolved-ids	0.13	0	1	1	1
-hodos	search	hodos-rf-behaviour-change	0.20	0	0	0	0
+hodos	search	hodos-rf-behaviour-change	0.17	0	0	0	0
 hodos	search	hodos-rf-build-gate	0.03	0	0	0	0
 hodos	search	hodos-rf-fifth-tool	1.00	0	0	0	0
 hodos	search	hodos-rf-module-placement	0.33	0	0	0	0
@@ -54,7 +54,7 @@ hodos	neighbours	hodos-crawler-export	0.02	0	0	0	0
 hodos	neighbours	hodos-draft-cases-from-history	0.07	0	0	1	1
 hodos	neighbours	hodos-glossary-shared-alias	1.00	1	1	1	1
 hodos	neighbours	hodos-list-unresolved-ids	0.13	0	1	1	1
-hodos	neighbours	hodos-rf-behaviour-change	0.20	0	0	0	0
+hodos	neighbours	hodos-rf-behaviour-change	0.17	0	0	0	0
 hodos	neighbours	hodos-rf-build-gate	0.03	0	0	0	0
 hodos	neighbours	hodos-rf-fifth-tool	1.00	0	0	0	0
 hodos	neighbours	hodos-rf-module-placement	0.33	0	0	0	0
@@ -74,7 +74,7 @@ jagt	flat	jagt-identity-provider-login	0.50	0	0	1	1
 jagt	flat	jagt-key-for-self-hosted-completions	1.00	1	1	1	1
 jagt	flat	jagt-model-without-tariff	0.10	0	1	1	1
 jagt	flat	jagt-new-session-gets-last-exchange	1.00	1	1	1	1
-jagt	flat	jagt-no-sleep-during-night-work	0.50	1	1	1	1
+jagt	flat	jagt-no-sleep-during-night-work	1.00	1	1	1	1
 jagt	flat	jagt-no-traffic-during-clone	1.00	1	1	1	1
 jagt	flat	jagt-post-merge-pipeline-runner-crash	0.25	0	0	0	0
 jagt	flat	jagt-resume-compound-state	0.50	1	1	1	1
@@ -92,7 +92,7 @@ jagt	search	jagt-identity-provider-login	0.50	0	0	1	1
 jagt	search	jagt-key-for-self-hosted-completions	1.00	1	1	1	1
 jagt	search	jagt-model-without-tariff	0.10	0	1	1	1
 jagt	search	jagt-new-session-gets-last-exchange	1.00	1	1	1	1
-jagt	search	jagt-no-sleep-during-night-work	0.50	1	1	1	1
+jagt	search	jagt-no-sleep-during-night-work	1.00	1	1	1	1
 jagt	search	jagt-no-traffic-during-clone	1.00	1	1	1	1
 jagt	search	jagt-post-merge-pipeline-runner-crash	0.25	0	0	0	0
 jagt	search	jagt-resume-compound-state	0.50	1	1	1	1
@@ -110,7 +110,7 @@ jagt	neighbours	jagt-identity-provider-login	0.50	0	0	1	1
 jagt	neighbours	jagt-key-for-self-hosted-completions	1.00	1	1	1	1
 jagt	neighbours	jagt-model-without-tariff	0.10	0	1	1	1
 jagt	neighbours	jagt-new-session-gets-last-exchange	1.00	1	1	1	1
-jagt	neighbours	jagt-no-sleep-during-night-work	0.50	1	1	1	1
+jagt	neighbours	jagt-no-sleep-during-night-work	1.00	1	1	1	1
 jagt	neighbours	jagt-no-traffic-during-clone	1.00	1	1	1	1
 jagt	neighbours	jagt-post-merge-pipeline-runner-crash	0.25	0	0	0	0
 jagt	neighbours	jagt-resume-compound-state	0.50	1	1	1	1

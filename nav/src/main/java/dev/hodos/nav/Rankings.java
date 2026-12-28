@@ -15,6 +15,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
+/**
+ * `flat` and `search` share one lexical ranking, `flat` differing in what the model reads;
+ * `neighbours` follows each hit at once with its links.
+ */
 public final class Rankings {
 
   private final IndexReads reads;
@@ -44,10 +48,10 @@ public final class Rankings {
   }
 
   private List<String> reached(String task) {
-    List<String> hits = searched(task);
-    Set<String> reached = new LinkedHashSet<>(hits);
+    Set<String> reached = new LinkedHashSet<>();
     Neighbours neighbours = new Neighbours(reads);
-    for (String hit : hits) {
+    for (String hit : searched(task)) {
+      reached.add(hit);
       neighbours.lines(hit, Optional.empty(), 0, Integer.MAX_VALUE).stream()
           .map(line -> line.strip().split(" ", 3)[2])
           .filter(other ->

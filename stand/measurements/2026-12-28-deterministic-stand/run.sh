@@ -34,7 +34,7 @@ cut -f12 "$HERE/ablations.tsv" | sort | uniq -c
 echo "precision"
 cat "$HERE/precision.tsv"
 echo "stage 0, read 2026-12-28 from the two stored Haiku tables, no call:"
-echo "ranked: flat, search and neighbours tie on every corpus (same MRR, same recall at k), so the ranked score orders none of the three"
+echo "ranked: flat, search and neighbours tie on every corpus (same MRR, same recall at k; after hodos-83 `neighbours` ranks each hit's linked requirements at once, yet no hit links a requirement on these corpora, so it still equals `search`), so the ranked score orders none of the three"
 echo "Haiku (M1): no pair among the three differs past 2 SE; tools loses recall -0.48 (0.06) and f1 -0.29 (0.07) against flat, an arm the ranked score does not rank"
 echo "Haiku (index shapes, 20 cases): past 2 SE against flat on recall: grouped, two-level, shortlist; on f1: grouped, two-level; the ranked score ranks no shape"
 echo "bar: not met; every pair past 2 SE is one the ranked score does not rank; the arms stay ranked, not measured"

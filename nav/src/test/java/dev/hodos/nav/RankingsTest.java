@@ -31,6 +31,30 @@ class RankingsTest {
   }
 
   @Test
+  void neighboursRanksARequirementRightAfterTheHitThatLinksToItWhenSearchRanksItBelowTheNextHit() {
+    Rankings rankings =
+        new Rankings(
+            new TestCorpusBuilder()
+                .page("other.md", "# other\n\n### Requirement: Tree\nA tree SHALL hold one root.\n")
+                .requirement("other.md", "other#requirement:tree-root", "tree-root", 3, 4)
+                .link(
+                    "check#requirement:links-resolve",
+                    "anchors",
+                    "check#requirement:anchors-resolve")
+                .corpus(Optional.empty(), 8000)
+                .index(),
+            new FlatIndex(8000));
+
+    assertThat(rankings.of(Arm.SEARCH).apply("tree holds"))
+        .containsExactly("check#requirement:links-resolve", "other#requirement:tree-root");
+    assertThat(rankings.of(Arm.NEIGHBOURS).apply("tree holds"))
+        .containsExactly(
+            "check#requirement:links-resolve",
+            "check#requirement:anchors-resolve",
+            "other#requirement:tree-root");
+  }
+
+  @Test
   void flatArmRanksRequirementsByTheShortlist() {
     List<String> ranked =
         new Rankings(
