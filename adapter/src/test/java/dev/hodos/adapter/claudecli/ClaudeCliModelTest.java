@@ -34,7 +34,7 @@ class ClaudeCliModelTest {
               new ToolResult("call-1", "# A")),
           List.of(
               new ToolDefinition("open", "Opens a link.", List.of("link")),
-              new ToolDefinition("answer", "Ends the run.", List.of("ids"))));
+              new ToolDefinition("answer", "Ends the run.", List.of("ids"), List.of("ids"))));
 
   @TempDir private Path folder;
 
@@ -69,6 +69,25 @@ class ClaudeCliModelTest {
   }
 
   @Test
+  void schemaAnswerListingTwoIdsIsOneArgumentOfTwoLines() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    Turn turn =
+        new ClaudeCliModel(
+                fake.settings(
+                    fake.answering(
+                        "{\"is_error\":false,\"structured_output\":"
+                            + "{\"tool\":\"answer\",\"ids\":[\"links-1\",\"links-2\"]}}",
+                        0,
+                        0)),
+                List.of(),
+                InstantSource.system())
+            .next(opening, Duration.ofSeconds(20));
+
+    assertThat(turn.calls().getFirst().arguments()).containsEntry("ids", "links-1\nlinks-2");
+  }
+
+  @Test
   void everyCallIsOneToolLessPrintCallOfTheConfiguredModelAnsweringItsSchemaWithNoMcpServer()
       throws IOException {
     FakeClaude fake = new FakeClaude(folder);
@@ -85,7 +104,8 @@ class ClaudeCliModelTest {
             "--json-schema",
             "{\"type\":\"object\",\"properties\":{\"tool\":{\"type\":\"string\",\"description\":"
                 + "\"of open, answer\"},\"link\":{\"type\":\"string\",\"description\":\"of open\"},"
-                + "\"ids\":{\"type\":\"string\",\"description\":\"of answer\"}},"
+                + "\"ids\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},"
+                + "\"description\":\"of answer\"}},"
                 + "\"required\":[\"tool\"],"
                 + "\"additionalProperties\":false}")
         .containsSubsequence("--tools", "", "--permission-mode", "dontAsk")

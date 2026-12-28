@@ -37,11 +37,14 @@ public final class NavRun {
   private static final String SYSTEM =
       "You find the requirements of a specification that a task needs. Read it with the tools you"
           + " are given; every call counts. End by calling `answer` with the ids of those"
-          + " requirements, separated by spaces, or with none when the specification holds none.";
+          + " requirements, one per entry of its list, or with none when the specification holds"
+          + " none.";
   private static final ToolDefinition ANSWERING =
       new ToolDefinition(
           ANSWER,
-          "Ends the run naming the ids of the requirements the task needs, separated by spaces.",
+          "Ends the run naming the ids of the requirements the task needs: a list, one id per entry,"
+              + " for example `check#requirement:links-resolve`.",
+          List.of("ids"),
           List.of("ids"));
   private static final String NO_CALL = "call a tool, or end the run with `answer`";
 
@@ -194,9 +197,11 @@ public final class NavRun {
           new Usage(input, output, written, cached));
     }
 
-    private static List<String> named(ToolCall answer) {
-      return Arrays.stream(Pages.argument(answer, "ids").split("[\\s,]+"))
+    private List<String> named(ToolCall answer) {
+      return Arrays.stream(Pages.argument(answer, "ids").split("[\\n;]+"))
+          .map(String::strip)
           .filter(id -> !id.isEmpty())
+          .map(tools::resolve)
           .distinct()
           .toList();
     }

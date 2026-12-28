@@ -262,4 +262,51 @@ class NavRunTest {
                 + " which the tree does not hold");
     assertThat(model.asked()).isEmpty();
   }
+
+  @Test
+  void answerListingTwoIdsOnTwoLinesNamesBothAndSplitsNoWordOfThem() {
+    List<String> named =
+        answered("check#requirement:links-resolve\ncheck#requirement:anchors-resolve");
+
+    assertThat(named)
+        .containsExactly("check#requirement:links-resolve", "check#requirement:anchors-resolve");
+  }
+
+  @Test
+  void answerNamingARequirementByItsTitleNamesThatRequirement() {
+    assertThat(answered("the press LOG rolls at-one megabyte; The log rolls"))
+        .containsExactly("check#requirement:press-log", "The log rolls");
+  }
+
+  @Test
+  void answerNamingATitlePrefixedByItsCapabilityNamesThatRequirement() {
+    assertThat(answered("check#requirement:The press log rolls at one megabyte"))
+        .containsExactly("check#requirement:press-log");
+  }
+
+  @Test
+  void answerNamingATitleOfNoRequirementNamesNoRequirementOfTheTree() {
+    assertThat(answered("The press log rolls")).containsExactly("The press log rolls");
+  }
+
+  private static List<String> answered(String ids) {
+    FakeModel model =
+        new FakeModel(
+            List.of(new Turn("", List.of(new ToolCall("c1", "answer", Map.of("ids", ids))), 0, 0)));
+    Corpus titled =
+        new TestCorpusBuilder()
+            .requirement(
+                TestCorpusBuilder.SPEC,
+                "check#requirement:press-log",
+                "The press log rolls at one megabyte",
+                11,
+                12)
+            .corpus(Optional.empty(), 8000);
+    return new TestRunBuilder()
+        .arm(Arm.FLAT, titled)
+        .run(model, new TestCaseBuilder().build())
+        .getFirst()
+        .outcome()
+        .named();
+  }
 }

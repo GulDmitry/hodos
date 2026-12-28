@@ -51,7 +51,7 @@ public final class Oracle implements Model {
     List<ToolCall> calls =
         opened || gold.isEmpty()
             ? List.of(
-                new ToolCall(NavRun.ANSWER, NavRun.ANSWER, Map.of("ids", String.join(" ", gold))))
+                new ToolCall(NavRun.ANSWER, NavRun.ANSWER, Map.of("ids", String.join("\n", gold))))
             : gold.stream()
                 .map(id -> new ToolCall(id, Verb.OPEN.label(), Map.of("id", id)))
                 .toList();

@@ -50,13 +50,17 @@ final class ClaudeCliJson {
       conversation.tools().stream()
           .flatMap(tool -> tool.parameters().stream())
           .distinct()
-          .forEach(parameter ->
-              properties
-                  .putObject(parameter)
-                  .put(TYPE, STRING)
-                  .put(
-                      DESCRIPTION,
-                      names(conversation.tools(), tool -> tool.parameters().contains(parameter))));
+          .forEach(parameter -> {
+            ObjectNode property = properties.putObject(parameter);
+            if (conversation.tools().stream().anyMatch(tool -> tool.lists().contains(parameter))) {
+              property.put(TYPE, "array").putObject("items").put(TYPE, STRING);
+            } else {
+              property.put(TYPE, STRING);
+            }
+            property.put(
+                DESCRIPTION,
+                names(conversation.tools(), tool -> tool.parameters().contains(parameter)));
+          });
       root.putArray("required").add(TOOL);
     }
     root.put("additionalProperties", false);
@@ -139,7 +143,7 @@ final class ClaudeCliJson {
         .properties()
         .forEach(entry -> {
           if (!TOOL.equals(entry.getKey())) {
-            arguments.put(entry.getKey(), entry.getValue().asString(""));
+            arguments.put(entry.getKey(), argument(entry.getValue()));
           }
         });
     long earlier = conversation.messages().stream().filter(Turn.class::isInstance).count();
@@ -152,6 +156,12 @@ final class ClaudeCliJson {
             written,
             cacheWritten,
             cacheRead));
+  }
+
+  private static String argument(JsonNode value) {
+    return value.isArray()
+        ? value.valueStream().map(each -> each.asString("")).collect(Collectors.joining("\n"))
+        : value.asString("");
   }
 
   String failure(String output) {
