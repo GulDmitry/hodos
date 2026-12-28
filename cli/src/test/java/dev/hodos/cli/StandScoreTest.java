@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -67,20 +66,11 @@ class StandScoreTest {
   }
 
   @Test
-  void scoreRunLeavesNoCopyOfAPlantedTreeInTheTemporaryFolder() throws IOException {
-    Path temporary = Path.of(System.getProperty("java.io.tmpdir"));
-    try (Stream<Path> before = Files.list(temporary)) {
-      Set<Path> earlier =
-          before
-              .filter(each -> each.getFileName().toString().startsWith("stand-score"))
-              .collect(Collectors.toSet());
+  void scoreRunLeavesNoCopyOfPlantedTreeInItsWorkFolder() throws IOException {
+    StandScore.gates(stands, Set.of("markers"), folder);
 
-      StandScore.gates(stands, Set.of("markers"));
-
-      try (Stream<Path> after = Files.list(temporary)) {
-        assertThat(after.filter(each -> each.getFileName().toString().startsWith("stand-score")))
-            .allMatch(earlier::contains);
-      }
+    try (Stream<Path> left = Files.list(folder)) {
+      assertThat(left).isEmpty();
     }
   }
 }

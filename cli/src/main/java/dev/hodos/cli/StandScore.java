@@ -61,12 +61,16 @@ final class StandScore {
   }
 
   static String gates(Path stands, Collection<String> only) throws IOException {
+    return gates(stands, only, Path.of(System.getProperty("java.io.tmpdir")));
+  }
+
+  static String gates(Path stands, Collection<String> only, Path work) throws IOException {
     Map<String, List<String>> classes = classes(stands, only);
     classes.forEach(StandScore::requireBoth);
     StringBuilder table = new StringBuilder(HEADER);
     for (Map.Entry<String, List<String>> gate : classes.entrySet()) {
       for (String plant : gate.getValue()) {
-        table.append(row(gate.getKey(), plant, stands.resolve(gate.getKey()).resolve(plant)));
+        table.append(row(gate.getKey(), plant, stands.resolve(gate.getKey()).resolve(plant), work));
       }
     }
     return table.toString();
@@ -101,12 +105,12 @@ final class StandScore {
     }
   }
 
-  private static String row(String gate, String plant, Path planted) throws IOException {
+  private static String row(String gate, String plant, Path planted, Path work) throws IOException {
     List<String> expected =
         Files.readAllLines(planted.resolve("expected.txt")).stream()
             .filter(l -> !l.isBlank())
             .toList();
-    Path copy = Files.createTempDirectory("stand-score");
+    Path copy = Files.createTempDirectory(work, "stand-score");
     try {
       StandFiles.copy(planted, copy);
       Files.createDirectories(copy.resolve(".git"));
