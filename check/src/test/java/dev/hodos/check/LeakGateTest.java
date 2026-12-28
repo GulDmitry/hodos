@@ -28,6 +28,22 @@ class LeakGateTest {
   }
 
   @Test
+  void termInsideLongerWordIsNotNamedAndTermAtWordStartIs() {
+    FakeSpecTree tree =
+        new FakeSpecTree(
+            new TestGraphBuilder().document("docs/a.md").build(),
+            Set.of(),
+            Set.of(NodeKind.DOCUMENT),
+            Map.of(),
+            Map.of("docs/a.md", "Pinned xabc-bom.\nSee ABC-7 in /home/x.\n"));
+
+    assertThat(new LeakGate("terms.txt", List.of("bc-", "abc-", "/home/")).run(tree).findings())
+        .containsExactly(
+            new Finding("leaks", "docs/a.md", 2, "term `abc-` of terms.txt is named"),
+            new Finding("leaks", "docs/a.md", 2, "term `/home/` of terms.txt is named"));
+  }
+
+  @Test
   void absentTermsFileGivesNothingAndSaysItRanWithoutTerms() {
     FakeSpecTree tree =
         new FakeSpecTree(

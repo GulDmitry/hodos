@@ -7,6 +7,7 @@ import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.SpecTree;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -16,6 +17,7 @@ public final class LeakGate implements PageGate {
 
   private final String source;
   private final List<String> terms;
+  private final List<Pattern> patterns;
 
   public LeakGate(String source, List<String> terms) {
     this.source = source;
@@ -23,6 +25,15 @@ public final class LeakGate implements PageGate {
         terms.stream()
             .map(term -> term.strip().toLowerCase(Locale.ROOT))
             .filter(term -> !term.isEmpty())
+            .toList();
+    // A term starts at a word's start: `abc-` names `ABC-7`, never `xabc-7`.
+    this.patterns =
+        this.terms.stream()
+            .map(term ->
+                Pattern.compile(
+                    (Character.isLetterOrDigit(term.codePointAt(0)) ? "(?<![\\p{L}\\p{N}])" : "")
+                        + Pattern.quote(term),
+                    Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE))
             .toList();
   }
 
@@ -49,10 +60,13 @@ public final class LeakGate implements PageGate {
     return IntStream.range(0, lines.size())
         .boxed()
         .flatMap(at ->
-            terms.stream()
-                .filter(term -> lines.get(at).toLowerCase(Locale.ROOT).contains(term))
-                .map(term ->
+            IntStream.range(0, terms.size())
+                .filter(term -> patterns.get(term).matcher(lines.get(at)).find())
+                .mapToObj(term ->
                     new Finding(
-                        ID, path, at + 1, "term `" + term + "` of " + source + " is named")));
+                        ID,
+                        path,
+                        at + 1,
+                        "term `" + terms.get(term) + "` of " + source + " is named")));
   }
 }

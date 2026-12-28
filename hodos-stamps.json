@@ -763,12 +763,12 @@
     "from" : "check#requirement:no-page-names-a-leak-term",
     "kind" : "mentions",
     "to" : "#code:LeakGate",
-    "fingerprint" : "d5df7f7f2dc194cb74913974f2578f61f1f92de4a5fde4019b0131941a3fe879"
+    "fingerprint" : "870e11279ee1a4a6c4ce1edf54715bc1b0e299d13b99cccee4a5cf0e9ac7cdac"
   }, {
     "from" : "check#requirement:no-page-names-a-leak-term",
     "kind" : "mentions",
     "to" : "#code:LeakTerms",
-    "fingerprint" : "d5df7f7f2dc194cb74913974f2578f61f1f92de4a5fde4019b0131941a3fe879"
+    "fingerprint" : "870e11279ee1a4a6c4ce1edf54715bc1b0e299d13b99cccee4a5cf0e9ac7cdac"
   }, {
     "from" : "check#requirement:no-prose-cites-a-line-number",
     "kind" : "mentions",

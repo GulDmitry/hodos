@@ -1,0 +1,1 @@
+- [x] `LeakGate` matches a term starting with a letter or digit only at a word's start
