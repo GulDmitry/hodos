@@ -14,7 +14,7 @@ Every command of `hodos --help`, with its arguments, its output and its exit cod
 | `hodos advise` | The restructurings that would clear the most findings: `split-node`, `flatten-index`; it edits nothing. | two kinds built, unmeasured; the rest planned |
 | `hodos review` | Every gate and advise in one run: each finding with the recommendation clearing it beside it. | built; SARIF planned |
 | `hodos proof` | A model writes a code mutant that breaks one scenario; each scenario is pinned, mislinked, unpinned or inconclusive. | built, advisory: its precision unmeasured |
-| `hodos index` | Compiles the tree into `.hodos/index.json` and prints one line per requirement. | built |
+| `hodos index` | Compiles the tree into `.hodos/index/` and prints one line per requirement. | built |
 | `hodos route` | Ranks the capabilities a task touches. | built |
 | `hodos search` | Ranks the nodes by BM25 over the query's words. | built |
 | `hodos open` | Prints one to five nodes as written. | built |
@@ -194,12 +194,14 @@ fixture; `hodos profile test custom examples --coverage` runs it.
 ## `hodos index` and `hodos export llms-txt`
 
 ```text
-hodos index [--shape <shape>] [--write] [<directory>]
+hodos index [--shape <shape>] [--write] [--rebuild] [--into <folder>] [<directory>]
 hodos export llms-txt [<directory>]
 ```
 
-`hodos index` compiles the tree into `.hodos/index.json`, the same bytes on every rebuild, and prints the flat index:
-one line per requirement, its id and its first `SHALL` or `MUST` sentence.
+`hodos index` compiles the tree into `.hodos/index/`, a folder of sorted tables with the same bytes on every rebuild, and
+prints the flat index: one line per requirement, its id and its first `SHALL` or `MUST` sentence. Past
+`caps.flat-index-tokens` each line is its id alone. A fresh index is reused: `--rebuild` compiles every page again,
+`--into <folder>` writes the tables there.
 
 ```text
 $ hodos index openspec
@@ -211,7 +213,7 @@ is measured by `nav` before it becomes a default. `grouped` lists bare slugs, wh
 not to open.
 `--write` prints no index. It asks the model of the key `model` for a line and queries of each requirement with none kept
 or with changed text, and keeps them in the file `index-summaries` names. It exits 1 when the model fails. No gate runs it.
-Exit 0, or 1 when the flat index passes its token cap; 2 for an unknown shape. `hodos export llms-txt` prints the same index as llms.txt: a
+Exit 0; 2 for an unknown shape. `hodos export llms-txt` prints the same index as llms.txt: a
 title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
 
 ## `hodos route`, `hodos search`, `hodos open` and `hodos neighbours`
@@ -229,8 +231,8 @@ $ hodos neighbours 'index#requirement:open-returns-one-to-five-nodes-verbatim' -
 words, each with its best requirement ids. `search` ranks nodes by BM25 and lists one line each: id, kind and summary; a
 glossary alias is searched as its term. `open` prints one to five nodes as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
 kind and its direction. An unknown id exits 2, and so does a `route` task that is empty or names a folder; the error
-shows the argument's shape and one example. An answer past its cap ends with `continuation: <id>`; `--continue <id>` prints
-the rest, and exits 2 when the index changed since.
+shows the argument's shape and one example. An answer past its page ends with `continuation: <id>`; `--continue <id>` prints
+the rest, and exits 2 when the index changed since. `--page-tokens <n>` sets the page, the verb's cap by default, no maximum.
 
 ## `hodos diff` and `hodos impact`
 
@@ -296,7 +298,8 @@ facts it specifies.
 ## `hodos mcp`
 
 Serves `index` and the four verbs as read-only tools of an MCP server, revision 2026-07-28, stateless, over standard input
-and output. A tool's text is the command's for the same arguments, `index` cut at its cap; `continue` takes a continuation id.
+and output. A tool's text is the command's for the same arguments, `index` cut at its cap; `continue` takes a continuation
+id, `page_tokens` the page size.
 
 ```json
 {"mcpServers": {"hodos": {"command": "hodos", "args": ["mcp", "--tree", "."]}}}

@@ -95,7 +95,8 @@ Stages of one process, its main thread alone, in milliseconds:
   on every call, and each gate calls it one to three times. It is 83 % of the gates' time on hodos and 66 % on jagt.
 - The neutral trees read again are 6 % and 15 %. A page is also read from disk again for each, so two gates of one run
   can see two states of a file edited meanwhile.
-- A stored index is trusted only after every source is read and hashed, and `index.json` holds 5.8 MB for hodos.
+- A stored index was trusted only after every source was read and hashed, and `index.json` held 5.8 MB for hodos; since
+  [0032](../decisions/0032-the-index-is-a-folder-of-sorted-tables-read-by-lookup.md) sizes and times are read first.
 - A whole command costs two to five times its main thread: a cold JVM compiles what it runs once.
 - Not measured: wall time on an idle machine; the split of the 2 s the index compiler spends past the graph on jagt.
 
@@ -158,9 +159,9 @@ hash, each source file's path and text hash, and the sorted list of files each `
 
 ## Corruption and two processes
 
-- A write goes to a temporary file in the same folder and is renamed over its name; `IndexFile` writes in place today.
+- A write goes to a temporary file in the same folder and is renamed over its name; `IndexFile` wrote in place until 0032.
 - An entry whose key, payload hash or shape does not match is a miss and is written again; never an error, as an
-  unreadable `index.json` is absent today.
+  unreadable index is absent.
 - Two processes computing one key write the same bytes; whichever renames last wins. No lock.
 - The list of used keys is the one file two runs both change; a lost update there delays a deletion and nothing else.
 - A long-lived MCP server holds the parsed index in memory under its meta hash and checks the hash on every call, as a

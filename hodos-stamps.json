@@ -380,6 +380,21 @@
     "to" : "#code:NoCache",
     "fingerprint" : "6223039c1e842066daf45d7c63c6d20a708cd6d8dba66247016a2fd04ecccbb7"
   }, {
+    "from" : "cache#requirement:an-index-page-s-segment-is-kept-by-its-hash",
+    "kind" : "mentions",
+    "to" : "#code:PagedIndex",
+    "fingerprint" : "8d195ba19ddabede887be253d2d6b573c7751abd8e728fdf4d556dbab7af7b68"
+  }, {
+    "from" : "cache#requirement:an-index-page-s-segment-is-kept-by-its-hash",
+    "kind" : "mentions",
+    "to" : "#code:PagedRewritingTree",
+    "fingerprint" : "8d195ba19ddabede887be253d2d6b573c7751abd8e728fdf4d556dbab7af7b68"
+  }, {
+    "from" : "cache#requirement:an-index-page-s-segment-is-kept-by-its-hash",
+    "kind" : "mentions",
+    "to" : "#code:SegmentsFolder",
+    "fingerprint" : "8d195ba19ddabede887be253d2d6b573c7751abd8e728fdf4d556dbab7af7b68"
+  }, {
     "from" : "cache#requirement:an-unused-entry-is-dropped",
     "kind" : "mentions",
     "to" : "#code:CacheFolder",
@@ -399,6 +414,11 @@
     "kind" : "mentions",
     "to" : "#code:DeclaredTypes",
     "fingerprint" : "c3d3c033d49b977f255a6fed2c83ffd84dde3ea4aab685f7a8486ee0bd35e3a6"
+  }, {
+    "from" : "cache#requirement:freshness-reads-sizes-and-times-before-text",
+    "kind" : "mentions",
+    "to" : "#code:SourceStamps",
+    "fingerprint" : "d87eea6760ccc0776f06dac622876b62067268dc7386ac2bf4421cf51c49dbe3"
   }, {
     "from" : "cache#requirement:whole-runs-are-kept",
     "kind" : "mentions",
@@ -569,6 +589,31 @@
     "kind" : "mentions",
     "to" : "#code:LinksGate",
     "fingerprint" : "bb8545e15ff7f678c012d1373bce85fb01415f01811e7dffaa49ff4a895b13e8"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-tree-a-page-at-a-time-or-names-why-not",
+    "kind" : "mentions",
+    "to" : "#code:GateDescriptions",
+    "fingerprint" : "ee6b055a263ba54336d66045696d8df7012cb42b9c978dbfc9c88cee62f97ea7"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-tree-a-page-at-a-time-or-names-why-not",
+    "kind" : "mentions",
+    "to" : "#code:GateReadsTest",
+    "fingerprint" : "ee6b055a263ba54336d66045696d8df7012cb42b9c978dbfc9c88cee62f97ea7"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-tree-a-page-at-a-time-or-names-why-not",
+    "kind" : "mentions",
+    "to" : "#code:PageGate",
+    "fingerprint" : "ee6b055a263ba54336d66045696d8df7012cb42b9c978dbfc9c88cee62f97ea7"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-tree-a-page-at-a-time-or-names-why-not",
+    "kind" : "mentions",
+    "to" : "#code:SpecTree",
+    "fingerprint" : "ee6b055a263ba54336d66045696d8df7012cb42b9c978dbfc9c88cee62f97ea7"
+  }, {
+    "from" : "check#requirement:a-gate-reads-the-tree-a-page-at-a-time-or-names-why-not",
+    "kind" : "mentions",
+    "to" : "#code:TreeGate",
+    "fingerprint" : "ee6b055a263ba54336d66045696d8df7012cb42b9c978dbfc9c88cee62f97ea7"
   }, {
     "from" : "check#requirement:a-line-opening-with-a-key-starts-a-sentence",
     "kind" : "mentions",
@@ -1287,23 +1332,28 @@
   }, {
     "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
     "kind" : "mentions",
-    "to" : "#code:FlatIndex",
-    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
-  }, {
-    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
-    "kind" : "mentions",
     "to" : "#code:IndexGate",
-    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+    "fingerprint" : "2e5b90ee464e86d0606178d01fbc5189c8a9e2fda007b5a772d82f84ccc138aa"
   }, {
     "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
     "kind" : "mentions",
     "to" : "#code:NavigabilityGate",
-    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+    "fingerprint" : "2e5b90ee464e86d0606178d01fbc5189c8a9e2fda007b5a772d82f84ccc138aa"
   }, {
     "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
     "kind" : "mentions",
     "to" : "#code:Routes",
-    "fingerprint" : "fafbe452ac5184210db5c41b68dc4c7bb1bb24315172de19c6c730c0a2c8a808"
+    "fingerprint" : "2e5b90ee464e86d0606178d01fbc5189c8a9e2fda007b5a772d82f84ccc138aa"
+  }, {
+    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "kind" : "mentions",
+    "to" : "#code:StoreLines",
+    "fingerprint" : "2e5b90ee464e86d0606178d01fbc5189c8a9e2fda007b5a772d82f84ccc138aa"
+  }, {
+    "from" : "index#requirement:a-tree-of-several-stores-is-indexed-a-store-at-a-time",
+    "kind" : "mentions",
+    "to" : "#code:StoreReads",
+    "fingerprint" : "2e5b90ee464e86d0606178d01fbc5189c8a9e2fda007b5a772d82f84ccc138aa"
   }, {
     "from" : "index#requirement:dense-search-is-a-seam-that-is-off-by-default",
     "kind" : "mentions",
@@ -1343,12 +1393,27 @@
     "from" : "index#requirement:every-answer-stays-under-its-token-cap",
     "kind" : "mentions",
     "to" : "#code:Capped",
-    "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+    "fingerprint" : "c5e94110aacbec1c5be051ecda12cfa21bc3044a212c15b01b7682e6703a25bf"
   }, {
     "from" : "index#requirement:every-answer-stays-under-its-token-cap",
     "kind" : "mentions",
     "to" : "#code:ConfigurationReader",
-    "fingerprint" : "7d7acd840cf7955d8c7297cee80b114076745fe84174a27cc8ab6f06bc2580b6"
+    "fingerprint" : "c5e94110aacbec1c5be051ecda12cfa21bc3044a212c15b01b7682e6703a25bf"
+  }, {
+    "from" : "index#requirement:every-answer-stays-under-its-token-cap",
+    "kind" : "mentions",
+    "to" : "#code:VerbOptions",
+    "fingerprint" : "c5e94110aacbec1c5be051ecda12cfa21bc3044a212c15b01b7682e6703a25bf"
+  }, {
+    "from" : "index#requirement:hodos-index-reuses-a-fresh-index-unless-told-to-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:FolderTables",
+    "fingerprint" : "e3c2e79af1f0de99e96e556fc2273f23b2007f02bad7b45a229c4e5fa11d95d0"
+  }, {
+    "from" : "index#requirement:hodos-index-reuses-a-fresh-index-unless-told-to-rebuild",
+    "kind" : "mentions",
+    "to" : "#code:IndexCommand",
+    "fingerprint" : "e3c2e79af1f0de99e96e556fc2273f23b2007f02bad7b45a229c4e5fa11d95d0"
   }, {
     "from" : "index#requirement:kept-queries-are-searched-while-fresh",
     "kind" : "mentions",
@@ -1369,6 +1434,16 @@
     "kind" : "mentions",
     "to" : "#code:NeighboursCommand",
     "fingerprint" : "8290bf375d2755f6f5ad681ee4ae412b46f10c132f53e7c2cbd4133ef68a8432"
+  }, {
+    "from" : "index#requirement:no-answer-grows-with-the-tree",
+    "kind" : "mentions",
+    "to" : "#code:IndexReads",
+    "fingerprint" : "0ba8f691abd442bbed707eeb7aab04cf6f922882915fe05923c9b157f8af1ca1"
+  }, {
+    "from" : "index#requirement:no-answer-grows-with-the-tree",
+    "kind" : "mentions",
+    "to" : "#code:IndexedReading",
+    "fingerprint" : "0ba8f691abd442bbed707eeb7aab04cf6f922882915fe05923c9b157f8af1ca1"
   }, {
     "from" : "index#requirement:open-returns-one-to-five-nodes-verbatim",
     "kind" : "mentions",
@@ -1410,6 +1485,11 @@
     "to" : "#code:Routes",
     "fingerprint" : "dabe295b3f98a33ec88fecbddf6ccd15b27932a829bcb5db1f32d5987b3e635c"
   }, {
+    "from" : "index#requirement:route-ranks-from-a-window-of-the-best-nodes",
+    "kind" : "mentions",
+    "to" : "#code:Routes",
+    "fingerprint" : "e7525f01715e1b4a04c3d7dcf9109dfde3682446c46a8020a48863c7082da3a6"
+  }, {
     "from" : "index#requirement:search-ranks-by-bm25-over-the-node-s-fields",
     "kind" : "mentions",
     "to" : "#code:Bm25",
@@ -1430,10 +1510,35 @@
     "to" : "#code:SearchCommand",
     "fingerprint" : "f0ed2a922d5c11863128421897d00c1bb1d6ad52fc4fe374c335273185337b82"
   }, {
+    "from" : "index#requirement:search-skips-the-blocks-that-cannot-reach-the-page",
+    "kind" : "mentions",
+    "to" : "#code:Bm25",
+    "fingerprint" : "614bee623aa3f588b48b37ed08f0adaa1b0ad5b6c73da4c4f251e0ec262c7e3d"
+  }, {
+    "from" : "index#requirement:search-skips-the-blocks-that-cannot-reach-the-page",
+    "kind" : "mentions",
+    "to" : "#code:OneSearchReads",
+    "fingerprint" : "614bee623aa3f588b48b37ed08f0adaa1b0ad5b6c73da4c4f251e0ec262c7e3d"
+  }, {
+    "from" : "index#requirement:search-skips-the-blocks-that-cannot-reach-the-page",
+    "kind" : "mentions",
+    "to" : "#code:PostingBlocks",
+    "fingerprint" : "614bee623aa3f588b48b37ed08f0adaa1b0ad5b6c73da4c4f251e0ec262c7e3d"
+  }, {
     "from" : "index#requirement:the-flat-index-fits-its-cap-by-cutting-its-longest-summaries",
     "kind" : "mentions",
     "to" : "#code:FlatIndex",
-    "fingerprint" : "974e5fc7847adcf9d889e25d7a756d13726db245cf9e5fe39c102deb7f11438b"
+    "fingerprint" : "63320c72c62040bb313011bfbe2a240f52652ac54c4eb75040b784a7daa6685f"
+  }, {
+    "from" : "index#requirement:the-flat-index-fits-its-cap-by-cutting-its-longest-summaries",
+    "kind" : "mentions",
+    "to" : "#code:IndexStats",
+    "fingerprint" : "63320c72c62040bb313011bfbe2a240f52652ac54c4eb75040b784a7daa6685f"
+  }, {
+    "from" : "index#requirement:the-flat-index-fits-its-cap-by-cutting-its-longest-summaries",
+    "kind" : "mentions",
+    "to" : "#code:SummaryLevel",
+    "fingerprint" : "63320c72c62040bb313011bfbe2a240f52652ac54c4eb75040b784a7daa6685f"
   }, {
     "from" : "index#requirement:the-flat-index-is-exported-as-llms-txt",
     "kind" : "mentions",
@@ -1443,22 +1548,17 @@
     "from" : "index#requirement:the-flat-index-is-one-line-per-requirement",
     "kind" : "mentions",
     "to" : "#code:FlatIndex",
-    "fingerprint" : "340b70650b1e593885b29b85de67184646a0cb7fbfcf7296fc1af1aef22acb04"
+    "fingerprint" : "932c2b115759195ee9ef716cbc7053a4143ab0f78a7b2732897ef4120aef4976"
   }, {
     "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
     "kind" : "mentions",
     "to" : "#code:FreshIndex",
-    "fingerprint" : "3b9555387a8527ff2f86a65e73d0c5cf97447e2258a2249a2878ad450ec5bb32"
-  }, {
-    "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
-    "kind" : "mentions",
-    "to" : "#code:IndexCompiler",
-    "fingerprint" : "3b9555387a8527ff2f86a65e73d0c5cf97447e2258a2249a2878ad450ec5bb32"
+    "fingerprint" : "364486b9bc078e386adf9cbee93e5023ad49c5b4405e6cb1b6846fb65ec8a046"
   }, {
     "from" : "index#requirement:the-index-is-compiled-from-the-graph-and-is-byte-identical-on-rebuild",
     "kind" : "mentions",
     "to" : "#code:IndexFolder",
-    "fingerprint" : "3b9555387a8527ff2f86a65e73d0c5cf97447e2258a2249a2878ad450ec5bb32"
+    "fingerprint" : "364486b9bc078e386adf9cbee93e5023ad49c5b4405e6cb1b6846fb65ec8a046"
   }, {
     "from" : "index#requirement:the-index-reads-the-code-facts-hodos-check-reads",
     "kind" : "mentions",
@@ -1994,6 +2094,16 @@
     "kind" : "mentions",
     "to" : "#code:SourceRefreshCommand",
     "fingerprint" : "740eaa963fad3277123213b1833a7bdddbed5b922fb79c8fc370f38323f22714"
+  }, {
+    "from" : "mcp#requirement:a-tool-takes-the-size-of-its-page",
+    "kind" : "mentions",
+    "to" : "#code:Catalog",
+    "fingerprint" : "4515f188afaed267d134bf2fa90c650f5146f20529ea02fa5e53bb5a1b16893a"
+  }, {
+    "from" : "mcp#requirement:a-tool-takes-the-size-of-its-page",
+    "kind" : "mentions",
+    "to" : "#code:Definition",
+    "fingerprint" : "4515f188afaed267d134bf2fa90c650f5146f20529ea02fa5e53bb5a1b16893a"
   }, {
     "from" : "mcp#requirement:clients-of-both-protocol-eras-are-served",
     "kind" : "mentions",

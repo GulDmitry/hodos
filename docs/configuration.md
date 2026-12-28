@@ -31,7 +31,7 @@ index: openspec/specs/README.md    # the page, glob or list of pages listing eve
 index-summaries: .hodos/summaries.json   # where `hodos index --write` keeps a model-written line and queries a requirement; point it at a tracked path to share them
 caps:                      # the index's caps; these are the defaults
   summary-chars: 200
-  flat-index-tokens: 8000
+  flat-index-tokens: 8000  # past it each line of the flat index is its id alone, served in pages
   route-tokens: 2000
   search-tokens: 2000
   open-tokens: 2000

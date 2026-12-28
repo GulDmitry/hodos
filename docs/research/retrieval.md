@@ -38,7 +38,9 @@ Research checked 2026-12-23; the evidence rows from the Cursor blog down re-read
 - `hodos export llms-txt` (llms.txt v2.1 shape = the flat index).
 - OpenSpec has only positional `show -r` indexes: no stable ID, link check, search or MCP.
 
-## Compiled structure: `.hodos/index.json`, sorted, byte-identical on rebuild
+## Compiled structure: `.hodos/index/`, sorted, byte-identical on rebuild
+
+One JSON file until [0032](../decisions/0032-the-index-is-a-folder-of-sorted-tables-read-by-lookup.md), now a folder of key-sorted tables read by lookup.
 
 - nodes: id, kind (capability, requirement, scenario, decision, rule, term, code symbol, test), title, summary, path, anchor, heading path, tokens, content hash.
 - edges: from, to, kind (links, mentions, governs, tests, supersedes, defines), source location, link text.
