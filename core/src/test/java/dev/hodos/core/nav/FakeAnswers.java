@@ -12,15 +12,7 @@ final class FakeAnswers implements Answers {
 
   @Override
   public Optional<Turn> read(String key) {
-    return Optional.ofNullable(held.get(key))
-        .map(turn ->
-            new Turn(
-                turn.text(),
-                turn.calls(),
-                turn.inputTokens(),
-                turn.outputTokens(),
-                turn.cacheWritten(),
-                turn.cacheRead()));
+    return Optional.ofNullable(held.get(key));
   }
 
   @Override
