@@ -29,12 +29,15 @@ its reciprocal rank and, for each k, 1 when all its gold is in the top k, else 0
 - **THEN** its row reads reciprocal rank 0.33, found 1 at k 5 and 0 at k 2
 
 ### Requirement: Cases are drafted from edges
-`hodos nav draft --edges <kinds>` SHALL write, instead of one case per archived change, one draft case for each node that is
-not a requirement and has edges of those kinds to requirements: its title as the task, its targets as gold; a removed
-target, a node with no title and an unknown edge kind (exit 2, naming it) SHALL draft nothing (`EdgeCases`).
+`hodos nav draft --edges <kinds>` SHALL write, besides one case per archived change, one draft case for each node that is
+not a requirement and has edges of those kinds to requirements: its title as the task without the title or id of any
+target, its targets as gold; a removed target, a node with no title and an unknown edge kind (exit 2, naming it) SHALL draft nothing (`EdgeCases`).
 #### Scenario: A decision governing two requirements
 - **WHEN** a decision has `governs` edges to two requirements and `--edges governs` is given
 - **THEN** one draft case holds both as gold
 #### Scenario: An edge of another kind
 - **WHEN** the only edge is `links` and `--edges governs` is given
 - **THEN** no case is drafted
+#### Scenario: A title naming its gold
+- **WHEN** a decision's title holds the title of a requirement it governs
+- **THEN** the drafted task holds the title without it

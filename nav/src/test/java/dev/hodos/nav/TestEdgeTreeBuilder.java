@@ -20,8 +20,8 @@ final class TestEdgeTreeBuilder {
 
   TestEdgeTreeBuilder() {
     node("d#decision:use-a-store", NodeKind.DECISION, "Use a store");
-    node("check#requirement:a", NodeKind.REQUIREMENT, "A");
-    node("check#requirement:b", NodeKind.REQUIREMENT, "B");
+    node("check#requirement:a", NodeKind.REQUIREMENT, "Alpha rule");
+    node("check#requirement:b", NodeKind.REQUIREMENT, "Beta rule");
   }
 
   TestEdgeTreeBuilder node(String id, NodeKind kind, String title) {

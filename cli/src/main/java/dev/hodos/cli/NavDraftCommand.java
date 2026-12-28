@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
@@ -39,8 +40,8 @@ final class NavDraftCommand implements Callable<Integer> {
       split = ",",
       paramLabel = "<kinds>",
       description =
-          "Draft one case per non-requirement node with edges of these kinds to requirements,"
-              + " instead of one per archived change; its title is the task, its targets the gold.")
+          "Also draft one case per non-requirement node with edges of these kinds to requirements;"
+              + " its title, without its targets' titles and ids, is the task.")
   private List<String> edges = List.of();
 
   @Spec private CommandSpec spec;
@@ -48,10 +49,12 @@ final class NavDraftCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     Indexing.Indexed indexed = new Indexing(spec).index(root, false);
-    List<Case> drafted =
-        edges.isEmpty()
-            ? new Drafter(new GitHistory(root)).draft(indexed.tree())
-            : new EdgeCases(kinds()).draft(indexed.tree());
+    List<Case> drafted = new Drafter(new GitHistory(root)).draft(indexed.tree());
+    if (!edges.isEmpty()) {
+      drafted =
+          Stream.concat(drafted.stream(), new EdgeCases(kinds()).draft(indexed.tree()).stream())
+              .toList();
+    }
     int written = new CaseWriter().write(directory, drafted);
     spec.commandLine()
         .getOut()

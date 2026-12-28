@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class EdgeCases {
 
@@ -46,7 +47,16 @@ public final class EdgeCases {
             .distinct()
             .sorted()
             .toList();
-    String task = node.fields().getOrDefault("title", "").strip();
+    String task =
+        TaskText.without(
+            node.fields().getOrDefault("title", ""),
+            Stream.concat(
+                    gold.stream(),
+                    tree.graph().nodes().stream()
+                        .filter(each -> gold.contains(each.id().value()))
+                        .map(each -> each.fields().getOrDefault("title", "")))
+                .filter(name -> !name.isBlank())
+                .toList());
     if (gold.isEmpty() || task.isEmpty()) {
       return Optional.empty();
     }

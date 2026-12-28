@@ -28,7 +28,7 @@ final class TaskText {
         .filter(task -> !task.isEmpty());
   }
 
-  private static String without(String sentence, Collection<String> cut) {
+  static String without(String sentence, Collection<String> cut) {
     String task = sentence;
     for (String name :
         cut.stream().sorted(Comparator.comparingInt(String::length).reversed()).toList()) {
