@@ -70,6 +70,30 @@ class MeasureVerbTest {
   }
 
   @Test
+  void whenTheIndexHoldsTheSameDateRowOfEarlierPageThenTheNewRowLandsAfterItAndBeforeOlderDates()
+      throws Exception {
+    Files.createDirectories(repository.resolve("docs/measurements"));
+    Files.writeString(
+        repository.resolve("docs/measurements.md"),
+        """
+        # Measurements
+
+        | date | what | page |
+        |------|-------------------|------|
+        | 2026-12-27 | first | [alpha](measurements/alpha.md) |
+        | 2026-12-01 | old | [runtime](measurements/runtime.md) |
+        """);
+    TestLoopBuilder loop = new TestMeasureLoopBuilder(repository).task("").echoing().build();
+
+    new CommandLine(new MeasureVerb(loop.build())).execute("ABC-7");
+
+    assertThat(repository.resolve("docs/measurements.md"))
+        .content()
+        .containsSubsequence(
+            "| 2026-12-27 | first |", "| 2026-12-27 | [gate time]", "| 2026-12-01 | old |");
+  }
+
+  @Test
   void whenMeasureRunsAgainThenLineWithItsMeasuredNoteDoesNotRun() throws Exception {
     TestMeasureLoopBuilder measure =
         new TestMeasureLoopBuilder(repository)

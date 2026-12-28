@@ -9,7 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// One result on top of its topic page, and its row at the top of the index docs/measurements.md.
+// One result on top of its topic page, and its row in the index docs/measurements.md where the
+// gate's order puts it.
 final class MeasurementPage {
 
   private static final int TAIL = 20;
@@ -34,12 +35,29 @@ final class MeasurementPage {
     save(file, lines);
     Path index = repository.resolve("docs/measurements.md");
     List<String> rows = existing(index, "Measurements");
-    int row = rows.indexOf("|------|-------------------|------|");
     rows.add(
-        row + 1,
+        rowAt(rows, result.date(), name),
         "| %s | [%s](measurements/%s.md#%s) | [%s](measurements/%s.md) |"
             .formatted(result.date(), result.what(), name, anchor(title), name, name));
     save(index, rows);
+  }
+
+  private static int rowAt(List<String> rows, String date, String name) {
+    int at = rows.indexOf("|------|-------------------|------|") + 1;
+    while (at < rows.size()
+        && rows.get(at).startsWith("| ")
+        && !precedes(rows.get(at), date, name)) {
+      at++;
+    }
+    return at;
+  }
+
+  private static boolean precedes(String row, String date, String name) {
+    int byDate = date.compareTo(row.substring(2, 2 + date.length()));
+    int open = row.lastIndexOf('|', row.length() - 2);
+    String last = row.substring(open + 1, row.length() - 1).strip();
+    String cell = last.replaceFirst("^\\[(.*)\\]\\(.*\\)$", "$1");
+    return byDate > 0 || (byDate == 0 && name.compareTo(cell) <= 0);
   }
 
   private List<String> section(String title, Result result) {
