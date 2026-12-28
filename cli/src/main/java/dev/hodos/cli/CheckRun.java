@@ -1,16 +1,20 @@
 package dev.hodos.cli;
 
 import dev.hodos.adapter.json.FindingsJson;
+import dev.hodos.adapter.json.LabelFile;
 import dev.hodos.adapter.sarif.FindingsSarif;
 import dev.hodos.check.Exemptions;
+import dev.hodos.check.Labelled;
 import dev.hodos.cli.compose.CacheAssembly;
 import dev.hodos.cli.compose.GateRun;
 import dev.hodos.cli.compose.Gates;
 import dev.hodos.core.change.Stamps;
 import dev.hodos.core.finding.Finding;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.SequencedMap;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Help.Ansi.Style;
 import picocli.CommandLine.Help.ColorScheme;
 import picocli.CommandLine.Model.CommandSpec;
@@ -30,6 +34,10 @@ final class CheckRun {
   }
 
   int run(Set<String> selected, boolean freeze, boolean stamp) {
+    return run(selected, freeze, stamp, null);
+  }
+
+  int run(Set<String> selected, boolean freeze, boolean stamp, @Nullable Path labels) {
     CacheAssembly cache = options.cache();
     GateRun run = options.run(spec, selected, cache);
     if (stamp) {
@@ -51,6 +59,16 @@ final class CheckRun {
     }
     List<Finding> reported = run.reported(spec);
     print(reported, Gates.descriptions(run.gates()));
+    if (labels != null) {
+      Labelled precision =
+          Labelled.of(
+              reported.stream().filter(finding -> finding.gate().equals("hidden")).toList(),
+              new LabelFile(labels).read());
+      (options.format() == ReportFormat.HUMAN
+              ? spec.commandLine().getOut()
+              : spec.commandLine().getErr())
+          .println(precision.printed());
+    }
     cache.finish();
     return exit(reported);
   }
