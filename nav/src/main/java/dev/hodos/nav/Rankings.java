@@ -17,7 +17,8 @@ import java.util.function.Function;
 
 /**
  * `flat` and `search` share one lexical ranking, `flat` differing in what the model reads;
- * `neighbours` follows each hit at once with its links.
+ * `neighbours` follows each hit at once with its links, then by two hops through a shared code
+ * symbol or change.
  */
 public final class Rankings {
 
@@ -49,19 +50,27 @@ public final class Rankings {
 
   private List<String> reached(String task) {
     Set<String> reached = new LinkedHashSet<>();
-    Neighbours neighbours = new Neighbours(reads);
     for (String hit : searched(task)) {
       reached.add(hit);
-      neighbours.lines(hit, Optional.empty(), 0, Integer.MAX_VALUE).stream()
-          .map(line -> line.strip().split(" ", 3)[2])
-          .filter(other ->
-              reads
-                  .node(other)
-                  .map(IndexNode::kind)
-                  .filter(NodeKind.REQUIREMENT::equals)
-                  .isPresent())
+      List<String> direct = linked(hit);
+      direct.stream().filter(other -> is(other, NodeKind.REQUIREMENT)).forEach(reached::add);
+      direct.stream()
+          .filter(other -> is(other, NodeKind.CODE_SYMBOL) || is(other, NodeKind.CHANGE))
+          .flatMap(shared -> linked(shared).stream())
+          .filter(other -> is(other, NodeKind.REQUIREMENT))
           .forEach(reached::add);
     }
     return List.copyOf(reached);
+  }
+
+  private List<String> linked(String id) {
+    return new Neighbours(reads)
+        .lines(id, Optional.empty(), 0, Integer.MAX_VALUE).stream()
+            .map(line -> line.strip().split(" ", 3)[2])
+            .toList();
+  }
+
+  private boolean is(String id, NodeKind kind) {
+    return reads.node(id).map(IndexNode::kind).filter(kind::equals).isPresent();
   }
 }

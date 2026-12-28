@@ -91,6 +91,11 @@ final class TestCorpusBuilder {
     return this;
   }
 
+  TestCorpusBuilder change(String id, String file) {
+    nodes.add(new Node(new CanonicalId(id), NodeKind.CHANGE, "spec", new Span(file, 1, 1)));
+    return this;
+  }
+
   TestCorpusBuilder link(String from, String reference, String to) {
     edges.add(
         new Edge(
