@@ -119,8 +119,12 @@ class ComparisonTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0,'20 cases, 20 with gold\n'", "2,'20 cases, 18 with gold, few cases\n'"})
-  void twentyCasesAreFewOnlyWhenControlsLeaveUnderTwentyWithGold(int controls, String header) {
+  @CsvSource({
+    "0,'20 cases, 20 with gold\n',few cases",
+    "2,'20 cases, 18 with gold, few cases\n','20 with gold'"
+  })
+  void twentyCasesAreFewOnlyWhenControlsLeaveUnderTwentyWithGold(
+      int controls, String header, String absent) {
     List<Measured> mine =
         IntStream.range(0, 20)
             .mapToObj(each ->
@@ -140,6 +144,8 @@ class ComparisonTest {
             .mapToObj(each -> TestMeasuredBuilder.run(Arm.RAW, "c" + each, 1, 1, 2))
             .toList();
 
-    assertThat(Comparison.of(mine, base, Optional.empty()).text()).contains(header);
+    String text = Comparison.of(mine, base, Optional.empty()).text();
+
+    assertThat(text).contains(header).doesNotContain(absent);
   }
 }

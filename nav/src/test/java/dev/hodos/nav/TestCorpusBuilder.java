@@ -86,13 +86,13 @@ final class TestCorpusBuilder {
     return this;
   }
 
-  TestCorpusBuilder symbol(String id, String file) {
-    nodes.add(new Node(new CanonicalId(id), NodeKind.CODE_SYMBOL, "code", new Span(file, 1, 1)));
-    return this;
-  }
-
-  TestCorpusBuilder change(String id, String file) {
-    nodes.add(new Node(new CanonicalId(id), NodeKind.CHANGE, "spec", new Span(file, 1, 1)));
+  TestCorpusBuilder leaf(NodeKind kind, String id, String file) {
+    nodes.add(
+        new Node(
+            new CanonicalId(id),
+            kind,
+            kind == NodeKind.CODE_SYMBOL ? "code" : "spec",
+            new Span(file, 1, 1)));
     return this;
   }
 

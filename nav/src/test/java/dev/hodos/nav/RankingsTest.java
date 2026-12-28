@@ -3,6 +3,7 @@ package dev.hodos.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.nav.Arm;
 import java.util.List;
@@ -60,11 +61,11 @@ class RankingsTest {
   static Stream<TestCorpusBuilder> twoHopCorpora() {
     return Stream.of(
         new TestCorpusBuilder()
-            .symbol("code#symbol:Anchors", "Anchors.java")
+            .leaf(NodeKind.CODE_SYMBOL, "code#symbol:Anchors", "Anchors.java")
             .link("check#requirement:links-resolve", "shared", "code#symbol:Anchors")
             .link("check#requirement:anchors-resolve", "shared", "code#symbol:Anchors"),
         new TestCorpusBuilder()
-            .change("changes#change:fix-anchors", "changes.md")
+            .leaf(NodeKind.CHANGE, "changes#change:fix-anchors", "changes.md")
             .link("check#requirement:links-resolve", "shared", "changes#change:fix-anchors")
             .link("check#requirement:anchors-resolve", "shared", "changes#change:fix-anchors"));
   }
@@ -92,11 +93,11 @@ class RankingsTest {
   }
 
   @Test
-  void neighboursDoesNotRepeatOneRequirementAlreadyRankedWhenTwoHitsShareASymbol() {
+  void neighboursDoesNotRepeatOneRequirementAlreadyRankedWhenTwoHitsShareOneSymbol() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
-                .symbol("code#symbol:Anchors", "Anchors.java")
+                .leaf(NodeKind.CODE_SYMBOL, "code#symbol:Anchors", "Anchors.java")
                 .link("check#requirement:links-resolve", "code", "code#symbol:Anchors")
                 .link("check#requirement:anchors-resolve", "code", "code#symbol:Anchors")
                 .corpus(Optional.empty(), 8000)

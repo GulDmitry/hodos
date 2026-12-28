@@ -2,6 +2,7 @@ package dev.hodos.nav;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.port.ToolCall;
 import java.util.List;
 import java.util.Map;
@@ -91,7 +92,7 @@ class PagesTest {
     Pages pages =
         new Pages(
             new TestCorpusBuilder()
-                .symbol("src/Links.java#Links", "src/Links.java")
+                .leaf(NodeKind.CODE_SYMBOL, "src/Links.java#Links", "src/Links.java")
                 .corpus(Optional.empty(), 8000));
 
     assertThat(pages.documents()).containsExactly("specs/check/spec.md");

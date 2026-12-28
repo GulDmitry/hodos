@@ -53,8 +53,15 @@ class NavRunTest {
         .isEqualTo(new ToolResult("c1", corpus.tree().text("specs/check/spec.md").orElseThrow()));
   }
 
-  @Test
-  void linkNoOpenedPageHoldsIsRefusedNamingItAndTheHopIsCounted() {
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "open | link | specs/secrets.md | no page you have read links `specs/secrets.md`",
+        "search | query | links | the tool `search` is not one of this arm's: open"
+      })
+  void callOfAnUnavailableToolOrAnUnreadLinkIsRefusedNamingItAndTheHopIsCounted(
+      String tool, String key, String value, String refusal) {
     Corpus corpus =
         new TestCorpusBuilder()
             .page("specs/README.md", "# Specs\n")
@@ -62,11 +69,7 @@ class NavRunTest {
     FakeModel model =
         new FakeModel(
             List.of(
-                new Turn(
-                    "",
-                    List.of(new ToolCall("c1", "open", Map.of("link", "specs/secrets.md"))),
-                    0,
-                    0),
+                new Turn("", List.of(new ToolCall("c1", tool, Map.of(key, value))), 0, 0),
                 new Turn("", List.of(new ToolCall("c2", "answer", Map.of("ids", ""))), 0, 0)));
 
     List<Transcript> runs =
@@ -80,22 +83,7 @@ class NavRunTest {
                     .build());
 
     assertThat(model.asked().getLast().messages().getLast())
-        .isEqualTo(new ToolResult("c1", "no page you have read links `specs/secrets.md`"));
-    assertThat(runs.getFirst().hops()).isEqualTo(1);
-  }
-
-  @Test
-  void toolOutsideTheArmIsRefusedNamingItAndTheHopIsCounted() {
-    FakeModel model =
-        new FakeModel(
-            List.of(
-                new Turn("", List.of(new ToolCall("c1", "search", Map.of("query", "links"))), 0, 0),
-                new Turn("", List.of(new ToolCall("c2", "answer", Map.of("ids", ""))), 0, 0)));
-
-    List<Transcript> runs = new TestRunBuilder().run(model, new TestCaseBuilder().build());
-
-    assertThat(model.asked().getLast().messages().getLast())
-        .isEqualTo(new ToolResult("c1", "the tool `search` is not one of this arm's: open"));
+        .isEqualTo(new ToolResult("c1", refusal));
     assertThat(runs.getFirst().hops()).isEqualTo(1);
   }
 
@@ -267,13 +255,16 @@ class NavRunTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "two ids on two lines name both | 'check#requirement:links-resolve\ncheck#requirement:anchors-resolve'"
+        "two ids on two lines name both"
+            + " | 'check#requirement:links-resolve\ncheck#requirement:anchors-resolve'"
             + " | 'check#requirement:links-resolve;check#requirement:anchors-resolve'",
         "a title names its requirement | the press LOG rolls at-one megabyte; The log rolls"
             + " | 'check#requirement:press-log;The log rolls'",
         "a title prefixed by its capability names its requirement"
-            + " | check#requirement:The press log rolls at one megabyte | check#requirement:press-log",
-        "a title of no requirement names no requirement of the tree | The press log rolls | The press log rolls"
+            + " | check#requirement:The press log rolls at one megabyte"
+            + " | check#requirement:press-log",
+        "a title of no requirement names no requirement of the tree"
+            + " | The press log rolls | The press log rolls"
       })
   void whenAnAnswerNamesIdsOrTitlesThenEachResolvesToItsRequirementOrStaysAsWritten(
       String scenario, String ids, String named) {
