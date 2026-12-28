@@ -99,7 +99,7 @@ which `links` SHALL NOT check: a host serves both.
 ### Requirement: Every document is reachable from a root
 `hodos check reachable` SHALL report every document no chain of links or mentions from a root document reaches (`ReachableGate`).
 It SHALL report each requirement of such a document; a link to a folder SHALL reach its `README.md`.
-The roots SHALL be the key `roots` of either place of the configuration, else the profile's default.
+The roots SHALL be the key `roots`, else the profile's default.
 An `exempt` entry SHALL name its path glob, its reason and only gates hodos has (`Exemptions`, `ConfigurationReader`);
 a glob's leading `**/` SHALL also match at the root (`Glob`).
 #### Scenario: An orphan document

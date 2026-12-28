@@ -46,8 +46,7 @@ its text's hash. The file SHALL be parsed only on a miss or a payload that is no
 
 ### Requirement: A run is keyed by its reads
 A run's cache key SHALL cover all it reads (`RunKey`).
-The key SHALL hash the tool key, the text of `hodos.yml` or of the file `--config` names, the commit `--since` names
-and the index meta. The meta's sources SHALL hold
+The key SHALL hash the tool key, the configuration file, the commit `--since` names and the index meta, whose sources SHALL hold
 `hodos-stamps.json`, each `layers.rules` and `layers.proto` file and each configured source root that exists. Every
 command reading a tree SHALL take `--no-cache`, which reads and writes no entry (`CacheAssembly`); a build with no tool
 key SHALL run uncached. A run SHALL end its cache once its command printed.
@@ -83,7 +82,7 @@ selected gates SHALL read the entry and never write it. Advice SHALL be keyed by
 - **THEN** advice is computed again and not kept
 
 ### Requirement: Cached runs print as uncached ones
-A cached run SHALL print as an uncached one, in whatever folder it keeps its entries (`CacheAssembly`).
+A cached run SHALL print as an uncached one, wherever its entries are (`CacheAssembly`).
 A cold, a warm and an uncached run SHALL print the same and write the same index over every stand tree, every profile
 fixture and hodos's own pages, after any edit and with every entry damaged. No build task SHALL take the cache as an
 input: the own runs leave `.hodos/cache/` out and run uncached under `-PnoCache`; the plugin's task leaves `.hodos/` out

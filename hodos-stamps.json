@@ -358,12 +358,12 @@
     "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
     "kind" : "mentions",
     "to" : "#code:CacheAssembly",
-    "fingerprint" : "41ff77e4dd922f63f67f3e5808f3b375d13baf1e29657dec938588e084f9549f"
+    "fingerprint" : "9a0d006a3de2f2714183733809c9cb1eeed767bdf8bdf8e1306d44dc1fe6af4f"
   }, {
     "from" : "cache#requirement:a-run-is-keyed-by-its-reads",
     "kind" : "mentions",
     "to" : "#code:RunKey",
-    "fingerprint" : "41ff77e4dd922f63f67f3e5808f3b375d13baf1e29657dec938588e084f9549f"
+    "fingerprint" : "9a0d006a3de2f2714183733809c9cb1eeed767bdf8bdf8e1306d44dc1fe6af4f"
   }, {
     "from" : "cache#requirement:a-run-s-key-covers-the-scip-and-app-index-files",
     "kind" : "mentions",
@@ -403,12 +403,12 @@
     "from" : "cache#requirement:cached-runs-print-as-uncached-ones",
     "kind" : "mentions",
     "to" : "#code:CacheAssembly",
-    "fingerprint" : "e5999bbcc329374392d75432f3476231039eb202908a3debc6fea0b9a381fd02"
+    "fingerprint" : "f821ec28c9666c5cd4765d58309c652d91d5a89e4a61713a8d3cdce0baf33511"
   }, {
     "from" : "cache#requirement:cached-runs-print-as-uncached-ones",
     "kind" : "mentions",
     "to" : "#code:HodosPlugin",
-    "fingerprint" : "e5999bbcc329374392d75432f3476231039eb202908a3debc6fea0b9a381fd02"
+    "fingerprint" : "f821ec28c9666c5cd4765d58309c652d91d5a89e4a61713a8d3cdce0baf33511"
   }, {
     "from" : "cache#requirement:declared-types-are-kept-per-file",
     "kind" : "mentions",
@@ -1683,22 +1683,22 @@
     "from" : "links#requirement:every-document-is-reachable-from-a-root",
     "kind" : "mentions",
     "to" : "#code:ConfigurationReader",
-    "fingerprint" : "727b5b871eca13ab67f0078f0e3308281eaf43c8df574dbfcdcb3f93ce974814"
+    "fingerprint" : "b56e14c0463b319eee255848d8c3dd192ecef93c750a393329b047bb6bdc815e"
   }, {
     "from" : "links#requirement:every-document-is-reachable-from-a-root",
     "kind" : "mentions",
     "to" : "#code:Exemptions",
-    "fingerprint" : "727b5b871eca13ab67f0078f0e3308281eaf43c8df574dbfcdcb3f93ce974814"
+    "fingerprint" : "b56e14c0463b319eee255848d8c3dd192ecef93c750a393329b047bb6bdc815e"
   }, {
     "from" : "links#requirement:every-document-is-reachable-from-a-root",
     "kind" : "mentions",
     "to" : "#code:Glob",
-    "fingerprint" : "727b5b871eca13ab67f0078f0e3308281eaf43c8df574dbfcdcb3f93ce974814"
+    "fingerprint" : "b56e14c0463b319eee255848d8c3dd192ecef93c750a393329b047bb6bdc815e"
   }, {
     "from" : "links#requirement:every-document-is-reachable-from-a-root",
     "kind" : "mentions",
     "to" : "#code:ReachableGate",
-    "fingerprint" : "727b5b871eca13ab67f0078f0e3308281eaf43c8df574dbfcdcb3f93ce974814"
+    "fingerprint" : "b56e14c0463b319eee255848d8c3dd192ecef93c750a393329b047bb6bdc815e"
   }, {
     "from" : "links#requirement:every-relative-link-reaches-a-file",
     "kind" : "mentions",
