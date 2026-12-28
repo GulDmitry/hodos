@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ComparisonTest {
 
@@ -116,26 +118,13 @@ class ComparisonTest {
         .hasMessageContaining("[flat, search]");
   }
 
-  @Test
-  void twentyCasesAreNotFew() {
-    List<Measured> mine =
-        IntStream.range(0, 20)
-            .mapToObj(each -> TestMeasuredBuilder.run(Arm.FLAT, "c" + each, 1, 1, 1))
-            .toList();
-    List<Measured> base =
-        IntStream.range(0, 20)
-            .mapToObj(each -> TestMeasuredBuilder.run(Arm.RAW, "c" + each, 1, 1, 2))
-            .toList();
-
-    assertThat(Comparison.of(mine, base, Optional.empty()).text()).doesNotContain("few cases");
-  }
-
-  @Test
-  void twentyCasesOfWhichTwoAreControlsAreFewForEighteenHoldGold() {
+  @ParameterizedTest
+  @CsvSource({"0,'20 cases, 20 with gold\n'", "2,'20 cases, 18 with gold, few cases\n'"})
+  void twentyCasesAreFewOnlyWhenControlsLeaveUnderTwentyWithGold(int controls, String header) {
     List<Measured> mine =
         IntStream.range(0, 20)
             .mapToObj(each ->
-                each < 2
+                each < controls
                     ? new Measured(
                         "flat",
                         new TestRanBuilder()
@@ -151,7 +140,6 @@ class ComparisonTest {
             .mapToObj(each -> TestMeasuredBuilder.run(Arm.RAW, "c" + each, 1, 1, 2))
             .toList();
 
-    assertThat(Comparison.of(mine, base, Optional.empty()).text())
-        .contains("20 cases, 18 with gold, few cases\n");
+    assertThat(Comparison.of(mine, base, Optional.empty()).text()).contains(header);
   }
 }

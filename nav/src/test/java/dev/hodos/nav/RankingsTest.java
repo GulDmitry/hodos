@@ -7,7 +7,10 @@ import dev.hodos.core.index.FlatIndex;
 import dev.hodos.core.nav.Arm;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class RankingsTest {
 
@@ -31,7 +34,7 @@ class RankingsTest {
   }
 
   @Test
-  void neighboursRanksSearchsListFirstAndAppendsALinkedRequirementAfterIt() {
+  void neighboursRanksSearchsListFirstAndAppendsOneLinkedRequirementAfterIt() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
@@ -54,16 +57,27 @@ class RankingsTest {
             "check#requirement:anchors-resolve");
   }
 
-  @Test
-  void neighboursAppendsARequirementTwoHopsThroughOneCodeSymbolAfterSearchsList() {
+  static Stream<TestCorpusBuilder> twoHopCorpora() {
+    return Stream.of(
+        new TestCorpusBuilder()
+            .symbol("code#symbol:Anchors", "Anchors.java")
+            .link("check#requirement:links-resolve", "shared", "code#symbol:Anchors")
+            .link("check#requirement:anchors-resolve", "shared", "code#symbol:Anchors"),
+        new TestCorpusBuilder()
+            .change("changes#change:fix-anchors", "changes.md")
+            .link("check#requirement:links-resolve", "shared", "changes#change:fix-anchors")
+            .link("check#requirement:anchors-resolve", "shared", "changes#change:fix-anchors"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("twoHopCorpora")
+  void neighboursAppendsOneRequirementTwoHopsThroughOneCodeSymbolOrChangeAfterSearchsList(
+      TestCorpusBuilder twoHops) {
     Rankings rankings =
         new Rankings(
-            new TestCorpusBuilder()
+            twoHops
                 .page("other.md", "# other\n\n### Requirement: Tree\nA tree SHALL hold one root.\n")
                 .requirement("other.md", "other#requirement:tree-root", "tree-root", 3, 4)
-                .symbol("code#symbol:Anchors", "Anchors.java")
-                .link("check#requirement:links-resolve", "shared", "code#symbol:Anchors")
-                .link("check#requirement:anchors-resolve", "shared", "code#symbol:Anchors")
                 .corpus(Optional.empty(), 8000)
                 .index(),
             new FlatIndex(8000));
@@ -78,28 +92,7 @@ class RankingsTest {
   }
 
   @Test
-  void neighboursAppendsARequirementTwoHopsThroughOneChangeAfterSearchsList() {
-    Rankings rankings =
-        new Rankings(
-            new TestCorpusBuilder()
-                .page("other.md", "# other\n\n### Requirement: Tree\nA tree SHALL hold one root.\n")
-                .requirement("other.md", "other#requirement:tree-root", "tree-root", 3, 4)
-                .change("changes#change:fix-anchors", "changes.md")
-                .link("check#requirement:links-resolve", "shared", "changes#change:fix-anchors")
-                .link("check#requirement:anchors-resolve", "shared", "changes#change:fix-anchors")
-                .corpus(Optional.empty(), 8000)
-                .index(),
-            new FlatIndex(8000));
-
-    assertThat(rankings.of(Arm.NEIGHBOURS).apply("tree holds"))
-        .containsExactly(
-            "check#requirement:links-resolve",
-            "other#requirement:tree-root",
-            "check#requirement:anchors-resolve");
-  }
-
-  @Test
-  void neighboursDoesNotRepeatARequirementAlreadyRankedWhenTwoHitsShareASymbol() {
+  void neighboursDoesNotRepeatOneRequirementAlreadyRankedWhenTwoHitsShareASymbol() {
     Rankings rankings =
         new Rankings(
             new TestCorpusBuilder()
