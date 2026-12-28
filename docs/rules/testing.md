@@ -54,6 +54,8 @@
 - A unit test is `<MainClass>Test` in its class's package (`TestNamesTest`).
 - A property test (jqwik) is for a law over many inputs: a slug, a resolved path, a score.
   It runs 50 tries per push; the nightly runs 1000 (`-PjqwikTries`, [`ARCHITECTURE`](../../ARCHITECTURE.md#the-build)).
+- A fuzz test is a jqwik property with a fixed seed, never Jazzer: jqwik is already locked on every test path, and a
+  fixed seed keeps a gate deterministic.
 
 ## The gates around the tests
 
