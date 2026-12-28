@@ -58,6 +58,7 @@ final class ChangedLines {
   String rows() {
     return Stream.concat(
             lines.entrySet().stream()
+                .filter(entry -> !entry.getValue().isEmpty())
                 .map(entry ->
                     sourcePath(entry.getKey())
                         + ":"

@@ -71,6 +71,24 @@ class ChangedLinesTest {
   }
 
   @Test
+  void aFileWithOnlyDeletedLinesGivesNoRow() {
+    ChangedLines changed =
+        ChangedLines.of(
+            """
+            diff --git a/core/src/main/java/dev/hodos/core/Link.java b/core/src/main/java/dev/hodos/core/Link.java
+            index 3333333..4444444 100644
+            --- a/core/src/main/java/dev/hodos/core/Link.java
+            +++ b/core/src/main/java/dev/hodos/core/Link.java
+            @@ -5,2 +4,0 @@ record Link {
+            -  int width;
+            -  int depth;
+            """,
+            List.of());
+
+    assertThat(changed.rows()).isEmpty();
+  }
+
+  @Test
   void anUntrackedFileGivesEveryLine() {
     ChangedLines changed =
         ChangedLines.of("", List.of("check/src/main/java/dev/hodos/check/ShapeGate.java"));
