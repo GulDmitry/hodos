@@ -23,11 +23,13 @@ class GateReachTest {
                 + " mentionBudget measures a wall time, and a gate is deterministic;"
                 + " testsFor prints the tests of the working tree's change and checks nothing;"
                 + " mutationScore prints the score of whole-module pitest runs, which are nightly;"
+                + " pitestDiff runs in CI's own mutation job,"
+                + " and the gate there runs with -PnoMutation;"
                 + " the native tasks need GraalVM's native-image, which the gate does not")
         .allMatch(task ->
             task.matches(
-                ".*:(pitest|mentionBudget|testsFor|mutationScore|native(SmokeTest|Test|TestBuild)"
-                    + "|spotless(Java)?(Apply|Diagnose))"));
+                ".*:(pitest(Diff)?|mentionBudget|testsFor|mutationScore"
+                    + "|native(SmokeTest|Test|TestBuild)|spotless(Java)?(Apply|Diagnose))"));
   }
 
   @Test
