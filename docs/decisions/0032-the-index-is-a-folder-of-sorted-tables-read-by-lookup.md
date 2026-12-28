@@ -1,6 +1,6 @@
 # 0032 — The index is a folder of sorted tables read by lookup
 
-[← decisions](README.md) · rule: [`ARCHITECTURE.md`](../../ARCHITECTURE.md) · supersedes the one JSON file of [0009](0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) and "postings stored in the one JSON index" of [0014](0014-ranking-and-token-counting-are-hodos-own-code-in-core.md)
+[← decisions](README.md) · rule: [`ARCHITECTURE.md`](../../ARCHITECTURE.md) · evidence: [any size](../research/any-size.md) · supersedes the one JSON file of [0009](0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md) and "postings stored in the one JSON index" of [0014](0014-ranking-and-token-counting-are-hodos-own-code-in-core.md)
 
 ## Status
 
