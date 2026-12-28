@@ -55,12 +55,23 @@ public record GateRun(
       Set<String> selected,
       CacheAssembly cache,
       Optional<String> since) {
+    return of(spec, hosting, root, selected, cache, since, Locations.none());
+  }
+
+  public static GateRun of(
+      CommandSpec spec,
+      Hosting hosting,
+      Path root,
+      Set<String> selected,
+      CacheAssembly cache,
+      Optional<String> since,
+      Locations locations) {
     if (!Files.isDirectory(root)) {
       throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
     }
     try {
       ConfigurationAssembly assembly = new ConfigurationAssembly();
-      Configuration configuration = assembly.configuration(root);
+      Configuration configuration = assembly.configuration(root, locations.configFile(root));
       ProfileReader reader = assembly.reader(root, configuration);
       DirectoryTree files = assembly.tree(root, reader);
       JavaSymbols symbols = assembly.symbols(root, configuration, cache.declaredTypes());

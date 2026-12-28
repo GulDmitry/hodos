@@ -16,6 +16,7 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.ScopeType;
 import picocli.CommandLine.Spec;
 
@@ -79,7 +80,7 @@ final class HodosCommand implements Callable<Integer> {
       paramLabel = "<file>",
       description =
           "Reads the settings from this hodos.yml, not the one at the root of the tree; read by"
-              + " index, route, search, open, neighbours, export llms-txt, mcp and serve.")
+              + " check, index, route, search, open, neighbours, export llms-txt, mcp and serve.")
   private Optional<Path> config = Optional.empty();
 
   @Option(
@@ -88,7 +89,8 @@ final class HodosCommand implements Callable<Integer> {
       paramLabel = "<folder>",
       description =
           "Keeps the index, the cache and the vectors in this folder, not .hodos of the tree, so"
-              + " a read-only tree is read; read by the commands of --config, for one tree.")
+              + " a read-only tree is read; read by the commands of --config, for one tree; nav"
+              + " bench and nav ablate refuse it.")
   private Optional<Path> state = Optional.empty();
 
   @Spec private CommandSpec spec;
@@ -113,6 +115,16 @@ final class HodosCommand implements Callable<Integer> {
   static Locations locationsOf(CommandSpec spec) {
     HodosCommand root = root(spec);
     return new Locations(root.config, root.state);
+  }
+
+  static void refuseState(CommandSpec spec) {
+    if (locationsOf(spec).keepsState()) {
+      throw new ParameterException(
+          spec.commandLine(),
+          "`--state` names one folder, and `"
+              + spec.name()
+              + "` reads several trees: one folder cannot hold several trees");
+    }
   }
 
   static InstantSource clockOf(CommandSpec spec) {

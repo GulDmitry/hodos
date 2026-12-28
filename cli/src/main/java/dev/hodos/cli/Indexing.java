@@ -79,7 +79,11 @@ final class Indexing {
           index.reads(tree, IndexStamp.of(root, configuration, tool, hashes), rebuild);
       Supplier<Index> whole = () -> folder.read().orElseThrow();
       Summaries summaries =
-          new Summaries(new SummariesFile(root, configuration.reach().summaries()).read());
+          new Summaries(
+              new SummariesFile(
+                      root,
+                      HodosCommand.locationsOf(spec).summaries(configuration.reach().summaries()))
+                  .read());
       return new Indexed(
           configuration,
           IndexedReading.of(

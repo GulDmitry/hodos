@@ -38,7 +38,7 @@ final class CheckRun {
   }
 
   int run(Set<String> selected, boolean freeze, boolean stamp, @Nullable Path labels) {
-    CacheAssembly cache = options.cache();
+    CacheAssembly cache = options.cache(spec);
     GateRun run = options.run(spec, selected, cache);
     if (stamp) {
       Exemptions exemptions = new Exemptions(run.configuration().exempt());

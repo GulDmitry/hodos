@@ -27,7 +27,9 @@ final class IndexWrite {
   int run(Indexing.Indexed indexed) {
     Configuration configuration = indexed.configuration();
     Model model = model(configuration);
-    SummariesFile file = new SummariesFile(root, configuration.reach().summaries());
+    SummariesFile file =
+        new SummariesFile(
+            root, HodosCommand.locationsOf(spec).summaries(configuration.reach().summaries()));
     SummaryWriter.Written written =
         new SummaryWriter(
                 model,

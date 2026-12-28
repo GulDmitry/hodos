@@ -1,5 +1,6 @@
 package dev.hodos.cli.compose;
 
+import dev.hodos.core.config.Reach;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -16,5 +17,16 @@ public record Locations(Optional<Path> config, Optional<Path> state) {
 
   public Path stateFolder(Path root) {
     return state.orElseGet(() -> root.resolve(".hodos"));
+  }
+
+  public String summaries(String configured) {
+    return state
+        .filter(_ -> Reach.SUMMARIES.equals(configured))
+        .map(folder -> folder.resolve("summaries.json").toAbsolutePath().toString())
+        .orElse(configured);
+  }
+
+  public boolean keepsState() {
+    return state.isPresent();
   }
 }

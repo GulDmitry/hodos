@@ -224,8 +224,8 @@ hodos --state <folder> --config <file> index <directory>
 
 `--state <folder>` keeps the index, the cache and the vectors in that folder, not in `.hodos/` of the tree; the run
 writes no file and creates no folder in the tree. `--config <file>` reads the settings from that file, not from
-`hodos.yml` at the tree's root. Both are global: `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`,
-`mcp` and `serve` read them, and the other commands ignore them. One folder holds the state of one tree. With neither
+`hodos.yml` at the tree's root. Both are global: `check`, `index` (with `--write`; the summaries file moves into the folder when it is the default), `route`, `search`, `open`, `neighbours`, `export llms-txt`,
+`mcp` and `serve` read them, and the other commands ignore them. One folder holds the state of one tree, so `nav bench` and `nav ablate` refuse `--state` with exit 2. With neither
 option nothing changes.
 
 ## `hodos route`, `hodos search`, `hodos open` and `hodos neighbours`

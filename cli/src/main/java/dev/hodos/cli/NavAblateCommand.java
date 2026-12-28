@@ -106,6 +106,7 @@ final class NavAblateCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
+    HodosCommand.refuseState(spec);
     if (ranked) {
       return new RankedAblate(
               spec, new RankedAblate.Options(directory, defect, roots, seed, format, arms))

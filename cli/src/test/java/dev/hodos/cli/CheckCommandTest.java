@@ -8,11 +8,14 @@ import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 import net.jqwik.api.ForAll;
@@ -130,6 +133,48 @@ class CheckCommandTest {
       assertThat(out.toString())
           .isEqualTo("README.md:1: link `missing.md` reaches no file [links]\n");
       assertThat(err.toString()).contains("the agents gate did not run: no agnix on the PATH");
+    }
+
+    @Test
+    void readOnlyTreeWithStateAndConfigElsewhereGivesTheInTreeFindingsAndGainsNoFile(
+        @TempDir Path other) throws IOException {
+      Files.writeString(root.resolve("README.md"), "[gone](missing.md)\n");
+      Files.writeString(root.resolve("hodos.yml"), "agents: {report: agnix.json}\n");
+      Files.writeString(
+          root.resolve("agnix.json"),
+          """
+          {"version": "0.66.2", "diagnostics": [
+            {"level": "error", "rule": "AS-002", "file": "skills/review/SKILL.md", "line": 1,
+             "column": 1, "message": "Skill front matter lacks `name`"}]}
+          """);
+      StringWriter inTree = new StringWriter();
+      Hodos.commandLine()
+          .setOut(new PrintWriter(inTree))
+          .execute("check", "--no-cache", root.toString());
+      Files.move(root.resolve("hodos.yml"), other.resolve("hodos.yml"));
+      Set<PosixFilePermission> locked = PosixFilePermissions.fromString("r-xr-xr-x");
+      Set<PosixFilePermission> open = PosixFilePermissions.fromString("rwxr-xr-x");
+      StringWriter elsewhere = new StringWriter();
+      Files.setPosixFilePermissions(root, locked);
+      int exit;
+      try {
+        exit =
+            Hodos.commandLine()
+                .setOut(new PrintWriter(elsewhere))
+                .execute(
+                    "--state",
+                    other.resolve("state").toString(),
+                    "--config",
+                    other.resolve("hodos.yml").toString(),
+                    "check",
+                    root.toString());
+      } finally {
+        Files.setPosixFilePermissions(root, open);
+      }
+
+      assertThat(exit).isOne();
+      assertThat(elsewhere.toString()).isEqualTo(inTree.toString()).contains("[agents]");
+      assertThat(root.resolve(".hodos")).doesNotExist();
     }
 
     @Test

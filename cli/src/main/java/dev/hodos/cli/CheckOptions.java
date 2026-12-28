@@ -54,12 +54,23 @@ final class CheckOptions {
     return CacheAssembly.of(root, cache);
   }
 
+  CacheAssembly cache(CommandSpec spec) {
+    return CacheAssembly.of(root, HodosCommand.locationsOf(spec), cache);
+  }
+
   Optional<String> since() {
     return Optional.ofNullable(since);
   }
 
   GateRun run(CommandSpec spec, Set<String> selected, CacheAssembly opened) {
-    return GateRun.of(spec, HodosCommand.root(spec).hosting(), root, selected, opened, since());
+    return GateRun.of(
+        spec,
+        HodosCommand.root(spec).hosting(),
+        root,
+        selected,
+        opened,
+        since(),
+        HodosCommand.locationsOf(spec));
   }
 
   StampsFile stamps() {

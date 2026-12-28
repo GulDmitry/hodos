@@ -88,6 +88,7 @@ final class NavBenchCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
+    HodosCommand.refuseState(spec);
     least("--minutes", minutes);
     least("--parallel", parallel);
     List<Indexing.Indexed> trees =
