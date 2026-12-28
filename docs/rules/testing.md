@@ -5,6 +5,7 @@
 ## Every test pins a business case
 
 - A test pins what a spec scenario promises, and is named as that case: `aLinkToMissingFileIsReportedWithItsLine`.
+  No one-letter word before a capital (`whenATree`): Checkstyle's `AbbreviationAsWordInName` reads it as an abbreviation.
 - A test changes only for a reason its commit names: its scenario changed, or it asserted what nothing promised.
 - Code that only forwards or holds gets no test; the business case through it covers it.
 - A test is a straight line: arrange, act, assert. No branch, loop or computed expectation.
