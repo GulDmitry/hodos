@@ -240,8 +240,10 @@ class NavBenchCommandTest {
                 .hasSize(3));
   }
 
-  @Test
-  void benchWithStateExitsTwoNamingTheOptionAndWhyAndRunsNothing() throws IOException {
+  @ParameterizedTest
+  @CsvSource({"bench, --minutes, 1", "ablate, --defect, duplicate-title"})
+  void navCommandOverSeveralTreesWithStateExitsTwoNamingTheOptionAndWhyAndRunsNothing(
+      String verb, String option, String value) throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [oracle]}\n");
     Files.createDirectories(root.resolve("cases"));
     StringWriter out = new StringWriter();
@@ -255,12 +257,12 @@ class NavBenchCommandTest {
                 "--state",
                 root.resolve("state").toString(),
                 "nav",
-                "bench",
+                verb,
                 root.resolve("cases").toString(),
                 "--tree",
                 root.toString(),
-                "--minutes",
-                "1");
+                option,
+                value);
 
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains("--state", "one folder cannot hold several trees");

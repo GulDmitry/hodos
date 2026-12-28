@@ -307,34 +307,4 @@ class NavAblateCommandTest {
     assertThat(exit).isEqualTo(2);
     assertThat(err.toString()).contains(reason);
   }
-
-  @Test
-  void ablateWithStateExitsTwoNamingTheOptionAndWhyAndRunsNothing() throws IOException {
-    Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [oracle]}\n");
-    Files.createDirectories(root.resolve("cases"));
-    StringWriter out = new StringWriter();
-    StringWriter err = new StringWriter();
-
-    int exit =
-        Hodos.commandLine()
-            .setOut(new PrintWriter(out))
-            .setErr(new PrintWriter(err))
-            .execute(
-                "--state",
-                root.resolve("state").toString(),
-                "nav",
-                "ablate",
-                root.resolve("cases").toString(),
-                "--defect",
-                "duplicate-title",
-                "--tree",
-                root.toString(),
-                "--minutes",
-                "1");
-
-    assertThat(exit).isEqualTo(2);
-    assertThat(err.toString()).contains("--state", "one folder cannot hold several trees");
-    assertThat(out.toString()).isEmpty();
-    assertThat(root.resolve("state")).doesNotExist();
-  }
 }
