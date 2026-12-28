@@ -27,6 +27,7 @@ A requirement naming a code anchor in backticks is built; one naming none is pla
 | [app-index](app-index/spec.md) | Holds the app index: task cards bound to an application's operations and UI routes, their effects, the gate over its drift and the score of task success; read it before changing one. |
 | [org](org/spec.md) | Holds an organization tree: its mounted repositories, architecture model and code facts, the stores generated from them, drafts and the gates over them; read it before changing one. |
 | [nav](nav/spec.md) | Holds how a model's walk through a specification is run, scored and compared across arms; read it before changing a case or a score. |
+| [stand](stand/spec.md) | Holds how hodos judges its own lints and recommendations and ranks requirements without a model: ablation, defect injection, the ceiling and the comparison; read it before changing a threshold, an injector or a ranking. |
 | [advise](advise/spec.md) | Holds the recommendations hodos derives for restructuring a specification and the evidence each must name; read it before changing one. |
 | [proof](proof/spec.md) | Holds how a model's code mutant per scenario and the tests it breaks say whether each scenario is pinned; read it before changing proof. |
 

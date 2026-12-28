@@ -32,7 +32,7 @@ The detail of each command is in [Usage](usage.md).
 | The compiled index and `hodos index`, `hodos route`, `hodos search`, `hodos open`, `hodos neighbours`, `hodos export llms-txt` | built | [index](../openspec/specs/index/spec.md) |
 | `hodos index --write`: a model writes a line and queries of each requirement, kept for the `nav` arms | built, a `nav` variant only | [index-cost](research/index-cost.md#verdict) |
 | `hodos mcp` and `hodos serve`: the verbs as read-only MCP tools; `hodos source refresh` keeps the git sources a server reads | built | [mcp](../openspec/specs/mcp/spec.md) |
-| `hodos nav`: a small model walks the specification by links, scored on recall, precision, tokens and hops; `ceiling`, `ablate` | built | [nav](../openspec/specs/nav/spec.md) |
+| `hodos nav`: a small model walks the specification by links, scored on recall, precision, tokens and hops; `ceiling`, `ablate` | built | [nav](../openspec/specs/nav/spec.md), [stand](../openspec/specs/stand/spec.md) |
 | Index shapes as `nav` arms: ids, grouped, terms, half cap, old line, shortlist, two-level, generated line and queries, concern filter; none passed the go rule, `flat` stays the default | built, a `nav` variant only | [index-cost](research/index-cost.md#verdict) |
 | `hodos advise` and `hodos review`: the restructurings that clear the most findings, each by its own recommender | advisory | [advise](../openspec/specs/advise/spec.md) |
 | Fuzzed readers: the configuration, the profile, the JSON files and the MCP endpoints give a value or a refusal, never a crash | built | [check](../openspec/specs/check/spec.md) |

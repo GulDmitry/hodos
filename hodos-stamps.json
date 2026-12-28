@@ -810,6 +810,11 @@
     "to" : "#code:HttpEndpointsTest",
     "fingerprint" : "c249e247e6f986b029eb07c13a142967f61ec5c645eb502aa78a46af88bb649c"
   }, {
+    "from" : "check#requirement:the-stand-s-gate-score-needs-a-clean-tree-and-a-planted-one",
+    "kind" : "mentions",
+    "to" : "#code:StandScore",
+    "fingerprint" : "a85f90d8849715015d05866a14012faaf575a36e8719715da98184450468379b"
+  }, {
     "from" : "check#requirement:the-tree-is-every-markdown-and-yaml-file-under-one-directory",
     "kind" : "mentions",
     "to" : "#code:DirectoryTree",
@@ -2330,35 +2335,20 @@
     "to" : "#code:ConcernRule",
     "fingerprint" : "c70bed7d8b1361ec67a0f6559a6526df7e8d8d3f32b41debd3bd5e31ad0cbb06"
   }, {
-    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "from" : "nav#requirement:a-kept-answer-costs-no-spend",
     "kind" : "mentions",
-    "to" : "#code:Injection",
-    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+    "to" : "#code:Spend",
+    "fingerprint" : "98d5469bd939d7068018bd9ad0a12f24e8d23518f886403fdc79217c088308bb"
   }, {
-    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "from" : "nav#requirement:a-model-answer-is-kept-by-its-input",
     "kind" : "mentions",
-    "to" : "#code:Injectors",
-    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+    "to" : "#code:AnswerFolder",
+    "fingerprint" : "378cbf431e94ae7b3ac63353aaa9da70ebfc0d1b0cb63a25c1b56f9f09bbd95f"
   }, {
-    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "from" : "nav#requirement:a-model-answer-is-kept-by-its-input",
     "kind" : "mentions",
-    "to" : "#code:MutatedTree",
-    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
-  }, {
-    "from" : "nav#requirement:a-defect-is-injected-in-memory-from-a-seed",
-    "kind" : "mentions",
-    "to" : "#code:Mutator",
-    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
-  }, {
-    "from" : "nav#requirement:a-lint-is-judged-by-an-ablation",
-    "kind" : "mentions",
-    "to" : "#code:Ablation",
-    "fingerprint" : "6e14948960d9294b2475e8f7107faf742fc8854c279e948a9dc1812ab1e54741"
-  }, {
-    "from" : "nav#requirement:a-lint-is-judged-by-an-ablation",
-    "kind" : "mentions",
-    "to" : "#code:ThresholdFile",
-    "fingerprint" : "6e14948960d9294b2475e8f7107faf742fc8854c279e948a9dc1812ab1e54741"
+    "to" : "#code:KeptModel",
+    "fingerprint" : "378cbf431e94ae7b3ac63353aaa9da70ebfc0d1b0cb63a25c1b56f9f09bbd95f"
   }, {
     "from" : "nav#requirement:a-model-answers-through-the-claude-code-cli-at-least-cost",
     "kind" : "mentions",
@@ -2535,6 +2525,11 @@
     "to" : "#code:Drafter",
     "fingerprint" : "726eba59b13ff3667f470f106ef3ace0835032d71245bfae96860818811ee2fc"
   }, {
+    "from" : "nav#requirement:cases-are-drafted-from-edges",
+    "kind" : "mentions",
+    "to" : "#code:EdgeCases",
+    "fingerprint" : "f04032d3a997dfc9b7e2e4786765c80af21aab6478b7ede9fd8bf06268d8bd86"
+  }, {
     "from" : "nav#requirement:hodos-s-own-stand-holds-its-cases-to-rules",
     "kind" : "mentions",
     "to" : "#code:MeasurementStandTest",
@@ -2549,26 +2544,6 @@
     "kind" : "mentions",
     "to" : "#code:Pages",
     "fingerprint" : "fb4d36138466b9b96281e4b4200cae16c473fe4677325f6851747ddeb64a2b86"
-  }, {
-    "from" : "nav#requirement:the-ceiling-ranks-requirements-alone",
-    "kind" : "mentions",
-    "to" : "#code:NavCeilingCommand",
-    "fingerprint" : "80487c32c633fa212a3101c2ca90a41d2296176c20edad87c34a258891b952d9"
-  }, {
-    "from" : "nav#requirement:the-ceiling-ranks-requirements-alone",
-    "kind" : "mentions",
-    "to" : "#code:Shortlist",
-    "fingerprint" : "80487c32c633fa212a3101c2ca90a41d2296176c20edad87c34a258891b952d9"
-  }, {
-    "from" : "nav#requirement:the-ceiling-reports-recall-at-each-k",
-    "kind" : "mentions",
-    "to" : "#code:Ceiling",
-    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
-  }, {
-    "from" : "nav#requirement:the-ceiling-reports-recall-at-each-k",
-    "kind" : "mentions",
-    "to" : "#code:NavCeilingCommand",
-    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
   }, {
     "from" : "nav#requirement:the-cli-s-keys-belong-to-its-driver",
     "kind" : "mentions",
@@ -3314,5 +3289,80 @@
     "kind" : "mentions",
     "to" : "#code:MeasurementsIndex",
     "fingerprint" : "d17facde0413252c6499ebdf906dc38ef1d22ceeeadd7ae67bf59b4040de8a6f"
+  }, {
+    "from" : "stand#requirement:a-comparison-reports-three-metrics",
+    "kind" : "mentions",
+    "to" : "#code:Comparison",
+    "fingerprint" : "7a23904cac92887fd650f471adde16253b4a7267f761038c47ab0a08a580bd90"
+  }, {
+    "from" : "stand#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:Injection",
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+  }, {
+    "from" : "stand#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:Injectors",
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+  }, {
+    "from" : "stand#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:MutatedTree",
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+  }, {
+    "from" : "stand#requirement:a-defect-is-injected-in-memory-from-a-seed",
+    "kind" : "mentions",
+    "to" : "#code:Mutator",
+    "fingerprint" : "8b07e53a94e9a645c41ded75df703a5a4640f748667197f1d8d01524753bfe95"
+  }, {
+    "from" : "stand#requirement:a-lint-is-judged-by-an-ablation",
+    "kind" : "mentions",
+    "to" : "#code:Ablation",
+    "fingerprint" : "5f9cda9c525a8fed487c02575fdd86487a89a51618f2595824b5e99f7f3fca09"
+  }, {
+    "from" : "stand#requirement:a-lint-is-judged-by-an-ablation",
+    "kind" : "mentions",
+    "to" : "#code:ThresholdFile",
+    "fingerprint" : "5f9cda9c525a8fed487c02575fdd86487a89a51618f2595824b5e99f7f3fca09"
+  }, {
+    "from" : "stand#requirement:the-ceiling-ranks-by-each-arm-that-ranks",
+    "kind" : "mentions",
+    "to" : "#code:NavCeilingCommand",
+    "fingerprint" : "72a6b52ddb871162f8ba4507ec9652c2e7d70c1da1039e03d14dc680cde5c4c7"
+  }, {
+    "from" : "stand#requirement:the-ceiling-ranks-by-each-arm-that-ranks",
+    "kind" : "mentions",
+    "to" : "#code:Rankings",
+    "fingerprint" : "72a6b52ddb871162f8ba4507ec9652c2e7d70c1da1039e03d14dc680cde5c4c7"
+  }, {
+    "from" : "stand#requirement:the-ceiling-ranks-requirements-alone",
+    "kind" : "mentions",
+    "to" : "#code:NavCeilingCommand",
+    "fingerprint" : "80487c32c633fa212a3101c2ca90a41d2296176c20edad87c34a258891b952d9"
+  }, {
+    "from" : "stand#requirement:the-ceiling-ranks-requirements-alone",
+    "kind" : "mentions",
+    "to" : "#code:Shortlist",
+    "fingerprint" : "80487c32c633fa212a3101c2ca90a41d2296176c20edad87c34a258891b952d9"
+  }, {
+    "from" : "stand#requirement:the-ceiling-reports-recall-at-each-k",
+    "kind" : "mentions",
+    "to" : "#code:Ceiling",
+    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
+  }, {
+    "from" : "stand#requirement:the-ceiling-reports-recall-at-each-k",
+    "kind" : "mentions",
+    "to" : "#code:NavCeilingCommand",
+    "fingerprint" : "ae15abee012fd1c3892437964d1234e1919a569cdb240937eb0d250eabd1abf4"
+  }, {
+    "from" : "stand#requirement:the-ceiling-reports-the-reciprocal-rank",
+    "kind" : "mentions",
+    "to" : "#code:Ceiling",
+    "fingerprint" : "5ce3211da58829d312fb6602586df03b4bd935012d1be2872052f43fffbbb128"
+  }, {
+    "from" : "stand#requirement:the-ceiling-writes-one-row-a-case-and-arm",
+    "kind" : "mentions",
+    "to" : "#code:Ceiling",
+    "fingerprint" : "a932d1686126528ecebc21d335b09e6c886badfc2a63b8836937a592def12f42"
   } ]
 }

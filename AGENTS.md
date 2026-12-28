@@ -57,7 +57,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 | a format, a profile, a hook | [`profile`](openspec/specs/profile/spec.md), [profile research](docs/research/format-profiles.md) |
 | the index, search, an MCP tool, `route`/`open`/`neighbours` | [`index`](openspec/specs/index/spec.md), [`mcp`](openspec/specs/mcp/spec.md), [0009](docs/decisions/0009-retrieval-is-a-flat-index-lexical-search-and-graph-hops.md), [retrieval research](docs/research/retrieval.md) |
 | a recommendation, `hodos advise` | [`advise`](openspec/specs/advise/spec.md) |
-| a case, a model call, a score, `hodos nav` | [`nav`](openspec/specs/nav/spec.md), [0004](docs/decisions/0004-model-calls-go-through-a-port.md), [`retrieval`](docs/research/retrieval.md#hodos-nav-evaluation) |
+| a case, a model call, a score, `hodos nav` | [`nav`](openspec/specs/nav/spec.md), [`stand`](openspec/specs/stand/spec.md) for `ablate`, `ceiling` and a comparison, [0004](docs/decisions/0004-model-calls-go-through-a-port.md), [`retrieval`](docs/research/retrieval.md#hodos-nav-evaluation) |
 | a research note, a new design question | [`docs/research/`](docs/research/README.md): research before design, the question answered from primary sources |
 | a spec, a change, a task's `Spec` | [`spec-changes`](openspec/specs/spec-changes/spec.md) |
 | a module, a package, a dependency, a new kind | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
