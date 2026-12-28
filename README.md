@@ -8,6 +8,8 @@ Gates for specifications that AI agents work from.
 An agent is only as good as the part of the specification it finds, so hodos checks that the specification can be found.
 `hodos check` runs deterministic gates over the tree: links, anchors, reachability, the index, shape, size, code symbols.
 `hodos nav` sends a small model through the specification by links alone and scores what it reached.
+`hodos org` generates one specification of an organization from its repositories and its architecture model: a business
+layer and an infrastructure layer, facts read from code, requirements written or drafted and accepted by a person.
 It reads OpenSpec first; another format is an adapter.
 
 **Status: pre-alpha.** The [feature list](docs/features.md) says what is built and what is planned.
@@ -100,6 +102,20 @@ What is built and what is planned: [`docs/features.md`](docs/features.md).
 - Every number hodos measured about itself is in [`docs/measurements.md`](docs/measurements.md).
 
 More in [`docs/development.md`](docs/development.md).
+
+## What is measured
+
+Each line links its section and its stand folder; the numbers live there.
+
+| result | measured | section | stand |
+|--------|----------|---------|-------|
+| plus | Claude Haiku with the `flat` index against the bare tree: f1 +0.10 on jagt and +0.23 on hodos, fewer billed tokens on both | [nav](docs/measurements/nav.md#2026-12-28-the-three-metrics-claude-haiku-with-hodos-against-claude-haiku-on-raw-jagt-and-hodos) | [jagt](stand/measurements/2026-12-28-three-metrics-jagt/), [hodos](stand/measurements/2026-12-28-three-metrics-hodos/) |
+| plus | the index folder at 10000 capabilities: a cold build in 86 s, one edited page in 26 s | [runtime](docs/measurements/runtime.md#2026-12-28-the-index-folder-at-any-size-header-block-skipping-write-per-page-scan-one-edited-page) | [any size](stand/measurements/2026-12-28-any-size/) |
+| minus | the `tools` arm on hodos: f1 -0.02 against the bare tree, no win | [nav](docs/measurements/nav.md#2026-12-28-the-three-metrics-claude-haiku-with-hodos-against-claude-haiku-on-raw-jagt-and-hodos) | [hodos](stand/measurements/2026-12-28-three-metrics-hodos/) |
+| minus | block skipping skipped 0 of 1475 blocks on multi-word queries | [runtime](docs/measurements/runtime.md#2026-12-28-the-index-folder-at-any-size-header-block-skipping-write-per-page-scan-one-edited-page) | [any size](stand/measurements/2026-12-28-any-size/) |
+| minus | `hodos org draft` invents 17.5 % of its lines against a 6.1 % line, so it stays experimental | [organization](docs/measurements/organization.md#2026-12-26-hodos-org-draft-quality-on-haiku-over-the-synthetic-organization) | [org draft](stand/measurements/2026-12-26-org-draft-haiku/) |
+| minus | two layers against one index on a private corpus: f1 +0.01 (SE 0.01), no gain | [organization](docs/measurements/organization.md#2026-12-26-the-store-arms-on-a-private-custom-format-corpus-s9) | [store arms](stand/measurements/2026-12-26-store-arms-private/) |
+| open | task success of generated stores against the code alone: +0.27 with a clustered error of 0.22, within the error | [organization](docs/measurements/organization.md#2026-12-26-task-success-of-generated-stores-over-hodos-mcp-against-the-code-alone-on-the-synthetic-organization-m17) | [task success](stand/measurements/2026-12-26-org-task-success/) |
 
 ## What you keep
 
