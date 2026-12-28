@@ -201,15 +201,18 @@ variant SHALL fail naming the key; one on an arm serving no verb SHALL stop the 
 
 ### Requirement: A lint is judged by an ablation
 `hodos nav ablate` SHALL bench each clean corpus against itself with one defect class injected (`Ablation`). It SHALL
-report each arm's paired change with its clustered error, tokens and cost. The threshold, naming its metric, SHALL be
-written before the run in `stand/thresholds/<class>.yml` (`ThresholdFile`), its change below 0. The hybrid arm SHALL be
-refused: its vectors come from the clean tree alone.
+report each arm's paired change of `recall`, `precision` or `f1` with its clustered error, tokens and cost. The threshold,
+naming its metric, SHALL be written before the run in `stand/thresholds/<class>.yml` (`ThresholdFile`), its change below 0.
+The hybrid arm SHALL be refused: its vectors come from the clean tree alone.
 #### Scenario: Injected duplicate titles
 - **WHEN** duplicate titles are injected into a tenth of the requirements
 - **THEN** the report holds the paired change of precision against the clean corpus and the threshold named beforehand
 #### Scenario: No threshold file
 - **WHEN** no threshold file exists for the defect class
 - **THEN** `hodos nav ablate` exits 2 naming the class, and no model is called
+#### Scenario: A ranked metric with a model
+- **WHEN** the class's threshold names `mrr` and `--ranked` is not given
+- **THEN** the command exits 2 naming the metric
 #### Scenario: The cost
 - **WHEN** an ablation ran
 - **THEN** the report holds the tokens and the cost beside the paired change
@@ -480,3 +483,114 @@ cache-read tokens apart (`NavReportJson`).
 #### Scenario: Cached tokens in an answer
 - **WHEN** an answer's usage holds 500 cache-creation and 900 cache-read tokens
 - **THEN** the turn counts them apart from its input tokens and the report names both
+
+### Requirement: The ceiling reports the reciprocal rank
+`hodos nav ceiling` SHALL print, after its lines for each k, the mean reciprocal rank of the cases with gold: the inverse of
+the rank of a case's first gold requirement, zero when none is ranked (`Ceiling`).
+#### Scenario: Gold ranked third
+- **WHEN** a case's one gold ranks third
+- **THEN** its reciprocal rank is 0.33
+#### Scenario: Gold not ranked
+- **WHEN** a case's gold is absent from the ranking
+- **THEN** its reciprocal rank is 0
+
+### Requirement: The ceiling ranks by each arm that ranks
+`hodos nav ceiling --arms` SHALL rank requirements as the named arm does, from `flat`, `search` and `neighbours`, and call no
+model; the arm `neighbours` SHALL place the requirements linked to a hit after every hit. An arm that ranks nothing SHALL
+exit 2 naming it (`Rankings`, `NavCeilingCommand`).
+#### Scenario: A requirement only a link reaches
+- **WHEN** a requirement matches no query word but a hit links to it
+- **THEN** `neighbours` ranks it after the hit and `search` does not rank it
+#### Scenario: An arm that ranks nothing
+- **WHEN** `--arms raw` is given
+- **THEN** the command exits 2 naming the arm
+
+### Requirement: The ceiling writes one row a case and arm
+`hodos nav ceiling --format tsv` SHALL write a header, then one row for each case with gold and each arm (`Ceiling`). A
+row holds the case's corpus (the tree's folder when the case names none), the arm, the case and its reciprocal rank. For
+each k it then holds 1 when all the case's gold is in the top k, else 0.
+#### Scenario: Gold ranked third under search
+- **WHEN** a case's one gold ranks third under `search` with k 5 and 2
+- **THEN** its row reads reciprocal rank 0.33, found 1 at k 5 and 0 at k 2
+
+### Requirement: Cases are drafted from edges
+`hodos nav draft --edges <kinds>` SHALL write, besides one case per archived change, one draft case for each node that is
+not a requirement and has edges of those kinds to requirements. The case's task SHALL be the node's title, holding no
+title or id of a target, and its gold SHALL be the targets. A removed target and a node with no title SHALL draft nothing;
+an unknown edge kind SHALL exit 2 naming it (`EdgeCases`).
+#### Scenario: A decision governing two requirements
+- **WHEN** a decision has `governs` edges to two requirements and `--edges governs` is given
+- **THEN** one draft case holds both as gold
+#### Scenario: An edge of another kind
+- **WHEN** the only edge is `links` and `--edges governs` is given
+- **THEN** no case is drafted
+#### Scenario: A title naming its gold
+- **WHEN** a decision's title holds the title of a requirement it governs
+- **THEN** the drafted task holds the title without it
+
+### Requirement: A model answer is kept by its input
+When the key `model.answers` names a folder, hodos SHALL keep each model turn there under the hash of the model's name
+and the whole conversation. It SHALL return a kept turn, with its original tokens, instead of calling the model
+(`KeptModel`, `AnswerFolder`). A relative path reads from the folder of `hodos.yml`; the key belongs to `model` alone.
+#### Scenario: One run repeats
+- **WHEN** one run repeats over one answers folder
+- **THEN** it reports `calls: 0 made` and every score and token figure is equal
+#### Scenario: A message changes
+- **WHEN** one message of a conversation changes, or the model's name does
+- **THEN** that conversation is asked of the model again
+#### Scenario: A kept entry is cut
+- **WHEN** an entry of the folder is no valid JSON
+- **THEN** the conversation is asked again and the entry is replaced
+
+### Requirement: A kept answer costs no spend
+`Spend` SHALL leave a kept turn out of the run's cost and of the keys `nav.ceiling.call` and `nav.ceiling.run`, and a
+report SHALL end with the line `calls: <made> made, <kept> kept` when any call was asked.
+#### Scenario: A resumed run
+- **WHEN** a run resumes over answers a cut run kept
+- **THEN** the kept answers add nothing to the spend and count as kept calls
+
+### Requirement: A comparison reports three metrics
+A comparison SHALL pair one hodos arm's runs with the baseline `raw` by case (`Comparison`) and report three metrics.
+Precision holds when f1 and precision are not lower. Tokens hold when billed tokens are lower. The weaker model holds
+when the arm's f1 and precision are not lower than a stronger baseline's. hodos wins when the first two hold. Under 20 cases a row says
+`few cases`.
+#### Scenario: Equal f1 and lower tokens
+- **WHEN** the hodos arm's f1 equals the baseline's and its billed tokens are lower
+- **THEN** the report reads precision `holds`, tokens `holds`
+#### Scenario: No stronger model
+- **WHEN** no stronger-model run is given
+- **THEN** the weaker-model row reads `unmeasured`
+#### Scenario: Different case sets
+- **WHEN** the baseline and the arm hold different case sets, one case twice, or more than one arm in a folder
+- **THEN** `hodos nav score` exits 2 naming them
+
+### Requirement: A lint is judged on the ranking first
+`hodos nav ablate --ranked` SHALL score each arm's ranking of requirements on each clean corpus and on the same corpus with
+one defect class injected, and call no model. It SHALL report the paired change of the threshold's metric, `mrr` or
+`recall-at-10`, with its clustered error and the threshold. With no `--defect` it SHALL score every class that has a threshold
+file. A class that cannot be measured SHALL be printed as "not measured" with its reason, never skipped.
+#### Scenario: Injected duplicate titles
+- **WHEN** duplicate titles are injected into a tenth of the requirements and `--ranked` is given
+- **THEN** the report holds the paired change of MRR with its clustered error and the threshold, and no model is built
+#### Scenario: A metric read from an answer
+- **WHEN** `--ranked` is given and the class's threshold names `recall`
+- **THEN** the command exits 2 naming the metric
+
+### Requirement: An advice kind is judged on the ranking it changes
+`hodos nav ablate --ranked` SHALL also score every advice kind with a threshold file under `stand/thresholds/advise/`: the
+ranking on the tree before and after the kind's recommendation is applied in memory. An advice kind's threshold SHALL name
+a change above 0, a defect class's a change below 0. A kind whose recommendation cannot be applied in memory SHALL be
+printed as "not measured" with its reason.
+#### Scenario: Every threshold file
+- **WHEN** `--ranked` runs on a planted tree with a threshold file for each of the nine defect classes and the twelve advice kinds
+- **THEN** the report holds nine defect rows and twelve advice rows, each a measured change or "not measured" with its reason, and no model is built
+#### Scenario: An advice kind that does not raise the ranking
+- **WHEN** the paired change of an advice kind's metric is below its threshold
+- **THEN** its row reads `fails`, and a change at or above it reads `holds`
+
+### Requirement: A model run reads its own threshold first
+A model run of `hodos nav ablate` SHALL read `stand/thresholds/model/<class>.yml` before `stand/thresholds/<class>.yml`, so
+one class holds a ranked threshold and an answer-read threshold side by side.
+#### Scenario: Two thresholds for one class
+- **WHEN** a class has both `stand/thresholds/model/<class>.yml` naming `recall` and `stand/thresholds/<class>.yml` naming `mrr`
+- **THEN** a model run judges the class by `recall` and `--ranked` judges it by `mrr`

@@ -470,3 +470,30 @@ findings SHALL equal those of its whole-tree run; over a tree of no page it SHAL
 #### Scenario: A larger tree
 - **WHEN** a page gate runs over a generated tree ten times larger
 - **THEN** it opens each source once and allocates at most twice the bytes a page
+
+### Requirement: The stand's gate score needs a clean tree and a planted one
+`standScore` SHALL run each gate of `.stand/` over each of its trees and write one row a gate and class to
+`build/stand/gates.tsv`: the findings planted, those found, and those printed beyond them (`StandScore`). A gate folder with
+no `clean` tree, or with only a `clean` tree, SHALL fail the score naming the gate. The rows SHALL be sorted and equal bytes
+for equal trees. The task SHALL call no model and the gate SHALL NOT reach it.
+#### Scenario: A gate with only a clean tree
+- **WHEN** a gate folder under `.stand/` holds no `clean` tree or only `clean`
+- **THEN** `StandScoreTest` fails naming the gate
+#### Scenario: Run twice
+- **WHEN** `standScore` runs twice over one tree
+- **THEN** `build/stand/gates.tsv` is byte-equal
+
+### Requirement: A gate's precision is counted from a label file
+`hodos check --labels <file>` SHALL read a file of `path`, `line` and `label` parted by tabs, the label `right` or `wrong`,
+and SHALL print `precision: <right> of <labelled>, <n> unlabelled` after the findings, counting the findings of the gate
+`hidden` only. A finding with no row SHALL count as unlabelled and in neither share. A file with a row that is no path, line
+and label, or that labels one finding twice, SHALL fail the run naming its line. The option SHALL change no finding and no exit.
+#### Scenario: Labels over four findings
+- **WHEN** three findings hold the labels right, right and wrong and a fourth holds none
+- **THEN** `--labels` prints `precision: 2 of 3, 1 unlabelled`
+#### Scenario: A label of no verdict
+- **WHEN** a row's label is neither `right` nor `wrong`
+- **THEN** the run fails naming the file and the line
+#### Scenario: Planted instructing comments
+- **WHEN** `hodos check hidden` runs over a planted tree of a conceal, exfiltrate or run comment
+- **THEN** it reports that comment's finding at its line and no other
