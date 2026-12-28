@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -60,7 +61,7 @@ final class TestCachedIndexBuilder {
   static List<String> compiled(SortedMap<String, String> before, SortedMap<String, String> after) {
     return after.entrySet().stream()
         .filter(each -> !each.getValue().equals(before.get(each.getKey())))
-        .map(each -> each.getKey())
+        .map(Map.Entry::getKey)
         .toList();
   }
 }

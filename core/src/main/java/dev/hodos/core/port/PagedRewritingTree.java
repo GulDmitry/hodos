@@ -26,7 +26,7 @@ public abstract class PagedRewritingTree extends RewritingSpecTree implements Pa
 
   protected PagedRewritingTree(PagedTree tree) {
     super(tree);
-    this.paged = tree;
+    paged = tree;
   }
 
   /**

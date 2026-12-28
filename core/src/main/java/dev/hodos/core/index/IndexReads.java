@@ -8,6 +8,8 @@ import java.util.Optional;
  * The one way a verb reads an index: by key, never as a whole. Every list is in id order and a page
  * of it starts after a given id or at a given place.
  */
+// A verb reads each table through one method; the count follows the tables.
+@SuppressWarnings("PMD.TooManyMethods")
 public interface IndexReads {
 
   Optional<IndexNode> node(String id);

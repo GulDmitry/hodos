@@ -16,7 +16,7 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
   until enough requirements pass, and each round re-reads the header and the blocks: 632 entries and 568 blocks at
   n = 1000, eight times one round.
 - Line 2, `Bm25.top` over 20 queries of 2 to 4 words: 0 of 1475 blocks skipped at n = 1000 (0 of 64 and 0 of 187 at 10 and
-  100), results equal to the exhaustive ranking in 20 of 20; the same on a public OpenSpec tree (6290 nodes, 20 queries
+  100). Results equal the exhaustive ranking in 20 of 20. The same on a public OpenSpec tree (6290 nodes, 20 queries
   from its 300 commonest words): 0 of 257. In that tree 1090 of 1429 blocks have a max weight below their word's max, so
   the weights do differ; the blocks are already visited by bound, and the bound sums of the other words keep every block
   alive. Only a one-word search skipped any (8 of 79 blocks, ties).
@@ -32,26 +32,26 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
   requirement id of its scope on each page: 72, 432 and 4032 rows, 7 to 18, 53 to 70 and 516 to 601 ms. For two stores
   (file names rewritten over the real tables; the generated tree has no organization layout) `FlatIndex.stores` also
   renders every store whole on each page: 161, 3802 and 128829 rows, 8 to 17 s a page at n = 1000.
-- Line 5, one edited page, the paged path (`FreshIndex` over a `DirectoryTree`): 1 segment compiled, 1 source opened,
-  all n + 1 segment files read, every table rewritten; 154, 279 and 1024 ms against 432, 509 and 2605 ms for a rebuild
+- Line 5, one edited page, the paged path (`FreshIndex` over a `DirectoryTree`): 1 segment compiled, 1 source opened.
+  All n + 1 segment files are read and every table is rewritten: 154, 279 and 1024 ms against 432, 509 and 2605 ms for a rebuild
   with the segments kept (4.2 s against 7.6 s at n = 3000). The cost of an edit is still linear in n.
-  Through `hodos index` (`Indexing`) no segment is ever kept: the tree it builds is a `LayerTree`, not a `PagedTree`, so
-  `FreshIndex` compiles the whole tree, and an edit opens every source and costs a full build: 4.8 s at n = 1000, 44 s at
+  Through `hodos index` (`Indexing`) no segment is ever kept. The tree it builds is a `LayerTree`, not a `PagedTree`.
+  So `FreshIndex` compiles the whole tree, and an edit opens every source and costs a full build: 4.8 s at n = 1000, 44 s at
   n = 3000 (cold 4.5 and 32 s, so more than linear).
 - Led to: line 1 keeps the header as it is, no layered header before 1.0; the doubling rounds of a kind-filtered search
   are the cost to cut (keep the postings across rounds), not built. Line 2 keeps the block layout, no weight order; block
   skipping is unproven on every query set tried. Line 3 keeps 50000 and no buckets for now; re-measure at 20000
-  capabilities or more. Line 4 builds no new sums in `IndexStats` for the whole tree; it asks for per-store sums there and
-  a `Lines` over the stores instead of a whole render a page (not built); one defect fixed here: `StoreReads` read 512
+  capabilities or more. Line 4 builds no new sums in `IndexStats` for the whole tree. It asks for per-store sums there and
+  a `Lines` over the stores instead of a whole render a page (not built). One defect fixed here: `StoreReads` read 512
   rows to return 32, now `min(512, most)`: rows a page for two stores 128829 to 26867 and 8 to 17 s to 2.7 to 2.9 s at
   n = 1000, pinned by `StoreReadsTest`. Line 5 moves neither `texts` nor the in-memory declarations behind the table
   yet: the N segment reads and the full rewrite dominate, so first `Indexing` must take the paged path (a `LayerTree`
   that is a `PagedTree`, not built), then re-measure. A 10000-capability build through `hodos index` is the open
   scale case.
 - After the fixes, same harness shape, single runs under load 20 to 55 (estimates). A two-store flat page reads 96
-  rows at 100 and 1000 requirements (was 470 and 5039); a store whose ids sort last reads 3 rows for its first page of 3
-  (was about 103 and 1003); a kind-filtered search reads each block once across its rounds. `hodos index` composes a
-  paged tree (`PagedRewritingTree`): one segment compiled per edit; 1000 capabilities edit 1.0 to 1.5 s (was 2.4 to
+  rows at 100 and 1000 requirements (was 470 and 5039). A store whose ids sort last reads 3 rows for its first page of 3
+  (was about 103 and 1003). A kind-filtered search reads each block once across its rounds. `hodos index` composes a
+  paged tree (`PagedRewritingTree`) and compiles one segment per edit. 1000 capabilities edit 1.0 to 1.5 s (was 2.4 to
   5.1 s); 3000 cold 17 s, edit 6 to 7 s (was 74 s and 45 to 53 s); 10000 cold 86 s, edit 26 s (was unfinished). The
   superlinear part was `LayerTree.scenarios`, one scan of all nodes per requirement. Still linear: an edit reads every
   segment file and rewrites every table.

@@ -7,7 +7,6 @@ import dev.hodos.core.page.Continuation;
 import dev.hodos.core.page.Lines;
 import dev.hodos.core.page.Tokens;
 import java.util.List;
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -85,21 +84,14 @@ class FlatIndexTest {
 
   @ParameterizedTest
   @ValueSource(ints = {50, 500})
-  void whenATwoStoreIndexGrowsTenfoldThenOnePageReadsNoMoreRows(int each) {
+  void whenTwoStoreIndexGrowsTenfoldThenOnePageReadsNoMoreRows(int each) {
     TestIndexBuilder tree = new TestIndexBuilder();
-    IntStream.range(0, each)
-        .forEach(at -> {
-          tree.requirement(
-              "business/ordering/cart/spec.md",
-              "Item " + at + " cart",
-              at + 1,
-              "check: A cart SHALL " + at);
-          tree.requirement(
-              "infrastructure/shop/api/spec.md",
-              "Item " + at + " shop",
-              at + 1,
-              "check: An api SHALL " + at);
-        });
+    for (int at = 0; at < each; at++) {
+      tree.requirement(
+          "business/ordering/cart/spec.md", "Item " + at + " cart", at + 1, "check: A cart " + at);
+      tree.requirement(
+          "infrastructure/shop/api/spec.md", "Item " + at + " shop", at + 1, "check: An api " + at);
+    }
     FakeCountingIndexReads counted = new FakeCountingIndexReads(tree.build());
     Lines lines = new FlatIndex(8000).flat(counted);
 
@@ -112,7 +104,7 @@ class FlatIndexTest {
   }
 
   @Test
-  void pagesOfATwoStoreIndexJoinedEqualTheWholeRenderAndAPageResumesFromItsLastKey() {
+  void pagesOfTwoStoreIndexJoinedEqualTheWholeRenderAndPageResumesFromItsLastKey() {
     Index index =
         new TestIndexBuilder()
             .requirement("business/ordering/cart/spec.md", "Carts hold items", 3, "check: A cart.")

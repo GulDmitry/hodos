@@ -32,6 +32,8 @@ import java.util.stream.Stream;
  * leaves out what its own gitignore ignores, what {@code org.ignore} globs match, a hidden or
  * generated folder, a binary file and a test source; none of these is opened.
  */
+// PagedTree and SpecTree name twelve methods; any class that implements them passes the limit.
+@SuppressWarnings("PMD.TooManyMethods")
 public final class MountedTree extends ForwardingSpecTree implements Mounts, PagedTree {
 
   private static final int SNIFFED = 8000;

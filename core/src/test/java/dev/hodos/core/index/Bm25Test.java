@@ -76,26 +76,18 @@ class Bm25Test {
   }
 
   @Test
-  void
-      whenAKindFilteredSearchNeedsThreeDoublingRoundsThenEachBlockIsReadOnceAndTheTopEqualsTheRanking() {
+  void whenKindFilteredSearchNeedsThreeRoundsThenEachBlockIsReadOnceAndTopEqualsRanking() {
     SortedMap<String, Integer> holding = new TreeMap<>();
     SortedMap<String, Integer> lengths = new TreeMap<>();
     List<IndexNode> nodes = new ArrayList<>();
-    IntStream.range(0, 300)
-        .forEach(at -> {
-          String id = String.format("n%03d", at);
-          holding.put(id, at < 4 ? 9 - at : 1);
-          lengths.put(id, 10);
-          nodes.add(
-              new IndexNode(
-                  id,
-                  at == 3 ? NodeKind.REQUIREMENT : NodeKind.SCENARIO,
-                  new Span("specs/a/spec.md", 1, 1),
-                  "",
-                  1,
-                  "",
-                  new TreeMap<>()));
-        });
+    for (int at = 0; at < 300; at++) {
+      String id = String.format("n%03d", at);
+      holding.put(id, at < 4 ? 9 - at : 1);
+      lengths.put(id, 10);
+      NodeKind kind = at == 3 ? NodeKind.REQUIREMENT : NodeKind.SCENARIO;
+      nodes.add(
+          new IndexNode(id, kind, new Span("specs/a/spec.md", 1, 1), "", 1, "", new TreeMap<>()));
+    }
     Index index =
         new Index(
             nodes,

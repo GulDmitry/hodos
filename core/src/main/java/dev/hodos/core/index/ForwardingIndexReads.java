@@ -4,6 +4,8 @@ import dev.hodos.core.graph.EdgeKind;
 import java.util.List;
 import java.util.Optional;
 
+// IndexReads names thirteen methods; a class that forwards them passes the limit.
+@SuppressWarnings("PMD.TooManyMethods")
 abstract class ForwardingIndexReads implements IndexReads {
 
   private final IndexReads reads;

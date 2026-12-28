@@ -23,6 +23,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+// One fact kind per type read from code; the coupling is the count of kinds, not a tangle.
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public final class CodeFacts {
 
   static final String LAYER = "code";

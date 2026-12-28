@@ -114,19 +114,18 @@ class IndexingTest {
   }
 
   @Test
-  void
-      whenLayersAreConfiguredAndOneSpecPageIsEditedThenOneSegmentIsCompiledAndTheFolderEqualsAFullRebuild()
-          throws IOException {
+  void whenLayersAreSetAndOneSpecPageIsEditedThenOneSegmentIsCompiledAndFolderEqualsRebuild()
+      throws IOException {
     new TestGeneratedTreeBuilder(7, 10).write(root);
     TestCachedIndexBuilder.layers(root);
     TestCachedIndexBuilder.build(root);
-    SortedMap<String, String> before = TestCachedIndexBuilder.segments(root);
     Path page = root.resolve("openspec/specs/capability-3/spec.md");
     Files.writeString(page, Files.readString(page) + "\nA note.\n");
     new TestGeneratedTreeBuilder(7, 10).write(small);
     TestCachedIndexBuilder.layers(small);
     Files.writeString(small.resolve("openspec/specs/capability-3/spec.md"), Files.readString(page));
 
+    SortedMap<String, String> before = TestCachedIndexBuilder.segments(root);
     TestCachedIndexBuilder.build(root);
     TestCachedIndexBuilder.buildWhole(small);
 

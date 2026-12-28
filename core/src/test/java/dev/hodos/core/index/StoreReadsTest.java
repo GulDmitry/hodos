@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class StoreReadsTest {
 
   @Test
-  void whenAStorePageOfThreeRequirementsIsReadThenTheIndexGivesAtMostSixRows() {
+  void whenOneStorePageOfThreeRequirementsIsReadThenTheIndexGivesAtMostSixRows() {
     TestIndexBuilder tree = new TestIndexBuilder();
     IntStream.range(0, 30)
         .forEach(each ->
@@ -28,9 +28,8 @@ class StoreReadsTest {
 
   @ParameterizedTest
   @ValueSource(ints = {100, 1000})
-  void
-      whenTheSecondStoresIdsAllSortAfterTheFirstsThenItsFirstPageReadsNoMoreRowsInATenTimesLargerTree(
-          int firstStoreSize) {
+  void whenTheSecondStoreSortsAfterTheFirstThenItsFirstPageReadsNoMoreRowsInLargerTrees(
+      int firstStoreSize) {
     TestIndexBuilder tree = new TestIndexBuilder();
     IntStream.range(0, firstStoreSize)
         .forEach(each ->

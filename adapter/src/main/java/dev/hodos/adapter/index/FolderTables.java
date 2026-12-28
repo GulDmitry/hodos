@@ -12,6 +12,8 @@ import java.util.List;
 import tools.jackson.core.JacksonException;
 
 /** The tables of an index folder, their names and the reads every reader of the folder shares. */
+// One reader per table of the folder; the count follows the tables.
+@SuppressWarnings("PMD.TooManyMethods")
 final class FolderTables {
 
   static final String NODES = "nodes";

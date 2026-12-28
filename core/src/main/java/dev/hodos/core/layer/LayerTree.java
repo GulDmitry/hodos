@@ -107,7 +107,7 @@ public final class LayerTree extends PagedRewritingTree {
                 .flatMap(code ->
                     configured.stream()
                         .flatMap(layer -> layer.named(code.text()).stream())
-                        .map(id -> specifies(requirement, code, id, ids.contains(id)))))
+                        .map(id -> specifiesEdge(requirement, code, id, ids.contains(id)))))
         .distinct()
         .toList();
   }
@@ -129,7 +129,7 @@ public final class LayerTree extends PagedRewritingTree {
                 && node.span().lastLine() <= outer.lastLine());
   }
 
-  private static Edge specifies(Node requirement, Code code, CanonicalId id, boolean resolved) {
+  private static Edge specifiesEdge(Node requirement, Code code, CanonicalId id, boolean resolved) {
     return new Edge(
         requirement.id(),
         EdgeKind.SPECIFIES,

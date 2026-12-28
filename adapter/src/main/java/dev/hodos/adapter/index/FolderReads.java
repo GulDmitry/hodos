@@ -28,6 +28,8 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /** The lookups of a complete index folder; each reads the rows it needs and holds none. */
+// IndexReads names thirteen methods; a class that implements them passes the limit.
+@SuppressWarnings("PMD.TooManyMethods")
 final class FolderReads implements IndexReads {
 
   private static final Comparator<IndexEdge> EDGE_ORDER =
