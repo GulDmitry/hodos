@@ -95,12 +95,21 @@ public final class ClaudeCliModel implements Model {
     if (lookup.isEmpty()) {
       return Optional.empty();
     }
-    Answer found =
-        run(
-            lookup,
-            new Program.Options("", Map.of(), true),
-            new Limit(within, within),
-            Optional.empty());
+    Answer found;
+    try {
+      found =
+          run(
+              lookup,
+              new Program.Options("", Map.of(), true),
+              new Limit(within, within),
+              Optional.empty());
+    } catch (ModelException e) {
+      throw new ModelException(
+          "the keychain item the key `model.keychain` names could not be looked up with `"
+              + lookup.getFirst()
+              + "`",
+          e);
+    }
     String value = found.output().strip();
     if (found.exit() != 0 || value.isEmpty()) {
       throw new ModelException(

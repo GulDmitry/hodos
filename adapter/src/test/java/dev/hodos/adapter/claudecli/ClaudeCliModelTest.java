@@ -152,6 +152,23 @@ class ClaudeCliModelTest {
   }
 
   @Test
+  void lookupProgramMissingFailsNamingTheKeychainItemNotTheCli() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+    ClaudeCliModel model =
+        new ClaudeCliModel(
+            fake.settings(fake.answering("{}", 0, 0)),
+            List.of(folder.resolve("no-such-lookup").toString()),
+            InstantSource.system());
+
+    assertThatThrownBy(() -> model.next(opening, Duration.ofSeconds(20)))
+        .isInstanceOf(ModelException.class)
+        .hasMessage(
+            "the keychain item the key `model.keychain` names could not be looked up with `"
+                + folder.resolve("no-such-lookup")
+                + "`");
+  }
+
+  @Test
   void proseWithoutTheObjectItsSchemaAsksForFailsNamingTheCli() throws IOException {
     FakeClaude fake = new FakeClaude(folder);
     Path claude = fake.answering("{\"is_error\":false,\"result\":\"I would open a.md.\"}", 0, 0);

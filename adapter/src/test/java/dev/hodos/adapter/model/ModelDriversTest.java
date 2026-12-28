@@ -287,6 +287,7 @@ class ModelDriversTest {
                 .orElseThrow()
                 .next(new Conversation("Find.", List.of(), List.of()), Duration.ofSeconds(20)))
         .isInstanceOf(ModelException.class)
+        .hasMessageContaining("the keychain item the key `model.keychain` names")
         .hasMessageNotContaining("/nonexistent/claude-abc");
   }
 
