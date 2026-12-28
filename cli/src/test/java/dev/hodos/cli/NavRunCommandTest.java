@@ -155,6 +155,31 @@ class NavRunCommandTest {
   }
 
   @Test
+  void privateCorpusWithAHostedDriverExitsTwoNamingBothKeysAndCallsNoModel() throws IOException {
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        """
+        model: {driver: openai-compatible, endpoint: 'https://abc.invalid/v1', name: abc}
+        corpus: {private: true}
+        """);
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        "id: a\ntask: What does a gate do?\nclass: control\ngap: gates\n");
+    StringWriter err = new StringWriter();
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .setOut(new PrintWriter(out))
+            .execute("nav", "run", root.resolve("cases").toString(), "--tree", root.toString());
+
+    assertThat(List.of(exit, out.toString())).containsExactly(2, "");
+    assertThat(err.toString()).contains("`corpus.private`", "`model.local`", "`claude-cli`");
+  }
+
+  @Test
   void runPastTheKeyNavCeilingRunEndsExitOneNamingTheKey() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(
