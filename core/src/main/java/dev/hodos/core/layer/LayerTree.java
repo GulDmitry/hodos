@@ -12,8 +12,8 @@ import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
 import dev.hodos.core.graph.Span;
 import dev.hodos.core.port.LayerSource;
-import dev.hodos.core.port.RewritingSpecTree;
-import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.port.PagedRewritingTree;
+import dev.hodos.core.port.PagedTree;
 import dev.hodos.core.tree.Code;
 import dev.hodos.core.tree.OwnCode;
 import java.util.Collections;
@@ -21,15 +21,16 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public final class LayerTree extends RewritingSpecTree {
+public final class LayerTree extends PagedRewritingTree {
 
   private final List<LayerSource> layers;
+  private final Map<String, Set<CanonicalId>> held = new ConcurrentHashMap<>();
 
-  public LayerTree(SpecTree tree, List<LayerSource> layers) {
+  public LayerTree(PagedTree tree, List<LayerSource> layers) {
     super(tree);
     this.layers = List.copyOf(layers);
   }
@@ -37,53 +38,78 @@ public final class LayerTree extends RewritingSpecTree {
   @Override
   protected Graph rewritten() {
     Graph graph = delegate().graph();
-    List<LayerSource> configured =
-        layers.stream().filter(layer -> !layer.kinds().isEmpty()).toList();
-    List<Graph> facts = configured.stream().map(LayerSource::facts).toList();
+    Fragment facts = kept();
+    return new GraphBuilder()
+        .add(
+            new Fragment(
+                Stream.concat(graph.nodes().stream(), facts.nodes().stream()).toList(),
+                Stream.of(graph.edges(), facts.edges(), specifies(graph.nodes()))
+                    .flatMap(List::stream)
+                    .toList(),
+                Stream.concat(graph.diagnostics().stream(), facts.diagnostics().stream()).toList()))
+        .build();
+  }
+
+  /**
+   * The facts of every layer, kept whole: each layer reads its own artefacts, never a spec page. A
+   * node that two layers, or a layer and a page, give one id is told apart only by the whole graph.
+   */
+  @Override
+  protected Fragment besides() {
+    List<Graph> facts = configured().stream().map(LayerSource::facts).toList();
     facts.stream()
         .flatMap(each -> each.diagnostics().stream())
         .filter(diagnostic -> !Diagnostic.UNPARSED_SOURCE.equals(diagnostic.code()))
         .findFirst()
         .ifPresent(LayerTree::stop);
-    Set<CanonicalId> held =
-        facts.stream()
-            .flatMap(each -> each.nodes().stream())
-            .map(Node::id)
-            .collect(Collectors.toSet());
-    List<Node> nodes = graph.nodes();
+    Graph built =
+        new GraphBuilder()
+            .add(
+                new Fragment(
+                    facts.stream().flatMap(each -> each.nodes().stream()).toList(),
+                    facts.stream().flatMap(each -> each.edges().stream()).toList(),
+                    layers.stream()
+                        .flatMap(layer -> layer.facts().diagnostics().stream())
+                        .filter(diagnostic -> Diagnostic.UNPARSED_SOURCE.equals(diagnostic.code()))
+                        .distinct()
+                        .toList()))
+            .build();
+    return new Fragment(built.nodes(), built.edges(), built.diagnostics());
+  }
+
+  /** The edges a requirement and its scenarios give to the layers' nodes, from one page alone. */
+  @Override
+  protected Fragment onPage(List<Node> nodes) {
+    return new Fragment(List.of(), specifies(nodes), List.of());
+  }
+
+  private Set<CanonicalId> held() {
+    return held.computeIfAbsent(
+        "", _ -> kept().nodes().stream().map(Node::id).collect(Collectors.toSet()));
+  }
+
+  private List<LayerSource> configured() {
+    return layers.stream().filter(layer -> !layer.kinds().isEmpty()).toList();
+  }
+
+  private List<Edge> specifies(List<Node> nodes) {
+    Set<CanonicalId> ids = held();
+    List<LayerSource> configured = configured();
     Map<String, List<Node>> byFile = OwnCode.byFile(nodes);
-    List<Edge> specifies =
-        nodes.stream()
-            .filter(node -> node.kind() == NodeKind.REQUIREMENT)
-            .flatMap(requirement ->
-                Stream.concat(Stream.of(requirement), scenarios(requirement, nodes))
-                    .flatMap(node -> OwnCode.of(node, byFile, delegate()::document))
-                    .flatMap(code ->
-                        configured.stream()
-                            .flatMap(layer -> layer.named(code.text()).stream())
-                            .map(id -> specifies(requirement, code, id, held.contains(id)))))
-            .distinct()
-            .toList();
-    return new GraphBuilder()
-        .add(
-            new Fragment(
-                Stream.concat(nodes.stream(), facts.stream().flatMap(each -> each.nodes().stream()))
-                    .toList(),
-                Stream.of(
-                        graph.edges().stream(),
-                        facts.stream().flatMap(each -> each.edges().stream()),
-                        specifies.stream())
-                    .flatMap(Function.identity())
-                    .toList(),
-                Stream.concat(
-                        graph.diagnostics().stream(),
-                        layers.stream()
-                            .flatMap(layer -> layer.facts().diagnostics().stream())
-                            .filter(
-                                diagnostic -> Diagnostic.UNPARSED_SOURCE.equals(diagnostic.code()))
-                            .distinct())
-                    .toList()))
-        .build();
+    return nodes.stream()
+        .filter(node -> node.kind() == NodeKind.REQUIREMENT)
+        .flatMap(requirement ->
+            Stream.concat(
+                    Stream.of(requirement),
+                    scenarios(
+                        requirement, byFile.getOrDefault(requirement.span().file(), List.of())))
+                .flatMap(node -> OwnCode.of(node, byFile, delegate()::document))
+                .flatMap(code ->
+                    configured.stream()
+                        .flatMap(layer -> layer.named(code.text()).stream())
+                        .map(id -> specifies(requirement, code, id, ids.contains(id)))))
+        .distinct()
+        .toList();
   }
 
   @Override
@@ -94,11 +120,10 @@ public final class LayerTree extends RewritingSpecTree {
     return Set.copyOf(kinds);
   }
 
-  private static Stream<Node> scenarios(Node requirement, List<Node> nodes) {
+  private static Stream<Node> scenarios(Node requirement, List<Node> inFile) {
     Span outer = requirement.span();
-    return nodes.stream()
+    return inFile.stream()
         .filter(node -> node.kind() == NodeKind.SCENARIO)
-        .filter(node -> node.span().file().equals(outer.file()))
         .filter(node ->
             outer.firstLine() <= node.span().firstLine()
                 && node.span().lastLine() <= outer.lastLine());

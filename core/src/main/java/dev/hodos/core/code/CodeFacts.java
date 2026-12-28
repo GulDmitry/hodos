@@ -5,6 +5,7 @@ import dev.hodos.core.config.SourceCode;
 import dev.hodos.core.graph.CanonicalId;
 import dev.hodos.core.graph.Edge;
 import dev.hodos.core.graph.EdgeKind;
+import dev.hodos.core.graph.Fragment;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.Node;
 import dev.hodos.core.graph.NodeKind;
@@ -40,7 +41,21 @@ public final class CodeFacts {
     return symbols.hasSourceRoot() ? Set.of(NodeKind.CODE_SYMBOL) : Set.of();
   }
 
+  /** Whether the code adds a node, an edge or a diagnostic to any graph. */
+  public boolean adds() {
+    return symbols.hasSourceRoot() || !mentions.found().isEmpty() || !code.governs().isEmpty();
+  }
+
   public Graph coded(Graph graph, Function<String, Optional<DocumentTree>> documents) {
+    Fragment added = added(graph, documents);
+    return new Graph(
+        Stream.concat(graph.nodes().stream(), added.nodes().stream()).toList(),
+        Stream.concat(graph.edges().stream(), added.edges().stream()).toList(),
+        Stream.concat(graph.diagnostics().stream(), added.diagnostics().stream()).toList());
+  }
+
+  /** What the code adds to {@code graph}: its symbols, the edges naming them and the unparsed. */
+  public Fragment added(Graph graph, Function<String, Optional<DocumentTree>> documents) {
     List<Node> nodes = graph.nodes();
     Map<String, List<Node>> byFile = OwnCode.byFile(nodes);
     boolean coded = symbols.hasSourceRoot();
@@ -68,23 +83,17 @@ public final class CodeFacts {
                     LAYER,
                     symbols.declaration(each.type()).orElse(each.span())));
     List<Node> all =
-        Stream.concat(
-                nodes.stream(),
-                Stream.concat(declared, holders)
-                    .collect(
-                        Collectors.toMap(
-                            Node::id, Function.identity(), (one, _) -> one, TreeMap::new))
-                    .values()
-                    .stream())
+        Stream.concat(declared, holders)
+            .collect(Collectors.toMap(Node::id, Function.identity(), (one, _) -> one, TreeMap::new))
+            .values()
+            .stream()
             .toList();
     List<Edge> realizes =
         this.mentions.found().stream().map(each -> Realizes.of(each, nodes)).distinct().toList();
-    return new Graph(
+    return new Fragment(
         all,
-        Stream.of(graph.edges(), mentions, governs(nodes), realizes).flatMap(List::stream).toList(),
-        Stream.concat(
-                graph.diagnostics().stream(), coded ? symbols.unparsed().stream() : Stream.empty())
-            .toList());
+        Stream.of(mentions, governs(nodes), realizes).flatMap(List::stream).toList(),
+        coded ? symbols.unparsed() : List.of());
   }
 
   private Stream<Code> named(

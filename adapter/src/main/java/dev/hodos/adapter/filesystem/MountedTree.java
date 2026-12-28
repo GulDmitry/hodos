@@ -2,11 +2,14 @@ package dev.hodos.adapter.filesystem;
 
 import dev.hodos.core.config.ConfigurationException;
 import dev.hodos.core.config.OrgSettings;
+import dev.hodos.core.graph.Declarations;
+import dev.hodos.core.graph.PageDeclarations;
 import dev.hodos.core.org.Mount;
 import dev.hodos.core.org.Remote;
 import dev.hodos.core.port.ForwardingSpecTree;
 import dev.hodos.core.port.Mounts;
-import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.port.PagedTree;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.tree.Glob;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,16 +32,18 @@ import java.util.stream.Stream;
  * leaves out what its own gitignore ignores, what {@code org.ignore} globs match, a hidden or
  * generated folder, a binary file and a test source; none of these is opened.
  */
-public final class MountedTree extends ForwardingSpecTree implements Mounts {
+public final class MountedTree extends ForwardingSpecTree implements Mounts, PagedTree {
 
   private static final int SNIFFED = 8000;
 
   private final List<Mount> mounts;
   private final Map<String, Place> places = new HashMap<>();
   private final MountFilter filter;
+  private final PagedTree store;
 
-  public MountedTree(SpecTree store, Path storeRoot, OrgSettings org) {
+  public MountedTree(PagedTree store, Path storeRoot, OrgSettings org) {
     super(store);
+    this.store = store;
     filter = new MountFilter(org.ignore().stream().map(Glob::new).toList());
     List<Mount> resolved = new ArrayList<>();
     for (Mount mount : org.mounts()) {
@@ -58,6 +63,26 @@ public final class MountedTree extends ForwardingSpecTree implements Mounts {
     }
     Checkouts.refuseSecondCheckouts(resolved);
     mounts = List.copyOf(resolved);
+  }
+
+  @Override
+  public List<String> paths() {
+    return store.paths();
+  }
+
+  @Override
+  public String context() {
+    return store.context();
+  }
+
+  @Override
+  public PageDeclarations declared(String path) {
+    return store.declared(path);
+  }
+
+  @Override
+  public SpecPage page(String path, Declarations declarations) {
+    return store.page(path, declarations);
   }
 
   @Override

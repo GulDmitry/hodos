@@ -1,8 +1,11 @@
 package dev.hodos.core.layer;
 
+import dev.hodos.core.graph.Declarations;
 import dev.hodos.core.graph.Graph;
 import dev.hodos.core.graph.NodeKind;
-import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.graph.PageDeclarations;
+import dev.hodos.core.port.PagedTree;
+import dev.hodos.core.port.SpecPage;
 import dev.hodos.core.tree.Comment;
 import dev.hodos.core.tree.DocumentTree;
 import java.util.List;
@@ -16,7 +19,7 @@ public record FakeSpecTree(
     Map<String, DocumentTree> documents,
     Map<String, String> texts,
     Map<String, List<Comment>> notes)
-    implements SpecTree {
+    implements PagedTree {
 
   public FakeSpecTree(
       Graph graph,
@@ -24,6 +27,26 @@ public record FakeSpecTree(
       Map<String, DocumentTree> documents,
       Map<String, String> texts) {
     this(graph, kinds, documents, texts, Map.of());
+  }
+
+  @Override
+  public List<String> paths() {
+    return pages();
+  }
+
+  @Override
+  public String context() {
+    return "";
+  }
+
+  @Override
+  public PageDeclarations declared(String path) {
+    return PageDeclarations.NONE;
+  }
+
+  @Override
+  public SpecPage page(String path, Declarations declarations) {
+    return page(path);
   }
 
   @Override

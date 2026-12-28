@@ -16,6 +16,7 @@ import dev.hodos.core.code.CodeTree;
 import dev.hodos.core.config.Configuration;
 import dev.hodos.core.layer.LayerTree;
 import dev.hodos.core.port.Mutator;
+import dev.hodos.core.port.PagedTree;
 import dev.hodos.core.port.SpecTree;
 import java.nio.file.Path;
 import java.util.List;
@@ -48,7 +49,7 @@ public final class ConfigurationAssembly {
   }
 
   public SpecTree coded(Path root, Configuration read, DirectoryTree tree, JavaSymbols symbols) {
-    SpecTree code =
+    PagedTree code =
         new KeptTree(
             new CodeTree(
                 new KeptTree(tree),
