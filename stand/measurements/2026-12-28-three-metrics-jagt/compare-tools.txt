@@ -1,14 +1,14 @@
 case recall precision f1 tokens first-gold hops gold-share wrong-tool ending
-jagt-cap-button-press-file 0.00 0.00 0.00 286 - 1 0.00 0 answered
-jagt-cog-modal-new-heading 0.00 0.00 0.00 0 - 0 0.00 0 answered
-jagt-identity-provider-login 0.00 0.00 0.00 0 - 0 0.00 0 answered
-jagt-key-for-self-hosted-completions 0.00 0.00 0.00 0 - 0 0.00 0 answered
-jagt-model-without-tariff 0.00 0.00 0.00 0 - 0 0.00 0 answered
-jagt-self-deploy-once 1.00 1.00 1.00 310 - 1 0.00 0 answered
-totals: 6 with gold, recall 0.17, precision 0.17, f1 0.17; 0 controls, abstained 0.00; 596 tokens read, 2 hops, 0 wrong-tool calls; a verb called in 0.33 of runs
-tools: 1812 billed
+jagt-cap-button-press-file 1.00 0.50 0.67 2375 2375 3 1.00 0 answered
+jagt-cog-modal-new-heading 1.00 1.00 1.00 296 - 1 0.00 0 answered
+jagt-identity-provider-login 0.00 0.00 0.00 2007 - 1 0.00 0 answered
+jagt-key-for-self-hosted-completions 1.00 0.50 0.67 312 - 1 0.00 0 answered
+jagt-model-without-tariff 1.00 1.00 1.00 302 - 1 0.00 0 answered
+jagt-self-deploy-once 1.00 1.00 1.00 720 720 2 1.00 0 answered
+totals: 6 with gold, recall 0.83, precision 0.67, f1 0.72; 0 controls, abstained 0.00; 6012 tokens read, 9 hops, 0 wrong-tool calls; a verb called in 1.00 of runs
+tools: 5539 billed
 comparison: tools against raw, 6 cases, 6 with gold, few cases
-precision: holds; f1 +0.17 (error 0.17), precision +0.17 (error 0.17), recall +0.17 (error 0.17); few cases
-tokens: holds; billed -34688.37 (error 6916.39), read -50901.83 (error 7926.03); few cases
+precision: holds; f1 +0.09 (error 0.31), precision +0.06 (error 0.31), recall +0.17 (error 0.31); few cases
+tokens: holds; billed -29671.48 (error 4167.76), read -42242.00 (error 525.35); few cases
 weaker model: unmeasured
 wins: yes
