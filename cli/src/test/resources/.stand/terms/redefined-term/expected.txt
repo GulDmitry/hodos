@@ -1,0 +1,1 @@
+billing/glossary.md:5: term `ledger` is defined 2 times with other text: billing/glossary.md:5, shipping/glossary.md:5 [terms]

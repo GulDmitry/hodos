@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" id="defs">
+  <process id="checkout" name="Checkout" isExecutable="true">
+    <startEvent id="placed"/>
+    <userTask id="pay" name="Pay"/>
+    <endEvent id="paid"/>
+    <sequenceFlow id="f1" sourceRef="placed" targetRef="pay"/>
+    <sequenceFlow id="f2" sourceRef="pay" targetRef="paid"/>
+  </process>
+</definitions>

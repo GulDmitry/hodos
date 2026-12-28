@@ -1,0 +1,1 @@
+openspec/specs/demo/spec.md:9: symbol `GhostView` of `demo#requirement:orders-are-shown` is declared in no source root [symbols]

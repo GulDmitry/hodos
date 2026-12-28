@@ -1,0 +1,1 @@
+ui/routes.yaml:2: UI state `payment-failed` of `ui/routes.yaml` has no text in `de`: no `de` catalog holds `checkout.failed` [copy]

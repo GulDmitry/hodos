@@ -1,0 +1,1 @@
+openspec/specs/links/spec.md:9: command target `publish` is declared by no build file [commands]

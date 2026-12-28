@@ -1,0 +1,6 @@
+id: hodos-control-graph-diagram
+task: Render the typed graph as an interactive diagram a reviewer can pan and zoom in a web browser.
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: hodos

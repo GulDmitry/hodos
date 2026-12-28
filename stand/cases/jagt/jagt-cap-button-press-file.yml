@@ -1,0 +1,7 @@
+id: jagt-cap-button-press-file
+task: Cap the file that records every button pressed on the page so that it cannot grow without limit.
+gold: ['guards#requirement:the-press-log-rolls-at-one-megabyte']
+class: single
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

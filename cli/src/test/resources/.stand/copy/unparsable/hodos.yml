@@ -1,0 +1,4 @@
+layers:
+  catalogs: [i18n/*.json]
+  routes: [ui/routes.yaml]
+locales: [en, de]

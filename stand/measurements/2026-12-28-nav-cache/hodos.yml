@@ -1,0 +1,7 @@
+# Overlay: appended to the tree's own hodos.yml at the commit under test.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+nav:
+  arms: [flat]
+  seeds: 1
+  time-limit: 600
+  price: { input: 0.1, output: 0.5, cache-write: 0.125, cache-read: 0.01 }

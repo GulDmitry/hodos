@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-research-advice",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured"
+      }
+    },
+    "tokens" : 127,
+    "opened" : [ "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation"
+      }
+    },
+    "tokens" : 118,
+    "opened" : [ "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "nav#requirement:a-measurement-names-what-it-ran-on",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "nav#requirement:a-measurement-names-what-it-ran-on"
+      }
+    },
+    "tokens" : 85,
+    "opened" : [ "nav#requirement:a-measurement-names-what-it-ran-on" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured", "advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation", "nav#requirement:a-measurement-names-what-it-ran-on" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-new-advice",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics"
+      }
+    },
+    "tokens" : 317,
+    "opened" : [ "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears"
+      }
+    },
+    "tokens" : 243,
+    "opened" : [ "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured"
+      }
+    },
+    "tokens" : 127,
+    "opened" : [ "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics", "advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears", "advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

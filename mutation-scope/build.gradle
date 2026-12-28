@@ -1,0 +1,9 @@
+plugins {
+    id 'hodos.conventions'
+}
+
+// A PIT plugin the pitest task loads from its jar (docs/decisions/0030): no ring sees it, and it sees only PIT.
+dependencies {
+    compileOnly libs.pitest.entry
+    testImplementation libs.pitest.entry
+}

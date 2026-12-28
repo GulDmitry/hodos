@@ -1,0 +1,16 @@
+{
+  "caseId" : "hodos-control-graph-diagram",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ ],
+  "hops" : 0,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

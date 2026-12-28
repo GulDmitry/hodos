@@ -1,0 +1,4 @@
+index: openspec/specs/README.md
+roots: [openspec/specs/README.md]
+page-lines: 12
+node-chars: 100

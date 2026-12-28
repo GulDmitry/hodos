@@ -1,0 +1,101 @@
+#!/bin/sh
+# hodos harness
+# The loop's PreToolUse hook on Bash `git commit`: refused (exit 2) when a term of leak-terms.local.txt (one term a line,
+# git-ignored, beside harness/) is in a line the commit adds, or in its `-m` or `-F` message. The commit adds the staged
+# diff, and also every tracked change under `-a`, `--all` or a pathspec; a Claude hook, never a git hook.
+terms="$(cd "$(dirname "$0")/../.." && pwd)/leak-terms.local.txt"
+input=$(cat)
+command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
+printf '%s' "$command" | grep -Eq '(^|[^[:alnum:]_-])git ([^;&|]* )?commit( |$)' || exit 0
+[ -s "$terms" ] || exit 0
+folder=$(printf '%s' "$input" | jq -r '.cwd // empty')
+[ -n "$folder" ] && cd "$folder" || exit 0
+clean=$(mktemp) && trap 'rm -f "$clean"' EXIT
+grep -v '^#' "$terms" | grep -v '^$' | tr '[:upper:]' '[:lower:]' > "$clean"
+# Line 1 is `1` when the commit takes unstaged content; then the text of each -m as `m:` lines and each -F path as `F:`.
+parsed=$(printf '%s' "$command" | awk -v RS='\001' '
+  function flush() { if (inword) { n++; tok[n] = word; word = ""; inword = 0 } }
+  function separate() { flush(); n++; tok[n] = SEP }
+  function message(text) { msg = msg "m:" text "\n" }
+  function value(kind, text) { if (kind == "m") { gsub("\n", "\nm:", text); message(text) } else if (kind == "F") files = files "F:" text "\n" }
+  BEGIN { SEP = "\002" }
+  {
+    s = $0; len = length(s); q = ""
+    for (i = 1; i <= len; i++) {
+      c = substr(s, i, 1)
+      if (q != "") {
+        if (c == q) q = ""
+        else if (c == "\\" && q == "\"") { word = word substr(s, i + 1, 1); i++ }
+        else word = word c
+      } else if (c == "\047" || c == "\"") { q = c; inword = 1 }
+      else if (c == "\\") { word = word substr(s, i + 1, 1); inword = 1; i++ }
+      else if (c == " " || c == "\t") flush()
+      else if (c == ";" || c == "&" || c == "|" || c == "\n") separate()
+      else { word = word c; inword = 1 }
+    }
+    flush()
+  }
+  END {
+    wide = 0; msg = ""; files = ""
+    for (i = 1; i <= n; i++) {
+      if (tok[i] != "git") { while (i <= n && tok[i] != SEP) i++; continue }
+      j = i + 1
+      while (j <= n && tok[j] ~ /^-/) j += (tok[j] == "-C" || tok[j] == "-c") ? 2 : 1
+      if (tok[j] != "commit") { i = j; while (i <= n && tok[i] != SEP) i++; continue }
+      expect = ""; bare = 0
+      for (j++; j <= n && tok[j] != SEP; j++) {
+        t = tok[j]
+        if (expect != "") { value(expect, t); expect = ""; continue }
+        if (t ~ /^[0-9]*[<>]/) { if (t ~ /^[0-9]*[<>]+$/ && tok[j + 1] != SEP) j++; continue }
+        if (bare) { wide = 1; continue }
+        if (t == "--") { bare = 1; continue }
+        if (t == "--all") wide = 1
+        else if (t == "--message") expect = "m"
+        else if (t == "--file") expect = "F"
+        else if (t ~ /^--(message|file)=/) value(t ~ /^--m/ ? "m" : "F", substr(t, index(t, "=") + 1))
+        else if (t ~ /^--(author|date|reuse-message|reedit-message|fixup|squash|cleanup|template|trailer|pathspec-from-file)$/) expect = "-"
+        else if (t ~ /^--/) continue
+        else if (t ~ /^-./) {
+          for (k = 2; k <= length(t); k++) {
+            ch = substr(t, k, 1)
+            if (ch == "a") wide = 1
+            else if (index("mFCct", ch)) {
+              rest = substr(t, k + 1)
+              if (rest == "") expect = (ch == "m" || ch == "F") ? ch : "-"
+              else value(ch, rest)
+              break
+            }
+          }
+        } else wide = 1
+      }
+      i = j
+    }
+    printf "%s\n%s%s", wide, msg, files
+  }')
+wide=$(printf '%s\n' "$parsed" | head -n 1)
+scan() {
+  awk '
+    NR == FNR { if ($0 != "") { n++; term[n] = $0 }; next }
+    /^\+\+\+ / { file = substr($0, 7); next }
+    /^\+/ { line = tolower(substr($0, 2)); for (i = 1; i <= n; i++) if (index(line, term[i])) print file ": " term[i] }
+  ' "$clean" -
+}
+found=$( {
+  git diff --cached -U0
+  [ "$wide" = 1 ] && git diff HEAD -U0
+} | scan)
+text=$(printf '%s\n' "$parsed" | sed -n 's/^m://p')
+for path in $(printf '%s\n' "$parsed" | sed -n 's/^F://p'); do
+  [ "$path" != - ] && [ -f "$path" ] && text="$text
+$(cat "$path")"
+done
+lowered=$(printf '%s' "$text" | tr '[:upper:]' '[:lower:]')
+while IFS= read -r term; do
+  case "$lowered" in *"$term"*) found="$found
+commit message: $term" ;; esac
+done < "$clean"
+found=$(printf '%s\n' "$found" | sed '/^$/d' | sort -u)
+[ -z "$found" ] && exit 0
+echo "Refused: the commit holds a leak term (file: term); remove it, stage again, commit again." >&2
+echo "$found" >&2
+exit 2

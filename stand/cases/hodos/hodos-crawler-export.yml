@@ -1,0 +1,6 @@
+id: hodos-crawler-export
+task: Print the list of all requirements in the plain-text shape that language-model crawlers expect from a site.
+gold: ['index#requirement:the-flat-index-is-exported-as-llms-txt']
+class: single
+owes: 'index#requirement:open-returns-one-to-five-nodes-verbatim'
+corpus: hodos

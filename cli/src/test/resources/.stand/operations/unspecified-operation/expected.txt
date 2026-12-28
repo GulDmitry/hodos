@@ -1,0 +1,1 @@
+api/openapi.yaml:7: operation `DELETE /orders/{id}` of `api/openapi.yaml` is specified by no requirement [operations]

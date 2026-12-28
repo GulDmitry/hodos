@@ -1,0 +1,51 @@
+profile: custom
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: registry, glob: "README.md", at: root }
+  - { id: glossary, glob: "glossary.md", at: root }
+  - { id: manifest, glob: "*/manifest.yml", format: yaml }
+  - { id: part, glob: "*/*.md", header: '^<!--\s*(?P<role>part|index)(?:\s*\|\s*(?P<attrs>[^>]*))?-->' }
+  - { id: delta, glob: "*/deltas/*.md" }
+ignore:
+  - { glob: "**/archive/**" }
+  - { block: fenced }
+  - { heading: '.*', levels: [1] }
+scopes:
+  corpus: {}
+  folder: { parent: corpus, from: directory, alias-from: { file: manifest, path: /alias } }
+  delta: { parent: folder, from: file(delta), export: false }
+namespaces:
+  section: { declared-in: folder, reach: corpus }
+  requirement: { declared-in: folder, reach: corpus, prefixes-from: { file: manifest, path: /prefixes } }
+  decision: { declared-in: folder, reach: folder, prefixes-from: { file: manifest, path: /decisions } }
+  local: { declared-in: delta, reach: delta }
+  term: { declared-in: corpus, reach: corpus }
+nodes:
+  - { kind: capability, in: registry, select: table-row, id: { column: 1 }, fields: { summary: { column: 2 } } }
+  - { kind: section, in: part, select: heading, levels: [2, 3], pattern: '^(?P<id>\d+(?:\.\d+)?)\.?\s+(?P<title>.+)$', namespace: section }
+  - { kind: requirement, in: part, select: table-row, id: { column: [Id, 1], pattern: '^[A-Z]\d+$' }, namespace: requirement }
+  - kind: decision
+    in: part
+    select: field-table
+    id: { heading-pattern: '^(?P<id>D\d+)\b' }
+    namespace: decision
+    fields:
+      Supersedes: { edge: supersedes, targets: decision, attrs: { precedence: newer-wins } }
+      Applied in: { edge: governs, targets: [section, requirement] }
+  - kind: test
+    in: delta
+    select: table-row
+    under-heading: Acceptance
+    id: { column: 1, pattern: '^T\d+$' }
+    namespace: local
+  - kind: term
+    in: glossary
+    select: table-row
+    id: { column: Term }
+    namespace: term
+    fields: { title: { column: Term }, aliases: { column: Aliases }, definition: { column: Definition } }
+mentions:
+  - { pattern: '(?:(?P<qualifier>[A-Z][a-z]+)\s+)?§(?P<id>\d+(?:\.\d+)?)', namespace: section, edge: mentions }
+  - { pattern: '\b(?P<prefix>R|D)(?P<n>\d+)(?:[–-](?:R|D)?(?P<to>\d+))?\b', namespace: by-prefix, edge: mentions, range: expand }
+  - { pattern: '\b(?P<id>T\d+)\b', namespace: local, edge: mentions }

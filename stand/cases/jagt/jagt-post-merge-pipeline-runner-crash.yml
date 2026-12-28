@@ -1,0 +1,7 @@
+id: jagt-post-merge-pipeline-runner-crash
+task: Say what happens when the pipeline that follows a merge into the shared branch dies because a runner crashed.
+gold: ['deploy-check#requirement:a-deploy-pipeline-red-on-infrastructure-is-retried', 'infra-wait#requirement:infrastructure-failures-are-waited-out']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

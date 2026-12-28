@@ -1,0 +1,60 @@
+{
+  "caseId" : "hodos-rf-build-gate",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "spec-changes#requirement:the-specs-validate-strictly",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:the-specs-validate-strictly"
+      }
+    },
+    "tokens" : 93,
+    "opened" : [ "spec-changes#requirement:the-specs-validate-strictly" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:one-entry-point-leads-to-every-part-by-links",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:one-entry-point-leads-to-every-part-by-links"
+      }
+    },
+    "tokens" : 168,
+    "opened" : [ "spec-changes#requirement:one-entry-point-leads-to-every-part-by-links" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:a-fix-carries-its-postmortem",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-fix-carries-its-postmortem"
+      }
+    },
+    "tokens" : 311,
+    "opened" : [ "spec-changes#requirement:a-fix-carries-its-postmortem" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "index#requirement:the-flat-index-is-one-line-per-requirement",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "index#requirement:the-flat-index-is-one-line-per-requirement"
+      }
+    },
+    "tokens" : 230,
+    "opened" : [ "index#requirement:the-flat-index-is-one-line-per-requirement" ],
+    "refused" : false
+  } ],
+  "hops" : 4,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "spec-changes#requirement:the-specs-validate-strictly", "spec-changes#requirement:one-entry-point-leads-to-every-part-by-links", "spec-changes#requirement:a-fix-carries-its-postmortem", "index#requirement:the-flat-index-is-one-line-per-requirement" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

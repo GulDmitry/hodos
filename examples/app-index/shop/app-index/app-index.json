@@ -1,0 +1,111 @@
+{
+  "cards" : [ {
+    "fingerprint" : "d080ec67b7fbcefcf93c31350fff87f3e741e8e3c1b1f803c24dbd8300340cdf",
+    "id" : "tasks#requirement:a-buyer-cancels-an-order",
+    "preconditions" : [ "the order is placed and not sent" ],
+    "states" : [ ],
+    "steps" : [ {
+      "binding" : "operation",
+      "confirm" : true,
+      "effect" : "irreversible",
+      "node" : "#operation:DELETE /orders/{id}",
+      "then" : "`GET /orders` no longer lists it",
+      "when" : "the buyer cancels it with `DELETE /orders/{id}`",
+      "route" : "",
+      "screen" : "",
+      "target" : "DELETE /orders/{id}"
+    }, {
+      "binding" : "operation",
+      "confirm" : false,
+      "effect" : "read",
+      "node" : "#operation:GET /orders",
+      "then" : "`GET /orders` no longer lists it",
+      "when" : "the buyer cancels it with `DELETE /orders/{id}`",
+      "route" : "",
+      "screen" : "",
+      "target" : "GET /orders"
+    } ],
+    "title" : "A buyer cancels an order"
+  }, {
+    "fingerprint" : "429f724f67cbb918c79bda8942fdc359bc1dc4d7975dbb64f35360be91baa1e8",
+    "id" : "tasks#requirement:a-buyer-places-an-order",
+    "preconditions" : [ "the cart holds an item" ],
+    "states" : [ ],
+    "steps" : [ {
+      "binding" : "operation",
+      "confirm" : false,
+      "effect" : "write",
+      "node" : "#operation:POST /carts",
+      "then" : "the cart is empty",
+      "when" : "the buyer opens a cart with `POST /carts`",
+      "route" : "",
+      "screen" : "",
+      "target" : "POST /carts"
+    }, {
+      "binding" : "operation",
+      "confirm" : false,
+      "effect" : "write",
+      "node" : "#operation:POST /carts/{id}/items",
+      "then" : "the cart holds the item",
+      "when" : "the buyer adds an item with `POST /carts/{id}/items`",
+      "route" : "",
+      "screen" : "",
+      "target" : "POST /carts/{id}/items"
+    }, {
+      "binding" : "operation",
+      "confirm" : false,
+      "effect" : "write",
+      "node" : "#operation:POST /orders",
+      "then" : "the order is listed by `GET /orders` and the page shows `order-placed`",
+      "when" : "the buyer places the order with `POST /orders`",
+      "route" : "/orders",
+      "screen" : "#ui-state:order-placed",
+      "target" : "POST /orders"
+    }, {
+      "binding" : "operation",
+      "confirm" : false,
+      "effect" : "read",
+      "node" : "#operation:GET /orders",
+      "then" : "the order is listed by `GET /orders` and the page shows `order-placed`",
+      "when" : "the buyer places the order with `POST /orders`",
+      "route" : "/orders",
+      "screen" : "#ui-state:order-placed",
+      "target" : "GET /orders"
+    } ],
+    "title" : "A buyer places an order"
+  }, {
+    "fingerprint" : "71cfe7f165bf818ac2fd8f4af877956d301b54300f43215dd66cc57dfb5d895b",
+    "id" : "tasks#requirement:a-buyer-sends-an-order-to-its-supplier",
+    "preconditions" : [ "the order is placed" ],
+    "states" : [ ],
+    "steps" : [ {
+      "binding" : "operation",
+      "confirm" : true,
+      "effect" : "outward",
+      "node" : "#operation:POST /orders/{id}/send",
+      "then" : "the page shows `order-sent`",
+      "when" : "the buyer sends it with `POST /orders/{id}/send`",
+      "route" : "/orders",
+      "screen" : "#ui-state:order-sent",
+      "target" : "POST /orders/{id}/send"
+    } ],
+    "title" : "A buyer sends an order to its supplier"
+  }, {
+    "fingerprint" : "e9f095f4475351a19b71dd8cb3519c983b673e31f72380d0d58dd07d02448578",
+    "id" : "tasks#requirement:an-empty-cart-says-so",
+    "preconditions" : [ ],
+    "states" : [ ],
+    "steps" : [ {
+      "binding" : "route",
+      "confirm" : false,
+      "effect" : "write",
+      "node" : "#ui-state:cart-empty",
+      "then" : "the page shows `cart-empty`",
+      "when" : "the buyer opens the cart page holding no item",
+      "route" : "",
+      "screen" : "",
+      "target" : "/cart"
+    } ],
+    "title" : "An empty cart says so"
+  } ]
+}

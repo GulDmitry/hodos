@@ -1,0 +1,7 @@
+{
+  "reflection": [
+    { "type": "com.github.benmanes.caffeine.cache.PS", "fields": [{ "name": "key" }, { "name": "value" }] },
+    { "type": "com.github.benmanes.caffeine.cache.PSMS", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+    { "type": "com.github.benmanes.caffeine.cache.SSMS", "fields": [{ "name": "FACTORY" }, { "name": "maximum" }, { "name": "weightedSize" }] }
+  ]
+}

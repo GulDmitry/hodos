@@ -1,0 +1,6 @@
+id: hodos-control-deploy-conflict-status
+task: Decide which status a task takes when merging its work into the shared branch hits a conflict.
+gold: []
+class: control
+owes: 'nav#requirement:a-case-names-a-task-and-its-gold-requirements'
+corpus: hodos

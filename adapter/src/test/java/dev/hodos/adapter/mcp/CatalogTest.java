@@ -1,0 +1,122 @@
+package dev.hodos.adapter.mcp;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.hodos.core.page.Answer;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class CatalogTest {
+
+  @Test
+  void taskWithSixIdsIsRefusedNamingTheLimitOfFive() {
+    Catalog catalog = new TestCatalogBuilder().tasking(new FakeTasking()).build();
+
+    Optional<Answer> answer = catalog.call("task", Map.of("id", Collections.nCopies(6, "a")));
+
+    assertThat(answer)
+        .get()
+        .extracting(Answer::refusal)
+        .isEqualTo(Optional.of("`task` takes at most 5 of `id`, not 6"));
+  }
+
+  @Test
+  void cutTasksAnswerNamesTheNarrowerCallAndAnEmptyOneSaysSoAndNamesTheNextTool() {
+    Catalog cut =
+        new TestCatalogBuilder()
+            .tasking(new FakeTextTasking("shop#requirement:a · A · read\ncontinuation: tasks~1\n"))
+            .build();
+    Catalog empty = new TestCatalogBuilder().tasking(new FakeTextTasking("")).build();
+
+    assertThat(cut.call("tasks", Map.of()))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("Cut at the cap: call `tasks` with `continue`")
+        .contains("`task` with the ids of the lines read");
+    assertThat(empty.call("tasks", Map.of()))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("holds no task lines")
+        .contains("`search`");
+  }
+
+  @Test
+  void cutTaskAnswerNamesTheNarrowerCallAndAnEmptyOneNamesTasks() {
+    Catalog cut =
+        new TestCatalogBuilder()
+            .tasking(new FakeTextTasking("# A\ncontinuation: task~1\n"))
+            .build();
+    Catalog empty = new TestCatalogBuilder().tasking(new FakeTextTasking("")).build();
+
+    assertThat(cut.call("task", Map.of("id", List.of("a"))))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("Cut at the cap: call `task` with `continue`")
+        .contains("`task` with fewer ids");
+    assertThat(empty.call("task", Map.of("id", List.of("a"))))
+        .get()
+        .extracting(Answer::text)
+        .asString()
+        .contains("`tasks`");
+  }
+
+  @Test
+  void tasksAndTaskPassNoContinuationWhenNoneIsGivenAndTheGivenOneWhenItIs() {
+    Catalog catalog = new TestCatalogBuilder().tasking(new FakeContinuedTasking()).build();
+
+    assertThat(catalog.call("tasks", Map.of()).get().text()).contains("tasks Optional.empty");
+    assertThat(catalog.call("tasks", Map.of("continue", "tasks~1")).get().text())
+        .contains("tasks Optional[tasks~1]");
+    assertThat(catalog.call("task", Map.of("id", List.of("a"))).get().text())
+        .contains("task Optional.empty");
+    assertThat(catalog.call("task", Map.of("id", List.of("a"), "continue", "task~1")).get().text())
+        .contains("task Optional[task~1]");
+  }
+
+  @Test
+  void taskWithFiveIdsIsAnsweredNotRefused() {
+    Catalog catalog = new TestCatalogBuilder().tasking(new FakeTasking()).build();
+
+    Optional<Answer> answer = catalog.call("task", Map.of("id", Collections.nCopies(5, "a")));
+
+    assertThat(answer.get().refusal()).isEmpty();
+    assertThat(answer.get().text()).contains("cards a,a,a,a,a");
+  }
+
+  @Test
+  void checkOfScopeInsideTheTreeIsJudgedAndEmptyJudgmentSaysNoFinding() {
+    Catalog found =
+        new TestCatalogBuilder().judging(scope -> Answer.of("finding in " + scope + "\n")).build();
+    Catalog none = new TestCatalogBuilder().judging(_ -> Answer.of("")).build();
+
+    assertThat(found.call("check", Map.of("scope", "docs/a.md")).get().text())
+        .contains("finding in docs/a.md");
+    assertThat(found.call("check", Map.of("scope", "docs/../b.md")).get().refusal()).isEmpty();
+    assertThat(found.call("check", Map.of("scope", "bad\0path")).get().text())
+        .contains("finding in bad");
+    assertThat(none.call("check", Map.of("scope", ".")).get().text()).isEqualTo("No finding.\n");
+  }
+
+  @Test
+  void checkOfScopeAboveTheTreeOrAbsoluteIsRefusedAndNotJudged() {
+    Catalog catalog = new TestCatalogBuilder().judging(_ -> Answer.of("judged")).build();
+
+    assertThat(catalog.call("check", Map.of("scope", "../x")).get().refusal())
+        .contains("`../x` leaves the tree");
+    assertThat(catalog.call("check", Map.of("scope", "/etc")).get().refusal())
+        .contains("`/etc` leaves the tree");
+  }
+
+  @Test
+  void checkKeepsRefusalOfTheJudgeAsIs() {
+    Catalog catalog = new TestCatalogBuilder().judging(_ -> Answer.refused("no gates")).build();
+
+    assertThat(catalog.call("check", Map.of("scope", ".")).get().refusal()).contains("no gates");
+  }
+}

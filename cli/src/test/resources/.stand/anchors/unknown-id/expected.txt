@@ -1,0 +1,1 @@
+src/demo/LinkCheck.java:4: id `a-link-reaches-a-page` named in code is declared by no node, or by more than one [anchors]

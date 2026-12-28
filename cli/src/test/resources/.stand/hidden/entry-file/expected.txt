@@ -1,0 +1,1 @@
+.cursor/rules/style.mdc:1: column `10` holds the invisible character `U+200B ZERO WIDTH SPACE` [hidden]

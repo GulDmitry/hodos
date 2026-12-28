@@ -1,0 +1,2 @@
+openspec/specs/pay/spec.md:9: the drafted requirement cites no fact [evidence]
+openspec/specs/pay/spec.md:9: the requirement is an unaccepted draft; accept it with `hodos org accept` or delete it [evidence]

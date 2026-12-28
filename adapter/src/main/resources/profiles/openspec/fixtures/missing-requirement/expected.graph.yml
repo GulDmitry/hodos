@@ -1,0 +1,25 @@
+nodes:
+  - {id: 'openspec/changes#change:abc-43', kind: change, file: openspec/changes/abc-43/proposal.md,
+     lines: 1-5, fields: {path: 'abc-43: a route names its page', title: 'abc-43: a route names its page'}}
+  - {id: 'routes#capability:routes', kind: capability, file: openspec/specs/routes/spec.md, lines: 1-13,
+     fields: {path: routes Specification, purpose: Every route of the site names its page.}}
+  - {id: 'routes#requirement:a-route-names-a-page', kind: requirement, file: openspec/specs/routes/spec.md,
+     lines: 8-13,
+     fields: {path: 'routes Specification > Requirements > Requirement: A route names a page',
+              title: A route names a page}}
+  - {id: 'routes#requirement:a-route-names-a-page/a-route-without-a-page', kind: scenario,
+     file: openspec/specs/routes/spec.md, lines: 11-13,
+     fields: {path: 'routes Specification > Requirements > Requirement: A route names a page > Scenario: A route without a page',
+              title: A route without a page, when: a route names no page, then: the route is reported}}
+edges:
+  - {from: 'openspec/changes#change:abc-43', kind: specifies, to: 'routes#requirement:a-route-names-a-page',
+     file: openspec/changes/abc-43/specs/routes/spec.md, line: 3}
+  - {from: 'openspec/changes#change:abc-43', kind: specifies, to: 'routes#requirement:a-route-is-gone',
+     file: openspec/changes/abc-43/specs/routes/spec.md, line: 6, resolved: false}
+  - {from: 'openspec/changes#change:abc-44', kind: specifies, to: 'routes#requirement:a-route-names-a-page',
+     file: openspec/changes/abc-44/specs/routes/spec.md, line: 3, resolved: false}
+diagnostics:
+  - {code: dangling-reference, subject: 'Requirement: A route is gone',
+     file: openspec/changes/abc-43/specs/routes/spec.md, line: 6}
+  - {code: dangling-reference, subject: 'Requirement: A route names a page',
+     file: openspec/changes/abc-44/specs/routes/spec.md, line: 3}

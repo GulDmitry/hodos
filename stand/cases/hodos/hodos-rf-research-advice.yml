@@ -1,0 +1,7 @@
+id: hodos-rf-research-advice
+task: 'Investigate whether a proposed piece of restructuring advice really helps a model find requirements, and record what it may claim before and after the experiment.'
+gold: ['advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured', 'advise#requirement:a-recommendation-becomes-measured-only-by-a-recorded-ablation', 'nav#requirement:a-measurement-names-what-it-ran-on']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a research note, a new design question'

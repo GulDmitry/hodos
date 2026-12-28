@@ -1,0 +1,1 @@
+app-index/app-index.json:1: the stored file is no app index; run hodos app-index to write it again [app-index]

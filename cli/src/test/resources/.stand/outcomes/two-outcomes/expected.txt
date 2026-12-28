@@ -1,0 +1,1 @@
+specs/orders.md:11: scenario `#requirement:an-order-is-paid-before-it-closes/a-cancellation` sets `order` to `closed`, `#requirement:an-order-is-paid-before-it-closes/a-payment` in the same situation to `paid` [outcomes]

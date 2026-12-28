@@ -1,0 +1,80 @@
+package dev.hodos.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.eclipse.jgit.api.Git;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import picocli.CommandLine;
+
+class DiffCommandTest {
+
+  @TempDir private Path root;
+
+  @Test
+  void diffListsEachRequirementAddedRemovedAndChangedByItsCanonicalId() throws Exception {
+    Path spec = root.resolve("openspec/specs/pay/spec.md");
+    Files.createDirectories(spec.getParent());
+    Files.writeString(spec, TestTreeBuilder.REFUND_PAGE);
+    TestGitRepositoryBuilder repository = new TestGitRepositoryBuilder(root);
+    repository.commitAll("a");
+    Files.writeString(
+        spec,
+        TestTreeBuilder.REFUND_PAGE
+            .replace("pay by card.", "pay by card or by invoice.")
+            .replace("A user is refunded", "A user cancels"));
+    repository.commitAll("b");
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("diff", "HEAD~1", "HEAD", "--tree", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .isEqualTo(
+            """
+            added pay#requirement:a-user-cancels
+            removed pay#requirement:a-user-is-refunded
+            changed pay#requirement:a-user-pays
+            """);
+  }
+
+  @Test
+  void diffOfOneRevisionAsJsonComparesItWithTheWorkingTree() throws Exception {
+    Path spec = root.resolve("openspec/specs/pay/spec.md");
+    Files.createDirectories(spec.getParent());
+    Files.writeString(spec, TestTreeBuilder.REFUND_PAGE);
+    new TestGitRepositoryBuilder(root).commitAll("a");
+    Files.writeString(
+        spec, TestTreeBuilder.REFUND_PAGE.replace("pay by card.", "pay by card or by invoice."));
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("diff", "HEAD", "--tree", root.toString(), "--format", "json");
+
+    assertThat(exit).isZero();
+    assertThat(out.toString())
+        .contains("\"kind\" : \"changed\"", "\"id\" : \"pay#requirement:a-user-pays\"")
+        .doesNotContain("refunded");
+  }
+
+  @Test
+  void anUnknownRevisionExitsTwoNamingIt() throws Exception {
+    Git.init().setDirectory(root.toFile()).call().close();
+    StringWriter err = new StringWriter();
+    CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
+
+    int exit = hodos.execute("diff", "nowhere", "--tree", root.toString());
+
+    assertThat(exit).isEqualTo(2);
+    assertThat(err.toString()).contains("no commit carries the revision `nowhere`");
+  }
+}

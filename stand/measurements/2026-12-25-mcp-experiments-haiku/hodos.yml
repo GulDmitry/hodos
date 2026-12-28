@@ -1,0 +1,7 @@
+# Overlay on the base commit's hodos.yml: the experiments 1-4 and 6 arms as the section names them, Claude Haiku.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+nav:
+  arms: [tools, tools+cap-1000, tools+cap-4000, tools+described-example, tools+prefixed, tools+tree-argument, mixed, mixed+entry-line, mixed+instructed]
+  seeds: 3
+  time-limit: 600
+  price: {input: 0.1, output: 0.5}

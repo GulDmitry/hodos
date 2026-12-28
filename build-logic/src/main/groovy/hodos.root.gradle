@@ -17,7 +17,7 @@ tasks.register('resolveAndLockAll') {
     description = 'Resolves every configuration; run with --write-locks after a dependency change.'
     notCompatibleWithConfigurationCache('resolves configurations at execution time')
     doLast {
-        configurations.findAll { it.canBeResolved }.each { it.resolve() }
+        configurations.matching { it.canBeResolved }.toList().each { it.resolve() }
     }
 }
 
@@ -76,9 +76,112 @@ tasks.register('openspecValidate', Exec) {
     doLast { marker.get().asFile.text = 'ok\n' }
 }
 
+// The lines a change touches, against `-PpitestBase`, in CI `origin/main`, else HEAD with the working tree; a branch
+// behind its base is diffed from where it forked, so the base's newer lines are not its own.
+def git = { List<String> arguments ->
+    providers.exec {
+        workingDir rootDir
+        commandLine(['git', '-c', 'core.quotePath=false'] + arguments) // a path is read as written
+        ignoreExitValue = true
+    }
+}
+def pitestBase = providers.gradleProperty('pitestBase')
+    .orElse(providers.environmentVariable('CI').map { 'origin/main' })
+    .getOrElse('HEAD')
+def mergeBase = git(['merge-base', pitestBase, 'HEAD'])
+def forkPoint = mergeBase.standardOutput.asText.get().trim()
+// Only pitestDiff fails on a missing base, so a build that never runs it (a shallow CodeQL checkout) still configures.
+def problem = mergeBase.result.get().exitValue == 0 ? '' :
+    "pitestDiff: no merge base of ${pitestBase} and HEAD; fetch the history or pass -PpitestBase: ${mergeBase.standardError.asText.get().trim()}"
+def mainSources = '*/src/main/java/*.java'
+def untracked = git(['ls-files', '--others', '--exclude-standard', '--', mainSources]).standardOutput.asText.get().readLines()
+def changedMain = problem ? [] :
+    (git(['diff', '--no-color', '--name-only', '--diff-filter=d', forkPoint, '--', mainSources]).standardOutput.asText.get().readLines() + untracked)
+        .findAll { !it.endsWith('/package-info.java') && findProject(":${it.tokenize('/')[0]}") }
+// PIT mutates each changed class whole; Survivors keeps what stands on a changed line (docs/decisions/0013).
+def changedClasses = changedMain.groupBy { ":${it.tokenize('/')[0]}".toString() }.collectEntries { module, files ->
+    [(module): files.collect { it.replaceFirst('^[^/]+/src/main/java/', '') - '.java' }.collect { it.replace('/', '.') }]
+}
+ext.pitestDiff = [base: pitestBase, forkPoint: forkPoint, problem: problem, untracked: untracked, changedClasses: changedClasses]
+def quick = providers.gradleProperty('quick').isPresent()
+// CI's `gate` job passes -PnoMutation: mutation is the non-required `mutation` job's (docs/decisions/0030).
+def mutants = !quick && !providers.gradleProperty('noMutation').isPresent()
+// Minutes at three times the longest measured run of a module's diff run (docs/decisions/0030); a module absent from it
+// has no measured run and takes the estimate.
+def pitestHangGuardMinutes = [':build-tools': 3]
+def pitestHangGuardEstimate = 30
+def filterJar = files(provider { project(':mutation-scope').tasks.named('jar').get().archiveFile }).builtBy(':mutation-scope:jar')
+def changedLinesFile = project(':build-tools').layout.buildDirectory.file('pitest-diff/changed-lines.txt')
+subprojects {
+    afterEvaluate { // after hodos.conventions has set the whole module as the target
+        def classes = changedClasses[path]
+        if (classes) {
+            // Only the changed lines are mutated, each by the tests named after its class (docs/decisions/0030).
+            pitest.targetClasses = classes.collectMany { [it, "${it}\$*".toString()] }
+            pitest.targetTests = classes.collect { "*${it.tokenize('.').last()}*".toString() }.unique()
+            pitest.features = ["+CHANGEDLINES(lines[${changedLinesFile.get().asFile.absolutePath}])".toString()]
+            dependencies.add('pitest', filterJar)
+            // PIT writes no report when it finds no mutant, so an old one must not stand in for it.
+            def report = layout.buildDirectory.file('reports/pitest/mutations.xml')
+            tasks.named('pitest') {
+                dependsOn ':build-tools:pitestDiffLines'
+                inputs.file(changedLinesFile).withPathSensitivity(PathSensitivity.NONE)
+                timeout = java.time.Duration.ofMinutes(pitestHangGuardMinutes.getOrDefault(path, pitestHangGuardEstimate))
+                doFirst { report.get().asFile.delete() }
+            }
+        }
+    }
+}
+
+// A flaky test repeated in one JVM within a bound (docs/rules/flaky-tests.md):
+// ./gradlew :<module>:reproduce -PtestClass=<class> -Pruns=<n> -PtimeoutSeconds=<s>
+subprojects {
+    plugins.withId('java') {
+        def reproduction = configurations.create('reproduction') {
+            canBeConsumed = false
+            description = 'Reproduction from build-tools, beside the test classpath of reproduce alone.'
+        }
+        if (path != ':build-tools') {
+            dependencies.add('reproduction', dependencies.project(path: ':build-tools'))
+        }
+        def report = layout.buildDirectory.file('reproduce/report.txt')
+        tasks.register('reproduce', JavaExec) {
+            group = 'help'
+            description = 'Runs one test class up to -Pruns times until -PtimeoutSeconds pass, reporting runs done and failures.'
+            mainClass = 'dev.hodos.buildtools.Reproduction'
+            def seconds = providers.gradleProperty('timeoutSeconds').orElse('600').get()
+            // The bound is checked between runs; a run that hangs is stopped here, a minute later.
+            timeout = java.time.Duration.ofSeconds(seconds.toLong() + 60)
+            classpath = sourceSets.test.runtimeClasspath + reproduction
+            args providers.gradleProperty('testClass').orElse('').get(),
+                providers.gradleProperty('runs').orElse('50').get(),
+                seconds,
+                report.get().asFile
+            outputs.file(report)
+            outputs.upToDateWhen { false } // each run is a new sample of the same inputs
+            doLast { println "reproduce: ${report.get().asFile.text.trim()}" }
+        }
+    }
+}
+
 tasks.register('gate') {
     group = 'verification'
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'
     dependsOn subprojects.collect { "${it.path}:build" }
-    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwnLinks'
+    dependsOn 'check' // the root's own checks, cpdCheck among them (hodos.duplication)
+    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':cli:mcpOwn', ':cli:appIndexExample', ':cli:orgExample', ':build-tools:checkFixTrailers'
+    if (mutants) {
+        dependsOn ':build-tools:pitestDiff'
+    }
+}
+
+// Every `test` ends in `pitestDiff` (docs/decisions/0030), but not a filtered run, which proves nothing about the change,
+// nor `nativeSmokeTest`, which checks the binary and runs no unit test for a mutant to survive.
+if (mutants && !gradle.startParameter.taskNames.contains('--tests')) {
+    subprojects {
+        tasks.withType(Test).matching { it.name != 'nativeSmokeTest' }.configureEach {
+            // A provider, not a path: the gate reach in cli reads this edge while projects are still configuring.
+            finalizedBy(provider { rootProject.project(':build-tools').tasks.named('pitestDiff') })
+        }
+    }
 }

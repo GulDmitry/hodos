@@ -1,0 +1,1 @@
+glossary.md:6: word `order` names 2 terms: `order`, `purchase` [terms]

@@ -1,0 +1,36 @@
+plugins {
+    id 'hodos.conventions'
+    id 'java-gradle-plugin'
+}
+
+// The plugin sees no ring (docs/decisions/0016).
+gradlePlugin {
+    plugins {
+        hodos {
+            id = 'dev.hodos'
+            implementationClass = 'dev.hodos.gradle.HodosPlugin'
+        }
+    }
+}
+
+// The distribution the tests run: the command line's jar and its runtime class path.
+def distribution = configurations.create('hodosUnderTest') {
+    canBeConsumed = false
+    description = 'The hodos distribution the tests put on a build\'s hodos configuration.'
+}
+dependencies {
+    hodosUnderTest project(':cli')
+}
+def distributionPath = provider { "-Dhodos.distribution=${distribution.asPath}".toString() }
+tasks.named('test') {
+    inputs.files(distribution).withPropertyName('hodosUnderTest').withNormalizer(ClasspathNormalizer)
+    jvmArgumentProviders.add({ [distributionPath.get()] } as CommandLineArgumentProvider)
+}
+// ProjectBuilder reflects into java.lang, which Gradle's test task opens and PIT's minion does not.
+pitest {
+    jvmArgs.addAll(distributionPath.map { [it, '--add-opens=java.base/java.lang=ALL-UNNAMED'] })
+}
+// The jars the path names are built before a minion runs them, as for the test task.
+tasks.named('pitest') {
+    inputs.files(distribution).withPropertyName('hodosUnderTest').withNormalizer(ClasspathNormalizer)
+}

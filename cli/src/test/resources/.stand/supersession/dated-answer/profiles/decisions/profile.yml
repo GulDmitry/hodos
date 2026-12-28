@@ -1,0 +1,23 @@
+profile: decisions
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: decisions, glob: "decisions.md" }
+  - { id: spec, glob: "specs/*.md" }
+scopes:
+  corpus: {}
+namespaces:
+  decision: { declared-in: corpus, reach: corpus }
+  requirement: { declared-in: corpus, reach: corpus }
+nodes:
+  - kind: decision
+    in: decisions
+    select: field-table
+    id: { heading-pattern: '^(?P<id>D\d+)\b' }
+    namespace: decision
+    fields:
+      Supersedes: { edge: supersedes, targets: decision }
+  - { kind: requirement, in: spec, select: heading, levels: [2], pattern: '^(?P<id>R\d+)\s+(?P<title>.+)$', namespace: requirement }
+mentions:
+  - { pattern: '(?P<date>\d{4}-\d{2}-\d{2}) \((?P<id>D\d+)\)', namespace: decision, edge: mentions }
+  - { pattern: '\b(?P<id>D\d+)\b', namespace: decision, edge: mentions }

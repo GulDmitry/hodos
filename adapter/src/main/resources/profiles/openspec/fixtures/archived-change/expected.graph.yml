@@ -1,0 +1,35 @@
+nodes:
+  - {id: 'anchors#capability:anchors', kind: capability, file: openspec/specs/anchors/spec.md, lines: 1-20,
+     fields: {path: anchors Specification, purpose: Every anchor of a page reaches its heading.}}
+  - {id: 'anchors#requirement:an-anchor-names-one-heading', kind: requirement,
+     file: openspec/specs/anchors/spec.md, lines: 15-20,
+     fields: {path: 'anchors Specification > Requirements > Requirement: An anchor names one heading',
+              title: An anchor names one heading}}
+  - {id: 'anchors#requirement:an-anchor-names-one-heading/two-headings-of-one-text', kind: scenario,
+     file: openspec/specs/anchors/spec.md, lines: 18-20,
+     fields: {path: 'anchors Specification > Requirements > Requirement: An anchor names one heading > Scenario: Two headings of one text',
+              title: Two headings of one text, when: a page holds two headings of one text,
+              then: an anchor names the first}}
+  - {id: 'anchors#requirement:an-anchor-reaches-a-heading', kind: requirement,
+     file: openspec/specs/anchors/spec.md, lines: 8-13,
+     fields: {path: 'anchors Specification > Requirements > Requirement: An anchor reaches a heading',
+              title: An anchor reaches a heading}}
+  - {id: 'anchors#requirement:an-anchor-reaches-a-heading/a-broken-anchor', kind: scenario,
+     file: openspec/specs/anchors/spec.md, lines: 11-13,
+     fields: {path: 'anchors Specification > Requirements > Requirement: An anchor reaches a heading > Scenario: A broken anchor',
+              title: A broken anchor, when: a page links a heading its target lacks, then: the link is reported}}
+  - {id: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: change,
+     file: openspec/changes/archive/2026-01-01-abc-42/proposal.md, lines: 1-5,
+     fields: {archived: 'true', path: 'abc-42: an anchor reaches a heading', title: 'abc-42: an anchor reaches a heading'}}
+edges:
+  - {from: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: specifies,
+     to: 'anchors#requirement:an-anchor-reaches-a-heading',
+     file: openspec/changes/archive/2026-01-01-abc-42/specs/anchors/spec.md, line: 3}
+  - {from: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: specifies,
+     to: 'anchors#requirement:an-anchor-names-one-heading',
+     file: openspec/changes/archive/2026-01-01-abc-42/specs/anchors/spec.md, line: 8,
+     attrs: {declares: 'true'}}
+  - {from: 'openspec/changes/archive#change:2026-01-01-abc-42', kind: specifies,
+     to: 'anchors#requirement:an-anchor-reaches-a-heading',
+     file: openspec/changes/archive/2026-01-01-abc-42/specs/anchors/spec.md, line: 14,
+     attrs: {renamed-from: 'anchors#requirement:a-link-reaches-a-heading'}}

@@ -1,0 +1,42 @@
+profile: jagt
+roots: [README.md, AGENTS.md, ARCHITECTURE.md, CONTRIBUTING.md, SECURITY.md, 'openspec/specs/*/spec.md', 'openspec/changes/*/*.md']
+index: openspec/specs/README.md
+exempt:
+  - path: openspec/changes/archive/**
+    reason: an archived change is the record of a past delta, never edited
+code:
+  sources:
+    - orchestrator-backend/src/main/java
+    - orchestrator-backend/adapter/src/main/java
+    - orchestrator-backend/build-logic/src/main/java
+    - orchestrator-backend/core/src/main/java
+    - orchestrator-backend/fitness/core/src/main/java
+    - orchestrator-backend/fitness/engine-archunit/src/main/java
+    - orchestrator-backend/fitness/engine-scan/src/main/java
+    - orchestrator-backend/fitness/gradle-plugin/src/main/java
+    - orchestrator-backend/fitness/junit/src/main/java
+    - orchestrator-backend/mutation-scope/src/main/java
+    - orchestrator-backend/stand/src/main/java
+    - orchestrator-backend/statechart/src/main/java
+    - orchestrator-backend/surface/src/main/java
+    - orchestrator-backend/usecase/src/main/java
+    - orchestrator-backend/adapter/src/test/java
+    - orchestrator-backend/build-logic/src/test/java
+    - orchestrator-backend/core/src/test/java
+    - orchestrator-backend/fitness/core/src/test/java
+    - orchestrator-backend/fitness/engine-archunit/src/test/java
+    - orchestrator-backend/fitness/engine-scan/src/test/java
+    - orchestrator-backend/fitness/gradle-plugin/src/test/java
+    - orchestrator-backend/fitness/junit/src/test/java
+    - orchestrator-backend/mutation-scope/src/test/java
+    - orchestrator-backend/src/test/java
+    - orchestrator-backend/stand/src/test/java
+    - orchestrator-backend/statechart/src/test/java
+    - orchestrator-backend/surface/src/test/java
+    - orchestrator-backend/usecase/src/test/java
+model: {driver: claude-cli, name: claude-haiku-5-5, answers: local/answers}
+nav:
+  token-limit: 120000
+  time-limit: 600
+  price: { input: 0.1, output: 0.5, cache-write: 0.125, cache-read: 0.01 }
+  ceiling: { run: 0.6 }

@@ -1,0 +1,1 @@
+openspec/specs/orders/spec.md:9: values of `orders.status` in `i18n/en.json` differ from `openspec/specs/orders/spec.md`: `closed` missing [enums]

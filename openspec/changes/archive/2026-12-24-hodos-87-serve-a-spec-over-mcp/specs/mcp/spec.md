@@ -1,0 +1,108 @@
+## ADDED Requirements
+
+### Requirement: The MCP server serves the five verbs
+`hodos mcp` SHALL serve the five verbs as read-only MCP tools. It SHALL speak the revision 2026-07-28, stateless, one
+JSON-RPC message per line, listing `index`, `route`, `search`, `open`, `neighbours` in that order (`Verb`, `ToolServer`,
+`Tools`, `McpCommand`).
+A tool's result SHALL equal the command's for the same arguments (`Verbs`); `index` is cut at its cap, the command prints
+it whole. A refusal SHALL be a tool error naming it, an unlisted tool the protocol's error.
+#### Scenario: Discovery
+- **WHEN** a client sends `server/discover`, then `tools/list`
+- **THEN** discovery names the tools capability and the list holds five tools in the order `index`, `route`, `search`,
+  `open`, `neighbours`
+#### Scenario: A tool and its command
+- **WHEN** the tool `open` and the command `hodos open` get the same id
+- **THEN** both return the same text
+#### Scenario: A result past the cap
+- **WHEN** a tool's result passes its verb's cap
+- **THEN** it is cut and carries a continuation id
+#### Scenario: A tool the server does not list
+- **WHEN** a client calls the tool `export`
+- **THEN** the answer is the protocol's invalid-params error naming `export`
+
+### Requirement: Every tool and parameter is described
+A tool and each of its parameters SHALL carry a description. A tool's SHALL state its purpose, when to call it, what comes
+back and the next call, under 600 characters. The required parameters SHALL be marked; `ids` SHALL be an array of one to five
+strings, `kind` and `edge` enums of the profile's kinds.
+#### Scenario: The tool list
+- **WHEN** a client lists the tools
+- **THEN** each tool and each of its parameters has a description and `open` marks `ids` required
+#### Scenario: A kind enum
+- **WHEN** the profile's node kinds are `requirement` and `scenario`
+- **THEN** the `kind` parameter of `search` is an enum of those two
+
+### Requirement: The server gives instructions and steering lines
+Discovery SHALL return instructions generated from the tree. They SHALL name the tree, by the configuration key `name`
+or its folder's name, and list its capabilities, in at most 2000 characters, the first 512 ending on a sentence and standing alone.
+A cut tool answer SHALL end naming its continuation and a narrower call; an empty one SHALL say so and name the next tool.
+#### Scenario: Forty capabilities
+- **WHEN** the tree holds forty capabilities
+- **THEN** the instructions hold at most 2000 characters and their first 512 end on a sentence
+#### Scenario: An empty search
+- **WHEN** a search tool call matches nothing
+- **THEN** the answer says so and names `route`
+
+### Requirement: The check tool is opt-in and no tool writes
+The tool `check` SHALL be served only when switched on. `hodos mcp --check` SHALL add it as a sixth tool, answering the findings of a file, a node or a change folder as
+`hodos check` prints them; a scope outside the tree SHALL be refused. No tool call SHALL change a file of the tree,
+`.hodos/` aside.
+#### Scenario: A change folder with a broken link
+- **WHEN** `check` is called over a change folder holding one broken link
+- **THEN** the answer is that one finding
+#### Scenario: Every tool called
+- **WHEN** every tool is called once
+- **THEN** the tree is byte-equal to the tree before, `.hodos/` aside
+
+### Requirement: Clients of both protocol eras are served
+A client of the older protocol era SHALL get the same tools. The SDK's legacy stateless server SHALL serve it the same
+instructions and tools.
+Over standard input an `initialize` claiming no modern version SHALL choose it; over HTTP the `MCP-Protocol-Version`
+header SHALL, the modern server answering 2026-07-28 alone.
+#### Scenario: A legacy initialize
+- **WHEN** a client's first line is an `initialize` of revision 2025-06-18
+- **THEN** the answer holds the instructions and a later `tools/list` the same tools
+#### Scenario: An HTTP request naming no version
+- **WHEN** an HTTP request carries no `MCP-Protocol-Version`
+- **THEN** the legacy server answers it
+
+### Requirement: HTTP endpoints are guarded
+A tree SHALL be served over HTTP behind guards. Its endpoint SHALL be `/<name>/mcp` on Streamable HTTP, bound to
+127.0.0.1 unless a host is given. A request
+without the bearer token, when one is set, SHALL get 401 with `WWW-Authenticate: Bearer`; an `Origin` that is not the
+bound host SHALL get 403; a `GET` or `DELETE` SHALL get 405.
+#### Scenario: No token
+- **WHEN** a request to a server holding a token carries none
+- **THEN** the answer is 401 with `WWW-Authenticate: Bearer`
+#### Scenario: Two trees
+- **WHEN** two trees are served
+- **THEN** each answers on its own path
+
+### Requirement: A git source is served at its resolved commit
+A source SHALL be a folder or a git URL with a ref. A ref SHALL resolve to a commit, checked out in its own folder under
+the cache; a pointer file moved atomically SHALL name the one served. A refresh SHALL fetch and move the pointer; a
+pinned commit SHALL never move; a ref no commit carries SHALL be refused naming it.
+#### Scenario: A refresh after a new commit
+- **WHEN** the branch served gains a commit and the source is refreshed
+- **THEN** the pointer names the new commit
+#### Scenario: An unknown ref
+- **WHEN** the ref names no branch, tag or commit
+- **THEN** the source is refused naming the ref
+
+### Requirement: hodos serve answers over both transports
+`hodos serve` SHALL serve trees over HTTP. Each `--tree <name>=<folder or git URL>` SHALL get an endpoint, the token read from `HODOS_MCP_TOKEN`; a
+host that is not loopback with no token SHALL exit 2 naming the variable. `hodos source refresh` SHALL move a git
+source's pointer, and the next call SHALL answer from the new revision.
+#### Scenario: Both transports
+- **WHEN** the same tool call goes over standard input and over HTTP
+- **THEN** both answers are equal
+#### Scenario: A refreshed revision
+- **WHEN** a server on a git ref is asked a search, the ref gains a commit and `hodos source refresh` runs
+- **THEN** the next search answers from the new commit
+
+### Requirement: hodos serves its own tree in the gate
+The gate SHALL serve hodos's own tree. `./gradlew gate` SHALL serve it with `check` on, fed a fixed request list, and
+fail on instructions
+past their caps, a description past 600 characters, an `index` answer past its cap or a finding of `check`.
+#### Scenario: A long description
+- **WHEN** a tool's description passes 600 characters
+- **THEN** the gate fails naming the tool

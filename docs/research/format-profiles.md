@@ -61,51 +61,62 @@ mention scan → resolve → typed graph.
 - **`hodos profile suggest`** counts id shapes, headers, numbering and table densities and prints a draft with hit counts; it writes
   nothing, and a draft holds only once `profile test` passes on hand-written fixtures.
 
-Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges, parts with a
-first-line comment header, numbered sections referenced as `§N.M` and unique per folder, requirements as table rows, decisions as field
-tables, ids local to a delta file.
+Example profile, an invented custom format: a registry table, a manifest per spec declaring id prefixes and ranges.
+Its parts open with a first-line comment header, and its numbered sections are referenced as `§N.M`, unique per folder.
+Requirements are table rows, decisions field tables, and ids are local to a delta file: [`profile.yml`](../../examples/profiles/custom/profile.yml),
+run over its fixture by `ProfileTestCommandTest` (2026-12-24). It lost `checks:`: which checks a profile turns on lands with the task that runs them.
 
-```yaml
-profile: example-custom
-version: 1
-schema: hodos-profile/1
-files:
-  - { id: registry, glob: "README.md", at: root }
-  - { id: manifest, glob: "*/manifest.yml", format: yaml }
-  - { id: part, glob: "*/*.md", header: '^<!--\s*(?P<role>part|index)(?:\s*\|\s*(?P<attrs>[^>]*))?-->' }
-  - { id: delta, glob: "*/deltas/*.md" }
-ignore:
-  - { glob: "**/archive/**" }
-  - { block: fenced }
-scopes:
-  corpus: {}
-  folder: { parent: corpus, from: directory }
-  delta: { parent: folder, from: file(delta), export: false }
-namespaces:
-  section: { declared-in: folder, reach: folder }
-  requirement: { declared-in: folder, reach: corpus, prefixes-from: { file: manifest, path: "$.prefixes[*]" } }
-  local: { declared-in: delta, reach: delta }
-nodes:
-  - { kind: capability, in: registry, select: table-row, id: { column: 1 }, fields: { summary: { column: 2 } } }
-  - { kind: section, in: part, select: heading, levels: [2, 3], pattern: '^(?P<id>\d+(?:\.\d+)?)\.?\s+(?P<title>.+)$', namespace: section }
-  - { kind: requirement, in: part, select: table-row, id: { column: [Id, 1], pattern: '^R\d+$' }, namespace: requirement }
-  - kind: decision
-    in: part
-    select: field-table
-    id: { heading-pattern: '^(?P<id>D\d+)\b' }
-    fields:
-      Supersedes: { edge: supersedes, targets: decision, attrs: { precedence: newer-wins } }
-      Applied in: { edge: governs, targets: [section, requirement] }
-  - { kind: test, in: delta, select: table-row, under-heading: Acceptance, id: { column: 1, pattern: '^T\d+$' }, namespace: local }
-mentions:
-  - { pattern: '(?:(?P<qualifier>[A-Z][a-z]+)\s+)?§(?P<id>\d+(?:\.\d+)?)', namespace: section, edge: mentions }
-  - { pattern: '\b(?P<prefix>R|UC|D)(?P<n>\d+)(?:[–-](?:R|UC|D)?(?P<to>\d+))?\b', namespace: by-prefix, edge: mentions, range: expand }
-checks: [range-owner, index-complete, order-complete]
-```
+Libraries:
 
-Libraries: commonmark-java 0.33.0 (BSD-2, source spans, GFM tables; V), networknt json-schema-validator 3.0.9 (Apache-2.0, 2020-12,
-Jackson 3; V), RE2/J 1.9 (linear time; named-group syntax U), Jackson 3 YAML. flexmark-java (single maintainer) and java-tree-sitter
-are not used.
+- commonmark-java 0.32.0, the catalog's: BSD-2, source spans, GFM tables; V. A first-line comment is an `HtmlBlock` before
+  the first heading: V, `DocumentTreeBuilderTest`, 2026-12-23. Its YAML front-matter extension of the same version gives
+  each key with its list of values and the block its lines: V, `DocumentTreeBuilderTest`, 2026-12-23.
+- networknt json-schema-validator 3.0.9: Apache-2.0, 2020-12, Jackson 3; V. It runs on Jackson 3.3.1, and its message
+  names neither the location nor the value: V, `ProfileSchemaTest`, 2026-12-23.
+- RE2/J 1.9: linear time; `Go License` in its POM, BSD-3-Clause text. Both `(?P<name>…)` and `(?<name>…)` name a group.
+  A backreference is `invalid escape sequence`, a lookahead `invalid or unsupported Perl syntax`: V, `ProfileLoaderTest`,
+  2026-12-23.
+- Jackson 3 YAML 3.3.1: Apache-2.0, over SnakeYAML Engine; V, Maven Central, 2026-12-23. An empty file is a missing node,
+  and a repeated key fails under `STRICT_DUPLICATE_DETECTION`. An unknown key's exception names it: V,
+  `ConfigurationReaderTest`, 2026-12-23.
+- jsoup 1.24.1: MIT, an HTML fragment parsed as a browser would, `Jsoup.parseBodyFragment`; V, Maven Central and its API
+  docs, 2026-12-23.
+- Not used: flexmark-java (single maintainer) and java-tree-sitter.
+
+## What `openspec validate --strict` already holds
+
+Read 2026-12-23 by running the OpenSpec CLI 2.4.2 over planted trees; V for each row, nothing read from its docs.
+A gate hodos adds for OpenSpec checks only what the right-hand column says passes.
+
+| planted | `openspec validate --all --strict` |
+|---------|------------------------------------|
+| a spec without `## Purpose` | fails |
+| a requirement without a scenario, or a scenario at `###` | fails |
+| two requirements of one name in a spec | fails |
+| a MODIFIED block dropping a scenario the spec holds | fails; a split must be REMOVED and ADDED under new names |
+| a requirement without SHALL or MUST, a scenario without WHEN and THEN, requirement text past 500 characters | warns, so strict fails |
+| a MODIFIED block naming a requirement no spec holds | passes, with an INFO that archive would refuse it |
+| two scenarios of one name in a requirement | passes |
+| a table, a heading no format names (`## Notes`), a broken relative link in a spec | passes |
+
+The profile `openspec` therefore builds the graph and gates only what passes: `unmatched-structure` for the table and the
+stray heading, `links` for the link, `duplicate-id` for a repeated scenario.
+
+## Link destinations
+
+Read 2026-12-23; `MarkdownReader` resolves a destination to an edge's target by these, `DestinationsTest` pins each case.
+
+| Fact | Source | Status |
+|---|---|---|
+| a link starting with `/` is relative to the repository root, any other to the current file | GitHub Docs, basic writing and formatting syntax | V |
+| a heading anchor is lower case, spaces as hyphens, punctuation removed, a repeat numbered from 1 | GitHub Docs, same page | V |
+| a destination holds spaces only inside pointy brackets; link text holds inline elements; an image is written like a link | CommonMark 0.31.2, sections 6.3 and 6.4 | U: read through a summary; `<read me.md>` pinned by `CheckLinksCommandTest` |
+| a reference holding only a fragment is a same-document reference; `..` above the root is dropped | RFC 3986, sections 4.4 and 5.4.2 | U: summary |
+| a fragment names the first element whose ID equals it, else the first `a` element whose `name` equals it | WHATWG HTML Living Standard, find a potential indicated element | V: read 2026-12-23; pinned by `HtmlAnchorsTest` |
+| a custom anchor is written `<a name="…"></a>`, is not in the outline and does not shift the numbering of repeated headings | GitHub Docs, basic writing and formatting syntax, Custom anchors | V; pinned by `MarkdownReaderTest` |
+| the code host's sanitizer keeps `id` and `name` on every allowed element | html-pipeline, `sanitization_filter.rb` | V for that file; U whether the code host runs it today and scrolls to a `name` on an element other than `a` |
+| an HTML block ends at its end condition or a blank line; fenced and indented code is literal text | CommonMark 0.31.2, section 4.6 | V; inline raw HTML as one tag per node (section 6.6) U, pinned by `MarkdownReaderTest` |
+| `URI.resolve` follows RFC 2396, keeps leading `..` segments, returns the base with the fragment for a fragment-only argument; `getPath` and `getFragment` decode | Java SE 25 `java.net.URI` | U: summary; pinned by `DestinationsTest` |
 
 ## Risks
 
@@ -115,6 +126,8 @@ are not used.
 | ~10k mentions | one merged RE2/J alternation per namespace, one pass over text nodes, hash lookup per scope; a benchmark fixture records the budget |
 | false-positive mentions | skip code; word boundaries; a mention resolves or sits on an allow list, else it is a finding |
 | a format's conventions change | fixtures beside the profile; a red fixture names its rule |
+| a heading holding a pipe right after a table row is read as a row (commonmark-java 0.32.0 and 0.33.0, fixed on upstream main) | a fixture pins it once the fix is released |
+| an empty table cell has no source span | the node takes its parent's span: line-level spans stay exact |
 
 ## Tasks (one commit each)
 
@@ -134,5 +147,4 @@ are not used.
 14. `hodos profile suggest` — prints a draft with hit counts, writes nothing.
 15. Mention benchmark — WHEN 10k mentions resolve THEN the time stays under the recorded budget.
 
-Open: RE2/J named-group syntax and licence; whether commonmark-java yields an `HtmlBlock` for a first-line comment (each settled by a
-test in tasks 1–2); where qualifier aliases are declared (per folder in a manifest, or in the profile).
+Open: where qualifier aliases are declared (per folder in a manifest, or in the profile).

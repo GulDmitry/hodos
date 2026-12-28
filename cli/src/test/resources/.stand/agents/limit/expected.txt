@@ -1,0 +1,1 @@
+AGENTS.md:1: AGENTS.md exceeds the 32768-byte limit Codex loads (agnix CDX-AG-009) [agents]

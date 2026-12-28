@@ -1,7 +1,7 @@
 # This is a Gradle generated file for dependency locking.
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
-# To regenerate this file, run: ./gradlew :dependencies --write-locks
+# To regenerate this file, run: ./gradlew :build-logic:dependencies --write-locks
 aopalliance:aopalliance:1.0=runtimeClasspath,testRuntimeClasspath
 com.diffplug.durian:durian-collect:1.2.0=runtimeClasspath,testRuntimeClasspath
 com.diffplug.durian:durian-core:1.2.0=runtimeClasspath,testRuntimeClasspath
@@ -18,6 +18,7 @@ com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.22.3=compileClasspath,
 com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.22.3=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson:jackson-bom:2.22.3=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.woodstox:woodstox-core:7.2.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+com.github.openjson:openjson:1.0.13=runtimeClasspath,testRuntimeClasspath
 com.github.package-url:packageurl-java:1.5.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.google.code.gson:gson:2.14.0=runtimeClasspath,testRuntimeClasspath
 com.google.errorprone:error_prone_annotations:2.48.0=runtimeClasspath,testRuntimeClasspath
@@ -31,6 +32,7 @@ com.squareup.okhttp3:okhttp:4.12.0=runtimeClasspath,testRuntimeClasspath
 com.squareup.okio:okio-jvm:3.6.0=runtimeClasspath,testRuntimeClasspath
 com.squareup.okio:okio:3.6.0=runtimeClasspath,testRuntimeClasspath
 commons-codec:commons-codec:1.22.1=runtimeClasspath,testRuntimeClasspath
+de.aaschmid:gradle-cpd-plugin:4.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 dev.equo.ide:solstice:1.8.2=runtimeClasspath,testRuntimeClasspath
 info.solidsoft.gradle.pitest:gradle-pitest-plugin:1.19.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 javax.inject:javax.inject:1=runtimeClasspath,testRuntimeClasspath
@@ -68,6 +70,9 @@ org.eclipse.jgit:org.eclipse.jgit:7.8.0.202609011348-r=runtimeClasspath,testRunt
 org.eclipse.platform:org.eclipse.osgi:3.24.300=runtimeClasspath,testRuntimeClasspath
 org.eclipse.sisu:org.eclipse.sisu.inject:1.1.0=runtimeClasspath,testRuntimeClasspath
 org.eclipse.sisu:org.eclipse.sisu.plexus:1.1.0=runtimeClasspath,testRuntimeClasspath
+org.graalvm.buildtools:graalvm-reachability-metadata:1.1.21=runtimeClasspath,testRuntimeClasspath
+org.graalvm.buildtools:native-gradle-plugin:1.1.21=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+org.graalvm.buildtools:utils:1.1.21=runtimeClasspath,testRuntimeClasspath
 org.jetbrains.kotlin:kotlin-stdlib-common:1.9.10=runtimeClasspath,testRuntimeClasspath
 org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10=runtimeClasspath,testRuntimeClasspath
 org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10=runtimeClasspath,testRuntimeClasspath

@@ -1,0 +1,7 @@
+id: hodos-rf-new-advice
+task: Add a kind of restructuring advice that proposes merging two very small requirements.
+gold: ['advise#requirement:a-recommendation-is-derived-from-findings-and-graph-metrics', 'advise#requirement:a-recommendation-says-what-to-change-and-what-it-clears', 'advise#requirement:a-recommendation-names-its-evidence-or-says-unmeasured']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a recommendation, `hodos advise`'

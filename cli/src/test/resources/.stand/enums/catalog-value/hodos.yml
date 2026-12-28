@@ -1,0 +1,4 @@
+layers:
+  catalogs: [i18n/*.json]
+enums:
+  catalogs: {orders.status: order.status}

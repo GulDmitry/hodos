@@ -1,0 +1,7 @@
+id: jagt-cog-modal-new-heading
+task: Add a heading for keyboard shortcuts to the modal behind the cog at the top right of the header.
+gold: ['board-settings#requirement:the-gear-opens-a-settings-dialog-of-named-sections']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

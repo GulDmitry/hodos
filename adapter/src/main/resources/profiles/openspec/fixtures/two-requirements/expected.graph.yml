@@ -1,0 +1,24 @@
+nodes:
+  - {id: 'links#capability:links', kind: capability, file: specs/links/spec.md, lines: 1-25,
+     fields: {path: links Specification, purpose: Every link of a page reaches its target.}}
+  - {id: 'links#requirement:a-link-reaches-a-file', kind: requirement, file: specs/links/spec.md,
+     lines: 8-18, fields: {path: 'links Specification > Requirements > Requirement: A link reaches a file',
+     title: A link reaches a file}}
+  - {id: 'links#requirement:a-link-reaches-a-file/a-broken-link', kind: scenario,
+     file: specs/links/spec.md, lines: 11-13,
+     fields: {path: 'links Specification > Requirements > Requirement: A link reaches a file > Scenario: A broken link',
+     title: A broken link, when: a page links a missing file, then: one finding names the link}}
+  - {id: 'links#requirement:a-link-reaches-a-file/a-link-to-a-folder', kind: scenario,
+     file: specs/links/spec.md, lines: 15-18,
+     fields: {path: 'links Specification > Requirements > Requirement: A link reaches a file > Scenario: A link to a folder',
+     title: A link to a folder, when: "a page links a folder\nthe folder holds a README",
+     then: nothing is reported}}
+  - {id: 'links#requirement:an-anchor-reaches-a-heading', kind: requirement,
+     file: specs/links/spec.md, lines: 20-25,
+     fields: {path: 'links Specification > Requirements > Requirement: An anchor reaches a heading',
+     title: An anchor reaches a heading}}
+  - {id: 'links#requirement:an-anchor-reaches-a-heading/a-missing-heading', kind: scenario,
+     file: specs/links/spec.md, lines: 23-25,
+     fields: {path: 'links Specification > Requirements > Requirement: An anchor reaches a heading > Scenario: A missing heading',
+     title: A missing heading, when: a page links an anchor no heading has,
+     then: one finding names the anchor}}

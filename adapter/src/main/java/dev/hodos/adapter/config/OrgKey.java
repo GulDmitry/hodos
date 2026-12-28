@@ -1,0 +1,58 @@
+package dev.hodos.adapter.config;
+
+import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.config.OrgSettings;
+import dev.hodos.core.org.Context;
+import dev.hodos.core.org.Mount;
+import dev.hodos.core.org.Store;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
+
+record OrgKey(
+    @Nullable String model,
+    @Nullable Map<String, MountKey> mounts,
+    @Nullable Map<String, List<String>> contexts,
+    @Nullable String out,
+    @Nullable List<String> ignore) {
+
+  OrgSettings read(Path file) {
+    blank(model, "org.model", file);
+    blank(out, "org.out", file);
+    List<String> ignored = KeyGlobs.read(ignore, "org.ignore", file);
+    List<Mount> mounted =
+        Optional.ofNullable(mounts).orElse(Map.of()).entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .map(entry -> entry.getValue().read(entry.getKey(), file))
+            .toList();
+    List<Context> contextual =
+        Optional.ofNullable(contexts).orElse(Map.of()).entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .map(entry -> new Context(entry.getKey(), Store.BUSINESS, entry.getValue()))
+            .toList();
+    return new OrgSettings(
+        Optional.ofNullable(model), mounted, contextual, Optional.ofNullable(out), ignored);
+  }
+
+  private static void blank(@Nullable String value, String key, Path file) {
+    if (value != null && value.isBlank()) {
+      throw new ConfigurationException(file + ": key `" + key + "` holds no text");
+    }
+  }
+
+  record MountKey(@Nullable String path, @Nullable String module, @Nullable String reason) {
+
+    Mount read(String id, Path file) {
+      if (path == null || path.isBlank()) {
+        throw new ConfigurationException(
+            file + ": key `org.mounts." + id + ".path` holds no folder");
+      }
+      blank(module, "org.mounts." + id + ".module", file);
+      blank(reason, "org.mounts." + id + ".reason", file);
+      return new Mount(
+          id, path, Optional.ofNullable(module), Optional.empty(), Optional.ofNullable(reason));
+    }
+  }
+}

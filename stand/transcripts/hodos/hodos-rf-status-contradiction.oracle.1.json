@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-status-contradiction",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable"
+      }
+    },
+    "tokens" : 266,
+    "opened" : [ "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "consistency#requirement:the-same-situation-has-one-outcome",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "consistency#requirement:the-same-situation-has-one-outcome"
+      }
+    },
+    "tokens" : 394,
+    "opened" : [ "consistency#requirement:the-same-situation-has-one-outcome" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "consistency#requirement:a-clause-names-a-state",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "consistency#requirement:a-clause-names-a-state"
+      }
+    },
+    "tokens" : 146,
+    "opened" : [ "consistency#requirement:a-clause-names-a-state" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "consistency#requirement:every-state-a-scenario-names-is-declared-and-reachable", "consistency#requirement:the-same-situation-has-one-outcome", "consistency#requirement:a-clause-names-a-state" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

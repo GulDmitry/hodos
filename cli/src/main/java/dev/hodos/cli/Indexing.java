@@ -1,0 +1,123 @@
+package dev.hodos.cli;
+
+import dev.hodos.adapter.filesystem.DirectoryTree;
+import dev.hodos.adapter.index.FreshIndex;
+import dev.hodos.adapter.index.IndexFolder;
+import dev.hodos.adapter.index.PagedIndex;
+import dev.hodos.adapter.index.SegmentsFolder;
+import dev.hodos.adapter.index.SourceStamps;
+import dev.hodos.adapter.index.SummariesFile;
+import dev.hodos.adapter.java.JavaSymbols;
+import dev.hodos.cli.compose.CacheAssembly;
+import dev.hodos.cli.compose.ConfigurationAssembly;
+import dev.hodos.cli.compose.ToolKey;
+import dev.hodos.core.config.Configuration;
+import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.digest.Sha256;
+import dev.hodos.core.index.Index;
+import dev.hodos.core.index.IndexCompiler;
+import dev.hodos.core.index.IndexReads;
+import dev.hodos.core.index.Reading;
+import dev.hodos.core.index.Summaries;
+import dev.hodos.core.index.Summary;
+import dev.hodos.core.index.Verbs;
+import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.profile.ProfileException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.SortedMap;
+import java.util.function.Supplier;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.ParameterException;
+
+final class Indexing {
+
+  private final CommandSpec spec;
+
+  Indexing(CommandSpec spec) {
+    this.spec = spec;
+  }
+
+  Indexed index(Path root, boolean rebuild) {
+    return index(root, rebuild, CacheAssembly.off());
+  }
+
+  Indexed index(Path root, boolean rebuild, CacheAssembly cache) {
+    return index(
+        root, rebuild, cache, new IndexFolder(HodosCommand.locationsOf(spec).stateFolder(root)));
+  }
+
+  Indexed index(Path root, boolean rebuild, CacheAssembly cache, IndexFolder folder) {
+    if (!Files.isDirectory(root)) {
+      throw new ParameterException(spec.commandLine(), "No directory to read: " + root);
+    }
+    try {
+      ConfigurationAssembly assembly = new ConfigurationAssembly();
+      Configuration configuration =
+          assembly.configuration(root, HodosCommand.locationsOf(spec).configFile(root));
+      IndexCompiler compiler = new IndexCompiler(new Summary(configuration.caps().summaryChars()));
+      String tool = new ToolKey().value();
+      FreshIndex index =
+          cache.keeps()
+              ? new FreshIndex(
+                  folder,
+                  new PagedIndex(
+                      compiler,
+                      new SegmentsFolder(HodosCommand.locationsOf(spec).stateFolder(root))),
+                  tool)
+              : new FreshIndex(folder, compiler, tool);
+      DirectoryTree files = assembly.tree(root, assembly.reader(root, configuration));
+      JavaSymbols symbols = assembly.symbols(root, configuration, cache.declaredTypes());
+      SpecTree tree = assembly.coded(root, configuration, files, symbols);
+      SortedMap<String, String> hashes =
+          new SourceStamps(root, HodosCommand.locationsOf(spec).stateFolder(root), cache.keeps())
+              .hashes(files.paths(), path -> files.text(path).orElseThrow());
+      assembly
+          .otherSources(root, configuration, files, symbols)
+          .forEach((path, text) -> hashes.put(path, Sha256.of(text)));
+      IndexReads reads =
+          index.reads(tree, IndexStamp.of(root, configuration, tool, hashes), rebuild);
+      Supplier<Index> whole = () -> folder.read().orElseThrow();
+      Summaries summaries =
+          new Summaries(
+              new SummariesFile(
+                      root,
+                      HodosCommand.locationsOf(spec).summaries(configuration.reach().summaries()))
+                  .read());
+      return new Indexed(
+          configuration,
+          IndexedReading.of(
+              HodosCommand.locationsOf(spec).stateFolder(root),
+              configuration,
+              whole,
+              tree,
+              HodosCommand.clockOf(spec)),
+          reads,
+          whole,
+          summaries);
+    } catch (ConfigurationException | ProfileException e) {
+      throw new ParameterException(spec.commandLine(), e.getMessage(), e);
+    }
+  }
+
+  /** {@code whole} reads the index into memory, for the commands that rank or write all of it. */
+  record Indexed(
+      Configuration configuration,
+      Reading reading,
+      IndexReads reads,
+      Supplier<Index> whole,
+      Summaries summaries) {
+
+    Index index() {
+      return whole.get();
+    }
+
+    SpecTree tree() {
+      return reading.tree();
+    }
+
+    Verbs verbs() {
+      return new Verbs(reads, reading, configuration.caps());
+    }
+  }
+}

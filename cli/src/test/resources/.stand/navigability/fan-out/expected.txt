@@ -1,0 +1,1 @@
+openspec/specs/README.md:1: index page `openspec/specs/README.md` links 3 targets, past its fan-out budget of 2 [navigability, advisory]

@@ -5,3 +5,9 @@ plugins {
 dependencies {
     api project(':core')
 }
+
+// The org graph builder of core's tests is the one copy; check's builder wraps it.
+evaluationDependsOn(':core')
+dependencies {
+    testImplementation rootProject.project(':core').sourceSets.test.output
+}

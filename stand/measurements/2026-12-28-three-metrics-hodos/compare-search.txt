@@ -1,0 +1,28 @@
+case recall precision f1 tokens first-gold hops gold-share wrong-tool ending
+hodos-control-deploy-conflict-status 0.00 0.00 0.00 9856 - 1 0.00 0 answered
+hodos-control-graph-diagram 0.00 0.00 0.00 9829 - 1 0.00 0 answered
+hodos-crawler-export 1.00 0.20 0.33 7865 - 0 0.00 0 answered
+hodos-draft-cases-from-history 1.00 0.25 0.40 9153 9153 2 0.20 1 answered
+hodos-glossary-shared-alias 1.00 1.00 1.00 8328 8328 1 0.50 0 answered
+hodos-list-unresolved-ids 1.00 0.50 0.67 9855 - 1 0.00 0 answered
+hodos-rf-behaviour-change 0.75 1.00 0.86 7865 - 0 0.00 0 answered
+hodos-rf-build-gate 0.50 0.67 0.57 9831 - 1 0.00 0 answered
+hodos-rf-fifth-tool 1.00 0.60 0.75 7865 - 0 0.00 0 answered
+hodos-rf-module-placement 1.00 0.60 0.75 9857 - 1 0.00 0 answered
+hodos-rf-new-advice 1.00 0.50 0.67 9722 - 1 0.00 0 answered
+hodos-rf-new-format 0.75 0.60 0.67 9858 9175 3 0.50 1 answered
+hodos-rf-new-gate 0.50 1.00 0.67 9864 - 1 0.00 0 answered
+hodos-rf-new-kinds 1.00 1.00 1.00 8258 8258 1 1.00 0 answered
+hodos-rf-new-provider 0.67 0.40 0.50 9064 9064 2 0.40 1 answered
+hodos-rf-regression-test 1.00 1.00 1.00 7865 - 0 0.00 0 answered
+hodos-rf-rename-and-document 0.25 0.50 0.33 9855 - 1 0.00 0 answered
+hodos-rf-research-advice 1.00 0.60 0.75 8792 8792 2 0.40 1 answered
+hodos-rf-status-contradiction 0.67 1.00 0.80 8525 8525 1 1.00 0 answered
+hodos-skip-generated-files 1.00 1.00 1.00 7865 - 0 0.00 0 answered
+totals: 18 with gold, recall 0.84, precision 0.69, f1 0.71; 2 controls, abstained 0.00; 179972 tokens read, 20 hops, 4 wrong-tool calls; a verb called in 0.75 of runs
+search: 925167 billed
+comparison: search against raw, 20 cases, 18 with gold, few cases
+precision: holds; f1 +0.24 (error 0.11), precision +0.24 (error 0.12), recall +0.33 (error 0.10); few cases
+tokens: holds; billed -77211.70 (error 18274.65), read -5020.45 (error 1860.55); few cases
+weaker model: unmeasured
+wins: yes

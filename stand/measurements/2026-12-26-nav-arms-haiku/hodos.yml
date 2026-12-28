@@ -1,0 +1,7 @@
+# Overlay of the stage A config; every other key is the tree's own hodos.yml at 07bdf78.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+nav:
+  arms: [flat, search, neighbours, tools]
+  seeds: 3
+  time-limit: 600
+  price: { input: 0.1, output: 0.5 }

@@ -1,0 +1,7 @@
+id: openspec-archive-folder-wrong-day
+task: 'A change archived shortly after midnight east of Greenwich gets yesterday''s day in its folder name; use the right calendar day.'
+gold: ['cli-archive#requirement:local-archive-date']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: OpenSpec
+commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239

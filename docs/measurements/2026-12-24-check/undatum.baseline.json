@@ -1,0 +1,919 @@
+{
+  "findings" : [ {
+    "gate" : "reachable",
+    "path" : "AGENTS.md",
+    "message" : "document `AGENTS.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "page `CHANGELOG.md` holds 720 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `**--flatten-nested** on inspect and file transforms …` holds 61 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `**--table / --sheet** on convert, inspect, …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `**ai commands** - AI-assisted workflows backed …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `**pipeline run** executes steps in-process (Typer argv …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `**undatum tui** — optional Textual explorer (pip install \"undatum[tui]\") …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `--autodoc with an unreachable AI provider …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `--filter accepts decimal numbers and quoted …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `--format-in was only used to pick …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Agent tools (undatum.tools) - 17 JSON-schema …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Agent tools for every operation — …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `CI runs on master (it was …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `CI tests the newest typer — …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `CSV headers on the DuckDB engine …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Cached results — stats, schema, sniff, …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Commands that write .csv, .json, .jsonl …` holds 60 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Comparison with other tools — scripts/compare_tools.py …` holds 57 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Deprecation warnings name 3.0 — deprecated …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Docs synced with iterabledata 1.0.14–1.0.18 — …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Documentation examples match the CLI: ai plan …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `DuckDB pushdown — rename, fill, replace, …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `DuckDB reads ORC and Arrow/Feather inputs …` holds 81 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Empty CSV fields on the DuckDB …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Extended database engines - db query and …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Faster commands on CSV/TSV/JSON/Parquet — iterabledata …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Faster record output — records are …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Faster stats on text columns — …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Generated reference — every command page …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Guides for csvkit and qsv users, …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Inputs with timestamps, intervals, decimals, 32-bit …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `JSON documents carry a schema id …` holds 63 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Locked dependency versions — uv.lock, which …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `No silent row loss on the …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Non-UTF-8 CSV in DuckDB — with …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `One AI stack — --autodoc on …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `One option vocabulary — --format-in, --format-out, …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `One set of type rules for …` holds 56 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Property constraints (required, unique, primaryKey, logicalType, …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Records on stdout keep the input's …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Release pipeline — tests, clean install, …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Reported types change where the commands …` holds 86 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Results with date columns are written …` holds 55 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Rule files are checked in DuckDB …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `SDK analysis methods run in DuckDB …` holds 78 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Schema drift detection — diff --schema OLD NEW (also …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Spreadsheets are read with fastexcel, with …` holds 58 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Streaming transforms — rename, fill, replace, …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Unknown names in validation rule files …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `Validation rule library — rule files …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `With --engine duckdb, CSV, JSON and Parquet …` holds 63 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `convert between CSV/TSV, JSON, JSON Lines …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `convert of nested records to CSV …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `convert, flatten, split, apply and validate …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `db load into ClickHouse and SQL Server …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `dedup runs in DuckDB when the …` holds 76 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `headers reads a CSV file's fields …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `migrate-script opt-out markers — text that …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `sort and count with the DuckDB …` holds 49 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `split rewritten — parts are written …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `stats gives the same profile on …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `stats reads the input a few …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "CHANGELOG.md",
+    "message" : "sentence `undatum quality — one report per dataset: …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "SECURITY.md",
+    "message" : "document `SECURITY.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/DATABASE_INGESTION_RESEARCH_REPORT.md",
+    "message" : "document `dev/docs/DATABASE_INGESTION_RESEARCH_REPORT.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/DATABASE_INGESTION_RESEARCH_REPORT.md",
+    "message" : "page `dev/docs/DATABASE_INGESTION_RESEARCH_REPORT.md` holds 1446 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/DATA_ENRICHMENT_RESEARCH_REPORT.md",
+    "message" : "document `dev/docs/DATA_ENRICHMENT_RESEARCH_REPORT.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/DATA_ENRICHMENT_RESEARCH_REPORT.md",
+    "message" : "page `dev/docs/DATA_ENRICHMENT_RESEARCH_REPORT.md` holds 645 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/DICTQUERY_REMOVAL_REVIEW.md",
+    "message" : "document `dev/docs/DICTQUERY_REMOVAL_REVIEW.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/DOC_COMMAND_IMPROVEMENT_REPORT.md",
+    "message" : "document `dev/docs/DOC_COMMAND_IMPROVEMENT_REPORT.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/ENGINE_AND_COMPETITOR_REVIEW_2026-10-28.md",
+    "message" : "document `dev/docs/ENGINE_AND_COMPETITOR_REVIEW_2026-10-28.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/IMPROVEMENT_PLAN_2026-06.md",
+    "message" : "document `dev/docs/IMPROVEMENT_PLAN_2026-06.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/PERFORMANCE_OPTIMIZATION.md",
+    "message" : "document `dev/docs/PERFORMANCE_OPTIMIZATION.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/PERFORMANCE_OPTIMIZATION.md",
+    "message" : "page `dev/docs/PERFORMANCE_OPTIMIZATION.md` holds 541 lines, over its budget of 500"
+  }, {
+    "gate" : "lines",
+    "path" : "dev/docs/PRODUCT_QUALITY_REVIEW_2026-09-18.md",
+    "message" : "citation `test_iterabledata_migration.py:235` names a line, which the next edit moves"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/PRODUCT_QUALITY_REVIEW_2026-09-18.md",
+    "message" : "document `dev/docs/PRODUCT_QUALITY_REVIEW_2026-09-18.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/PRODUCT_QUALITY_REVIEW_2026-09-18.md",
+    "message" : "sentence `Recommended action: run Phase 0 (correctness) …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/PROPOSAL_STATUS_SUMMARY.md",
+    "message" : "document `dev/docs/PROPOSAL_STATUS_SUMMARY.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/PROPOSAL_STATUS_SUMMARY.md",
+    "message" : "sentence `Many previously active changes were archived …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/REPOSITORY_ANALYSIS_2026-07-16.md",
+    "message" : "document `dev/docs/REPOSITORY_ANALYSIS_2026-07-16.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/REPOSITORY_ANALYSIS_2026-07-16.md",
+    "message" : "sentence `AGENTS.md is badly stale: claims version …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "lines",
+    "path" : "dev/docs/SCHEMA_COMMAND_REVIEW.md",
+    "message" : "citation `line 406 in core.py` names a line, which the next edit moves"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/SCHEMA_COMMAND_REVIEW.md",
+    "message" : "document `dev/docs/SCHEMA_COMMAND_REVIEW.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/SCHEMA_COMMAND_REVIEW.md",
+    "message" : "page `dev/docs/SCHEMA_COMMAND_REVIEW.md` holds 817 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/SCHEMA_IMPROVEMENTS_SUMMARY.md",
+    "message" : "document `dev/docs/SCHEMA_IMPROVEMENTS_SUMMARY.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/SELECT_COMMAND_REVIEW.md",
+    "message" : "document `dev/docs/SELECT_COMMAND_REVIEW.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/STATS_COMMAND_DUCKDB_IMPROVEMENT_REPORT.md",
+    "message" : "document `dev/docs/STATS_COMMAND_DUCKDB_IMPROVEMENT_REPORT.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/STATS_COMMAND_DUCKDB_IMPROVEMENT_REPORT.md",
+    "message" : "page `dev/docs/STATS_COMMAND_DUCKDB_IMPROVEMENT_REPORT.md` holds 622 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/STATS_COMMAND_DUCKDB_IMPROVEMENT_REPORT.md",
+    "message" : "sentence `✅ Maintains backward compatibility - Iterable …` holds 50 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/STATS_COMMAND_REVIEW.md",
+    "message" : "document `dev/docs/STATS_COMMAND_REVIEW.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/XSV_COMMANDS_RESEARCH_REPORT.md",
+    "message" : "document `dev/docs/XSV_COMMANDS_RESEARCH_REPORT.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/XSV_COMMANDS_RESEARCH_REPORT.md",
+    "message" : "page `dev/docs/XSV_COMMANDS_RESEARCH_REPORT.md` holds 1217 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/XSV_COMMANDS_RESEARCH_REPORT.md",
+    "message" : "sentence `The addition of commands inspired by …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "dev/docs/XSV_COMMANDS_RESEARCH_REPORT.md",
+    "message" : "sentence `✅ Streaming Architecture - Perfect for …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/mirothinker/DATAAPI_ADDING.md",
+    "message" : "document `dev/docs/mirothinker/DATAAPI_ADDING.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/mirothinker/DIFF_COMMAND_ADDING.md",
+    "message" : "document `dev/docs/mirothinker/DIFF_COMMAND_ADDING.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/mirothinker/EXTRACT_COMMAND_ADDING.md",
+    "message" : "document `dev/docs/mirothinker/EXTRACT_COMMAND_ADDING.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/mirothinker/FRICTIONLESS_PACKAGE_ADDITION.md",
+    "message" : "document `dev/docs/mirothinker/FRICTIONLESS_PACKAGE_ADDITION.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/mirothinker/MIROTHINKER_IMPROVEMENT_ROADMAP.md",
+    "message" : "document `dev/docs/mirothinker/MIROTHINKER_IMPROVEMENT_ROADMAP.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "dev/docs/undatum-improvement-recommendations.md",
+    "message" : "document `dev/docs/undatum-improvement-recommendations.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/GITHUB_PAGES_SETUP.md",
+    "message" : "document `docs/GITHUB_PAGES_SETUP.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/ai.md",
+    "message" : "document `docs/docs/commands/ai.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/analyze.md",
+    "message" : "document `docs/docs/commands/analyze.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/api.md",
+    "message" : "document `docs/docs/commands/api.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/apply.md",
+    "message" : "document `docs/docs/commands/apply.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/cache.md",
+    "message" : "document `docs/docs/commands/cache.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/cat.md",
+    "message" : "document `docs/docs/commands/cat.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/commands.md",
+    "message" : "document `docs/docs/commands/commands.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/config.md",
+    "message" : "document `docs/docs/commands/config.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/convert.md",
+    "message" : "document `docs/docs/commands/convert.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/count.md",
+    "message" : "document `docs/docs/commands/count.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/db.md",
+    "message" : "document `docs/docs/commands/db.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/dedup.md",
+    "message" : "document `docs/docs/commands/dedup.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/commands/dedup.md",
+    "message" : "sentence `Reads: any readable format · Writes: …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/diff.md",
+    "message" : "document `docs/docs/commands/diff.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/doc.md",
+    "message" : "document `docs/docs/commands/doc.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/enum.md",
+    "message" : "document `docs/docs/commands/enum.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/examples.md",
+    "message" : "document `docs/docs/commands/examples.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/exclude.md",
+    "message" : "document `docs/docs/commands/exclude.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/explode.md",
+    "message" : "document `docs/docs/commands/explode.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/extensions.md",
+    "message" : "document `docs/docs/commands/extensions.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/extract.md",
+    "message" : "document `docs/docs/commands/extract.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/fill.md",
+    "message" : "document `docs/docs/commands/fill.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/fixlengths.md",
+    "message" : "document `docs/docs/commands/fixlengths.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/flatten.md",
+    "message" : "document `docs/docs/commands/flatten.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/fmt.md",
+    "message" : "document `docs/docs/commands/fmt.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/formats.md",
+    "message" : "document `docs/docs/commands/formats.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/frequency.md",
+    "message" : "document `docs/docs/commands/frequency.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/head.md",
+    "message" : "document `docs/docs/commands/head.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/headers.md",
+    "message" : "document `docs/docs/commands/headers.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/index.md",
+    "message" : "document `docs/docs/commands/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/ingest.md",
+    "message" : "document `docs/docs/commands/ingest.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/join.md",
+    "message" : "document `docs/docs/commands/join.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/json-output.md",
+    "message" : "document `docs/docs/commands/json-output.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/mask.md",
+    "message" : "document `docs/docs/commands/mask.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/mcp.md",
+    "message" : "document `docs/docs/commands/mcp.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/migrate-script.md",
+    "message" : "document `docs/docs/commands/migrate-script.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/package.md",
+    "message" : "document `docs/docs/commands/package.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/pipeline.md",
+    "message" : "document `docs/docs/commands/pipeline.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/plot.md",
+    "message" : "document `docs/docs/commands/plot.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/plugins.md",
+    "message" : "document `docs/docs/commands/plugins.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/quality.md",
+    "message" : "document `docs/docs/commands/quality.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/rename.md",
+    "message" : "document `docs/docs/commands/rename.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/repack.md",
+    "message" : "document `docs/docs/commands/repack.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/replace.md",
+    "message" : "document `docs/docs/commands/replace.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/reverse.md",
+    "message" : "document `docs/docs/commands/reverse.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/sample.md",
+    "message" : "document `docs/docs/commands/sample.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/schema-bulk.md",
+    "message" : "document `docs/docs/commands/schema-bulk.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/schema-drift.md",
+    "message" : "document `docs/docs/commands/schema-drift.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/commands/schema-drift.md",
+    "message" : "sentence `Types are normalized (integer, number, boolean, …` holds 68 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/schema.md",
+    "message" : "document `docs/docs/commands/schema.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/search.md",
+    "message" : "document `docs/docs/commands/search.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/select.md",
+    "message" : "document `docs/docs/commands/select.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/shared-options.md",
+    "message" : "document `docs/docs/commands/shared-options.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/slice.md",
+    "message" : "document `docs/docs/commands/slice.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/sniff.md",
+    "message" : "document `docs/docs/commands/sniff.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/sort.md",
+    "message" : "document `docs/docs/commands/sort.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/split.md",
+    "message" : "document `docs/docs/commands/split.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/sql.md",
+    "message" : "document `docs/docs/commands/sql.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/stats.md",
+    "message" : "document `docs/docs/commands/stats.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/table.md",
+    "message" : "document `docs/docs/commands/table.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/tail.md",
+    "message" : "document `docs/docs/commands/tail.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/transpose.md",
+    "message" : "document `docs/docs/commands/transpose.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/tui.md",
+    "message" : "document `docs/docs/commands/tui.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/commands/tui.md",
+    "message" : "sentence `help, o open, s profile, f …` holds 51 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/uniq.md",
+    "message" : "document `docs/docs/commands/uniq.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/validate-rules.md",
+    "message" : "document `docs/docs/commands/validate-rules.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/validate.md",
+    "message" : "document `docs/docs/commands/validate.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/commands/web.md",
+    "message" : "document `docs/docs/commands/web.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/development/community.md",
+    "message" : "document `docs/docs/development/community.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/development/error-handling.md",
+    "message" : "document `docs/docs/development/error-handling.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/development/releasing.md",
+    "message" : "document `docs/docs/development/releasing.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/formats/index.md",
+    "message" : "document `docs/docs/formats/index.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/basic-usage.md",
+    "message" : "document `docs/docs/getting-started/basic-usage.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/benchmarks.md",
+    "message" : "document `docs/docs/getting-started/benchmarks.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/best-practices.md",
+    "message" : "document `docs/docs/getting-started/best-practices.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/cheat-sheet.md",
+    "message" : "document `docs/docs/getting-started/cheat-sheet.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/cookbook.md",
+    "message" : "document `docs/docs/getting-started/cookbook.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/from-csvkit.md",
+    "message" : "document `docs/docs/getting-started/from-csvkit.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/from-qsv.md",
+    "message" : "document `docs/docs/getting-started/from-qsv.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/installation.md",
+    "message" : "document `docs/docs/getting-started/installation.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/migrating-to-2.md",
+    "message" : "document `docs/docs/getting-started/migrating-to-2.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "links",
+    "path" : "docs/docs/getting-started/performance.md",
+    "message" : "link `#duckdb-pushdown` reaches no heading `duckdb-pushdown` in docs/docs/getting-started/performance.md"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/performance.md",
+    "message" : "document `docs/docs/getting-started/performance.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/getting-started/performance.md",
+    "message" : "sentence `CSV in another encoding than UTF-8 …` holds 41 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/getting-started/performance.md",
+    "message" : "sentence `Commands that run in DuckDB do …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/quick-start.md",
+    "message" : "document `docs/docs/getting-started/quick-start.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/troubleshooting.md",
+    "message" : "document `docs/docs/getting-started/troubleshooting.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/getting-started/when-to-use.md",
+    "message" : "document `docs/docs/getting-started/when-to-use.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/ai.md",
+    "message" : "document `docs/docs/integrations/ai.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/cloud.md",
+    "message" : "document `docs/docs/integrations/cloud.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/data-api.md",
+    "message" : "document `docs/docs/integrations/data-api.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/mcp.md",
+    "message" : "document `docs/docs/integrations/mcp.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/integrations/mcp.md",
+    "message" : "sentence `Every data operation of the CLI's …` holds 52 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/plugins.md",
+    "message" : "document `docs/docs/integrations/plugins.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/sdk-reference.md",
+    "message" : "document `docs/docs/integrations/sdk-reference.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/integrations/sdk-reference.md",
+    "message" : "page `docs/docs/integrations/sdk-reference.md` holds 625 lines, over its budget of 500"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/integrations/sdk.md",
+    "message" : "document `docs/docs/integrations/sdk.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/integrations/sdk.md",
+    "message" : "sentence `DuckDB would type JSON values (dates …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "docs/docs/integrations/sdk.md",
+    "message" : "sentence `write(), count(), head(), uniq(), frequency(), schema(), …` holds 54 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/license.md",
+    "message" : "document `docs/docs/license.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/use-cases/agents-and-mcp.md",
+    "message" : "document `docs/docs/use-cases/agents-and-mcp.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/use-cases/data-pipelines.md",
+    "message" : "document `docs/docs/use-cases/data-pipelines.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/use-cases/format-conversion.md",
+    "message" : "document `docs/docs/use-cases/format-conversion.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/use-cases/quality-and-packaging.md",
+    "message" : "document `docs/docs/use-cases/quality-and-packaging.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "docs/docs/use-cases/sql-and-analytics.md",
+    "message" : "document `docs/docs/use-cases/sql-and-analytics.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "examples/api/api-example.md",
+    "message" : "document `examples/api/api-example.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "reachable",
+    "path" : "examples/doc/doc.md",
+    "message" : "document `examples/doc/doc.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/add-2026-10-review-roadmap/proposal.md",
+    "message" : "change `openspec/changes#change:add-2026-10-review-roadmap` holds 3603 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/add-2026-10-review-roadmap/proposal.md",
+    "message" : "sentence `The 2026-10-07 repository review (\"undatum: углублённый …` holds 48 words, over its budget of 40"
+  }, {
+    "gate" : "structure",
+    "path" : "openspec/changes/add-2026-10-review-roadmap/proposal.md",
+    "message" : "structure `Phase | Change | Review finding` is claimed by no node rule and no ignore rule"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/add-repack-effort-trials/proposal.md",
+    "message" : "change `openspec/changes#change:add-repack-effort-trials` holds 1226 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/refactor-streaming-operations-core/design.md",
+    "message" : "sentence `to_sql returns None whenever the SQL …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/refactor-streaming-operations-core/proposal.md",
+    "message" : "change `openspec/changes#change:refactor-streaming-operations-core` holds 2582 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/refactor-streaming-operations-core/specs/data-processing/spec.md",
+    "message" : "sentence `Commands that transform records one at …` holds 45 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/update-project-documentation/proposal.md",
+    "message" : "change `openspec/changes#change:update-project-documentation` holds 2226 characters, over its budget of 1200"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/changes/update-project-documentation/proposal.md",
+    "message" : "sentence `User documentation is strong (81 Docusaurus …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "reachable",
+    "path" : "openspec/project.md",
+    "message" : "document `openspec/project.md` is linked from no document a root reaches"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "page `openspec/specs/data-processing/spec.md` holds 648 lines, over its budget of 500"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `Every command that writes records to …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `For CSV and TSV input, validate --rules …` holds 47 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `For DuckDB-readable inputs, stats SHALL compute …` holds 46 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `Operations with a SQL form, convert, …` holds 44 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `Values read as text (CSV, TSV, …` holds 70 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `When DuckDB's encodings extension is installed …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `With --engine auto, convert SHALL write the …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/data-processing/spec.md",
+    "message" : "sentence `undatum SHALL read local xlsx, xlsm, …` holds 43 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/distribution/spec.md",
+    "message" : "sentence `The package SHALL depend on a …` holds 42 words, over its budget of 40"
+  }, {
+    "gate" : "size",
+    "path" : "openspec/specs/sdk/spec.md",
+    "message" : "sentence `Dataset.count(), head(), uniq(), frequency() and schema() …` holds 48 words, over its budget of 40"
+  } ]
+}

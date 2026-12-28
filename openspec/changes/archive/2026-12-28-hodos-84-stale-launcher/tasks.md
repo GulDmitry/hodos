@@ -1,0 +1,1 @@
+- [x] The launcher rebuilds when a source under `harness/src/main`, `harness/build.gradle` or `gradle/libs.versions.toml` is newer than `harness/build/hodos-loop.built`

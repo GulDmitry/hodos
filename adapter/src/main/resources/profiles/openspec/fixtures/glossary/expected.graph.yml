@@ -1,0 +1,4 @@
+nodes:
+  - {id: '#term:ledger', kind: term, file: glossary.md, lines: 5-5,
+     fields: {Aliases: 'book, journal', Definition: The book of all postings., Term: ledger,
+     aliases: 'book, journal', definition: The book of all postings., title: ledger}}

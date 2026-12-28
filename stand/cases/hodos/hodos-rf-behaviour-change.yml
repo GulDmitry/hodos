@@ -1,0 +1,7 @@
+id: hodos-rf-behaviour-change
+task: 'Change what one command does and land it properly: the folder describing the change, the class the requirement points at, and the backlog entry it came from.'
+gold: ['spec-changes#requirement:a-behaviour-change-carries-its-change', 'spec-changes#requirement:a-built-requirement-names-its-code-anchor', 'spec-changes#requirement:a-task-names-the-requirement-it-continues', 'spec-changes#requirement:the-specs-validate-strictly']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a spec, a change, a task''s `Spec`'

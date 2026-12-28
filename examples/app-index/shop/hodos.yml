@@ -1,0 +1,5 @@
+layers:
+  openapi: [api/openapi.yaml]
+  routes: [ui/routes.yaml]
+app-index:
+  outward: ['POST /orders/*/send']

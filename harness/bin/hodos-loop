@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# hodos harness
+# Starts hodos's work loop from the repository it sits in. A mode runs from its own copy of the jars, so a rebuild under a
+# running loop cannot drop a class it still loads; a verb runs from the distribution, so a fix reaches it under a live loop.
+# A mode's JVM is supervised: an unexpected end starts it again, 3 times in 60 min at most, keeping the agents; its exit 0
+# (a budget stop, --done, a crash-stop), 2 (refused to start) and 130 (the owner's Ctrl+C) end the loop.
+set -euo pipefail
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+DIST="$REPO/harness/build/install/hodos-loop/lib"
+STATE="$REPO/local/loop"
+BUILT="$REPO/harness/build/hodos-loop.built"
+if [[ ! -d "$DIST" || ! -e "$BUILT" ]] || [[ -n "$(find "$REPO/harness/src/main" "$REPO/harness/build.gradle" \
+  "$REPO/gradle/libs.versions.toml" -newer "$BUILT" -print -quit 2>/dev/null)" ]]; then
+  "$REPO/gradlew" -p "$REPO" -q :harness:installDist >&2
+  touch "$BUILT"
+fi
+mkdir -p "$STATE"
+run() { java -Dhodos.loop.repository="$REPO" -cp "$1/*" dev.hodos.harness.Main "${@:2}"; }
+# The supervisor's lines go to loop.log too, UTC-stamped like the JVM's.
+say() { echo "$1" >&2; printf '%s %s\n' "$(date -u +%FT%TZ)" "$1" >>"$STATE/loop.log"; }
+case "${1:-}" in
+  todo | support)
+    for copy in "$STATE"/lib.*; do
+      [[ ! -e "$copy" ]] || kill -0 "${copy##*.}" 2>/dev/null || rm -rf "$copy"
+    done
+    lib="$STATE/lib.$$"
+    cp -R "$DIST" "$lib"
+    printf '%s\n' "$$" >"$STATE/pid"
+    trap 'rm -rf "$lib" "$STATE/pid"' EXIT
+    export HODOS_LOOP_PID=$$
+    # Started in the background, the JVM ignores Ctrl+C, which reaches the session; the mark tells the JVM. A TERM or HUP
+    # from outside ends the JVM, and the restart below takes over.
+    child="" signalled=""
+    trap ': >"$STATE/interrupted"; signalled=1' INT
+    trap '[[ -z "$child" ]] || kill -TERM "$child" 2>/dev/null || true; signalled=1' TERM HUP
+    while true; do
+      run "$lib" "$@" <&0 &
+      child=$!
+      status=0
+      while true; do
+        signalled=""
+        wait "$child" || status=$?
+        [[ -n "$signalled" ]] || break
+        status=0
+      done
+      child=""
+      case "$status" in 0 | 2 | 130) exit "$status" ;; esac
+      now="$(date +%s)"
+      recent="$(awk -v now="$now" 'now - $1 < 3600' "$STATE/restarts" 2>/dev/null || true)"
+      if [[ "$(grep -c . <<<"$recent" || true)" -ge 3 ]]; then
+        say "hodos-loop: the JVM ended with status $status; restart limit reached (3 in 60 min), stopped."
+        run "$lib" --stop-all || true
+        exit "$status"
+      fi
+      { [[ -z "$recent" ]] || echo "$recent"; echo "$now"; } >"$STATE/restarts"
+      say "hodos-loop: the JVM ended with status $status; restarting, $(grep -c . "$STATE/restarts") of 3 in 60 min."
+      : >"$STATE/restarting"
+    done
+    ;;
+esac
+run "$DIST" "$@"

@@ -1,0 +1,6 @@
+id: hodos-glossary-shared-alias
+task: 'Report two glossary entries that share a name or an alias, or one entry written twice with different wording.'
+gold: ['consistency#requirement:one-term-has-one-meaning']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: hodos

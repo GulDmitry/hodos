@@ -4,7 +4,9 @@
 
 ## Status
 
-Accepted 2026-12-23.
+Accepted 2026-12-23. The "same four" verbs of the MCP server are superseded by
+[0023](0023-the-mcp-server-speaks-http-and-both-eras.md). The Chroma bullet below is reopened by
+[0027](0027-the-flat-index-holds-without-the-close-distractor-claim.md).
 
 ## Context
 

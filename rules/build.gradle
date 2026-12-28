@@ -1,0 +1,19 @@
+plugins {
+    id 'hodos.conventions'
+    id 'hodos.rule-inputs'
+}
+
+// The rule tests: no main code, only tests reading every source set of every module, the rings' classes and the tree
+// (docs/decisions/0031). The rings do not see this module, and it needs only what its scanners read.
+dependencies {
+    testImplementation project(':core')
+    testImplementation project(':adapter')
+    testImplementation libs.archunit
+    testImplementation libs.javaparser.core
+    testImplementation libs.jackson.databind
+    testImplementation libs.jackson.dataformat.yaml
+}
+
+// The rule tests share one ArchUnit import of every module (`SharedCodeBase`); with the class path it resolves, the test
+// heap holds up to 540 MB after a collection, measured over a full run: past Gradle's default of 512 MB.
+tasks.named('test') { maxHeapSize = '1g' }

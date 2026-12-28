@@ -1,0 +1,198 @@
+plugins {
+    id 'hodos.conventions'
+}
+
+dependencies {
+    implementation platform(libs.junit.bom)
+    implementation 'org.junit.platform:junit-platform-launcher'
+}
+
+// FakeFlakyTest fails on purpose: only ReproductionTest runs it, through the launcher.
+tasks.named('test') {
+    exclude 'dev/hodos/buildtools/FakeFlakyTest*'
+}
+pitest {
+    excludedTestClasses = ['dev.hodos.buildtools.FakeFlakyTest']
+}
+
+// The build's checks with logic to test: no ring sees this module, and it sees none (docs/decisions/0013).
+
+// What hodos.root found changed: PIT runs on the modules owning a changed main class, PitestDiff judges their reports.
+def diff = rootProject.ext.pitestDiff
+def modules = diff.changedClasses.keySet()
+def against = "${diff.base} (${diff.forkPoint.take(12)})"
+if (modules.isEmpty()) {
+    def problem = diff.problem
+    tasks.register('pitestDiff') {
+        group = 'verification'
+        description = 'Mutates the main classes a change touches and fails on a survivor standing on a changed line.'
+        doLast {
+            if (problem) {
+                throw new GradleException(problem)
+            }
+            println "pitestDiff: no main line changed against ${against}"
+        }
+    }
+} else {
+    def changed = layout.buildDirectory.file('pitest-diff/changed.diff')
+    def changes = tasks.register('pitestDiffChanges', Exec) {
+        description = 'Writes the unified diff of the main sources against the fork point, no context lines.'
+        workingDir rootDir
+        // Fixed prefixes, no colour, no external tool, no quoting: the user's git configuration must not change the text.
+        commandLine 'git', '-c', 'core.quotePath=false', 'diff', '--no-ext-diff', '--no-color', '--src-prefix=a/', '--dst-prefix=b/',
+            '-U0', diff.forkPoint, '--', '*/src/main/java/*.java'
+        outputs.file(changed)
+        outputs.upToDateWhen { false } // the working tree is its input
+        doFirst { standardOutput = new FileOutputStream(changed.get().asFile) }
+        doLast { standardOutput.close() }
+    }
+    def untracked = layout.buildDirectory.file('pitest-diff/untracked.txt')
+    def untrackedText = diff.untracked.collect { "${it}\n" }.join('')
+    // The file the CHANGEDLINES filter of `mutation-scope` reads: a mutant off the diff is never run (docs/decisions/0030).
+    // Its bytes are the same for the same diff, so every task reading it stays up to date.
+    def lines = layout.buildDirectory.file('pitest-diff/changed-lines.txt')
+    tasks.register('pitestDiffLines', JavaExec) {
+        description = 'Writes the changed lines of the diff as the rows the mutation filter reads.'
+        dependsOn changes
+        inputs.file(changed)
+        inputs.property('untracked', untrackedText)
+        outputs.file(lines)
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'dev.hodos.buildtools.PitestLines'
+        doFirst {
+            untracked.get().asFile.text = untrackedText
+            args changed.get().asFile, untracked.get().asFile, lines.get().asFile
+        }
+    }
+    tasks.register('pitestDiff', JavaExec) {
+        group = 'verification'
+        description = 'Mutates the main classes a change touches and fails on a survivor standing on a changed line.'
+        dependsOn changes, modules.collect { "${it}:pitest" }
+        // Judged once per diff: the same diff, reports and register give the same verdict, so a pass is served up to date.
+        inputs.file(changed)
+        inputs.property('untracked', untrackedText)
+        inputs.file(rootProject.file('gradle/mutants.tsv'))
+        inputs.files(modules.collect { project(it).layout.buildDirectory.file('reports/pitest/mutations.xml') }).optional()
+        outputs.file(untracked)
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'dev.hodos.buildtools.PitestDiff'
+        args changed.get().asFile, untracked.get().asFile, rootProject.file('gradle/mutants.tsv')
+        args modules.collect { project(it).layout.buildDirectory.file('reports/pitest/mutations.xml').get().asFile }
+        doFirst {
+            untracked.get().asFile.text = untrackedText
+            println "pitestDiff: judging the lines changed against ${against}"
+        }
+        doLast { println 'pitestDiff: no survivor on a changed line' }
+    }
+}
+
+// A fix's postmortem: the commits since hodos.root's fork point, judged against all of history; a local gate on a clean
+// HEAD judges none, CI judges the pull request.
+def fixLogs = ['change': "${diff.forkPoint}..HEAD", 'history': 'HEAD'].collectEntries { name, range ->
+    def log = layout.buildDirectory.file("fix-trailers/${name}.log")
+    [(name): [log, tasks.register("fixTrailers${name.capitalize()}", Exec) {
+        description = "Writes the sha, author date and trailers of the commits of ${range}."
+        workingDir rootDir
+        // The format Commit.log reads; no signature or colour from the user's git configuration.
+        commandLine 'git', '-c', 'log.showSignature=false', 'log', '--no-color',
+            '--format=%H%x1f%aI%x1f%(trailers:only,unfold,separator=%x1d,key_value_separator=%x1c)%x1e', range
+        outputs.file(log)
+        outputs.upToDateWhen { false } // the history is its input
+        doFirst {
+            if (diff.problem) {
+                throw new GradleException(diff.problem)
+            }
+            standardOutput = new FileOutputStream(log.get().asFile)
+        }
+        doLast { standardOutput.close() }
+    }]]
+}
+tasks.register('checkFixTrailers', JavaExec) {
+    group = 'verification'
+    description = 'Fails on a fix without Class, Uncaught or Prevents, or a repeated class prevented by a scenario alone.'
+    dependsOn fixLogs.values().collect { it[1] }
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.buildtools.FixTrailers'
+    args fixLogs.change[0].get().asFile, fixLogs.history[0].get().asFile
+}
+
+// The tests a change reaches, as one `./gradlew` line; a changed main class no test reaches is named on stderr.
+def changedFiles = layout.buildDirectory.file('tests-for/changed.txt')
+def untrackedFiles = layout.buildDirectory.file('tests-for/untracked.txt')
+def changedFilesTask = tasks.register('testsForChanged', Exec) {
+    description = 'Writes the files changed against the fork point.'
+    workingDir rootDir
+    commandLine 'git', '-c', 'core.quotePath=false', 'diff', '--no-color', '--name-only', '--diff-filter=d', diff.forkPoint
+    outputs.file(changedFiles)
+    outputs.upToDateWhen { false } // the working tree is its input
+    doFirst { standardOutput = new FileOutputStream(changedFiles.get().asFile) }
+    doLast { standardOutput.close() }
+}
+def untrackedFilesTask = tasks.register('testsForUntracked', Exec) {
+    description = 'Writes the untracked files, ignored ones left out.'
+    workingDir rootDir
+    commandLine 'git', '-c', 'core.quotePath=false', 'ls-files', '--others', '--exclude-standard'
+    outputs.file(untrackedFiles)
+    outputs.upToDateWhen { false }
+    doFirst { standardOutput = new FileOutputStream(untrackedFiles.get().asFile) }
+    doLast { standardOutput.close() }
+}
+tasks.register('testsFor', JavaExec) {
+    group = 'verification'
+    description = 'Prints the ./gradlew line running the tests a change reaches.'
+    dependsOn changedFilesTask, untrackedFilesTask
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.buildtools.TestsFor'
+    args rootDir, changedFiles.get().asFile, untrackedFiles.get().asFile
+}
+
+// A class fixed again and again is a design to change: the fix commits of the last 300 commits, counted per main class.
+def fixHistory = layout.buildDirectory.file('hot-spots/fixes.log')
+def shallow = layout.buildDirectory.file('hot-spots/shallow.txt')
+def fixHistoryTask = tasks.register('hotSpotsHistory', Exec) {
+    description = 'Writes the last 300 commits with their trailers and files, fixups left out.'
+    workingDir rootDir
+    // A fixup carries no trailer until it is squashed into its task's commit; counted, it pushes fixes out of the window.
+    commandLine 'git', '-c', 'core.quotePath=false', '-c', 'log.showSignature=false', 'log', '--no-color', '-n', '300',
+        '--invert-grep', '--grep=^fixup! ',
+        '--name-only', '--format=%x1e%H%x1f%aI%x1f%(trailers:only,unfold,separator=%x1d,key_value_separator=%x1c)%x1f'
+    outputs.file(fixHistory)
+    outputs.upToDateWhen { false } // the history is its input
+    doFirst { standardOutput = new FileOutputStream(fixHistory.get().asFile) }
+    doLast { standardOutput.close() }
+}
+def shallowTask = tasks.register('hotSpotsShallow', Exec) {
+    description = 'Writes whether the checkout is shallow.'
+    workingDir rootDir
+    commandLine 'git', 'rev-parse', '--is-shallow-repository'
+    outputs.file(shallow)
+    outputs.upToDateWhen { false }
+    doFirst { standardOutput = new FileOutputStream(shallow.get().asFile) }
+    doLast { standardOutput.close() }
+}
+tasks.register('hotSpots', JavaExec) {
+    group = 'verification'
+    description = 'Fails when a class has more fix commits in the last 300 commits than hotSpots.max, or fewer: the maximum is a ratchet.'
+    dependsOn fixHistoryTask, shallowTask
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.buildtools.HotSpots'
+    args rootDir, fixHistory.get().asFile, providers.gradleProperty('hotSpots.max').get(), shallow.get().asFile
+}
+
+// The refresh's two records, generated and read by their own classes.
+tasks.register('measurementsIndex', JavaExec) {
+    group = 'verification'
+    description = 'Renders docs/measurements.md from the topic pages under docs/measurements/ and fails on a differing committed index.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.buildtools.MeasurementsIndex'
+    args rootProject.file('docs/measurements'), rootProject.file('docs/measurements.md')
+}
+tasks.named('check') { dependsOn 'measurementsIndex', 'hotSpots' }
+tasks.register('mutationScore', JavaExec) {
+    group = 'verification'
+    description = 'Prints the mutation score of a whole pitest run: killed over all, less the equivalent rows of gradle/mutants.tsv.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.buildtools.MutationScore'
+    args rootProject.file('gradle/mutants.tsv')
+    args rootProject.subprojects.collect { it.layout.buildDirectory.file('reports/pitest/mutations.xml').get().asFile }
+}

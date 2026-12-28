@@ -1,0 +1,7 @@
+id: jagt-second-process-same-checkout
+task: 'Two production processes pointed at the same checkout must not both run: turn the second away and clear the claim of one that crashed.'
+gold: ['instances#requirement:one-live-instance-works-on-a-repository']
+class: single
+owes: 'index#requirement:open-returns-one-to-five-nodes-verbatim'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

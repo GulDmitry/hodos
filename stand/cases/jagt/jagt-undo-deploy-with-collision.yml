@@ -1,0 +1,7 @@
+id: jagt-undo-deploy-with-collision
+task: 'Undo the most recent deployment of a task, including the case where taking the merge out collides with later commits.'
+gold: ['revert#requirement:revert-takes-out-the-last-deploy-or-refuses', 'revert#requirement:a-revert-that-conflicts-goes-to-the-session']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

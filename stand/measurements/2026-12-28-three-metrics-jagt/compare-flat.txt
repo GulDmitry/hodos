@@ -1,0 +1,14 @@
+case recall precision f1 tokens first-gold hops gold-share wrong-tool ending
+jagt-cap-button-press-file 1.00 1.00 1.00 10611 - 0 0.00 0 answered
+jagt-cog-modal-new-heading 1.00 0.13 0.22 10611 - 0 0.00 0 answered
+jagt-identity-provider-login 1.00 0.67 0.80 10611 - 0 0.00 0 answered
+jagt-key-for-self-hosted-completions 1.00 0.25 0.40 10611 - 0 0.00 0 answered
+jagt-model-without-tariff 1.00 1.00 1.00 10611 - 0 0.00 0 answered
+jagt-self-deploy-once 1.00 1.00 1.00 10611 - 0 0.00 0 answered
+totals: 6 with gold, recall 1.00, precision 0.67, f1 0.74; 0 controls, abstained 0.00; 63666 tokens read, 0 hops, 0 wrong-tool calls; a verb called in 0.00 of runs
+flat: 17240 billed
+comparison: flat against raw, 6 cases, 6 with gold, few cases
+precision: holds; f1 +0.10 (error 0.21), precision +0.06 (error 0.23), recall +0.33 (error 0.21); few cases
+tokens: holds; billed -27721.32 (error 4209.31), read -32633.00 (error 518.64); few cases
+weaker model: unmeasured
+wins: yes

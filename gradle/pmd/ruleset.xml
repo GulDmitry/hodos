@@ -23,6 +23,11 @@
       <property name="extraAssertMethodNames" value="check"/>
     </properties>
   </rule>
+  <rule ref="category/java/errorprone.xml/TestClassWithoutTestCases">
+    <properties>
+      <property name="testClassPattern" value="^(?:.*\.)?.*Tests?$|^(?:.*\.)?.*TestCase$"/>
+    </properties>
+  </rule>
   <rule ref="category/java/codestyle.xml">
     <exclude name="ShortClassName"/>
     <exclude name="ShortMethodName"/>
@@ -37,6 +42,7 @@
     <exclude name="OnlyOneReturn"/>
     <exclude name="UnnecessaryFullyQualifiedName"/>
     <exclude name="UselessParentheses"/>
+    <exclude name="LongVariable"/>
   </rule>
   <rule ref="category/java/design.xml">
     <exclude name="LawOfDemeter"/>
@@ -50,6 +56,7 @@
     <exclude name="UncommentedEmptyMethodBody"/>
   </rule>
   <rule ref="category/java/errorprone.xml">
+    <exclude name="TestClassWithoutTestCases"/>
     <exclude name="AvoidDuplicateLiterals"/>
     <exclude name="AvoidDecimalLiteralsInBigDecimalConstructor"/>
     <exclude name="CompareObjectsWithEquals"/>
@@ -64,6 +71,8 @@
     <exclude name="UseConcurrentHashMap"/>
     <exclude name="DoubleCheckedLocking"/>
   </rule>
-  <rule ref="category/java/performance.xml"/>
+  <rule ref="category/java/performance.xml">
+    <exclude name="AvoidInstantiatingObjectsInLoops"/>
+  </rule>
   <rule ref="category/java/security.xml"/>
 </ruleset>

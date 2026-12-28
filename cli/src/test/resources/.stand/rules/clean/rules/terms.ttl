@@ -1,0 +1,12 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix h: <urn:hodos:graph:> .
+@prefix team: <urn:example:team:> .
+
+team:MentionsATerm a sh:NodeShape ;
+  sh:targetClass h:requirement ;
+  sh:property [
+    sh:path h:mentions ;
+    sh:qualifiedValueShape [ sh:class h:term ] ;
+    sh:qualifiedMinCount 1 ;
+    sh:message "mentions no term of the glossary"
+  ] .

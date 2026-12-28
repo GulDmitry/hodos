@@ -14,7 +14,7 @@ Accepted 2026-12-23.
 
 ## Decision
 
-- hodos writes its rule tests directly on ArchUnit and JUnit, in `cli/src/test/java/dev/hodos/rules/`.
+- hodos writes its rule tests directly on ArchUnit and JUnit, in `rules/src/test/java/dev/hodos/rules/`.
 - Each rule is one small test named in `AGENTS.md`; its limit is a literal in that test, its one home.
 - No cross-repository path and no copied source.
 

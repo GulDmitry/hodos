@@ -1,0 +1,27 @@
+{
+  "caseId" : "hodos-crawler-export",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "index#requirement:the-flat-index-is-exported-as-llms-txt",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "index#requirement:the-flat-index-is-exported-as-llms-txt"
+      }
+    },
+    "tokens" : 135,
+    "opened" : [ "index#requirement:the-flat-index-is-exported-as-llms-txt" ],
+    "refused" : false
+  } ],
+  "hops" : 1,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "index#requirement:the-flat-index-is-exported-as-llms-txt" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

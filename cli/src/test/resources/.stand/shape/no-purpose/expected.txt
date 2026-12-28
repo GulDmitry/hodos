@@ -1,0 +1,1 @@
+openspec/specs/pages/spec.md:1: capability `pages#capability:pages` holds no Purpose [shape]

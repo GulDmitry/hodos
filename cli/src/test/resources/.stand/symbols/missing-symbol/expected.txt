@@ -1,0 +1,1 @@
+openspec/specs/demo/spec.md:9: symbol `OldGate` of `demo#requirement:links-are-checked` is declared in no source root [symbols]

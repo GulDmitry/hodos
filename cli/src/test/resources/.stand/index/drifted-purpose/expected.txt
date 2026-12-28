@@ -1,0 +1,1 @@
+openspec/specs/README.md:6: row of capability `pages#capability:pages` holds a Purpose other than its spec's [index]

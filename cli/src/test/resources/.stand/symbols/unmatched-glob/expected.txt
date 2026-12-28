@@ -1,0 +1,1 @@
+openspec/specs/demo/spec.md:1: glob `gone/**` of capability `demo` matches no file [symbols]

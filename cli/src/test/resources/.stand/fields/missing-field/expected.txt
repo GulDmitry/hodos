@@ -1,0 +1,1 @@
+openspec/specs/orders/spec.md:9: field `orders.memo` of `orders#requirement:orders-keep-a-note` is held by no schema [fields]

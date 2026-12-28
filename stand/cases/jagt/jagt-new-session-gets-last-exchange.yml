@@ -1,0 +1,7 @@
+id: jagt-new-session-gets-last-exchange
+task: 'A new session that replaces a silent one should also receive the last things the human and the model said, within a character budget.'
+gold: ['cold-prompts#requirement:a-fresh-start-carries-the-old-conversation']
+class: distractor
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

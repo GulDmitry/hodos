@@ -1,0 +1,7 @@
+id: undatum-status-after-ctrl-c
+task: A user who aborts a long conversion from the keyboard should get the conventional status of an aborted program.
+gold: ['error-handling#requirement:interrupt-exit-code']
+class: single
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: undatum
+commit: f2b043030405ff3b1d95a2c2900cbdedcf472d15

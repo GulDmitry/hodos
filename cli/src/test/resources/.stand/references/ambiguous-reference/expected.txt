@@ -1,0 +1,1 @@
+orders/notes.md:1: reference `R2` resolves to 2 declarations: billing/rules.md, shipping/rules.md [references]

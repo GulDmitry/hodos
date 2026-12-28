@@ -1,6 +1,7 @@
 plugins {
     id 'hodos.conventions'
     id 'application'
+    id 'org.graalvm.buildtools.native'
 }
 
 // The assembly: the only module that sees every ring.
@@ -8,18 +9,80 @@ dependencies {
     implementation project(':core')
     implementation project(':check')
     implementation project(':nav')
+    implementation project(':advise')
+    implementation project(':proof')
     implementation project(':adapter')
     implementation libs.picocli
-    testImplementation libs.archunit
+    // Writes each command's reflection metadata for the native image.
+    annotationProcessor libs.picocli.codegen
+    // JGit and json-schema-validator log through SLF4J, which prints a notice on standard error
+    // when no provider is on the class path.
+    runtimeOnly libs.slf4j.nop
+    testImplementation libs.jgit
 }
 
 application {
     mainClass = 'dev.hodos.cli.Hodos'
     applicationName = 'hodos'
+    applicationDefaultJvmArgs = [nativeAccess]
 }
 
 tasks.named('jar') {
     manifest { attributes 'Implementation-Version': project.version }
+}
+
+// The tool key: a digest of every ring's classes and resources and the runtime jars' names. A resource in a folder of its
+// own, not a manifest attribute: tests, the own runs and the native image run with no manifest.
+def classesDigest = configurations.create('classesDigest') {
+    canBeConsumed = false
+    description = 'ClassesDigest from build-tools, the class path of toolKey alone.'
+}
+dependencies.add(classesDigest.name, dependencies.project(path: ':build-tools'))
+def rings = [project] + configurations.implementation.dependencies.withType(ProjectDependency).collect { project(it.path) }
+rings.findAll { it != project }.each { evaluationDependsOn(it.path) }
+def toolKeyFolder = layout.buildDirectory.dir('tool-key')
+def toolKey = tasks.register('toolKey', JavaExec) {
+    description = 'Writes the tool key, the digest of what hodos runs, as the resource dev/hodos/cli/compose/tool-key.'
+    classpath = classesDigest
+    mainClass = 'dev.hodos.buildtools.ClassesDigest'
+    def folders = files(rings.collect { [it.sourceSets.main.output.classesDirs, it.tasks.named('processResources')] })
+    def jars = configurations.runtimeClasspath.incoming.artifactView {
+        componentFilter { it instanceof ModuleComponentIdentifier }
+    }.files
+    inputs.files(folders).withPropertyName('classes').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(jars).withPropertyName('jars').withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.dir(toolKeyFolder)
+    def key = toolKeyFolder.map { it.file('dev/hodos/cli/compose/tool-key') }
+    // The class path is resolved only once the task runs.
+    doFirst { JavaExec run ->
+        run.args([key.get().asFile.absolutePath] + folders.files*.absolutePath + jars.files*.absolutePath)
+    }
+}
+sourceSets.main.output.dir(toolKeyFolder, builtBy: toolKey)
+
+// The completion scripts the distribution ships: what `hodos completion` prints, written once at build time.
+def completionFolder = layout.buildDirectory.dir('completions')
+def completions = ['bash': 'hodos.bash', 'zsh': 'hodos.zsh'].collect { shell, file ->
+    tasks.register("completion${shell.capitalize()}", JavaExec) {
+        description = "Writes the ${shell} completion script, the output of hodos completion ${shell}."
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = application.mainClass
+        args 'completion', shell
+        def script = completionFolder.map { it.file(file) }
+        outputs.file(script).withPropertyName('script')
+        doFirst { JavaExec run ->
+            def target = script.get().asFile
+            target.parentFile.mkdirs()
+            run.standardOutput = new FileOutputStream(target)
+        }
+        doLast { JavaExec run -> run.standardOutput.close() }
+    }
+}
+tasks.matching { it.name == 'pitest' }.configureEach { dependsOn completions }
+distributions.main.contents { into('completions') { from(completions) } }
+tasks.named('test') {
+    inputs.files(completions).withPropertyName('completions')
+    systemProperty 'hodos.completions', completionFolder.get().asFile.absolutePath
 }
 
 // picocli fills these fields after construction.
@@ -28,56 +91,323 @@ tasks.withType(JavaCompile).configureEach {
             'picocli.CommandLine.Parameters,picocli.CommandLine.Spec')
 }
 
-// The rule tests read every source set of every module, and which checks the build gave each.
-// The rule tests judge the tree, not a mutant of it.
-pitest {
-    excludedTestClasses = ['dev.hodos.rules.*']
-}
+tasks.named('compileJava') { options.compilerArgs += ['-Aproject=hodos/cli'] }
 
-// Read once this module is evaluated: Spotless sets its targets only then.
-afterEvaluate {
-    def modules = rootProject.subprojects
-    modules.findAll { it != project }.each { evaluationDependsOn(it.path) }
-    def checked = modules.collectMany { module ->
-        module.sourceSets.collect { set ->
-            def compile = module.tasks.named(set.compileJavaTaskName).get()
-            def checks = []
-            if (compile.options.compilerArgs.containsAll(['-Xlint:all,-processing', '-Werror'])) checks << 'werror'
-            if (compile.options.errorprone.enabled.get()) checks << 'errorprone'
-            if (compile.options.errorprone.checks.get()['NullAway'] == net.ltgt.gradle.errorprone.CheckSeverity.ERROR) checks << 'nullaway'
-            if (module.tasks.named('spotlessJava').get().target.files.containsAll(set.allJava.files)) checks << 'spotless'
-            if (module.tasks.names.contains(set.getTaskName('checkstyle', null))) checks << 'checkstyle'
-            if (module.tasks.names.contains(set.getTaskName('pmd', null))) checks << 'pmd'
-            "${module.name}/src/${set.name}/java=${checks.join(',')}".toString()
+// The binary needs GraalVM's native-image: GRAALVM_HOME or JAVA_HOME names it (docs/decisions/0007).
+graalvmNative {
+    testSupport = false
+    metadataRepository { enabled = true }
+    binaries {
+        main {
+            imageName = 'hodos'
+            mainClass = application.mainClass
+            // The plugin builds a shared library by default wherever `java-library` is applied, as hodos.conventions does.
+            sharedLibrary = false
+            // The terminal probe calls libc through the foreign linker, which a native image allows only with this.
+            buildArgs.add(nativeAccess)
         }
     }
-    tasks.named('test') {
-        dependsOn modules.collectMany { module -> module.sourceSets.collect { "${module.path}:${it.classesTaskName}" } }
-        def classDirs = files(modules.collectMany { module -> module.sourceSets.collect { it.output.classesDirs } })
-        inputs.files(classDirs).withPropertyName('everyClass').withPathSensitivity(PathSensitivity.RELATIVE)
-        inputs.property('checked', checked)
-        inputs.files(fileTree(rootDir) {
-            include 'gradle/**'
-            include 'build-logic/*.txt'
-            include '*/src/**/*.java'
-        }).withPropertyName('ruleInputs').withPathSensitivity(PathSensitivity.RELATIVE)
-        systemProperty 'hodos.checked', checked.join(';')
-        systemProperty 'hodos.root', '..'
-        systemProperty 'hodos.classes', modules.collectMany { module ->
-            module.sourceSets.collect { rootDir.toPath().relativize(it.java.destinationDirectory.get().asFile.toPath()).toString() }
-        }.join(';')
+}
+
+// A test tagged `native` runs the binary, so only here: outside `gate`, which needs no GraalVM.
+tasks.named('test') { useJUnitPlatform { excludeTags 'native' } }
+
+tasks.register('nativeSmokeTest', Test) {
+    group = 'build'
+    description = 'Runs the native binary over the fixtures against the JVM distribution: same output, same exit code.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'native' }
+    jacoco { enabled = false }
+    inputs.files(tasks.named('nativeCompile')).withPropertyName('binary')
+    inputs.files(tasks.named('installDist')).withPropertyName('distribution')
+    systemProperty 'hodos.root', '..'
+    systemProperty 'hodos.native', layout.buildDirectory.file('native/nativeCompile/hodos').get().asFile.absolutePath
+    systemProperty 'hodos.jvm', layout.buildDirectory.file('install/hodos/bin/hodos').get().asFile.absolutePath
+}
+
+pitest {
+    excludedGroups = ['native']
+    jvmArgs.add("-Dhodos.completions=${layout.buildDirectory.dir('completions').get().asFile.absolutePath}".toString())
+    // A test reading hodos's own tree finds it as the test task gives it; PIT's minion gets no system property of its own.
+    jvmArgs.add("-Dhodos.root=${rootDir.absolutePath}".toString())
+}
+
+// The tests read hodos's own tree, examples and stand.
+tasks.named('test') {
+    inputs.files(fileTree(rootDir) {
+        include 'gradle/**'
+        include '*/src/test/resources/**'
+        include 'stand/**'
+        include 'examples/**'
+        include 'openspec/specs/**'
+        include 'AGENTS.md'
+    }).withPropertyName('tree').withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'hodos.root', '..'
+}
+
+// hodos over its own tree, each run a cacheable task: its inputs are the tree it reads and its classpath, its output the
+// report it prints, so an unchanged tree is taken from the build cache and a changed file runs it again.
+// Every `.gitignore` and `.gitattributes` steers which files hodos reads (settings.gradle lifts Gradle's default excludes
+// of them). Every environment variable hodos reads is one hodos.yml names as a key-variable, or the PATH.
+def ownTree = fileTree(rootDir) {
+    exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**', '**/.jqwik-database'
+    exclude '.hodos/index/**', '.hodos/cache/**', '.hodos/revisions/**'
+}
+def gitFiles = fileTree(rootDir) {
+    include '**/.gitignore', '**/.gitattributes'
+    exclude '**/build/**', '.gradle/**', '.git/**', '.claude/**', '.idea/**', '.vscode/**'
+}
+def keyVariables = (rootProject.file('hodos.yml').exists() ? rootProject.file('hodos.yml').text : '')
+        .findAll(/key-variable:\s*['"]?([A-Za-z0-9_]+)/) { all, name -> name }
+// The own runs keep hodos's cache in .hodos/cache, no input of theirs. A release run, `-PnoCache`, runs uncached:
+// `--rerun-tasks` is no key of the configuration cache, so it cannot decide this.
+def uncached = providers.gradleProperty('noCache').present ? ['--no-cache'] : []
+def ownRun = { JavaExec task, String command, String failure, boolean silent, boolean quoted ->
+    task.group = 'verification'
+    task.classpath = sourceSets.main.runtimeClasspath
+    task.mainClass = application.mainClass
+    task.workingDir = rootDir
+    task.args([command] + uncached + ['.'])
+    task.inputs.files(ownTree).withPropertyName('tree').withPathSensitivity(PathSensitivity.RELATIVE)
+    task.inputs.files(gitFiles).withPropertyName('gitFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+    keyVariables.each { String name ->
+        task.inputs.property("environment.${name}", providers.environmentVariable(name).orElse(''))
+    }
+    // The agents gate runs the linter the PATH holds: another PATH may hold another release, or none.
+    task.inputs.property('environment.PATH', providers.environmentVariable('PATH').orElse(''))
+    def report = layout.buildDirectory.file("reports/hodos/${command}.txt")
+    task.outputs.file(report).withPropertyName('report')
+    task.outputs.cacheIf { true }
+    task.ignoreExitValue = true
+    // A file, not a stream held from configuration, which the configuration cache cannot store.
+    task.doFirst { JavaExec run ->
+        def file = report.get().asFile
+        file.parentFile.mkdirs()
+        run.standardOutput = new FileOutputStream(file)
+    }
+    task.doLast { JavaExec run ->
+        run.standardOutput.close()
+        def printed = report.get().asFile.text
+        if (run.executionResult.get().exitValue != 0 || (silent && printed)) {
+            throw new GradleException(quoted ? "${failure}:\n${printed}" : "${failure}: see standard error")
+        }
     }
 }
 
-tasks.register('checkOwnLinks', JavaExec) {
+// The fork point pitestDiff resolves is the revision drift compares with; none in a shallow checkout.
+def earlier = rootProject.ext.pitestDiff.forkPoint
+tasks.register('checkOwn', JavaExec) {
+    description = 'Runs every gate of hodos check over hodos itself, drift since the fork point.'
+    ownRun(it, 'check', "hodos check finds over hodos's own tree", false, true)
+    inputs.property('earlier', earlier)
+    if (earlier) {
+        args('--since', earlier)
+    }
+}
+
+tasks.register('profileTestOwn', JavaExec) {
     group = 'verification'
-    description = 'Runs hodos check links over hodos itself.'
+    description = 'Runs hodos profile test over each fixture of the built-in openspec profile.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
-    args 'check', 'links', rootDir.absolutePath
-    inputs.files(fileTree(rootDir) { include '**/*.md'; exclude '**/build/**' })
-        .withPropertyName('pages').withPathSensitivity(PathSensitivity.RELATIVE)
-    def marker = layout.buildDirectory.file('own-links/checked')
-    outputs.file(marker)
-    doLast { marker.get().asFile.text = 'ok\n' }
+    args 'profile', 'test', 'openspec', rootDir.absolutePath
+}
+
+tasks.register('profileTestCustom', JavaExec) {
+    group = 'verification'
+    description = 'Runs hodos profile test over the custom example profile: its fixture matches and every rule fires.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    args 'profile', 'test', 'custom', file("${rootDir}/examples").absolutePath, '--coverage'
+    // --coverage prints each rule no fixture fires and still exits 0, so any line printed fails here.
+    inputs.dir(rootProject.file('examples')).withPropertyName('examples').withPathSensitivity(PathSensitivity.RELATIVE)
+    def report = layout.buildDirectory.file('reports/hodos/profile-test-custom.txt')
+    outputs.file(report).withPropertyName('report')
+    doFirst { JavaExec run ->
+        def file = report.get().asFile
+        file.parentFile.mkdirs()
+        run.standardOutput = new FileOutputStream(file)
+    }
+    doLast { JavaExec run ->
+        run.standardOutput.close()
+        def printed = report.get().asFile.text
+        if (printed) {
+            throw new GradleException("hodos profile test custom finds:\n${printed}")
+        }
+    }
+}
+
+tasks.register('indexOwn', JavaExec) {
+    description = 'Runs hodos index over hodos\'s own tree: the flat index stays under its cap.'
+    // A cap passed is said on standard error and fails the task; the flat index is the report.
+    ownRun(it, 'index', "hodos index fails over hodos's own tree", false, false)
+    // The tree indexed twice, the second time with --rebuild into a second folder: the two folders are the same bytes.
+    mainClass = 'dev.hodos.cli.IndexOwn'
+}
+
+tasks.register('adviseOwn', JavaExec) {
+    description = 'Runs hodos advise over hodos\'s own tree: every recommendation is applied, none printed.'
+    // advise exits 0 whatever it prints, so a recommendation left standing fails here.
+    ownRun(it, 'advise', "hodos advise recommends over hodos's own tree", true, true)
+}
+
+// The synthetic shop's committed app index is what a rebuild writes, so a change of the app index shows in its diff.
+tasks.register('appIndexExample', JavaExec) {
+    group = 'verification'
+    description = 'Runs hodos app-index over examples/app-index/shop and fails when it differs from the committed one.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    def shop = rootProject.file('examples/app-index/shop')
+    def built = layout.buildDirectory.dir('app-index-example')
+    inputs.dir(shop).withPropertyName('shop').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(built).withPropertyName('built')
+    outputs.cacheIf { true }
+    argumentProviders.add({ ['app-index', shop.absolutePath, '--out', built.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+    doFirst { JavaExec run ->
+        built.get().asFile.deleteDir()
+        run.standardOutput = OutputStream.nullOutputStream()
+    }
+    doLast {
+        def committed = new File(shop, 'app-index')
+        def fresh = built.get().asFile
+        def names = { File root ->
+            root.exists() ? java.nio.file.Files.walk(root.toPath()).withCloseable { paths ->
+                paths.filter { java.nio.file.Files.isRegularFile(it) && it.fileName.toString() != 'draft.md' }.map { root.toPath().relativize(it).toString() }.toList()
+            } : []
+        }
+        def differing = (names(committed) + names(fresh)).unique().findAll { String name ->
+            def left = new File(committed, name)
+            def right = new File(fresh, name)
+            !left.exists() || !right.exists() || left.bytes != right.bytes
+        }
+        if (differing) {
+            throw new GradleException("examples/app-index/shop/app-index differs from a rebuild in: ${differing.join(', ')}; run hodos app-index over it")
+        }
+    }
+}
+
+// The synthetic organization's committed stores are what a rebuild writes, its hand-written draft.md pages apart; hodos check and advise find nothing in them.
+def orgExampleTree = rootProject.file('examples/org')
+def orgExampleBuilt = layout.buildDirectory.dir('org-example')
+tasks.register('orgExampleBuild', JavaExec) {
+    description = 'Runs hodos org generate over examples/org and fails when it differs from the committed stores.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    inputs.dir(orgExampleTree).withPropertyName('organization').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(orgExampleBuilt).withPropertyName('built')
+    outputs.cacheIf { true }
+    argumentProviders.add({ ['org', 'generate', orgExampleTree.absolutePath, '--out', orgExampleBuilt.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+    doFirst { JavaExec run ->
+        orgExampleBuilt.get().asFile.deleteDir()
+        run.standardOutput = OutputStream.nullOutputStream()
+    }
+    doLast {
+        def committed = new File(orgExampleTree, 'organization')
+        def fresh = orgExampleBuilt.get().asFile
+        def names = { File root ->
+            root.exists() ? java.nio.file.Files.walk(root.toPath()).withCloseable { paths ->
+                paths.filter { java.nio.file.Files.isRegularFile(it) && it.fileName.toString() != 'draft.md' }.map { root.toPath().relativize(it).toString() }.toList()
+            } : []
+        }
+        def differing = (names(committed) + names(fresh)).unique().findAll { String name ->
+            def left = new File(committed, name)
+            def right = new File(fresh, name)
+            !left.exists() || !right.exists() || left.bytes != right.bytes
+        }
+        if (differing) {
+            throw new GradleException("examples/org/organization differs from a rebuild in: ${differing.join(', ')}; run hodos org generate over it")
+        }
+    }
+}
+['check', 'advise'].each { String command ->
+    tasks.register("orgExample${command.capitalize()}", JavaExec) {
+        description = "Runs hodos ${command} over the stores of examples/org: any finding fails."
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = application.mainClass
+        dependsOn 'orgExampleBuild'
+        inputs.dir(orgExampleBuilt).withPropertyName('built').withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.file(layout.buildDirectory.file("reports/hodos/org-example-${command}.txt")).withPropertyName('report')
+        outputs.cacheIf { true }
+        ignoreExitValue = true
+        args([command, orgExampleBuilt.get().asFile.absolutePath])
+        def report = layout.buildDirectory.file("reports/hodos/org-example-${command}.txt")
+        doFirst { JavaExec run ->
+            def file = report.get().asFile
+            file.parentFile.mkdirs()
+            run.standardOutput = new FileOutputStream(file)
+        }
+        doLast { JavaExec run ->
+            run.standardOutput.close()
+            def printed = report.get().asFile.text
+            if (run.executionResult.get().exitValue != 0 || (command == 'advise' && printed)) {
+                throw new GradleException("hodos ${command} finds over the stores of examples/org:\n${printed}")
+            }
+        }
+    }
+}
+tasks.register('orgExample') {
+    group = 'verification'
+    description = 'Rebuilds the synthetic organization\'s stores and runs hodos check and advise over them.'
+    dependsOn 'orgExampleBuild', 'orgExampleCheck', 'orgExampleAdvise'
+}
+
+// The server over hodos's own tree, fed a fixed request list: what an agent reads first stays inside its budget.
+tasks.register('mcpOwn', JavaExec) {
+    description = 'Serves hodos\'s own tree over MCP with check on: instructions, descriptions and answers in their caps.'
+    ownRun(it, 'mcp', "hodos mcp fails over hodos's own tree", false, true)
+    mainClass = 'dev.hodos.cli.McpOwn'
+    args = ['mcp'] + uncached + ['--tree', '.', '--name', 'hodos', '--check']
+    def requests = file('src/own/mcp-requests.jsonl')
+    inputs.file(requests).withPropertyName('requests').withPathSensitivity(PathSensitivity.RELATIVE)
+    doFirst { JavaExec run -> run.standardInput = new FileInputStream(requests) }
+}
+
+// -Pminutes the expected minutes of each model; -Pcases, -Pmodels (folders of stand/models) and -Ptrees (corpus folders) comma lists.
+tasks.register('stand', JavaExec) {
+    group = 'measurement'
+    description = 'Runs hodos nav bench over the stand: the cases and models named, on the local or hosted model.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    workingDir = rootDir
+    def listed = { String name -> (findProperty(name) ?: '').toString().split(',').findAll() }
+    args(['nav', 'bench', 'stand/cases', '--tree', '.', '--minutes', (findProperty('minutes') ?: '0').toString()]
+            + listed('trees').collectMany { ['--tree', it] }
+            + (listed('cases') ? ['--cases', listed('cases').join(',')] : [])
+            + listed('models').collectMany { ['--model', "stand/models/${it}".toString()] })
+    outputs.upToDateWhen { false }
+}
+
+// The stand's score with no model: four tables under build/stand/. -Pstand the stand folder (default stand), -Ptrees a
+// comma list of name=tree corpora, name the folder of stand/cases; none given: hodos=. alone. Outside `gate`.
+tasks.register('standScore', JavaExec) {
+    group = 'measurement'
+    description = 'Scores the stand with no model: gates, retrieval, ablations and precision as tsv under build/stand/.'
+    dependsOn 'classes'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hodos.cli.StandScore'
+    workingDir = rootDir
+    def trees = (findProperty('trees') ?: 'hodos=.').toString().split(',').findAll()
+    args([rootDir.absolutePath, (gradle.startParameter.projectProperties['stand'] ?: 'stand'), 'cli/build/stand'] + trees)
+    systemProperty 'hodos.root', rootDir.absolutePath
+    inputs.dir(rootDir.toPath().resolve('cli/src/test/resources/.stand')).withPropertyName('plants')
+    outputs.dir(layout.buildDirectory.dir('stand'))
+}
+
+// -Pstand the measurement folder holding run.sh, -Pmodel a name its script reads. Runs the folder's script: its model
+// calls are the script's, so the task sits outside `gate` and starts no `nav` itself.
+tasks.register('standCompare', Exec) {
+    group = 'measurement'
+    description = 'Installs hodos and runs run.sh of the measurement folder given by -Pstand.'
+    dependsOn 'installDist'
+    def folder = findProperty('stand')
+    doFirst {
+        if (folder == null) throw new GradleException('standCompare needs -Pstand=<measurement folder>')
+        commandLine 'sh', "${folder}/run.sh".toString()
+    }
+    workingDir = rootDir
+    environment 'HODOS', layout.buildDirectory.file('install/hodos/bin/hodos').get().asFile.absolutePath
+    environment 'MODEL', (findProperty('model') ?: '').toString()
+    commandLine 'sh', '-c', 'false'
+    outputs.upToDateWhen { false }
 }

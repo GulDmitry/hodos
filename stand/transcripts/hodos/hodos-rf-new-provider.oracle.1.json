@@ -1,0 +1,49 @@
+{
+  "caseId" : "hodos-rf-new-provider",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "nav#requirement:a-model-is-called-through-a-port",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "nav#requirement:a-model-is-called-through-a-port"
+      }
+    },
+    "tokens" : 452,
+    "opened" : [ "nav#requirement:a-model-is-called-through-a-port" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm"
+      }
+    },
+    "tokens" : 331,
+    "opened" : [ "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "nav#requirement:a-run-is-scored-per-case",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "nav#requirement:a-run-is-scored-per-case"
+      }
+    },
+    "tokens" : 263,
+    "opened" : [ "nav#requirement:a-run-is-scored-per-case" ],
+    "refused" : false
+  } ],
+  "hops" : 3,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "nav#requirement:a-model-is-called-through-a-port", "nav#requirement:a-run-gives-the-model-a-task-and-the-tools-of-its-arm", "nav#requirement:a-run-is-scored-per-case" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

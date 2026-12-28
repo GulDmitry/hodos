@@ -1,0 +1,7 @@
+id: hodos-rf-new-gate
+task: 'Add a gate to the check command that reports a heading skipping a level, printed like every other problem it finds.'
+gold: ['check#requirement:a-gate-is-deterministic', 'check#requirement:a-gate-reads-the-graph', 'check#requirement:a-finding-is-one-line-and-the-exit-code-tells-the-outcome', 'check#requirement:findings-are-reported-for-a-human-and-as-json']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a gate, a finding, `hodos check`'

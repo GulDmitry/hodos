@@ -1,0 +1,3 @@
+# Docs
+
+[Rules](rules.md)

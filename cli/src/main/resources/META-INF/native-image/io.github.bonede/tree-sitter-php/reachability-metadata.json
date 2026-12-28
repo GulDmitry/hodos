@@ -1,0 +1,19 @@
+{
+  "resources": [
+    {
+      "glob": "lib/aarch64-linux-gnu-tree-sitter-php.so"
+    },
+    {
+      "glob": "lib/aarch64-macos-tree-sitter-php.dylib"
+    },
+    {
+      "glob": "lib/x86_64-linux-gnu-tree-sitter-php.so"
+    },
+    {
+      "glob": "lib/x86_64-macos-tree-sitter-php.dylib"
+    },
+    {
+      "glob": "lib/x86_64-windows-tree-sitter-php.dll"
+    }
+  ]
+}

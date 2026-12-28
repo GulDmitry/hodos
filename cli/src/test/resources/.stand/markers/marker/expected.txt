@@ -1,0 +1,1 @@
+openspec/specs/links/spec.md:9: marker `TBD` in `links#requirement:a-link-reaches-a-file` is unresolved [markers]

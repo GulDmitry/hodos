@@ -1,0 +1,1 @@
+openspec/specs/links/spec.md:8: requirements `links#requirement:a-link-reaches-a-file`, `pages#requirement:every-link-resolves` state the same clauses [duplicates]

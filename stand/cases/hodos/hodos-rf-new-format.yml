@@ -1,0 +1,7 @@
+id: hodos-rf-new-format
+task: 'Support a specification format whose identifiers sit in table rows, including one structure the declarative description cannot express, and prove it on sample trees.'
+gold: ['profile#requirement:a-format-is-a-profile-chosen-by-configuration', 'profile#requirement:node-rules-turn-structure-into-nodes', 'profile#requirement:what-a-profile-cannot-express-is-a-named-hook', 'profile#requirement:a-profile-is-tested-against-fixtures']
+class: several
+owes: 'index#requirement:route-names-the-capabilities-a-task-touches'
+corpus: hodos
+row: 'a format, a profile, a hook'

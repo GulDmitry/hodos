@@ -1,0 +1,31 @@
+n	id	label	actors where true
+1	agent-files#requirement:a-linter-not-found-or-stopped-gives-one-notice	true	linter, agents gate, other gates
+2	app-index#requirement:a-step-binds-an-operation-first-a-ui-route-only-where-none-covers-it	false	
+3	cache#requirement:an-entry-is-served-whole	false	
+4	change#requirement:hodos-diff-lists-what-changed	false	
+5	change#requirement:two-revisions-are-compared-by-canonical-id	false	
+6	check#requirement:a-gate-reads-the-graph	true	gate, check run printing notices
+7	check#requirement:findings-are-reported-as-sarif	true	sarif format, other commands refusing it
+8	check#requirement:no-prose-cites-a-line-number	false	
+9	check#requirement:pages-requirements-and-sentences-stay-within-their-budgets	false	
+10	check#requirement:the-code-a-spec-names-is-configured-under-one-key	false	
+11	check#requirement:the-tree-leaves-out-what-git-attributes-mark-generated	false	
+12	cli#requirement:a-usage-error-names-its-fix	false	
+13	consistency#requirement:a-build-target-is-declared-as-its-build-file-reads	false	
+14	consistency#requirement:a-clause-names-a-state	false	
+15	consistency#requirement:no-edge-kind-forms-a-cycle	false	
+16	graph#requirement:an-ambiguous-or-dangling-reference-is-a-finding-never-a-choice	false	
+17	index#requirement:a-generated-summary-is-served-only-while-it-is-fresh	true	summary store, nav arm, index and MCP
+18	index#requirement:dense-search-is-a-seam-that-is-off-by-default	false	
+19	index#requirement:kept-queries-are-searched-while-fresh	true	nav arm, index, search and MCP
+20	index#requirement:neighbours-follow-typed-edges	false	
+21	index#requirement:the-printed-index-takes-a-shape	false	
+22	loop#requirement:the-transcript-tells-context-growth-idle-time-and-late-messages	false	
+23	nav#requirement:a-model-answers-through-the-claude-code-cli-at-least-cost	false	
+24	org#requirement:a-call-to-another-service-is-a-fact-of-its-request-or-queue	false	
+25	org#requirement:a-scip-index-joins-repositories-and-is-never-run	false	
+26	org#requirement:code-facts-come-from-tree-sitter-queries-kept-as-data	false	
+27	profile#requirement:a-manifest-prefix-is-declared-by-a-node-rule	false	
+28	profile#requirement:an-ignore-rule-claims-a-heading-or-a-table	true	ignore rule, the openspec profile
+29	profile#requirement:the-configuration-is-one-file-at-the-root-of-the-tree	false	
+30	profile#requirement:the-openspec-profile-reads-a-glossary	false	

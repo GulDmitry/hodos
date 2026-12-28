@@ -1,0 +1,60 @@
+{
+  "caseId" : "hodos-rf-rename-and-document",
+  "arm" : "ORACLE",
+  "contextTokens" : 0,
+  "steps" : [ {
+    "call" : {
+      "id" : "check#requirement:every-code-symbol-a-spec-names-exists",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:every-code-symbol-a-spec-names-exists"
+      }
+    },
+    "tokens" : 269,
+    "opened" : [ "check#requirement:every-code-symbol-a-spec-names-exists" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "check#requirement:no-prose-cites-a-line-number",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:no-prose-cites-a-line-number"
+      }
+    },
+    "tokens" : 260,
+    "opened" : [ "check#requirement:no-prose-cites-a-line-number" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets"
+      }
+    },
+    "tokens" : 360,
+    "opened" : [ "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets" ],
+    "refused" : false
+  }, {
+    "call" : {
+      "id" : "spec-changes#requirement:a-built-requirement-names-its-code-anchor",
+      "tool" : "open",
+      "arguments" : {
+        "id" : "spec-changes#requirement:a-built-requirement-names-its-code-anchor"
+      }
+    },
+    "tokens" : 97,
+    "opened" : [ "spec-changes#requirement:a-built-requirement-names-its-code-anchor" ],
+    "refused" : false
+  } ],
+  "hops" : 4,
+  "outcome" : {
+    "ending" : "ANSWERED",
+    "named" : [ "check#requirement:every-code-symbol-a-spec-names-exists", "check#requirement:no-prose-cites-a-line-number", "check#requirement:pages-requirements-and-sentences-stay-within-their-budgets", "spec-changes#requirement:a-built-requirement-names-its-code-anchor" ],
+    "cause" : null
+  },
+  "usage" : {
+    "inputTokens" : 0,
+    "outputTokens" : 0
+  }
+}

@@ -1,0 +1,73 @@
+package dev.hodos.cli;
+
+import dev.hodos.adapter.openspec.OpenSpecFormat;
+import dev.hodos.cli.compose.ConfigurationAssembly;
+import dev.hodos.core.config.Configuration;
+import dev.hodos.core.config.ConfigurationException;
+import dev.hodos.core.org.draft.Acceptance;
+import dev.hodos.core.org.draft.Drafts;
+import dev.hodos.core.port.SpecTree;
+import dev.hodos.core.profile.ProfileException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.Callable;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+
+@Command(
+    name = "accept",
+    description =
+        "Accepts a drafted requirement: removes its draft marker and stamps the facts it"
+            + " specifies.",
+    mixinStandardHelpOptions = true)
+final class OrgAcceptCommand implements Callable<Integer> {
+
+  @Parameters(index = "0", paramLabel = "<requirement>", description = "The requirement's name.")
+  private String requirement = "";
+
+  @Option(
+      names = "--tree",
+      paramLabel = "<directory>",
+      description = "The organization tree. Default `.`.")
+  private Path root = Path.of(".");
+
+  @Spec private CommandSpec spec;
+
+  @Override
+  public Integer call() {
+    CodedTree.requireDirectory(spec, root);
+    try {
+      ConfigurationAssembly assembly = new ConfigurationAssembly();
+      Configuration configuration = assembly.configuration(root);
+      SpecTree tree = CodedTree.read(assembly, root, configuration);
+      List<String> pages =
+          CodedTree.documents(
+              tree, file -> file.endsWith("/" + Drafts.PAGE) || Drafts.PAGE.equals(file));
+      for (String page : pages) {
+        Optional<String> accepted =
+            tree.text(page)
+                .flatMap(text -> new Acceptance(new OpenSpecFormat()).accept(text, requirement));
+        if (accepted.isPresent()) {
+          Files.writeString(root.resolve(page), accepted.get());
+          spec.commandLine().getOut().printf("accepted `%s` in %s\n", requirement, page);
+          return 0;
+        }
+      }
+      throw new ParameterException(
+          spec.commandLine(),
+          "no draft page holds a requirement `" + requirement + "` under the draft marker");
+    } catch (ConfigurationException | ProfileException e) {
+      throw new ParameterException(spec.commandLine(), e.getMessage(), e);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot accept a draft under " + root, e);
+    }
+  }
+}

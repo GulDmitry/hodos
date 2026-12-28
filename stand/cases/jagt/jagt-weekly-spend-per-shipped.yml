@@ -1,0 +1,7 @@
+id: jagt-weekly-spend-per-shipped
+task: Change how the weekly figure of money spent for each shipped task is computed and where it is printed.
+gold: ['cost-per-accepted#requirement:a-week-s-cost-per-accepted-task-counts-every-task-s-spend', 'cost-per-accepted#requirement:a-week-s-cost-per-accepted-task-is-read-in-stats']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

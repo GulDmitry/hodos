@@ -1,0 +1,22 @@
+profile: glossary
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: glossary, glob: "*/glossary.md" }
+  - { id: spec, glob: "*/spec.md" }
+scopes:
+  corpus: {}
+  folder: { parent: corpus, from: directory }
+namespaces:
+  term: { declared-in: folder, reach: folder }
+  requirement: { declared-in: folder, reach: corpus }
+nodes:
+  - kind: term
+    in: glossary
+    select: table-row
+    id: { column: Term }
+    namespace: term
+    fields: { aliases: { column: Aliases }, definition: { column: Definition } }
+  - { kind: requirement, in: spec, select: heading, levels: [2], pattern: '^(?P<id>R\d+)\s+(?P<title>.+)$', namespace: requirement }
+mentions:
+  - { pattern: '\{(?P<id>[A-Za-z]+)\}', namespace: term, edge: mentions }

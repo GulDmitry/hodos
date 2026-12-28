@@ -1,0 +1,1 @@
+openspec/specs/pages/spec.md:8: requirement `pages#requirement:a-page-is-reachable` holds no scenario [shape]

@@ -12,9 +12,28 @@ pluginManagement {
 
 rootProject.name = 'hodos'
 
+// Every `.gitignore` and `.gitattributes` is an input of hodos's own cached runs, which Gradle's default excludes would drop.
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitignore')
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitattributes')
+
 // One module per ring, so the dependency rule is the compiler's (docs/decisions/0001).
 include 'core'
 include 'check'
 include 'nav'
+include 'advise'
+include 'proof'
 include 'adapter'
 include 'cli'
+
+// Build checks with logic to test sit beside the rings, under the same chain (docs/decisions/0013).
+include 'build-tools'
+include 'mutation-scope'
+
+// The Gradle plugin sits beside the rings too (docs/decisions/0016).
+include 'gradle-plugin'
+
+// The work loop sits beside them too: it orchestrates sessions, no gate, and the distribution must not ship it.
+include 'harness'
+
+// The rule tests sit beside them too: they judge the rings and the tree, and no ring sees them (docs/decisions/0031).
+include 'rules'

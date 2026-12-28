@@ -35,7 +35,7 @@ tasks.register('resolveAndLockAll') {
     description = 'Resolves every configuration; run with --write-locks after a dependency change.'
     notCompatibleWithConfigurationCache('resolves configurations at execution time')
     doLast {
-        configurations.findAll { it.canBeResolved }.each { it.resolve() }
+        configurations.matching { it.canBeResolved }.toList().each { it.resolve() }
     }
 }
 
@@ -92,8 +92,26 @@ pmd {
     consoleOutput = true
 }
 
+// PMD prints a file it cannot parse and passes, so that file goes unchecked; the gate fails on it.
+tasks.withType(Pmd).configureEach {
+    reports { xml.required = true }
+    def xml = reports.xml.outputLocation
+    doLast {
+        def unread = new groovy.xml.XmlSlurper().parse(xml.get().asFile).error
+        if (unread.size() > 0) {
+            throw new GradleException('PMD could not parse, so it checked nothing in:\n' +
+                unread.collect { "${it.@filename}: ${it.@msg.text().replaceFirst(/(?s)\s+Was expecting.*/, '')}" }.join('\n'))
+        }
+    }
+}
+
+// -Pquick is the turbo commit gate's (docs/decisions/0030): no property tests, no coverage, no mutants; the end gate never takes it.
+def quick = providers.gradleProperty('quick').isPresent()
 jacoco { toolVersion = versionOf('jacoco') }
-tasks.named('jacocoTestReport') { reports { xml.required = true } }
+// The linters and coverage hang on `check`, never on a test task, so `test` runs the tests alone.
+tasks.named('check') { dependsOn tasks.named('jacocoTestReport'), tasks.named('jacocoTestCoverageVerification') }
+tasks.named('jacocoTestReport') { reports { xml.required = true }; enabled = !quick }
+tasks.named('jacocoTestCoverageVerification') { enabled = !quick }
 tasks.named('jacocoTestCoverageVerification') {
     mustRunAfter tasks.named('jacocoTestReport')
     violationRules {
@@ -103,14 +121,27 @@ tasks.named('jacocoTestCoverageVerification') {
                 minimum = 0.80
             }
         }
+        // A class with a branch fails when no test reaches any of them; one with no branch gives no ratio and passes.
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.000001
+            }
+        }
     }
 }
 
+// tree-sitter-ng loads its library through the foreign linker, a restricted method: every JVM here allows it.
+ext.nativeAccess = '--enable-native-access=ALL-UNNAMED'
+tasks.withType(JavaExec).configureEach { jvmArgs nativeAccess }
+
 tasks.withType(Test).configureEach {
-    useJUnitPlatform()
+    jvmArgs nativeAccess
+    useJUnitPlatform { if (quick) { excludeEngines 'jqwik' } }
+    jacoco { enabled = !quick }
     systemProperty 'jqwik.tries.default', providers.gradleProperty('jqwikTries').getOrElse('50')
-    dependsOn tasks.withType(Checkstyle), tasks.withType(Pmd)
-    finalizedBy tasks.named('jacocoTestReport'), tasks.named('jacocoTestCoverageVerification')
 }
 
 // The register's one row for this plugin: its deprecation is Gradle-reported at apply time and only upstream can end it.
@@ -134,5 +165,5 @@ pitest {
     threads = Runtime.runtime.availableProcessors().intdiv(2)
     outputFormats = ['HTML', 'XML']
     timestampedReports = false
-    jvmArgs = ['-Djqwik.tries.default=100']
+    jvmArgs = ['-Djqwik.tries.default=100', nativeAccess]
 }

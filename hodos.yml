@@ -1,0 +1,106 @@
+index: openspec/specs/README.md
+roots: [AGENTS.md, README.md]
+site-root: .
+exempt:
+  - path: backlog/**
+    gates: [reachable, size, lines, commands]
+    reason: a task is a work record read through the board, naming the lines it reports and the build tasks it plans
+  - path: openspec/changes/archive/**
+    gates: [reachable, size, lines, references, commands, stamps]
+    reason: an archived change is the record of a past delta, never edited, naming requirements and commands as it found them, its links stamped by no review
+  - path: adapter/src/main/resources/profiles/**
+    gates: [reachable, structure, references, shape, duplicates, index]
+    reason: a fixture is a tree a profile test reads, linked from no root, planting the defects its graph expects
+  - path: examples/profiles/*/fixtures/**
+    gates: [reachable, structure, references, shape, duplicates, index]
+    reason: an example profile's fixture is a tree in its own format, planting the defects its graph expects
+  - path: examples/app-index/**
+    gates: [reachable, navigability, structure, references, shape, duplicates, index, symbols]
+    reason: the synthetic shop is a tree hodos app-index reads, naming operations of its own API description, outside hodos's index
+  - path: examples/org/**
+    gates: [reachable, structure, references, shape, duplicates, index, symbols]
+    reason: the synthetic organization is a tree hodos org generate reads, its stores generated from invented code
+code:
+  sources: [core/src/main/java, check/src/main/java, nav/src/main/java, advise/src/main/java, proof/src/main/java,
+            adapter/src/main/java, cli/src/main/java, build-tools/src/main/java, gradle-plugin/src/main/java,
+            core/src/test/java, check/src/test/java, nav/src/test/java, advise/src/test/java, proof/src/test/java,
+            adapter/src/test/java, cli/src/test/java, gradle-plugin/src/test/java, rules/src/test/java, harness/src/main/java,
+            harness/src/test/java]
+  governs:
+    check: ['check/src/**', 'cli/src/main/java/dev/hodos/cli/Check*.java', 'cli/src/main/java/dev/hodos/cli/Gate*.java', 'cli/src/main/java/dev/hodos/cli/compose/Gate*.java',
+            'gradle-plugin/src/**', 'adapter/src/main/java/dev/hodos/adapter/targets/**',
+            'core/src/main/java/dev/hodos/core/port/BuildTargets.java']
+    agent-files: ['check/src/main/java/dev/hodos/check/HiddenGate.java', 'check/src/main/java/dev/hodos/check/Invisible.java',
+                  'check/src/main/java/dev/hodos/check/Cues.java', 'check/src/main/java/dev/hodos/check/AgentsGate.java',
+                  'adapter/src/main/java/dev/hodos/adapter/markdown/Comments.java',
+                  'adapter/src/main/java/dev/hodos/adapter/filesystem/EntryFiles.java',
+                  'adapter/src/main/java/dev/hodos/adapter/agnix/**', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
+                  'core/src/main/java/dev/hodos/core/config/Hidden.java', 'cli/src/main/java/dev/hodos/cli/compose/AgentsAssembly.java']
+    links: ['check/src/main/java/dev/hodos/check/LinksGate.java', 'check/src/main/java/dev/hodos/check/ReachableGate.java',
+            'check/src/main/java/dev/hodos/check/SiteRoutes.java', 'check/src/main/java/dev/hodos/check/PathMentions.java',
+            'adapter/src/main/java/dev/hodos/adapter/markdown/HeadingSlugs.java',
+            'adapter/src/main/java/dev/hodos/adapter/markdown/HtmlAnchors.java',
+            'adapter/src/main/java/dev/hodos/adapter/markdown/Destinations.java']
+    graph: ['core/src/main/java/dev/hodos/core/graph/**']
+    change: ['core/src/main/java/dev/hodos/core/change/**', 'cli/src/main/java/dev/hodos/cli/Diff*.java',
+             'cli/src/main/java/dev/hodos/cli/compose/Revision*.java',
+             'adapter/src/main/java/dev/hodos/adapter/filesystem/*Revision*.java']
+    cache: ['core/src/main/java/dev/hodos/core/cache/**', 'core/src/main/java/dev/hodos/core/port/Cache.java',
+            'adapter/src/main/java/dev/hodos/adapter/cache/**',
+            'adapter/src/main/java/dev/hodos/adapter/java/DeclaredType*.java',
+            'cli/src/main/java/dev/hodos/cli/compose/Cache*.java']
+    profile: ['core/src/main/java/dev/hodos/core/profile/**', 'adapter/src/main/java/dev/hodos/adapter/profile/**',
+              'adapter/src/main/resources/profiles/**']
+    index: ['core/src/main/java/dev/hodos/core/index/**', 'adapter/src/main/java/dev/hodos/adapter/index/**']
+    mcp: ['adapter/src/main/java/dev/hodos/adapter/mcp/**', 'adapter/src/main/java/dev/hodos/adapter/source/**',
+          'cli/src/main/java/dev/hodos/cli/Mcp*.java', 'cli/src/main/java/dev/hodos/cli/compose/Mcp*.java', 'cli/src/main/java/dev/hodos/cli/Serv*.java',
+          'cli/src/main/java/dev/hodos/cli/Source*.java']
+    app-index: ['core/src/main/java/dev/hodos/core/appindex/**', 'core/src/main/java/dev/hodos/core/port/AppIndexStore.java',
+                'core/src/main/java/dev/hodos/core/config/AppIndexSettings.java', 'adapter/src/main/java/dev/hodos/adapter/appindex/**',
+                'adapter/src/main/java/dev/hodos/adapter/appindex/AppIndexResults.java', 'check/src/main/java/dev/hodos/check/AppIndexGate.java',
+                'cli/src/main/java/dev/hodos/cli/AppIndex*.java', 'cli/src/main/java/dev/hodos/cli/compose/AppIndex*.java']
+    nav: ['nav/**', 'adapter/src/main/java/dev/hodos/adapter/http/**',
+          'adapter/src/main/java/dev/hodos/adapter/openaicompatible/**',
+          'adapter/src/main/java/dev/hodos/adapter/anthropic/**', 'cli/src/main/java/dev/hodos/cli/Nav*.java',
+          'adapter/src/main/java/dev/hodos/adapter/model/**', 'adapter/src/main/java/dev/hodos/adapter/claudecli/**']
+    stand: ['nav/src/main/java/dev/hodos/nav/ablate/**', 'nav/src/main/java/dev/hodos/nav/Ceiling.java',
+            'nav/src/main/java/dev/hodos/nav/Rankings.java', 'nav/src/main/java/dev/hodos/nav/Comparison*.java',
+            'cli/src/main/java/dev/hodos/cli/NavAblateCommand.java', 'cli/src/main/java/dev/hodos/cli/NavCeilingCommand.java',
+            'adapter/src/main/java/dev/hodos/adapter/nav/ThresholdFile.java', 'core/src/main/java/dev/hodos/core/port/Mutator.java']
+    advise: ['advise/**', 'core/src/main/java/dev/hodos/core/advise/**', 'cli/src/main/java/dev/hodos/cli/Advise*.java',
+             'adapter/src/main/java/dev/hodos/adapter/json/AdviceJson.java']
+    proof: ['proof/**', 'core/src/main/java/dev/hodos/core/port/TestRun.java', 'adapter/src/main/java/dev/hodos/adapter/process/Program.java',
+            'adapter/src/main/java/dev/hodos/adapter/diff/**', 'adapter/src/main/java/dev/hodos/adapter/json/MutantFile.java',
+            'cli/src/main/java/dev/hodos/cli/Proof*.java']
+    org: ['core/src/main/java/dev/hodos/core/org/**', 'adapter/src/main/java/dev/hodos/adapter/structurizr/**',
+          'adapter/src/main/java/dev/hodos/adapter/treesitter/**', 'adapter/src/main/java/dev/hodos/adapter/graphql/**',
+          'adapter/src/main/java/dev/hodos/adapter/bpmn/**', 'adapter/src/main/java/dev/hodos/adapter/scip/**',
+          'adapter/src/main/java/dev/hodos/adapter/org/**', 'cli/src/main/java/dev/hodos/cli/Org*.java']
+    spec-changes: ['openspec/changes/**', 'build-tools/src/**']
+    loop: ['harness/**']
+    cli: ['cli/src/main/java/dev/hodos/cli/Hodos*.java', 'cli/src/main/java/dev/hodos/cli/HelpGroups.java',
+          'cli/src/main/java/dev/hodos/cli/UsageErrors.java', 'cli/src/main/java/dev/hodos/cli/Colour*.java',
+          'cli/src/main/java/dev/hodos/cli/Completion*.java', 'cli/src/main/java/dev/hodos/cli/compose/Progress.java',
+          'cli/src/main/java/dev/hodos/cli/StandardErrorProbe.java']
+  symbols:
+    - { word: Class, reason: a commit trailer named by the spec-changes spec }
+    - { word: Uncaught, reason: a commit trailer named by the spec-changes spec }
+    - { word: Prevents, reason: a commit trailer named by the spec-changes spec }
+    - { word: Case, reason: a commit trailer named by the spec-changes spec }
+    - { word: Class#method, reason: the shape of a JUnit test name the proof spec names }
+    - { word: Purpose, reason: an OpenSpec heading named as written }
+    - { word: Requirements, reason: an OpenSpec heading named as written }
+    - { word: Why, reason: a change proposal's heading named as written }
+    - { word: What, reason: a change proposal's heading named as written }
+    - { word: Spec, reason: a backlog task's field named as written }
+    - { word: ServiceLoader, reason: a type of the JDK and of no source root }
+
+gating: [navigability, hidden]
+# hodos's own model runs: Claude Haiku through the Claude Code CLI and its login; README.md holds the local endpoint.
+model: {driver: claude-cli, name: claude-haiku-5-5}
+rules: [openspec/rules/*.ttl]
+# agnix is pinned so a run without it, or with another release, fails rather than skips; CI installs this release.
+agents: {version: 0.67.0}
+commands:
+  known:
+    - { runner: gradle, target: build, reason: the base plugin registers it }

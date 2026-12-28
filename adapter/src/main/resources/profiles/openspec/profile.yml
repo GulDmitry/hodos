@@ -1,0 +1,46 @@
+profile: openspec
+version: 1
+schema: hodos-profile/1
+files:
+  - { id: change-delta, glob: "**/changes/**/specs/*/spec.md" }
+  - { id: change, glob: "**/changes/**/proposal.md" }
+  - { id: spec, glob: "**/specs/*/spec.md" }
+  - { id: glossary, glob: "**/glossary.md" }
+ignore:
+  - { glob: "**/profiles/*/fixtures/**" }
+  - { heading: '.*', levels: [2], except: '^(ADDED|MODIFIED|REMOVED|RENAMED) Requirements$', in: spec }
+  - { heading: '.*', in: change }
+  - { table: '.*', in: change }
+  - { heading: '.*', in: change-delta }
+  - { heading: '.*', in: glossary }
+scopes:
+  corpus: {}
+  capability: { parent: corpus, from: directory, under: [openspec/specs/, specs/] }
+namespaces:
+  capability: { declared-in: capability, reach: corpus }
+  requirement: { declared-in: capability, reach: corpus }
+  term: { declared-in: corpus, reach: corpus }
+nodes:
+  - { kind: capability, in: spec, select: heading, levels: [1], pattern: '^(?P<id>.+)$', namespace: capability }
+  - { kind: requirement, in: spec, select: heading, levels: [3], pattern: '^Requirement:\s*(?P<title>.+)$', namespace: requirement }
+  - { kind: scenario, in: spec, select: heading, levels: [4], pattern: '^Scenario:\s*(?P<title>.+)$' }
+  - { kind: change, in: change, select: heading, levels: [1] }
+  - kind: term
+    in: glossary
+    select: table-row
+    id: { column: Term }
+    namespace: term
+    fields: { title: { column: Term }, aliases: { column: Aliases }, definition: { column: Definition } }
+hooks: [capability-purpose, scenario-clauses, change-deltas]
+defaults:
+  roots: ["**/README.md", "**/index.md", "**/CHANGELOG.md", "**/AGENTS.md", "**/SKILL.md", "**/SECURITY.md",
+          "**/CONTRIBUTING.md", "**/CODE_OF_CONDUCT.md", "**/SUPPORT.md", "**/specs/*/spec.md", "**/changes/*/*.md"]
+  markers: ["TBD", "TBC", "TODO", "???", "[NEEDS CLARIFICATION"]
+  exempt:
+    - { path: "**/changes/archive/**", reason: "an archived change is the record of a past delta, never edited" }
+    - path: "**/CHANGELOG.md"
+      gates: [size]
+      reason: "a changelog grows by a section per release, its entries often written by a tool from change files"
+    - { path: "**/fixtures/**", gates: [reachable], reason: "a fixture is the input its test opens" }
+    - { path: "**/src/*/resources/**", gates: [reachable], reason: "a resource is a file its program opens" }
+    - { path: "**/schemas/*/templates/**", gates: [reachable], reason: "a template is copied into a change, not read in place" }

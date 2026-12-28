@@ -1,0 +1,3 @@
+code:
+  sources: [src/main/java]
+  governs: { nav: ['src/main/java/**'] }

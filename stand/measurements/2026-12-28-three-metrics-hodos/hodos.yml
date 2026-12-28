@@ -1,0 +1,7 @@
+# Replaces the `model:` line of the tree's own hodos.yml at 07bdf78 and appends `nav:`; every other key stays the tree's.
+model: {driver: claude-cli, name: claude-haiku-5-5, answers: local/answers}
+nav:
+  token-limit: 120000
+  time-limit: 600
+  price: { input: 0.1, output: 0.5, cache-write: 0.125, cache-read: 0.01 }
+  ceiling: { run: 0.5 }

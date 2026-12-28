@@ -1,0 +1,17 @@
+#!/bin/sh
+# hodos harness
+# PreToolUse hook on Agent: opus and fable only plan and review, as a Plan agent; code, merges, specs and mechanical work run on
+# sonnet or haiku. An omitted model on a general-purpose agent and every fork run on the session's own model, so both are refused.
+in=$(cat)
+model=$(printf '%s' "$in" | jq -r '.tool_input.model // empty')
+type=$(printf '%s' "$in" | jq -r '.tool_input.subagent_type // empty')
+case "$type" in
+  Plan) exit 0 ;;
+  fork) ;;
+  "" | general-purpose) case "$model" in sonnet | haiku) exit 0 ;; esac ;;
+  *) case "$model" in opus | fable) ;; *) exit 0 ;; esac ;;
+esac
+echo "Refused: ${model:-no model} on a ${type:-general-purpose} agent runs past the rung. Code, merges, specs, log reads and mechanical work" \
+  "name model sonnet (haiku for a rename, a move, test data); opus and fable only plan and review, as subagent_type Plan." \
+  "A fork always runs on the session's model: brief a fresh agent instead." >&2
+exit 2

@@ -1,0 +1,8 @@
+{
+  "order": {
+    "status": {
+      "open": "Open",
+      "paid": "Paid"
+    }
+  }
+}

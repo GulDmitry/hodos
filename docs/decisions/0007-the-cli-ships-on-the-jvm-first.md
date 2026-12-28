@@ -4,7 +4,8 @@
 
 ## Status
 
-Accepted 2026-12-23.
+Accepted 2026-12-23. The native-image and package-manager part is superseded by
+[0020](0020-a-tag-releases-the-distribution-and-native-binaries-on-github.md).
 
 ## Context
 
@@ -17,7 +18,7 @@ Accepted 2026-12-23.
 - hodos is a JVM application first: `./gradlew :cli:installDist`, a start script and jars, Java 25 required.
 - The command line is picocli, which supports a native image through its annotation processor.
 - No code relies on run-time classpath scanning, so a native image stays possible.
-- A GraalVM native image and a package-manager install are backlog tasks, taken once `check` and `nav` are whole.
+- A GraalVM native image and a package-manager install are open work, taken once `check` and `nav` are whole.
 
 ## Rejected
 

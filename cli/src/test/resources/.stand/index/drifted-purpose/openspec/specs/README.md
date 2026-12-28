@@ -1,0 +1,6 @@
+# Specifications
+
+| capability | Purpose |
+|------------|---------|
+| [links](links/spec.md) | Every link of a page reaches its target. |
+| [pages](pages/spec.md) | Every page is linked from a root. |

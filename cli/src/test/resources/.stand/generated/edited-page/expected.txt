@@ -1,0 +1,1 @@
+organization/business/checkout/general/facts.md:1: generated-edited: the text differs from the render of its unchanged sources; change the code or the model, or remove the header to own the page [generated]

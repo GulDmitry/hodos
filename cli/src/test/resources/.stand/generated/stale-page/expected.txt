@@ -1,0 +1,4 @@
+organization/README.md:1: generated-stale: the sources of the page changed; run `hodos org generate` [generated]
+organization/business/checkout/README.md:1: generated-stale: the sources of the page changed; run `hodos org generate` [generated]
+organization/business/checkout/general/facts.md:1: generated-stale: fact `#operation:spring:shop-api/POST /orders` is no longer read from the code; run `hodos org generate` [generated]
+organization/business/checkout/general/spec.md:1: generated-stale: the sources of the page changed; run `hodos org generate` [generated]

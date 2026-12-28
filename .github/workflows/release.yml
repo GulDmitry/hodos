@@ -1,0 +1,172 @@
+# A tag builds every asset after the gate and leaves a draft release the owner publishes (docs/decisions/0020).
+# Started by hand it builds, scans and checksums the same assets, and attests and publishes nothing.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # pitestDiff reads the merge base with origin/main
+          persist-credentials: false
+      - name: the tag names the version the build carries
+        if: github.event_name == 'push'
+        run: |
+          grep -qx "version=${GITHUB_REF_NAME#v}" gradle.properties \
+            || { echo "::error::tag ${GITHUB_REF_NAME} differs from the version in gradle.properties"; exit 1; }
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: install the OpenSpec CLI the gate validates with, from the committed lockfile
+        run: |
+          npm ci --prefix .github/npm
+          echo "$PWD/.github/npm/node_modules/.bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      - name: run the gate
+        run: ./gradlew gate
+
+  distribution:
+    name: distribution and SBOM
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      - name: build the distribution and the SBOM of what it ships
+        run: |
+          ./gradlew :cli:distZip cyclonedxBom
+          mkdir dist
+          cp cli/build/distributions/*.zip dist/
+          cp build/reports/sbom/hodos.cdx.json dist/
+      # A known vulnerability exits 1, naming the package, its version and the advisory.
+      - name: scan the SBOM for known vulnerabilities
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            scan
+            source
+            --lockfile=dist/hodos.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: distribution
+          path: dist/
+          if-no-files-found: error
+
+  # Experimental: the JVM distribution is the deliverable, the binaries can go at any time (decision 0020).
+  native:
+    name: native, experimental (${{ matrix.target }})
+    needs: gate
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x64
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+          - runner: macos-15
+            target: macos-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      - name: build the binary and run it against the JVM distribution
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          ./gradlew :cli:nativeCompile :cli:nativeSmokeTest
+          mkdir dist
+          cp cli/build/native/nativeCompile/hodos "dist/hodos-${TARGET}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: native-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: checksums, attestations, draft release
+    needs: [distribution, native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: assets
+          merge-multiple: true
+      - name: checksum every asset
+        run: |
+          sha256sum assets/* | sed 's| assets/| |' > SHA256SUMS
+          mv SHA256SUMS assets/
+          cat assets/SHA256SUMS
+      - id: provenance
+        if: github.event_name == 'push'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: assets/*
+      - id: sbom
+        if: github.event_name == 'push'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: assets/hodos-*
+          sbom-path: assets/hodos.cdx.json
+      - name: leave a draft release the owner publishes
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
+          SBOM_ATTESTATION: ${{ steps.sbom.outputs.bundle-path }}
+        run: |
+          cp "$PROVENANCE" hodos.provenance.sigstore.json
+          cp "$SBOM_ATTESTATION" hodos.sbom.sigstore.json
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+            assets/* hodos.provenance.sigstore.json hodos.sbom.sigstore.json

@@ -1,0 +1,95 @@
+class	method	mutator	reason
+dev.hodos.core.index.NodeProse	lambda$between$0	ConditionalsBoundaryMutator	the block on the line a node starts is its own heading, which holds no passage
+dev.hodos.adapter.mcp.ToolServer	serve	VoidMethodCallMutator	a test answers into a StringWriter, which needs no flush; standard output does, and no test owns it
+dev.hodos.cli.McpCommand	call	VoidMethodCallMutator	call reads standard input, which picocli gives no test; the server it serves is McpCommandTest's
+dev.hodos.gradle.HodosPlugin	lambda$configure$0	VoidMethodCallMutator	without a language version the toolchain is the JVM running the build, Java 25 in every test, so the mutant is equivalent here
+dev.hodos.adapter.http.JdkHttp	post	VoidMethodCallMutator	JdkHttp forwards to the JDK HTTP client, which no test reaches: a test never calls the network
+dev.hodos.adapter.http.JdkHttp	reason	EmptyObjectReturnValsMutator	JdkHttp forwards to the JDK HTTP client, which no test reaches: a test never calls the network
+dev.hodos.adapter.openapi.OpenApiLayer	options	VoidMethodCallMutator	resolving reads the files and URLs a $ref names, which no test may reach; a $ref inside its own file gives the same operations either way, as OpenApiLayer looks it up itself
+dev.hodos.cli.NavBenchCommand	call	EmptyObjectReturnValsMutator	its exit 1 needs a SpendException, raised past a ceiling only by a priced model driver that no test may call, or a BenchException, a run past a hang guard of three minutes or more that a test may not wait for
+dev.hodos.cli.NavBenchCommand	benched	NegateConditionalsMutator	the negated condition differs only when an embedding model is configured, which no test may call
+dev.hodos.advise.OneSourceRecommender	lambda$recommend$0	BooleanTrueReturnValsMutator	every page of the graph has a document node, so a file holding other nodes without one is not a state a profile builds
+dev.hodos.check.Invisible	before	ConditionalsBoundaryMutator	at index 0 only a variation selector is left, no emoji either way
+dev.hodos.check.FieldsGate	lambda$run$0	BooleanTrueReturnValsMutator	a field-layer id is a FIELD node's alone
+dev.hodos.check.EnumsGate	lambda$run$0	BooleanTrueReturnValsMutator	a field-layer id is a FIELD node's alone
+dev.hodos.check.EnumsGate	lambda$run$3	BooleanTrueReturnValsMutator	a non-field target holds no values
+dev.hodos.check.CommandsGate	lambda$run$0	BooleanTrueReturnValsMutator	distinct() folds a page read twice
+dev.hodos.check.CopyGate	lambda$run$2	BooleanTrueReturnValsMutator	only a copy key carries a locale
+dev.hodos.adapter.process.CommandTestRun	run	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.CommandTestRun	delete	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.CommandTestRun	started	VoidMethodCallMutator	destroying descendants past the time limit needs a child outliving its parent, a timing test no test may run
+dev.hodos.adapter.process.CommandTestRun	lambda$files$0	BooleanTrueReturnValsMutator	isReport drops a folder after the regular-file filter
+dev.hodos.adapter.process.Program	started	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.Program	remove	VoidMethodCallMutator	deleting a temporary file or folder in the system temp folder, which no test may watch
+dev.hodos.adapter.process.Program	finished	VoidMethodCallMutator	destroying descendants past the time limit needs a child outliving its parent, a timing test no test may run
+dev.hodos.adapter.claudecli.ClaudeCliModel	run	VoidMethodCallMutator	three cleanups no test may watch: destroying descendants past the time limit, re-raising the interrupt flag, deleting the answer file in the system temp folder
+dev.hodos.adapter.process.JunitReports	<init>	VoidMethodCallMutator	with doctypes refused no entity reaches the parser, so secure processing changes no result
+dev.hodos.adapter.mcp.HttpEndpoints	<init>	VoidMethodCallMutator	a test binds port 0, as a fixed port may be taken
+dev.hodos.adapter.mcp.HttpEndpoints	lambda$new$1	VoidMethodCallMutator	async support is used by a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.HttpEndpoints	serving	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.HttpEndpoints	close	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.EraSwitch	init	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.EraSwitch	destroy	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.mcp.ToolServer	servlet	VoidMethodCallMutator	a real ToolServer over HTTP, pinned by cli's serve test
+dev.hodos.adapter.java.PhysicalNames	quoted	ConditionalsBoundaryMutator	a one-quote name is no column
+dev.hodos.adapter.java.JpaAnnotations	lambda$single$0	BooleanTrueReturnValsMutator	needs a second single-value annotation ending in STRING beside a bare @Enumerated
+dev.hodos.adapter.java.JavaSymbols	declaration	ConditionalsBoundaryMutator	a symbol starting with the member mark names no type either way
+dev.hodos.adapter.java.JavaSymbols	text	ConditionalsBoundaryMutator	a symbol starting with the member mark names no type either way
+dev.hodos.core.index.Instructions	<init>	ConditionalsBoundaryMutator	a 64-character name cut to 64 is itself
+dev.hodos.adapter.java.JavaMembers	lambda$type$3	BooleanTrueReturnValsMutator	of several types of one name the declared one is the first, which is also the first the parser finds
+dev.hodos.core.graph.TermName	folded	EmptyObjectReturnValsMutator	an empty name returns itself, which is the empty string
+dev.hodos.core.org.Calls	lambda$queues$0	BooleanTrueReturnValsMutator	a publisher listening to its own queue joins its container to itself, which edge drops
+dev.hodos.core.org.Calls	shape	ConditionalsBoundaryMutator	the text is stripped, so a space cannot be at index 0; the path starts with a slash, so a question mark cannot be at index 0
+dev.hodos.core.org.Calls	untrailed	ConditionalsBoundaryMutator	a lone slash becomes the empty path on both sides of every match alike
+dev.hodos.core.org.render.Homes	lambda$new$0	BooleanTrueReturnValsMutator	an id starting with #container: is a container node's, so the kind filter drops nothing the lookup reads
+dev.hodos.core.org.render.Stores	lambda$infrastructure$2	BooleanTrueReturnValsMutator	the lookup of a node that is no container gives null, which Optional.ofNullable drops
+dev.hodos.core.org.render.Stores	fitted	ConditionalsBoundaryMutator	with one capability left, one part and two parts give the same single store
+dev.hodos.core.org.draft.Acceptance	accept	ConditionalsBoundaryMutator	the marker lies below its heading, so its index is never 0
+dev.hodos.core.org.draft.DraftRequest	cut	ConditionalsBoundaryMutator	a text exactly as long as the room is whole either way
+dev.hodos.core.change.Impact	lambda$of$3	EmptyObjectReturnValsMutator	a graph holds each node id once, so the merge of two nodes of one id never runs
+dev.hodos.core.code.Realizes	lambda$of$0	BooleanTrueReturnValsMutator	a document node id holds no local part, so no mention id equals it
+dev.hodos.core.graph.TermName	folded	EmptyObjectReturnValsMutator	the empty name folds to itself, which is the empty string the mutant returns
+dev.hodos.core.index.Routes	better	ConditionalsBoundaryMutator	a tie needs two capabilities of one id, and a graph holds each capability id once
+dev.hodos.core.layer.FieldFact	lambda$layer$0	ConditionalsBoundaryMutator	indexOf starts past the namespace, so it is never 0 and greater than 0 and at least 0 agree
+dev.hodos.core.index.IndexShape	capability	ConditionalsBoundaryMutator	an id with the hash at index 0 names the empty capability either way
+dev.hodos.core.index.SummaryWriter	write	VoidMethodCallMutator	an index holds its nodes sorted by id, so the entries are sorted before the sort runs
+dev.hodos.adapter.filesystem.MountedTree	lambda$collect$0	BooleanTrueReturnValsMutator	the method reference Files::isRegularFile compiles to this lambda; a directory it lets through reads as no text, so the texts are the same
+dev.hodos.adapter.filesystem.MountedTree	mountedFile	ConditionalsBoundaryMutator	a slash at index 0 gives an empty mount id, which names no mount, so the id and the rest of the path are never used
+dev.hodos.adapter.filesystem.MountedTree	refuseSecondCheckouts	ConditionalsBoundaryMutator	the first index at the end of the list has no later mount to compare, so the inner loop does not run
+dev.hodos.adapter.markdown.MarkdownMutator	retitle	ConditionalsBoundaryMutator	a heading line starts with its marker, so the title is never at index 0 of it
+dev.hodos.adapter.markdown.MarkdownMutator	relinked	ConditionalsBoundaryMutator	the text after the label starts with the closing bracket, so the reference is never at index 0 of it
+dev.hodos.adapter.markdown.MarkdownMutator$1	visit	VoidMethodCallMutator	CommonMark forbids a link inside a link, so the children of a link hold no other link
+dev.hodos.adapter.markdown.MarkdownMutator	lambda$link$1	BooleanTrueReturnValsMutator	the parser is built to include inline source spans, so every link has one
+dev.hodos.adapter.structurizr.Element	value	PrimitiveReturnsMutator	an element's last line is the closing brace's line when that is later than any value, and it always is
+dev.hodos.adapter.structurizr.Element	array	PrimitiveReturnsMutator	an element's last line is the closing brace's line when that is later than any value, and it always is
+dev.hodos.adapter.structurizr.Element	array	NegateConditionalsMutator	the JSON parser throws at the end of input inside an array, so it never returns null there
+dev.hodos.adapter.structurizr.Element	lambda$array$1	EmptyObjectReturnValsMutator	no property the layer reads is an array of scalars, so the joined text is read by nothing
+dev.hodos.adapter.bpmn.BpmnReader	parse	VoidMethodCallMutator	ProcessLayer refuses a document type declaration before BpmnReader runs, so each of the three XMLInputFactory hardening properties backs up the other two and none is reached alone; closing a reader over a StringReader frees nothing
+dev.hodos.adapter.graphql.Declared$Parsed	end	ConditionalsBoundaryMutator	a definition starts on a line that is not blank, a closing brace or a comment, so the line the walk stops on is never closing
+dev.hodos.adapter.scip.ScipIndex	lambda$edges$6	BooleanTrueReturnValsMutator	a definition is of a symbol its own mount defines, so its owners hold that mount and keepFirst joins nothing
+dev.hodos.adapter.treesitter.AngularFacts	lambda$parent$0	BooleanTrueReturnValsMutator	the route itself holds its own span, so the span filter after it leaves it out either way
+dev.hodos.adapter.treesitter.AngularFacts	lambda$parent$2	BooleanTrueReturnValsMutator	a route is one object literal, so no other route holds its span
+dev.hodos.adapter.treesitter.JpaFacts	lambda$nested$3	PrimitiveReturnsMutator	the classes come in document order and a stable sort keeps ties, so the classes enclosing a field are already outermost first
+dev.hodos.adapter.org.OrgFolder	lambda$removeStale$0	BooleanTrueReturnValsMutator	a folder named like a page cannot be read as a generated file, so it is left alone whether the regular-file filter drops it or not
+dev.hodos.adapter.cache.Runs	read	ConditionalsBoundaryMutator	a `before` on the first line is no `last`, so the file is refused whether the split must be above 0 or at it
+dev.hodos.adapter.cache.CacheFolder	read	ConditionalsBoundaryMutator	the second newline is past the first or absent, never equal to it; an empty key, whose first newline is at 0, is pinned by anEntryWrittenUnderTheEmptyKeyIsServedUnderIt
+dev.hodos.adapter.claudecli.ClaudeCliModel	await	VoidMethodCallMutator	destroying descendants past the time limit needs a child outliving its parent, a timing test no test may run
+dev.hodos.adapter.claudecli.ClaudeCliModel	lookup	VoidMethodCallMutator	the keychain program reads no standard input, so closing it changes no answer
+dev.hodos.adapter.bpmn.BpmnReader	called	ConditionalsBoundaryMutator	the JDK reader names no attribute past the last, so no name matches and the answer stays empty
+dev.hodos.adapter.treesitter.ImportedConstants	resolve	ConditionalsBoundaryMutator	an expression whose dot is its first character names no object, and no constant is registered under it
+dev.hodos.adapter.treesitter.AngularFacts	screen	ConditionalsBoundaryMutator	a route alone has no enclosing path, and its joined path always starts with a slash, so it never equals the empty enclosing one
+dev.hodos.adapter.treesitter.DoctrineFacts	merge	ConditionalsBoundaryMutator	a field node always follows the entity that owns it, so a value set never matches the first node
+dev.hodos.adapter.treesitter.CallFacts	literal	ConditionalsBoundaryMutator	an empty template literal is no address either way: the request of an empty path is unresolved
+dev.hodos.adapter.treesitter.TreeSitterQueries$Read	close	VoidMethodCallMutator	closing the native tree frees memory no test can observe
+dev.hodos.adapter.structurizr.DslWorkspace	json	VoidMethodCallMutator	the parser leaves each of these features disabled by default, so the explicit disabling pins that default against a change upstream
+dev.hodos.adapter.filesystem.EntryFiles	entry	VoidMethodCallMutator	the notice goes to standard error, which no test owns; the skip itself is EntryFilesTest's
+dev.hodos.buildtools.TestsFor	main	VoidMethodCallMutator	main prints the line to standard output and the notices to standard error, which no test owns; the line itself is TestsForTest's
+dev.hodos.buildtools.TestsFor	lambda$main$0	EmptyObjectReturnValsMutator	the notice text goes to standard error, which no test owns
+dev.hodos.buildtools.MutationScore	main	VoidMethodCallMutator	main prints the score line to standard output, which no test owns; the line itself is MutationScoreTest's
+dev.hodos.buildtools.FixVocabulary	lambda$classes$0	BooleanTrueReturnValsMutator	fix-classes.txt holds no blank line, so keeping blank lines gives the same list
+dev.hodos.core.index.Routes	bounded	NegateConditionalsMutator	a window settled early only skips reading the next window: the answer is the same with or without the shortcut
+dev.hodos.core.index.Routes	bounded	VoidMethodCallMutator	the cutoff only stops reading hits early; hits past it rank after the ones the page needs, so the page is the same
+dev.hodos.core.index.Routes$Found	passed	NegateConditionalsMutator	a cutoff never reached reads every hit, and hits below it rank after the page: the same answer
+dev.hodos.core.index.Routes$Found	reach	NegateConditionalsMutator	a cutoff never set reads every hit, and hits below it rank after the page: the same answer
+dev.hodos.core.index.Routes$Found	reach	ConditionalsBoundaryMutator	a cutoff set one capability later reads one more hit, which ranks after the page: the same answer
+dev.hodos.check.IndexOwners	folderOf	ConditionalsBoundaryMutator	a slash at index 0 names an absolute page path, which no tree holds

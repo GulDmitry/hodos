@@ -1,0 +1,7 @@
+id: openspec-move-worktree-to-other-store
+task: 'Point a worktree at a different planning-store checkout than the one it is tied to, keeping the old checkout''s files.'
+gold: ['store-checkout-binding#requirement:rebind-only-after-unbind', 'store-checkout-binding#requirement:unbind-forgets-the-binding-only']
+class: several
+owes: 'index#requirement:neighbours-follow-typed-edges'
+corpus: OpenSpec
+commit: cbd4eddfba9997ad58bdc51c69b3f1d39013a239

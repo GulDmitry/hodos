@@ -1,0 +1,7 @@
+id: jagt-terminate-closing-sessions
+task: 'On termination with the option that closes agent sessions, close them only after the web server refuses new requests, and let the next launch find their tasks with no session.'
+gold: ['shutdown#requirement:stopping-jagt-ends-its-sessions-as-gone', 'shutdown#requirement:a-start-during-the-stop-leaves-no-session-running']
+class: several
+owes: 'index#requirement:search-ranks-by-bm25-over-the-node-s-fields'
+corpus: jagt
+commit: 204f63ca564c71b7ce9f7ac9fabbd7883375de63

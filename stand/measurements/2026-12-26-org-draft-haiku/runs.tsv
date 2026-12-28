@@ -1,0 +1,13 @@
+run	capability	requirements
+r1	checkout	7
+r1	invoice	2
+r1	shop-containers	1
+r1	billing-containers	2
+r2	checkout	6
+r2	invoice	5
+r2	shop-containers	2
+r2	billing-containers	2
+r3	checkout	6
+r3	invoice	3
+r3	shop-containers	2
+r3	billing-containers	2
