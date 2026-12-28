@@ -15,6 +15,8 @@ import dev.hodos.nav.ArmTools;
 import dev.hodos.nav.NavRun;
 import dev.hodos.nav.Report;
 import dev.hodos.nav.Scorer;
+import dev.hodos.nav.Spend;
+import dev.hodos.nav.SpendException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -96,12 +98,18 @@ final class NavRunCommand implements Callable<Integer> {
                       indexed,
                       configuration.nav(),
                       arm == Arm.HYBRID)));
+      Spend spend =
+          new Spend(
+              new NavModels(spec).model(arm, configuration.nav(), cases),
+              configuration.nav().spending());
       List<Transcript> runs =
-          new NavRun(
-                  new NavModels(spec).model(arm, configuration.nav(), cases),
-                  configuration.nav().limits(),
-                  HodosCommand.clockOf(spec))
+          new NavRun(spend, configuration.nav().limits(), HodosCommand.clockOf(spec))
               .run(tools, cases);
+      spend
+          .past()
+          .ifPresent(ceiling -> {
+            throw new SpendException(ceiling);
+          });
       if (out != null) {
         String corpus = BenchCorpora.names(List.of(root)).getFirst();
         TranscriptFile files = new TranscriptFile();
@@ -125,6 +133,9 @@ final class NavRunCommand implements Callable<Integer> {
                   : report.text());
     } catch (CaseException | ConfigurationException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
+    } catch (SpendException e) {
+      spec.commandLine().getErr().printf("%s%n", e.getMessage());
+      return 1;
     }
     return 0;
   }

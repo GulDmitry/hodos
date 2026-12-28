@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -151,6 +152,47 @@ class NavRunCommandTest {
 
     assertThat(List.of(exit, err.toString().lines().findFirst().orElse("")))
         .containsExactly(2, reason);
+  }
+
+  @Test
+  void runPastTheKeyNavCeilingRunEndsExitOneNamingTheKey() throws IOException {
+    Files.createDirectories(root.resolve("openspec/specs/check"));
+    Files.writeString(
+        root.resolve("openspec/specs/check/spec.md"),
+        "# check Specification\n\n## Requirements\n\n### Requirement: Gates\nA gate SHALL read.\n");
+    Files.createDirectories(root.resolve("cases"));
+    Files.writeString(
+        root.resolve("cases/a.yml"),
+        """
+        id: a
+        task: What does a gate do?
+        gold: ['check#requirement:gates']
+        class: single
+        owes: nav#cases
+        """);
+    Path claude = root.resolve("claude");
+    Files.writeString(
+        claude,
+        "#!/bin/sh\ncat > /dev/null\n"
+            + "printf '%s' '{\"is_error\":false,\"structured_output\":{\"tool\":\"answer\","
+            + "\"ids\":\"check#requirement:gates\"},\"usage\":{\"input_tokens\":1000000,"
+            + "\"output_tokens\":1}}'\n");
+    Files.setPosixFilePermissions(claude, PosixFilePermissions.fromString("rwx------"));
+    Files.writeString(
+        root.resolve("hodos.yml"),
+        "model: {driver: claude-cli, name: abc-1, command: "
+            + claude
+            + "}\n"
+            + "nav: {price: {input: 1, output: 1}, ceiling: {run: 0.5}}\n");
+    StringWriter err = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setErr(new PrintWriter(err))
+            .execute("nav", "run", root.resolve("cases").toString(), "--tree", root.toString());
+
+    assertThat(List.of(exit, err.toString().contains("past the key `nav.ceiling.run`")))
+        .containsExactly(1, true);
   }
 
   @Test
