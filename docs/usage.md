@@ -109,7 +109,7 @@ The plugin `dev.hodos` in `gradle-plugin/` adds `hodosCheck` to `check`. It runs
 holds on a Java 25 toolchain and fails on a finding. It is not published: put its jar on the build's class path.
 
 ```groovy
-buildscript { dependencies { classpath files('../hodos/gradle-plugin/build/libs/gradle-plugin-0.1.0-SNAPSHOT.jar') } }
+buildscript { dependencies { classpath files('../hodos/gradle-plugin/build/libs/gradle-plugin-0.1.0.jar') } }
 apply plugin: 'dev.hodos'
 dependencies { hodos fileTree('../hodos/cli/build/install/hodos/lib') }
 ```
