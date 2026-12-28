@@ -1,31 +1,31 @@
 corpus	defect	arm	metric	clean	injected	change	error	low	high	threshold	verdict
 OpenSpec	ambiguous-link-text	flat	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.02	advises
 OpenSpec	ambiguous-link-text	search	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.02	advises
-OpenSpec	ambiguous-link-text	neighbours	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.02	advises
+OpenSpec	ambiguous-link-text	neighbours	mrr	0.14	0.14	0.00	unknown	0.00	0.00	-0.02	advises
 OpenSpec	broken-link	flat	recall-at-10	0.30	0.30	0.00	unknown	0.00	0.00	-0.05	advises
 OpenSpec	broken-link	search	recall-at-10	0.30	0.30	0.00	unknown	0.00	0.00	-0.05	advises
 OpenSpec	broken-link	neighbours	recall-at-10	0.30	0.30	0.00	unknown	0.00	0.00	-0.05	advises
 OpenSpec	depth	flat	mrr	0.15	0.15	-0.00	unknown	-0.00	-0.00	-0.03	advises
 OpenSpec	depth	search	mrr	0.15	0.15	-0.00	unknown	-0.00	-0.00	-0.03	advises
-OpenSpec	depth	neighbours	mrr	0.15	0.15	-0.00	unknown	-0.00	-0.00	-0.03	advises
+OpenSpec	depth	neighbours	mrr	0.14	0.14	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	duplicate-title	flat	mrr	0.15	0.15	-0.00	unknown	-0.00	-0.00	-0.05	advises
 OpenSpec	duplicate-title	search	mrr	0.15	0.15	-0.00	unknown	-0.00	-0.00	-0.05	advises
-OpenSpec	duplicate-title	neighbours	mrr	0.15	0.15	-0.00	unknown	-0.00	-0.00	-0.05	advises
+OpenSpec	duplicate-title	neighbours	mrr	0.14	0.14	-0.00	unknown	-0.00	-0.00	-0.05	advises
 OpenSpec	missing-scenario	flat	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.02	advises
 OpenSpec	missing-scenario	search	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.02	advises
-OpenSpec	missing-scenario	neighbours	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.02	advises
+OpenSpec	missing-scenario	neighbours	mrr	0.14	0.14	0.00	unknown	0.00	0.00	-0.02	advises
 OpenSpec	orphan	flat	recall-at-10	0.30	0.30	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	orphan	search	recall-at-10	0.30	0.30	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	orphan	neighbours	recall-at-10	0.30	0.30	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	oversized-node	flat	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	oversized-node	search	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.03	advises
-OpenSpec	oversized-node	neighbours	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.03	advises
+OpenSpec	oversized-node	neighbours	mrr	0.14	0.14	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	two-meaning-term	flat	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	two-meaning-term	search	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.03	advises
-OpenSpec	two-meaning-term	neighbours	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.03	advises
+OpenSpec	two-meaning-term	neighbours	mrr	0.14	0.14	0.00	unknown	0.00	0.00	-0.03	advises
 OpenSpec	vague-word	flat	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.05	advises
 OpenSpec	vague-word	search	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.05	advises
-OpenSpec	vague-word	neighbours	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.05	advises
+OpenSpec	vague-word	neighbours	mrr	0.14	0.14	0.00	unknown	0.00	0.00	-0.05	advises
 -	acceptance-link	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `acceptance-link`; one of: flatten-index
 -	declare-local-scope	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `declare-local-scope`; one of: flatten-index
 -	flatten-index	-	recall-at-10	unknown	unknown	unknown	unknown	unknown	unknown	0.03	not measured: the tree gives no `flatten-index` recommendation to apply
@@ -40,29 +40,29 @@ OpenSpec	vague-word	neighbours	mrr	0.15	0.15	0.00	unknown	0.00	0.00	-0.05	advise
 -	typed-field	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `typed-field`; one of: flatten-index
 hodos	ambiguous-link-text	flat	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.02	advises
 hodos	ambiguous-link-text	search	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.02	advises
-hodos	ambiguous-link-text	neighbours	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.02	advises
-hodos	broken-link	flat	recall-at-10	0.38	0.38	0.00	unknown	0.00	0.00	-0.05	advises
-hodos	broken-link	search	recall-at-10	0.38	0.38	0.00	unknown	0.00	0.00	-0.05	advises
-hodos	broken-link	neighbours	recall-at-10	0.38	0.38	0.00	unknown	0.00	0.00	-0.05	advises
-hodos	depth	flat	mrr	0.38	0.37	-0.01	unknown	-0.01	-0.01	-0.03	advises
-hodos	depth	search	mrr	0.38	0.37	-0.01	unknown	-0.01	-0.01	-0.03	advises
-hodos	depth	neighbours	mrr	0.38	0.37	-0.01	unknown	-0.01	-0.01	-0.03	advises
-hodos	duplicate-title	flat	mrr	0.38	0.34	-0.05	unknown	-0.05	-0.05	-0.05	advises
-hodos	duplicate-title	search	mrr	0.38	0.34	-0.05	unknown	-0.05	-0.05	-0.05	advises
-hodos	duplicate-title	neighbours	mrr	0.38	0.34	-0.05	unknown	-0.05	-0.05	-0.05	advises
+hodos	ambiguous-link-text	neighbours	mrr	0.30	0.30	0.00	unknown	0.00	0.00	-0.02	advises
+hodos	broken-link	flat	recall-at-10	0.39	0.39	0.00	unknown	0.00	0.00	-0.05	advises
+hodos	broken-link	search	recall-at-10	0.39	0.39	0.00	unknown	0.00	0.00	-0.05	advises
+hodos	broken-link	neighbours	recall-at-10	0.29	0.29	0.00	unknown	0.00	0.00	-0.05	advises
+hodos	depth	flat	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	depth	search	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	depth	neighbours	mrr	0.30	0.30	-0.00	unknown	-0.00	-0.00	-0.03	advises
+hodos	duplicate-title	flat	mrr	0.38	0.34	-0.04	unknown	-0.04	-0.04	-0.05	advises
+hodos	duplicate-title	search	mrr	0.38	0.34	-0.04	unknown	-0.04	-0.04	-0.05	advises
+hodos	duplicate-title	neighbours	mrr	0.30	0.27	-0.03	unknown	-0.03	-0.03	-0.05	advises
 hodos	missing-scenario	flat	mrr	0.38	0.38	-0.00	unknown	-0.00	-0.00	-0.02	advises
 hodos	missing-scenario	search	mrr	0.38	0.38	-0.00	unknown	-0.00	-0.00	-0.02	advises
-hodos	missing-scenario	neighbours	mrr	0.38	0.38	-0.00	unknown	-0.00	-0.00	-0.02	advises
-hodos	orphan	flat	recall-at-10	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
-hodos	orphan	search	recall-at-10	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
-hodos	orphan	neighbours	recall-at-10	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
-hodos	oversized-node	flat	mrr	0.38	0.38	-0.00	unknown	-0.00	-0.00	-0.03	advises
-hodos	oversized-node	search	mrr	0.38	0.38	-0.00	unknown	-0.00	-0.00	-0.03	advises
-hodos	oversized-node	neighbours	mrr	0.38	0.38	-0.00	unknown	-0.00	-0.00	-0.03	advises
+hodos	missing-scenario	neighbours	mrr	0.30	0.30	-0.00	unknown	-0.00	-0.00	-0.02	advises
+hodos	orphan	flat	recall-at-10	0.39	0.39	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	orphan	search	recall-at-10	0.39	0.39	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	orphan	neighbours	recall-at-10	0.29	0.29	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	oversized-node	flat	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	oversized-node	search	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.03	advises
+hodos	oversized-node	neighbours	mrr	0.30	0.30	0.00	unknown	0.00	0.00	-0.03	advises
 -	two-meaning-term	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	-0.03	not measured: no `two-meaning-term` to inject into the corpus `hodos`
-hodos	vague-word	flat	mrr	0.38	0.39	0.00	unknown	0.00	0.00	-0.05	advises
-hodos	vague-word	search	mrr	0.38	0.39	0.00	unknown	0.00	0.00	-0.05	advises
-hodos	vague-word	neighbours	mrr	0.38	0.39	0.00	unknown	0.00	0.00	-0.05	advises
+hodos	vague-word	flat	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.05	advises
+hodos	vague-word	search	mrr	0.38	0.38	0.00	unknown	0.00	0.00	-0.05	advises
+hodos	vague-word	neighbours	mrr	0.30	0.30	0.00	unknown	0.00	0.00	-0.05	advises
 -	acceptance-link	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `acceptance-link`; one of: flatten-index
 -	declare-local-scope	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `declare-local-scope`; one of: flatten-index
 -	flatten-index	-	recall-at-10	unknown	unknown	unknown	unknown	unknown	unknown	0.03	not measured: the tree gives no `flatten-index` recommendation to apply
@@ -75,33 +75,33 @@ hodos	vague-word	neighbours	mrr	0.38	0.39	0.00	unknown	0.00	0.00	-0.05	advises
 -	split-by-aggregate	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `split-by-aggregate`; one of: flatten-index
 -	split-node	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `split-node`; one of: flatten-index
 -	typed-field	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `typed-field`; one of: flatten-index
-jagt	ambiguous-link-text	flat	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.02	advises
-jagt	ambiguous-link-text	search	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.02	advises
-jagt	ambiguous-link-text	neighbours	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.02	advises
+jagt	ambiguous-link-text	flat	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.02	advises
+jagt	ambiguous-link-text	search	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.02	advises
+jagt	ambiguous-link-text	neighbours	mrr	0.64	0.64	0.00	unknown	0.00	0.00	-0.02	advises
 jagt	broken-link	flat	recall-at-10	0.74	0.74	0.00	unknown	0.00	0.00	-0.05	advises
 jagt	broken-link	search	recall-at-10	0.74	0.74	0.00	unknown	0.00	0.00	-0.05	advises
-jagt	broken-link	neighbours	recall-at-10	0.74	0.74	0.00	unknown	0.00	0.00	-0.05	advises
-jagt	depth	flat	mrr	0.66	0.66	-0.00	unknown	-0.00	-0.00	-0.03	advises
-jagt	depth	search	mrr	0.66	0.66	-0.00	unknown	-0.00	-0.00	-0.03	advises
-jagt	depth	neighbours	mrr	0.66	0.66	-0.00	unknown	-0.00	-0.00	-0.03	advises
-jagt	duplicate-title	flat	mrr	0.66	0.63	-0.03	unknown	-0.03	-0.03	-0.05	advises
-jagt	duplicate-title	search	mrr	0.66	0.63	-0.03	unknown	-0.03	-0.03	-0.05	advises
-jagt	duplicate-title	neighbours	mrr	0.66	0.63	-0.03	unknown	-0.03	-0.03	-0.05	advises
-jagt	missing-scenario	flat	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.02	advises
-jagt	missing-scenario	search	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.02	advises
-jagt	missing-scenario	neighbours	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.02	advises
+jagt	broken-link	neighbours	recall-at-10	0.69	0.69	0.00	unknown	0.00	0.00	-0.05	advises
+jagt	depth	flat	mrr	0.69	0.66	-0.03	unknown	-0.03	-0.03	-0.03	advises
+jagt	depth	search	mrr	0.69	0.66	-0.03	unknown	-0.03	-0.03	-0.03	advises
+jagt	depth	neighbours	mrr	0.64	0.59	-0.05	unknown	-0.05	-0.05	-0.03	advises
+jagt	duplicate-title	flat	mrr	0.69	0.66	-0.03	unknown	-0.03	-0.03	-0.05	advises
+jagt	duplicate-title	search	mrr	0.69	0.66	-0.03	unknown	-0.03	-0.03	-0.05	advises
+jagt	duplicate-title	neighbours	mrr	0.64	0.60	-0.04	unknown	-0.04	-0.04	-0.05	advises
+jagt	missing-scenario	flat	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.02	advises
+jagt	missing-scenario	search	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.02	advises
+jagt	missing-scenario	neighbours	mrr	0.64	0.64	-0.00	unknown	-0.00	-0.00	-0.02	advises
 jagt	orphan	flat	recall-at-10	0.74	0.74	0.00	unknown	0.00	0.00	-0.03	advises
 jagt	orphan	search	recall-at-10	0.74	0.74	0.00	unknown	0.00	0.00	-0.03	advises
-jagt	orphan	neighbours	recall-at-10	0.74	0.74	0.00	unknown	0.00	0.00	-0.03	advises
-jagt	oversized-node	flat	mrr	0.66	0.66	-0.00	unknown	-0.00	-0.00	-0.03	advises
-jagt	oversized-node	search	mrr	0.66	0.66	-0.00	unknown	-0.00	-0.00	-0.03	advises
-jagt	oversized-node	neighbours	mrr	0.66	0.66	-0.00	unknown	-0.00	-0.00	-0.03	advises
-jagt	two-meaning-term	flat	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.03	advises
-jagt	two-meaning-term	search	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.03	advises
-jagt	two-meaning-term	neighbours	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.03	advises
-jagt	vague-word	flat	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.05	advises
-jagt	vague-word	search	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.05	advises
-jagt	vague-word	neighbours	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.05	advises
+jagt	orphan	neighbours	recall-at-10	0.69	0.69	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	oversized-node	flat	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	oversized-node	search	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	oversized-node	neighbours	mrr	0.64	0.64	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	two-meaning-term	flat	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	two-meaning-term	search	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	two-meaning-term	neighbours	mrr	0.64	0.64	0.00	unknown	0.00	0.00	-0.03	advises
+jagt	vague-word	flat	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.05	advises
+jagt	vague-word	search	mrr	0.69	0.69	0.00	unknown	0.00	0.00	-0.05	advises
+jagt	vague-word	neighbours	mrr	0.64	0.64	0.00	unknown	0.00	0.00	-0.05	advises
 -	acceptance-link	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `acceptance-link`; one of: flatten-index
 -	declare-local-scope	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `declare-local-scope`; one of: flatten-index
 -	flatten-index	-	recall-at-10	unknown	unknown	unknown	unknown	unknown	unknown	0.03	not measured: the tree gives no `flatten-index` recommendation to apply
@@ -116,29 +116,29 @@ jagt	vague-word	neighbours	mrr	0.66	0.66	0.00	unknown	0.00	0.00	-0.05	advises
 -	typed-field	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `typed-field`; one of: flatten-index
 nita-webapp	ambiguous-link-text	flat	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.02	advises
 nita-webapp	ambiguous-link-text	search	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.02	advises
-nita-webapp	ambiguous-link-text	neighbours	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.02	advises
+nita-webapp	ambiguous-link-text	neighbours	mrr	0.42	0.42	0.00	unknown	0.00	0.00	-0.02	advises
 nita-webapp	broken-link	flat	recall-at-10	0.70	0.70	0.00	unknown	0.00	0.00	-0.05	advises
 nita-webapp	broken-link	search	recall-at-10	0.70	0.70	0.00	unknown	0.00	0.00	-0.05	advises
-nita-webapp	broken-link	neighbours	recall-at-10	0.70	0.70	0.00	unknown	0.00	0.00	-0.05	advises
+nita-webapp	broken-link	neighbours	recall-at-10	0.40	0.40	0.00	unknown	0.00	0.00	-0.05	advises
 nita-webapp	depth	flat	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.03	advises
 nita-webapp	depth	search	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.03	advises
-nita-webapp	depth	neighbours	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.03	advises
+nita-webapp	depth	neighbours	mrr	0.42	0.42	0.00	unknown	0.00	0.00	-0.03	advises
 nita-webapp	duplicate-title	flat	mrr	0.48	0.48	-0.00	unknown	-0.00	-0.00	-0.05	advises
 nita-webapp	duplicate-title	search	mrr	0.48	0.48	-0.00	unknown	-0.00	-0.00	-0.05	advises
-nita-webapp	duplicate-title	neighbours	mrr	0.48	0.48	-0.00	unknown	-0.00	-0.00	-0.05	advises
+nita-webapp	duplicate-title	neighbours	mrr	0.42	0.42	-0.00	unknown	-0.00	-0.00	-0.05	advises
 nita-webapp	missing-scenario	flat	mrr	0.48	0.48	-0.00	unknown	-0.00	-0.00	-0.02	advises
 nita-webapp	missing-scenario	search	mrr	0.48	0.48	-0.00	unknown	-0.00	-0.00	-0.02	advises
-nita-webapp	missing-scenario	neighbours	mrr	0.48	0.48	-0.00	unknown	-0.00	-0.00	-0.02	advises
+nita-webapp	missing-scenario	neighbours	mrr	0.42	0.42	0.00	unknown	0.00	0.00	-0.02	advises
 nita-webapp	orphan	flat	recall-at-10	0.70	0.70	0.00	unknown	0.00	0.00	-0.03	advises
 nita-webapp	orphan	search	recall-at-10	0.70	0.70	0.00	unknown	0.00	0.00	-0.03	advises
-nita-webapp	orphan	neighbours	recall-at-10	0.70	0.70	0.00	unknown	0.00	0.00	-0.03	advises
+nita-webapp	orphan	neighbours	recall-at-10	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
 nita-webapp	oversized-node	flat	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.03	advises
 nita-webapp	oversized-node	search	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.03	advises
-nita-webapp	oversized-node	neighbours	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.03	advises
+nita-webapp	oversized-node	neighbours	mrr	0.42	0.42	0.00	unknown	0.00	0.00	-0.03	advises
 -	two-meaning-term	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	-0.03	not measured: no `two-meaning-term` to inject into the corpus `nita-webapp`
 nita-webapp	vague-word	flat	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.05	advises
 nita-webapp	vague-word	search	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.05	advises
-nita-webapp	vague-word	neighbours	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.05	advises
+nita-webapp	vague-word	neighbours	mrr	0.42	0.42	0.00	unknown	0.00	0.00	-0.05	advises
 -	acceptance-link	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `acceptance-link`; one of: flatten-index
 -	declare-local-scope	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `declare-local-scope`; one of: flatten-index
 -	flatten-index	-	recall-at-10	unknown	unknown	unknown	unknown	unknown	unknown	0.03	not measured: the tree gives no `flatten-index` recommendation to apply
@@ -153,29 +153,29 @@ nita-webapp	vague-word	neighbours	mrr	0.48	0.48	0.00	unknown	0.00	0.00	-0.05	adv
 -	typed-field	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `typed-field`; one of: flatten-index
 undatum	ambiguous-link-text	flat	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.02	advises
 undatum	ambiguous-link-text	search	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.02	advises
-undatum	ambiguous-link-text	neighbours	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.02	advises
+undatum	ambiguous-link-text	neighbours	mrr	0.34	0.34	0.00	unknown	0.00	0.00	-0.02	advises
 undatum	broken-link	flat	recall-at-10	0.60	0.60	0.00	unknown	0.00	0.00	-0.05	advises
 undatum	broken-link	search	recall-at-10	0.60	0.60	0.00	unknown	0.00	0.00	-0.05	advises
 undatum	broken-link	neighbours	recall-at-10	0.60	0.60	0.00	unknown	0.00	0.00	-0.05	advises
 undatum	depth	flat	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
 undatum	depth	search	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
-undatum	depth	neighbours	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
+undatum	depth	neighbours	mrr	0.34	0.34	0.00	unknown	0.00	0.00	-0.03	advises
 undatum	duplicate-title	flat	mrr	0.40	0.40	-0.00	unknown	-0.00	-0.00	-0.05	advises
 undatum	duplicate-title	search	mrr	0.40	0.40	-0.00	unknown	-0.00	-0.00	-0.05	advises
-undatum	duplicate-title	neighbours	mrr	0.40	0.40	-0.00	unknown	-0.00	-0.00	-0.05	advises
+undatum	duplicate-title	neighbours	mrr	0.34	0.34	-0.00	unknown	-0.00	-0.00	-0.05	advises
 undatum	missing-scenario	flat	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.02	advises
 undatum	missing-scenario	search	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.02	advises
-undatum	missing-scenario	neighbours	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.02	advises
+undatum	missing-scenario	neighbours	mrr	0.34	0.34	0.00	unknown	0.00	0.00	-0.02	advises
 undatum	orphan	flat	recall-at-10	0.60	0.60	0.00	unknown	0.00	0.00	-0.03	advises
 undatum	orphan	search	recall-at-10	0.60	0.60	0.00	unknown	0.00	0.00	-0.03	advises
 undatum	orphan	neighbours	recall-at-10	0.60	0.60	0.00	unknown	0.00	0.00	-0.03	advises
 undatum	oversized-node	flat	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
 undatum	oversized-node	search	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
-undatum	oversized-node	neighbours	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.03	advises
+undatum	oversized-node	neighbours	mrr	0.34	0.34	0.00	unknown	0.00	0.00	-0.03	advises
 -	two-meaning-term	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	-0.03	not measured: no `two-meaning-term` to inject into the corpus `undatum`
 undatum	vague-word	flat	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.05	advises
 undatum	vague-word	search	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.05	advises
-undatum	vague-word	neighbours	mrr	0.40	0.40	0.00	unknown	0.00	0.00	-0.05	advises
+undatum	vague-word	neighbours	mrr	0.34	0.34	0.00	unknown	0.00	0.00	-0.05	advises
 -	acceptance-link	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `acceptance-link`; one of: flatten-index
 -	declare-local-scope	-	mrr	unknown	unknown	unknown	unknown	unknown	unknown	0.02	not measured: no ablation for recommendation kind `declare-local-scope`; one of: flatten-index
 -	flatten-index	-	recall-at-10	unknown	unknown	unknown	unknown	unknown	unknown	0.03	not measured: the tree gives no `flatten-index` recommendation to apply
