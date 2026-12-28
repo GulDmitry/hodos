@@ -48,6 +48,13 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
   yet: the N segment reads and the full rewrite dominate, so first `Indexing` must take the paged path (a `LayerTree`
   that is a `PagedTree`, not built), then re-measure. A 10000-capability build through `hodos index` is the open
   scale case.
+- After the fixes, same harness shape, single runs under load 20 to 55 (estimates). A two-store flat page reads 96
+  rows at 100 and 1000 requirements (was 470 and 5039); a store whose ids sort last reads 3 rows for its first page of 3
+  (was about 103 and 1003); a kind-filtered search reads each block once across its rounds. `hodos index` composes a
+  paged tree (`PagedRewritingTree`): one segment compiled per edit; 1000 capabilities edit 1.0 to 1.5 s (was 2.4 to
+  5.1 s); 3000 cold 17 s, edit 6 to 7 s (was 74 s and 45 to 53 s); 10000 cold 86 s, edit 26 s (was unfinished). The
+  superlinear part was `LayerTree.scenarios`, one scan of all nodes per requirement. Still linear: an edit reads every
+  segment file and rewrites every table.
 
 ## 2026-12-27 `hodos check patterns` over hodos's own tree: one graph read, not one a requirement
 
