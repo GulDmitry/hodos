@@ -383,8 +383,8 @@ tasks.register('stand', JavaExec) {
 tasks.register('standScore', JavaExec) {
     group = 'measurement'
     description = 'Scores the stand with no model: gates, retrieval, ablations and precision as tsv under build/stand/.'
-    dependsOn 'testClasses'
-    classpath = sourceSets.test.runtimeClasspath
+    dependsOn 'classes'
+    classpath = sourceSets.main.runtimeClasspath
     mainClass = 'dev.hodos.cli.StandScore'
     workingDir = rootDir
     def trees = (findProperty('trees') ?: 'hodos=.').toString().split(',').findAll()

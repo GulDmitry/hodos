@@ -7,7 +7,6 @@ import dev.hodos.core.nav.Case;
 import dev.hodos.core.nav.CaseException;
 import dev.hodos.nav.Ceiling;
 import dev.hodos.nav.Rankings;
-import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -69,31 +68,35 @@ final class NavCeilingCommand implements Callable<Integer> {
         new Rankings(
             indexed.index(), new FlatIndex(indexed.configuration().caps().flatIndexTokens()));
     try {
-      List<Case> read = new CaseReader().read(cases);
-      PrintWriter out = spec.commandLine().getOut();
-      if (tsv) {
-        out.print(Ceiling.header(sizes));
-      }
-      for (Arm each : named) {
-        Ceiling ceiling = new Ceiling(rankings.of(each));
-        if (tsv) {
-          out.print(
-              ceiling.rows(
-                  each.label(),
-                  String.valueOf(root.toAbsolutePath().normalize().getFileName()),
-                  read,
-                  sizes));
-        } else {
-          if (!arms.isEmpty()) {
-            out.printf("arm %s%n", each.label());
-          }
-          out.print(ceiling.text(read, sizes));
-        }
-      }
-      out.flush();
+      print(rankings, named, tsv, new CaseReader().read(cases));
     } catch (CaseException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;
+  }
+
+  private void print(Rankings rankings, List<Arm> named, boolean tsv, List<Case> read) {
+    if (tsv) {
+      spec.commandLine().getOut().print(Ceiling.header(sizes));
+    }
+    for (Arm each : named) {
+      Ceiling ceiling = new Ceiling(rankings.of(each));
+      if (tsv) {
+        spec.commandLine()
+            .getOut()
+            .print(
+                ceiling.rows(
+                    each.label(),
+                    String.valueOf(root.toAbsolutePath().normalize().getFileName()),
+                    read,
+                    sizes));
+      } else {
+        if (!arms.isEmpty()) {
+          spec.commandLine().getOut().printf("arm %s%n", each.label());
+        }
+        spec.commandLine().getOut().print(ceiling.text(read, sizes));
+      }
+    }
+    spec.commandLine().getOut().flush();
   }
 }

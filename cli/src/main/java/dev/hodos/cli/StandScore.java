@@ -174,7 +174,7 @@ final class StandScore {
         Path target = to.resolve(from.relativize(file).toString());
         if (Files.isDirectory(file)) {
           Files.createDirectories(target);
-        } else if (!file.getFileName().toString().equals("expected.txt")) {
+        } else if (!"expected.txt".equals(file.getFileName().toString())) {
           Files.copy(file, target);
         }
       }

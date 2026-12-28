@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 public record RankedAblation(Threshold threshold, List<Arm> arms) {
 
   private static final int AT = 10;
+  private static final int SOLE = 1;
 
   public RankedAblation {
     arms = List.copyOf(arms);
@@ -37,7 +38,7 @@ public record RankedAblation(Threshold threshold, List<Arm> arms) {
   }
 
   public String text(List<Case> cases, List<Corpus> clean, List<Corpus> injected) {
-    StringBuilder text = new StringBuilder();
+    StringBuilder text = new StringBuilder(256);
     for (Row row : rows(cases, clean, injected)) {
       text.append(Ablation.line(row.arm(), threshold, row.before(), row.after(), row.error()));
     }
@@ -114,7 +115,7 @@ public record RankedAblation(Threshold threshold, List<Arm> arms) {
   }
 
   private static String corpusOf(Case each, List<Corpus> corpora) {
-    if (corpora.size() == 1) {
+    if (corpora.size() == SOLE) {
       return corpora.getFirst().name();
     }
     List<String> names = corpora.stream().map(Corpus::name).sorted().toList();

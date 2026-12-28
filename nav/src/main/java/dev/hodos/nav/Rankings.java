@@ -17,8 +17,6 @@ import java.util.function.Function;
 
 public final class Rankings {
 
-  public static final List<Arm> ARMS = List.of(Arm.FLAT, Arm.SEARCH, Arm.NEIGHBOURS);
-
   private final IndexReads reads;
   private final FlatIndex flat;
 
@@ -27,7 +25,11 @@ public final class Rankings {
     this.flat = flat;
   }
 
-  /** The requirement ids an arm ranks for a task; only the arms of {@link #ARMS} rank. */
+  public static List<Arm> arms() {
+    return List.of(Arm.FLAT, Arm.SEARCH, Arm.NEIGHBOURS);
+  }
+
+  /** The requirement ids an arm ranks for a task; only the arms of {@link #arms()} rank. */
   public Function<String, List<String>> of(Arm arm) {
     return switch (arm) {
       case FLAT -> new Shortlist(reads, flat)::rankedIds;

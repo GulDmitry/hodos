@@ -12,17 +12,13 @@ import dev.hodos.core.nav.Ran;
 import dev.hodos.core.nav.Threshold;
 import dev.hodos.nav.Bench;
 import dev.hodos.nav.Corpus;
-import dev.hodos.nav.Rankings;
 import dev.hodos.nav.Spend;
 import dev.hodos.nav.SpendException;
 import dev.hodos.nav.ablate.Ablation;
-import dev.hodos.nav.ablate.RankedAblation;
-import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -111,7 +107,9 @@ final class NavAblateCommand implements Callable<Integer> {
   @Override
   public Integer call() {
     if (ranked) {
-      return ranked();
+      return new RankedAblate(
+              spec, new RankedAblate.Options(directory, defect, roots, seed, format, arms))
+          .run(thresholdFiles());
     }
     if (minutes < LEAST || defect.isEmpty()) {
       throw new ParameterException(
@@ -121,31 +119,7 @@ final class NavAblateCommand implements Callable<Integer> {
               + minutes);
     }
     try {
-      InjectedCorpora injection = new InjectedCorpora(defect, seed);
-      Threshold threshold = thresholdFiles().read(defect);
-      if (threshold.metric().ranked()) {
-        throw new CaseException(
-            "the metric `"
-                + threshold.metric().key()
-                + "` of the defect class `"
-                + defect
-                + "` is read from a ranking: use --ranked");
-      }
-      List<Indexing.Indexed> trees =
-          roots.stream().map(root -> new Indexing(spec).index(root, false)).toList();
-      Navigation nav = trees.getFirst().configuration().nav();
-      Spend spend = spend(nav);
-      List<Case> cases = new CaseReader().read(directory);
-      Path stand = out == null ? roots.getFirst().resolve(".hodos/stand") : out;
-      List<Corpus> clean = BenchCorpora.corpora(roots, trees, nav);
-      List<Corpus> injected = injection.into(clean, trees, threshold);
-      List<Ran> cleanRuns = bench(spend, nav, cases, stand.resolve("clean"), clean);
-      List<Ran> injectedRuns = bench(spend, nav, cases, stand.resolve(defect), injected);
-      spec.commandLine()
-          .getOut()
-          .printf(
-              "%s",
-              new Ablation(threshold, nav.arms(), cleanRuns, injectedRuns, spend.spent()).text());
+      ablate();
     } catch (CaseException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     } catch (SpendException | BenchException e) {
@@ -155,50 +129,33 @@ final class NavAblateCommand implements Callable<Integer> {
     return 0;
   }
 
-  private Integer ranked() {
-    boolean tsv = "tsv".equals(format);
-    if (!tsv && !"text".equals(format)) {
-      throw new ParameterException(spec.commandLine(), "Unknown format: " + format);
+  private void ablate() {
+    InjectedCorpora injection = new InjectedCorpora(defect, seed);
+    Threshold threshold = thresholdFiles().read(defect);
+    if (threshold.metric().ranked()) {
+      throw new ParameterException(
+          spec.commandLine(),
+          "the metric `"
+              + threshold.metric().key()
+              + "` of the defect class `"
+              + defect
+              + "` is read from a ranking: use --ranked");
     }
-    try {
-      ThresholdFile files = thresholdFiles();
-      List<String> defects = defect.isEmpty() ? files.defects() : List.of(defect);
-      List<Arm> ranking =
-          new RankedArms(spec)
-              .of(arms.isEmpty() ? Rankings.ARMS.stream().map(Arm::label).toList() : arms);
-      List<Indexing.Indexed> trees =
-          roots.stream().map(root -> new Indexing(spec).index(root, false)).toList();
-      Navigation nav = trees.getFirst().configuration().nav();
-      List<String> names = BenchCorpora.names(roots);
-      List<Corpus> clean =
-          IntStream.range(0, roots.size())
-              .mapToObj(at ->
-                  BenchCorpora.corpus(names.get(at), roots.get(at), trees.get(at), nav, false))
-              .toList();
-      List<Case> cases = new CaseReader().read(directory);
-      PrintWriter out = spec.commandLine().getOut();
-      if (tsv) {
-        out.print(RankedAblation.header());
-      }
-      for (String each : defects) {
-        Threshold threshold = files.read(each);
-        try {
-          RankedAblation ablation = new RankedAblation(threshold, ranking);
-          List<Corpus> injected = new InjectedCorpora(each, seed).into(clean, trees, threshold);
-          out.print(
-              tsv ? ablation.tsv(cases, clean, injected) : ablation.text(cases, clean, injected));
-        } catch (CaseException e) {
-          if (!defect.isEmpty()) {
-            throw e;
-          }
-          spec.commandLine().getErr().printf("%s: not measured, %s%n", each, e.getMessage());
-        }
-      }
-      out.flush();
-    } catch (CaseException e) {
-      throw new ParameterException(spec.commandLine(), e.getMessage(), e);
-    }
-    return 0;
+    List<Indexing.Indexed> trees =
+        roots.stream().map(root -> new Indexing(spec).index(root, false)).toList();
+    Navigation nav = trees.getFirst().configuration().nav();
+    Spend spend = spend(nav);
+    List<Case> cases = new CaseReader().read(directory);
+    Path stand = out == null ? roots.getFirst().resolve(".hodos/stand") : out;
+    List<Corpus> clean = BenchCorpora.corpora(roots, trees, nav);
+    List<Corpus> injected = injection.into(clean, trees, threshold);
+    List<Ran> cleanRuns = bench(spend, nav, cases, stand.resolve("clean"), clean);
+    List<Ran> injectedRuns = bench(spend, nav, cases, stand.resolve(defect), injected);
+    spec.commandLine()
+        .getOut()
+        .printf(
+            "%s",
+            new Ablation(threshold, nav.arms(), cleanRuns, injectedRuns, spend.spent()).text());
   }
 
   private ThresholdFile thresholdFiles() {

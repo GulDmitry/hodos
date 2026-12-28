@@ -91,8 +91,9 @@ model:                     # the model every arm but the oracle calls; none by d
   key-variable: ABC_API_KEY        # the environment variable holding the key; needed when not local, but by claude-cli
   # command: claude                # claude-cli alone: the CLI, default `claude`, logged in by its own login
   # keychain: abc-claude-token     # claude-cli alone: a keychain item whose value the CLI gets as its OAuth token
+  # answers: answers              # a folder, relative to this file, keeping each answer by its question; a rerun asks the model only what it does not hold
 embedding:                 # the model search ranks by vector too, its keys those of `model`; none by default
-  # key-variable:, command: and keychain: read as under `model`
+  # key-variable:, command: and keychain: read as under `model`; answers: is refused, only `model` keeps answers
   driver: openai-compatible        # the only driver with embeddings
   endpoint: http://localhost:11434/v1
   name: nomic-embed-text

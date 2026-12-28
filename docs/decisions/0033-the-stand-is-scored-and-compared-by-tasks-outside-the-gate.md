@@ -14,7 +14,8 @@ Accepted 2026-12-28.
 ## Decision
 
 - `standScore` scores with no model and writes four tsv files under `cli/build/stand/`: gates, retrieval, ablations, precision.
-  Its code is `StandScore` in the `cli` test source set, which reads the shipped planted trees, so it is no shipped class.
+  Its code is `StandScore` in the `cli` main source set, as the rule tests allow no program in a test source set;
+  no command reaches it, so the native image leaves it out.
 - `standCompare -Pstand=<folder>` installs hodos and runs the folder's `run.sh`; the script owns its model calls and its limits.
 - Both are group `measurement`, outside `gate`; `GateReachTest` pins that the gate reaches neither.
 

@@ -24,6 +24,7 @@ public record Comparison(
   public static final int FEW = 20;
 
   private static final double EPSILON = 1e-9;
+  private static final int ONE = 1;
 
   public static Comparison of(
       List<Measured> hodos, List<Measured> raw, Optional<List<Measured>> stronger) {
@@ -168,7 +169,7 @@ public record Comparison(
   private static String one(List<Measured> runs) {
     Set<String> arms =
         runs.stream().map(Measured::arm).collect(Collectors.toCollection(TreeSet::new));
-    if (arms.size() != 1) {
+    if (arms.size() != ONE) {
       throw new ComparisonException(
           "a runs folder holds one arm, this one holds " + (arms.isEmpty() ? "none" : arms));
     }

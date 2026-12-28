@@ -10,12 +10,10 @@ import dev.hodos.core.nav.CaseException;
 import dev.hodos.core.nav.Transcript;
 import dev.hodos.nav.Bench;
 import dev.hodos.nav.Comparison;
-import dev.hodos.nav.Comparison.Measured;
 import dev.hodos.nav.ComparisonException;
 import dev.hodos.nav.Report;
 import dev.hodos.nav.Scorer;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -89,7 +87,9 @@ final class NavScoreCommand implements Callable<Integer> {
                   .map(stored -> {
                     Transcript transcript = stored.getValue();
                     return scorer.score(
-                        Bench.asRun(asked(byId, transcript), corpus(stored.getKey())), transcript);
+                        Bench.asRun(
+                            StoredRuns.asked(byId, transcript), StoredRuns.corpus(stored.getKey())),
+                        transcript);
                   })
                   .toList());
       spec.commandLine().getOut().printf("%s", report.text());
@@ -107,30 +107,16 @@ final class NavScoreCommand implements Callable<Integer> {
             .printf(
                 "%s",
                 Comparison.of(
-                        measured(transcripts, byId, spending),
-                        measured(against, byId, spending),
-                        Optional.ofNullable(stronger).map(runs -> measured(runs, byId, spending)))
+                        StoredRuns.measured(transcripts, byId, spending),
+                        StoredRuns.measured(against, byId, spending),
+                        Optional.ofNullable(stronger)
+                            .map(runs -> StoredRuns.measured(runs, byId, spending)))
                     .text());
       }
     } catch (CaseException | ConfigurationException | ComparisonException e) {
       throw new ParameterException(spec.commandLine(), e.getMessage(), e);
     }
     return 0;
-  }
-
-  private static List<Measured> measured(Path folder, Map<String, Case> byId, Spending spending) {
-    Scorer scorer = new Scorer();
-    return new TranscriptFile()
-        .read(folder).entrySet().stream()
-            .map(stored -> {
-              Transcript transcript = stored.getValue();
-              return new Measured(
-                  transcript.spec().label(),
-                  scorer.score(
-                      Bench.asRun(asked(byId, transcript), corpus(stored.getKey())), transcript),
-                  scorer.billed(transcript, spending));
-            })
-            .toList();
   }
 
   private static Spending none() {
@@ -143,21 +129,5 @@ final class NavScoreCommand implements Callable<Integer> {
 
   private static Spending weights(Path folder) {
     return new ConfigurationAssembly().configuration(folder).nav().spending();
-  }
-
-  private static String corpus(Path file) {
-    return Optional.ofNullable(file.toAbsolutePath().normalize().getParent())
-        .map(Path::getFileName)
-        .map(String::valueOf)
-        .orElse("");
-  }
-
-  private static Case asked(Map<String, Case> byId, Transcript transcript) {
-    Case asked = byId.get(transcript.caseId());
-    if (asked == null) {
-      throw new CaseException(
-          "the transcript of case `" + transcript.caseId() + "` has no case under the cases");
-    }
-    return asked;
   }
 }

@@ -14,7 +14,7 @@ record RankedArms(CommandSpec spec) {
   }
 
   private Arm arm(String name) {
-    return Rankings.ARMS.stream()
+    return Rankings.arms().stream()
         .filter(each -> each.label().equals(name.toLowerCase(Locale.ROOT)))
         .findFirst()
         .orElseThrow(() ->
@@ -23,6 +23,6 @@ record RankedArms(CommandSpec spec) {
                 "No ranking for the arm "
                     + name
                     + "; the arms rank: "
-                    + Rankings.ARMS.stream().map(Arm::label).toList()));
+                    + Rankings.arms().stream().map(Arm::label).toList()));
   }
 }

@@ -93,7 +93,7 @@ class SpendTest {
             OptionalDouble.of(15),
             OptionalDouble.empty(),
             OptionalDouble.of(5));
-    Answers held = new MapAnswers();
+    Answers held = new FakeAnswers();
     Conversation asked = new Conversation("", List.of(), List.of());
     new KeptModel(new FakeModel(List.of(million)), held, "m").next(asked, Duration.ofMinutes(1));
 

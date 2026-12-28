@@ -150,7 +150,7 @@ class NavAblateCommandTest {
   }
 
   @Test
-  void rankedRunWithNoDefectScoresEveryClassThatHasAThresholdFileAsTsv() throws IOException {
+  void rankedRunWithNoDefectScoresEveryClassThatHasThresholdFileAsTsv() throws IOException {
     Files.writeString(root.resolve("hodos.yml"), "nav: {arms: [oracle]}\n");
     Files.createDirectories(root.resolve("cases"));
     Files.createDirectories(root.resolve("stand/thresholds"));

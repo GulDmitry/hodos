@@ -11,7 +11,6 @@ import dev.hodos.core.config.Navigation;
 import dev.hodos.core.nav.KeptModel;
 import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.Model;
-import java.net.URI;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.List;
@@ -21,15 +20,14 @@ import java.util.Optional;
 public final class ModelDrivers {
 
   private static final String CHAT = "openai-compatible";
-  private static final String MESSAGES = "anthropic-messages";
-  private static final String CLAUDE_CLI = "claude-cli";
   private static final String MODEL = "model";
   private static final String EMBEDDING = "embedding";
 
   private final Map<String, String> environment;
   private final Http http;
   private final InstantSource clock;
-  private final List<String> drivers = List.of(CLAUDE_CLI, MESSAGES, CHAT);
+  private final List<String> drivers =
+      List.of(ModelRefusals.CLAUDE_CLI, ModelRefusals.MESSAGES, CHAT);
 
   public ModelDrivers(Map<String, String> environment, Http http, InstantSource clock) {
     this.environment = Map.copyOf(environment);
@@ -44,13 +42,13 @@ public final class ModelDrivers {
   }
 
   private Model model(ModelSettings settings, boolean privateCorpus) {
-    refuse(settings, MODEL, drivers);
-    if (CLAUDE_CLI.equals(settings.driver())) {
+    ModelRefusals.refuse(settings, MODEL, drivers);
+    if (ModelRefusals.CLAUDE_CLI.equals(settings.driver())) {
       return new ClaudeCliModel(settings, lookup(settings), clock);
     }
-    refuseSending(settings, MODEL, privateCorpus);
+    ModelRefusals.refuseSending(settings, MODEL, privateCorpus);
     Optional<String> key = key(settings, MODEL);
-    return MESSAGES.equals(settings.driver())
+    return ModelRefusals.MESSAGES.equals(settings.driver())
         ? new MessagesModel(http, settings, key.orElseThrow())
         : new OpenAiCompatibleModel(http, settings, key);
   }
@@ -66,9 +64,9 @@ public final class ModelDrivers {
     return navigation
         .embedding()
         .map(settings -> {
-          refuse(settings, EMBEDDING, List.of(CHAT));
-          refuseAnswers(settings);
-          refuseSending(settings, EMBEDDING, navigation.corpus().privateCorpus());
+          ModelRefusals.refuse(settings, EMBEDDING, List.of(CHAT));
+          ModelRefusals.refuseAnswers(settings);
+          ModelRefusals.refuseSending(settings, EMBEDDING, navigation.corpus().privateCorpus());
           return new EmbeddingModel(
               http,
               settings,
@@ -77,95 +75,11 @@ public final class ModelDrivers {
         });
   }
 
-  private static void refuseAnswers(ModelSettings settings) {
-    if (settings.answers().isPresent()) {
-      throw new ConfigurationException(
-          "the key `embedding.answers` is not one hodos has; only `model` keeps answers");
-    }
-  }
-
-  private static void refuse(ModelSettings settings, String under, List<String> known) {
-    if (!known.contains(settings.driver())) {
-      throw new ConfigurationException(
-          "key `"
-              + under
-              + ".driver` names `"
-              + settings.driver()
-              + "`, not one hodos has; it has: "
-              + String.join(", ", known));
-    }
-    refuseHostedLocal(settings, under);
-    refuseCliKeys(settings, under);
-  }
-
-  private static void refuseHostedLocal(ModelSettings settings, String under) {
-    boolean hosted = MESSAGES.equals(settings.driver()) || CLAUDE_CLI.equals(settings.driver());
-    if (hosted && settings.local()) {
-      throw new ConfigurationException(
-          "the driver `"
-              + settings.driver()
-              + "` is hosted, and the key `"
-              + under
-              + ".local` marks it local");
-    }
-  }
-
-  private static void refuseCliKeys(ModelSettings settings, String under) {
-    boolean cli = CLAUDE_CLI.equals(settings.driver());
-    if (!cli && (settings.command().isPresent() || settings.keychain().isPresent())) {
-      throw new ConfigurationException(
-          "the keys `"
-              + under
-              + ".command` and `"
-              + under
-              + ".keychain` belong to the driver `"
-              + CLAUDE_CLI
-              + "`, and `"
-              + under
-              + ".driver` names `"
-              + settings.driver()
-              + "`");
-    }
-  }
-
   private static List<String> lookup(ModelSettings settings) {
     return settings
         .keychain()
         .map(item -> List.of("security", "find-generic-password", "-s", item, "-w"))
         .orElse(List.of());
-  }
-
-  private static void refuseSending(ModelSettings settings, String under, boolean privateCorpus) {
-    URI endpoint =
-        settings
-            .endpoint()
-            .orElseThrow(() ->
-                new ConfigurationException(
-                    "the key `"
-                        + under
-                        + ".endpoint` holds no value, and the driver `"
-                        + settings.driver()
-                        + "` reaches its model over http"));
-    if (!settings.local() && !"https".equals(endpoint.getScheme())) {
-      throw new ConfigurationException(
-          "the key `"
-              + under
-              + ".endpoint` holds `"
-              + endpoint
-              + "`, and a model not marked local is reached only over https");
-    }
-    refusePrivate(settings, under, privateCorpus);
-  }
-
-  private static void refusePrivate(ModelSettings settings, String under, boolean privateCorpus) {
-    if (privateCorpus && !settings.local()) {
-      throw new ConfigurationException(
-          "the key `corpus.private` marks the corpus private, and the key `"
-              + under
-              + ".local` does not mark the model local, nor is it `"
-              + CLAUDE_CLI
-              + "`");
-    }
   }
 
   private Optional<String> key(ModelSettings settings, String under) {

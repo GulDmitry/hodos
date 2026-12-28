@@ -62,7 +62,7 @@ final class CheckRun {
     if (labels != null) {
       Labelled precision =
           Labelled.of(
-              reported.stream().filter(finding -> finding.gate().equals("hidden")).toList(),
+              reported.stream().filter(finding -> "hidden".equals(finding.gate())).toList(),
               new LabelFile(labels).read());
       (options.format() == ReportFormat.HUMAN
               ? spec.commandLine().getOut()

@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-final class MapAnswers implements Answers {
+final class FakeAnswers implements Answers {
 
   private final Map<String, Turn> held = new HashMap<>();
 

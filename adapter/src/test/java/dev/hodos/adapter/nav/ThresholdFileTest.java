@@ -29,7 +29,7 @@ class ThresholdFileTest {
 
   @ParameterizedTest
   @CsvSource({"mrr,MRR", "recall-at-10,RECALL_AT_10"})
-  void thresholdFileNamingARankedMetricIsRead(String key, Metric metric) throws IOException {
+  void thresholdFileNamingRankedMetricIsRead(String key, Metric metric) throws IOException {
     Files.writeString(root.resolve("orphan.yml"), "metric: " + key + "\nrate: 0.1\nchange: -0.1\n");
 
     assertThat(new ThresholdFile(root).read("orphan").metric()).isEqualTo(metric);
