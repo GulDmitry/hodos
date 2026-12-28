@@ -3,6 +3,7 @@ package dev.hodos.nav;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.hodos.core.nav.Accuracy;
 import dev.hodos.core.nav.Arm;
 import dev.hodos.nav.Comparison.Measured;
 import dev.hodos.nav.Comparison.Verdict;
@@ -127,5 +128,30 @@ class ComparisonTest {
             .toList();
 
     assertThat(Comparison.of(mine, base, Optional.empty()).text()).doesNotContain("few cases");
+  }
+
+  @Test
+  void twentyCasesOfWhichTwoAreControlsAreFewForEighteenHoldGold() {
+    List<Measured> mine =
+        IntStream.range(0, 20)
+            .mapToObj(each ->
+                each < 2
+                    ? new Measured(
+                        "flat",
+                        new TestRanBuilder()
+                            .arm(Arm.FLAT)
+                            .control("c" + each, new Accuracy(0, 0, 0, false))
+                            .build()
+                            .score(),
+                        1)
+                    : TestMeasuredBuilder.run(Arm.FLAT, "c" + each, 1, 1, 1))
+            .toList();
+    List<Measured> base =
+        IntStream.range(0, 20)
+            .mapToObj(each -> TestMeasuredBuilder.run(Arm.RAW, "c" + each, 1, 1, 2))
+            .toList();
+
+    assertThat(Comparison.of(mine, base, Optional.empty()).text())
+        .contains("20 cases, 18 with gold, few cases\n");
   }
 }

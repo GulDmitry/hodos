@@ -40,7 +40,7 @@ public record Comparison(
             .filter(each -> !each.score().control())
             .map(each -> each.score().caseId())
             .toList();
-    boolean few = mine.size() < FEW;
+    boolean few = gold.size() < FEW;
     List<Row> rows = new ArrayList<>();
     rows.add(precision(mine, base, gold, few));
     rows.add(tokens(mine, base, few));

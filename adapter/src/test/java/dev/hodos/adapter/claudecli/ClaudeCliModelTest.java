@@ -115,6 +115,42 @@ class ClaudeCliModelTest {
   }
 
   @Test
+  void systemPromptSaysTheListedToolsAreNotSessionToolsAndAreCalledThroughTheToolField()
+      throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    new ClaudeCliModel(
+            fake.settings(fake.answering("{\"result\":\"{\\\"tool\\\":\\\"open\\\"}\"}", 0, 0)),
+            List.of(),
+            InstantSource.system())
+        .next(opening, Duration.ofSeconds(20));
+
+    assertThat(fake.arguments())
+        .containsSubsequence(
+            "--system-prompt",
+            "Find the requirements.",
+            "The tools below are not session tools and cannot be called as such: the only reply is"
+                + " the JSON object, its `tool` field naming one of them and its other fields"
+                + " their params; the next message holds its result.",
+            "tool=open params=link desc=Opens a link.");
+  }
+
+  @Test
+  void conversationWithoutToolsGetsNoNoticeAboutTools() throws IOException {
+    FakeClaude fake = new FakeClaude(folder);
+
+    new ClaudeCliModel(
+            fake.settings(fake.answering("{\"structured_output\":{\"text\":\"same\"}}", 0, 0)),
+            List.of(),
+            InstantSource.system())
+        .next(
+            new Conversation("Judge.", List.of(new Prompt("A and B.")), List.of()),
+            Duration.ofSeconds(20));
+
+    assertThat(String.join("\n", fake.arguments())).doesNotContain("not session tools");
+  }
+
+  @Test
   void conversationWithoutToolsReturnsTheTextItsSchemaAsksFor() throws IOException {
     FakeClaude fake = new FakeClaude(folder);
 

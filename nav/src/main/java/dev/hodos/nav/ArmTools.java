@@ -54,7 +54,7 @@ public final class ArmTools {
 
   public String context(String task) {
     return switch (spec.arm()) {
-      case RAW -> String.join("\n", pages.documents()) + "\n";
+      case RAW -> String.join("\n", pages.documents()) + "\n" + idShape();
       case OWN -> pages.page(home().indexPage().orElseThrow());
       case ORACLE -> "";
       case TOOLS, MIXED ->
@@ -72,6 +72,20 @@ public final class ArmTools {
               .collect(Collectors.joining("\n"));
       default -> VariantIndex.shaped(spec, home(), task);
     };
+  }
+
+  private String idShape() {
+    return home().index().nodes().stream()
+        .findFirst()
+        .map(node ->
+            "\nAnswer with ids, never titles. A requirement's id looks like `"
+                + node.id()
+                + "`, the id of the requirement titled `"
+                + node.title()
+                + "` of `"
+                + node.span().file()
+                + "`: copy that form exactly.\n")
+        .orElse("");
   }
 
   private static String flat(Corpus corpus) {

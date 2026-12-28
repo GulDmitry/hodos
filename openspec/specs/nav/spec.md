@@ -278,6 +278,9 @@ keychain item the key `model.keychain` names SHALL reach only the CLI's environm
 #### Scenario: The CLI names a tool
 - **WHEN** the CLI's answer object names `answer` with `ids`
 - **THEN** the port returns that call as the run's next step, with the tokens the CLI reports
+#### Scenario: Tools listed to the CLI
+- **WHEN** a conversation lists tools
+- **THEN** the system prompt says they are not session tools and are called through the `tool` field of the object
 #### Scenario: The CLI answers prose
 - **WHEN** the CLI answers without the object its schema asks for
 - **THEN** the port fails naming the CLI

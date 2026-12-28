@@ -29,6 +29,11 @@ final class ClaudeCliJson {
   private static final String RULE =
       "Reply with the JSON object alone, no prose; a tool call names one tool.";
 
+  private static final String NOT_SESSION_TOOLS =
+      "The tools below are not session tools and cannot be called as such: the only reply is the"
+          + " JSON object, its `tool` field naming one of them and its other fields their params;"
+          + " the next message holds its result.";
+
   private final JsonMapper mapper = JsonMapper.builder().build();
 
   String schema(Conversation conversation) {
@@ -66,9 +71,10 @@ final class ClaudeCliJson {
   }
 
   String system(Conversation conversation) {
+    String notice = conversation.tools().isEmpty() ? "" : NOT_SESSION_TOOLS + "\n";
     return conversation.tools().stream()
         .map(ClaudeCliJson::line)
-        .collect(Collectors.joining("\n", conversation.system() + "\n" + RULE + "\n", ""))
+        .collect(Collectors.joining("\n", conversation.system() + "\n" + RULE + "\n" + notice, ""))
         .strip();
   }
 

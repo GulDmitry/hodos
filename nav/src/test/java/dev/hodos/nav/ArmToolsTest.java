@@ -129,11 +129,7 @@ class ArmToolsTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',
-        value = {
-          "RAW | 'specs/README.md\nspecs/check/spec.md\n'",
-          "OWN | '# Specs\n'",
-          "ORACLE | ''"
-        })
+        value = {"OWN | '# Specs\n'", "ORACLE | ''"})
     void armGivesItsContextBesideTheTask(Arm arm, String context) {
       ArmTools tools =
           new ArmTools(
@@ -144,6 +140,21 @@ class ArmToolsTest {
                       .corpus(Optional.of("specs/README.md"), 8000)));
 
       assertThat(tools.context("")).isEqualTo(context.translateEscapes());
+    }
+
+    @Test
+    void rawArmGivesItsPagesAndTheShapeOfAnIdTakenFromOneRequirement() {
+      ArmTools tools =
+          new ArmTools(
+              ArmSpec.of(Arm.RAW),
+              List.of(new TestCorpusBuilder().corpus(Optional.of("specs/check/spec.md"), 8000)));
+
+      assertThat(tools.context(""))
+          .startsWith("specs/check/spec.md\n")
+          .contains(
+              "Answer with ids, never titles. A requirement's id looks like"
+                  + " `check#requirement:anchors-resolve`")
+          .contains("` of `specs/check/spec.md`: copy that form exactly.");
     }
 
     @Test

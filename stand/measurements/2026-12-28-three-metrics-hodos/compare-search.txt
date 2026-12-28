@@ -21,8 +21,8 @@ hodos-rf-status-contradiction 0.67 1.00 0.80 8525 8525 1 1.00 0 answered
 hodos-skip-generated-files 1.00 1.00 1.00 7865 - 0 0.00 0 answered
 totals: 18 with gold, recall 0.84, precision 0.69, f1 0.71; 2 controls, abstained 0.00; 179972 tokens read, 20 hops, 4 wrong-tool calls; a verb called in 0.75 of runs
 search: 925167 billed
-comparison: search against raw, 20 cases, 18 with gold
-precision: holds; f1 +0.71 (error 0.05), precision +0.69 (error 0.07), recall +0.84 (error 0.06)
-tokens: holds; billed -27692.30 (error 15734.07), read -1703.45 (error 1688.97)
+comparison: search against raw, 20 cases, 18 with gold, few cases
+precision: holds; f1 +0.61 (error 0.09), precision +0.59 (error 0.10), recall +0.74 (error 0.10); few cases
+tokens: holds; billed -139567.20 (error 37247.07), read -8689.35 (error 3557.86); few cases
 weaker model: unmeasured
 wins: yes

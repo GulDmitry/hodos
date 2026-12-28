@@ -7,7 +7,7 @@
 # so the tokens of every arm are compared as input plus output, no cache weight. Every answer is kept by its input hash in
 # local/answers: a rerun after a cut makes 0 calls for what ran.
 # The tree's line `navigability:` and `hidden:` are dropped too: the CLI built today names those gates by the top-level key `gating`.
-# Usage: TREE=<detached checkout at 07bdf78> M1DIR=<folder of the seed 1 transcripts by arm> sh run.sh
+# Usage: TREE=<detached checkout at 07bdf78, its folder named hodos: the folder names the corpus a transcript is scored under> M1DIR=<folder of the seed 1 transcripts by arm> sh run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)

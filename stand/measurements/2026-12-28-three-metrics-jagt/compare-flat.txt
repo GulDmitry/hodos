@@ -9,6 +9,6 @@ totals: 6 with gold, recall 1.00, precision 0.54, f1 0.68; 0 controls, abstained
 flat: 19956 billed
 comparison: flat against raw, 6 cases, 6 with gold, few cases
 precision: holds; f1 +0.68 (error 0.08), precision +0.54 (error 0.10), recall +1.00 (error 0.00); few cases
-tokens: holds; billed -11857.33 (error 2878.59), read -32108.33 (error 1340.96); few cases
+tokens: holds; billed -31664.45 (error 6967.61), read -40261.17 (error 7989.93); few cases
 weaker model: unmeasured
 wins: yes
