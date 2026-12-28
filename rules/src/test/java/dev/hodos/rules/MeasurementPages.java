@@ -13,6 +13,11 @@ final class MeasurementPages {
   private static final Pattern STAND_LINK = Pattern.compile("stand/measurements/([\\w.-]+)/");
   private static final Pattern INDEX_ROW = Pattern.compile("\\| (\\d{4}-\\d{2}-\\d{2}) \\|.*");
 
+  private static final Pattern PIN = Pattern.compile("([\\w-]+): \\{commit: [0-9a-f]{40}\\}");
+  private static final Pattern COMMIT =
+      Pattern.compile(
+          "\\b(?=[0-9a-f]*\\d)[0-9a-f]{7,40}\\b|stand/corpora\\.yml|sources\\.md#corpora");
+
   private final Path root = Path.of(System.getProperty("hodos.root")).toAbsolutePath().normalize();
   private final MeasurementSections measurements = new MeasurementSections(root);
 
@@ -35,6 +40,26 @@ final class MeasurementPages {
         .filter(section -> section.body().contains("nav bench"))
         .filter(section -> !linksStandFolder(section.body()))
         .map(MeasurementSections.Section::heading)
+        .toList();
+  }
+
+  List<String> sectionsNamingAPublicCorpusWithoutItsCommit() {
+    List<Pattern> corpora =
+        pinnedCorpora().stream()
+            .map(name -> Pattern.compile("\\b" + Pattern.quote(name) + "\\b"))
+            .toList();
+    return measurements.all().stream()
+        .filter(section -> corpora.stream().anyMatch(name -> name.matcher(section.body()).find()))
+        .filter(section -> !COMMIT.matcher(section.body()).find())
+        .map(section -> section.page() + ": " + section.heading())
+        .toList();
+  }
+
+  private List<String> pinnedCorpora() {
+    return MeasurementSections.lines(root.resolve("stand/corpora.yml")).stream()
+        .map(PIN::matcher)
+        .filter(Matcher::matches)
+        .map(pin -> pin.group(1))
         .toList();
   }
 

@@ -175,6 +175,18 @@ A case of a corpus the bench does not hold SHALL run on the first tree as a cont
 - **WHEN** a case of one repository runs against another repository's tree
 - **THEN** it is scored as a control
 
+### Requirement: hodos wins a comparison on precision and tokens
+A comparison SHALL be one case set, the baseline arm `raw`, one hodos arm named before the run and one seed. `hodos nav score --against`
+SHALL report precision as the paired difference of f1 and precision, and tokens as the paired difference of billed tokens,
+each with its error. hodos SHALL win only when f1 and precision are not lower and billed tokens are lower. A comparison of
+fewer than twenty cases SHALL say `few cases`; the weaker-model metric with no run SHALL read `unmeasured`.
+#### Scenario: Fewer tokens, lower precision
+- **WHEN** an arm bills fewer tokens than `raw` and its f1 is lower
+- **THEN** the comparison reads `wins: no`
+#### Scenario: Six cases
+- **WHEN** a comparison holds six cases
+- **THEN** its rows say `few cases`
+
 ### Requirement: A bench's configuration is checked before it runs
 The key `nav.arms` SHALL default to the oracle arm alone. An empty or repeated arm list, or a price or ceiling under `nav`
 not above 0, SHALL fail naming its key (`NavKeys`). An arm MAY take one `Variant`, written `<arm>+<variant>`; `plain`

@@ -36,7 +36,7 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
 - Result: 30 of 37 requirements flagged; about 26 of the 30 name two or more real subjects (estimate); the misses are
   fragments such as `130`, `zsh's` and `otherwise it`. An earlier, noisier build gave 265 hits over the whole hodos tree,
   scenario lines included; the final build was not run over the whole tree (load average about 70).
-- The second corpus (jagt's OpenSpec tree) was started and gave no result: unmeasured.
+- The second corpus (jagt's OpenSpec tree, commit unrecorded for this run; pins in [`stand/corpora.yml`](../../stand/corpora.yml)) was started and gave no result: unmeasured.
 - Led to: the advice was deleted unmeasured (change `hodos-97-split-subjects-removed`); its density (30 of 37) is the
   finding. INCOSE R18 is its source ([peer-features](../research/peer-features.md), row of the singular requirement: unverified).
 
@@ -220,7 +220,7 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
 ## 2026-12-24 structure and reachable after their repairs, labelled twice
 
 - The procedure of [the rerun](#2026-12-24-the-check-measurement-rerun-after-the-repairs), `structure` and `reachable`
-  only, built from this section's commit on the same corpus commits; hodos under its own `hodos.yml`: 0 findings.
+  only, built from this section's commit on the same corpus commits ([`stand/corpora.yml`](../../stand/corpora.yml)); hodos under its own `hodos.yml`: 0 findings.
 - Repaired: a column header in another case, prose sections and proposal tables OpenSpec ignores, entry files found by
   name, a symbolic link read twice, site routes, paths and folders written as code, files a program opens
   ([evidence](../research/reachability.md)).

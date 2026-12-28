@@ -4,6 +4,54 @@
 
 Sections newest first, under the rules of [measurements](../measurements.md); a new section goes on top.
 
+## 2026-12-28 the three metrics: Claude Haiku with hodos against Claude Haiku on `raw`, jagt and hodos
+
+- Their stands: [`stand/measurements/2026-12-28-three-metrics-jagt/`](../../stand/measurements/2026-12-28-three-metrics-jagt/)
+  (C1: jagt at `204f63ca`, 6 cases) and [`stand/measurements/2026-12-28-three-metrics-hodos/`](../../stand/measurements/2026-12-28-three-metrics-hodos/)
+  (C2: hodos at `07bdf78`, 20 cases, 18 with gold). The run scripts rerun them; `compare-<arm>.txt` holds each comparison.
+- `hodos nav run` per arm, Claude Haiku through `claude-cli` ([0026](../decisions/0026-a-model-answers-through-the-claude-code-cli-at-least-cost.md)),
+  one seed, scored on ids with no judge, compared by `hodos nav score --against` under the rule of [nav](../../openspec/specs/nav/spec.md).
+  Both rows say `few cases`. C2's `raw` runs are new; its arm runs are M1's stored runs of 2026-12-26, which lack title
+  resolution, an edge to `raw`.
+- Both earlier `raw` zeros (jagt f1 0.00, hodos f1 0.10) were the scorer's: the answers named requirements by title in one
+  string, fixed by `11f8ba90`; the table is the rescore.
+
+| corpus | arm | f1 against `raw` | precision against `raw` | billed tokens against `raw` | wins |
+|--------|-----|------------------|-------------------------|-----------------------------|------|
+| jagt (`raw` f1 0.63) | `flat` | +0.10 | +0.06 | -27721 | yes |
+| jagt | `search` | +0.28 | +0.25 | -27374 | yes |
+| jagt | `neighbours` | +0.12 | +0.03 | -27942 | yes |
+| jagt | `tools` | +0.09 | +0.06 | -29671 | yes |
+| hodos (`raw` f1 0.42) | `flat` | +0.23 | +0.18 | -100723 | yes |
+| hodos | `search` | +0.24 | +0.24 | -77212 | yes |
+| hodos | `neighbours` | +0.28 | +0.28 | -82713 | yes |
+| hodos | `tools` | -0.02 | +0.00 | -102912 | no |
+
+- Metric 3, a stronger model on `raw` against Haiku with hodos: unmeasured; its baseline waits for the owner.
+- Trial 1 (jagt, 2026-12-27, two questions, plain tools against the CLI): equal precision, +55 % tokens, a loss caused by
+  CLI discovery. C1 reads the opposite on 6 other cases: every arm bills about 27 K to 30 K tokens less a case than `raw`.
+  The routes' usage fixes came between the two; C1 does not separate them from the arms, so the cause is unmeasured.
+- The `meaning` sample is not judged (a Haiku label sets no gate, [0010](../decisions/0010-a-model-check-advises-until-its-precision-is-measured.md)):
+  its row stays advisory and unmeasured.
+- Deterministic stand, no model ([`stand/measurements/2026-12-28-deterministic-stand/`](../../stand/measurements/2026-12-28-deterministic-stand/)):
+  `flat`, `search` and `neighbours` tie on recall and MRR over the five corpora; two-hop placed after each hit lowered MRR
+  on all five, so it now appends after `search`'s list.
+- A private custom-format corpus: not valid. Its cases were drafted from decisions and both arms scored f1 0; they are
+  redrafted from the corpus's answer index in phase 4. No other number of it is reported.
+- Defaults after this measurement:
+
+| default | state | why |
+|---------|-------|-----|
+| `flat` as the arm of `nav` and `hodos index` (0029) | stays | wins on both corpora; `search` and `neighbours` are not better past the error |
+| `neighbours`, `search`, `tools` stay `nav` arms, not defaults | stays | `tools` fails precision on hodos; the others tie `flat` within one error |
+| `hidden` and `navigability` lints advisory | stays | nothing here measures them |
+| `meaning` advice advisory | stays | not judged |
+
+- Led to: no default changes. Limits: one seed, Haiku only, 6 and 20 cases, one baseline run per corpus; the error is
+  large against several differences. Haiku-only results do not hold for another model.
+- Measure later: a Haiku `neighbours` run over hodos after the new title resolution (N3), to replace M1's stored run; the
+  private cases redrafted from the answer index, `raw` and `flat`, 6 cases.
+
 ## 2026-12-28 the prompt cache of the `claude-cli` driver, one case twice
 
 - Its stand: [`stand/measurements/2026-12-28-nav-cache/`](../../stand/measurements/2026-12-28-nav-cache/).

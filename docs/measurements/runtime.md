@@ -92,7 +92,7 @@ Sections newest first, under the rules of [measurements](../measurements.md); a 
 - The trim removed a rule `AGENTS.md` already holds (one task, one commit, the gate) and two repeats in the loop prompt. The
   speed rules added to the prompt cost the same bytes back, and the memory index grew by one line. Net: unchanged.
 - The four files are a small part of a start. The larger parts are tools and skills, so the next cut is per-project plugin
-  and built-in tool settings (jagt's agent-work page measured 64.5 K to 43 K that way), not these files. Not measured here.
+  and built-in tool settings (jagt's agent-work page, commit unrecorded, pins in [`stand/corpora.yml`](../../stand/corpora.yml), measured 64.5 K to 43 K that way), not these files. Not measured here.
 - Led to: the speed and sub-agent rules in the loop prompt and build brief; no further trim of these files.
 
 ## 2026-12-26 the time of `--tick` with a cached usage reading (P28)
@@ -266,7 +266,7 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 ## 2026-12-24 the cache: uncached, cold and warm runs
 
 - `hodos check`, `advise` and `index` from `:cli:installDist` of this section's commit, over a copy of hodos's tree and
-  of jagt's `openspec/`; processor time (user and system) in seconds, three runs each, the median first and the
+  of jagt's `openspec/` (jagt's commit that day unrecorded; pins in [`stand/corpora.yml`](../../stand/corpora.yml)); processor time (user and system) in seconds, three runs each, the median first and the
   three after it. Cold: `.hodos/cache/` deleted before each run; warm: after a run over the same tree.
 
 | tree | command | uncached | cold | warm |
@@ -303,7 +303,7 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 
 ## 2026-12-24 one graph per run, and hodos's own runs taken from the build cache
 
-- `cli/build/install/hodos/bin/hodos <command> .` over hodos, built from `release` before and from this section's commit
+- `cli/build/install/hodos/bin/hodos <command> .` over hodos only (no public corpus; hodos at the commit built), built from `release` before and from this section's commit
   after, run alternately twice; the machine under a load average of 140 to 185 from parallel builds, so only the ratio
   holds. Seconds of wall time.
 
@@ -316,7 +316,7 @@ metadata under `cli/src/main/resources/META-INF/native-image/`.
 - `index` built its graph once already; `check` and `advise` built it once per call, 18 times per `check`
   ([caching](../research/caching.md)).
 - `hodos check --format json` gives byte-equal output, standard error and exit code before and after over hodos,
-  jagt's `openspec/` and the 17 trees of `cli/src/test/resources/.stand/`.
+  jagt's `openspec/` (commit unrecorded; pins in [`stand/corpora.yml`](../../stand/corpora.yml)) and the 17 trees of `cli/src/test/resources/.stand/`.
 - `:cli:checkOwn`, `:cli:indexOwn`, `:cli:adviseOwn` before: 204, 80 and 225 s in a batch gate, as the orchestrator
   profiled it, not rerun here.
 - After, under the same load: a cache miss 172 s for `checkOwn` with the build before it, 34 s and 33 s for the others.

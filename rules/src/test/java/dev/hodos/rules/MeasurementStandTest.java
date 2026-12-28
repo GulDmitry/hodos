@@ -17,6 +17,13 @@ class MeasurementStandTest {
   }
 
   @Test
+  void aSectionNamingAPublicCorpusNamesItsCommit() {
+    assertThat(pages.sectionsNamingAPublicCorpusWithoutItsCommit())
+        .as("sections naming a public corpus without its commit")
+        .isEmpty();
+  }
+
+  @Test
   void everyTopicHeadingIsOneDateAndOneTitle() {
     assertThat(pages.headingsNotDatedWithTitle())
         .as("headings that are not `## YYYY-MM-DD title`")
