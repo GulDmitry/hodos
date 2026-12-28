@@ -32,6 +32,10 @@ public final class ConfigurationAssembly {
     return configuration.read(root);
   }
 
+  public Configuration configuration(Path root, Path file) {
+    return configuration.read(root, file);
+  }
+
   public Mutator mutator() {
     return new MarkdownMutator();
   }

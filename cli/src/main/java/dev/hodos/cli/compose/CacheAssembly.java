@@ -17,9 +17,15 @@ import java.util.SortedMap;
 public record CacheAssembly(Cache cache, String toolKey) {
 
   public static CacheAssembly of(Path root, CacheOptions options) {
+    return of(root, Locations.none(), options);
+  }
+
+  public static CacheAssembly of(Path root, Locations locations, CacheOptions options) {
     String key = new ToolKey().value();
     return new CacheAssembly(
-        options.off() || ToolKey.DEVELOPMENT.equals(key) ? new NoCache() : new CacheFolder(root),
+        options.off() || ToolKey.DEVELOPMENT.equals(key)
+            ? new NoCache()
+            : new CacheFolder(locations.stateFolder(root)),
         key);
   }
 

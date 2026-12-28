@@ -41,7 +41,7 @@ final class VerbOptions {
       throw new ParameterException(
           spec.commandLine(), "`--page-tokens` is " + pageTokens.get() + ", not 1 or more");
     }
-    CacheAssembly opened = CacheAssembly.of(root, cache);
+    CacheAssembly opened = CacheAssembly.of(root, HodosCommand.locationsOf(spec), cache);
     Answer answer =
         new Indexing(spec)
             .index(root, false, opened)

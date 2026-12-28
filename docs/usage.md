@@ -216,6 +216,18 @@ or with changed text, and keeps them in the file `index-summaries` names. It exi
 Exit 0; 2 for an unknown shape. `hodos export llms-txt` prints the same index as llms.txt: a
 title, a summary and one link per requirement; it rebuilds the index first when a source or the profile changed.
 
+### A read-only tree
+
+```text
+hodos --state <folder> --config <file> index <directory>
+```
+
+`--state <folder>` keeps the index, the cache and the vectors in that folder, not in `.hodos/` of the tree; the run
+writes no file and creates no folder in the tree. `--config <file>` reads the settings from that file, not from
+`hodos.yml` at the tree's root. Both are global: `index`, `route`, `search`, `open`, `neighbours`, `export llms-txt`,
+`mcp` and `serve` read them, and the other commands ignore them. One folder holds the state of one tree. With neither
+option nothing changes.
+
 ## `hodos route`, `hodos search`, `hodos open` and `hodos neighbours`
 
 Each reads the index of `--tree <directory>`, the working directory by default, and answers under its token cap.

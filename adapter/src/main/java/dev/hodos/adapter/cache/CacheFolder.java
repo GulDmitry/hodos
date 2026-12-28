@@ -27,8 +27,11 @@ public final class CacheFolder implements Cache {
   private final Path folder;
   private final SortedSet<String> used = new TreeSet<>();
 
-  public CacheFolder(Path root) {
-    folder = root.resolve(".hodos").resolve("cache");
+  /**
+   * The cache is the {@code cache} folder of {@code state}, the folder of a tree's {@code .hodos}.
+   */
+  public CacheFolder(Path state) {
+    folder = state.resolve("cache");
   }
 
   @Override

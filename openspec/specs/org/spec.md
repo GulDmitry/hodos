@@ -21,7 +21,7 @@ Holds an organization tree: its mounted repositories, architecture model and cod
 - **THEN** reading the configuration fails naming `gating`
 
 ### Requirement: An organization tree is read by the organization profile
-A tree whose `hodos.yml` holds `org` and names no profile SHALL be read by the shipped profile `organization`
+A tree whose `hodos.yml`, or the file `--config` names, holds `org` and names no profile SHALL be read by the shipped profile `organization`
 (`ConfigurationReader`, `Profiles`). It SHALL read `<layer>/<store>/<capability>/spec.md` and `draft.md` of both layers
 as requirements, and a capability's id SHALL carry its store (`CapabilityPurpose`).
 #### Scenario: The org key alone

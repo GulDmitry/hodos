@@ -15,7 +15,7 @@ A command in no group SHALL refuse the command line to build (`HelpGroups`).
 
 ### Requirement: The root help ends with examples, exit codes and the usage page
 The root help SHALL end with three examples, the exit codes 0, 1 and 2, and a link to the usage page; only the root SHALL
-list `--version` (`HodosCommand`).
+list `--version`, and it SHALL list the global options `--color`, `--config` and `--state` (`HodosCommand`).
 `hodos` with no argument SHALL print the root help on standard output and exit 0.
 `hodos help <command>` SHALL print what `hodos <command> --help` prints (`Hodos`).
 #### Scenario: No argument

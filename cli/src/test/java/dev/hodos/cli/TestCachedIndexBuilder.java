@@ -32,7 +32,7 @@ final class TestCachedIndexBuilder {
     new Indexing(
             Objects.requireNonNull(Hodos.commandLine().getSubcommands().get("index"))
                 .getCommandSpec())
-        .index(tree, false, new CacheAssembly(new CacheFolder(tree), "any-size"));
+        .index(tree, false, new CacheAssembly(new CacheFolder(tree.resolve(".hodos")), "any-size"));
   }
 
   /** The same index as one compile of the whole tree, nothing kept. */

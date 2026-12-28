@@ -7,6 +7,9 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -276,6 +279,7 @@ class IndexCommandTest {
   class Printing {
 
     @TempDir private Path root;
+    @TempDir private Path other;
 
     @Test
     void whenTheIdsAlonePassTheCapThenHodosIndexExitsZeroAndPrintsEveryIdWithNoSummary()
@@ -368,6 +372,98 @@ class IndexCommandTest {
           Hodos.commandLine()
               .setOut(new PrintWriter(out))
               .execute("index", "--shape", "ids", root.toString());
+
+      assertThat(exit).isZero();
+      assertThat(out.toString()).isEqualTo("check#requirement:gates\n");
+    }
+
+    @Test
+    void readOnlyTreeWithTheStateFolderElsewhereAnswersAndGainsNoFile() throws IOException {
+      Path check = root.resolve("openspec/specs/check");
+      Path specs = root.resolve("openspec/specs");
+      Path openspec = root.resolve("openspec");
+      Files.createDirectories(check);
+      Files.writeString(
+          check.resolve("spec.md"),
+          """
+          # check Specification
+
+          ## Requirements
+
+          ### Requirement: Gates
+          A gate SHALL read.
+          """);
+      Set<PosixFilePermission> locked = PosixFilePermissions.fromString("r-xr-xr-x");
+      Set<PosixFilePermission> open = PosixFilePermissions.fromString("rwxr-xr-x");
+      StringWriter indexed = new StringWriter();
+      StringWriter searched = new StringWriter();
+      StringWriter opened = new StringWriter();
+      StringWriter err = new StringWriter();
+      int indexExit;
+      int searchExit;
+      int openExit;
+      Files.setPosixFilePermissions(check, locked);
+      Files.setPosixFilePermissions(specs, locked);
+      Files.setPosixFilePermissions(openspec, locked);
+      Files.setPosixFilePermissions(root, locked);
+      try {
+        CommandLine hodos = Hodos.commandLine().setErr(new PrintWriter(err));
+        indexExit =
+            hodos
+                .setOut(new PrintWriter(indexed))
+                .execute("index", "--state", other.toString(), root.toString());
+        searchExit =
+            hodos
+                .setOut(new PrintWriter(searched))
+                .execute("search", "gate", "--state", other.toString(), "--tree", root.toString());
+        openExit =
+            hodos
+                .setOut(new PrintWriter(opened))
+                .execute(
+                    "open",
+                    "check#requirement:gates",
+                    "--state",
+                    other.toString(),
+                    "--tree",
+                    root.toString());
+      } finally {
+        Files.setPosixFilePermissions(root, open);
+        Files.setPosixFilePermissions(openspec, open);
+        Files.setPosixFilePermissions(specs, open);
+        Files.setPosixFilePermissions(check, open);
+      }
+
+      assertThat(err.toString()).isEmpty();
+      assertThat(indexExit).isZero();
+      assertThat(searchExit).isZero();
+      assertThat(openExit).isZero();
+      assertThat(indexed.toString()).isEqualTo("check#requirement:gates A gate SHALL read.\n");
+      assertThat(searched.toString()).contains("check#requirement:gates");
+      assertThat(opened.toString()).contains("A gate SHALL read.");
+      assertThat(root.resolve(".hodos")).doesNotExist();
+      assertThat(other.resolve("index")).isDirectory();
+    }
+
+    @Test
+    void configNamingAFileOutsideTheTreeAppliesItsSettings() throws IOException {
+      Files.createDirectories(root.resolve("openspec/specs/check"));
+      Files.writeString(
+          root.resolve("openspec/specs/check/spec.md"),
+          """
+          # check Specification
+
+          ## Requirements
+
+          ### Requirement: Gates
+          A gate SHALL read.
+          """);
+      Files.writeString(other.resolve("hodos.yml"), "caps: {flat-index-tokens: 5}\n");
+      StringWriter out = new StringWriter();
+
+      int exit =
+          Hodos.commandLine()
+              .setOut(new PrintWriter(out))
+              .execute("index", "--config", other.resolve("hodos.yml").toString(), root.toString());
 
       assertThat(exit).isZero();
       assertThat(out.toString()).isEqualTo("check#requirement:gates\n");

@@ -2,6 +2,7 @@ package dev.hodos.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.hodos.adapter.index.VectorsFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +31,7 @@ class DenseVectorsTest {
     List<String> asked = new ArrayList<>();
 
     DenseVectors.of(
-        root,
+        new VectorsFile(root.resolve(".hodos")),
         indexed.configuration(),
         indexed.index(),
         indexed.tree(),
@@ -56,11 +57,15 @@ class DenseVectorsTest {
     Indexing.Indexed indexed =
         new Indexing(Hodos.commandLine().getCommandSpec()).index(root, false);
     DenseVectors.of(
-        root, indexed.configuration(), indexed.index(), indexed.tree(), _ -> List.of(1.0));
+        new VectorsFile(root.resolve(".hodos")),
+        indexed.configuration(),
+        indexed.index(),
+        indexed.tree(),
+        _ -> List.of(1.0));
     List<String> asked = new ArrayList<>();
 
     DenseVectors.of(
-        root,
+        new VectorsFile(root.resolve(".hodos")),
         indexed.configuration(),
         indexed.index(),
         indexed.tree(),

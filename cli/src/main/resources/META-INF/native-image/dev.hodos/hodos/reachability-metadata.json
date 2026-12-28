@@ -177,6 +177,7 @@
     { "type": "dev.hodos.cli.compose.ChangeGates", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.compose.GateRun", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.compose.HostedCommand", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
+    { "type": "dev.hodos.cli.compose.Locations", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.cli.compose.Progress$Announcing", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.advise.Advised", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },
     { "type": "dev.hodos.core.advise.Evidence", "allDeclaredConstructors": true, "allDeclaredMethods": true, "allDeclaredFields": true },

@@ -14,14 +14,14 @@ class FolderTablesTest {
 
   @Test
   void whenTheFolderHoldsEveryTableAndBothStampsThenItIsComplete() {
-    new IndexFolder(root).write(new TestIndexBuilder(3, 5).index());
+    new IndexFolder(root.resolve(".hodos")).write(new TestIndexBuilder(3, 5).index());
 
     assertThat(new FolderTables(root.resolve(".hodos/index")).complete()).isTrue();
   }
 
   @Test
   void whenTheMetaStampIsNoJsonThenTheFolderIsNotComplete() throws IOException {
-    new IndexFolder(root).write(new TestIndexBuilder(3, 5).index());
+    new IndexFolder(root.resolve(".hodos")).write(new TestIndexBuilder(3, 5).index());
     Files.writeString(root.resolve(".hodos/index/meta.json"), "{");
 
     assertThat(new FolderTables(root.resolve(".hodos/index")).complete()).isFalse();

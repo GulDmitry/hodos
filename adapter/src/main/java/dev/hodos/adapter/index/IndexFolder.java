@@ -27,10 +27,11 @@ public final class IndexFolder implements IndexStore {
   private final Optional<Path> legacy;
   private final FolderTables tables;
 
-  public IndexFolder(Path root) {
-    this(
-        root.resolve(".hodos").resolve("index"),
-        Optional.of(root.resolve(".hodos").resolve("index.json")));
+  /**
+   * The index is the {@code index} folder of {@code state}, the folder of a tree's {@code .hodos}.
+   */
+  public IndexFolder(Path state) {
+    this(state.resolve("index"), Optional.of(state.resolve("index.json")));
   }
 
   private IndexFolder(Path folder, Optional<Path> legacy) {

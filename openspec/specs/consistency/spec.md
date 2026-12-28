@@ -163,7 +163,7 @@ notice and no finding.
 ### Requirement: Every operation is specified and every named operation exists
 `operations` SHALL report an operation no requirement specifies and a named one no API holds (`OperationsGate`).
 A requirement SHALL name one by a code span of its own lines or of its scenarios' holding a method and a path (`LayerTree`).
-`layers.openapi` SHALL hold the globs of the API descriptions, none by default (`ConfigurationReader`).
+`layers.openapi` SHALL hold the globs of the API descriptions, none by default, in either place of the configuration (`ConfigurationReader`).
 One only a requirement a pending change removes names SHALL be left to `removed` (`PendingRemovals`).
 #### Scenario: An endpoint nobody specified
 - **WHEN** the API description holds `DELETE /orders/{id}` and no requirement specifies it

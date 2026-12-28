@@ -7,7 +7,7 @@ Holds what hodos keeps between runs of one tree, where it keeps it and when it d
 
 ### Requirement: An entry is served whole
 An entry SHALL be served only whole (`CacheFolder`).
-Each entry SHALL be one file in `.hodos/cache/` holding its key, its payload's SHA-256 and its payload, written to a
+Each entry SHALL be one file in `.hodos/cache/`, or in `cache/` of the `--state` folder, holding its key, its payload's SHA-256 and its payload, written to a
 temporary file and renamed. An entry whose key, hash or shape differs, or that cannot be read, SHALL be a miss, never
 an error. The folder SHALL carry a `.gitignore` holding `*` and a `CACHEDIR.TAG`; a read alone SHALL create nothing.
 `NoCache` SHALL read and write nothing.
@@ -22,7 +22,7 @@ an error. The folder SHALL carry a `.gitignore` holding `*` and a `CACHEDIR.TAG`
 - **THEN** each reads the whole entry
 
 ### Requirement: An unused entry is dropped
-An entry the last two runs did not use SHALL be deleted (`CacheFolder`).
+An entry of the cache folder the last two runs did not use SHALL be deleted (`CacheFolder`).
 A run SHALL record the keys it read or wrote and those of the run before, written by rename. A run naming the keys of
 the last one SHALL not shift them; a missing or unreadable record SHALL delete nothing. No entry SHALL be dropped by
 its age.
@@ -46,7 +46,8 @@ its text's hash. The file SHALL be parsed only on a miss or a payload that is no
 
 ### Requirement: A run is keyed by its reads
 A run's cache key SHALL cover all it reads (`RunKey`).
-The key SHALL hash the tool key, `hodos.yml`, the commit `--since` names and the index meta, whose sources SHALL hold
+The key SHALL hash the tool key, the text of `hodos.yml` or of the file `--config` names, the commit `--since` names
+and the index meta. The meta's sources SHALL hold
 `hodos-stamps.json`, each `layers.rules` and `layers.proto` file and each configured source root that exists. Every
 command reading a tree SHALL take `--no-cache`, which reads and writes no entry (`CacheAssembly`); a build with no tool
 key SHALL run uncached. A run SHALL end its cache once its command printed.
@@ -61,7 +62,7 @@ key SHALL run uncached. A run SHALL end its cache once its command printed.
 - **THEN** the kept run is not served
 
 ### Requirement: A run's key covers the SCIP and app index files
-The index meta's sources SHALL also hold each `layers.scip` file and the stored `app-index.json` (`ConfigurationAssembly`).
+The index meta's sources SHALL also hold each `layers.scip` file and the stored `app-index.json`, read from the tree whatever `--state` says (`ConfigurationAssembly`).
 #### Scenario: A changed SCIP index
 - **WHEN** only a `layers.scip` file or the stored `app-index.json` changes
 - **THEN** the kept run is not served
@@ -82,7 +83,7 @@ selected gates SHALL read the entry and never write it. Advice SHALL be keyed by
 - **THEN** advice is computed again and not kept
 
 ### Requirement: Cached runs print as uncached ones
-A cached run SHALL print as an uncached one (`CacheAssembly`).
+A cached run SHALL print as an uncached one, in whatever folder it keeps its entries (`CacheAssembly`).
 A cold, a warm and an uncached run SHALL print the same and write the same index over every stand tree, every profile
 fixture and hodos's own pages, after any edit and with every entry damaged. No build task SHALL take the cache as an
 input: the own runs leave `.hodos/cache/` out and run uncached under `-PnoCache`; the plugin's task leaves `.hodos/` out
@@ -103,7 +104,7 @@ sources: the terms file, an entry file, the linter's result (`CachedGates`).
 
 ### Requirement: A mount's files key the run
 The index meta's sources SHALL hold each file of each mount under its mount id, so an edit of mounted code drops the
-kept run (`ConfigurationAssembly`).
+kept run, whatever folder keeps it (`ConfigurationAssembly`).
 #### Scenario: A file of a mount
 - **WHEN** the mount `api` holds `A.java`
 - **THEN** the run's sources hold `api/A.java`
@@ -119,7 +120,7 @@ whose two bodies, model and prompt are unchanged is not asked again, and a chang
 - **THEN** the pair is asked again
 
 ### Requirement: An index page's segment is kept by its hash
-The index SHALL keep one segment a page in `.hodos/cache/index/segments/`, named by tool key, profile hash and path
+The index SHALL keep one segment a page in `.hodos/cache/index/segments/` of the state folder, named by tool key, profile hash and path
 (`SegmentsFolder`). A run SHALL compile only the pages whose text or context changed, then merge every segment into the
 tables in one streamed pass, so the folder equals a full rebuild (`PagedIndex`). A tree adding facts to its pages stays
 paged (`PagedRewritingTree`). A gone page's segment SHALL be dropped.
@@ -137,8 +138,8 @@ paged (`PagedRewritingTree`). A gone page's segment SHALL be dropped.
 - **THEN** one segment is compiled and the folder equals a rebuild
 
 ### Requirement: Freshness reads sizes and times before text
-The index SHALL keep each source's size, modification time and hash in `.hodos/cache/index/stamps.json`
-(`SourceStamps`). A source SHALL be opened and hashed only when its size or time changed, or its time is not older than
+The index SHALL keep each source's size, modification time and hash in `.hodos/cache/index/stamps.json`,
+or under the `--state` folder (`SourceStamps`). A source SHALL be opened and hashed only when its size or time changed, or its time is not older than
 the stamps file's (git's racy rule); `--no-cache` SHALL hash every source.
 #### Scenario: No source changed
 - **WHEN** no source changed since the stamps were written

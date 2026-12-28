@@ -29,7 +29,7 @@ class IndexFolderTest {
     TestIndexBuilder builder = new TestIndexBuilder(seed, nodes);
     Index index = builder.index();
     try (TestFuzzFolderBuilder folder = new TestFuzzFolderBuilder()) {
-      IndexFolder written = new IndexFolder(folder.root());
+      IndexFolder written = new IndexFolder(folder.root().resolve(".hodos"));
       written.write(index);
       return builder.reads(written.open().orElseThrow(), index).equals(builder.reads(index, index))
           && written.read().equals(Optional.of(index));
@@ -45,11 +45,13 @@ class IndexFolderTest {
     Collections.shuffle(shuffled, new Random(seed));
     try (TestFuzzFolderBuilder one = new TestFuzzFolderBuilder();
         TestFuzzFolderBuilder two = new TestFuzzFolderBuilder()) {
-      new IndexFolder(one.root())
+      new IndexFolder(one.root().resolve(".hodos"))
           .write(builder.segments(index, 7).iterator(), index.routes().iterator(), index.meta());
-      new IndexFolder(two.root())
+      new IndexFolder(two.root().resolve(".hodos"))
           .write(shuffled.iterator(), index.routes().reversed().iterator(), index.meta());
-      return new IndexFolder(one.root()).read().equals(new IndexFolder(two.root()).read())
+      return new IndexFolder(one.root().resolve(".hodos"))
+              .read()
+              .equals(new IndexFolder(two.root().resolve(".hodos")).read())
           && one.sameBytesAs(two, ".hodos/index");
     }
   }
@@ -57,7 +59,7 @@ class IndexFolderTest {
   @Test
   void whenTheFolderHoldsTheMarkerOrCutTableThenItReadsAsNoIndex() throws IOException {
     Index index = new TestIndexBuilder(5, 20).index();
-    IndexFolder folder = new IndexFolder(root);
+    IndexFolder folder = new IndexFolder(root.resolve(".hodos"));
     folder.write(index);
     Path marker = root.resolve(".hodos/index/building");
     Files.createFile(marker);
@@ -79,7 +81,7 @@ class IndexFolderTest {
     Files.createDirectories(old.getParent());
     Files.writeString(old, "{}");
 
-    new IndexFolder(root).write(new TestIndexBuilder(3, 5).index());
+    new IndexFolder(root.resolve(".hodos")).write(new TestIndexBuilder(3, 5).index());
 
     assertThat(old).doesNotExist();
     assertThat(root.resolve(".hodos/index/building")).doesNotExist();
@@ -87,6 +89,6 @@ class IndexFolderTest {
 
   @Test
   void whenNothingWasWrittenThenTheFolderReadsAsNoIndex() {
-    assertThat(new IndexFolder(root).read()).isEmpty();
+    assertThat(new IndexFolder(root.resolve(".hodos")).read()).isEmpty();
   }
 }

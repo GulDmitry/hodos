@@ -23,7 +23,7 @@ class VectorsFileTest {
         new Vectors(
             "abc-embed",
             new TreeMap<>(Map.of("check#requirement:links", new Vector("h1", List.of(0.5, -1.0)))));
-    VectorsFile file = new VectorsFile(root);
+    VectorsFile file = new VectorsFile(root.resolve(".hodos"));
 
     file.write(vectors);
 
@@ -35,6 +35,6 @@ class VectorsFileTest {
     Files.createDirectories(root.resolve(".hodos"));
     Files.writeString(root.resolve(".hodos/vectors.json"), "{\"model\": [");
 
-    assertThat(new VectorsFile(root).read()).isEqualTo(Vectors.none());
+    assertThat(new VectorsFile(root.resolve(".hodos")).read()).isEqualTo(Vectors.none());
   }
 }

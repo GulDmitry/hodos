@@ -26,7 +26,7 @@ class SegmentsFolderTest {
 
   @Test
   void oneKeptSegmentIsReadBackEqualUnderItsToolProfileAndPathAndUnderNoOther() {
-    SegmentsFolder folder = new SegmentsFolder(root);
+    SegmentsFolder folder = new SegmentsFolder(root.resolve(".hodos"));
     Node node =
         new Node(
             CanonicalId.namespaced("check", "requirement", "gates"),
@@ -68,7 +68,7 @@ class SegmentsFolderTest {
 
   @Test
   void theSegmentOfOnePageNotRetainedIsDropped() {
-    SegmentsFolder folder = new SegmentsFolder(root);
+    SegmentsFolder folder = new SegmentsFolder(root.resolve(".hodos"));
     SegmentsFolder.Kept kept =
         new SegmentsFolder.Kept(
             "abc",

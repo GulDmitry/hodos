@@ -51,7 +51,7 @@ final class TestVerbRunBuilder {
           new Indexing(
               Objects.requireNonNull(Hodos.commandLine().getSubcommands().get("index"))
                   .getCommandSpec());
-      CacheAssembly cache = new CacheAssembly(new CacheFolder(tree), "any-size");
+      CacheAssembly cache = new CacheAssembly(new CacheFolder(tree.resolve(".hodos")), "any-size");
       try (Stream<Path> files = Files.walk(tree)) {
         for (Path file : files.filter(Files::isRegularFile).toList()) {
           Files.setLastModifiedTime(

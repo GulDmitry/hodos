@@ -13,8 +13,8 @@ public final class VectorsFile {
   private final JsonMapper mapper = IndexJson.mapper();
   private final Path file;
 
-  public VectorsFile(Path root) {
-    file = root.resolve(".hodos").resolve("vectors.json");
+  public VectorsFile(Path state) {
+    file = state.resolve("vectors.json");
   }
 
   public Vectors read() {

@@ -31,9 +31,10 @@ public final class SourceStamps {
   private final Path file;
   private final boolean cached;
 
-  public SourceStamps(Path root, boolean cached) {
+  /** Stamps of the sources under {@code root}, kept under {@code state}. */
+  public SourceStamps(Path root, Path state, boolean cached) {
     this.root = root;
-    this.file = root.resolve(".hodos").resolve("cache").resolve("index").resolve("stamps.json");
+    this.file = state.resolve("cache").resolve("index").resolve("stamps.json");
     this.cached = cached;
   }
 

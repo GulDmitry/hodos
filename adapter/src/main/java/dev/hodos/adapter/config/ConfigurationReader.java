@@ -51,7 +51,11 @@ public final class ConfigurationReader {
   }
 
   public Configuration read(Path root) {
-    Path file = root.resolve(FILE);
+    return read(root, root.resolve(FILE));
+  }
+
+  /** The settings of {@code file}, which need not lie in {@code root}; none when it is absent. */
+  public Configuration read(Path root, Path file) {
     Keys keys = (Files.exists(file) ? parse(file) : Optional.<Keys>empty()).orElse(NONE);
     String profile =
         Optional.ofNullable(keys.profile())

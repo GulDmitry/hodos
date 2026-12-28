@@ -25,7 +25,7 @@ class SourceStampsTest {
     new TestSpecPagesBuilder(root)
         .page("a.md", "# a\n")
         .modified("a.md", Instant.now().minusSeconds(3600));
-    SourceStamps stamps = new SourceStamps(root, true);
+    SourceStamps stamps = new SourceStamps(root, root.resolve(".hodos"), true);
     stamps.hashes(List.of("a.md"), _ -> "# a\n");
 
     SortedMap<String, String> hashes =
@@ -43,7 +43,7 @@ class SourceStampsTest {
     Instant inside = Instant.now().plusSeconds(3600);
     TestSpecPagesBuilder pages =
         new TestSpecPagesBuilder(root).page("a.md", "# a\n").modified("a.md", inside);
-    SourceStamps stamps = new SourceStamps(root, true);
+    SourceStamps stamps = new SourceStamps(root, root.resolve(".hodos"), true);
     stamps.hashes(List.of("a.md"), _ -> "# a\n");
     pages.page("a.md", "# b\n").modified("a.md", inside);
 
@@ -57,8 +57,8 @@ class SourceStampsTest {
     new TestSpecPagesBuilder(root)
         .page("a.md", "# a\n")
         .modified("a.md", Instant.now().minusSeconds(3600));
-    new SourceStamps(root, true).hashes(List.of("a.md"), _ -> "# a\n");
-    SourceStamps off = new SourceStamps(root, false);
+    new SourceStamps(root, root.resolve(".hodos"), true).hashes(List.of("a.md"), _ -> "# a\n");
+    SourceStamps off = new SourceStamps(root, root.resolve(".hodos"), false);
 
     assertThatThrownBy(() ->
             off.hashes(
@@ -76,7 +76,7 @@ class SourceStampsTest {
     new TestSpecPagesBuilder(root)
         .page("a.md", "# a")
         .modified("a.md", Instant.now().minusSeconds(7200));
-    SourceStamps stamps = new SourceStamps(root, true);
+    SourceStamps stamps = new SourceStamps(root, root.resolve(".hodos"), true);
     stamps.hashes(List.of("a.md"), _ -> "# a");
     new TestSpecPagesBuilder(root)
         .page("a.md", now)

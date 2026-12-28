@@ -43,7 +43,8 @@ class FreshIndexTest {
         """);
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
     FreshIndex index =
-        new FreshIndex(new IndexFolder(root), new IndexCompiler(new Summary(200)), "abc-25");
+        new FreshIndex(
+            new IndexFolder(root.resolve(".hodos")), new IndexCompiler(new Summary(200)), "abc-25");
     index.index(tree, tree.sources(), "openspec@development", "profile: openspec\n", false);
     Files.writeString(
         spec,
@@ -64,7 +65,7 @@ class FreshIndexTest {
     assertThat(answered.nodes())
         .extracting(IndexNode::summary)
         .containsExactly("", "check: A gate SHALL stop.", "");
-    assertThat(new IndexFolder(root).read()).contains(answered);
+    assertThat(new IndexFolder(root.resolve(".hodos")).read()).contains(answered);
   }
 
   @ParameterizedTest
@@ -80,7 +81,7 @@ class FreshIndexTest {
     Files.createDirectories(spec.getParent());
     Files.writeString(spec, "# check Specification\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexFolder file = new IndexFolder(root);
+    IndexFolder file = new IndexFolder(root.resolve(".hodos"));
     FreshIndex index = new FreshIndex(file, new IndexCompiler(new Summary(200)), "abc-25");
     file.write(
         new Index(
@@ -102,7 +103,7 @@ class FreshIndexTest {
     Files.createDirectories(spec.getParent());
     Files.writeString(spec, "# check Specification\n");
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
-    IndexFolder file = new IndexFolder(root);
+    IndexFolder file = new IndexFolder(root.resolve(".hodos"));
     file.write(
         new Index(
             List.of(),
@@ -126,10 +127,11 @@ class FreshIndexTest {
         .modified("specs/check/spec.md", Instant.now().minusSeconds(3600));
     FreshIndex index =
         new FreshIndex(
-            new IndexFolder(root),
-            new PagedIndex(new IndexCompiler(new Summary(200)), new SegmentsFolder(root)),
+            new IndexFolder(root.resolve(".hodos")),
+            new PagedIndex(
+                new IndexCompiler(new Summary(200)), new SegmentsFolder(root.resolve(".hodos"))),
             "abc-25");
-    SourceStamps stamps = new SourceStamps(root, true);
+    SourceStamps stamps = new SourceStamps(root, root.resolve(".hodos"), true);
     DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
     Index built = index.index(first, stamps, "openspec@1", "files: []", false);
     new TestSpecPagesBuilder(root).unreadable("specs/check/spec.md");
@@ -157,7 +159,9 @@ class FreshIndexTest {
     IndexCompiler compiler = new IndexCompiler(new Summary(200));
     FreshIndex index =
         new FreshIndex(
-            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+            new IndexFolder(root.resolve(".hodos")),
+            new PagedIndex(compiler, new SegmentsFolder(root.resolve(".hodos"))),
+            "abc-25");
     IndexMeta now = IndexMeta.of("abc-25", "openspec@1", "files: []", tree.sources());
     FakeCountingPagedTree built = new FakeCountingPagedTree(tree);
     index.reads(built, now, false);
@@ -185,7 +189,7 @@ class FreshIndexTest {
             """);
     DirectoryTree tree = new DirectoryTree(root, new Profiles().reader("openspec", root));
     IndexCompiler compiler = new IndexCompiler(new Summary(200));
-    IndexFolder folder = new IndexFolder(root);
+    IndexFolder folder = new IndexFolder(root.resolve(".hodos"));
     IndexMeta now = IndexMeta.of("abc-25", "openspec@1", "files: []", tree.sources());
 
     new FreshIndex(folder, compiler, "abc-25").reads(tree, now, false);

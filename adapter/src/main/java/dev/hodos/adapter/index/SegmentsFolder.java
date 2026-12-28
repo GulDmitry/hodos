@@ -26,8 +26,8 @@ public final class SegmentsFolder {
   private final JsonMapper mapper = IndexJson.mapper();
   private final Path folder;
 
-  public SegmentsFolder(Path root) {
-    folder = root.resolve(".hodos").resolve("cache").resolve("index").resolve("segments");
+  public SegmentsFolder(Path state) {
+    folder = state.resolve("cache").resolve("index").resolve("segments");
   }
 
   public Optional<Kept> read(String tool, String profileHash, String path) {

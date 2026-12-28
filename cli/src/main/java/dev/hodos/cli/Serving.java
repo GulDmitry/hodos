@@ -47,7 +47,7 @@ final class Serving {
   // The folder is asked again on every call: a refreshed git source moves it.
   ToolServer server(Supplier<Path> folder, String name) {
     Path root = folder.get();
-    CacheAssembly cache = CacheAssembly.of(root, options);
+    CacheAssembly cache = CacheAssembly.of(root, HodosCommand.locationsOf(spec), options);
     try {
       Indexing.Indexed indexed = new Indexing(spec).index(root, false, cache);
       String version = new ManifestVersion().getVersion()[0];
@@ -99,7 +99,7 @@ final class Serving {
       List<String> given,
       Optional<String> continued,
       Optional<Integer> pageTokens) {
-    CacheAssembly cache = CacheAssembly.of(root, options);
+    CacheAssembly cache = CacheAssembly.of(root, HodosCommand.locationsOf(spec), options);
     try {
       return new Indexing(spec)
           .index(root, false, cache)

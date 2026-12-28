@@ -8,15 +8,17 @@ import dev.hodos.core.index.Open;
 import dev.hodos.core.index.Vectors;
 import dev.hodos.core.port.Embedder;
 import dev.hodos.core.port.SpecTree;
-import java.nio.file.Path;
 
 final class DenseVectors {
 
   private DenseVectors() {}
 
   static Dense of(
-      Path root, Configuration configuration, Index index, SpecTree tree, Embedder embedder) {
-    VectorsFile file = new VectorsFile(root);
+      VectorsFile file,
+      Configuration configuration,
+      Index index,
+      SpecTree tree,
+      Embedder embedder) {
     Vectors stored = file.read();
     Vectors now =
         stored.refreshed(

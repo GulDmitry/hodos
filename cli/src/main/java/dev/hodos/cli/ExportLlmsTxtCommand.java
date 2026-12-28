@@ -31,7 +31,7 @@ final class ExportLlmsTxtCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    CacheAssembly cache = CacheAssembly.of(root, options);
+    CacheAssembly cache = CacheAssembly.of(root, HodosCommand.locationsOf(spec), options);
     LlmsTxt.write(
         new Indexing(spec).index(root, false, cache).index(),
         piece -> spec.commandLine().getOut().printf("%s", piece));

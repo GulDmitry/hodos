@@ -6,7 +6,7 @@ Holds the compiled flat index and the five read-only verbs over it on the comman
 ## Requirements
 
 ### Requirement: The index is compiled from the graph and is byte-identical on rebuild
-`hodos index` SHALL write `.hodos/index/`, key-sorted tables read by lookup, never whole (`IndexFolder`,
+`hodos index` SHALL write `.hodos/index/`, or `index/` of the `--state` folder, key-sorted tables read by lookup, never whole (`IndexFolder`,
 [0032](../../../docs/decisions/0032-the-index-is-a-folder-of-sorted-tables-read-by-lookup.md)).
 Its `meta.json` SHALL hold the schema, tool key, profile, version and each source's hash, no time, host or outer path.
 A verb SHALL answer from the stored folder while its hash is that of the sources, else write it anew (`FreshIndex`).
@@ -182,7 +182,7 @@ capabilities, 5 by default (unmeasured). A route SHALL be a `governs` edge from 
 A verb SHALL cut its answer at `--page-tokens`, else `caps.<verb>-tokens`, 2000 by default (unmeasured), no maximum
 (`Capped`, `VerbOptions`): on a line border, inside a line only when it alone passes the page. A cut answer SHALL end
 with a blank line and `continuation: <id>`; `--continue <id>` SHALL return the rest in any page size, the parts joined
-equal to the uncut answer. A size of zero or less SHALL exit 2 naming its key (`ConfigurationReader`).
+equal to the uncut answer. A size of zero or less SHALL exit 2 naming its key and its file (`ConfigurationReader`).
 #### Scenario: A long result
 - **WHEN** a search result measures 5200 tokens and the cap is 2000
 - **THEN** the answer holds at most 2000 tokens and one continuation id
@@ -221,8 +221,8 @@ section holding a link line per requirement, from an index as fresh as a verb's.
 
 ### Requirement: Dense search is a seam that is off by default
 Search SHALL call an embedding model only when the key `embedding` names one (`Embedder`, `EmbeddingModel`). It
-SHALL keep each node's vector beside the model's name and its text's hash (`Vectors`, `VectorsFile`), and fuse BM25
-with the cosine ranking of the `caps.dense-nodes` nearest nodes by reciprocal rank, constant 60 (`Dense`, `Hybrid`,
+SHALL keep each node's vector, in the state folder, beside the model's name and its text's hash (`Vectors`, `VectorsFile`).
+It SHALL fuse BM25 with the cosine ranking of the `caps.dense-nodes` nearest nodes by reciprocal rank, constant 60 (`Dense`, `Hybrid`,
 both unmeasured). The bench's arm `hybrid` alone SHALL search so (`ArmTools`).
 #### Scenario: No model configured
 - **WHEN** the configuration names no embedding model
@@ -252,7 +252,7 @@ serve the extracted line ([0029](../../../docs/decisions/0029-the-flat-index-sta
 ### Requirement: The index reads the code facts hodos check reads
 The index SHALL be compiled from the graph a check run reads (`CodeTree`, `Indexing`). Its code-symbol nodes and `governs`
 edges let a verb reach the code a requirement names. A `governs` key naming no capability SHALL exit 2, as in `hodos check`.
-Meta SHALL hash each Java file of the source roots too (`ConfigurationAssembly`, `JavaSymbols`), and the sorted list of files
+Meta SHALL hash each Java file of the source roots of the tree too, whatever `--state` says (`ConfigurationAssembly`, `JavaSymbols`), and the sorted list of files
 each `governs` glob resolves to (`TreeFiles`).
 #### Scenario: An unknown governs key
 - **WHEN** `code.governs` names `nav` and the specs hold no capability `nav`
@@ -304,7 +304,7 @@ flat index under its cap, headed by its store, read by lookup in the table `stor
 - **THEN** at most six requirement rows are read, however large the other store
 
 ### Requirement: The printed index takes a shape
-`hodos index --shape` SHALL print the flat index in one shape, `full` by default (`IndexShape`, `IndexCommand`).
+`hodos index --shape` SHALL print the flat index of its state folder in one shape, `full` by default (`IndexShape`, `IndexCommand`).
 `ids` is the id alone; `grouped` one heading a capability, then each slug and summary. `terms` drops the summary's words
 its id holds, a code span whole; `capability-prefix` starts the summary with its capability and a colon.
 An unknown shape SHALL exit 2 naming every shape. A shape becomes a default only once `nav` measured it.
@@ -360,7 +360,7 @@ No model configured SHALL exit 2 naming the key `model`; a blank key `index-summ
 - **THEN** reading the configuration fails naming the key `index-summaries`
 
 ### Requirement: hodos index reuses a fresh index unless told to rebuild
-`hodos index` SHALL reuse a stored index while it is fresh, as a verb does (`IndexCommand`). `--rebuild` SHALL compile
+`hodos index` SHALL reuse a stored index of its state folder while it is fresh, as a verb does (`IndexCommand`). `--rebuild` SHALL compile
 every page again, whatever is kept; `--into <folder>` SHALL write the tables there, not into `.hodos/index/`. Writing
 SHALL remove an older build's `.hodos/index.json`. A folder holding its writing marker or a table cut short SHALL read
 as no index (`FolderTables`).
@@ -375,7 +375,7 @@ as no index (`FolderTables`).
 - **THEN** it reads as no index
 
 ### Requirement: No answer grows with the tree
-A verb SHALL read only the parts of the index its question needs, through `IndexReads` (`IndexedReading`).
+A verb SHALL read only the parts of the index its question needs, through `IndexReads`, and its vectors from the state folder (`IndexedReading`).
 For a tree ten times larger its page SHALL be no larger, its reads at most four more per lookup, the sources it opens no
 more and the bytes it allocates at most twice, measured on trees a seed generates.
 The walk of the tree's entries for freshness is the one read that grows with it.
@@ -411,3 +411,15 @@ take the exhaustive ranking. A capability a path names SHALL not count toward th
 #### Scenario: Equal scores
 - **WHEN** two capabilities score equally
 - **THEN** they are ordered by their own id, not by the id of the node that hit first
+
+### Requirement: The state and the settings may lie outside the tree
+The global option `--state <folder>` SHALL keep what a run writes under `.hodos/` (the index, the cache, the vectors)
+in that folder. The global option `--config <file>` SHALL read the settings from that file, not from `hodos.yml` at the
+tree's root (`Locations`, `IndexFolder`). With `--state` the run SHALL write no file and create no folder in the tree.
+With neither option every path and every output SHALL stay as without them.
+#### Scenario: A read-only tree
+- **WHEN** the tree's folders are read-only and `index`, `search` and `open` run with `--state` naming another folder
+- **THEN** each answers, the tree gains no file, and the index is in the state folder
+#### Scenario: Settings outside the tree
+- **WHEN** `hodos index --config` names a `hodos.yml` outside the tree setting `caps: {flat-index-tokens: 5}`
+- **THEN** its settings apply and the flat index is ids alone

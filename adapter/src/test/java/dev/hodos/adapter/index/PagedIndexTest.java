@@ -165,8 +165,8 @@ class PagedIndexTest {
       TestSpecPagesBuilder pages = new TestSpecPagesBuilder(folder.root());
       FreshIndex index =
           new FreshIndex(
-              new IndexFolder(pages.root()),
-              new PagedIndex(compiler, new SegmentsFolder(pages.root())),
+              new IndexFolder(pages.root().resolve(".hodos")),
+              new PagedIndex(compiler, new SegmentsFolder(pages.root().resolve(".hodos"))),
               "abc-25");
       int removal = 2;
       for (int edit : edits) {
@@ -204,9 +204,10 @@ class PagedIndexTest {
             .page("specs/links/spec.md", "# links Specification\n");
     DirectoryTree first = new DirectoryTree(root, new Profiles().reader("openspec", root));
     IndexCompiler compiler = new IndexCompiler(new Summary(200));
-    IndexFolder folder = new IndexFolder(root);
+    IndexFolder folder = new IndexFolder(root.resolve(".hodos"));
     FreshIndex index =
-        new FreshIndex(folder, new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+        new FreshIndex(
+            folder, new PagedIndex(compiler, new SegmentsFolder(root.resolve(".hodos"))), "abc-25");
     index.reads(first, IndexMeta.of("abc-25", "openspec@1", "files: []", first.sources()), false);
     pages.page(
         "specs/check/spec.md",

@@ -1,6 +1,7 @@
 package dev.hodos.cli;
 
 import dev.hodos.cli.compose.Hosting;
+import dev.hodos.cli.compose.Locations;
 import dev.hodos.cli.compose.Progress;
 import java.io.File;
 import java.io.PrintWriter;
@@ -9,6 +10,7 @@ import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
@@ -71,6 +73,24 @@ final class HodosCommand implements Callable<Integer> {
               + " and TERM; always and never decide alone. Default: auto.")
   private ColourChoice color = ColourChoice.AUTO;
 
+  @Option(
+      names = "--config",
+      scope = ScopeType.INHERIT,
+      paramLabel = "<file>",
+      description =
+          "Reads the settings from this hodos.yml, not the one at the root of the tree; read by"
+              + " index, route, search, open, neighbours, export llms-txt, mcp and serve.")
+  private Optional<Path> config = Optional.empty();
+
+  @Option(
+      names = "--state",
+      scope = ScopeType.INHERIT,
+      paramLabel = "<folder>",
+      description =
+          "Keeps the index, the cache and the vectors in this folder, not .hodos of the tree, so"
+              + " a read-only tree is read; read by the commands of --config, for one tree.")
+  private Optional<Path> state = Optional.empty();
+
   @Spec private CommandSpec spec;
   private final InstantSource clock;
   private final Hosting hosting;
@@ -88,6 +108,11 @@ final class HodosCommand implements Callable<Integer> {
 
   static HodosCommand root(CommandSpec spec) {
     return (HodosCommand) spec.root().userObject();
+  }
+
+  static Locations locationsOf(CommandSpec spec) {
+    HodosCommand root = root(spec);
+    return new Locations(root.config, root.state);
   }
 
   static InstantSource clockOf(CommandSpec spec) {

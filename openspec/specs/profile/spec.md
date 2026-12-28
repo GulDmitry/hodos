@@ -18,7 +18,7 @@ a file name. A name SHALL find `profiles/<name>/profile.yml` beside `hodos.yml` 
 - **THEN** the tree is read through that profile, and `acme` is listed among the profiles hodos has
 
 ### Requirement: The configuration is one file at the root of the tree
-`hodos.yml` at the root of the tree a run reads SHALL be its one configuration (`ConfigurationReader`); no parent directory
+`hodos.yml` at the root of the tree a run reads SHALL be its one configuration, unless `--config` names another file (`ConfigurationReader`); no parent directory
 SHALL be searched. A missing or empty file SHALL mean every default.
 A key hodos does not know, a repeated key, a key without a value and a value of the wrong shape SHALL exit 2 naming the key
 and the file.
@@ -396,8 +396,8 @@ No heading of a glossary SHALL be reported as unmatched (`profiles/openspec/prof
 - **THEN** the graph holds the term `#term:ledger` and no diagnostic
 
 ### Requirement: A profile gives its format's default roots and exemptions
-A profile's `defaults` SHALL give the roots and the exemptions a tree of its format starts from (`ProfileDefaults`); the key
-`roots` or `exempt` of `hodos.yml`, when written, SHALL replace that default, and with neither the roots SHALL be `README.md`
+A profile's `defaults` SHALL give the roots and the exemptions a tree of its format starts from (`ProfileDefaults`).
+The key `roots` or `exempt` of the configuration, when written, SHALL replace that default; with neither the roots SHALL be `README.md`
 (`ConfigurationReader`). The profile `openspec` SHALL root every spec, every active change and every entry file, and SHALL
 exempt archived changes from every gate: OpenSpec finds a spec by its folder, and an archive is never edited.
 #### Scenario: An active change nothing links

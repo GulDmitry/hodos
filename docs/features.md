@@ -15,6 +15,7 @@ The detail of each command is in [Usage](usage.md).
 |---------|-------|------|
 | One typed graph of the tree: kinds, canonical ids, spans, scopes, name resolution | built | [graph](../openspec/specs/graph/spec.md) |
 | A cache of what a run may reuse, kept in `.hodos/cache/` | built | [cache](../openspec/specs/cache/spec.md) |
+| `--state` and `--config`: the index, the cache and the settings outside the tree, so a read-only tree is read | built | [index](../openspec/specs/index/spec.md) |
 | Format profiles: `openspec` built in, any other format described as data; `hodos profile test` and `hodos profile suggest` | built | [profile](../openspec/specs/profile/spec.md) |
 | `hodos diff` and `hodos impact`: what changed between two revisions, and what a file or symbol reaches | built | [change](../openspec/specs/change/spec.md) |
 | The `drift` gate: a requirement reworded while the code it names stood still since `--since`, or the reverse | advisory | [change](../openspec/specs/change/spec.md) |

@@ -27,7 +27,9 @@ final class TestFreshIndexBuilder {
     DirectoryTree first = tree();
     FreshIndex index =
         new FreshIndex(
-            new IndexFolder(root), new PagedIndex(compiler, new SegmentsFolder(root)), "abc-25");
+            new IndexFolder(root.resolve(".hodos")),
+            new PagedIndex(compiler, new SegmentsFolder(root.resolve(".hodos"))),
+            "abc-25");
     index.index(first, first.sources(), "openspec@1", "files: []", false);
     return index;
   }

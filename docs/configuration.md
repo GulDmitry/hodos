@@ -3,6 +3,8 @@
 [← README.md](../README.md)
 
 `hodos.yml` at the root of the tree a run reads holds the values you set; without it every key has its default.
+The global option `--config <file>` reads another file in its place, and `--state <folder>` moves `.hodos/` out of the
+tree ([usage](usage.md#a-read-only-tree)).
 
 ```yaml
 profile: openspec          # the format the tree is written in; the default, or `organization` when `org` is set

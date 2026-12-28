@@ -143,7 +143,7 @@ variable. A name holding other than letters, digits, `.`, `_` or `-` SHALL exit 
 
 ### Requirement: A refresh moves the pointer of a source a server serves
 `hodos source refresh` SHALL move a git source's pointer (`SourceRefreshCommand`), and the next call SHALL answer from
-the new revision (`Serving`). A refresh whose cache holds no source for the URL and `--ref` SHALL exit 2 naming both
+the new revision, from the state folder in use (`Serving`). A refresh whose cache holds no source for the URL and `--ref` SHALL exit 2 naming both
 (`SourceOptions`).
 #### Scenario: A refreshed revision
 - **WHEN** a server on a git ref is asked a search, the ref gains a commit and `hodos source refresh` runs
@@ -162,7 +162,7 @@ finding of `check`.
 
 ### Requirement: The app index tools are opt-in
 `hodos mcp --app-index` and `hodos serve --app-index` SHALL add `tasks`, the task lines, and `task`, one to five cards
-by id as their files hold them, after the spec index's tools (`Catalog`, `AppIndexTasks`, `Serving`). Each SHALL cut
+by id as their files hold them, after the spec index's tools, whatever `--state` says (`Catalog`, `AppIndexTasks`, `Serving`). Each SHALL cut
 its answer at the index cap with a continuation id. Each description SHALL name the confirmation mark and say hodos calls
 nothing. Without the switch neither SHALL be listed.
 #### Scenario: Switched on
@@ -186,7 +186,7 @@ the next tool (`Catalog`, `Steering`).
 - **THEN** the answer says so and names the next tool
 
 ### Requirement: The app index tools refuse what they cannot answer
-Switched on over a tree with no stored app index, the server SHALL refuse to start naming it (`Serving`). `task` SHALL
+Switched on over a tree with no stored app index, the server SHALL refuse to start naming it, with any `--state` (`Serving`). `task` SHALL
 refuse an id the stored app index holds no card for, by its exact id and not by the file name it sanitizes to, naming it.
 `tasks` SHALL refuse a continuation id of another verb or of task lines since changed (`AppIndexTasks`). `task` SHALL
 refuse more than five ids, naming the limit (`Catalog`).

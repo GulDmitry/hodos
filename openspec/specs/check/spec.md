@@ -289,7 +289,7 @@ A file the repository's gitignore does not match SHALL exit 2; an absent one SHA
 
 ### Requirement: The code a spec names is configured under one key
 The key `code` SHALL hold `sources`, `src/main/java` by default, `governs`, globs per capability, and `symbols`, each word
-exempt from the symbols gate with its reason (`ConfigurationReader`).
+exempt from the symbols gate with its reason, in either place of the configuration (`ConfigurationReader`).
 A `governs` key naming no capability of the graph SHALL exit 2 naming the key and the capabilities (`CodeFacts`).
 #### Scenario: A symbol exemption without a reason
 - **WHEN** `code.symbols` names the word `Class` and no reason
@@ -430,7 +430,7 @@ A folder holding a `.git` file is another checkout: neither its pages nor its en
 - **THEN** neither of them is read, and the tree's own pages and entry files are
 
 ### Requirement: A reader of untrusted input refuses, never crashes
-A profile page, `hodos.yml` and a stored file of any bytes SHALL give a value or a `ConfigurationException`; a stored file
+A profile page, `hodos.yml` or the file `--config` names, and a stored file of any bytes SHALL give a value or a `ConfigurationException`; a stored file
 that is not UTF-8 SHALL be refused naming the file (`ProfileReader`, `ConfigurationReader`, `StoredText`). A cached run
 or advice of any text SHALL be a value or a miss (`GateResultsJson`, `AdviceJson`). Each is a property of fixed seed in
 the gate, over mutated valid inputs beside random ones.

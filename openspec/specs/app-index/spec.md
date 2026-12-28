@@ -51,7 +51,7 @@ marked for human confirmation, a read or write step not.
 - **THEN** the step is irreversible, and one binding `POST /orders` stays write
 
 ### Requirement: The app index keys are checked when read
-`app-index.path` SHALL name the folder, `app-index` by default, a blank one failing naming the key;
+`app-index.path` SHALL name the folder, `app-index` by default, a blank one failing naming the key, in either place of the configuration;
 `app-index.outward` and `app-index.irreversible` SHALL hold globs, none by default, one that is no glob failing naming
 its key (`ConfigurationReader`).
 #### Scenario: No glob

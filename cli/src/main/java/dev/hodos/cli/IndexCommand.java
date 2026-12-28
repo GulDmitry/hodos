@@ -66,14 +66,16 @@ final class IndexCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    CacheAssembly cache = CacheAssembly.of(root, options);
+    CacheAssembly cache = CacheAssembly.of(root, HodosCommand.locationsOf(spec), options);
     Indexing.Indexed indexed =
         new Indexing(spec)
             .index(
                 root,
                 rebuild,
                 cache,
-                into.map(IndexFolder::at).orElseGet(() -> new IndexFolder(root)));
+                into.map(IndexFolder::at)
+                    .orElseGet(
+                        () -> new IndexFolder(HodosCommand.locationsOf(spec).stateFolder(root))));
     if (write) {
       int exit = new IndexWrite(spec, root).run(indexed);
       cache.finish();
