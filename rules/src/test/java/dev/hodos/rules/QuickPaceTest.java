@@ -28,8 +28,9 @@ class QuickPaceTest {
         .contains("tasks.named('jacocoTestCoverageVerification') { enabled = !quick }");
     assertThat(root)
         .contains("providers.gradleProperty('quick')")
-        .contains("if (!quick) {\n        dependsOn ':build-tools:pitestDiff'")
-        .contains("if (!quick && !gradle.startParameter.taskNames.contains('--tests'))");
+        .contains("def mutants = !quick && !providers.gradleProperty('noMutation').isPresent()")
+        .contains("if (mutants) {\n        dependsOn ':build-tools:pitestDiff'")
+        .contains("if (mutants && !gradle.startParameter.taskNames.contains('--tests'))");
   }
 
   @Test

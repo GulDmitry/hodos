@@ -134,6 +134,7 @@ cli ──► check ──► core
   merge base. A plain `./gradlew pitest` then mutates the changed lines alone; `-PpitestBase=HEAD` on a clean
   checkout is the whole run, `nightly.yml`'s report.
 - `-Pquick` turns off property tests, JaCoCo and `pitestDiff`: the turbo commit gate's; the end gate never takes it.
+  `-PnoMutation` turns off `pitestDiff` alone: the `gate` job of CI passes it, and the `mutation` job runs `:build-tools:pitestDiff`.
 - `checkFixTrailers` judges the commits since the same merge base: a fix without its postmortem trailers fails
   ([`spec-changes`](openspec/specs/spec-changes/spec.md)).
 - `:build-tools:testsFor` prints the `./gradlew` line of the tests a change reaches. `:build-tools:hotSpots` fails a class with
@@ -159,7 +160,7 @@ cli ──► check ──► core
 
 | workflow | runs on | does |
 |----------|---------|------|
-| `ci.yml` | a pull request, a push to `main` | `gate`, the one required check, over the whole history its merge base needs. `native` builds the binary on Linux and runs `nativeSmokeTest`. `dependency review` refuses a request adding a vulnerable dependency, and runs only when the request's diff touches a lockfile, `gradle/libs.versions.toml` or `gradle/verification-metadata.xml`: a per-push check reads no live data a request did not change |
+| `ci.yml` | a pull request, a push to `main` | `gate -PnoMutation`, the one required check, over the whole history its merge base needs. `mutation` runs `:build-tools:pitestDiff` against `origin/main`, not required. `native` builds the binary on Linux and runs `nativeSmokeTest`. `dependency review` refuses a request adding a vulnerable dependency, and runs only when the request's diff touches a lockfile, `gradle/libs.versions.toml` or `gradle/verification-metadata.xml`: a per-push check reads no live data a request did not change |
 | `codeql.yml` | a pull request, a push to `main` or `release`, weekly | CodeQL over the Java sources, compiled by Gradle, and over the workflows |
 | `scorecard.yml` | a push to `main`, a branch-protection change, weekly | OpenSSF Scorecard, published, its SARIF in the Security tab |
 | `nightly.yml` | nightly, on demand | the whole `pitest -PpitestBase=HEAD`, its reports kept and no verdict taken. `gate --rerun-tasks` with no cache, both on the head of `release`. `properties` runs every jqwik property at 1000 tries (`-PjqwikTries`, 50 by default). `scan` runs osv-scanner over the Gradle locks, so a vulnerability published overnight reds the nightly, never an unrelated request |

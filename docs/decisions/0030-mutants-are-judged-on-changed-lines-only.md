@@ -23,7 +23,7 @@ Accepted 2026-12-27. Follows the jagt records 0125, 0127, 0139, 0151, 0196, 0258
 - A `pitest` task stops at three times its measured run (0259); a module with no measured run takes 30 minutes, an
   estimate the first measured run replaces.
 - A register row fails only when its mutant ran and was killed: a diff run never mutated the row's line.
-- CI runs the diff against the change only; `nightly.yml` keeps the whole `pitest` as a report that fails nothing.
+- CI runs the diff in its own non-required `mutation` job, never in the required `gate` job (`-PnoMutation`), against the change only; `nightly.yml` keeps the whole `pitest` as a report that fails nothing.
   A release judges `pitestDiff` against `main`; no whole-module survivor sweep (0125).
 - `-Pquick` (0293) is the turbo pace's: no property tests, no JaCoCo, no `pitestDiff`. The turbo commit gate is
   `gate -Pquick` (`gate.commit.suites.turbo`); the end gate and the release gate never take it.

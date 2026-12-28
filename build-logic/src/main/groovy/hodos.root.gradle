@@ -104,6 +104,8 @@ def changedClasses = changedMain.groupBy { ":${it.tokenize('/')[0]}".toString() 
 }
 ext.pitestDiff = [base: pitestBase, forkPoint: forkPoint, problem: problem, untracked: untracked, changedClasses: changedClasses]
 def quick = providers.gradleProperty('quick').isPresent()
+// CI's `gate` job passes -PnoMutation: mutation is the non-required `mutation` job's (docs/decisions/0030).
+def mutants = !quick && !providers.gradleProperty('noMutation').isPresent()
 // Minutes at three times the longest measured run of a module's diff run (docs/decisions/0030); a module absent from it
 // has no measured run and takes the estimate.
 def pitestHangGuardMinutes = [':build-tools': 3]
@@ -168,14 +170,14 @@ tasks.register('gate') {
     dependsOn subprojects.collect { "${it.path}:build" }
     dependsOn 'check' // the root's own checks, cpdCheck among them (hodos.duplication)
     dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':cli:mcpOwn', ':cli:appIndexExample', ':cli:orgExample', ':build-tools:checkFixTrailers'
-    if (!quick) {
+    if (mutants) {
         dependsOn ':build-tools:pitestDiff'
     }
 }
 
 // Every `test` ends in `pitestDiff` (docs/decisions/0030), but not a filtered run, which proves nothing about the change,
 // nor `nativeSmokeTest`, which checks the binary and runs no unit test for a mutant to survive.
-if (!quick && !gradle.startParameter.taskNames.contains('--tests')) {
+if (mutants && !gradle.startParameter.taskNames.contains('--tests')) {
     subprojects {
         tasks.withType(Test).matching { it.name != 'nativeSmokeTest' }.configureEach {
             // A provider, not a path: the gate reach in cli reads this edge while projects are still configuring.

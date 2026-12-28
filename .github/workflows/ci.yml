@@ -16,7 +16,7 @@ jobs:
   gate:
     name: gate
     runs-on: ubuntu-24.04
-    timeout-minutes: 60 # pitestDiff mutates the whole release-vs-main diff, over 20 minutes on a release request
+    timeout-minutes: 20
     permissions:
       contents: read
     env:
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0 # pitestDiff reads the merge base with origin/main
+          fetch-depth: 0 # checkFixTrailers and checkOwn read the merge base with origin/main
           persist-credentials: false
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
@@ -39,11 +39,39 @@ jobs:
           echo "$PWD/.github/npm/node_modules/.bin" >> "$GITHUB_PATH"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: run the gate
-        run: ./gradlew gate
+        run: ./gradlew gate -PnoMutation
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: gate-reports
+          retention-days: 14
+          path: '**/build/reports'
+
+  # A side check, not required: it mutates the whole diff against main, which a release request makes long (docs/decisions/0030).
+  mutation:
+    name: mutation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: mutate the lines the change touches
+        run: ./gradlew :build-tools:pitestDiff
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: mutation-reports
           retention-days: 14
           path: '**/build/reports'
 
