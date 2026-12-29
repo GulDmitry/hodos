@@ -13,9 +13,8 @@ import java.util.stream.Stream;
 
 // Each named branch is cherry-picked onto the checked-out branch in the order given: its
 // decision records numbered, its worktree's git-ignored `local/` copied without overwriting, its
-// worktree and branch removed; a conflict aborts that pick and stops the merge. The configured
-// suites run
-// last.
+// worktree and branch removed; a conflict aborts that pick and stops the merge. Each leftover
+// `worktree-agent-*` branch with no unlanded commit is deleted. The configured suites run last.
 final class Merge {
 
   private final Context context;
@@ -51,6 +50,7 @@ final class Merge {
       settle(branch);
       merged++;
     }
+    new AgentBranches(context).settle();
     int compile = checks.run(branches);
     print(
         "merged %d branches head=%s compile_exit=%d"
