@@ -13,7 +13,8 @@ public enum Verb {
       1),
   ROUTE(
       "Ranks the capabilities a task touches: governs globs matching a path it names first, then"
-          + " search over its words; each with its best requirement ids. Call it first with the"
+          + " search over its words; each with its best requirement ids. A tree that declares no"
+          + " capability gets its documents ranked instead. Call it first with the"
           + " task in your own words or a file path it changes. Next: open the ids it names, or"
           + " search for words inside a capability.",
       1),

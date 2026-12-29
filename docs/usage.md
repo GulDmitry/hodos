@@ -240,7 +240,7 @@ $ hodos neighbours 'index#requirement:open-returns-one-to-five-nodes-verbatim' -
 ```
 
 `route` lists the capabilities whose `code.governs` glob matches a path the task names, then the rest by search over its
-words, each with its best requirement ids. `search` ranks nodes by BM25 and lists one line each: id, kind and summary; a
+words, each with its best requirement ids; a tree that declares no capability gets its documents ranked in their place, each with its best node ids. `search` ranks nodes by BM25 and lists one line each: id, kind and summary; a
 glossary alias is searched as its term. `open` prints one to five nodes as written, a requirement with its scenarios. `neighbours` lists the nodes one edge away with the edge
 kind and its direction. An unknown id exits 2, and so does a `route` task that is empty or names a folder; the error
 shows the argument's shape and one example. An answer past its page ends with `continuation: <id>`; `--continue <id>` prints

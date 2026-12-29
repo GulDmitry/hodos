@@ -138,6 +138,26 @@ class RoutesTest {
     }
   }
 
+  @Test
+  void treeWithNoCapabilityRanksItsDocumentsWithTheirBestNodeIds() {
+    Index index =
+        new TestIndexBuilder()
+            .document("low", "docs/low.md", "other")
+            .section("low#section:a", "docs/low.md", "gates")
+            .document("top", "docs/top.md", "other")
+            .section("top#section:a", "docs/top.md", "gates gates gates")
+            .section("top#section:b", "docs/top.md", "gates gates")
+            .document("none", "docs/none.md", "zebra")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo(
+            """
+            top#document:top search: top#section:a top#section:b
+            low#document:low search: low#section:a
+            """);
+  }
+
   @Nested
   class Stores {
 

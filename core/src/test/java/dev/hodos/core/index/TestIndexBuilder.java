@@ -85,6 +85,23 @@ final class TestIndexBuilder {
     return this;
   }
 
+  TestIndexBuilder document(String name, String file, String body) {
+    String id = name + "#document:" + name;
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("title", name);
+    nodes.add(new IndexNode(id, NodeKind.DOCUMENT, new Span(file, 1, 9), "", 1, "", fields));
+    searched.add(new Postings.Searched(id, name, "", "", body));
+    return this;
+  }
+
+  TestIndexBuilder section(String id, String file, String body) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("title", id);
+    nodes.add(new IndexNode(id, NodeKind.SECTION, new Span(file, 3, 5), "", 1, "", fields));
+    searched.add(new Postings.Searched(id, id, "", "", body));
+    return this;
+  }
+
   TestIndexBuilder capabilities(int count, String summary) {
     IntStream.rangeClosed(1, count)
         .forEach(each ->
