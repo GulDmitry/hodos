@@ -40,7 +40,6 @@ final class AgentBranches {
     return git("for-each-ref", "--format=%(refname:short)", "refs/heads/" + PREFIX + "*")
         .lines()
         .map(String::strip)
-        .filter(line -> !line.isEmpty())
         .toList();
   }
 
