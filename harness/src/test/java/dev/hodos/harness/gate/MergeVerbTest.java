@@ -141,7 +141,7 @@ class MergeVerbTest {
   }
 
   @Test
-  void whenAMergeLandsABranchAndAnAgentBranchWithNoUnlandedCommitIsLeftThenItIsDeleted() {
+  void whenMergeLandsBranchAndAgentBranchWithNoUnlandedCommitIsLeftThenItIsDeleted() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first");
     git.git("branch", "worktree-agent-x", "release");
@@ -154,7 +154,7 @@ class MergeVerbTest {
   }
 
   @Test
-  void whenAnAgentBranchHoldsACommitNotOnTheCheckedOutBranchThenItStaysAndTheMergeNamesItKept() {
+  void whenAgentBranchHoldsCommitNotOnCheckedOutBranchThenItStaysAndMergeNamesItKept() {
     TestGitRepoBuilder git =
         new TestGitRepoBuilder(repository)
             .branch("one", "a.txt", "a", "first")
