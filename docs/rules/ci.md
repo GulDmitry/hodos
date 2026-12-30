@@ -8,4 +8,6 @@ Where no local step can, the row says why and what covers it instead.
 |---------|--------------|-------------------|------------|
 | `native` | `:cli:nativeCompile :cli:nativeSmokeTest`, outside `gate`, with `GRAALVM_HOME` | `gate` builds no binary | the `native` job of `ci.yml` |
 | `mutation` gate | `gate` runs `pitestDiff`; CI's `gate` job passes `-PnoMutation` | a release request mutates the whole diff against `main`, past the per-module hang guard | the non-required `mutation` job of `ci.yml` |
+| `mutation` base | `pitestDiff` judges against `origin/main`, as CI, unless `-PpitestBase` | a laptop judged against `HEAD`, so a committed change went unmutated | `pitestDiff`'s default base, and `checkFixTrailers` on the same commits |
+| OpenSpec and agnix | `checkToolVersions` in `gate` | a global install of another release than `.github/npm` locks | `checkToolVersions` |
 | `dependency review` | none | it reads live advisory data of GitHub | the nightly `scan` job reads the locks |

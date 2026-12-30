@@ -86,8 +86,8 @@ if (modules.isEmpty()) {
     }
 }
 
-// A fix's postmortem: the commits since hodos.root's fork point, judged against all of history; a local gate on a clean
-// HEAD judges none, CI judges the pull request.
+// A fix's postmortem: the commits since hodos.root's fork point, judged against all of history; a local gate judges the
+// same commits as CI's pull request.
 def fixLogs = ['change': "${diff.forkPoint}..HEAD", 'history': 'HEAD'].collectEntries { name, range ->
     def log = layout.buildDirectory.file("fix-trailers/${name}.log")
     [(name): [log, tasks.register("fixTrailers${name.capitalize()}", Exec) {

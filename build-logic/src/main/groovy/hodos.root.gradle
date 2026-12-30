@@ -65,6 +65,38 @@ tasks.register('checkLicences') {
     }
 }
 
+// CI installs the Node tools from .github/npm/package-lock.json; a laptop's own install must be the same release, so a
+// local green predicts CI's (docs/rules/ci.md).
+def nodeTools = ['openspec': '@fission-ai/openspec', 'agnix': '@avifen/agnix']
+def installedTools = nodeTools.collectEntries { tool, name ->
+    [(tool): providers.exec {
+        commandLine tool, '--version'
+        ignoreExitValue = true
+    }.standardOutput.asText]
+}
+tasks.register('checkToolVersions') {
+    group = 'verification'
+    description = 'Fails when the installed openspec or agnix is not the release .github/npm/package.json pins.'
+    def pins = layout.projectDirectory.file('.github/npm/package.json')
+    inputs.file(pins)
+    outputs.upToDateWhen { false }
+    doLast {
+        def wanted = new groovy.json.JsonSlurper().parse(pins.asFile).dependencies
+        def wrong = nodeTools.collect { tool, name ->
+            def text
+            try {
+                text = installedTools[tool].get().trim()
+            } catch (Exception missing) {
+                text = 'not installed'
+            }
+            text.tokenize().contains(wanted[name]) ? null : "${tool}: ${text ?: 'no version'}, CI runs ${wanted[name]}: npm i -g ${name}@${wanted[name]}"
+        }.findAll()
+        if (wrong) {
+            throw new GradleException("A tool differs from the release CI installs:\n  " + wrong.join('\n  '))
+        }
+    }
+}
+
 tasks.register('openspecValidate', Exec) {
     group = 'verification'
     description = 'Fails on a spec or an open change that openspec validate --strict refuses.'
@@ -76,8 +108,9 @@ tasks.register('openspecValidate', Exec) {
     doLast { marker.get().asFile.text = 'ok\n' }
 }
 
-// The lines a change touches, against `-PpitestBase`, in CI `origin/main`, else HEAD with the working tree; a branch
-// behind its base is diffed from where it forked, so the base's newer lines are not its own.
+// The lines a change touches, against `-PpitestBase`, else `origin/main`, with the working tree, on a laptop as in CI: a
+// local green then predicts CI's (docs/rules/ci.md); a branch behind its base is diffed from where it forked, so the
+// base's newer lines are not its own.
 def git = { List<String> arguments ->
     providers.exec {
         workingDir rootDir
@@ -85,9 +118,7 @@ def git = { List<String> arguments ->
         ignoreExitValue = true
     }
 }
-def pitestBase = providers.gradleProperty('pitestBase')
-    .orElse(providers.environmentVariable('CI').map { 'origin/main' })
-    .getOrElse('HEAD')
+def pitestBase = providers.gradleProperty('pitestBase').getOrElse('origin/main')
 def mergeBase = git(['merge-base', pitestBase, 'HEAD'])
 def forkPoint = mergeBase.standardOutput.asText.get().trim()
 // Only pitestDiff fails on a missing base, so a build that never runs it (a shallow CodeQL checkout) still configures.
@@ -169,7 +200,7 @@ tasks.register('gate') {
     description = 'Everything a change must pass: every module built and checked, licences, specs, hodos over its own tree.'
     dependsOn subprojects.collect { "${it.path}:build" }
     dependsOn 'check' // the root's own checks, cpdCheck among them (hodos.duplication)
-    dependsOn 'checkLicences', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':cli:mcpOwn', ':cli:appIndexExample', ':cli:orgExample', ':build-tools:checkFixTrailers'
+    dependsOn 'checkLicences', 'checkToolVersions', 'openspecValidate', ':cli:checkOwn', ':cli:profileTestOwn', ':cli:profileTestCustom', ':cli:indexOwn', ':cli:adviseOwn', ':cli:mcpOwn', ':cli:appIndexExample', ':cli:orgExample', ':build-tools:checkFixTrailers'
     if (mutants) {
         dependsOn ':build-tools:pitestDiff'
     }
