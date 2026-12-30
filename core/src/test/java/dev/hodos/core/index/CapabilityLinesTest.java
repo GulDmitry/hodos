@@ -11,7 +11,8 @@ class CapabilityLinesTest {
     Index index =
         new TestIndexBuilder()
             .capabilities(2, "purpose")
-            .requirement("Links reach files", 3, "c1: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "c1: A link SHALL reach a file.")
             .build();
 
     assertThat(new CapabilityLines(index, new FlatIndex(8000)).all().lines())
@@ -24,7 +25,8 @@ class CapabilityLinesTest {
         new TestIndexBuilder()
             .capability("check", "specs/check/spec.md", "")
             .capability("graph", "specs/graph/spec.md", "")
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
             .build();
 
     assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("graph").text()).isEmpty();
@@ -37,7 +39,8 @@ class CapabilityLinesTest {
     Index index =
         new TestIndexBuilder()
             .capabilities(2, "purpose")
-            .requirement("Links reach files", 3, "c1: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "c1: A link SHALL reach a file.")
             .build();
 
     assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("zebra").refusal())
@@ -49,7 +52,11 @@ class CapabilityLinesTest {
     Index index =
         new TestCompiledCapabilityBuilder(
                 new TestIndexBuilder()
-                    .requirement("Links reach files", 3, "check: A link SHALL reach a file."))
+                    .requirement(
+                        "specs/check/spec.md",
+                        "Links reach files",
+                        3,
+                        "check: A link SHALL reach a file."))
             .compiledCapability("check", "Holds the gates.")
             .build();
     CapabilityLines lines = new CapabilityLines(index, new FlatIndex(8000));
@@ -62,7 +69,8 @@ class CapabilityLinesTest {
   void requirementOfFolderWithoutCapabilityDoesNotMakeThatFolderAskable() {
     Index index =
         new TestIndexBuilder()
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
             .build();
 
     assertThat(new CapabilityLines(index, new FlatIndex(8000)).of("check").refusal())

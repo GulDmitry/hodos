@@ -81,7 +81,7 @@ class RouteCommandTest {
   }
 
   @Test
-  void treeWithNoCapabilityListsTheFilesHoldingAWordOfTheTaskBestFirst() throws IOException {
+  void treeWithNoCapabilityListsTheFilesHoldingOneWordOfTheTaskBestFirst() throws IOException {
     Files.writeString(root.resolve("a.md"), "# Alpha\n\nzebra\n");
     Files.writeString(root.resolve("b.md"), "# Beta\n\nzebra zebra zebra\n");
     StringWriter out = new StringWriter();

@@ -19,14 +19,12 @@ final class TestIndexBuilder {
   private final List<IndexEdge> edges = new ArrayList<>();
 
   TestIndexBuilder linksAndGates() {
-    return requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+    return requirement(
+            "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+        .requirement(
+            "specs/check/spec.md", "Gates read trees", 15, "check: A gate SHALL read its tree.")
         .node("check#requirement:links-reach-files", NodeKind.REQUIREMENT, "Links reach files", "")
         .node("check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Gates read trees", "");
-  }
-
-  TestIndexBuilder requirement(String title, int line, String summary) {
-    return requirement("specs/check/spec.md", title, line, summary);
   }
 
   TestIndexBuilder requirement(String file, String title, int line, String summary) {
@@ -66,6 +64,14 @@ final class TestIndexBuilder {
     return this;
   }
 
+  TestIndexBuilder node(String id, NodeKind kind, String file, int line, String body) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("title", id);
+    nodes.add(new IndexNode(id, kind, new Span(file, line, line + 2), "", 1, "", fields));
+    searched.add(new Postings.Searched(id, id, "", "", body));
+    return this;
+  }
+
   TestIndexBuilder term(String name, String alias) {
     terms.add(new IndexTerm(name, List.of(alias), "glossary#term:" + name));
     return this;
@@ -82,23 +88,6 @@ final class TestIndexBuilder {
     fields.put("title", name);
     nodes.add(new IndexNode(id, NodeKind.CAPABILITY, new Span(file, 1, 9), "", 1, "", fields));
     searched.add(new Postings.Searched(id, name, "", "", body));
-    return this;
-  }
-
-  TestIndexBuilder document(String name, String file, String body) {
-    String id = name + "#document:" + name;
-    SortedMap<String, String> fields = new TreeMap<>();
-    fields.put("title", name);
-    nodes.add(new IndexNode(id, NodeKind.DOCUMENT, new Span(file, 1, 9), "", 1, "", fields));
-    searched.add(new Postings.Searched(id, name, "", "", body));
-    return this;
-  }
-
-  TestIndexBuilder section(String id, String file, String body) {
-    SortedMap<String, String> fields = new TreeMap<>();
-    fields.put("title", id);
-    nodes.add(new IndexNode(id, NodeKind.SECTION, new Span(file, 3, 5), "", 1, "", fields));
-    searched.add(new Postings.Searched(id, id, "", "", body));
     return this;
   }
 

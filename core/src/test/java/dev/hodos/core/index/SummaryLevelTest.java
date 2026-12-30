@@ -9,8 +9,10 @@ class SummaryLevelTest {
 
   private final Index index =
       new TestIndexBuilder()
-          .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-          .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+          .requirement(
+              "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+          .requirement(
+              "specs/check/spec.md", "Gates read trees", 15, "check: A gate SHALL read its tree.")
           .build();
 
   @Test
@@ -37,8 +39,8 @@ class SummaryLevelTest {
   void whenManySummariesShareLengthThenEachOfThemCountsAgainstTheCap() {
     Index twins =
         new TestIndexBuilder()
-            .requirement("Aa", 3, "check: abcdefghij")
-            .requirement("Bb", 15, "check: abcdefghij")
+            .requirement("specs/check/spec.md", "Aa", 3, "check: abcdefghij")
+            .requirement("specs/check/spec.md", "Bb", 15, "check: abcdefghij")
             .build();
 
     assertThat(new SummaryLevel(15, IndexShape.FULL).of(twins, "")).isEqualTo(8);
@@ -48,8 +50,10 @@ class SummaryLevelTest {
   void whenLineSitsOutsideThePrefixThenItsIdDoesNotShrinkTheLevel() {
     Index mixed =
         new TestIndexBuilder()
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-            .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md", "Gates read trees", 15, "check: A gate SHALL read its tree.")
             .node("nav#requirement:x", NodeKind.REQUIREMENT, "X", "body")
             .build();
 

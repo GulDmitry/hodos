@@ -10,9 +10,15 @@ class LlmsTxtTest {
   void threeRequirementsGiveThreeLinkLinesOfTitlePathWithAnchorAndSummary() {
     Index index =
         new TestIndexBuilder()
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-            .requirement("Anchors reach headings", 9, "check: An anchor SHALL reach a heading.")
-            .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md",
+                "Anchors reach headings",
+                9,
+                "check: An anchor SHALL reach a heading.")
+            .requirement(
+                "specs/check/spec.md", "Gates read trees", 15, "check: A gate SHALL read its tree.")
             .scenario("check#requirement:gates-read-trees/pure", 17)
             .build();
 

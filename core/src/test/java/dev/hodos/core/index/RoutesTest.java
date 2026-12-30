@@ -22,6 +22,26 @@ class RoutesTest {
             "check#capability:check search: check#requirement:zeta check#requirement:alpha\n");
   }
 
+  @Test
+  void treeWithNoCapabilityRanksItsDocumentsWithTheirBestNodeIds() {
+    Index index =
+        new TestIndexBuilder()
+            .node("low#document:low", NodeKind.DOCUMENT, "docs/low.md", 1, "other")
+            .node("low#section:a", NodeKind.SECTION, "docs/low.md", 3, "gates")
+            .node("top#document:top", NodeKind.DOCUMENT, "docs/top.md", 1, "other")
+            .node("top#section:a", NodeKind.SECTION, "docs/top.md", 3, "gates gates gates")
+            .node("top#section:b", NodeKind.SECTION, "docs/top.md", 3, "gates gates")
+            .node("none#document:none", NodeKind.DOCUMENT, "docs/none.md", 1, "zebra")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo(
+            """
+            top#document:top search: top#section:a top#section:b
+            low#document:low search: low#section:a
+            """);
+  }
+
   @Nested
   class Ranking {
 
@@ -136,26 +156,6 @@ class RoutesTest {
 
       assertThat(new Routes(index, 5, 3).answer("``")).isEmpty();
     }
-  }
-
-  @Test
-  void treeWithNoCapabilityRanksItsDocumentsWithTheirBestNodeIds() {
-    Index index =
-        new TestIndexBuilder()
-            .document("low", "docs/low.md", "other")
-            .section("low#section:a", "docs/low.md", "gates")
-            .document("top", "docs/top.md", "other")
-            .section("top#section:a", "docs/top.md", "gates gates gates")
-            .section("top#section:b", "docs/top.md", "gates gates")
-            .document("none", "docs/none.md", "zebra")
-            .build();
-
-    assertThat(new Routes(index, 5, 3).answer("gates"))
-        .isEqualTo(
-            """
-            top#document:top search: top#section:a top#section:b
-            low#document:low search: low#section:a
-            """);
   }
 
   @Nested

@@ -19,8 +19,8 @@ final class TestSummaryWriterBuilder {
 
   Index gatesAndLinks() {
     return new TestIndexBuilder()
-        .requirement("Gates", 1, "check: Gates.")
-        .requirement("Links", 6, "check: Links.")
+        .requirement("specs/check/spec.md", "Gates", 1, "check: Gates.")
+        .requirement("specs/check/spec.md", "Links", 6, "check: Links.")
         .build();
   }
 
