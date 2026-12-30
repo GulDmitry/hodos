@@ -14,7 +14,11 @@ class ForwardingIndexReadsTest {
         new TestRoutesBuilder(
                 new TestIndexBuilder()
                     .capability("check", "specs/check/spec.md", "gates read trees")
-                    .requirement("Gates read trees", 3, "check: A gate SHALL read its tree.")
+                    .requirement(
+                        "specs/check/spec.md",
+                        "Gates read trees",
+                        3,
+                        "check: A gate SHALL read its tree.")
                     .term("gate", "check")
                     .edge("check#capability:check", EdgeKind.MENTIONS, "check#requirement:gates"))
             .route("src/**", "check")

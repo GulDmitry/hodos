@@ -96,7 +96,7 @@ cli ──► check ──► core
 ## The build
 
 - `./gradlew gate` is the one gate, locally and in CI: every module's `build`, the root's `check` (`cpdCheck`),
-  `checkLicences`, `openspecValidate`, `:build-tools:pitestDiff`, `:build-tools:checkFixTrailers`.
+  `checkLicences`, `checkToolVersions`, `openspecValidate`, `:build-tools:pitestDiff`, `:build-tools:checkFixTrailers`.
   Its `:cli:checkOwn` compares hodos with the fork point `pitestDiff` resolves, an input of the task.
   It also runs `:cli:checkOwn`: every gate of `hodos check` over hodos itself, configured by its `hodos.yml`, and
   `:cli:profileTestOwn`: `hodos profile test openspec` over the built-in profile's fixtures, and `:cli:indexOwn`: `hodos index`
@@ -130,8 +130,8 @@ cli ──► check ──► core
 - `gate` runs `pitestDiff`: PIT mutates the changed lines only, by the tests named after their class, and fails on a
   survivor there; an equivalent mutant is a row of `gradle/mutants.tsv` with its reason. A row whose mutant ran and
   was killed fails. Every `test` ends in it, except a `--tests` run ([0030](docs/decisions/0030-mutants-are-judged-on-changed-lines-only.md)).
-- The base of a change is `-PpitestBase`, in CI `origin/main`, else `HEAD` with the working tree; the diff starts at the
-  merge base. A plain `./gradlew pitest` then mutates the changed lines alone; `-PpitestBase=HEAD` on a clean
+- The base of a change is `-PpitestBase`, else `origin/main`, locally as in CI, with the working tree; the diff starts at
+  the merge base. A plain `./gradlew pitest` then mutates the changed lines alone; `-PpitestBase=HEAD` on a clean
   checkout is the whole run, `nightly.yml`'s report.
 - `-Pquick` turns off property tests, JaCoCo and `pitestDiff`: the turbo commit gate's; the end gate never takes it.
   `-PnoMutation` turns off `pitestDiff` alone: the `gate` job of CI passes it, and the `mutation` job runs `:build-tools:pitestDiff`.

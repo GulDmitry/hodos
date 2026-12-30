@@ -18,9 +18,15 @@ class FlatIndexTest {
   void threeRequirementsGiveThreeLinesOfIdAndSummary() {
     Index index =
         new TestIndexBuilder()
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-            .requirement("Anchors reach headings", 9, "check: An anchor SHALL reach a heading.")
-            .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md",
+                "Anchors reach headings",
+                9,
+                "check: An anchor SHALL reach a heading.")
+            .requirement(
+                "specs/check/spec.md", "Gates read trees", 15, "check: A gate SHALL read its tree.")
             .scenario("check#requirement:gates-read-trees/pure", 17)
             .build();
 
@@ -38,13 +44,23 @@ class FlatIndexTest {
     FlatIndex flat = new FlatIndex(8000);
     TestIndexBuilder tree =
         new TestIndexBuilder()
-            .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-            .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.");
+            .requirement(
+                "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+            .requirement(
+                "specs/check/spec.md",
+                "Gates read trees",
+                15,
+                "check: A gate SHALL read its tree.");
     String before = flat.render(tree.build());
 
     String after =
         flat.render(
-            tree.requirement("Baselines freeze", 21, "check: A baseline SHALL freeze.").build());
+            tree.requirement(
+                    "specs/check/spec.md",
+                    "Baselines freeze",
+                    21,
+                    "check: A baseline SHALL freeze.")
+                .build());
 
     assertThat(after.lines())
         .containsExactly(
@@ -156,9 +172,21 @@ class FlatIndexTest {
     void idsShapeGivesOneLineOfIdAlonePerRequirement() {
       Index index =
           new TestIndexBuilder()
-              .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
-              .requirement("Anchors reach headings", 9, "check: An anchor SHALL reach a heading.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Links reach files",
+                  3,
+                  "check: A link SHALL reach a file.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its tree.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Anchors reach headings",
+                  9,
+                  "check: An anchor SHALL reach a heading.")
               .build();
 
       assertThat(new FlatIndex(8000, IndexShape.IDS).render(index).lines())
@@ -172,8 +200,16 @@ class FlatIndexTest {
     void groupedShapeWritesTheIdPrefixOnceAndStartsEachLineWithTheSlugThatCompletesIt() {
       Index index =
           new TestIndexBuilder()
-              .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Links reach files",
+                  3,
+                  "check: A link SHALL reach a file.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its tree.")
               .build();
 
       assertThat(new FlatIndex(8000, IndexShape.GROUPED).render(index).lines())
@@ -188,7 +224,10 @@ class FlatIndexTest {
       Index index =
           new TestIndexBuilder()
               .requirement(
-                  "Links reach files", 3, "check: A link SHALL reach files in `docs/a b.md` today.")
+                  "specs/check/spec.md",
+                  "Links reach files",
+                  3,
+                  "check: A link SHALL reach files in `docs/a b.md` today.")
               .build();
 
       assertThat(new FlatIndex(8000, IndexShape.TERMS).render(index).lines())
@@ -200,8 +239,16 @@ class FlatIndexTest {
     void capabilityPrefixShapeStartsEachSummaryWithItsCapabilityAndOneColon() {
       Index index =
           new TestIndexBuilder()
-              .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Links reach files",
+                  3,
+                  "check: A link SHALL reach a file.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its tree.")
               .build();
 
       assertThat(new FlatIndex(8000, IndexShape.CAPABILITY_PREFIX).render(index).lines())
@@ -218,14 +265,30 @@ class FlatIndexTest {
         assertThat(
                 flat.render(
                     new TestIndexBuilder()
-                        .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-                        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+                        .requirement(
+                            "specs/check/spec.md",
+                            "Links reach files",
+                            3,
+                            "check: A link SHALL reach a file.")
+                        .requirement(
+                            "specs/check/spec.md",
+                            "Gates read trees",
+                            15,
+                            "check: A gate SHALL read its tree.")
                         .build()))
             .isEqualTo(
                 flat.render(
                     new TestIndexBuilder()
-                        .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-                        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+                        .requirement(
+                            "specs/check/spec.md",
+                            "Links reach files",
+                            3,
+                            "check: A link SHALL reach a file.")
+                        .requirement(
+                            "specs/check/spec.md",
+                            "Gates read trees",
+                            15,
+                            "check: A gate SHALL read its tree.")
                         .build()));
       }
     }
@@ -234,7 +297,11 @@ class FlatIndexTest {
     void groupedShapeSpendsItsHeadingsFromTheBudgetOfTheSummaries() {
       Index index =
           new TestIndexBuilder()
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its trees.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its trees.")
               .build();
 
       assertThat(new FlatIndex(13, IndexShape.GROUPED).render(index))
@@ -252,7 +319,11 @@ class FlatIndexTest {
       String rendered =
           flat.render(
               new TestIndexBuilder()
-                  .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
+                  .requirement(
+                      "specs/check/spec.md",
+                      "Links reach files",
+                      3,
+                      "check: A link SHALL reach a file.")
                   .build());
 
       assertThat(rendered).isEqualTo("check#requirement:links-reach-files\n");
@@ -263,8 +334,13 @@ class FlatIndexTest {
       FlatIndex flat = new FlatIndex(56);
       TestIndexBuilder tree =
           new TestIndexBuilder()
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
               .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its tree.")
+              .requirement(
+                  "specs/check/spec.md",
                   "Links reach files",
                   3,
                   "check: A link SHALL reach a file that the tree holds or the site serves.");
@@ -272,6 +348,7 @@ class FlatIndexTest {
       String rendered =
           flat.render(
               tree.requirement(
+                      "specs/check/spec.md",
                       "Anchors reach headings",
                       9,
                       "check: An anchor SHALL reach a heading in the page the link names.")
@@ -289,7 +366,11 @@ class FlatIndexTest {
     void summaryThatFillsTheBudgetExactlyIsKeptWhole() {
       Index index =
           new TestIndexBuilder()
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its trees.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its trees.")
               .build();
 
       assertThat(new FlatIndex(16).render(index))
@@ -300,8 +381,16 @@ class FlatIndexTest {
     void whenTheIndexFitsItsCapThenItsBytesAreThoseOfTheWholeRender() {
       Index index =
           new TestIndexBuilder()
-              .requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-              .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Links reach files",
+                  3,
+                  "check: A link SHALL reach a file.")
+              .requirement(
+                  "specs/check/spec.md",
+                  "Gates read trees",
+                  15,
+                  "check: A gate SHALL read its tree.")
               .build();
 
       String paged =

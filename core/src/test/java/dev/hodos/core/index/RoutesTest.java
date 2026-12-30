@@ -22,6 +22,51 @@ class RoutesTest {
             "check#capability:check search: check#requirement:zeta check#requirement:alpha\n");
   }
 
+  @Test
+  void treeWithNoCapabilityRanksItsDocumentsWithTheirBestNodeIds() {
+    Index index =
+        new TestIndexBuilder()
+            .node("low#document:low", NodeKind.DOCUMENT, "docs/low.md", 1, "other")
+            .node("low#section:a", NodeKind.SECTION, "docs/low.md", 3, "gates")
+            .node("top#document:top", NodeKind.DOCUMENT, "docs/top.md", 1, "other")
+            .node("top#section:a", NodeKind.SECTION, "docs/top.md", 3, "gates gates gates")
+            .node("top#section:b", NodeKind.SECTION, "docs/top.md", 3, "gates gates")
+            .node("none#document:none", NodeKind.DOCUMENT, "docs/none.md", 1, "zebra")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo(
+            """
+            top#document:top search: top#section:a top#section:b
+            low#document:low search: low#section:a
+            """);
+  }
+
+  @Test
+  void documentWithNodesOfLowerIdScoringHigherNamesTheHigherScoringNodeFirst() {
+    Index index =
+        new TestIndexBuilder()
+            .node("doc#document:doc", NodeKind.DOCUMENT, "docs/doc.md", 1, "other")
+            .node("doc#section:a", NodeKind.SECTION, "docs/doc.md", 3, "gates")
+            .node("doc#section:b", NodeKind.SECTION, "docs/doc.md", 6, "gates gates gates")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo("doc#document:doc search: doc#section:b doc#section:a\n");
+  }
+
+  @Test
+  void documentListedAfterItsSectionsIsStillTheNodeThatNamesTheFile() {
+    Index index =
+        new TestIndexBuilder()
+            .node("a#section:a", NodeKind.SECTION, "docs/doc.md", 3, "gates")
+            .node("b#document:b", NodeKind.DOCUMENT, "docs/doc.md", 1, "other")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo("b#document:b search: a#section:a\n");
+  }
+
   @Nested
   class Ranking {
 

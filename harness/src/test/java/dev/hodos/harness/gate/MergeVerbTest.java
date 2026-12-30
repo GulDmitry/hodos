@@ -139,4 +139,37 @@ class MergeVerbTest {
     assertThat(git.git("log", "--format=%s", "-3")).isEqualTo("second\nfirst\nstart");
     assertThat(loop.terminal()).contains("compile_exit=1");
   }
+
+  @Test
+  void whenMergeLandsBranchAndAgentBranchWithNoUnlandedCommitIsLeftThenItIsDeleted() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository).branch("one", "a.txt", "a", "first");
+    git.git("branch", "worktree-agent-x", "release");
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
+
+    assertThat(exit).isZero();
+    assertThat(git.git("branch", "--list", "worktree-agent-x")).isEmpty();
+  }
+
+  @Test
+  void whenAgentBranchHoldsCommitNotOnCheckedOutBranchThenItStaysAndMergeNamesItKept() {
+    TestGitRepoBuilder git =
+        new TestGitRepoBuilder(repository)
+            .branch("one", "a.txt", "a", "first")
+            .branch("worktree-agent-y", "y.txt", "y", "unlanded");
+    git.git(
+        "worktree",
+        "remove",
+        "-f",
+        repository.resolve(".claude/worktrees/worktree-agent-y").toString());
+    TestLoopBuilder loop = new TestGitLoopBuilder(repository).build();
+
+    int exit = new CommandLine(new MergeVerb(loop.build())).execute("one");
+
+    assertThat(exit).isZero();
+    assertThat(git.git("branch", "--list", "worktree-agent-y")).contains("worktree-agent-y");
+    assertThat(loop.terminal()).contains("kept worktree-agent-y");
+  }
 }

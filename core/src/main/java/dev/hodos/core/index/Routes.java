@@ -33,12 +33,14 @@ public final class Routes {
   private final Synonyms synonyms;
   private final int top;
   private final int requirements;
+  private final DocumentRoutes documents;
 
   public Routes(IndexReads reads, int top, int requirements) {
     this.reads = reads;
     this.top = top;
     this.requirements = requirements;
     synonyms = new Synonyms(reads);
+    documents = new DocumentRoutes(reads, synonyms, requirements);
   }
 
   public String answer(String task) {
@@ -49,6 +51,9 @@ public final class Routes {
    * Lines {@code from} to {@code from + most - 1} of the whole ranking, each ending in a newline.
    */
   public List<String> lines(String task, int from, int most) {
+    if (reads.capabilities("", 1).isEmpty()) {
+      return documents.lines(task, from, most);
+    }
     List<Route> routes = reads.routes("");
     List<String> paths =
         Arrays.stream(SPACE.split(task.strip()))

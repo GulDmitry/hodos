@@ -65,7 +65,10 @@ class SummaryWriterTest {
         (_, _) ->
             new Turn("A gate reads the tree.\n- gate reading\n2) tree access", List.of(), 1, 1);
     SummaryWriter writer = new TestSummaryWriterBuilder().writer(model);
-    Index index = new TestIndexBuilder().requirement("Gates", 1, "check: Gates.").build();
+    Index index =
+        new TestIndexBuilder()
+            .requirement("specs/check/spec.md", "Gates", 1, "check: Gates.")
+            .build();
     FakeSpecTree tree = new TestSummaryWriterBuilder().tree("A\na\na\na\na\nB\nb\nb\nb\nb\n");
 
     GeneratedSummary kept = writer.write(index, tree, List.of()).entries().getFirst();
@@ -106,8 +109,8 @@ class SummaryWriterTest {
     SummaryWriter writer = new TestSummaryWriterBuilder().writer(model);
     Index index =
         new TestIndexBuilder()
-            .requirement("Links", 6, "check: Links.")
-            .requirement("Gates", 1, "check: Gates.")
+            .requirement("specs/check/spec.md", "Links", 6, "check: Links.")
+            .requirement("specs/check/spec.md", "Gates", 1, "check: Gates.")
             .build();
     FakeSpecTree tree = new TestSummaryWriterBuilder().tree("A\na\na\na\na\nB\nb\nb\nb\nb\n");
 
@@ -130,7 +133,7 @@ class SummaryWriterTest {
     Index index =
         new TestIndexBuilder()
             .capability("check", "specs/check/spec.md", "gates")
-            .requirement("Gates", 1, "check: Gates.")
+            .requirement("specs/check/spec.md", "Gates", 1, "check: Gates.")
             .build();
     FakeSpecTree tree = new TestSummaryWriterBuilder().tree("A\na\na\na\na\nB\nb\nb\nb\nb\n");
 

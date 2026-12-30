@@ -79,8 +79,9 @@ class VerbsTest {
     Verbs verbs =
         new TestVerbsBuilder(
                 new TestIndexBuilder()
-                    .requirement("Gates read", 1, "A gate SHALL read.")
+                    .requirement("specs/check/spec.md", "Gates read", 1, "A gate SHALL read.")
                     .requirement(
+                        "specs/check/spec.md",
                         "Gates report",
                         6,
                         "A gate SHALL report every finding with its file, its line, its gate and"
@@ -102,9 +103,9 @@ class VerbsTest {
     Verbs verbs =
         new Verbs(
             new TestIndexBuilder()
-                .requirement("A", 1, "")
-                .requirement("B", 6, "")
-                .requirement("C", 11, "")
+                .requirement("specs/check/spec.md", "A", 1, "")
+                .requirement("specs/check/spec.md", "B", 6, "")
+                .requirement("specs/check/spec.md", "C", 11, "")
                 .build(),
             new Reading(
                 new FakeSpecTree(

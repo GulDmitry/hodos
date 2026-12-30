@@ -81,6 +81,24 @@ class RouteCommandTest {
   }
 
   @Test
+  void treeWithNoCapabilityListsTheFilesHoldingOneWordOfTheTaskBestFirst() throws IOException {
+    Files.writeString(root.resolve("a.md"), "# Alpha\n\nzebra\n");
+    Files.writeString(root.resolve("b.md"), "# Beta\n\nzebra zebra zebra\n");
+    StringWriter out = new StringWriter();
+
+    int exit =
+        Hodos.commandLine()
+            .setOut(new PrintWriter(out))
+            .execute("route", "zebra", "--tree", root.toString());
+
+    assertThat(exit).isZero();
+    assertThat(out.toString().lines().toList())
+        .hasSize(2)
+        .satisfies(lines -> assertThat(lines.getFirst()).contains("b.md").contains(" search: "))
+        .satisfies(lines -> assertThat(lines.getLast()).contains("a.md").contains(" search: "));
+  }
+
+  @Test
   void taskMatchingNothingGivesEmptyAnswerAndExitZero() throws IOException {
     Files.createDirectories(root.resolve("openspec/specs/check"));
     Files.writeString(

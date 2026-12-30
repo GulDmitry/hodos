@@ -19,14 +19,12 @@ final class TestIndexBuilder {
   private final List<IndexEdge> edges = new ArrayList<>();
 
   TestIndexBuilder linksAndGates() {
-    return requirement("Links reach files", 3, "check: A link SHALL reach a file.")
-        .requirement("Gates read trees", 15, "check: A gate SHALL read its tree.")
+    return requirement(
+            "specs/check/spec.md", "Links reach files", 3, "check: A link SHALL reach a file.")
+        .requirement(
+            "specs/check/spec.md", "Gates read trees", 15, "check: A gate SHALL read its tree.")
         .node("check#requirement:links-reach-files", NodeKind.REQUIREMENT, "Links reach files", "")
         .node("check#requirement:gates-read-trees", NodeKind.REQUIREMENT, "Gates read trees", "");
-  }
-
-  TestIndexBuilder requirement(String title, int line, String summary) {
-    return requirement("specs/check/spec.md", title, line, summary);
   }
 
   TestIndexBuilder requirement(String file, String title, int line, String summary) {
@@ -63,6 +61,14 @@ final class TestIndexBuilder {
     fields.put("title", title);
     nodes.add(new IndexNode(id, kind, new Span("specs/a/spec.md", 1, 1), "", 1, "", fields));
     searched.add(new Postings.Searched(id, title, "", "", body));
+    return this;
+  }
+
+  TestIndexBuilder node(String id, NodeKind kind, String file, int line, String body) {
+    SortedMap<String, String> fields = new TreeMap<>();
+    fields.put("title", id);
+    nodes.add(new IndexNode(id, kind, new Span(file, line, line + 2), "", 1, "", fields));
+    searched.add(new Postings.Searched(id, id, "", "", body));
     return this;
   }
 

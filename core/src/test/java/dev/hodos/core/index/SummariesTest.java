@@ -17,7 +17,10 @@ class SummariesTest {
         "Links resolve. | check#requirement:links A link resolves."
       })
   void generatedSummaryIsServedOnlyWhileItsRequirementIsUnchanged(String text, String line) {
-    Index index = new TestIndexBuilder().requirement("Links", 1, "check: Links resolve.").build();
+    Index index =
+        new TestIndexBuilder()
+            .requirement("specs/check/spec.md", "Links", 1, "check: Links resolve.")
+            .build();
     Summaries summaries =
         new Summaries(
             List.of(
@@ -32,7 +35,10 @@ class SummariesTest {
 
   @Test
   void noGeneratedSummaryLeavesTheIndexUnchanged() {
-    Index index = new TestIndexBuilder().requirement("Links", 1, "check: Links resolve.").build();
+    Index index =
+        new TestIndexBuilder()
+            .requirement("specs/check/spec.md", "Links", 1, "check: Links resolve.")
+            .build();
     FakeSpecTree tree =
         new TestSummaryWriterBuilder().tree("specs/check/spec.md", "Links resolve.\n");
 

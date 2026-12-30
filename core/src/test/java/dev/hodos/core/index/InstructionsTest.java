@@ -37,7 +37,7 @@ class InstructionsTest {
             .of(
                 new TestIndexBuilder()
                     .capabilities(2, "Holds the cart.")
-                    .requirement("Hold", 3, "The cart holds orders.")
+                    .requirement("specs/check/spec.md", "Hold", 3, "The cart holds orders.")
                     .build());
 
     assertThat(instructions.substring(instructions.indexOf("Capabilities:\n")))
