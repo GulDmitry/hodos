@@ -42,6 +42,31 @@ class RoutesTest {
             """);
   }
 
+  @Test
+  void documentWithNodesOfLowerIdScoringHigherNamesTheHigherScoringNodeFirst() {
+    Index index =
+        new TestIndexBuilder()
+            .node("doc#document:doc", NodeKind.DOCUMENT, "docs/doc.md", 1, "other")
+            .node("doc#section:a", NodeKind.SECTION, "docs/doc.md", 3, "gates")
+            .node("doc#section:b", NodeKind.SECTION, "docs/doc.md", 6, "gates gates gates")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo("doc#document:doc search: doc#section:b doc#section:a\n");
+  }
+
+  @Test
+  void documentListedAfterItsSectionsIsStillTheNodeThatNamesTheFile() {
+    Index index =
+        new TestIndexBuilder()
+            .node("a#section:a", NodeKind.SECTION, "docs/doc.md", 3, "gates")
+            .node("b#document:b", NodeKind.DOCUMENT, "docs/doc.md", 1, "other")
+            .build();
+
+    assertThat(new Routes(index, 5, 3).answer("gates"))
+        .isEqualTo("b#document:b search: a#section:a\n");
+  }
+
   @Nested
   class Ranking {
 
