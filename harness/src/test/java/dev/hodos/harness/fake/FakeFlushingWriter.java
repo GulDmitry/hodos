@@ -2,7 +2,7 @@ package dev.hodos.harness.fake;
 
 import java.io.StringWriter;
 
-public final class FlushCountingWriter extends StringWriter {
+public final class FakeFlushingWriter extends StringWriter {
 
   private int flushes;
 

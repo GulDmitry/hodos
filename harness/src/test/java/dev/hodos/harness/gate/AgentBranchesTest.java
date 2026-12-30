@@ -2,7 +2,7 @@ package dev.hodos.harness.gate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.hodos.harness.fake.FlushCountingWriter;
+import dev.hodos.harness.fake.FakeFlushingWriter;
 import dev.hodos.harness.host.TestGitRepoBuilder;
 import dev.hodos.harness.verb.Context;
 import dev.hodos.harness.wiring.TestContextBuilder;
@@ -29,7 +29,7 @@ class AgentBranchesTest {
         repository.resolve(".claude/worktrees/worktree-agent-p").toString());
     git.git("cherry-pick", "worktree-agent-p");
     Context context =
-        new TestContextBuilder(repository).hostPrograms().build(new FlushCountingWriter());
+        new TestContextBuilder(repository).hostPrograms().build(new FakeFlushingWriter());
 
     new AgentBranches(context).settle();
 
@@ -42,7 +42,7 @@ class AgentBranchesTest {
         new TestGitRepoBuilder(repository).branch("gone", "g.txt", "g", "gone");
     Files.move(repository.resolve(".claude/worktrees/gone"), repository.resolve("moved"));
     Context context =
-        new TestContextBuilder(repository).hostPrograms().build(new FlushCountingWriter());
+        new TestContextBuilder(repository).hostPrograms().build(new FakeFlushingWriter());
 
     new AgentBranches(context).settle();
 
@@ -58,7 +58,7 @@ class AgentBranchesTest {
         "remove",
         "-f",
         repository.resolve(".claude/worktrees/worktree-agent-k").toString());
-    try (FlushCountingWriter terminal = new FlushCountingWriter()) {
+    try (FakeFlushingWriter terminal = new FakeFlushingWriter()) {
       Context context = new TestContextBuilder(repository).hostPrograms().build(terminal);
 
       new AgentBranches(context).settle();
