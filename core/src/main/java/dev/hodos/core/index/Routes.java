@@ -33,12 +33,14 @@ public final class Routes {
   private final Synonyms synonyms;
   private final int top;
   private final int requirements;
+  private final DocumentRoutes documents;
 
   public Routes(IndexReads reads, int top, int requirements) {
     this.reads = reads;
     this.top = top;
     this.requirements = requirements;
     synonyms = new Synonyms(reads);
+    documents = new DocumentRoutes(reads, synonyms, requirements);
   }
 
   public String answer(String task) {
@@ -50,7 +52,7 @@ public final class Routes {
    */
   public List<String> lines(String task, int from, int most) {
     if (reads.capabilities("", 1).isEmpty()) {
-      return documents(task, from, most);
+      return documents.lines(task, from, most);
     }
     List<Route> routes = reads.routes("");
     List<String> paths =
@@ -177,43 +179,6 @@ public final class Routes {
         .limit(most)
         .map(ranked -> ranked.line(stores))
         .toList();
-  }
-
-  /** A tree that declares no capability: its documents rank in the capabilities' place. */
-  private List<String> documents(String task, int from, int most) {
-    SortedMap<String, Double> scores = Bm25.scores(reads, synonyms.expanded(Words.of(task)));
-    Map<String, Double> best = new HashMap<>();
-    scores.forEach((id, score) ->
-        reads.node(id).ifPresent(node -> best.merge(node.span().file(), score, Math::max)));
-    return best.entrySet().stream()
-        .sorted(
-            Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
-                .thenComparing(Map.Entry::getKey))
-        .flatMap(each -> documentLine(each.getKey(), scores).stream())
-        .skip(from)
-        .limit(most)
-        .toList();
-  }
-
-  private Optional<String> documentLine(String file, Map<String, Double> scores) {
-    List<IndexNode> nodes = reads.fileNodes(file);
-    return nodes.stream()
-        .filter(node -> node.kind() == NodeKind.DOCUMENT)
-        .findFirst()
-        .map(document ->
-            document.id()
-                + " search: "
-                + nodes.stream()
-                    .filter(node -> !node.equals(document) && scores.containsKey(node.id()))
-                    .sorted(
-                        Comparator.comparing(
-                                (IndexNode node) -> scores.get(node.id()),
-                                Comparator.reverseOrder())
-                            .thenComparing(IndexNode::id))
-                    .limit(requirements)
-                    .map(IndexNode::id)
-                    .collect(Collectors.joining(" "))
-                + "\n");
   }
 
   private List<IndexNode> capabilities() {
