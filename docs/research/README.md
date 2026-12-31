@@ -22,4 +22,5 @@ The evidence hodos's design rests on: each note dated, each claim marked confirm
 | [`concern-view.md`](concern-view.md) | whether a view and an index of one spec's business requirements alone is worth building: who separates concerns, how a concern is told with no model, what a filter does to retrieval |
 | [`index-cost.md`](index-cost.md) | which index shape costs the fewest tokens at equal recall: what a line holds, a hierarchy or a shortlist in place of the listing, where text a model wrote once pays, the reader's tokenizer and cache |
 | [`process-runner.md`](process-runner.md) | whether a library replaces `Program` for running a program under a limit: killing descendants, input, environment, output |
+| [`change-context.md`](change-context.md) | which context one change needs: seeds by delta operation, one typed hop, order under a cap, how a pack is measured |
 | [`any-size.md`](any-size.md) | how a verb answers over an index larger than any context or memory: sorted tables read by lookup, exact block-max search, a rebuild equal to a full one |
