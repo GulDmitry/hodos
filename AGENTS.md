@@ -28,6 +28,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 | file | holds |
 |------|-------|
 | `AGENTS.md` (this) | the rules you must not break, and where to read the rest |
+| [`docs/use-cases.md`](docs/use-cases.md) | the scope: who uses hodos, its use cases, what it does not do; every idea is checked against it |
 | [`openspec/specs/`](openspec/specs/README.md) | what hodos does, as requirements and scenarios: start at its index |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | the map: the kinds, the rings, where a new thing goes, the build |
 | [`docs/rules/`](docs/rules/style.md) | [style](docs/rules/style.md), [testing](docs/rules/testing.md), [flaky tests](docs/rules/flaky-tests.md) and [CI](docs/rules/ci.md) with its divergence register, each convention with its why |
@@ -51,6 +52,7 @@ or is marked unmeasured and gets a `nav` or fixture experiment that settles it; 
 
 | about to touch | read first |
 |----------------|------------|
+| a new idea, feature or task | [`docs/use-cases.md`](docs/use-cases.md): the use case it serves, and no line of what hodos does not do |
 | a gate, a finding, `hodos check` | [`check`](openspec/specs/check/spec.md), [`links`](openspec/specs/links/spec.md) for `links` and `reachable`, [`agent-files`](openspec/specs/agent-files/spec.md) for `hidden` and `agents`, [0010](docs/decisions/0010-a-model-check-advises-until-its-precision-is-measured.md) |
 | a contradiction, a gap, a cross-layer check (states, contracts, schema, copy) | [`consistency`](openspec/specs/consistency/spec.md), [consistency research](docs/research/consistency.md) |
 | the graph, a node or edge kind, name resolution | [`graph`](openspec/specs/graph/spec.md), [0008](docs/decisions/0008-one-typed-graph-built-by-format-profiles.md) |
